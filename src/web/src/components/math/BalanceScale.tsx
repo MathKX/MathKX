@@ -115,6 +115,11 @@ export interface SharingScaleProps {
    * others are drawn as outlines, and as many outlines follow the weights on the right.
    */
   addend?: { total: number; remaining: number };
+  /**
+   * ax + c = dx + b (specs/012): the d boxes on the right, of which `remaining` are still on the pan. Each one taken off
+   * the right takes one of the boxes beside the a that stay on the left; both are then drawn as outlines.
+   */
+  moved?: { total: number; remaining: number };
   label: string;
 }
 
@@ -126,36 +131,43 @@ const ADDEND_COLUMNS = 2;
 /**
  * ax = b (specs/010): a boxes on the left; on the right, a groups along the pan and the weights not yet shared above
  * them. With an addend (specs/011), ax + c = b: the c loose weights stand beside the boxes until they are taken off.
+ * With moved boxes (specs/012), ax + c = dx + b: d boxes stand on the right and as many more beside the a on the left,
+ * until they are taken off both pans; the pans are wider and the boxes narrower so that both fit.
  */
-export function SharingScale({ a, b, each, loose, kept, groups, addend, label }: SharingScaleProps) {
+export function SharingScale({ a, b, each, loose, kept, groups, addend, moved, label }: SharingScaleProps) {
   const floor = 120;
-  const boxWidth = 30;
-  const boxGap = 6;
-  const boxesWidth = a * boxWidth + (a - 1) * boxGap;
+  const boxWidth = moved ? 24 : 30;
+  const boxGap = moved ? 4 : 6;
+  const extra = moved?.total ?? 0;
+  const boxesWidth = (a + extra) * boxWidth + (a + extra - 1) * boxGap;
   const addendWidth = addend ? ADDEND_COLUMNS * STEP - GAP : 0;
   const boxesStart = -(boxesWidth + (addend ? 8 + addendWidth : 0)) / 2;
   const addendStart = boxesStart + boxesWidth + 8;
   const taken = addend ? addend.total - addend.remaining : 0;
   const groupWidth = GROUP_COLUMNS * STEP - GAP;
   const groupGap = 8;
-  const groupsStart = -(a * groupWidth + (a - 1) * groupGap) / 2;
+  const groupsWidth = a * groupWidth + (a - 1) * groupGap;
+  const rightBoxesWidth = moved ? moved.total * boxWidth + (moved.total - 1) * boxGap + 8 : 0;
+  const rightBoxesStart = -(rightBoxesWidth + groupsWidth) / 2;
+  const groupsStart = rightBoxesStart + rightBoxesWidth;
   const groupHeight = GROUP_ROWS * STEP;
   const looseBase = floor - groupHeight - 12;
-  const looseStart = -(Math.min(b, LOOSE_COLUMNS) * STEP - GAP) / 2;
+  const looseStart = groupsStart + groupsWidth / 2 - (Math.min(b, LOOSE_COLUMNS) * STEP - GAP) / 2;
   const unit = (key: number, x: number, y: number, className: string) => <rect key={key} className={className} x={x} y={y} width={UNIT} height={UNIT} rx={3} />;
+  const leftBoxes = a + (moved?.remaining ?? 0);
   return (
     <ScaleFrame
       tilt="balanced"
       label={label}
       floor={floor}
-      halfWidth={84}
-      viewBox="-40 40 480 210"
-      leftData={addend ? { "data-boxes": a, "data-left": addend.remaining } : { "data-boxes": a }}
-      rightData={{ "data-each": each, "data-loose": loose, "data-kept": kept }}
+      halfWidth={moved ? 100 : 84}
+      viewBox={moved ? "-70 40 540 210" : "-40 40 480 210"}
+      leftData={addend ? { "data-boxes": leftBoxes, "data-left": addend.remaining } : { "data-boxes": leftBoxes }}
+      rightData={moved ? { "data-boxes": moved.remaining, "data-each": each, "data-loose": loose, "data-kept": kept } : { "data-each": each, "data-loose": loose, "data-kept": kept }}
       left={
         <>
-          {Array.from({ length: a }, (_, i) => (
-            <UnknownBox key={i} x={boxesStart + i * (boxWidth + boxGap)} floor={floor} width={boxWidth} setAside={kept && i > 0} />
+          {Array.from({ length: a + extra }, (_, i) => (
+            <UnknownBox key={i} x={boxesStart + i * (boxWidth + boxGap)} floor={floor} width={boxWidth} setAside={i >= a ? i - a >= (moved?.remaining ?? 0) : kept && i > 0} />
           ))}
           {addend
             ? Array.from({ length: addend.total }, (_, k) =>
@@ -166,6 +178,11 @@ export function SharingScale({ a, b, each, loose, kept, groups, addend, label }:
       }
       right={
         <g>
+          {moved
+            ? Array.from({ length: moved.total }, (_, i) => (
+                <UnknownBox key={`box-${i}`} x={rightBoxesStart + i * (boxWidth + boxGap)} floor={floor} width={boxWidth} setAside={i >= moved.remaining} />
+              ))
+            : null}
           {Array.from({ length: a }, (_, g) => {
             const x0 = groupsStart + g * (groupWidth + groupGap);
             const aside = kept && g > 0;

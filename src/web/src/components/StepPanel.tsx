@@ -8,6 +8,7 @@ import { MakeTen, type MakeTenState } from "./math/MakeTen";
 import { BalanceScale, SharingScale } from "./math/BalanceScale";
 import { describeSharing } from "./math/SharingExplorer";
 import { describeTwoStep } from "./math/TwoStepExplorer";
+import { describeBothSides } from "./math/BothSidesExplorer";
 
 export interface StepPanelProps {
   kind: StepKind;
@@ -31,7 +32,9 @@ export function StepPanel({ kind, instance, steps, currentIndex, lang, onNext }:
       aria-label={translate(lang, kind === "help" ? "a11y.helpRegion" : "a11y.explanationRegion")}
       data-testid={`${kind}-panel`}
     >
-      {representation === "balance-two-step" ? (
+      {representation === "balance-both-sides" ? (
+        <BothSidesStep a={instance.a} b={instance.b} c={instance.c ?? 0} d={instance.d ?? 0} state={visual as BothSidesStepState} lang={lang} />
+      ) : representation === "balance-two-step" ? (
         <TwoStepStep a={instance.a} b={instance.b} c={instance.c ?? 0} state={visual as TwoStepStepState} lang={lang} />
       ) : representation === "balance-sharing" ? (
         <SharingStep a={instance.a} b={instance.b} state={visual as SharingStepState} lang={lang} />
@@ -99,6 +102,47 @@ function TwoStepStep({ a, b, c, state, lang }: { a: number; b: number; c: number
   return (
     <div className="mkx-balance" data-testid="two-step-step" data-groups={state.groups ?? false}>
       <SharingScale a={a} b={b} each={shown.each} loose={shown.loose} kept={shown.kept} groups={state.groups ?? false} addend={{ total: c, remaining: shown.left }} label={`${pans} ${translate(lang, "lesson.balanceLevel")}`} />
+    </div>
+  );
+}
+
+/** A both-sides help or explanation step (specs/012 FR-004): the service's boxes on each pan, loose weights, groups, and kept state. */
+interface BothSidesStepState {
+  boxes?: number;
+  leftBoxes?: number;
+  rightBoxes?: number;
+  left?: number;
+  right?: number;
+  each?: number;
+  loose?: number;
+  kept?: boolean;
+  groups?: boolean;
+}
+
+function BothSidesStep({ a, b, c, d, state, lang }: { a: number; b: number; c: number; d: number; state: BothSidesStepState; lang: Lang }) {
+  const shown = {
+    leftBoxes: state.leftBoxes ?? a,
+    rightBoxes: state.rightBoxes ?? d,
+    left: state.left ?? c,
+    right: state.right ?? b,
+    each: state.each ?? 0,
+    loose: state.loose ?? b,
+    kept: state.kept ?? false,
+  };
+  const { pans } = describeBothSides(shown, { a, c, d, b }, lang);
+  return (
+    <div className="mkx-balance" data-testid="both-sides-step" data-groups={state.groups ?? false}>
+      <SharingScale
+        a={state.boxes ?? 0}
+        b={b}
+        each={shown.each}
+        loose={shown.loose}
+        kept={shown.kept}
+        groups={state.groups ?? false}
+        addend={{ total: c, remaining: shown.left }}
+        moved={{ total: d, remaining: shown.rightBoxes }}
+        label={`${pans} ${translate(lang, "lesson.balanceLevel")}`}
+      />
     </div>
   );
 }

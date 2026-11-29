@@ -46,6 +46,24 @@ export const TWO_STEP_SKILL: SkillDto = {
   definitions: ["algebra.two-step.within-20@1"],
 };
 
+/** specs/012: equations with x on both sides, with the one rung of ax + c = dx + b. Not among the default skills. */
+export const BOTH_SIDES_SKILL: SkillDto = {
+  id: "algebra.both-sides-equations",
+  name: { nb: "Likninger med x på begge sider", en: "Equations with x on both sides" },
+  prerequisites: ["algebra.two-step-equations"],
+  ladder: [
+    {
+      definition: "algebra.both-sides.within-20",
+      version: 1,
+      description: {
+        nb: "Likninger som 3x + 2 = x + 8: ta like mange bokser av begge sider, og løs så i to steg.",
+        en: "Equations like 3x + 2 = x + 8: take the same boxes off both sides, then solve in two steps.",
+      },
+    },
+  ],
+  definitions: ["algebra.both-sides.within-20@1"],
+};
+
 export const BONDS_SKILL: SkillDto = {
   id: "numbers.number-bonds-to-ten",
   name: { nb: "Tiervenner", en: "Number bonds to ten" },
@@ -108,8 +126,10 @@ export interface FakeOptions {
   lessonsFail?: boolean;
   /** Operands the service resolves every identity to, as if the generator had changed (specs/004 replay). */
   instanceOperands?: [number, number];
-  /** c for two-step questions (specs/011); 3 when absent, so the default question is 2x + 3 = 11. */
+  /** c for two-step questions (specs/011); 3 when absent, so the default question is 2x + 3 = 11. For both-sides questions, 1. */
   instanceC?: number;
+  /** d for both-sides questions (specs/012); 2 when absent, so the default question is 4x + 1 = 2x + 9. */
+  instanceD?: number;
   /**
    * Serve each variation's pool (specs/005): the canonical ordered pairs, each with the seed `p{index}`. With a pool,
    * a first draw (a numeric seed) resolves like the real generator, to the pair at `seed mod n`. Without one (the
@@ -144,9 +164,10 @@ export function lessonMarkdown(lang: string): string {
 
 const isProduct = (definitionId: string) => definitionId === "algebra.one-step.times";
 const isTwoStep = (definitionId: string) => definitionId.startsWith("algebra.two-step.");
+const isBothSides = (definitionId: string) => definitionId.startsWith("algebra.both-sides.");
 const isEquation = (definitionId: string) => definitionId.startsWith("algebra.one-step.") && !isProduct(definitionId);
 
-type Method = "getSkill" | "getInstance" | "getStep" | "validate" | "getLessonContent" | "getVisualSteps" | "getTenFrameExplorer" | "getBalanceExplorer" | "getSharingExplorer" | "getTwoStepExplorer" | "getAnswer" | "getChecks";
+type Method = "getSkill" | "getInstance" | "getStep" | "validate" | "getLessonContent" | "getVisualSteps" | "getTenFrameExplorer" | "getBalanceExplorer" | "getSharingExplorer" | "getTwoStepExplorer" | "getBothSidesExplorer" | "getAnswer" | "getChecks";
 
 /** Test controls: hold a method's responses until released, or make it fail, to drive timing and failure cases. */
 export interface FakeControls {
@@ -165,7 +186,7 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
   const lessonFor = (id: string): LessonDetail =>
     id === LESSON.id ? LESSON : { ...LESSON, id, titles: { nb: id, en: id } };
   const held = new Set<Method>();
-  const waiting: Record<Method, (() => void)[]> = { getSkill: [], getInstance: [], getStep: [], validate: [], getLessonContent: [], getVisualSteps: [], getTenFrameExplorer: [], getBalanceExplorer: [], getSharingExplorer: [], getTwoStepExplorer: [], getAnswer: [], getChecks: [] };
+  const waiting: Record<Method, (() => void)[]> = { getSkill: [], getInstance: [], getStep: [], validate: [], getLessonContent: [], getVisualSteps: [], getTenFrameExplorer: [], getBalanceExplorer: [], getSharingExplorer: [], getTwoStepExplorer: [], getBothSidesExplorer: [], getAnswer: [], getChecks: [] };
   const fail = new Set<Method>();
   const gate = async (method: Method) => {
     if (fail.has(method)) throw new Error(`${method} failed`);
@@ -200,22 +221,26 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
     const equation = isEquation(identity.definitionId);
     const product = isProduct(identity.definitionId);
     const twoStep = isTwoStep(identity.definitionId);
-    const pair: [number, number] = options.instanceOperands ?? bySeed ?? checkPair(identity) ?? poolPair(identity) ?? pairs[identity.definitionId] ?? (twoStep ? [2, 11] : product ? [3, 12] : equation ? [3, 7] : [3, 5]);
+    const bothSides = isBothSides(identity.definitionId);
+    const pair: [number, number] =
+      options.instanceOperands ?? bySeed ?? checkPair(identity) ?? poolPair(identity) ?? pairs[identity.definitionId] ?? (bothSides ? [4, 9] : twoStep ? [2, 11] : product ? [3, 12] : equation ? [3, 7] : [3, 5]);
     const crossing = identity.definitionId.includes("crossing");
-    const representation = twoStep ? "balance-two-step" : product ? "balance-sharing" : equation ? "balance" : crossing ? "make-ten" : "groups";
-    const c = options.instanceC ?? 3;
+    const representation = bothSides ? "balance-both-sides" : twoStep ? "balance-two-step" : product ? "balance-sharing" : equation ? "balance" : crossing ? "make-ten" : "groups";
+    const c = options.instanceC ?? (bothSides ? 1 : 3);
+    const d = options.instanceD ?? 2;
     const dto: InstanceDto = {
       identity,
-      skill: twoStep ? "algebra.two-step-equations" : equation || product ? "algebra.one-step-equations" : SKILL.id,
+      skill: bothSides ? "algebra.both-sides-equations" : twoStep ? "algebra.two-step-equations" : equation || product ? "algebra.one-step-equations" : SKILL.id,
       a: pair[0],
       b: pair[1],
-      prompt: twoStep ? `${pair[0]}x + ${c} = ${pair[1]}` : product ? `${pair[0]}x = ${pair[1]}` : equation ? `x + ${pair[0]} = ${pair[1]}` : `${pair[0]} + ${pair[1]}`,
-      form: twoStep ? "two-step" : product ? "unknown-factor" : equation ? "unknown-addend" : "addition",
+      prompt: bothSides ? `${pair[0]}x + ${c} = ${d === 1 ? "" : d}x + ${pair[1]}` : twoStep ? `${pair[0]}x + ${c} = ${pair[1]}` : product ? `${pair[0]}x = ${pair[1]}` : equation ? `x + ${pair[0]} = ${pair[1]}` : `${pair[0]} + ${pair[1]}`,
+      form: bothSides ? "both-sides" : twoStep ? "two-step" : product ? "unknown-factor" : equation ? "unknown-addend" : "addition",
       representations: { help: [representation], explanation: [representation] },
-      validator: { name: twoStep ? "two-step-answer" : product ? "factor-answer" : equation ? "equation-answer" : "integer-answer", version: 1 },
+      validator: { name: bothSides ? "both-sides-answer" : twoStep ? "two-step-answer" : product ? "factor-answer" : equation ? "equation-answer" : "integer-answer", version: 1 },
     };
-    if (twoStep) dto.c = c;
-    if (identity.seed !== undefined) dto.generator = { name: twoStep ? "two-step" : product ? "unknown-factor" : equation ? "unknown-addend" : "addition-pair", version: 1 };
+    if (twoStep || bothSides) dto.c = c;
+    if (bothSides) dto.d = d;
+    if (identity.seed !== undefined) dto.generator = { name: bothSides ? "both-sides" : twoStep ? "two-step" : product ? "unknown-factor" : equation ? "unknown-addend" : "addition-pair", version: 1 };
     if (!options.omitLessons) {
       const listed = LESSON.practice.some((p) => p.definition === identity.definitionId && p.version === identity.version);
       dto.lessons = listed ? lessonIds.map((id) => ({ id, discloses: options.discloses?.(pair[0], pair[1]) ?? false })) : [];
@@ -225,6 +250,23 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
   const steps = (instance: InstanceDto, kind: StepKind): StepDto[] => {
     const { a, b } = instance;
     const representation = instance.representations[kind][0] ?? "groups";
+    if (representation === "balance-both-sides") {
+      // specs/012: the service's both-sides steps for ax + c = dx + b.
+      const c = instance.c ?? 0;
+      const d = instance.d ?? 0;
+      const boxes = a - d;
+      const rest = b - c;
+      const x = rest / boxes;
+      const sides = a * x + c;
+      const at = { boxes, leftBoxes: boxes, rightBoxes: 0 };
+      return [
+        { kind, representation, index: 0, count: 5, reveals: false, visual: { boxes, leftBoxes: a, rightBoxes: d, left: c, right: b, each: 0, loose: b, kept: false, groups: false }, text: { code: d === 1 ? "explain.bothSides.showOne" : "explain.bothSides.show", values: { a, b, c, d } } },
+        { kind, representation, index: 1, count: 5, reveals: false, visual: { ...at, left: c, right: b, each: 0, loose: b, kept: false, groups: false }, text: { code: d === 1 ? "explain.bothSides.takeBoxesOne" : "explain.bothSides.takeBoxes", values: { b, c, d, boxes } } },
+        { kind, representation, index: 2, count: 5, reveals: false, visual: { ...at, left: 0, right: rest, each: 0, loose: rest, kept: false, groups: false }, text: { code: "explain.bothSides.takeAway", values: { c, boxes, rest } } },
+        { kind, representation, index: 3, count: 5, reveals: false, visual: { ...at, left: 0, right: rest, each: 1, loose: rest - boxes, kept: false, groups: true }, text: { code: "explain.bothSides.share", values: { boxes, rest } } },
+        { kind, representation, index: 4, count: 5, reveals: true, visual: { ...at, left: 0, right: rest, each: x, loose: 0, kept: true, groups: true, x }, text: { code: "explain.bothSides.solved", values: { a, b, c, d, x, sides } } },
+      ];
+    }
     if (representation === "balance-two-step") {
       // specs/011: the service's two-step steps for ax + c = b.
       const c = instance.c ?? 0;
@@ -340,16 +382,25 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
         throw new Error("unreachable");
       }
       await gate("validate");
-      const { a, b, c = 0 } = instanceOf(identity);
+      const { a, b, c = 0, d = 0 } = instanceOf(identity);
       const trimmed = originalText.trim();
       const equation = isEquation(identity.definitionId);
       const product = isProduct(identity.definitionId);
       const twoStep = isTwoStep(identity.definitionId);
-      const base = { validator: { name: twoStep ? "two-step-answer" : product ? "factor-answer" : equation ? "equation-answer" : "integer-answer", version: 1 }, submissionId };
+      const bothSides = isBothSides(identity.definitionId);
+      const base = { validator: { name: bothSides ? "both-sides-answer" : twoStep ? "two-step-answer" : product ? "factor-answer" : equation ? "equation-answer" : "integer-answer", version: 1 }, submissionId };
       if (!/^-?[0-9]+$/.test(trimmed)) {
         return { ...base, status: "invalid-response", code: trimmed ? "invalid.notAnInteger" : "invalid.empty", values: { text: originalText } } satisfies ValidationResponse;
       }
       const v = Number(trimmed);
+      if (bothSides) {
+        // specs/012 FR-004, in its precedence.
+        const x = (b - c) / (a - d);
+        if (v === x) return { ...base, status: "correct", code: "both.correct", values: { a, b, c, d, v, x } };
+        const code =
+          v === b - c ? "both.notShared" : v * a === b - c ? "both.ignoredRight" : v * (a + d) === b - c ? "both.addedBoxes" : v * (a - d) === b + c ? "both.addedWeights" : Math.abs(v - x) === 1 ? "both.offByOne" : "both.generic";
+        return { ...base, status: "incorrect", code, values: { a, b, c, d, v } };
+      }
       if (twoStep) {
         // specs/011 FR-004, in its precedence.
         const x = (b - c) / a;
@@ -406,6 +457,23 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
         }
       }
       return { type: "balance-explorer", a, b, states };
+    },
+    getBothSidesExplorer: async (a, c, d, b) => {
+      calls.push(`getBothSidesExplorer ${a} ${c} ${d} ${b}`);
+      await gate("getBothSidesExplorer");
+      // The service's states (BothSidesExplorer.cs), reproduced for the fake only.
+      const groups = a - d;
+      const rest = b - c;
+      const x = rest / groups;
+      const states = [];
+      for (let boxes = 0; boxes <= d; boxes++) {
+        for (let weights = 0; weights <= c; weights++) {
+          states.push({ leftBoxes: a - boxes, rightBoxes: d - boxes, left: c - weights, right: b - weights, each: 0, loose: b - weights, kept: false, solved: false });
+        }
+      }
+      for (let each = 1; each <= x; each++) states.push({ leftBoxes: groups, rightBoxes: 0, left: 0, right: rest, each, loose: rest - groups * each, kept: false, solved: false });
+      states.push({ leftBoxes: groups, rightBoxes: 0, left: 0, right: rest, each: x, loose: 0, kept: true, solved: true });
+      return { type: "balance-both-sides-explorer", a, c, d, b, groups, sides: a * x + c, states };
     },
     getTwoStepExplorer: async (a, c, b) => {
       calls.push(`getTwoStepExplorer ${a} ${c} ${b}`);

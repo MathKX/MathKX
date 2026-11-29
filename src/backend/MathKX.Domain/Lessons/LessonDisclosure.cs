@@ -43,6 +43,11 @@ public static partial class LessonDisclosure
             return ForTwoStep(facts, instance.A, c, instance.B);
         }
 
+        if (instance.Form == QuestionForms.BothSides && instance.C is int added && instance.D is int right)
+        {
+            return ForBothSides(facts, instance.A, added, right, instance.B);
+        }
+
         var (a, b) = (instance.A, instance.B);
         var sum = (a + b).ToString(CultureInfo.InvariantCulture);
         string[] starts =
@@ -94,9 +99,9 @@ public static partial class LessonDisclosure
                 continue;
             }
 
-            if (ProductPattern().IsMatch(normalized) || TwoStepPattern().IsMatch(normalized))
+            if (ProductPattern().IsMatch(normalized) || TwoStepPattern().IsMatch(normalized) || BothSidesPattern().IsMatch(normalized))
             {
-                solving = null; // an equation ax = b or ax + c = b begins: a solution after it is not this one's (specs/010, specs/011)
+                solving = null; // an equation ax = b, ax + c = b, or ax + c = dx + b begins: a solution after it is not this one's (specs/010 to 012)
                 continue;
             }
 
@@ -122,8 +127,9 @@ public static partial class LessonDisclosure
 
     /// <summary>
     /// <c>ax = b</c> (specs/010): a sharing explorer with the same a and b steps to the solution, and so does a two-step
-    /// explorer whose boxes stand alone as <c>ax = b</c> on the way (specs/011, PR 65 review); and a lesson shows it
-    /// when <c>x = b / a</c> follows <c>ax = b</c> before another equation begins, as for <c>x + a = b</c>.
+    /// explorer or a both-sides explorer whose boxes stand alone as <c>ax = b</c> on the way (specs/011, PR 65 review,
+    /// specs/012); and a lesson shows it when <c>x = b / a</c> follows <c>ax = b</c> before another equation begins, as
+    /// for <c>x + a = b</c>.
     /// </summary>
     private static DisclosureDecision ForProduct(LessonFacts facts, int a, int b)
     {
@@ -132,7 +138,7 @@ public static partial class LessonDisclosure
         {
             var normalized = expression.Normalized;
             var product = ProductPattern().Match(normalized);
-            if (product.Success || EquationPattern().IsMatch(normalized) || TwoStepPattern().IsMatch(normalized))
+            if (product.Success || EquationPattern().IsMatch(normalized) || TwoStepPattern().IsMatch(normalized) || BothSidesPattern().IsMatch(normalized))
             {
                 solving = product.Success ? (Number(product.Groups[1].Value), Number(product.Groups[2].Value)) : null;
                 continue;
@@ -161,6 +167,11 @@ public static partial class LessonDisclosure
             {
                 return new DisclosureDecision(true, DisclosureSource.Visual);
             }
+
+            if (BothSidesVisual(visual) is var (ba, bc, bd, bb) && (long)ba - bd == a && (long)bb - bc == b)
+            {
+                return new DisclosureDecision(true, DisclosureSource.Visual);
+            }
         }
 
         return DisclosureDecision.No;
@@ -170,7 +181,8 @@ public static partial class LessonDisclosure
     /// <c>ax + c = b</c> (specs/011): a two-step explorer steps to the solution of every equation it shows on the way, so
     /// one for <c>2x + 3 = 11</c> also solves <c>2x + 2 = 10</c> and <c>2x + 1 = 9</c> (PR 65 review); and a lesson
     /// shows it when <c>x = (b − c) / a</c> follows <c>ax + c = b</c> before another equation begins. The intermediate
-    /// <c>ax = b − c</c> of the same working continues it rather than beginning another equation.
+    /// <c>ax = b − c</c> of the same working continues it rather than beginning another equation. A both-sides explorer
+    /// shows such an equation too once its boxes are off the right (specs/012).
     /// </summary>
     private static DisclosureDecision ForTwoStep(LessonFacts facts, int a, int c, int b)
     {
@@ -197,7 +209,7 @@ public static partial class LessonDisclosure
                 continue;
             }
 
-            if (EquationPattern().IsMatch(normalized))
+            if (EquationPattern().IsMatch(normalized) || BothSidesPattern().IsMatch(normalized))
             {
                 solving = null;
                 continue;
@@ -219,9 +231,112 @@ public static partial class LessonDisclosure
             {
                 return new DisclosureDecision(true, DisclosureSource.Visual);
             }
+
+            if (BothSidesVisual(visual) is var (ba, bc, bd, bb) && (long)ba - bd == a && c >= 1 && c <= bc && (long)bb - bc == (long)b - c)
+            {
+                return new DisclosureDecision(true, DisclosureSource.Visual);
+            }
         }
 
         return DisclosureDecision.No;
+    }
+
+    /// <summary>
+    /// <c>ax + c = dx + b</c> (specs/012): a both-sides explorer steps to the solution of every equation it shows on the
+    /// way, taking boxes and weights off in either order, so one for <c>3x + 2 = x + 8</c> also solves
+    /// <c>3x + 1 = x + 7</c>; and a lesson shows it when <c>x = (b − c) / (a − d)</c> follows <c>ax + c = dx + b</c>
+    /// before another equation begins. The intermediate <c>(a − d)x + c = b</c> and <c>(a − d)x = b − c</c> of the same
+    /// working continue it rather than beginning another equation.
+    /// </summary>
+    private static DisclosureDecision ForBothSides(LessonFacts facts, int a, int c, int d, int b)
+    {
+        (int A, int C, int D, int B)? solving = null;
+        foreach (var expression in facts.Expressions)
+        {
+            var normalized = expression.Normalized;
+            if (BothSides(normalized) is { } both)
+            {
+                solving = both;
+                continue;
+            }
+
+            var twoStep = TwoStepPattern().Match(normalized);
+            if (twoStep.Success)
+            {
+                var halfway = solving is var (sa, sc, sd, sb) && (long)Number(twoStep.Groups[1].Value) == (long)sa - sd
+                    && Number(twoStep.Groups[2].Value) == sc && Number(twoStep.Groups[3].Value) == sb;
+                if (!halfway)
+                {
+                    solving = null;
+                }
+
+                continue;
+            }
+
+            var product = ProductPattern().Match(normalized);
+            if (product.Success)
+            {
+                var halfway = solving is var (sa, sc, sd, sb) && (long)Number(product.Groups[1].Value) == (long)sa - sd
+                    && (long)Number(product.Groups[2].Value) == (long)sb - sc;
+                if (!halfway)
+                {
+                    solving = null;
+                }
+
+                continue;
+            }
+
+            if (EquationPattern().IsMatch(normalized))
+            {
+                solving = null;
+                continue;
+            }
+
+            var solution = SolutionPattern().Match(normalized);
+            if (solution.Success && solving == (a, c, d, b))
+            {
+                long x = Number(solution.Groups[1].Value);
+                if ((x * a) + c == (x * d) + b)
+                {
+                    return new DisclosureDecision(true, DisclosureSource.Expression);
+                }
+            }
+        }
+
+        foreach (var visual in facts.Visuals)
+        {
+            if (BothSidesVisual(visual) is var (va, vc, vd, vb)
+                && d >= 1 && d <= vd && (long)a - d == (long)va - vd
+                && c >= 1 && c <= vc && (long)b - c == (long)vb - vc)
+            {
+                return new DisclosureDecision(true, DisclosureSource.Visual);
+            }
+        }
+
+        return DisclosureDecision.No;
+    }
+
+    /// <summary>The authored <c>a</c>, <c>c</c>, <c>d</c>, and <c>b</c> of a both-sides explorer, or null for another visual.</summary>
+    private static (int A, int C, int D, int B)? BothSidesVisual(LessonVisual visual) =>
+        visual.Type == "balance-both-sides-explorer"
+        && visual.Attributes.TryGetValue("a", out var a)
+        && visual.Attributes.TryGetValue("c", out var c)
+        && visual.Attributes.TryGetValue("d", out var d)
+        && visual.Attributes.TryGetValue("b", out var b)
+            ? (a, c, d, b)
+            : null;
+
+    /// <summary><c>ax + c = dx + b</c> as written, with one box on the right written <c>x</c>; null for another expression.</summary>
+    private static (int A, int C, int D, int B)? BothSides(string normalized)
+    {
+        var match = BothSidesPattern().Match(normalized);
+        if (!match.Success)
+        {
+            return null;
+        }
+
+        var right = match.Groups[3].Value;
+        return (Number(match.Groups[1].Value), Number(match.Groups[2].Value), right.Length == 0 ? 1 : Number(right), Number(match.Groups[4].Value));
     }
 
     private static int Number(string digits) =>
@@ -235,6 +350,9 @@ public static partial class LessonDisclosure
 
     [GeneratedRegex(@"^([0-9]{1,9})x\+([0-9]{1,9})=([0-9]{1,9})$", RegexOptions.CultureInvariant)]
     private static partial Regex TwoStepPattern();
+
+    [GeneratedRegex(@"^([0-9]{1,9})x\+([0-9]{1,9})=([0-9]{0,9})x\+([0-9]{1,9})$", RegexOptions.CultureInvariant)]
+    private static partial Regex BothSidesPattern();
 
     [GeneratedRegex("^x=([0-9]{1,9})$", RegexOptions.CultureInvariant)]
     private static partial Regex SolutionPattern();

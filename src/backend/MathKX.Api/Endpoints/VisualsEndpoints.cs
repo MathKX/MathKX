@@ -7,8 +7,8 @@ namespace MathKX.Api.Endpoints;
 /// <summary>
 /// Models for the visuals a lesson places with authored values (specs/003 contracts/api.md): the step-through
 /// make-ten and groups from the same step models as practice, the ten-frame explorer's pairs, and the balance
-/// explorer's states (specs/008), the sharing explorer's states (specs/010), and the two-step explorer's states
-/// (specs/011). Lesson content,
+/// explorer's states (specs/008), the sharing explorer's states (specs/010), the two-step explorer's states
+/// (specs/011), and the both-sides explorer's states (specs/012). Lesson content,
 /// not tied to an instance; the learner app requests them only once the lesson is shown.
 /// </summary>
 public static class VisualsEndpoints
@@ -17,6 +17,7 @@ public static class VisualsEndpoints
     public const string Balance = "balance-explorer";
     public const string Sharing = "balance-sharing-explorer";
     public const string TwoStep = "balance-two-step-explorer";
+    public const string BothSides = "balance-both-sides-explorer";
 
     public static IEndpointRouteBuilder MapVisuals(this IEndpointRouteBuilder app)
     {
@@ -24,7 +25,7 @@ public static class VisualsEndpoints
         return app;
     }
 
-    public static IResult Visual(string type, string? a, string? b, string? c, ContentCatalog catalog)
+    public static IResult Visual(string type, string? a, string? b, string? c, string? d, ContentCatalog catalog)
     {
         if (!catalog.VisualComponents.TryGetValue(type, out var component))
         {
@@ -68,6 +69,19 @@ public static class VisualsEndpoints
 
             var states = TwoStepExplorer.States(factor, addend, total).Select(s => new TwoStepStateDto(s.Left, s.Right, s.Each, s.Loose, s.Kept, s.Solved)).ToList();
             return Results.Ok(new TwoStepExplorerDto(type, factor, addend, total, states));
+        }
+
+        if (type == BothSides)
+        {
+            if (!int.TryParse(a, out var left) || !int.TryParse(c, out var addend) || !int.TryParse(d, out var right) || !int.TryParse(b, out var total)
+                || !InAttribute(component, "a", left) || !InAttribute(component, "c", addend) || !InAttribute(component, "d", right) || !InAttribute(component, "b", total)
+                || !BothSidesExplorer.Supports(left, addend, right, total))
+            {
+                return Problems.BadRequest("unsupported-values", $"{type} cannot show {a ?? "?"}x + {c ?? "?"} = {d ?? "?"}x + {b ?? "?"}: outside its attributes, without 2 or 3 boxes left once the boxes on the right are off, or without a whole-number solution from 1 to 5.");
+            }
+
+            var states = BothSidesExplorer.States(left, addend, right, total).Select(s => new BothSidesStateDto(s.LeftBoxes, s.RightBoxes, s.Left, s.Right, s.Each, s.Loose, s.Kept, s.Solved)).ToList();
+            return Results.Ok(new BothSidesExplorerDto(type, left, addend, right, total, left - right, BothSidesExplorer.Sides(left, addend, right, total), states));
         }
 
         if (component.Representation is null || !catalog.Representations.TryGetValue(component.Representation, out var representation))

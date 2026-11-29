@@ -27,7 +27,7 @@ public sealed class InstanceResolver(ContentCatalog catalog, GeneratorRegistry g
         {
             var prompt = definition.Instance!.Prompt;
             // A supplied seed is accepted and ignored: the identity of a fixed task is (definition, version).
-            return new Instance(identity with { Seed = null }, definition.Skill, prompt["a"], prompt["b"], definition.Representations, null, definition.Validator, form, QuestionForms.ThirdNumber(form, prompt));
+            return new Instance(identity with { Seed = null }, definition.Skill, prompt["a"], prompt["b"], definition.Representations, null, definition.Validator, form, QuestionForms.ThirdNumber(form, prompt), QuestionForms.FourthNumber(form, prompt));
         }
 
         if (identity.Seed is not { } seed)
@@ -42,6 +42,6 @@ public sealed class InstanceResolver(ContentCatalog catalog, GeneratorRegistry g
         }
 
         var drawn = generator.GenerateOperands(definition, seed);
-        return new Instance(identity, definition.Skill, drawn.A, drawn.B, definition.Representations, new NamedVersion(spec.Name, spec.Version), definition.Validator, form, drawn.C);
+        return new Instance(identity, definition.Skill, drawn.A, drawn.B, definition.Representations, new NamedVersion(spec.Name, spec.Version), definition.Validator, form, drawn.C, drawn.D);
     }
 }

@@ -19,6 +19,7 @@ Specifications follow the backlog order recorded in the decision log (feature ve
 | [009-equations-practice](009-equations-practice/spec.md) | DL-006 milestone two; DL-044 | Practice for one-step equations: the question form $x + a = b$ beside $a + b = ?$, a generator, a validator with five misconception codes, balance help and explanation, a two-rung ladder, and the lesson's practice entries |
 | [011-two-step-equations](011-two-step-equations/spec.md) | DL-006 milestone two; DL-044 | Two-step equations $ax + c = b$: the skill and lesson "Two steps on the balance", the two-step explorer, an optional third number on a question, the question form `two-step`, a generator, a validator with six misconception codes, and help that takes away and then shares |
 | [010-equations-sharing](010-equations-sharing/spec.md) | DL-006 milestone two; DL-044 | Equations $ax = b$: the sharing explorer on the balance, the question form `unknown-factor`, a generator, a validator with six misconception codes, sharing help, and the ladder's third rung |
+| [012-equations-both-sides](012-equations-both-sides/spec.md) | DL-006 milestone two; DL-044 | Equations with $x$ on both sides, $ax + c = dx + b$: the skill and lesson "Boxes on both pans", the both-sides explorer, an optional fourth number on a question, the question form `both-sides`, a generator, a validator with six misconception codes, and help that takes the boxes off, then the weights, then shares |
 
 ## Working on a checked-in specification
 

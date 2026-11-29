@@ -90,6 +90,30 @@
     {
       "code": "two.generic",
       "validator": "two-step-answer"
+    },
+    {
+      "code": "both.notShared",
+      "validator": "both-sides-answer"
+    },
+    {
+      "code": "both.ignoredRight",
+      "validator": "both-sides-answer"
+    },
+    {
+      "code": "both.addedBoxes",
+      "validator": "both-sides-answer"
+    },
+    {
+      "code": "both.addedWeights",
+      "validator": "both-sides-answer"
+    },
+    {
+      "code": "both.offByOne",
+      "validator": "both-sides-answer"
+    },
+    {
+      "code": "both.generic",
+      "validator": "both-sides-answer"
     }
   ]
 }

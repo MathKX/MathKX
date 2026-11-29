@@ -288,13 +288,13 @@ test("skips the lesson template folder", async (t) => {
 test("rejects a duplicate registry name", async (t) => {
   const f = await fixture(t);
   await f.registry("generators", (r) => r.entries.push(structuredClone(r.entries[0])));
-  expectFailure(f.run(), /content\/registry\/generators\.json entries\[4\]: duplicate name addition-pair@1/);
+  expectFailure(f.run(), /content\/registry\/generators\.json entries\[5\]: duplicate name addition-pair@1/);
 });
 
 test("rejects a misconception code naming an unknown validator", async (t) => {
   const f = await fixture(t);
   await f.registry("misconception-codes", (r) => { r.entries[0].validator = "nope"; });
-  expectFailure(f.run(), /misconception-codes\.json entries\[0\]\.validator: nope is not a registered validator \(one of: integer-answer, equation-answer, factor-answer, two-step-answer\)/);
+  expectFailure(f.run(), /misconception-codes\.json entries\[0\]\.validator: nope is not a registered validator \(one of: integer-answer, equation-answer, factor-answer, two-step-answer, both-sides-answer\)/);
 });
 
 test("rejects a visual component naming an unknown representation", async (t) => {
@@ -327,7 +327,7 @@ test("rejects an unregistered generator version", async (t) => {
   const f = await fixture(t);
   await f.pilot();
   await f.definition("addition-within-10", generated({ generator: { version: 2 } }));
-  expectFailure(f.run(), /addition-within-10\.json generator: addition-pair@2 is not registered \(one of: addition-pair@1, unknown-addend@1, unknown-factor@1, two-step@1\)/);
+  expectFailure(f.run(), /addition-within-10\.json generator: addition-pair@2 is not registered \(one of: addition-pair@1, unknown-addend@1, unknown-factor@1, two-step@1, both-sides@1\)/);
 });
 
 test("rejects a parameter outside the generator's domain", async (t) => {
@@ -498,6 +498,66 @@ test("rejects a fixed ax + c = b without a whole-number solution of at least 1, 
   assert.doesNotMatch(result.output, /fine\.json/);
 });
 
+// specs/012: the both-sides relation for ax + c = dx + b, its skill, and its definition.
+async function bothSides(f, mutate = (d) => d) {
+  await twoStep(f);
+  await f.write("content/skills/algebra.both-sides-equations.json", await json("content/skills/algebra.both-sides-equations.json"));
+  await f.write("content/exercises/algebra/both-sides.json", mutate(await json("content/exercises/algebra/both-sides.json")));
+}
+
+test("accepts the both-sides definition (specs/012)", async (t) => {
+  const f = await fixture(t);
+  await bothSides(f);
+  expectPass(f.run());
+});
+
+test("rejects both-sides bounds without a box on the right or whose totals all fall outside the range (specs/012)", async (t) => {
+  const f = await fixture(t);
+  await bothSides(f, (d) => ({ ...d, generator: { ...d.generator, parameters: { ...d.generator.parameters, factor: { min: 3, max: 3 }, addend: { min: 1, max: 1 }, unknown: { min: 1, max: 2 }, total: { min: 5, max: 6 } } } }));
+  expectFailure(f.run(), /both-sides\.json generator\.parameters: no factor within 3–3, addend within 1–1, and unknown within 1–2 give a total within 5–6/);
+
+  const g = await fixture(t);
+  await bothSides(g, (d) => ({ ...d, generator: { ...d.generator, parameters: { ...d.generator.parameters, rightBoxes: { min: 0, max: 0 } } } }));
+  expectFailure(g.run(), /both-sides\.json generator\.parameters: no number of boxes on the right within 0–0 is at least 1/);
+});
+
+test("rejects both-sides help beyond what the pans can draw, or for another form (specs/012)", async (t) => {
+  const f = await fixture(t);
+  await bothSides(f, (d) => ({ ...d, generator: { ...d.generator, parameters: { ...d.generator.parameters, rightBoxes: { min: 1, max: 3 } } } }));
+  expectFailure(f.run(), /both-sides\.json representations\.help\[0\]: balance-both-sides supports rightBoxes 1–2 but the definition allows rightBoxes 1–3/);
+
+  // The two-step balance would read 3x + 2 = x + 8 as 3x + 2 = 8 and give x = 2.
+  const g = await fixture(t);
+  await bothSides(g, (d) => ({ ...d, representations: { help: ["balance-two-step"], explanation: ["balance-both-sides"] } }));
+  expectFailure(g.run(), /both-sides\.json representations\.help\[0\]: balance-two-step draws two-step questions, but both-sides-answer@1 judges both-sides questions/);
+});
+
+test("rejects a fixed ax + c = dx + b without a whole-number solution of at least 1, or without one of its numbers (specs/012)", async (t) => {
+  const f = await fixture(t);
+  await bothSides(f);
+  const fixed = (id, prompt) => ({
+    ...baseFourPlusFour,
+    id,
+    skill: "algebra.both-sides-equations",
+    validator: { name: "both-sides-answer", version: 1 },
+    instance: { prompt, validation: { answer: 3 } },
+    representations: { help: [], explanation: [] },
+    misconceptionCodes: ["both.generic"],
+  });
+  await f.write("content/exercises/algebra/half.json", fixed("algebra.both-sides.half", { a: 3, c: 2, d: 1, b: 7 }));
+  await f.write("content/exercises/algebra/same.json", fixed("algebra.both-sides.same", { a: 2, c: 2, d: 2, b: 8 }));
+  await f.write("content/exercises/algebra/none-right.json", fixed("algebra.both-sides.none-right", { a: 3, c: 2, d: 0, b: 8 }));
+  await f.write("content/exercises/algebra/no-d.json", fixed("algebra.both-sides.no-d", { a: 3, c: 2, b: 8 }));
+  await f.write("content/exercises/algebra/fine.json", fixed("algebra.both-sides.fine", { a: 3, c: 2, d: 1, b: 8 }));
+  const result = f.run();
+  expectFailure(result,
+    /half\.json instance\.prompt: ax \+ c = dx \+ b needs b − c to be a − d times a whole number greater than 0, but 3x \+ 2 = 1x \+ 7 gives x = 5\/2/,
+    /same\.json instance\.prompt: ax \+ c = dx \+ b needs more boxes on the left than on the right/,
+    /none-right\.json instance\.prompt: ax \+ c = dx \+ b needs at least one box on the right, but d is 0/,
+    /no-d\.json instance\.prompt: ax \+ c = dx \+ b needs d, the boxes on the right, as an integer/);
+  assert.doesNotMatch(result.output, /fine\.json/);
+});
+
 test("rejects sharing help beyond what the pan can draw (specs/010)", async (t) => {
   const f = await fixture(t);
   await equations(f, (d, name) => (name === "times" ? { ...d, generator: { ...d.generator, parameters: { factor: { min: 2, max: 6 }, unknown: { min: 1, max: 5 }, product: { min: 2, max: 30 } } } } : d));
@@ -572,8 +632,8 @@ test("rejects unregistered representations and validators", async (t) => {
   await f.pilot();
   await f.definition("addition-within-10", { ...baseWithin10, representations: { help: ["nope"], explanation: ["groups"] }, validator: { name: "nonexistent", version: 1 } });
   expectFailure(f.run(),
-    /representations\.help\[0\]: nope is not a registered representation \(one of: groups, make-ten, ten-frame-explorer, balance, balance-sharing, balance-two-step\)/,
-    /validator: nonexistent@1 is not registered \(one of: integer-answer@1, equation-answer@1, factor-answer@1, two-step-answer@1\)/);
+    /representations\.help\[0\]: nope is not a registered representation \(one of: groups, make-ten, ten-frame-explorer, balance, balance-sharing, balance-two-step, balance-both-sides\)/,
+    /validator: nonexistent@1 is not registered \(one of: integer-answer@1, equation-answer@1, factor-answer@1, two-step-answer@1, both-sides-answer@1\)/);
 });
 
 test("rejects fixed validation data that does not fit the validator's artifact", async (t) => {
@@ -711,7 +771,7 @@ test("rejects unknown directives, unregistered components, and unlisted visual t
   });
   expectFailure(f.run(),
     /en\.md:\d+ directive: unknown directive note \(one of: visual, example, practice\)/,
-    /en\.md:\d+ directive visual\{type="nope"\}: unregistered visual component nope \(one of: ten-frame-explorer, groups, make-ten, balance-explorer, balance-sharing-explorer, balance-two-step-explorer\)/,
+    /en\.md:\d+ directive visual\{type="nope"\}: unregistered visual component nope \(one of: ten-frame-explorer, groups, make-ten, balance-explorer, balance-sharing-explorer, balance-two-step-explorer, balance-both-sides-explorer\)/,
     /en\.md:\d+ directive visual\{type="make-ten"\}: type make-ten is not listed in lesson\.json visuals/);
 });
 
@@ -759,6 +819,24 @@ test("checks that a two-step explorer's equation has a whole solution from 1 to 
     /balance-two-step-explorer needs b − c to be a times a whole number from 1 to 5, but 2x \+ 1 = 13 gives x = 12\/2/,
   );
   assert.doesNotMatch(result.output, /2x \+ 3 = 11/);
+});
+
+test("checks that a both-sides explorer leaves 2 or 3 boxes and has a whole solution from 1 to 5 (specs/012)", async (t) => {
+  const f = await fixture(t);
+  await f.pilot();
+  const scales = '\n:::visual{type="balance-both-sides-explorer" a="3" c="2" d="2" b="8"}\n:::\n\n:::visual{type="balance-both-sides-explorer" a="3" c="2" d="1" b="7"}\n:::\n\n:::visual{type="balance-both-sides-explorer" a="3" c="2" d="1" b="8"}\n:::\n';
+  await f.lesson("my-lesson", {
+    json: { visuals: ["ten-frame-explorer", "make-ten", "balance-both-sides-explorer"] },
+    en: EN + scales,
+    nb: NB + scales,
+  });
+  const result = f.run();
+  expectFailure(
+    result,
+    /directive visual\{type="balance-both-sides-explorer"\}: balance-both-sides-explorer needs a − d to be 2 or 3, but 3x \+ 2 = 2x \+ 8 has a − d = 1/,
+    /balance-both-sides-explorer needs b − c to be a − d times a whole number from 1 to 5, but 3x \+ 2 = 1x \+ 7 gives x = 5\/2/,
+  );
+  assert.doesNotMatch(result.output, /3x \+ 2 = 1x \+ 8/);
 });
 
 test("checks that a sharing explorer's equation has a whole solution from 1 to 5 (specs/010)", async (t) => {

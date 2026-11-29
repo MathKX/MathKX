@@ -108,6 +108,41 @@ RELATIONS["two-step"] = {
   },
 };
 
+RELATIONS["both-sides"] = {
+  // specs/012: ax + c = dx + b. a − d is the factor (the groups), d the boxes on the right, c the addend, b the total,
+  // and x = (b − c) / (a − d) the unknown.
+  derive({ a, b, c, d }) {
+    const box = { total: [b, b] };
+    if (Number.isInteger(c)) box.addend = [c, c];
+    if (!Number.isInteger(d)) return box;
+    box.rightBoxes = [d, d];
+    box.factor = [a - d, a - d];
+    if (Number.isInteger(c) && a - d !== 0 && (b - c) % (a - d) === 0) box.unknown = [(b - c) / (a - d), (b - c) / (a - d)];
+    return box;
+  },
+  feasible(box) {
+    // The boxes on the right leave b unchanged, so this is the two-step search once a box on the right is possible.
+    const { rightBoxes } = box;
+    if (rightBoxes && Math.max(1, rightBoxes[0]) > rightBoxes[1]) return false;
+    return RELATIONS["two-step"].feasible(box);
+  },
+  infeasible(box) {
+    if (box.rightBoxes && Math.max(1, box.rightBoxes[0]) > box.rightBoxes[1]) return `no number of boxes on the right within ${range(...box.rightBoxes)} is at least 1`;
+    return RELATIONS["two-step"].infeasible(box);
+  },
+  /** A fixed ax + c = dx + b needs integers a, b, c, d with d and a − d above 0 and a whole-number x of at least 1, whatever its help. */
+  unsolvable({ a, b, c, d }) {
+    if (!Number.isInteger(a)) return "ax + c = dx + b needs a, the boxes on the left, as an integer";
+    if (!Number.isInteger(c)) return "ax + c = dx + b needs c, the number added to ax, as an integer";
+    if (!Number.isInteger(d)) return "ax + c = dx + b needs d, the boxes on the right, as an integer";
+    if (!Number.isInteger(b)) return "ax + c = dx + b needs b, the number added to dx, as an integer";
+    if (!(d > 0)) return `ax + c = dx + b needs at least one box on the right, but d is ${d}`;
+    if (!(a - d > 0)) return `ax + c = dx + b needs more boxes on the left than on the right, but ${a}x + ${c} = ${d}x + ${b} has a − d = ${a - d}`;
+    if (!(b - c > 0) || (b - c) % (a - d) !== 0) return `ax + c = dx + b needs b − c to be a − d times a whole number greater than 0, but ${a}x + ${c} = ${d}x + ${b} gives x = ${b - c}/${a - d}`;
+    return undefined;
+  },
+};
+
 export const PILOT_RELATION = "sum-of-two-operands";
 
 
@@ -117,6 +152,7 @@ export const FORM_RELATIONS = {
   "unknown-addend": "unknown-addend",
   "unknown-factor": "unknown-factor",
   "two-step": "two-step",
+  "both-sides": "both-sides",
 };
 
 const isInteger = (v) => Number.isInteger(v);

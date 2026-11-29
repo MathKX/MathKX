@@ -47,6 +47,7 @@ public sealed class GeneratorRegistry
         registry.Register(new UnknownAddendGenerator());
         registry.Register(new UnknownFactorGenerator());
         registry.Register(new TwoStepGenerator());
+        registry.Register(new BothSidesGenerator());
         return registry;
     }
 

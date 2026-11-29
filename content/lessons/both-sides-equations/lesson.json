@@ -1,0 +1,29 @@
+{
+  "$schema": "../../../schemas/lesson.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "both-sides-equations",
+  "version": 1,
+  "status": "draft",
+  "skills": [
+    "algebra.both-sides-equations"
+  ],
+  "prerequisites": [
+    "algebra.two-step-equations"
+  ],
+  "relatedLessons": [
+    "two-step-equations"
+  ],
+  "practice": [
+    {
+      "definition": "algebra.both-sides.within-20",
+      "version": 1
+    }
+  ],
+  "visuals": [
+    "balance-both-sides-explorer"
+  ],
+  "translations": {
+    "nb": "nb.md",
+    "en": "en.md"
+  }
+}

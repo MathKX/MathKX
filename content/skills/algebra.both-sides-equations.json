@@ -1,0 +1,22 @@
+{
+  "$schema": "../../schemas/skill.schema.json",
+  "schemaVersion": "0.1",
+  "id": "algebra.both-sides-equations",
+  "name": {
+    "nb": "Likninger med x på begge sider",
+    "en": "Equations with x on both sides"
+  },
+  "prerequisites": [
+    "algebra.two-step-equations"
+  ],
+  "ladder": [
+    {
+      "definition": "algebra.both-sides.within-20",
+      "version": 1,
+      "description": {
+        "nb": "Likninger som 3x + 2 = x + 8: ta like mange bokser av begge sider, og løs så i to steg.",
+        "en": "Equations like 3x + 2 = x + 8: take the same boxes off both sides, then solve in two steps."
+      }
+    }
+  ]
+}
