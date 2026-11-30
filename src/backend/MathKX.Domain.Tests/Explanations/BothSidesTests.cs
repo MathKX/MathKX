@@ -279,6 +279,14 @@ public sealed class BothSidesTests
         Assert.False(LessonDisclosure.For(Facts("3x + 2 = x + 8", "4x + 2 = 2x + 8", "x = 3"), question).Discloses); // a box added, so another equation
         Assert.False(LessonDisclosure.For(Facts("3x + 2 = x + 8", "3x + 1 = x + 9", "x = 4"), question).Discloses);
 
+        // Each step is measured against the one before it: a worked example that adds a box and a weight to each pan
+        // begins another working, even when the first equation had more of both (PR 66 review).
+        var practice = Equation(3, 1, 1, 7);
+        Assert.False(LessonDisclosure.For(Facts("3x + 1 = x + 7", "4x + 2 = 2x + 8", "2x + 2 = 8", "x = 3"), practice).Discloses);
+        Assert.False(LessonDisclosure.For(Facts("4x + 3 = 2x + 9", "3x + 1 = x + 7", "4x + 2 = 2x + 8", "2x + 2 = 8", "x = 3"), practice).Discloses);
+        // Boxes back on the right after the two-step equation begin another working, so the earlier one is not answered.
+        Assert.False(LessonDisclosure.For(Facts("4x + 3 = 2x + 9", "2x + 1 = 7", "3x + 1 = x + 7", "2x + 1 = 7", "x = 3"), Equation(4, 3, 2, 9)).Discloses);
+
         // A both-sides equation ends the equations before it.
         Assert.False(LessonDisclosure.For(Facts("2x + 1 = 9", "4x + 1 = 2x + 9", "x = 4"), TwoStep(2, 1, 9)).Discloses);
         Assert.False(LessonDisclosure.For(Facts("2x = 8", "4x + 1 = 2x + 9", "x = 4"), Product(2, 8)).Discloses);

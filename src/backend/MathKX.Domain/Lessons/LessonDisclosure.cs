@@ -247,29 +247,47 @@ public static partial class LessonDisclosure
     /// <c>3x + 1 = x + 7</c>; and a lesson shows it when <c>x = (b − c) / (a − d)</c> follows <c>ax + c = dx + b</c>
     /// before another equation begins. The intermediate <c>(a − d)x + c = b</c> and <c>(a − d)x = b − c</c> of the same
     /// working continue it rather than beginning another equation, and so does a both-sides equation with fewer boxes or
-    /// weights on both pans, which the solution also answers (PR 66 review): <c>5x + 2 = 2x + 14</c>, then
-    /// <c>4x + 2 = x + 14</c>, <c>3x + 2 = 14</c>, <c>3x = 12</c>, and <c>x = 4</c> shows the answer to both.
+    /// weights on both pans than the equation before it, which the solution also answers (PR 66 review):
+    /// <c>5x + 2 = 2x + 14</c>, then <c>4x + 2 = x + 14</c>, <c>3x + 2 = 14</c>, <c>3x = 12</c>, and <c>x = 4</c> shows
+    /// the answer to both. A solution ends the working.
     /// </summary>
     private static DisclosureDecision ForBothSides(LessonFacts facts, int a, int c, int d, int b)
     {
-        // The equation the working began with, and the both-sides equations it has passed through since.
+        // The equation the working began with, the both-sides equations it has passed through since, and the boxes on
+        // the right and loose weights on the left of its latest equation: each step may only take more of them off both
+        // pans than the step before, so a new example that adds a box or a weight begins another working (PR 66 review).
         (int A, int C, int D, int B)? solving = null;
         var passed = new List<(int A, int C, int D, int B)>();
+        (int D, int C) latest = (0, 0);
+        void Begin((int A, int C, int D, int B)? equation)
+        {
+            solving = equation;
+            passed.Clear();
+            if (equation is { } begun)
+            {
+                passed.Add(begun);
+                latest = (begun.D, begun.C);
+            }
+        }
+
+        bool Continues(long boxes, long rest, int rightBoxes, int weights) =>
+            solving is var (sa, sc, sd, sb) && boxes == (long)sa - sd && rest == (long)sb - sc && rightBoxes <= latest.D && weights <= latest.C;
+
         foreach (var expression in facts.Expressions)
         {
             var normalized = expression.Normalized;
             if (BothSides(normalized) is { } both)
             {
-                // Boxes or weights taken off both pans continue the same working, measured from the equation it began with.
-                var halfway = solving is var (sa, sc, sd, sb) && both.D <= sd && (long)both.A - both.D == (long)sa - sd
-                    && both.C <= sc && (long)both.B - both.C == (long)sb - sc;
-                if (!halfway)
+                if (Continues((long)both.A - both.D, (long)both.B - both.C, both.D, both.C))
                 {
-                    solving = both;
-                    passed.Clear();
+                    passed.Add(both);
+                    latest = (both.D, both.C);
+                }
+                else
+                {
+                    Begin(both);
                 }
 
-                passed.Add(both);
                 continue;
             }
 
@@ -278,12 +296,13 @@ public static partial class LessonDisclosure
             {
                 // The boxes off the right, and perhaps some weights off both pans first: (a − d)x + c' = b − c + c'.
                 var tc = Number(twoStep.Groups[2].Value);
-                var halfway = solving is var (sa, sc, sd, sb) && (long)Number(twoStep.Groups[1].Value) == (long)sa - sd
-                    && tc <= sc && (long)Number(twoStep.Groups[3].Value) - tc == (long)sb - sc;
-                if (!halfway)
+                if (Continues(Number(twoStep.Groups[1].Value), (long)Number(twoStep.Groups[3].Value) - tc, 0, tc))
                 {
-                    solving = null;
-                    passed.Clear();
+                    latest = (0, tc);
+                }
+                else
+                {
+                    Begin(null);
                 }
 
                 continue;
@@ -292,12 +311,13 @@ public static partial class LessonDisclosure
             var product = ProductPattern().Match(normalized);
             if (product.Success)
             {
-                var halfway = solving is var (sa, sc, sd, sb) && (long)Number(product.Groups[1].Value) == (long)sa - sd
-                    && (long)Number(product.Groups[2].Value) == (long)sb - sc;
-                if (!halfway)
+                if (Continues(Number(product.Groups[1].Value), Number(product.Groups[2].Value), 0, 0))
                 {
-                    solving = null;
-                    passed.Clear();
+                    latest = (0, 0);
+                }
+                else
+                {
+                    Begin(null);
                 }
 
                 continue;
@@ -305,19 +325,21 @@ public static partial class LessonDisclosure
 
             if (EquationPattern().IsMatch(normalized))
             {
-                solving = null;
-                passed.Clear();
+                Begin(null);
                 continue;
             }
 
             var solution = SolutionPattern().Match(normalized);
-            if (solution.Success && passed.Contains((a, c, d, b)))
+            if (solution.Success)
             {
                 long x = Number(solution.Groups[1].Value);
-                if ((x * a) + c == (x * d) + b)
+                if (passed.Contains((a, c, d, b)) && (x * a) + c == (x * d) + b)
                 {
                     return new DisclosureDecision(true, DisclosureSource.Expression);
                 }
+
+                // x is found, so the working ends: an equation after it begins another.
+                Begin(null);
             }
         }
 
