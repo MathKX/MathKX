@@ -140,6 +140,7 @@ public sealed class BothSidesTests
     [InlineData(4, 1, 2, 9, "11", FeedbackCodes.BothSidesGeneric)]
     [InlineData(4, 1, 2, 9, "2147483647", FeedbackCodes.BothSidesGeneric)]
     [InlineData(4, 1, 2, 9, "-2147483648", FeedbackCodes.BothSidesGeneric)]
+    [InlineData(2147483646, 1, 2147483644, 7, "-1", FeedbackCodes.BothSidesGeneric)] // a + d widened before it can wrap (PR 66 review)
     public void The_validator_chooses_one_code_in_precedence_order(int a, int c, int d, int b, string text, string code)
     {
         var result = Validator.Validate(Equation(a, c, d, b), ResponseArtifact.ReadInteger(text));
@@ -267,6 +268,16 @@ public sealed class BothSidesTests
         Assert.False(LessonDisclosure.For(Facts("3x + 2 = x + 8", "x + 2 = 5", "x = 3"), question).Discloses);
         Assert.False(LessonDisclosure.For(Facts("3x + 2 = x + 8", "x = 4"), question).Discloses);
         Assert.False(LessonDisclosure.For(Facts("3x + 2 = 2x + 8", "x = 3"), question).Discloses); // two boxes on the right
+
+        // One box at a time, then the weights: the solution answers the equation the working began with and each one
+        // it passed through (PR 66 review).
+        string[] working = ["5x + 2 = 2x + 14", "4x + 2 = x + 14", "3x + 2 = 14", "3x = 12", "x = 4"];
+        Assert.True(LessonDisclosure.For(Facts(working), Equation(5, 2, 2, 14)).Discloses);
+        Assert.True(LessonDisclosure.For(Facts(working), Equation(4, 2, 1, 14)).Discloses);
+        Assert.True(LessonDisclosure.For(Facts("3x + 2 = x + 8", "3x + 1 = x + 7", "2x + 1 = 7", "x = 3"), question).Discloses); // a weight first
+        Assert.True(LessonDisclosure.For(Facts("3x + 2 = x + 8", "3x + 1 = x + 7", "x = 3"), Equation(3, 1, 1, 7)).Discloses);
+        Assert.False(LessonDisclosure.For(Facts("3x + 2 = x + 8", "4x + 2 = 2x + 8", "x = 3"), question).Discloses); // a box added, so another equation
+        Assert.False(LessonDisclosure.For(Facts("3x + 2 = x + 8", "3x + 1 = x + 9", "x = 4"), question).Discloses);
 
         // A both-sides equation ends the equations before it.
         Assert.False(LessonDisclosure.For(Facts("2x + 1 = 9", "4x + 1 = 2x + 9", "x = 4"), TwoStep(2, 1, 9)).Discloses);

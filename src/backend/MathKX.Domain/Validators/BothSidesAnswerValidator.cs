@@ -49,8 +49,8 @@ public sealed class BothSidesAnswerValidator : IAnswerValidator
         var rest = (long)b - c;
         var wrong = lv == rest ? FeedbackCodes.BothSidesNotShared
             : lv * a == rest ? FeedbackCodes.BothSidesIgnoredRight
-            : lv * (a + d) == rest ? FeedbackCodes.BothSidesAddedBoxes
-            : lv * (a - d) == (long)b + c ? FeedbackCodes.BothSidesAddedWeights
+            : lv * ((long)a + d) == rest ? FeedbackCodes.BothSidesAddedBoxes
+            : lv * ((long)a - d) == (long)b + c ? FeedbackCodes.BothSidesAddedWeights
             : Math.Abs(lv - x) == 1 ? FeedbackCodes.BothSidesOffByOne
             : FeedbackCodes.BothSidesGeneric;
         return Result(ValidationStatus.Incorrect, wrong, a, b, c, d, v);

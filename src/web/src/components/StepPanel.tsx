@@ -133,7 +133,7 @@ function BothSidesStep({ a, b, c, d, state, lang }: { a: number; b: number; c: n
   return (
     <div className="mkx-balance" data-testid="both-sides-step" data-groups={state.groups ?? false}>
       <SharingScale
-        a={state.boxes ?? 0}
+        a={state.boxes ?? a - d}
         b={b}
         each={shown.each}
         loose={shown.loose}

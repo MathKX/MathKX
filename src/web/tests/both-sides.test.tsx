@@ -161,6 +161,9 @@ describe("practice of ax + c = dx + b", () => {
     await user.click(screen.getByTestId("toggle-help"));
     const panel = await screen.findByTestId("help-panel");
     await within(panel).findByTestId("both-sides-step");
+    // Before the first step the scale already shows the authored pans: 4 boxes on the left and 2 on the right (PR 66 review).
+    expect(within(panel).getByTestId("balance-pan-left").getAttribute("data-boxes")).toBe("4");
+    expect(within(panel).getByTestId("balance-pan-right").getAttribute("data-boxes")).toBe("2");
 
     await user.click(within(panel).getByTestId("help-next"));
     expect((await within(panel).findByTestId("help-step-text")).textContent).toContain(

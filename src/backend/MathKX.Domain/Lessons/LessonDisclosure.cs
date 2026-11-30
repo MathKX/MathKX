@@ -246,28 +246,44 @@ public static partial class LessonDisclosure
     /// way, taking boxes and weights off in either order, so one for <c>3x + 2 = x + 8</c> also solves
     /// <c>3x + 1 = x + 7</c>; and a lesson shows it when <c>x = (b − c) / (a − d)</c> follows <c>ax + c = dx + b</c>
     /// before another equation begins. The intermediate <c>(a − d)x + c = b</c> and <c>(a − d)x = b − c</c> of the same
-    /// working continue it rather than beginning another equation.
+    /// working continue it rather than beginning another equation, and so does a both-sides equation with fewer boxes or
+    /// weights on both pans, which the solution also answers (PR 66 review): <c>5x + 2 = 2x + 14</c>, then
+    /// <c>4x + 2 = x + 14</c>, <c>3x + 2 = 14</c>, <c>3x = 12</c>, and <c>x = 4</c> shows the answer to both.
     /// </summary>
     private static DisclosureDecision ForBothSides(LessonFacts facts, int a, int c, int d, int b)
     {
+        // The equation the working began with, and the both-sides equations it has passed through since.
         (int A, int C, int D, int B)? solving = null;
+        var passed = new List<(int A, int C, int D, int B)>();
         foreach (var expression in facts.Expressions)
         {
             var normalized = expression.Normalized;
             if (BothSides(normalized) is { } both)
             {
-                solving = both;
+                // Boxes or weights taken off both pans continue the same working, measured from the equation it began with.
+                var halfway = solving is var (sa, sc, sd, sb) && both.D <= sd && (long)both.A - both.D == (long)sa - sd
+                    && both.C <= sc && (long)both.B - both.C == (long)sb - sc;
+                if (!halfway)
+                {
+                    solving = both;
+                    passed.Clear();
+                }
+
+                passed.Add(both);
                 continue;
             }
 
             var twoStep = TwoStepPattern().Match(normalized);
             if (twoStep.Success)
             {
+                // The boxes off the right, and perhaps some weights off both pans first: (a − d)x + c' = b − c + c'.
+                var tc = Number(twoStep.Groups[2].Value);
                 var halfway = solving is var (sa, sc, sd, sb) && (long)Number(twoStep.Groups[1].Value) == (long)sa - sd
-                    && Number(twoStep.Groups[2].Value) == sc && Number(twoStep.Groups[3].Value) == sb;
+                    && tc <= sc && (long)Number(twoStep.Groups[3].Value) - tc == (long)sb - sc;
                 if (!halfway)
                 {
                     solving = null;
+                    passed.Clear();
                 }
 
                 continue;
@@ -281,6 +297,7 @@ public static partial class LessonDisclosure
                 if (!halfway)
                 {
                     solving = null;
+                    passed.Clear();
                 }
 
                 continue;
@@ -289,11 +306,12 @@ public static partial class LessonDisclosure
             if (EquationPattern().IsMatch(normalized))
             {
                 solving = null;
+                passed.Clear();
                 continue;
             }
 
             var solution = SolutionPattern().Match(normalized);
-            if (solution.Success && solving == (a, c, d, b))
+            if (solution.Success && passed.Contains((a, c, d, b)))
             {
                 long x = Number(solution.Groups[1].Value);
                 if ((x * a) + c == (x * d) + b)
