@@ -26,6 +26,13 @@
     "two.factorAsAddend",
     "two.offByOne",
     "two.generic",
+    "both.correct",
+    "both.notShared",
+    "both.ignoredRight",
+    "both.addedBoxes",
+    "both.addedWeights",
+    "both.offByOne",
+    "both.generic",
     "invalid.empty",
     "invalid.notAnInteger"
   ],
@@ -78,6 +85,14 @@
     "explain.twoStep.takeAway",
     "explain.twoStep.share",
     "explain.twoStep.makeGroups",
-    "explain.twoStep.solved"
+    "explain.twoStep.solved",
+    "explain.bothSides.show",
+    "explain.bothSides.showOne",
+    "explain.bothSides.takeBoxes",
+    "explain.bothSides.takeBoxesOne",
+    "explain.bothSides.takeAway",
+    "explain.bothSides.share",
+    "explain.bothSides.makeGroups",
+    "explain.bothSides.solved"
   ]
 }

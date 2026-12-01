@@ -225,6 +225,67 @@ public sealed class EquationContractTests(WebApplicationFactory<Program> factory
         Assert.All(onePool.RootElement.GetProperty("questions").EnumerateArray(), q => Assert.False(q.TryGetProperty("c", out _)));
     }
 
+    [Fact]
+    public async Task The_both_sides_explorer_serves_its_states_and_refuses_other_values()
+    {
+        using var client = factory.CreateClient();
+        using var explorer = JsonDocument.Parse(await client.GetStringAsync("/api/visuals/balance-both-sides-explorer?a=3&c=2&d=1&b=8"));
+        var root = explorer.RootElement;
+        Assert.Equal((3, 2, 1, 8), (root.GetProperty("a").GetInt32(), root.GetProperty("c").GetInt32(), root.GetProperty("d").GetInt32(), root.GetProperty("b").GetInt32()));
+        Assert.Equal((2, 11), (root.GetProperty("groups").GetInt32(), root.GetProperty("sides").GetInt32())); // 3 · 3 + 2 = 3 + 8 = 11
+        var states = root.GetProperty("states").EnumerateArray().ToList();
+        Assert.Equal(10, states.Count);
+        Assert.Equal((3, 1, 2, 8), (states[0].GetProperty("leftBoxes").GetInt32(), states[0].GetProperty("rightBoxes").GetInt32(), states[0].GetProperty("left").GetInt32(), states[0].GetProperty("right").GetInt32()));
+        Assert.True(states[^1].GetProperty("solved").GetBoolean());
+        Assert.Equal(3, states[^1].GetProperty("each").GetInt32());
+
+        foreach (var query in new[] { "a=3&c=2&d=1&b=7", "a=3&c=2&d=2&b=8", "a=6&c=2&d=2&b=10", "a=3&c=2&b=8", "a=3&c=2&d=one&b=8", "a=5&c=2&d=3&b=8" })
+        {
+            var refused = await client.GetAsync($"/api/visuals/balance-both-sides-explorer?{query}");
+            Assert.Equal(System.Net.HttpStatusCode.BadRequest, refused.StatusCode);
+        }
+    }
+
+    [Fact]
+    public async Task A_both_sides_equation_carries_c_and_d_judges_x_steps_every_move_and_lists_d_in_its_pool()
+    {
+        const string bothSides = "algebra.both-sides.within-20";
+        using var client = factory.CreateClient();
+        using var instance = JsonDocument.Parse(await client.GetStringAsync($"/api/instances/{bothSides}/1/5"));
+        var root = instance.RootElement;
+        var (a, b, c, d) = (root.GetProperty("a").GetInt32(), root.GetProperty("b").GetInt32(), root.GetProperty("c").GetInt32(), root.GetProperty("d").GetInt32());
+        var x = (b - c) / (a - d);
+        Assert.Equal("both-sides", root.GetProperty("form").GetString());
+        Assert.Equal(d == 1 ? $"{a}x + {c} = x + {b}" : $"{a}x + {c} = {d}x + {b}", root.GetProperty("prompt").GetString());
+        Assert.Equal("algebra.both-sides-equations", root.GetProperty("skill").GetString());
+        Assert.Equal(["balance-both-sides"], root.GetProperty("representations").GetProperty("help").EnumerateArray().Select(e => e.GetString()));
+        Assert.Equal("both-sides-equations", Assert.Single(root.GetProperty("lessons").EnumerateArray()).GetProperty("id").GetString());
+        Assert.DoesNotContain(Names(root), name => name is "x" or "sum" or "sides");
+
+        var response = await client.PostAsJsonAsync("/api/validations", new { identity = new { definitionId = bothSides, version = 1, seed = "5" }, artifact = new { kind = "integer", originalText = x.ToString(System.Globalization.CultureInfo.InvariantCulture) } });
+        using var result = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        Assert.Equal("both.correct", result.RootElement.GetProperty("code").GetString());
+        Assert.Equal(x, result.RootElement.GetProperty("values").GetProperty("x").GetInt32());
+
+        using var last = JsonDocument.Parse(await client.GetStringAsync($"/api/instances/{bothSides}/1/5/steps/help/4"));
+        Assert.True(last.RootElement.GetProperty("reveals").GetBoolean());
+        Assert.Equal(x, last.RootElement.GetProperty("visual").GetProperty("x").GetInt32());
+
+        using var pool = JsonDocument.Parse(await client.GetStringAsync($"/api/definitions/{bothSides}/1/pool"));
+        var questions = pool.RootElement.GetProperty("questions").EnumerateArray().ToList();
+        Assert.Equal(100, questions.Count);
+        Assert.All(questions, q => Assert.True(q.TryGetProperty("c", out _) && q.TryGetProperty("d", out _)));
+
+        using var answer = JsonDocument.Parse(await client.GetStringAsync($"/api/instances/{bothSides}/1/5/answer"));
+        Assert.Equal((c, d), (answer.RootElement.GetProperty("c").GetInt32(), answer.RootElement.GetProperty("d").GetInt32()));
+        Assert.Equal(x, answer.RootElement.GetProperty("answer").GetProperty("value").GetInt32());
+
+        // A two-step question says nothing about d.
+        using var twoStep = JsonDocument.Parse(await client.GetStringAsync("/api/instances/algebra.two-step.within-20/1/5"));
+        Assert.False(twoStep.RootElement.TryGetProperty("d", out _));
+        Assert.True(twoStep.RootElement.TryGetProperty("c", out _));
+    }
+
     private static HashSet<string> Names(JsonElement element)
     {
         var names = new HashSet<string>(StringComparer.Ordinal);

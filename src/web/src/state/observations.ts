@@ -32,8 +32,10 @@ export interface DeliveryInstance {
   validatorVersion: number;
   a: number;
   b: number;
-  /** The third number of ax + c = b (specs/011); absent for every other form. */
+  /** The third number of ax + c = b (specs/011) and ax + c = dx + b (specs/012); absent for every other form. */
   c?: number;
+  /** The boxes on the right of ax + c = dx + b (specs/012); absent for every other form. */
+  d?: number;
   /** The question form (specs/009); absent on deliveries recorded before it, which are all addition. */
   form?: QuestionForm;
 }

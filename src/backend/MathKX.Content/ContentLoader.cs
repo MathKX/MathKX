@@ -350,6 +350,16 @@ public static class ContentLoader
                 throw new ContentLoadException(path, "a fixed ax + c = b needs integers a, b, and c with a greater than 0 and b − c a positive multiple of a");
             }
 
+            // And for a fixed ax + c = dx + b, whose x = (b − c) / (a − d) must be a whole number of at least 1 (specs/012 FR-004).
+            if (definition.IsFixed
+                && validator.Form == QuestionForms.BothSides
+                && definition.Instance?.Prompt is { } bothSides
+                && (!bothSides.TryGetValue("a", out var ba) || !bothSides.TryGetValue("b", out var bb) || !bothSides.TryGetValue("c", out var bc) || !bothSides.TryGetValue("d", out var bd)
+                    || bd <= 0 || ba - bd <= 0 || bb - bc <= 0 || (bb - bc) % (ba - bd) != 0))
+            {
+                throw new ContentLoadException(path, "a fixed ax + c = dx + b needs integers a, b, c, and d with d and a − d greater than 0 and b − c a positive multiple of a − d");
+            }
+
             if (definition.Generator is not null && !generators.ContainsKey(definition.Generator.Key))
             {
                 throw new ContentLoadException(path, $"generator {definition.Generator.Key} is not registered");

@@ -108,6 +108,44 @@
         "b",
         "c"
       ]
+    },
+    {
+      "name": "both-sides",
+      "version": 1,
+      "relation": "both-sides",
+      "parameters": {
+        "factor": {
+          "quantity": "factor",
+          "min": 2,
+          "max": 9
+        },
+        "rightBoxes": {
+          "quantity": "rightBoxes",
+          "min": 1,
+          "max": 9
+        },
+        "addend": {
+          "quantity": "addend",
+          "min": 1,
+          "max": 20
+        },
+        "unknown": {
+          "quantity": "unknown",
+          "min": 1,
+          "max": 9
+        },
+        "total": {
+          "quantity": "total",
+          "min": 3,
+          "max": 100
+        }
+      },
+      "produces": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ]
     }
   ]
 }

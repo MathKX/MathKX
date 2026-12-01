@@ -26,7 +26,7 @@ for _ in $(seq 1 60); do
   sleep 0.5
 done
 
-curl -fsS "http://127.0.0.1:$port/api/health" | grep -q '"lessons":3' || { echo "health did not report all three lessons"; cat "$out/service.log"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/health" | grep -q '"lessons":4' || { echo "health did not report all four lessons"; cat "$out/service.log"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/lessons/number-bonds-to-ten" | grep -q '"id":"number-bonds-to-ten"' || { echo "lesson did not resolve"; exit 1; }
 body="$(curl -fsS "http://127.0.0.1:$port/api/instances/numbers.addition.within-10/1/42")"
 echo "$body" | grep -q '"definitionId":"numbers.addition.within-10"' || { echo "instance did not resolve"; exit 1; }
@@ -62,4 +62,8 @@ curl -fsS "http://127.0.0.1:$port/api/visuals/balance-sharing-explorer?a=3&b=12"
 curl -fsS "http://127.0.0.1:$port/api/lessons/two-step-equations" | grep -q '"id":"two-step-equations"' || { echo "the two-step lesson did not resolve"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/instances/algebra.two-step.within-20/1/3" | grep -q '"form":"two-step"' || { echo "the two-step practice did not resolve"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/visuals/balance-two-step-explorer?a=2&c=3&b=11" | grep -q '"type":"balance-two-step-explorer"' || { echo "the two-step explorer did not resolve"; exit 1; }
+# specs/012: the package carries the both-sides lesson, its practice, and its explorer.
+curl -fsS "http://127.0.0.1:$port/api/lessons/both-sides-equations" | grep -q '"id":"both-sides-equations"' || { echo "the both-sides lesson did not resolve"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/instances/algebra.both-sides.within-20/1/3" | grep -q '"form":"both-sides"' || { echo "the both-sides practice did not resolve"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/visuals/balance-both-sides-explorer?a=3&c=2&d=1&b=8" | grep -q '"type":"balance-both-sides-explorer"' || { echo "the both-sides explorer did not resolve"; exit 1; }
 echo "published service resolved content outside the checkout: ok"

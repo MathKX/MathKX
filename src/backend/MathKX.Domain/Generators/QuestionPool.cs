@@ -5,8 +5,8 @@ using MathKX.Domain.Validators;
 namespace MathKX.Domain.Generators;
 
 /// <summary>One question of a variation's pool: its operands and the smallest seed that generates it (null for a fixed task).
-/// <c>C</c> is the third number of a form that has one (specs/011).</summary>
-public sealed record PoolQuestion(Seed? Seed, int A, int B, int? C = null);
+/// <c>C</c> is the third number of a form that has one (specs/011), and <c>D</c> the fourth (specs/012).</summary>
+public sealed record PoolQuestion(Seed? Seed, int A, int B, int? C = null, int? D = null);
 
 /// <summary>
 /// A variation's pool (specs/005 contracts/pool.md): every question the definition admits, in the generator's
@@ -25,7 +25,8 @@ public sealed record QuestionPool(string Definition, IReadOnlyList<PoolQuestion>
 
     /// <summary>
     /// Builds the pool, trying seeds 0, 1, 2, … until every question has one; throws if the limit is reached first. A
-    /// fixed task's question keeps <c>c</c> only when its validator's form has one, as the resolver does (PR 65 review).
+    /// fixed task's question keeps <c>c</c> and <c>d</c> only when its validator's form has them, as the resolver does
+    /// (PR 65 review, specs/012).
     /// </summary>
     public static QuestionPool For(ExerciseDefinition definition, GeneratorRegistry generators, ValidatorRegistry validators, ulong limit = DefaultLimit)
     {
@@ -33,7 +34,7 @@ public sealed record QuestionPool(string Definition, IReadOnlyList<PoolQuestion>
         {
             var prompt = definition.Instance!.Prompt;
             var form = validators.Get(definition.Validator).Form;
-            return new QuestionPool(definition.Key, [new PoolQuestion(null, prompt["a"], prompt["b"], QuestionForms.ThirdNumber(form, prompt))]);
+            return new QuestionPool(definition.Key, [new PoolQuestion(null, prompt["a"], prompt["b"], QuestionForms.ThirdNumber(form, prompt), QuestionForms.FourthNumber(form, prompt))]);
         }
 
         var spec = definition.Generator ?? throw new InvalidOperationException($"{definition.Key} has neither a generator nor a fixed instance.");
@@ -55,6 +56,6 @@ public sealed record QuestionPool(string Definition, IReadOnlyList<PoolQuestion>
             throw new InvalidOperationException($"{definition.Key}: {questions.Count - smallest.Count} of {questions.Count} questions have no seed below {limit}.");
         }
 
-        return new QuestionPool(definition.Key, questions.Select(q => new PoolQuestion(smallest[q], q.A, q.B, q.C)).ToList());
+        return new QuestionPool(definition.Key, questions.Select(q => new PoolQuestion(smallest[q], q.A, q.B, q.C, q.D)).ToList());
     }
 }

@@ -230,6 +230,17 @@ function checkVisual(d, { error, data, registries }) {
       error(`balance-two-step-explorer needs b − c to be a times a whole number from 1 to 5, but ${values.a}x + ${values.c} = ${values.b} gives x = ${values.b - values.c}/${values.a}`, { ...at, field });
     }
   }
+  // ax + c = dx + b needs 2 or 3 boxes left once the boxes on the right are off and a whole-number solution from 1 to 5,
+  // as the service's BothSidesExplorer.Supports requires (specs/012).
+  if (type === "balance-both-sides-explorer" && [values.a, values.b, values.c, values.d].every(Number.isInteger)) {
+    const groups = values.a - values.d;
+    const x = (values.b - values.c) / groups;
+    if (groups < 2 || groups > 3) {
+      error(`balance-both-sides-explorer needs a − d to be 2 or 3, but ${values.a}x + ${values.c} = ${values.d}x + ${values.b} has a − d = ${groups}`, { ...at, field });
+    } else if (!Number.isInteger(x) || x < 1 || x > 5) {
+      error(`balance-both-sides-explorer needs b − c to be a − d times a whole number from 1 to 5, but ${values.a}x + ${values.c} = ${values.d}x + ${values.b} gives x = ${values.b - values.c}/${groups}`, { ...at, field });
+    }
+  }
 
   if (component.representation) {
     const representation = registries.representations.get(component.representation)?.entry;

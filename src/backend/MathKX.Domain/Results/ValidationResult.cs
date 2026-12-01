@@ -56,6 +56,13 @@ public static class FeedbackCodes
     public const string TwoStepFactorAsAddend = "two.factorAsAddend";
     public const string TwoStepOffByOne = "two.offByOne";
     public const string TwoStepGeneric = "two.generic";
+    public const string BothSidesCorrect = "both.correct";
+    public const string BothSidesNotShared = "both.notShared";
+    public const string BothSidesIgnoredRight = "both.ignoredRight";
+    public const string BothSidesAddedBoxes = "both.addedBoxes";
+    public const string BothSidesAddedWeights = "both.addedWeights";
+    public const string BothSidesOffByOne = "both.offByOne";
+    public const string BothSidesGeneric = "both.generic";
     public const string InvalidEmpty = "invalid.empty";
     public const string InvalidNotAnInteger = "invalid.notAnInteger";
 
@@ -70,6 +77,9 @@ public static class FeedbackCodes
 
     /// <summary>The codes <c>two-step-answer@1</c> emits for a wrong answer (specs/011).</summary>
     public static readonly IReadOnlyList<string> TwoStepMisconceptions = [TwoStepNotShared, TwoStepAddedFirst, TwoStepDivideFirst, TwoStepFactorAsAddend, TwoStepOffByOne, TwoStepGeneric];
+
+    /// <summary>The codes <c>both-sides-answer@1</c> emits for a wrong answer (specs/012).</summary>
+    public static readonly IReadOnlyList<string> BothSidesMisconceptions = [BothSidesNotShared, BothSidesIgnoredRight, BothSidesAddedBoxes, BothSidesAddedWeights, BothSidesOffByOne, BothSidesGeneric];
 }
 
 /// <summary>What the learner submitted. Reading is input guidance, not a mathematical judgement.</summary>

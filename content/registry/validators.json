@@ -72,6 +72,24 @@
         "two.offByOne",
         "two.generic"
       ]
+    },
+    {
+      "name": "both-sides-answer",
+      "version": 1,
+      "form": "both-sides",
+      "artifact": {
+        "type": "integer",
+        "min": 0,
+        "max": 100
+      },
+      "emits": [
+        "both.notShared",
+        "both.ignoredRight",
+        "both.addedBoxes",
+        "both.addedWeights",
+        "both.offByOne",
+        "both.generic"
+      ]
     }
   ]
 }

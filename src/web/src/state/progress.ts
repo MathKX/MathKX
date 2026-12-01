@@ -30,7 +30,7 @@ export function repeats(deliveries: Delivery[]): Set<string> {
   const seen = new Set<string>();
   const repeated = new Set<string>();
   for (const d of chronological(deliveries)) {
-    const question = `${keyOf(d)} ${d.instance.a} ${d.instance.b}${d.instance.c === undefined ? "" : ` ${d.instance.c}`}`;
+    const question = `${keyOf(d)} ${d.instance.a} ${d.instance.b}${d.instance.c === undefined ? "" : ` ${d.instance.c}`}${d.instance.d === undefined ? "" : ` d${d.instance.d}`}`;
     if (seen.has(question)) repeated.add(d.id);
     else seen.add(question);
   }

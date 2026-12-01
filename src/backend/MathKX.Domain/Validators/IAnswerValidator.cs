@@ -20,11 +20,22 @@ public static class QuestionForms
     public const string TwoStep = "two-step";
 
     /// <summary>
-    /// The third number of a fixed prompt: <c>c</c> for a two-step equation, and none for another form, whatever the
-    /// prompt carries, so a stray <c>c</c> never turns a question into one the help cannot explain (PR 65 review).
+    /// <c>ax + c = dx + b</c>: the answer is <c>(b − c) / (a − d)</c>, the one form with a fourth number, the boxes
+    /// <c>d</c> on the right (specs/012).
+    /// </summary>
+    public const string BothSides = "both-sides";
+
+    /// <summary>
+    /// The third number of a fixed prompt: <c>c</c> for a two-step or a both-sides equation, and none for another form,
+    /// whatever the prompt carries, so a stray <c>c</c> never turns a question into one the help cannot explain (PR 65
+    /// review).
     /// </summary>
     public static int? ThirdNumber(string form, IReadOnlyDictionary<string, int> prompt) =>
-        form == TwoStep && prompt.TryGetValue("c", out var c) ? c : null;
+        (form == TwoStep || form == BothSides) && prompt.TryGetValue("c", out var c) ? c : null;
+
+    /// <summary>The fourth number of a fixed prompt: <c>d</c> for a both-sides equation only, as for <see cref="ThirdNumber"/> (specs/012 FR-001).</summary>
+    public static int? FourthNumber(string form, IReadOnlyDictionary<string, int> prompt) =>
+        form == BothSides && prompt.TryGetValue("d", out var d) ? d : null;
 }
 
 /// <summary>A registered, versioned answer validator. The implementation must match its registry entry.</summary>
@@ -53,6 +64,7 @@ public sealed class ValidatorRegistry
         registry.Register(new EquationAnswerValidator());
         registry.Register(new FactorAnswerValidator());
         registry.Register(new TwoStepAnswerValidator());
+        registry.Register(new BothSidesAnswerValidator());
         return registry;
     }
 

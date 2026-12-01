@@ -13,15 +13,17 @@ export interface Identity {
 }
 
 /** How a question asks for its answer (specs/009 FR-003, specs/010): a + b = ?, x + a = b, or ax = b. */
-export type QuestionForm = "addition" | "unknown-addend" | "unknown-factor" | "two-step";
+export type QuestionForm = "addition" | "unknown-addend" | "unknown-factor" | "two-step" | "both-sides";
 
 export interface InstanceDto {
   identity: Identity;
   skill: string;
   a: number;
   b: number;
-  /** The third number of ax + c = b (specs/011); absent for every other form. */
+  /** The third number of ax + c = b (specs/011) and ax + c = dx + b (specs/012); absent for every other form. */
   c?: number;
+  /** The boxes on the right of ax + c = dx + b (specs/012); absent for every other form. */
+  d?: number;
   prompt: string;
   /** Absent on instances stored before spec 009, which are all addition. */
   form?: QuestionForm;
@@ -135,6 +137,31 @@ export interface TwoStepState {
   solved: boolean;
 }
 
+/** One both-sides explorer state (specs/012): boxes on each pan, loose weights on the left, weights on the right, weights in each group, weights not shared yet, kept, and solved. */
+export interface BothSidesState {
+  leftBoxes: number;
+  rightBoxes: number;
+  left: number;
+  right: number;
+  each: number;
+  loose: number;
+  kept: boolean;
+  solved: boolean;
+}
+
+export interface BothSidesExplorerDto {
+  type: "balance-both-sides-explorer";
+  a: number;
+  c: number;
+  d: number;
+  b: number;
+  /** The boxes that stay on the left once the boxes on the right are off: the number of groups. */
+  groups: number;
+  /** The weight of each side once x is found, for the check. */
+  sides: number;
+  states: BothSidesState[];
+}
+
 export interface TwoStepExplorerDto {
   type: "balance-two-step-explorer";
   a: number;
@@ -178,7 +205,7 @@ export interface PoolDto {
   definition: string;
   version: number;
   /** In the generator's canonical order; `seed` is null for a fixed task. */
-  questions: { seed: string | null; a: number; b: number; c?: number }[];
+  questions: { seed: string | null; a: number; b: number; c?: number; d?: number }[];
 }
 
 /** One question of a self-check (specs/006 contracts/api.md): an identity, never operands. `seed` is absent for a fixed task. */
@@ -204,6 +231,7 @@ export interface AnswerDto {
   a: number;
   b: number;
   c?: number;
+  d?: number;
   answer: { kind: "integer"; value: number };
 }
 
@@ -234,6 +262,7 @@ export interface PracticeApi {
   getBalanceExplorer(a: number, b: number): Promise<BalanceExplorerDto>;
   getSharingExplorer(a: number, b: number): Promise<SharingExplorerDto>;
   getTwoStepExplorer(a: number, c: number, b: number): Promise<TwoStepExplorerDto>;
+  getBothSidesExplorer(a: number, c: number, d: number, b: number): Promise<BothSidesExplorerDto>;
   /** The newest version of every check, by ID (specs/006). */
   getChecks(): Promise<CheckDto[]>;
   getCheck(id: string, version: number): Promise<CheckDto>;

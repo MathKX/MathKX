@@ -63,6 +63,14 @@ public static class StepModels
         "explain.twoStep.share",
         "explain.twoStep.makeGroups",
         "explain.twoStep.solved",
+        "explain.bothSides.show",
+        "explain.bothSides.showOne",
+        "explain.bothSides.takeBoxes",
+        "explain.bothSides.takeBoxesOne",
+        "explain.bothSides.takeAway",
+        "explain.bothSides.share",
+        "explain.bothSides.makeGroups",
+        "explain.bothSides.solved",
     ];
 
     public static bool TryParseKind(string? text, out StepKind kind)
@@ -96,18 +104,20 @@ public static class StepModels
             throw new UnsupportedStepsException(representation, kind);
         }
 
-        return ForValues(instance.A, instance.B, representation, kind, instance.C);
+        return ForValues(instance.A, instance.B, representation, kind, instance.C, instance.D);
     }
 
     /// <summary>
     /// The steps for a question's numbers: the single source for a question's help and explanation and for a lesson's
     /// visual with authored values (specs/003 FR-008), so the two can never disagree. <paramref name="c"/> is the third
-    /// number of a two-step equation (specs/011).
+    /// number of a two-step or both-sides equation (specs/011), and <paramref name="d"/> the boxes on the right of a
+    /// both-sides equation (specs/012).
     /// </summary>
-    public static IReadOnlyList<StepModel> ForValues(int a, int b, string representation, StepKind kind, int? c = null)
+    public static IReadOnlyList<StepModel> ForValues(int a, int b, string representation, StepKind kind, int? c = null, int? d = null)
     {
-        // Only the two-step balance reads c; another representation would explain another equation (PR 65 review).
-        if (c is not null && representation != "balance-two-step")
+        // Only the two-step balance reads c alone, and only the both-sides balance reads d; another representation would
+        // explain another equation (PR 65 review, specs/012).
+        if ((c is not null && d is null && representation != "balance-two-step") || (d is not null && representation != "balance-both-sides"))
         {
             throw new UnsupportedStepsException(representation, kind);
         }
@@ -120,6 +130,7 @@ public static class StepModels
             ("balance", _) => Balance(a, b),
             ("balance-sharing", _) => Sharing(a, b),
             ("balance-two-step", _) when c is int added => TwoStep(a, added, b),
+            ("balance-both-sides", _) when c is int added && d is int right => BothSides(a, added, right, b),
             _ => throw new UnsupportedStepsException(representation, kind),
         };
 
@@ -206,6 +217,33 @@ public static class StepModels
             new(false, V(("left", 0), ("right", rest), ("each", 0), ("loose", rest), ("kept", false), ("groups", false)), new StepText("explain.twoStep.takeAway", V(("a", a), ("c", c), ("rest", rest)))),
             share,
             new(true, V(("left", 0), ("right", rest), ("each", x), ("loose", 0), ("kept", true), ("groups", true), ("x", x)), new StepText("explain.twoStep.solved", V(("a", a), ("b", b), ("c", c), ("x", x)))),
+        ];
+    }
+
+    /// <summary>
+    /// <c>ax + c = dx + b</c> on a balance (specs/012 FR-004): both pans, then <c>d</c> boxes taken off both pans, then
+    /// <c>c</c> weights taken off both pans so the boxes stand alone on the left, then the first round of sharing into
+    /// <c>a − d</c> groups, then one box against one group of <c>x</c>. Only the last step carries <c>x</c>. When one round
+    /// would share every weight (<c>x = 1</c>), the fourth step only marks the empty groups, as in spec 011. Every step
+    /// names the <c>boxes</c> that stay, <c>a − d</c>, which is also the number of groups. One box on the right has its
+    /// own texts, so no learner reads "1 boxes".
+    /// </summary>
+    private static List<Raw> BothSides(int a, int c, int d, int b)
+    {
+        var boxes = a - d;
+        var rest = b - c;
+        var x = rest / boxes;
+        var sides = (a * x) + c;
+        var share = x > 1
+            ? new Raw(false, V(("boxes", boxes), ("leftBoxes", boxes), ("rightBoxes", 0), ("left", 0), ("right", rest), ("each", 1), ("loose", rest - boxes), ("kept", false), ("groups", true)), new StepText("explain.bothSides.share", V(("boxes", boxes), ("rest", rest))))
+            : new Raw(false, V(("boxes", boxes), ("leftBoxes", boxes), ("rightBoxes", 0), ("left", 0), ("right", rest), ("each", 0), ("loose", rest), ("kept", false), ("groups", true)), new StepText("explain.bothSides.makeGroups", V(("boxes", boxes), ("rest", rest))));
+        return
+        [
+            new(false, V(("boxes", boxes), ("leftBoxes", a), ("rightBoxes", d), ("left", c), ("right", b), ("each", 0), ("loose", b), ("kept", false), ("groups", false)), new StepText(d == 1 ? "explain.bothSides.showOne" : "explain.bothSides.show", V(("a", a), ("b", b), ("c", c), ("d", d)))),
+            new(false, V(("boxes", boxes), ("leftBoxes", boxes), ("rightBoxes", 0), ("left", c), ("right", b), ("each", 0), ("loose", b), ("kept", false), ("groups", false)), new StepText(d == 1 ? "explain.bothSides.takeBoxesOne" : "explain.bothSides.takeBoxes", V(("b", b), ("c", c), ("d", d), ("boxes", boxes)))),
+            new(false, V(("boxes", boxes), ("leftBoxes", boxes), ("rightBoxes", 0), ("left", 0), ("right", rest), ("each", 0), ("loose", rest), ("kept", false), ("groups", false)), new StepText("explain.bothSides.takeAway", V(("c", c), ("boxes", boxes), ("rest", rest)))),
+            share,
+            new(true, V(("boxes", boxes), ("leftBoxes", boxes), ("rightBoxes", 0), ("left", 0), ("right", rest), ("each", x), ("loose", 0), ("kept", true), ("groups", true), ("x", x)), new StepText("explain.bothSides.solved", V(("a", a), ("b", b), ("c", c), ("d", d), ("x", x), ("sides", sides)))),
         ];
     }
 

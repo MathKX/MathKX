@@ -98,6 +98,16 @@ describe("repeats", () => {
     expect([...repeats([twoStep("a", 1, 3), twoStep("b", 2, 1), twoStep("c", 3, 3)])]).toEqual(["c"]);
   });
 
+  it("counts a both-sides question with another d as new, and one with the same d as a repeat (specs/012)", () => {
+    const bothSides = (id: string, minute: number, d: number) => {
+      const delivery_ = delivery({ id, startedAt: at(minute), a: 4, b: 9, seed: String(minute) });
+      delivery_.instance.c = 1;
+      delivery_.instance.d = d;
+      return delivery_;
+    };
+    expect([...repeats([bothSides("a", 1, 2), bothSides("b", 2, 1), bothSides("c", 3, 2)])]).toEqual(["c"]);
+  });
+
   it("decides the earlier delivery by start time, not by record position", () => {
     const record = [delivery({ id: "late", startedAt: at(9), a: 3, b: 7 }), delivery({ id: "early", startedAt: at(1), a: 3, b: 7 })];
     expect([...repeats(record)]).toEqual(["late"]);

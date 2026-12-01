@@ -14,8 +14,9 @@ public sealed record InstanceIdentity(string DefinitionId, int Version, Seed? Se
 /// <summary>
 /// A resolved question: presentation data only. There is deliberately no Sum member. <see cref="Form"/> says how A
 /// and B are asked (specs/009 FR-003): <c>A + B = ?</c> for addition, <c>x + A = B</c> for an unknown addend,
-/// <c>Ax = B</c> for an unknown factor (specs/010), and <c>Ax + C = B</c> for a two-step equation (specs/011), the one
-/// form with a third number <see cref="C"/>.
+/// <c>Ax = B</c> for an unknown factor (specs/010), <c>Ax + C = B</c> for a two-step equation (specs/011), and
+/// <c>Ax + C = Dx + B</c> for an equation with x on both sides (specs/012). Only those two forms have a third number
+/// <see cref="C"/>, and only the last a fourth <see cref="D"/>, the boxes on the right.
 /// </summary>
 public sealed record Instance(
     InstanceIdentity Identity,
@@ -26,13 +27,16 @@ public sealed record Instance(
     NamedVersion? Generator,
     NamedVersion Validator,
     string Form = QuestionForms.Addition,
-    int? C = null)
+    int? C = null,
+    int? D = null)
 {
     public string Prompt => Form switch
     {
         QuestionForms.UnknownAddend => string.Create(CultureInfo.InvariantCulture, $"x + {A} = {B}"),
         QuestionForms.UnknownFactor => string.Create(CultureInfo.InvariantCulture, $"{A}x = {B}"),
         QuestionForms.TwoStep => string.Create(CultureInfo.InvariantCulture, $"{A}x + {C} = {B}"),
+        // One box on the right is written x, not 1x (specs/012 edge cases).
+        QuestionForms.BothSides => string.Create(CultureInfo.InvariantCulture, $"{A}x + {C} = {(D == 1 ? "" : D)}x + {B}"),
         _ => string.Create(CultureInfo.InvariantCulture, $"{A} + {B}"),
     };
 }

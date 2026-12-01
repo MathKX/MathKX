@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "algebra.both-sides.within-20",
+  "version": 1,
+  "skill": "algebra.both-sides-equations",
+  "source": "generated",
+  "validator": {
+    "name": "both-sides-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "both-sides",
+    "version": 1,
+    "parameters": {
+      "factor": {
+        "min": 2,
+        "max": 3
+      },
+      "rightBoxes": {
+        "min": 1,
+        "max": 2
+      },
+      "addend": {
+        "min": 1,
+        "max": 5
+      },
+      "unknown": {
+        "min": 1,
+        "max": 5
+      },
+      "total": {
+        "min": 3,
+        "max": 20
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "balance-both-sides"
+    ],
+    "explanation": [
+      "balance-both-sides"
+    ]
+  },
+  "misconceptionCodes": [
+    "both.notShared",
+    "both.ignoredRight",
+    "both.addedBoxes",
+    "both.addedWeights",
+    "both.offByOne",
+    "both.generic"
+  ]
+}

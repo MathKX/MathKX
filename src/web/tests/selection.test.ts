@@ -42,6 +42,21 @@ describe("pairKey", () => {
     expect(pairKey(2, 11, 3)).not.toBe(pairKey(2, 11));
   });
 
+  it("tells both-sides questions apart by d, which differ only in it (specs/012)", () => {
+    expect(pairKey(4, 9, 1, 2)).not.toBe(pairKey(4, 9, 1, 1));
+    expect(pairKey(4, 9, 1, 2)).toBe(pairKey(4, 9, 1, 2));
+    expect(pairKey(4, 9, 1, 2)).not.toBe(pairKey(4, 9, 1));
+  });
+
+  it("chooses a both-sides question outside the window when the first draw differs from it only in d", () => {
+    const pool = [
+      { seed: "1", a: 4, b: 9, c: 1, d: 2 },
+      { seed: "2", a: 4, b: 9, c: 1, d: 1 },
+    ];
+    const choice = choose({ seed: "5", a: 4, b: 9, c: 1, d: 2 }, new Set([pairKey(4, 9, 1, 2)]), pool);
+    expect(choice).toEqual({ kind: "chosen", seed: "2", a: 4, b: 9 });
+  });
+
   it("chooses a two-step question outside the window when the first draw differs from it only in c", () => {
     const pool = [
       { seed: "1", a: 2, b: 11, c: 3 },
