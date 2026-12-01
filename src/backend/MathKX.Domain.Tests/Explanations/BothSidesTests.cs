@@ -284,6 +284,14 @@ public sealed class BothSidesTests
         var practice = Equation(3, 1, 1, 7);
         Assert.False(LessonDisclosure.For(Facts("3x + 1 = x + 7", "4x + 2 = 2x + 8", "2x + 2 = 8", "x = 3"), practice).Discloses);
         Assert.False(LessonDisclosure.For(Facts("4x + 3 = 2x + 9", "3x + 1 = x + 7", "4x + 2 = 2x + 8", "2x + 2 = 8", "x = 3"), practice).Discloses);
+        // With the loose weights off the left, the explorer writes 3x = x + 6; written that way or as 3x + 0 = x + 6, it
+        // has no weights left to take off, so a separate example from 3x + 1 = x + 7 begins another working (PR 66 review).
+        foreach (var weightsOff in new[] { "3x = x + 6", "3x + 0 = x + 6" })
+        {
+            Assert.False(LessonDisclosure.For(Facts("3x + 2 = x + 8", weightsOff, "3x + 1 = x + 7", "2x + 1 = 7", "x = 3"), question).Discloses);
+            Assert.True(LessonDisclosure.For(Facts("3x + 2 = x + 8", weightsOff, "2x = 6", "x = 3"), question).Discloses);
+        }
+
         // Boxes back on the right after the two-step equation begin another working, so the earlier one is not answered.
         Assert.False(LessonDisclosure.For(Facts("4x + 3 = 2x + 9", "2x + 1 = 7", "3x + 1 = x + 7", "2x + 1 = 7", "x = 3"), Equation(4, 3, 2, 9)).Discloses);
 

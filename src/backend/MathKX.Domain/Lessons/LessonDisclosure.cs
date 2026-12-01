@@ -366,7 +366,10 @@ public static partial class LessonDisclosure
             ? (a, c, d, b)
             : null;
 
-    /// <summary><c>ax + c = dx + b</c> as written, with one box on the right written <c>x</c>; null for another expression.</summary>
+    /// <summary>
+    /// <c>ax + c = dx + b</c> as written, with one box on the right written <c>x</c>, and with no loose weights on the left
+    /// written <c>ax = dx + b</c>, as the explorer writes it once they are off (PR 66 review); null for another expression.
+    /// </summary>
     private static (int A, int C, int D, int B)? BothSides(string normalized)
     {
         var match = BothSidesPattern().Match(normalized);
@@ -376,7 +379,8 @@ public static partial class LessonDisclosure
         }
 
         var right = match.Groups[3].Value;
-        return (Number(match.Groups[1].Value), Number(match.Groups[2].Value), right.Length == 0 ? 1 : Number(right), Number(match.Groups[4].Value));
+        var left = match.Groups[2].Success ? Number(match.Groups[2].Value) : 0;
+        return (Number(match.Groups[1].Value), left, right.Length == 0 ? 1 : Number(right), Number(match.Groups[4].Value));
     }
 
     private static int Number(string digits) =>
@@ -391,7 +395,7 @@ public static partial class LessonDisclosure
     [GeneratedRegex(@"^([0-9]{1,9})x\+([0-9]{1,9})=([0-9]{1,9})$", RegexOptions.CultureInvariant)]
     private static partial Regex TwoStepPattern();
 
-    [GeneratedRegex(@"^([0-9]{1,9})x\+([0-9]{1,9})=([0-9]{0,9})x\+([0-9]{1,9})$", RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"^([0-9]{1,9})x(?:\+([0-9]{1,9}))?=([0-9]{0,9})x\+([0-9]{1,9})$", RegexOptions.CultureInvariant)]
     private static partial Regex BothSidesPattern();
 
     [GeneratedRegex("^x=([0-9]{1,9})$", RegexOptions.CultureInvariant)]
