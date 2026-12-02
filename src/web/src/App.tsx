@@ -6,6 +6,7 @@ import { StoreProvider, useStore } from "./state/store";
 import type { Storage } from "./state/storage";
 import type { PersistedState } from "./state/store";
 import { LanguageSwitch } from "./components/LanguageSwitch";
+import { UNKNOWN } from "./components/math/MathExpr";
 import { LessonListPage } from "./pages/LessonListPage";
 import { LessonPage } from "./pages/LessonPage";
 import { PracticePage } from "./pages/PracticePage";
@@ -29,12 +30,25 @@ function Shell({ api }: { api?: PracticeApi }) {
       <a href="#main" className="mkx-skip">
         {translate(lang, "nav.skip")}
       </a>
-      <header className="mkx-container mkx-header">
-        <nav aria-label={translate(lang, "nav.app")} className="mkx-nav">
-          <Link to="/">{translate(lang, "nav.home")}</Link>
-          <Link to="/record">{translate(lang, "nav.record")}</Link>
-        </nav>
-        <LanguageSwitch />
+      <header className="mkx-appbar">
+        <div className="mkx-container mkx-header">
+          <Link to="/" className="mkx-brand">
+            {/* The mark is the unknown's box from the balance, so the name carries the app's own picture of x. */}
+            <span className="mkx-brand__mark" aria-hidden="true">
+              {UNKNOWN}
+            </span>
+            MathKX
+          </Link>
+          <nav aria-label={translate(lang, "nav.app")} className="mkx-nav">
+            <Link to="/" aria-current={route.name === "lessons" || route.name === "lesson" ? "page" : undefined}>
+              {translate(lang, "nav.home")}
+            </Link>
+            <Link to="/record" aria-current={route.name === "record" || route.name === "replay" ? "page" : undefined}>
+              {translate(lang, "nav.record")}
+            </Link>
+          </nav>
+          <LanguageSwitch />
+        </div>
       </header>
       <main id="main" className="mkx-container" lang={lang} data-testid="app-root">
         {route.name === "lessons" ? <LessonListPage {...(api ? { api } : {})} /> : null}
