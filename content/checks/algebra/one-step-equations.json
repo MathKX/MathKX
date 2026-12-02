@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../schemas/self-check.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "algebra.one-step.check",
+  "version": 1,
+  "skill": "algebra.one-step-equations",
+  "title": {
+    "nb": "Likninger med ett steg",
+    "en": "One-step equations"
+  },
+  "scope": {
+    "nb": "Likninger som x + 3 = 9 og 4x = 16",
+    "en": "Equations like x + 3 = 9 and 4x = 16"
+  },
+  "questions": [
+    {
+      "definition": "algebra.one-step.within-10",
+      "version": 1,
+      "seed": "8"
+    },
+    {
+      "definition": "algebra.one-step.to-15",
+      "version": 1,
+      "seed": "4"
+    },
+    {
+      "definition": "algebra.one-step.times",
+      "version": 1,
+      "seed": "4"
+    },
+    {
+      "definition": "algebra.one-step.times",
+      "version": 1,
+      "seed": "8"
+    }
+  ]
+}

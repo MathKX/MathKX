@@ -3,7 +3,7 @@
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { ApiError, type CheckDto, type Identity, type InstanceDto, type LadderEntry, type LessonDetail, type LessonSummary, type PracticeApi, type SkillDto, type StepDto, type StepKind, type ValidationResponse } from "../src/api/types";
+import { ApiError, type AnswerDto, type CheckDto, type Identity, type InstanceDto, type LadderEntry, type LessonDetail, type LessonSummary, type PracticeApi, type SkillDto, type StepDto, type StepKind, type ValidationResponse } from "../src/api/types";
 
 export const LADDER: LadderEntry[] = [
   { definition: "numbers.addition.within-10", version: 1, description: { nb: "Summen er høyst 10.", en: "The sum is at most 10." } },
@@ -514,8 +514,15 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
       calls.push(`getAnswer ${identity.definitionId}@${identity.version} ${identity.seed ?? "-"}`);
       await gate("getAnswer");
       if (options.answerFails) throw new Error("unreachable");
-      const { a, b } = instanceOf(identity);
-      return { identity, a, b, answer: { kind: "integer", value: a + b } };
+      // Every form, with its numbers, as the service answers (specs/013 FR-002).
+      const instance = instanceOf(identity);
+      const { a, b, c = 0, d = 0 } = instance;
+      const form = instance.form ?? "addition";
+      const value = form === "both-sides" ? (b - c) / (a - d) : form === "two-step" ? (b - c) / a : form === "unknown-factor" ? b / a : form === "unknown-addend" ? b - a : a + b;
+      const answer: AnswerDto = { identity, a, b, form, answer: { kind: "integer", value } };
+      if (instance.c !== undefined) answer.c = instance.c;
+      if (instance.d !== undefined) answer.d = instance.d;
+      return answer;
     },
   };
 }

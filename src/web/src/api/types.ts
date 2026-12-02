@@ -232,6 +232,8 @@ export interface AnswerDto {
   b: number;
   c?: number;
   d?: number;
+  /** The question's form, so a check's summary can write a question its run never reached (specs/013 FR-002). */
+  form?: QuestionForm;
   answer: { kind: "integer"; value: number };
 }
 

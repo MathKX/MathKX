@@ -19,24 +19,30 @@ public sealed class CheckQuestionsTests
     private static InstanceIdentity IdentityOf(CheckQuestion question) =>
         new(question.Definition, question.Version, question.Seed is null ? null : Seed.Parse(question.Seed));
 
-    private static List<(int A, int B)> Resolve(ContentCatalog catalog, SelfCheck check)
+    private static List<Instance> Instances(ContentCatalog catalog, SelfCheck check)
     {
         var resolver = new InstanceResolver(catalog, GeneratorRegistry.Default());
-        return check.Questions.Select(q => resolver.Resolve(IdentityOf(q))).Select(i => (i.A, i.B)).ToList();
+        return check.Questions.Select(q => resolver.Resolve(IdentityOf(q))).ToList();
     }
 
-    /// <summary>The questions of a check that repeat an earlier one: the same definition, version, and ordered operands.</summary>
+    private static List<(int A, int B)> Resolve(ContentCatalog catalog, SelfCheck check) =>
+        Instances(catalog, check).Select(i => (i.A, i.B)).ToList();
+
+    /// <summary>
+    /// The questions of a check that repeat an earlier one: the same definition, version, and numbers. Equations count
+    /// their third and fourth numbers too, so 3x + 4 = 13 and 3x + 1 = 13 are different questions (specs/013).
+    /// </summary>
     private static List<string> Repeats(ContentCatalog catalog, SelfCheck check)
     {
-        var resolved = Resolve(catalog, check);
-        var first = new Dictionary<(string, int, int), int>();
+        var resolved = Instances(catalog, check);
+        var first = new Dictionary<(string, int, int, int?, int?), int>();
         var repeats = new List<string>();
         for (var i = 0; i < check.Questions.Count; i++)
         {
-            var key = (check.Questions[i].Key, resolved[i].A, resolved[i].B);
+            var key = (check.Questions[i].Key, resolved[i].A, resolved[i].B, resolved[i].C, resolved[i].D);
             if (first.TryGetValue(key, out var j))
             {
-                repeats.Add($"{check.Key} questions[{i}] is the same question as questions[{j}]: {resolved[i].A} + {resolved[i].B}");
+                repeats.Add($"{check.Key} questions[{i}] is the same question as questions[{j}]: {resolved[i].Prompt}");
             }
             else
             {
@@ -75,6 +81,16 @@ public sealed class CheckQuestionsTests
 
         Assert.Equal([(7, 3), (5, 4), (8, 5), (9, 4)], expected);
         Assert.Equal(expected, Resolve(Catalog, Catalog.Checks[key]));
+    }
+
+    [Theory]
+    [InlineData("algebra.one-step.check@1", "x + 3 = 9", "x + 9 = 14", "4x = 16", "3x = 9")]
+    [InlineData("algebra.two-step.check@1", "3x + 3 = 18", "3x + 4 = 13", "2x + 5 = 15", "3x + 1 = 13")]
+    [InlineData("algebra.both-sides.check@1", "3x + 5 = x + 11", "4x + 1 = x + 13", "5x + 3 = 2x + 12", "3x + 3 = x + 5")]
+    public void The_equation_checks_resolve_to_the_reviewed_questions(string key, params string[] prompts)
+    {
+        // specs/013 FR-004: none of them is an equation a lesson's explorer or worked example shows on its way to x.
+        Assert.Equal(prompts, Instances(Catalog, Catalog.Checks[key]).Select(i => i.Prompt));
     }
 
     [Fact]

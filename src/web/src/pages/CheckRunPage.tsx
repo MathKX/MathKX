@@ -7,6 +7,7 @@ import { practiceApi } from "../api/client";
 import type { PracticeApi } from "../api/types";
 import { IndependentQuestion } from "../components/IndependentQuestion";
 import { SupportedQuestion } from "../components/SupportedQuestion";
+import { formOf } from "../components/math/MathExpr";
 import { PageHeading } from "../components/PageHeading";
 import { translate } from "../i18n";
 import { Link, hasNavigatedInApp } from "../router";
@@ -78,8 +79,11 @@ export function CheckRunPage({ runId, api = practiceApi }: { checkId: string; ru
         <IndependentQuestion
           key={run.position}
           lang={lang}
+          form={formOf(screen.instance)}
           a={screen.instance.a}
           b={screen.instance.b}
+          c={screen.instance.c}
+          d={screen.instance.d}
           position={run.position}
           total={run.questions.length}
           draft={run.resume?.draft ?? ""}

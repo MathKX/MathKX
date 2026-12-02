@@ -576,7 +576,7 @@ test("rejects addition help on an equation definition", async (t) => {
   expectFailure(f.run(), /within-10\.json representations\.help\[0\]: groups needs quantity operand, which the definition does not determine/);
 });
 
-test("rejects equation definitions in a self-check (PR 63 review)", async (t) => {
+test("accepts equation definitions in a self-check now that the check screens draw every form (specs/013)", async (t) => {
   const f = await fixture(t);
   await equations(f);
   await f.write("content/checks/algebra/one-step-equations.json", {
@@ -585,7 +585,7 @@ test("rejects equation definitions in a self-check (PR 63 review)", async (t) =>
     skill: "algebra.one-step-equations",
     questions: [{ definition: "algebra.one-step.within-10", version: 1, seed: "3" }, { definition: "algebra.one-step.to-15", version: 1, seed: "4" }],
   });
-  expectFailure(f.run(), /one-step-equations\.json questions\[0\]\.definition: algebra\.one-step\.within-10@1 asks unknown-addend questions; a self-check can only ask addition questions for now/);
+  expectPass(f.run());
 });
 
 test("rejects a generated definition with an instance and a fixed one with a generator", async (t) => {
@@ -1086,10 +1086,10 @@ test("accepts a directive inside a list item and a longer closing fence", async 
 // ---------------------------------------------------------------------------------------------
 // specs/006: self-checks (contracts/check-content.md). The file kind, its schema, and the cross-file rules (US3).
 
-test("passes the repository's own content and counts its check", () => {
+test("passes the repository's own content and counts its checks", () => {
   const result = spawnSync(process.execPath, [validator], { encoding: "utf8", timeout: 30000 });
   assert.ifError(result.error);
-  expectPass({ status: result.status, output: result.stdout + result.stderr }, /Content validation passed: .*\d+ definition\(s\), 1 check\(s\), /);
+  expectPass({ status: result.status, output: result.stdout + result.stderr }, /Content validation passed: .*\d+ definition\(s\), 4 check\(s\), /);
 });
 
 test("dispatches a check file to the self-check schema and reports its violations with the path", async (t) => {

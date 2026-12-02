@@ -3,6 +3,7 @@ using MathKX.Domain.Content;
 using MathKX.Domain.Generators;
 using MathKX.Domain.Instances;
 using MathKX.Domain.Results;
+using MathKX.Domain.Validators;
 
 namespace MathKX.Api.Dto;
 
@@ -163,7 +164,9 @@ public sealed record CheckDto(string Id, int Version, string Skill, LocalizedDto
 public sealed record CheckQuestionDto(string Definition, int Version, string? Seed);
 
 /// <summary>The answer to one question and the operands it belongs to; requested only by the check summary (specs/006).</summary>
-public sealed record AnswerDto(IdentityDto Identity, int A, int B, AnswerValueDto Answer, int? C = null, int? D = null);
+/// <summary>The correct answer of a question, with its form and every number, so a summary can write a question the run
+/// never reached (specs/013 FR-002).</summary>
+public sealed record AnswerDto(IdentityDto Identity, int A, int B, AnswerValueDto Answer, int? C = null, int? D = null, string Form = QuestionForms.Addition);
 
 public sealed record AnswerValueDto(string Kind, int Value);
 

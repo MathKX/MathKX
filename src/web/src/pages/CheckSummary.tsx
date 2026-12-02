@@ -6,8 +6,9 @@
 // percentage, streak, time, or mastery word.
 import { useEffect, useRef, useState } from "react";
 import { Button, Heading, Paragraph } from "@digdir/designsystemet-react";
-import type { Identity, InstanceDto, PracticeApi, StepDto } from "../api/types";
+import type { Identity, InstanceDto, PracticeApi, QuestionForm, StepDto } from "../api/types";
 import { StepPanel } from "../components/StepPanel";
+import { formOf, writtenQuestion } from "../components/math/MathExpr";
 import { formatDate, translate, translateCode, type Lang } from "../i18n";
 import { Link, hasNavigatedInApp } from "../router";
 import { summarizeRun, type CheckQuestionRef, type CheckRun } from "../state/checks";
@@ -24,11 +25,27 @@ const GROUPS: { group: Group; key: string }[] = [
 /** A fetched value: still loading, the confirmed value, or unavailable (failed, or for other operands). */
 type Fetched<T> = { kind: "loading" } | { kind: "matched"; value: T } | { kind: "unavailable" };
 
+/** A question's numbers: a and b, and an equation's third and fourth when it has them (specs/011, 012). */
+interface Numbers {
+  a: number;
+  b: number;
+  c?: number | undefined;
+  d?: number | undefined;
+}
+
+/** The same question: every number agrees, so content that now gives another equation never shows its working (R11). */
+const sameNumbers = (x: Numbers, y: Numbers) => x.a === y.a && x.b === y.b && x.c === y.c && x.d === y.d;
+
+/** The question as My work writes it, in its own form (specs/013 FR-001). */
+function Expression({ form, numbers, lang }: { form: QuestionForm; numbers: Numbers; lang: Lang }) {
+  return <strong data-testid="check-expression">{writtenQuestion(lang, form, numbers.a, numbers.b, numbers.c, numbers.d)}</strong>;
+}
+
 /**
  * The explanation of one question: offered only when its identity still resolves to the operands it is shown with,
  * the recorded ones for a reached question, or its answer response's for an unreached one (research R11).
  */
-function Explanation({ identity, a, b, lang, api }: { identity: Identity; a: number; b: number; lang: Lang; api: PracticeApi }) {
+function Explanation({ identity, numbers, lang, api }: { identity: Identity; numbers: Numbers; lang: Lang; api: PracticeApi }) {
   const [instance, setInstance] = useState<Fetched<InstanceDto>>({ kind: "loading" });
   const [open, setOpen] = useState(false);
   const [steps, setSteps] = useState<StepDto[]>([]);
@@ -38,13 +55,15 @@ function Explanation({ identity, a, b, lang, api }: { identity: Identity; a: num
   useEffect(() => {
     let live = true;
     api.getInstance(definitionId, version, seed ?? null).then(
-      (resolved) => live && setInstance(resolved.a === a && resolved.b === b ? { kind: "matched", value: resolved } : { kind: "unavailable" }),
+      (resolved) => live && setInstance(sameNumbers(resolved, numbers) ? { kind: "matched", value: resolved } : { kind: "unavailable" }),
       () => live && setInstance({ kind: "unavailable" }),
     );
     return () => {
       live = false;
     };
-  }, [api, definitionId, version, seed, a, b]);
+    // The numbers are compared by value: a new object with the same numbers fetches nothing again.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [api, definitionId, version, seed, numbers.a, numbers.b, numbers.c, numbers.d]);
 
   const fetchStep = async (resolved: InstanceDto, index: number) => {
     try {
@@ -83,19 +102,18 @@ function CorrectAnswer({ delivery, lang, api }: { delivery: Delivery; lang: Lang
   const correct = delivery.events.find((e) => e.type === "submission" && e.status === "correct");
   const known = correct?.type === "submission" ? correct.value : null;
   const [answer, setAnswer] = useState<Fetched<number>>(known === null ? { kind: "loading" } : { kind: "matched", value: known });
-  const { a, b } = delivery.instance;
 
   useEffect(() => {
     if (known !== null) return;
     let live = true;
     api.getAnswer(identityOf(delivery)).then(
-      (response) => live && setAnswer(response.a === a && response.b === b ? { kind: "matched", value: response.answer.value } : { kind: "unavailable" }),
+      (response) => live && setAnswer(sameNumbers(response, delivery.instance) ? { kind: "matched", value: response.answer.value } : { kind: "unavailable" }),
       () => live && setAnswer({ kind: "unavailable" }),
     );
     return () => {
       live = false;
     };
-  }, [api, delivery, known, a, b]);
+  }, [api, delivery, known]);
 
   if (answer.kind === "loading") return null;
   if (answer.kind === "unavailable") return <Paragraph data-testid="check-answer-unavailable">{translate(lang, "check.answerUnavailable")}</Paragraph>;
@@ -110,11 +128,11 @@ function yourAnswer(delivery: Delivery, lang: Lang): string {
 }
 
 function SummaryQuestion({ delivery, position, group, lang, api }: { delivery: Delivery; position: number; group: Group | "supported" | "notAnswered"; lang: Lang; api: PracticeApi }) {
-  const { a, b } = delivery.instance;
+  const { instance } = delivery;
   return (
     <li className="mkx-check-question" data-testid="check-question" data-position={position}>
       <Paragraph>
-        <strong data-testid="check-expression">{translate(lang, "record.question", { a, b })}</strong>
+        <Expression form={formOf(instance)} numbers={instance} lang={lang} />
         {group === "revisit" ? (
           <>
             {" "}
@@ -128,7 +146,7 @@ function SummaryQuestion({ delivery, position, group, lang, api }: { delivery: D
       {group === "supported" ? <Paragraph data-testid="check-outcome">{translateCode(lang, "outcome", derive(delivery).outcome)}</Paragraph> : null}
       <Paragraph data-testid="check-your-answer">{yourAnswer(delivery, lang)}</Paragraph>
       <CorrectAnswer delivery={delivery} lang={lang} api={api} />
-      <Explanation identity={identityOf(delivery)} a={a} b={b} lang={lang} api={api} />
+      <Explanation identity={identityOf(delivery)} numbers={instance} lang={lang} api={api} />
     </li>
   );
 }
@@ -139,7 +157,7 @@ function SummaryQuestion({ delivery, position, group, lang, api }: { delivery: D
  * by its position only. While it loads nothing is shown.
  */
 function UnreachedQuestion({ question, position, lang, api }: { question: CheckQuestionRef; position: number; lang: Lang; api: PracticeApi }) {
-  const [answer, setAnswer] = useState<Fetched<{ a: number; b: number; value: number }>>({ kind: "loading" });
+  const [answer, setAnswer] = useState<Fetched<{ form: QuestionForm; numbers: Numbers; value: number }>>({ kind: "loading" });
   const { definitionId, version, seed } = question;
 
   useEffect(() => {
@@ -147,7 +165,8 @@ function UnreachedQuestion({ question, position, lang, api }: { question: CheckQ
     const identity: Identity = { definitionId, version };
     if (seed !== undefined) identity.seed = seed;
     api.getAnswer(identity).then(
-      (response) => live && setAnswer({ kind: "matched", value: { a: response.a, b: response.b, value: response.answer.value } }),
+      (response) =>
+        live && setAnswer({ kind: "matched", value: { form: formOf(response), numbers: { a: response.a, b: response.b, c: response.c, d: response.d }, value: response.answer.value } }),
       () => live && setAnswer({ kind: "unavailable" }),
     );
     return () => {
@@ -163,15 +182,15 @@ function UnreachedQuestion({ question, position, lang, api }: { question: CheckQ
       </li>
     );
   }
-  const { a, b, value } = answer.value;
+  const { form, numbers, value } = answer.value;
   return (
     <li className="mkx-check-question" data-testid="check-question" data-position={position}>
       <Paragraph>
-        <strong data-testid="check-expression">{translate(lang, "record.question", { a, b })}</strong>
+        <Expression form={form} numbers={numbers} lang={lang} />
       </Paragraph>
       <Paragraph data-testid="check-your-answer">{translate(lang, "check.noAnswer")}</Paragraph>
       <Paragraph data-testid="check-correct-answer">{translate(lang, "check.correctAnswer", { a: value })}</Paragraph>
-      <Explanation identity={question} a={a} b={b} lang={lang} api={api} />
+      <Explanation identity={question} numbers={numbers} lang={lang} api={api} />
     </li>
   );
 }
