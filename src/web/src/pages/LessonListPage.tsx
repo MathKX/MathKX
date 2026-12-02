@@ -22,16 +22,21 @@ export function LessonListPage({ api = practiceApi }: { api?: PracticeApi }) {
     };
   }, [api]);
   return (
-    <section className="mkx-prose" data-testid="lesson-list">
+    <section className="mkx-lesson-list" data-testid="lesson-list">
       <Heading level={1} data-size="lg">
         {translate(lang, "lesson.listTitle")}
       </Heading>
       {lessons === null ? <Paragraph>{translate(lang, "lesson.loading")}</Paragraph> : null}
-      <ul>
+      <ul className="mkx-lesson-cards">
         {lessons?.map((lesson) => (
-          <li key={lesson.id}>
-            <Link to={`/lessons/${encodeURIComponent(lesson.id)}`}>{lesson.titles[lang]}</Link>{" "}
-            <span className="mkx-status">{translate(lang, `lesson.status.${lesson.status}`)}</span>
+          // The title is the link; the whole card answers to it, and the status stays outside the link's name.
+          <li key={lesson.id} className="mkx-lesson-card">
+            <Link to={`/lessons/${encodeURIComponent(lesson.id)}`} className="mkx-lesson-card__link">
+              {lesson.titles[lang]}
+            </Link>{" "}
+            <span className="mkx-status" data-status={lesson.status}>
+              {translate(lang, `lesson.status.${lesson.status}`)}
+            </span>
           </li>
         ))}
       </ul>

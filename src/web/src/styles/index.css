@@ -33,10 +33,12 @@
   @media (min-width: 46rem) {
     :root { --mkx-gutter: 2rem; }
   }
-  html { -webkit-text-size-adjust: 100%; scroll-padding-top: 5rem; }
+  /* A calm, tinted page (direction A, 2026-12-02): the work sits on white cards above it. The html element carries
+     it too, so the tint reaches the bottom of a short page. */
+  html { -webkit-text-size-adjust: 100%; scroll-padding-top: 5rem; background: var(--ds-color-accent-surface-tinted); }
   body {
     margin: 0;
-    background: var(--ds-color-neutral-background-default);
+    background: var(--ds-color-accent-surface-tinted);
     color: var(--ds-color-neutral-text-default);
     font-family: var(--font-sans);
     line-height: 1.5;
@@ -73,8 +75,41 @@
   }
 
   /* Header and navigation */
-  .mkx-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; padding-block: 0.75rem; }
-  .mkx-nav { display: flex; gap: 1rem; }
+  .mkx-appbar { background: var(--ds-color-neutral-surface-default); border-bottom: 1px solid var(--ds-color-accent-border-subtle); }
+  .mkx-header { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.5rem; padding-block: 0.5rem; }
+  .mkx-brand { display: inline-flex; align-items: center; gap: 0.6rem; min-height: var(--mkx-target); font-size: 1.25rem; font-weight: 700; letter-spacing: 0.01em; color: var(--ds-color-accent-text-default); text-decoration: none; }
+  .mkx-brand__mark { display: inline-grid; place-items: center; width: 1.9rem; height: 1.9rem; border-radius: 0.4rem; background: var(--ds-color-ochre-surface-active); border: 2px solid var(--ds-color-ochre-border-strong); color: var(--ds-color-ochre-text-default); font: italic 700 1.15rem/1 Georgia, "Times New Roman", serif; }
+  .mkx-nav { display: flex; flex-wrap: wrap; gap: 0.25rem; margin-inline-end: auto; }
+  .mkx-nav a { display: inline-flex; align-items: center; min-height: var(--mkx-target); padding-inline: 0.75rem; border-radius: 0.5rem; color: var(--ds-color-neutral-text-default); text-decoration: none; }
+  .mkx-nav a:hover { background: var(--ds-color-accent-surface-tinted); }
+  .mkx-nav a[aria-current="page"] { background: var(--ds-color-accent-surface-tinted); color: var(--ds-color-accent-text-default); font-weight: 600; }
+  /* On a phone: the name and the navigation share the first row, the languages take the second. */
+  @media (max-width: 45.99rem) {
+    .mkx-header { column-gap: 0.75rem; padding-bottom: 0.75rem; }
+    .mkx-language { order: 3; flex-basis: 100%; }
+    .mkx-nav a { padding-inline: 0.6rem; }
+  }
+  main.mkx-container { padding-block: 2rem 4rem; }
+  main h1 { margin-bottom: 0.75rem; }
+
+  /* Cards: the white surface that holds a question, a lesson, a lesson in the list, or a skill in "My work". */
+  .mkx-exercise, .mkx-lesson, .mkx-lesson-card, .mkx-skill {
+    background: var(--ds-color-neutral-surface-default);
+    border: 1px solid var(--ds-color-accent-border-subtle);
+    border-radius: 1rem;
+  }
+
+  /* The lesson list (direction A): one card per lesson; the title link covers the card. */
+  .mkx-lesson-cards { list-style: none; margin: 1.5rem 0 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); }
+  .mkx-lesson-card { position: relative; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 1rem; min-height: 8rem; padding: 1.25rem; border-inline-start: 0.4rem solid var(--ds-color-accent-base-default); transition: border-color 150ms, background-color 150ms; }
+  .mkx-lesson-card:hover { border-color: var(--ds-color-accent-border-default); border-inline-start-color: var(--ds-color-accent-base-default); }
+  .mkx-lesson-card:has(.mkx-lesson-card__link:focus-visible) { outline: 2px solid var(--ds-color-accent-border-strong); outline-offset: 2px; }
+  .mkx-lesson-card__link { font-size: 1.2rem; font-weight: 600; line-height: 1.3; color: var(--ds-color-accent-text-default); text-decoration: none; }
+  .mkx-lesson-card__link::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+  .mkx-lesson-card__link:focus-visible { box-shadow: none; outline: none; }
+  .mkx-status { font-size: 0.85rem; font-weight: 600; padding: 0.15rem 0.6rem; border-radius: 999px; background: var(--ds-color-neutral-surface-tinted); color: var(--ds-color-neutral-text-default); }
+  .mkx-status[data-status="draft"] { background: var(--ds-color-ochre-surface-tinted); color: var(--ds-color-ochre-text-default); }
+  .mkx-status[data-status="pilot"] { background: var(--ds-color-accent-surface-tinted); color: var(--ds-color-accent-text-default); }
   .mkx-skip { position: absolute; left: -999px; top: 0; }
   .mkx-skip:focus { left: 1rem; top: 1rem; background: var(--ds-color-neutral-background-default); padding: 0.5rem 1rem; z-index: 10; }
   .mkx-language { display: flex; gap: 0.25rem; }
@@ -82,11 +117,11 @@
   .mkx-language__button[aria-pressed="true"] { background: var(--ds-color-accent-surface-default); font-weight: 600; }
 
   /* Exercise */
-  .mkx-exercise { max-width: 46rem; display: grid; gap: 1rem; }
+  .mkx-exercise { max-width: 46rem; display: grid; gap: 1.25rem; padding: clamp(1.25rem, 4vw, 2rem); margin-block: 1rem; }
   .mkx-answer-form { display: grid; gap: 0.75rem; max-width: 20rem; }
   .mkx-controls { display: flex; flex-wrap: wrap; gap: 0.5rem; }
   .mkx-result:focus { outline: none; }
-  .mkx-step-panel { display: grid; gap: 0.75rem; padding: 1rem; border: 1px solid var(--ds-color-neutral-border-subtle); border-radius: 0.75rem; }
+  .mkx-step-panel { display: grid; gap: 0.75rem; padding: 1rem; border: 1px solid var(--ds-color-accent-border-subtle); border-radius: 0.75rem; background: var(--ds-color-accent-background-tinted); }
   .mkx-step-count { font-weight: 600; margin-inline-end: 0.5rem; }
 
   /* Counters and groups */
@@ -111,8 +146,9 @@
   .mkx-tags { display: flex; flex-wrap: wrap; gap: 0.35rem; list-style: none; margin: 0.25rem 0 0; padding: 0; }
   .mkx-tag { font-size: 0.85rem; padding: 0.1rem 0.5rem; border-radius: 999px; background: var(--ds-color-neutral-surface-hover); }
   /* specs/004 "My work": one section per skill, the question list behind a native disclosure */
+  .mkx-skill { padding: 1.25rem; }
   .mkx-skill > * + * { margin-top: 0.5rem; }
-  .mkx-skill + .mkx-skill { margin-top: 1.75rem; }
+  .mkx-skill + .mkx-skill { margin-top: 1rem; }
   .mkx-page-heading:focus-visible { outline: 2px solid var(--ds-color-accent-border-strong, #2a5db0); outline-offset: 2px; }
   .mkx-page-heading:focus:not(:focus-visible) { outline: none; }
   .mkx-record__meta { display: block; font-size: 0.9rem; color: var(--ds-color-neutral-text-subtle); }
@@ -136,7 +172,9 @@
   .mkx-lesson-image { max-width: 100%; height: auto; }
   .mkx-math-display { overflow-x: auto; }
   .mkx-math-display math { font-size: 1.15em; }
-  .mkx-example { padding: 1rem; border: 2px solid var(--ds-color-accent-border-default, #6b8fd6); border-inline-start-width: 0.4rem; border-radius: 0.75rem; }
+  .mkx-lesson { max-width: 48rem; padding: clamp(1.25rem, 4vw, 2.5rem); }
+  .mkx-lesson .mkx-explorer, .mkx-lesson .mkx-balance { padding: 1rem; border-radius: 0.75rem; background: var(--ds-color-accent-background-tinted); }
+  .mkx-example { padding: 1rem; border: 1px solid var(--ds-color-accent-border-subtle); border-inline-start: 0.4rem solid var(--ds-color-accent-base-default); border-radius: 0.75rem; background: var(--ds-color-accent-background-tinted); }
   .mkx-example > * + * { margin-top: 0.75rem; }
   .mkx-table-scroll { overflow-x: auto; max-width: 100%; }
   .mkx-table-scroll:focus-visible { outline: 2px solid var(--ds-color-accent-border-strong, #2a5db0); outline-offset: 2px; }

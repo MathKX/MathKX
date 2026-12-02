@@ -63,9 +63,11 @@ interface LinkProps {
   "data-testid"?: string;
   /** When the visible text alone does not name the target (a question's link names its date too). */
   "aria-label"?: string;
+  /** "page" on the navigation link for the section the learner is in. */
+  "aria-current"?: "page" | undefined;
 }
 
-export function Link({ to, children, className, onActivate, "data-testid": testId, "aria-label": label }: LinkProps) {
+export function Link({ to, children, className, onActivate, "data-testid": testId, "aria-label": label, "aria-current": current }: LinkProps) {
   const { navigate } = useRouter();
   const onClick = (event: MouseEvent<HTMLAnchorElement>) => {
     if (event.defaultPrevented) return;
@@ -75,7 +77,7 @@ export function Link({ to, children, className, onActivate, "data-testid": testI
     navigate(to);
   };
   return (
-    <a href={to} onClick={onClick} className={className} data-testid={testId} aria-label={label}>
+    <a href={to} onClick={onClick} className={className} data-testid={testId} aria-label={label} aria-current={current}>
       {children}
     </a>
   );
