@@ -10,6 +10,7 @@ import { QuestionPrompt, formOf } from "../components/math/MathExpr";
 import { PageHeading } from "../components/PageHeading";
 import { formatDate, translate, translateCode } from "../i18n";
 import { Link, useRouter } from "../router";
+import { sameQuestion } from "../state/observations";
 import { derive } from "../state/outcomes";
 import { inProgress, repeatKind, repeats, revealsWithoutCorrect } from "../state/progress";
 import { useStore } from "../state/store";
@@ -35,7 +36,7 @@ export function ReplayPage({ deliveryId, api = practiceApi }: { deliveryId: stri
     if (!identity) return;
     let live = true;
     api.getInstance(identity.definitionId, identity.version, identity.seed ?? null).then(
-      (instance) => live && setShown(instance.a === identity.a && instance.b === identity.b && instance.c === identity.c && instance.d === identity.d ? "matched" : "unavailable"),
+      (instance) => live && setShown(sameQuestion(instance, identity) ? "matched" : "unavailable"),
       () => live && setShown("unavailable"),
     );
     return () => {

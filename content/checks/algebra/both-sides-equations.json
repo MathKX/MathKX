@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../schemas/self-check.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "algebra.both-sides.check",
+  "version": 1,
+  "skill": "algebra.both-sides-equations",
+  "title": {
+    "nb": "Likninger med x på begge sider",
+    "en": "Equations with x on both sides"
+  },
+  "scope": {
+    "nb": "Likninger som 3x + 5 = x + 11",
+    "en": "Equations like 3x + 5 = x + 11"
+  },
+  "questions": [
+    {
+      "definition": "algebra.both-sides.within-20",
+      "version": 1,
+      "seed": "8"
+    },
+    {
+      "definition": "algebra.both-sides.within-20",
+      "version": 1,
+      "seed": "3"
+    },
+    {
+      "definition": "algebra.both-sides.within-20",
+      "version": 1,
+      "seed": "7"
+    },
+    {
+      "definition": "algebra.both-sides.within-20",
+      "version": 1,
+      "seed": "2"
+    }
+  ]
+}

@@ -6,12 +6,17 @@ import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent 
 import { Button, Heading, Paragraph, Textfield } from "@digdir/designsystemet-react";
 import { translate, translateCode, type Lang } from "../i18n";
 import type { CheckScreen } from "../state/store";
-import { AdditionPrompt } from "./math/MathExpr";
+import type { QuestionForm } from "../api/types";
+import { QuestionPrompt } from "./math/MathExpr";
 
 export interface IndependentQuestionProps {
   lang: Lang;
+  /** The question in its own form (specs/013 FR-001): addition or any equation. */
+  form: QuestionForm;
   a: number;
   b: number;
+  c?: number | undefined;
+  d?: number | undefined;
   position: number;
   total: number;
   draft: string;
@@ -81,7 +86,7 @@ export function IndependentQuestion(props: IndependentQuestionProps) {
     <div className="mkx-exercise" data-testid="independent-question">
       <Paragraph data-testid="check-mode">{translate(lang, "check.modeIndependent")}</Paragraph>
       <Paragraph data-testid="check-position">{translate(lang, "check.position", { n: props.position, total: props.total })}</Paragraph>
-      <AdditionPrompt ref={promptRef} a={props.a} b={props.b} lang={lang} />
+      <QuestionPrompt ref={promptRef} form={props.form} a={props.a} b={props.b} c={props.c} d={props.d} lang={lang} />
 
       <form onSubmit={onSubmit} className="mkx-answer-form" noValidate>
         <Textfield

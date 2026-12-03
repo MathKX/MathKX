@@ -261,14 +261,19 @@ public sealed class ContractTests : IClassFixture<WebApplicationFactory<Program>
         """;
 
     [Fact]
-    public async Task The_check_list_is_the_pilot_with_identities_only()
+    public async Task The_check_list_is_the_pilot_and_the_equation_checks_with_identities_only()
     {
         using var client = _factory.CreateClient();
         var body = await client.GetStringAsync("/api/checks");
 
         using var list = JsonDocument.Parse(body);
         using var pilot = JsonDocument.Parse(PilotCheck);
-        var check = Assert.Single(list.RootElement.EnumerateArray().ToList());
+        var checks = list.RootElement.EnumerateArray().ToList();
+        // The pilot and one check per equation skill (specs/013 FR-004).
+        Assert.Equal(
+            ["algebra.both-sides-equations", "algebra.one-step-equations", "algebra.two-step-equations", "numbers.addition-within-20"],
+            checks.Select(c => c.GetProperty("skill").GetString()).Order(StringComparer.Ordinal));
+        var check = Assert.Single(checks, c => c.GetProperty("id").GetString() == "numbers.addition.check-within-20");
         Assert.True(JsonElement.DeepEquals(pilot.RootElement, check), check.GetRawText());
         Assert.DoesNotContain(PropertyNames(body), name => name is "answer" or "sum" or "a" or "b");
     }
@@ -308,6 +313,26 @@ public sealed class ContractTests : IClassFixture<WebApplicationFactory<Program>
         Assert.Equal(b, root.GetProperty("b").GetInt32());
         Assert.Equal("integer", root.GetProperty("answer").GetProperty("kind").GetString());
         Assert.Equal(value, root.GetProperty("answer").GetProperty("value").GetInt32());
+        Assert.Equal("addition", root.GetProperty("form").GetString());
+    }
+
+    [Theory]
+    [InlineData("algebra.one-step.within-10", "8", "unknown-addend", 3, 9, null, null, 6)] // x + 3 = 9
+    [InlineData("algebra.one-step.times", "4", "unknown-factor", 4, 16, null, null, 4)] // 4x = 16
+    [InlineData("algebra.two-step.within-20", "3", "two-step", 3, 13, 4, null, 3)] // 3x + 4 = 13
+    [InlineData("algebra.both-sides.within-20", "8", "both-sides", 3, 11, 5, 1, 3)] // 3x + 5 = x + 11
+    public async Task An_equation_answer_names_its_form_and_every_number(string definition, string seed, string form, int a, int b, int? c, int? d, int value)
+    {
+        // A check's summary writes a question the run never reached from this response alone (specs/013 FR-002).
+        using var client = _factory.CreateClient();
+        using var answer = JsonDocument.Parse(await client.GetStringAsync($"/api/instances/{definition}/1/{seed}/answer"));
+        var root = answer.RootElement;
+
+        Assert.Equal(form, root.GetProperty("form").GetString());
+        Assert.Equal((a, b), (root.GetProperty("a").GetInt32(), root.GetProperty("b").GetInt32()));
+        Assert.Equal(c, root.TryGetProperty("c", out var cc) && cc.ValueKind == JsonValueKind.Number ? cc.GetInt32() : null);
+        Assert.Equal(d, root.TryGetProperty("d", out var dd) && dd.ValueKind == JsonValueKind.Number ? dd.GetInt32() : null);
+        Assert.Equal(value, root.GetProperty("answer").GetProperty("value").GetInt32());
     }
 
     [Theory]
@@ -328,7 +353,7 @@ public sealed class ContractTests : IClassFixture<WebApplicationFactory<Program>
     {
         using var client = _factory.CreateClient();
         using var health = JsonDocument.Parse(await client.GetStringAsync("/api/health"));
-        Assert.Equal(1, health.RootElement.GetProperty("checks").GetInt32());
+        Assert.Equal(4, health.RootElement.GetProperty("checks").GetInt32());
     }
 
     private static async Task<JsonDocument> Validate(HttpClient client, string definitionId, int version, string? seed, string text, string? submissionId = null)

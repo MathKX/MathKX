@@ -49,7 +49,11 @@ public sealed class ContentCatalogTests
     {
         var catalog = ContentLoader.Load(RepositoryContent.Root);
 
-        var check = Assert.Single(catalog.Checks).Value;
+        // The pilot addition check and one check per equation skill (specs/013).
+        Assert.Equal(
+            ["algebra.both-sides.check@1", "algebra.one-step.check@1", "algebra.two-step.check@1", "numbers.addition.check-within-20@1"],
+            catalog.Checks.Keys.Order(StringComparer.Ordinal));
+        var check = catalog.Checks["numbers.addition.check-within-20@1"];
         Assert.Equal("numbers.addition.check-within-20@1", check.Key);
         Assert.Equal("numbers.addition-within-20", check.Skill);
         Assert.Equal(new Localized("Tiervenner og addisjon", "Number bonds and addition"), check.Title);
@@ -77,10 +81,12 @@ public sealed class ContentCatalogTests
 
         var catalog = ContentLoader.Load(temp.Root);
 
-        Assert.Equal(2, catalog.Checks.Count);
-        var latest = Assert.Single(catalog.LatestChecks());
+        Assert.Equal(5, catalog.Checks.Count);
+        var latest = Assert.Single(catalog.LatestChecks(), c => c.Id == "numbers.addition.check-within-20");
         Assert.Equal("numbers.addition.check-within-20@2", latest.Key);
-        Assert.Equal(["numbers.addition.check-within-20@1"], ContentLoader.Load(RepositoryContent.Root).LatestChecks().Select(c => c.Key));
+        Assert.Equal(
+            ["algebra.both-sides.check@1", "algebra.one-step.check@1", "algebra.two-step.check@1", "numbers.addition.check-within-20@1"],
+            ContentLoader.Load(RepositoryContent.Root).LatestChecks().Select(c => c.Key).Order(StringComparer.Ordinal));
     }
 
     [Fact]

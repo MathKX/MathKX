@@ -109,7 +109,7 @@ Pilot components: `ten-frame-explorer` (`start` 0–10), `groups` (`a`, `b` 1–
 
 `balance-explorer` (`a` 1–9, `b` 2–15) shows $x + a = b$ on a balance scale; the learner takes weights off either pan and sees the scale tip or stay level (specs/008). `b` must be greater than `a`, so that $x$ is at least 1; `a="5" b="5"` is rejected.
 
-Equations (specs/009): the generator `unknown-addend@1` makes $x + a = b$ from the parameters `addend` ($a$), `unknown` ($x$), and `total` ($b$); the validator `equation-answer@1` judges $x$ and emits `eq.added`, `eq.total`, `eq.addend`, `eq.offByOne`, and `eq.generic`; the representation `balance` (addend 1–9, unknown 1–14, total 2–15) gives the help and explanation. The validator decides how practice asks the question, so an equation definition needs no other field; pairing a validator with a generator of another form is an error. Self-checks ask addition only for now, so a check may not list an equation definition. `content/exercises/algebra/within-10.json` is the reference.
+Equations (specs/009): the generator `unknown-addend@1` makes $x + a = b$ from the parameters `addend` ($a$), `unknown` ($x$), and `total` ($b$); the validator `equation-answer@1` judges $x$ and emits `eq.added`, `eq.total`, `eq.addend`, `eq.offByOne`, and `eq.generic`; the representation `balance` (addend 1–9, unknown 1–14, total 2–15) gives the help and explanation. The validator decides how practice asks the question, so an equation definition needs no other field; pairing a validator with a generator of another form is an error. A self-check may list equation definitions of any form ([spec 013](../specs/013-equation-checks/spec.md)). `content/exercises/algebra/within-10.json` is the reference.
 
 Equations $ax = b$ (specs/010): the generator `unknown-factor@1` (parameters `factor`, `unknown`, `product`), the validator `factor-answer@1` (form `unknown-factor`; codes `fac.multiplied`, `fac.total`, `fac.subtracted`, `fac.factor`, `fac.offByOne`, `fac.generic`), and the representation `balance-sharing` (factor 2–4, unknown 1–5, product 2–20) for help and explanation; `content/exercises/algebra/times.json` is the reference. `balance-sharing-explorer` (`a` 2–4, `b` 2–20) shows $ax = b$ as $a$ boxes and $b$ weights that the learner shares into equal groups; `b` must be `a` times a whole number from 1 to 5, so `a="3" b="10"` is rejected.
 
@@ -221,7 +221,7 @@ A self-check ("Check my understanding", [spec 006](../specs/006-self-checks/spec
 | `questions[].definition`, `.version` | A pilot exercise definition at that version |
 | `questions[].seed` | For a generated definition, the decimal seed of the question; omitted for a fixed task |
 
-A question is an identity, never operands or an answer.
+A question is an identity, never operands or an answer. Any question form may be listed: the check screens and the summary write each question as practice and My work do (specs/013). `content/checks/algebra/both-sides-equations.json` is an equation check.
 
 **Finding a seed.** Read the definition's pool from the service, `GET /api/definitions/{id}/{version}/pool`. It lists every question the definition admits, each with the smallest seed that gives it. Pick the questions you want and copy their seeds. In the pilot, seed `22` of `numbers.addition.within-10@1` is 7 + 3, and seed `105` of `numbers.addition.crossing-ten@1` is 8 + 5. A fixed task such as `numbers.addition.four-plus-four@1` is one question and takes no seed.
 
@@ -240,7 +240,7 @@ A question is an identity, never operands or an answer.
 
 The service checks the skill, the definitions, and the seeds again when it loads content, and does not start if one is wrong.
 
-**Two seeds, one question.** The content check runs no generator, so it cannot tell that two different seeds give the same operands. The domain tests (`CheckQuestionsTests`, run by `dotnet test`) resolve every question of every check and fail when two give the same question. They also pin the pilot to 7 + 3, 5 + 4, 8 + 5, and 9 + 4. Seeds from the pool never collide, because the pool lists each question once.
+**Two seeds, one question.** The content check runs no generator, so it cannot tell that two different seeds give the same operands. The domain tests (`CheckQuestionsTests`, run by `dotnet test`) resolve every question of every check and fail when two give the same question. They also pin the pilot to 7 + 3, 5 + 4, 8 + 5, and 9 + 4, and each equation check to its four reviewed equations. An equation's third and fourth numbers count, so $3x + 4 = 13$ and $3x + 1 = 13$ are different questions. Seeds from the pool never collide, because the pool lists each question once.
 
 **A new version.** A changed question list is a new version of the check, as for a definition. Add a file with the next `version` instead of editing the released one. Runs already taken keep their own copy of the questions, and the service offers the newest version to new runs.
 

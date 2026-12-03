@@ -6,7 +6,7 @@ import { newSeed, practiceApi } from "../api/client";
 import type { Lang } from "../i18n";
 import { derive, type Outcome } from "./outcomes";
 import { createStorage, type Storage } from "./storage";
-import { hasCorrect, hasSubmission, identityOf, newId, recordEvent, type ChallengeRequest, type Delivery, type Event } from "./observations";
+import { hasCorrect, hasSubmission, identityOf, newId, recordEvent, sameQuestion, type ChallengeRequest, type Delivery, type Event } from "./observations";
 import { repeatKind, repeats, type RepeatKind } from "./progress";
 import { choose, pairKey, recentWindow } from "./selection";
 import { isUnfinished, partOf, type CheckResume, type CheckRun } from "./checks";
@@ -748,10 +748,11 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
     try {
       const instance = await api.getInstance(question.definitionId, question.version, question.seed ?? null);
       if (token !== checkToken.current) return;
-      // A reached question is the one recorded: an identity that now resolves to other operands is not shown, so an
-      // answer can never be recorded against operands the learner did not see (PR 53 review). The run and draft stay.
+      // A reached question is the one recorded: an identity that now resolves to another question, another form or
+      // any other number, is not shown, so an answer can never be recorded against a question the learner did not see
+      // (PR 53 and PR 68 reviews). The run and draft stay.
       const recorded = run.deliveries[position - 1];
-      if (recorded && (recorded.instance.a !== instance.a || recorded.instance.b !== instance.b)) {
+      if (recorded && !sameQuestion(recorded.instance, instance)) {
         dispatch({ type: "checkLoadError", runId: run.id, error: "changed" });
         return;
       }
