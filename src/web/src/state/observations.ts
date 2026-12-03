@@ -55,6 +55,26 @@ export interface Delivery {
   repeatReason?: "requested" | "exhausted";
 }
 
+/** Instances stored before spec 009 carry no form; they are all addition. */
+export const formOf = (instance: { form?: QuestionForm | undefined }): QuestionForm => instance.form ?? "addition";
+
+/** A question as shown: its form and every number (specs/011, 012). */
+export interface ShownQuestion {
+  form?: QuestionForm | undefined;
+  a: number;
+  b: number;
+  c?: number | undefined;
+  d?: number | undefined;
+}
+
+/**
+ * The same question: the same form and every number. `4x = 16` and `x + 4 = 16` share their numbers, and
+ * `3x + 1 = x + 7` and `3x + 3 = x + 7` share a and b, so neither alone tells one question from another (PR 68 review).
+ * A record without a form is addition, so older records still match.
+ */
+export const sameQuestion = (x: ShownQuestion, y: ShownQuestion) =>
+  formOf(x) === formOf(y) && x.a === y.a && x.b === y.b && x.c === y.c && x.d === y.d;
+
 export const identityOf = (d: Delivery): Identity => {
   const identity: Identity = { definitionId: d.instance.definitionId, version: d.instance.version };
   if (d.instance.seed !== undefined) identity.seed = d.instance.seed;

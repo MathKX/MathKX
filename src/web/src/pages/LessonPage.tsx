@@ -11,10 +11,10 @@ import type { InstanceDto, LessonDetail, PracticeApi, SkillDto } from "../api/ty
 import { practiceApi } from "../api/client";
 import { translate, type Lang } from "../i18n";
 import type { QuestionForm } from "../api/types";
-import { formOf } from "../components/math/MathExpr";
+import { formOf, writtenQuestion } from "../components/math/MathExpr";
 import { useRouter } from "../router";
 import { useStore } from "../state/store";
-import { currentQuestion, hasCorrect, identityOf } from "../state/observations";
+import { currentQuestion, hasCorrect, identityOf, sameQuestion } from "../state/observations";
 import { checkDetourOf } from "../state/checks";
 import { PracticeEntry } from "../lesson/PracticeEntry";
 import { CheckEntry } from "../components/CheckEntry";
@@ -78,10 +78,10 @@ export function LessonPage({ id, api = practiceApi }: { id: string; api?: Practi
     if (!checkDetour) return;
     let live = true;
     const { definitionId, version, seed } = identityOf(checkDetour.delivery);
-    const { a, b } = checkDetour.delivery.instance;
-    // Only the recorded question: an identity that now resolves to other operands keeps the gate shut.
+    const recorded = checkDetour.delivery.instance;
+    // Only the recorded question: an identity that now resolves to another form or other numbers keeps the gate shut.
     api.getInstance(definitionId, version, seed ?? null).then(
-      (instance) => live && setCheckQuestion(instance.a === a && instance.b === b ? { kind: "done", instance } : { kind: "failed" }),
+      (instance) => live && setCheckQuestion(sameQuestion(instance, recorded) ? { kind: "done", instance } : { kind: "failed" }),
       () => live && setCheckQuestion({ kind: "failed" }),
     );
     return () => {
@@ -123,7 +123,8 @@ export function LessonPage({ id, api = practiceApi }: { id: string; api?: Practi
     if (!lesson || visit) return;
     if (checkDetour) {
       const { run, delivery } = checkDetour;
-      const { definitionId, version, a, b } = delivery.instance;
+      const { definitionId, version, a, b, c, d } = delivery.instance;
+      const form = formOf(delivery.instance);
       const listed = lesson.practice.some((p) => p.definition === definitionId && p.version === version);
       const detour = listed && !hasCorrect(delivery) && !delivery.events.some((e) => e.type === "skipped");
       if (detour && checkQuestion.kind === "loading") return;
@@ -137,7 +138,8 @@ export function LessonPage({ id, api = practiceApi }: { id: string; api?: Practi
         discloses,
         fromQuestion: from === "check", // the link itself; a reload or a history visit is not
         gateOpen: !discloses,
-        question: detour ? { form: "addition" as const, a, b, prompt: instance?.prompt ?? translate(lang, "record.question", { a, b }), hasHelp: (instance?.representations.help.length ?? 0) > 0 } : null,
+        // The recorded question in its own form, with every number (PR 68 review).
+        question: detour ? { form, a, b, c, d, prompt: instance?.prompt ?? writtenQuestion(lang, form, a, b, c, d), hasHelp: (instance?.representations.help.length ?? 0) > 0 } : null,
         back: `/checks/${encodeURIComponent(run.checkId)}/${encodeURIComponent(run.id)}`,
         checkRunId: run.id,
       });

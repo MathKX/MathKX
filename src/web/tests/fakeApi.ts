@@ -3,7 +3,7 @@
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { ApiError, type AnswerDto, type CheckDto, type Identity, type InstanceDto, type LadderEntry, type LessonDetail, type LessonSummary, type PracticeApi, type SkillDto, type StepDto, type StepKind, type ValidationResponse } from "../src/api/types";
+import { ApiError, type AnswerDto, type CheckDto, type Identity, type InstanceDto, type LadderEntry, type LessonDetail, type LessonSummary, type PracticeApi, type QuestionForm, type SkillDto, type StepDto, type StepKind, type ValidationResponse } from "../src/api/types";
 
 export const LADDER: LadderEntry[] = [
   { definition: "numbers.addition.within-10", version: 1, description: { nb: "Summen er høyst 10.", en: "The sum is at most 10." } },
@@ -154,6 +154,10 @@ export interface FakeOptions {
   validateFailsOnce?: boolean;
   /** A check identity resolves to other operands (each `b` one more), in `getInstance` and `getAnswer` alike. */
   resolveDiffers?: boolean;
+  /** The form every identity resolves to, as if content had changed it, in `getInstance` and `getAnswer` alike (PR 68 review). */
+  instanceForm?: QuestionForm;
+  /** The definitions the pilot lesson practises (default: the pilot ladder's), so an equation question can detour to it. */
+  lessonPractice?: LessonDetail["practice"];
 }
 
 /** The repository's own lesson files, so component tests render the real lesson. */
@@ -183,8 +187,9 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
   const calls: string[] = [];
   const skills = options.skills ?? [SKILL, BONDS_SKILL];
   const lessonIds = [...(options.lessonIds ?? [LESSON.id])].sort();
+  const lesson: LessonDetail = options.lessonPractice ? { ...LESSON, practice: options.lessonPractice } : LESSON;
   const lessonFor = (id: string): LessonDetail =>
-    id === LESSON.id ? LESSON : { ...LESSON, id, titles: { nb: id, en: id } };
+    id === lesson.id ? lesson : { ...lesson, id, titles: { nb: id, en: id } };
   const held = new Set<Method>();
   const waiting: Record<Method, (() => void)[]> = { getSkill: [], getInstance: [], getStep: [], validate: [], getLessonContent: [], getVisualSteps: [], getTenFrameExplorer: [], getBalanceExplorer: [], getSharingExplorer: [], getTwoStepExplorer: [], getBothSidesExplorer: [], getAnswer: [], getChecks: [] };
   const fail = new Set<Method>();
@@ -234,7 +239,7 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
       a: pair[0],
       b: pair[1],
       prompt: bothSides ? `${pair[0]}x + ${c} = ${d === 1 ? "" : d}x + ${pair[1]}` : twoStep ? `${pair[0]}x + ${c} = ${pair[1]}` : product ? `${pair[0]}x = ${pair[1]}` : equation ? `x + ${pair[0]} = ${pair[1]}` : `${pair[0]} + ${pair[1]}`,
-      form: bothSides ? "both-sides" : twoStep ? "two-step" : product ? "unknown-factor" : equation ? "unknown-addend" : "addition",
+      form: options.instanceForm ?? (bothSides ? "both-sides" : twoStep ? "two-step" : product ? "unknown-factor" : equation ? "unknown-addend" : "addition"),
       representations: { help: [representation], explanation: [representation] },
       validator: { name: bothSides ? "both-sides-answer" : twoStep ? "two-step-answer" : product ? "factor-answer" : equation ? "equation-answer" : "integer-answer", version: 1 },
     };
@@ -242,7 +247,7 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
     if (bothSides) dto.d = d;
     if (identity.seed !== undefined) dto.generator = { name: bothSides ? "both-sides" : twoStep ? "two-step" : product ? "unknown-factor" : equation ? "unknown-addend" : "addition-pair", version: 1 };
     if (!options.omitLessons) {
-      const listed = LESSON.practice.some((p) => p.definition === identity.definitionId && p.version === identity.version);
+      const listed = lesson.practice.some((p) => p.definition === identity.definitionId && p.version === identity.version);
       dto.lessons = listed ? lessonIds.map((id) => ({ id, discloses: options.discloses?.(pair[0], pair[1]) ?? false })) : [];
     }
     return dto;

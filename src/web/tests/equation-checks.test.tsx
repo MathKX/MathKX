@@ -99,4 +99,85 @@ describe("an equation check (specs/013)", () => {
     await waitFor(() => expect(screen.getAllByTestId("check-answer-unavailable")).toHaveLength(4));
     await waitFor(() => expect(screen.getAllByTestId("check-explanation-unavailable")).toHaveLength(4));
   });
+
+  // PR 68 review: a resumed question is the recorded one, form and every number, not only a and b.
+  it("does not resume a question whose identity now gives another equation with the same a and b", async () => {
+    const first = render(<App api={api()} initialPath={`/checks/${CHECK.id}`} />);
+    const user = userEvent.setup();
+    await user.click(screen.getByTestId("lang-en"));
+    await user.click(await screen.findByTestId("check-start"));
+    await screen.findByTestId("prompt");
+    await user.type(screen.getByTestId("answer"), "2");
+    const run = JSON.parse(window.localStorage.getItem("mathkx.guest.v1") ?? "{}").value.checkRuns[0];
+    first.unmount();
+
+    // 3x + 1 = x + 7 now resolves to 3x + 3 = x + 7, whose x is 2: nothing may be saved against the question shown before.
+    const changed = createFakeApi({ skills: [SKILL, BOTH_SIDES_SKILL], checks: [CHECK], instanceC: 3, instanceD: 1, bySeed: { "8": [3, 7], "3": [4, 13], "7": [4, 10], "2": [3, 5] } });
+    render(<App api={changed} initialPath={`/checks/${CHECK.id}/${run.id}`} />);
+    expect((await screen.findByTestId("check-load-error")).textContent).toBe("Question 1 cannot be shown just now.");
+    for (const id of ["prompt", "answer", "check-save"]) expect(screen.queryByTestId(id), id).toBeNull();
+    expect(changed.calls.filter((c) => c.startsWith("validate"))).toEqual([]);
+  });
+
+  // PR 68 review: a supported check question's way back from its lesson names the equation, not a + b.
+  it("writes and reads the equation in the lesson's way back to a supported check question", async () => {
+    const lessonApi = createFakeApi({
+      skills: [SKILL, BOTH_SIDES_SKILL],
+      checks: [CHECK],
+      instanceC: 1,
+      instanceD: 1,
+      bySeed: { "8": [3, 7], "3": [4, 13], "7": [4, 10], "2": [3, 5] },
+      lessonPractice: [{ definition: "algebra.both-sides.within-20", version: 1, skill: BOTH_SIDES_SKILL.id }],
+    });
+    render(<App api={lessonApi} initialPath={`/checks/${CHECK.id}`} />);
+    const user = userEvent.setup();
+    await user.click(screen.getByTestId("lang-en"));
+    await user.click(await screen.findByTestId("check-start"));
+    await screen.findByTestId("prompt");
+    await user.click(screen.getByTestId("check-need-help"));
+    await user.click(await screen.findByTestId("check-switch-yes"));
+    await user.click(await screen.findByTestId("to-lesson"));
+
+    const back = await screen.findByTestId("return-to-question");
+    expect(back.textContent?.replace(/\s+/g, "")).toContain("3x+1=x+7");
+    expect(back.querySelector("[aria-label]")?.getAttribute("aria-label")).toContain("3 times x plus 1 equals x plus 7");
+  });
+});
+
+// PR 68 review: 4x = 16 and x + 4 = 16 share their numbers, so the summary matches the form too.
+describe("a one-step check whose content now gives another form (PR 68 review)", () => {
+  const TIMES: CheckDto = {
+    id: "algebra.one-step.check",
+    version: 1,
+    skill: "algebra.one-step-equations",
+    title: { nb: "Likninger med ett steg", en: "One-step equations" },
+    scope: { nb: "Likninger som x + 3 = 9 og 4x = 16", en: "Equations like x + 3 = 9 and 4x = 16" },
+    questions: ["1", "2", "3", "4"].map((seed) => ({ definition: "algebra.one-step.times", version: 1, seed })),
+  };
+  const bySeed: Record<string, [number, number]> = { "1": [4, 16], "2": [3, 9], "3": [2, 8], "4": [5, 15] };
+
+  it("shows neither answer nor explanation for 4x = 16 once its identity gives x + 4 = 16", async () => {
+    render(<App api={createFakeApi({ checks: [TIMES], bySeed })} initialPath={`/checks/${TIMES.id}`} />);
+    const user = userEvent.setup();
+    await user.click(screen.getByTestId("lang-en"));
+    await user.click(await screen.findByTestId("check-start"));
+    await screen.findByTestId("prompt");
+    for (let i = 0; i < 4; i++) {
+      const before = screen.getByTestId("check-position").textContent;
+      await user.click(screen.getByTestId("check-skip"));
+      if (i < 3) await waitFor(() => expect(screen.getByTestId("check-position").textContent).not.toBe(before));
+    }
+    await screen.findByTestId("check-summary");
+    expect(screen.getAllByTestId("check-expression").map((e) => e.textContent)).toEqual(expect.arrayContaining(["4x = 16"]));
+    await waitFor(() => expect(screen.getAllByTestId("check-correct-answer")).toHaveLength(4));
+    const run = JSON.parse(window.localStorage.getItem("mathkx.guest.v1") ?? "{}").value.checkRuns[0];
+    cleanup();
+
+    render(<App api={createFakeApi({ checks: [TIMES], bySeed, instanceForm: "unknown-addend" })} initialPath={`/checks/${TIMES.id}/${run.id}`} />);
+    await screen.findByTestId("check-summary");
+    expect(screen.getAllByTestId("check-expression").map((e) => e.textContent)).toEqual(expect.arrayContaining(["4x = 16"]));
+    await waitFor(() => expect(screen.getAllByTestId("check-answer-unavailable")).toHaveLength(4));
+    await waitFor(() => expect(screen.getAllByTestId("check-explanation-unavailable")).toHaveLength(4));
+    expect(screen.queryByTestId("check-correct-answer")).toBeNull();
+  });
 });

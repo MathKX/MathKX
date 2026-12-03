@@ -10,8 +10,7 @@ import { translate, type Lang } from "../../i18n";
 /** The unknown's symbol: notation, the same in every language, as in the lesson's $x + 3 = 7$. */
 export const UNKNOWN = "x";
 
-/** Instances stored before spec 009 carry no form; they are all addition. */
-export const formOf = (instance: { form?: QuestionForm }): QuestionForm => instance.form ?? "addition";
+export { formOf } from "../../state/observations";
 
 const spokenKeys = { addition: "practice.spoken", "unknown-addend": "practice.spokenEquation", "unknown-factor": "practice.spokenTimes", "two-step": "practice.spokenTwoStep", "both-sides": "practice.spokenBothSides" } as const;
 const writtenKeys = { addition: "record.question", "unknown-addend": "record.equation", "unknown-factor": "record.equationTimes", "two-step": "record.equationTwoStep", "both-sides": "record.equationBothSides" } as const;
