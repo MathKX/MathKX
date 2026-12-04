@@ -240,10 +240,12 @@ public sealed class MissingPartTests
     [Fact]
     public void A_worked_make_ten_visual_shows_the_bond_it_fills()
     {
-        // make-ten for 8 + 5 fills 8 with 2: it does not show 8 + 2 = 10 as its answer, only 8 + 5; so it discloses
-        // 8 + ? = 10 only when its own b is the missing part.
-        var facts = new LessonFacts([], [new LessonVisual("make-ten", new Dictionary<string, int> { ["a"] = 8, ["b"] = 2 })]);
-        Assert.True(LessonDisclosure.For(facts, Bond(8)).Discloses);
+        // make-ten for 8 + 5 says on its way that 8 needs 2 to make 10 (explain.makeTen.need), so it shows the bond of 8
+        // and 2 in either order, though its b is 5 (PR 69 review). No ten-frame explorer is present to mask the result.
+        var facts = new LessonFacts([], [new LessonVisual("make-ten", new Dictionary<string, int> { ["a"] = 8, ["b"] = 5 })]);
+        Assert.Equal(new DisclosureDecision(true, DisclosureSource.Visual), LessonDisclosure.For(facts, Bond(8)));
+        Assert.True(LessonDisclosure.For(facts, Bond(2)).Discloses);
+        Assert.False(LessonDisclosure.For(facts, Bond(5)).Discloses);
         Assert.False(LessonDisclosure.For(facts, Bond(7)).Discloses);
     }
 }

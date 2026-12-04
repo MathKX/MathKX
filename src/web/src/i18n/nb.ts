@@ -359,6 +359,7 @@ export const nb = {
     frameStart: "Tierramme med {a} fylte ruter",
     frameFilledUp: "Tierramme med {a} fylte ruter, og de tomme rutene fylt med nye brikker",
     cellFilled: "fylt",
+    cellNew: "ny brikke",
     cellEmpty: "tom",
     loose: "{n} løse brikker",
     helpRegion: "Visuell hjelp",

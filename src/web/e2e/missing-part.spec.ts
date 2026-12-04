@@ -23,11 +23,12 @@ test("1. the lesson lists the practice, which asks a + ? = 10 and judges the ans
   await expect(prompt).toHaveText(/^\s*\d+\s*\+\s*\?\s*=\s*10\s*$/);
   const a = partOf((await prompt.getAttribute("aria-label")) ?? "");
 
-  // The given part is named as a likely mistake, unless it is also the answer (5 + ? = 10).
+  // The given part is named as a likely mistake, unless it is also the answer (5 + ? = 10). On a full frame
+  // (10 + ? = 10) it is also the whole, which comes first in the codes' precedence (PR 69 review).
   if (a !== 5) {
     await page.getByTestId("answer").fill(String(a));
     await page.getByTestId("check").click();
-    await expect(page.getByTestId("result")).toContainText(`${a} er tallet du fikk.`);
+    await expect(page.getByTestId("result")).toContainText(a === 10 ? "10 er hele tallet." : `${a} er tallet du fikk.`);
   }
   await page.getByTestId("answer").fill(String(10 - a));
   await page.getByTestId("check").click();

@@ -59,11 +59,14 @@ public static partial class LessonDisclosure
     /// <summary>
     /// <c>a + ? = b</c> (specs/014 FR-003): a ten-frame explorer lets the learner choose any number and shows its
     /// partner, so it shows every missing part of ten; and a lesson shows the missing part when it shows the sum
-    /// <c>a + (b − a)</c> as <c>b</c>, in either order, as an expression or a worked visual.
+    /// <c>a + (b − a)</c> as <c>b</c>, in either order, as an expression or a worked visual. A make-ten visual for
+    /// <c>m + n</c> also names on its way what m needs to make ten (<c>explain.makeTen.need</c>), whatever n is, so it
+    /// shows the bond of m and 10 − m in either order (PR 69 review).
     /// </summary>
     private static DisclosureDecision ForMissingPart(LessonFacts facts, int a, int b)
     {
-        if (b == 10 && facts.Visuals.Any(v => v.Type == "ten-frame-explorer"))
+        if (b == 10 && facts.Visuals.Any(v => v.Type == "ten-frame-explorer"
+            || (v.Type == "make-ten" && v.Attributes.TryGetValue("a", out var va) && va >= 0 && va <= 10 && (va == a || 10 - va == a))))
         {
             return new DisclosureDecision(true, DisclosureSource.Visual);
         }

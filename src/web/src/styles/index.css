@@ -142,6 +142,13 @@
   .mkx-cell { width: 2rem; height: 2rem; border: 1px solid var(--ds-color-neutral-border-default); border-radius: 0.25rem; }
   .mkx-cell--a { background: var(--ds-color-accent-base-default); border-color: var(--ds-color-accent-border-strong); }
   .mkx-cell--b { background: radial-gradient(circle, var(--ds-color-ochre-border-strong) 0 38%, var(--ds-color-ochre-surface-active) 42%); border-color: var(--ds-color-ochre-border-strong); }
+  /* Forced colours drop backgrounds, so the three states keep their own shapes in system colours: empty is an outline,
+     the part is solid, and a new counter is a round mark (PR 69 review). */
+  @media (forced-colors: active) {
+    .mkx-cell { forced-color-adjust: none; background: Canvas; border-color: CanvasText; }
+    .mkx-cell--a { background: CanvasText; }
+    .mkx-cell--b { background: radial-gradient(circle, CanvasText 0 38%, Canvas 42%); }
+  }
   .mkx-loose { display: flex; gap: 0.35rem; list-style: none; margin: 0; padding: 0; }
 
   /* Record */

@@ -358,6 +358,7 @@ export const en = {
     frameStart: "Ten-frame with {a} filled spaces",
     frameFilledUp: "Ten-frame with {a} filled spaces, and the empty spaces filled with new counters",
     cellFilled: "filled",
+    cellNew: "new counter",
     cellEmpty: "empty",
     loose: "{n} loose counters",
     helpRegion: "Visual help",

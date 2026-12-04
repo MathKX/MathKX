@@ -75,6 +75,9 @@ describe("practice of a + ? = 10", () => {
     await waitFor(() => expect(cells(panel)).toEqual(["a", "a", "a", "a", "a", "a", "a", "b", "b", "b"]));
     expect(within(panel).getByTestId("help-step-text").textContent).toContain("Fyll hver tomme rute med en ny brikke");
     expect(within(panel).getByTestId("ten-frame").getAttribute("aria-label")).toBe("Tierramme med 7 fylte ruter, og de tomme rutene fylt med nye brikker");
+    // Each cell tells the new counters from the part, so a screen reader can count them as the eye does (PR 69 review).
+    const spoken = [...within(panel).getByTestId("ten-frame").querySelectorAll("li")].map((li) => li.getAttribute("aria-label"));
+    expect(spoken.slice(6)).toEqual(["7: fylt", "8: ny brikke", "9: ny brikke", "10: ny brikke"]);
     expect(within(panel).queryByTestId("help-revealed")).toBeNull();
     expect(panel.textContent).not.toMatch(/7 \+ 3/);
 
