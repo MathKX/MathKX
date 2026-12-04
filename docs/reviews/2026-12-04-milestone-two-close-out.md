@@ -73,5 +73,6 @@ The owner has three ways forward:
   - Against: it waits on a person outside the project.
 - **Either way**, the release gates are unchanged:
   - profiles and recovery (F9, spec 007);
+  - the owner's own check, before release, of what the law requires of the privacy notice and for learners under 13 (DL-042, item 8). Building F9 does not settle it;
   - iPad checked on actual devices;
   - contribution through review.

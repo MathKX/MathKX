@@ -28,6 +28,7 @@ It asks for findings, not scores.
 - **Answer** in one GitHub issue titled "Educator review, round 1".
   - Use the part numbers below as headings.
   - For each finding, say what you saw, why it matters for a learner, and what you would change.
+  - For a finding about a particular question, give its definition, version, and seed, for example `algebra.one-step.times`, version 1, seed 8. A seed alone is not enough: the same seed gives different questions in different definitions.
   - "No change needed" is a useful answer.
   - If you prefer, write in Norwegian.
 - **Out of scope**:
@@ -39,14 +40,17 @@ It asks for findings, not scores.
 - **Skills, not grades.** Skills are modelled apart from curricula and school years, as a graph of prerequisites.
 - **Feedback names a likely slip.** It names the slip and the next move, and never just "wrong". Each wrong answer gets exactly one code, in a fixed precedence.
 - **Help shows its steps first.** Visual help and explanations step through the reasoning, and only the last step names the answer.
-- **Honest records.** "Correct with visual help" and "Correct after feedback" are recorded as such, not as plain "Correct".
+- **Honest records.** The record keeps how an answer came about, not just "Correct":
+  - "Riktig med visuell hjelp" / "Correct with visual help";
+  - "Riktig etter tilbakemelding" / "Correct after feedback";
+  - "Besvart etter at svaret ble vist" / "Answered after the answer was shown".
 - **Calm tone.** The learner experience should be encouraging and calm, and age-appropriate rather than childish.
 
 ## Part 1: Objectives and skills
 
 ### The objectives
 
-The brief §2 states three objectives:
+The objectives are those of the corrected first milestone ([corrections addendum §D](../round-01/claude-fable/revised-build-brief-corrections.md), decision log DL-004). The addendum narrowed O1 to sums up to ten, replacing the brief's §2, which allowed up to 20. It also deferred O2 to milestone two.
 
 | Objective | What the learner can do | Delivered by |
 | --- | --- | --- |
@@ -61,18 +65,21 @@ Milestone two added one family the brief names, equations on the balance (decisi
 | Skill | Norwegian name | Prerequisite |
 | --- | --- | --- |
 | `numbers.number-bonds-to-ten` | Tiervenner | none |
-| `numbers.addition-within-20` | Addisjon opp til 20 | Number bonds to ten |
+| `numbers.addition-within-20` | Addisjon opp til 20 | Number bonds to ten, as recommended support only (see below) |
 | `algebra.one-step-equations` | Likninger med ett steg | Addition within 20 |
 | `algebra.two-step-equations` | Likninger med to steg | One-step equations |
 | `algebra.both-sides-equations` | Likninger med x på begge sider | Two-step equations |
 
+The edge from number bonds to addition is advisory (DL-004; brief §2). Knowing the pairs that make ten is the support the lesson uses for crossing ten, but a learner need not finish number bonds before practising addition. The other edges have not been given a meaning yet.
+
 The English names are, in order: Number bonds to ten, Addition within 20, One-step equations, Two-step equations, and Equations with x on both sides.
 
 **Questions**:
-1. **Where the skills divide.** Should number bonds and addition within 20 be one skill, two, or three, for example with "crossing ten" as its own skill? The brief raised this question for an educator.
-2. **A missing prerequisite?** One-step equations include $ax = b$, which needs multiplication facts up to 20. No skill in the graph covers multiplication or division. Should one be added as a prerequisite, or is $ax = b$ better placed elsewhere?
-3. **Missing skills between these?** Is anything a learner needs between them absent, for example subtraction within 20 before $x + a = b$?
-4. **The objectives.** Are O1 to O3 stated as a teacher would state them? Do they leave out something essential, such as fluency? The brief deliberately measures neither speed nor recall versus counting.
+1. **The advisory edge.** Is number bonds to ten useful as recommended support for addition within 20, or should it be required first, or not linked at all? The brief §10 names this edge for the review.
+2. **Where the skills divide.** Should number bonds and addition within 20 be one skill, two, or three, for example with "crossing ten" as its own skill? The brief raised this question for an educator.
+3. **A missing prerequisite?** One-step equations include $ax = b$, which needs multiplication facts up to 20. No skill in the graph covers multiplication or division. Should one be added as a prerequisite, or is $ax = b$ better placed elsewhere?
+4. **Missing skills between these?** Is anything a learner needs between them absent, for example subtraction within 20 before $x + a = b$?
+5. **The objectives.** Are O1 to O3 stated as a teacher would state them? Do they leave out something essential, such as fluency? The brief deliberately measures neither speed nor recall versus counting.
 
 ## Part 2: Lessons
 
@@ -91,9 +98,9 @@ Every lesson exists in Norwegian and English with the same sections. The sources
    - Where does it mislead? For example, it cannot show a negative $x$ or a negative $c$, and the content never asks either.
 2. **The order of moves.** The equation lessons teach "take away first, then share" and "boxes first, then weights". Is that the order you would teach, and is it right to present it as the order rather than an order?
 3. **Wording in the tiervenner lesson.**
-   - It says there are "only six pairs" ($0 + 10$ to $5 + 5$, without order).
-   - Practice, though, asks all 11 ordered questions $a + ? = 10$.
-   - Is that consistent enough for a learner, or should the lesson mention the order?
+   - It says there are "only six pairs" ($0 + 10$ to $5 + 5$, without order). Practice, though, asks all 11 ordered questions $a + ? = 10$.
+   - Right below the table, it says: "Rekkefølgen spiller ingen rolle: $9 + 1$ gir det samme som $1 + 9$." / "The order doesn't matter: $9 + 1$ gives the same as $1 + 9$."
+   - Does that sentence connect the six pairs to the eleven practice questions clearly enough?
 4. **Words that may not land.** Is any wording childish, too dense, or likely to mislead? Pay particular attention to these Norwegian words:
    - *skålvekt*, *skål*, *lodd*, and *boks*;
    - *dele likt i grupper* rather than *dele på*.
@@ -101,7 +108,7 @@ Every lesson exists in Norwegian and English with the same sections. The sources
 
 ## Part 3: Practice and the challenge sequence
 
-Each definition generates questions from fixed ranges. Every question is reproducible from its seed. "Make it easier" and "More challenge" move along the skill's ladder, and the ladder sentences are shown to the learner.
+Each definition generates questions from fixed ranges. Every question is reproducible from its definition, version, and seed. "Make it easier" and "More challenge" move along the skill's ladder, and the ladder sentences are shown to the learner.
 
 | Definition | Question form | Ranges | Questions |
 | --- | --- | --- | --- |
@@ -222,7 +229,7 @@ Example question: $3x + 5 = x + 11$.
 
 A dash under "Example answer" means that no answer triggers the code for that example question, because the expression is not a whole number there.
 
-Two kinds of answer are not judged at all, so they get no code. An empty field gets "Skriv inn et svar først." / "Enter an answer first." Text that is not a whole number gets "Vi kunne ikke lese «4+4» som et helt tall. Skriv et tall, for eksempel 8." / "We couldn't read “4+4” as a whole number. Enter a number such as 8."
+Two kinds of answer are not judged as mathematics. They get an input code with the status "Kunne ikke leses" / "Could not be read", never a misconception code. An empty field gets `invalid.empty`: "Skriv inn et svar først." / "Enter an answer first." Text that is not a whole number gets `invalid.notAnInteger`: "Vi kunne ikke lese «4+4» som et helt tall. Skriv et tall, for eksempel 8." / "We couldn't read “4+4” as a whole number. Enter a number such as 8."
 
 **Questions**:
 1. **Real misconceptions?** Is each named slip one that learners actually make, and is the order of precedence sensible?
@@ -238,7 +245,9 @@ Two kinds of answer are not judged at all, so they get no code. An empty field g
 
 ## Part 5: Visual help and explanations
 
-"Vis visuell hjelp" / "Show visual help" and "Vis forklaring" / "Show explanation" step through a model of the question. Each step has a picture and the text below. Only the step marked "(answer)" names the answer. The app records an answer given after it as "Correct with visual help". For most models, help and explanation use the same steps; addition within ten is the exception.
+"Vis visuell hjelp" / "Show visual help" and "Vis forklaring" / "Show explanation" step through a model of the question. Each step has a picture and the text below. Only the step marked "(answer)" names the answer. The record keeps the difference:
+- A correct answer after help that stopped before that step is "Riktig med visuell hjelp" / "Correct with visual help".
+- A correct answer after that step is "Besvart etter at svaret ble vist" / "Answered after the answer was shown". For most models, help and explanation use the same steps; addition within ten is the exception.
 
 #### Groups, visual help (addition within ten)
 
@@ -299,7 +308,7 @@ Example question: $3x = 12$.
 | Step | Norwegian (nb) | English (en) |
 | --- | --- | --- |
 | 1 | Vekta er i balanse: 3 bokser med x i venstre skål, 12 lodd i høyre. | The scale is level: 3 boxes of x on the left, 12 weights on the right. |
-| 2 (or the shorter `makeGroups` wording) | Del de 12 loddene i 3 like grupper, én gruppe til hver boks: gi hver gruppe ett lodd, så ett til, til alle loddene er delt. Vekta holder seg i balanse. | Share the 12 weights into 3 equal groups, one group for each box: give each group one weight, then another, until every weight is shared. The scale stays level. |
+| 2 (`makeGroups` when $x = 1$; see below) | Del de 12 loddene i 3 like grupper, én gruppe til hver boks: gi hver gruppe ett lodd, så ett til, til alle loddene er delt. Vekta holder seg i balanse. | Share the 12 weights into 3 equal groups, one group for each box: give each group one weight, then another, until every weight is shared. The scale stays level. |
 | 3 (answer) | Én boks veier like mye som én gruppe på 4, så x = 4. Sjekk: 3 × 4 = 12. | One box balances one group of 4, so x = 4. Check: 3 × 4 = 12. |
 
 #### Two steps on the balance, help and explanation ($ax + c = b$)
@@ -310,7 +319,7 @@ Example question: $3x + 3 = 18$.
 | --- | --- | --- |
 | 1 | Vekta er i balanse: 3 bokser med x og 3 lodd i venstre skål, 18 lodd i høyre. | The scale is level: 3 boxes of x and 3 weights on the left, 18 weights on the right. |
 | 2 | Ta 3 lodd av begge skålene. Vekta holder seg i balanse, og boksene står alene: 3x = 15. | Take 3 weights off both pans. The scale stays level, and the boxes stand alone: 3x = 15. |
-| 3 (or the shorter `makeGroups` wording) | Del de 15 loddene i 3 like grupper, én gruppe til hver boks: gi hver gruppe ett lodd, så ett til, til alle loddene er delt. | Share the 15 weights into 3 equal groups, one group for each box: give each group one weight, then another, until every weight is shared. |
+| 3 (`makeGroups` when $x = 1$; see below) | Del de 15 loddene i 3 like grupper, én gruppe til hver boks: gi hver gruppe ett lodd, så ett til, til alle loddene er delt. | Share the 15 weights into 3 equal groups, one group for each box: give each group one weight, then another, until every weight is shared. |
 | 4 (answer) | Én boks veier like mye som én gruppe på 5, så x = 5. Sjekk: 3 × 5 + 3 = 18. | One box balances one group of 5, so x = 5. Check: 3 × 5 + 3 = 18. |
 
 #### Both sides on the balance, help and explanation ($ax + c = dx + b$)
@@ -322,8 +331,14 @@ Example question: $3x + 5 = x + 11$.
 | 1 (`show` when $d > 1$) | Vekta er i balanse: 3 bokser med x og 5 lodd i venstre skål, én boks med x og 11 lodd i høyre. | The scale is level: 3 boxes of x and 5 weights on the left, one box of x and 11 weights on the right. |
 | 2 (`takeBoxes` when $d > 1$) | Ta én boks av begge skålene. Vekta holder seg i balanse, og boksene står bare i venstre skål: 2x + 5 = 11. | Take one box off both pans. The scale stays level, and the boxes stand on the left only: 2x + 5 = 11. |
 | 3 | Ta 5 lodd av begge skålene. Vekta holder seg i balanse, og boksene står alene: 2x = 6. | Take 5 weights off both pans. The scale stays level, and the boxes stand alone: 2x = 6. |
-| 4 (or the shorter `makeGroups` wording) | Del de 6 loddene i 2 like grupper, én gruppe til hver boks: gi hver gruppe ett lodd, så ett til, til alle loddene er delt. | Share the 6 weights into 2 equal groups, one group for each box: give each group one weight, then another, until every weight is shared. |
+| 4 (`makeGroups` when $x = 1$; see below) | Del de 6 loddene i 2 like grupper, én gruppe til hver boks: gi hver gruppe ett lodd, så ett til, til alle loddene er delt. | Share the 6 weights into 2 equal groups, one group for each box: give each group one weight, then another, until every weight is shared. |
 | 5 (answer) | Én boks veier like mye som én gruppe på 3, så x = 3. Sjekk: 3 × 3 + 5 = 14, og 1 × 3 + 11 = 14. | One box balances one group of 3, so x = 3. Check: 3 × 3 + 5 = 14, and 1 × 3 + 11 = 14. |
+
+**When $x = 1$.** In the three sharing models, the step marked "`makeGroups` when $x = 1$" changes. The first round of sharing would then give every weight away and show the answer, so the picture shows only the empty groups, with a shorter text. For $3x = 3$:
+
+| Step | Norwegian (nb) | English (en) |
+| --- | --- | --- |
+| 2 | Del de 3 loddene i 3 like grupper, én gruppe til hver boks, til alle loddene er delt. Vekta holder seg i balanse. | Share the 3 weights into 3 equal groups, one group for each box, until every weight is shared. The scale stays level. |
 
 **Questions**:
 1. **The steps.** Does each sequence show the reasoning a teacher would want, in the right order? Does it stop at the right point before naming the answer?
@@ -332,10 +347,14 @@ Example question: $3x + 5 = x + 11$.
 
 ## Part 6: Self-checks
 
-"Sjekk forståelsen min" / "Check my understanding" asks four questions on the learner's own. Inside a check there is no visual help, no explanation, and no feedback until the end. The learner may switch, one way, to supported practice, and answers after the switch are reported apart. The summary then groups each question as one of these:
-- correct on your own;
-- worth looking at again;
-- skipped.
+"Sjekk forståelsen min" / "Check my understanding" asks four questions on the learner's own. Inside a check there is no visual help, no explanation, and no feedback until the end. The learner may switch, one way, to supported practice. The summary sorts the questions answered on the learner's own, before any switch, into three groups:
+- "Riktig på egen hånd" / "Correct on your own";
+- "Verdt å se på igjen" / "Worth revisiting";
+- "Hoppet over" / "Skipped".
+
+Two kinds of question fall outside the groups:
+- **After a switch**: these questions are shown apart, as supported practice.
+- **Never reached**: if the learner starts a new check before finishing, the remaining questions are shown as "Ikke besvart" / "Not answered", not as skipped.
 
 The questions are an authored list, the same for every learner. Each question's explanation is open in the summary.
 
