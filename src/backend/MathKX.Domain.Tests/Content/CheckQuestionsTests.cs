@@ -94,6 +94,13 @@ public sealed class CheckQuestionsTests
     }
 
     [Fact]
+    public void The_number_bonds_check_resolves_to_four_different_bonds()
+    {
+        // specs/014 FR-005: four parts, so four different number bonds to ten (7 and 3, 4 and 6, 9 and 1, 2 and 8).
+        Assert.Equal(["7 + ? = 10", "4 + ? = 10", "9 + ? = 10", "2 + ? = 10"], Instances(Catalog, Catalog.Checks["numbers.number-bonds.check@1"]).Select(i => i.Prompt));
+    }
+
+    [Fact]
     public void Two_seeds_that_give_the_same_question_are_caught()
     {
         // Another seed of within-10 that gives 7 + 3, the pilot's first question (seed 22).

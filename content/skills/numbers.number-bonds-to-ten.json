@@ -3,5 +3,15 @@
   "schemaVersion": "0.1",
   "id": "numbers.number-bonds-to-ten",
   "name": { "nb": "Tiervenner", "en": "Number bonds to ten" },
-  "prerequisites": []
+  "prerequisites": [],
+  "ladder": [
+    {
+      "definition": "numbers.number-bonds.missing-part",
+      "version": 1,
+      "description": {
+        "nb": "Hva mangler til 10? Finn tiervennen.",
+        "en": "What is missing to make 10? Find the partner."
+      }
+    }
+  ]
 }

@@ -195,6 +195,30 @@
           "max": 20
         }
       }
+    },
+    {
+      "name": "ten-frame",
+      "role": [
+        "help",
+        "explanation"
+      ],
+      "forms": [
+        "missing-part"
+      ],
+      "reads": [
+        "a",
+        "b"
+      ],
+      "supports": {
+        "part": {
+          "min": 0,
+          "max": 10
+        },
+        "whole": {
+          "min": 10,
+          "max": 10
+        }
+      }
     }
   ]
 }

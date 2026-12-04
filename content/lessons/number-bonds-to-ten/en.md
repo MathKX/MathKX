@@ -60,6 +60,9 @@ You don’t always have to go via 10. If you see the answer another way, that is
 
 ## Practise {#practice}
 
+:::practice{definition="numbers.number-bonds.missing-part" version="1"}
+:::
+
 :::practice{definition="numbers.addition.within-10" version="1"}
 :::
 

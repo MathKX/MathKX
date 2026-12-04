@@ -360,6 +360,15 @@ public static class ContentLoader
                 throw new ContentLoadException(path, "a fixed ax + c = dx + b needs integers a, b, c, and d with d and a − d greater than 0 and b − c a positive multiple of a − d");
             }
 
+            // And for a fixed a + ? = b, whose missing part b − a must be a whole number of at least 0 (specs/014 FR-001).
+            if (definition.IsFixed
+                && validator.Form == QuestionForms.MissingPart
+                && definition.Instance?.Prompt is { } missing
+                && (!missing.TryGetValue("a", out var ma) || !missing.TryGetValue("b", out var mb) || ma < 0 || mb < ma))
+            {
+                throw new ContentLoadException(path, "a fixed a + ? = b needs integers a and b with a at least 0 and b at least a");
+            }
+
             if (definition.Generator is not null && !generators.ContainsKey(definition.Generator.Key))
             {
                 throw new ContentLoadException(path, $"generator {definition.Generator.Key} is not registered");

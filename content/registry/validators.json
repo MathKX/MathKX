@@ -90,6 +90,23 @@
         "both.offByOne",
         "both.generic"
       ]
+    },
+    {
+      "name": "missing-part-answer",
+      "version": 1,
+      "form": "missing-part",
+      "artifact": {
+        "type": "integer",
+        "min": 0,
+        "max": 40
+      },
+      "emits": [
+        "bond.total",
+        "bond.added",
+        "bond.part",
+        "bond.offByOne",
+        "bond.generic"
+      ]
     }
   ]
 }

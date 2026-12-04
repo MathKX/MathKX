@@ -16,7 +16,7 @@ A learner opens the "Number bonds to ten" lesson in Norwegian or English and goe
 | --- | --- | --- |
 | **O1**: sums up to ten | Definition `numbers.addition.within-10` (45 questions) | built |
 | **O3**: single-digit sums 11 to 18 | Definition `numbers.addition.crossing-ten` (36 questions), with make-ten help | built |
-| **O2**: missing part to ten | — | deferred to milestone two by the addendum, as planned |
+| **O2**: missing part to ten | — | deferred to milestone two by the addendum, as planned; specified and built in milestone two by [spec 014](../../specs/014-missing-part-to-ten/spec.md) |
 
 ## Backlog (addendum §D)
 
@@ -64,7 +64,7 @@ These are carried forward past the milestone (DL-041). The validation plan is in
 | An adult who did not grow up with "tiervenner": the lesson in English, then five questions. Does the framing land, and does anything read as childish? | Brief §10 | Owner's choice of reader | open |
 | Content review of the nine skill names in both languages | Spec 004 (PR 41) | Owner or a translator | open |
 | First contributor check: edit a lesson sentence, preview, validate, in under 15 minutes | Spec 003 SC-007 | A contributor new to the repository | open (the brief puts it before release) |
-| A mathematics educator reviews O1 and O3, the two skills, the misconception codes and texts, and the ladder sentences | Brief §10 | An educator | open (the brief puts it before milestone two; DL-044, 2026-11-21, lets the draft equations lesson and then its graded practice ship first, on 2026-11-22 the two-step equations lesson and its practice too, on 2026-11-29 the lesson on equations with x on both sides and its practice, and on 2026-12-02 the three equation self-checks; the review now covers all of them) |
+| A mathematics educator reviews O1 and O3, the two skills, the misconception codes and texts, and the ladder sentences | Brief §10 | An educator | open (the brief puts it before milestone two; DL-044, 2026-11-21, lets the draft equations lesson and then its graded practice ship first, on 2026-11-22 the two-step equations lesson and its practice too, on 2026-11-29 the lesson on equations with x on both sides and its practice, on 2026-12-02 the three equation self-checks, and on 2026-12-04 the O2 practice of the missing part that makes ten and its self-check; the review now covers all of them) |
 
 The three learner checks can be done in one session.
 

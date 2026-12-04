@@ -49,6 +49,7 @@ describe.each(["nb", "en"] as const)("the %s pilot lesson", (lang) => {
     expect(container.querySelectorAll("[data-testid=lesson-example]").length).toBe(1);
     expect(container.querySelectorAll("[data-testid=stub-visual]").length).toBe(2);
     expect([...container.querySelectorAll("[data-testid=stub-practice]")].map((p) => p.getAttribute("data-definition"))).toEqual([
+      "numbers.number-bonds.missing-part",
       "numbers.addition.within-10",
       "numbers.addition.crossing-ten",
     ]);

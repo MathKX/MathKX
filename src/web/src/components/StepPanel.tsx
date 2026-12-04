@@ -5,6 +5,7 @@ import type { InstanceDto, StepDto, StepKind } from "../api/types";
 import { translate, translateCode, type Lang } from "../i18n";
 import { Groups, type GroupsState } from "./math/Counters";
 import { MakeTen, type MakeTenState } from "./math/MakeTen";
+import { TenFrame, type Cell } from "./math/TenFrame";
 import { BalanceScale, SharingScale } from "./math/BalanceScale";
 import { describeSharing } from "./math/SharingExplorer";
 import { describeTwoStep } from "./math/TwoStepExplorer";
@@ -40,6 +41,8 @@ export function StepPanel({ kind, instance, steps, currentIndex, lang, onNext }:
         <SharingStep a={instance.a} b={instance.b} state={visual as SharingStepState} lang={lang} />
       ) : representation === "balance" ? (
         <BalanceStep a={instance.a} b={instance.b} state={visual as BalanceStepState} lang={lang} />
+      ) : representation === "ten-frame" ? (
+        <TenFrameStep a={instance.a} b={instance.b} state={visual as TenFrameStepState} lang={lang} />
       ) : representation === "make-ten" ? (
         <MakeTen a={instance.a} b={instance.b} state={visual as MakeTenState} lang={lang} />
       ) : (
@@ -162,6 +165,24 @@ function SharingStep({ a, b, state, lang }: { a: number; b: number; state: Shari
   return (
     <div className="mkx-balance" data-testid="sharing-step" data-groups={state.groups ?? false}>
       <SharingScale a={a} b={b} each={each} loose={loose} kept={kept} groups={state.groups ?? false} label={`${pans} ${translate(lang, "lesson.balanceLevel")}`} />
+    </div>
+  );
+}
+
+/**
+ * A ten-frame help or explanation step (specs/014 FR-002): the service's cells, the part a and the spaces it fills.
+ * The frame's label names a only, never how many spaces are empty: only the last step's text names the missing part.
+ */
+interface TenFrameStepState {
+  frame?: Cell[];
+}
+
+function TenFrameStep({ a, b, state, lang }: { a: number; b: number; state: TenFrameStepState; lang: Lang }) {
+  const cells: Cell[] = state.frame ?? Array.from({ length: b }, (_, i) => (i < a ? "a" : "empty"));
+  const label = translate(lang, cells.includes("b") ? "a11y.frameFilledUp" : "a11y.frameStart", { a });
+  return (
+    <div className="mkx-ten-frame-step" data-testid="ten-frame-step">
+      <TenFrame cells={cells} lang={lang} label={label} />
     </div>
   );
 }

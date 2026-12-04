@@ -13,7 +13,7 @@ export interface Identity {
 }
 
 /** How a question asks for its answer (specs/009 FR-003, specs/010): a + b = ?, x + a = b, or ax = b. */
-export type QuestionForm = "addition" | "unknown-addend" | "unknown-factor" | "two-step" | "both-sides";
+export type QuestionForm = "addition" | "unknown-addend" | "unknown-factor" | "two-step" | "both-sides" | "missing-part";
 
 export interface InstanceDto {
   identity: Identity;

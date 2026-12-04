@@ -63,6 +63,12 @@ public static class FeedbackCodes
     public const string BothSidesAddedWeights = "both.addedWeights";
     public const string BothSidesOffByOne = "both.offByOne";
     public const string BothSidesGeneric = "both.generic";
+    public const string BondCorrect = "bond.correct";
+    public const string BondTotal = "bond.total";
+    public const string BondAdded = "bond.added";
+    public const string BondPart = "bond.part";
+    public const string BondOffByOne = "bond.offByOne";
+    public const string BondGeneric = "bond.generic";
     public const string InvalidEmpty = "invalid.empty";
     public const string InvalidNotAnInteger = "invalid.notAnInteger";
 
@@ -80,6 +86,9 @@ public static class FeedbackCodes
 
     /// <summary>The codes <c>both-sides-answer@1</c> emits for a wrong answer (specs/012).</summary>
     public static readonly IReadOnlyList<string> BothSidesMisconceptions = [BothSidesNotShared, BothSidesIgnoredRight, BothSidesAddedBoxes, BothSidesAddedWeights, BothSidesOffByOne, BothSidesGeneric];
+
+    /// <summary>The codes <c>missing-part-answer@1</c> emits for a wrong answer (specs/014).</summary>
+    public static readonly IReadOnlyList<string> BondMisconceptions = [BondTotal, BondAdded, BondPart, BondOffByOne, BondGeneric];
 }
 
 /// <summary>What the learner submitted. Reading is input guidance, not a mathematical judgement.</summary>

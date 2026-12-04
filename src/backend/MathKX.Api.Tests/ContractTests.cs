@@ -153,8 +153,9 @@ public sealed class ContractTests : IClassFixture<WebApplicationFactory<Program>
         Assert.Equal("Number bonds to ten", lesson.RootElement.GetProperty("titles").GetProperty("en").GetString());
         Assert.StartsWith("Du lærer", lesson.RootElement.GetProperty("objectives").GetProperty("nb").GetString(), StringComparison.Ordinal);
         var practice = lesson.RootElement.GetProperty("practice");
-        Assert.Equal(2, practice.GetArrayLength());
-        Assert.Equal("numbers.addition-within-20", practice[0].GetProperty("skill").GetString());
+        Assert.Equal(3, practice.GetArrayLength());
+        Assert.Equal("numbers.number-bonds-to-ten", practice[0].GetProperty("skill").GetString()); // specs/014 FR-004
+        Assert.Equal("numbers.addition-within-20", practice[1].GetProperty("skill").GetString());
 
         using var skill = JsonDocument.Parse(await client.GetStringAsync("/api/skills/numbers.addition-within-20"));
         Assert.Equal(2, skill.RootElement.GetProperty("ladder").GetArrayLength());
@@ -188,8 +189,9 @@ public sealed class ContractTests : IClassFixture<WebApplicationFactory<Program>
             ["numbers.addition.crossing-ten@1", "numbers.addition.four-plus-four@1", "numbers.addition.within-10@1"],
             addition.GetProperty("definitions").EnumerateArray().Select(d => d.GetString()));
         var bonds = list.Single(s => s.GetProperty("id").GetString() == "numbers.number-bonds-to-ten");
-        Assert.Equal(0, bonds.GetProperty("definitions").GetArrayLength());
-        Assert.Equal(0, bonds.GetProperty("ladder").GetArrayLength());
+        // Practice of its own from specs/014 FR-004: one rung, the missing part that makes ten.
+        Assert.Equal(["numbers.number-bonds.missing-part@1"], bonds.GetProperty("definitions").EnumerateArray().Select(d => d.GetString()));
+        Assert.Equal(1, bonds.GetProperty("ladder").GetArrayLength());
 
         // One skill by ID is the same object as its list element.
         var single = await client.GetStringAsync("/api/skills/numbers.addition-within-20");
@@ -269,9 +271,9 @@ public sealed class ContractTests : IClassFixture<WebApplicationFactory<Program>
         using var list = JsonDocument.Parse(body);
         using var pilot = JsonDocument.Parse(PilotCheck);
         var checks = list.RootElement.EnumerateArray().ToList();
-        // The pilot and one check per equation skill (specs/013 FR-004).
+        // The pilot, one check per equation skill (specs/013 FR-004), and the number bonds check (specs/014 FR-005).
         Assert.Equal(
-            ["algebra.both-sides-equations", "algebra.one-step-equations", "algebra.two-step-equations", "numbers.addition-within-20"],
+            ["algebra.both-sides-equations", "algebra.one-step-equations", "algebra.two-step-equations", "numbers.addition-within-20", "numbers.number-bonds-to-ten"],
             checks.Select(c => c.GetProperty("skill").GetString()).Order(StringComparer.Ordinal));
         var check = Assert.Single(checks, c => c.GetProperty("id").GetString() == "numbers.addition.check-within-20");
         Assert.True(JsonElement.DeepEquals(pilot.RootElement, check), check.GetRawText());
@@ -353,7 +355,7 @@ public sealed class ContractTests : IClassFixture<WebApplicationFactory<Program>
     {
         using var client = _factory.CreateClient();
         using var health = JsonDocument.Parse(await client.GetStringAsync("/api/health"));
-        Assert.Equal(4, health.RootElement.GetProperty("checks").GetInt32());
+        Assert.Equal(5, health.RootElement.GetProperty("checks").GetInt32());
     }
 
     private static async Task<JsonDocument> Validate(HttpClient client, string definitionId, int version, string? seed, string text, string? submissionId = null)

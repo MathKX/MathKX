@@ -1,3 +1,4 @@
+using MathKX.Domain.Generators;
 using MathKX.Domain.Instances;
 
 namespace MathKX.Domain.Explanations;
@@ -71,6 +72,9 @@ public static class StepModels
         "explain.bothSides.share",
         "explain.bothSides.makeGroups",
         "explain.bothSides.solved",
+        "explain.tenFrame.show",
+        "explain.tenFrame.fill",
+        "explain.tenFrame.solved",
     ];
 
     public static bool TryParseKind(string? text, out StepKind kind)
@@ -131,6 +135,8 @@ public static class StepModels
             ("balance-sharing", _) => Sharing(a, b),
             ("balance-two-step", _) when c is int added => TwoStep(a, added, b),
             ("balance-both-sides", _) when c is int added && d is int right => BothSides(a, added, right, b),
+            // The frame holds ten, so it draws only a + ? = 10 with a part from 0 to 10 (specs/014).
+            ("ten-frame", _) when b == MissingPartGenerator.Ten && a >= 0 && a <= b => TenFrame(a, b),
             _ => throw new UnsupportedStepsException(representation, kind),
         };
 
@@ -245,6 +251,28 @@ public static class StepModels
             share,
             new(true, V(("boxes", boxes), ("leftBoxes", boxes), ("rightBoxes", 0), ("left", 0), ("right", rest), ("each", x), ("loose", 0), ("kept", true), ("groups", true), ("x", x)), new StepText("explain.bothSides.solved", V(("a", a), ("b", b), ("c", c), ("d", d), ("x", x), ("sides", sides)))),
         ];
+    }
+
+    /// <summary>
+    /// <c>a + ? = 10</c> on a ten-frame (specs/014 FR-002): <c>a</c> filled spaces and the empty ones, then each empty
+    /// space filled in the second colour, then the missing part named. Only the last step names it; the drawn frame can
+    /// be counted, as the groups can (specs/002). A full frame has nothing to fill, so it has no filling step.
+    /// </summary>
+    private static List<Raw> TenFrame(int a, int b)
+    {
+        var missing = b - a;
+        string[] Frame(int filled) => Enumerable.Range(0, b).Select(i => i < a ? "a" : i < a + filled ? "b" : "empty").ToArray();
+        var steps = new List<Raw>
+        {
+            new(false, V(("frame", Frame(0))), new StepText("explain.tenFrame.show", V(("a", a), ("b", b)))),
+        };
+        if (missing > 0)
+        {
+            steps.Add(new(false, V(("frame", Frame(missing))), new StepText("explain.tenFrame.fill", V(("a", a), ("b", b)))));
+        }
+
+        steps.Add(new(true, V(("frame", Frame(missing)), ("x", missing)), new StepText("explain.tenFrame.solved", V(("a", a), ("b", b), ("x", missing)))));
+        return steps;
     }
 
     private static List<Raw> MakeTen(int a, int b)

@@ -22,14 +22,15 @@ export function CheckEntry({ skills, lang, api = practiceApi }: { skills: readon
 
   const shown = checks.filter((c) => skills.includes(c.skill));
   if (shown.length === 0) return null;
-  // With several checks for a skill, each link also names its check.
-  const named = (skill: string) => shown.filter((c) => c.skill === skill).length > 1;
+  // With several checks, for one skill or for a lesson's several skills, each link also names its check, so no two
+  // links read the same (specs/014: the number bonds lesson has a check for each of its two skills).
+  const named = shown.length > 1;
   return (
     <div className="mkx-check-entries">
       {shown.map((c) => (
         <Paragraph key={c.id}>
           <Link to={`/checks/${encodeURIComponent(c.id)}`} className="mkx-inline-target" data-testid={`check-entry-${c.id}`}>
-            {named(c.skill) ? `${translate(lang, "check.entry")}: ${c.title[lang]}` : translate(lang, "check.entry")}
+            {named ? `${translate(lang, "check.entry")}: ${c.title[lang]}` : translate(lang, "check.entry")}
           </Link>
         </Paragraph>
       ))}

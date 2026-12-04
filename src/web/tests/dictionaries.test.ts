@@ -39,8 +39,9 @@ describe("dictionaries", () => {
     const product = ["fac.multiplied", "fac.total", "fac.subtracted", "fac.factor", "fac.offByOne", "fac.generic"]; // specs/010
     const twoStep = ["two.notShared", "two.addedFirst", "two.divideFirst", "two.factorAsAddend", "two.offByOne", "two.generic"]; // specs/011
     const bothSides = ["both.notShared", "both.ignoredRight", "both.addedBoxes", "both.addedWeights", "both.offByOne", "both.generic"]; // specs/012
+    const bond = ["bond.total", "bond.added", "bond.part", "bond.offByOne", "bond.generic"]; // specs/014
     expect([...codes.feedback].sort()).toEqual(
-      [...registered, ...equation, ...product, ...twoStep, ...bothSides, "correct", "eq.correct", "fac.correct", "two.correct", "both.correct", "invalid.empty", "invalid.notAnInteger"].sort(),
+      [...registered, ...equation, ...product, ...twoStep, ...bothSides, ...bond, "correct", "eq.correct", "fac.correct", "two.correct", "both.correct", "bond.correct", "invalid.empty", "invalid.notAnInteger"].sort(),
     );
   });
 });

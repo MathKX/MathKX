@@ -1,7 +1,7 @@
 // Renders a question's prompt as MathML with a spoken label, by the question form the service names (specs/009
 // FR-003): "a + b = ?" for addition, "x + a = b" for an unknown addend, "ax = b" for an unknown factor (specs/010), and
-// "ax + c = b" for a two-step equation (specs/011), and "ax + c = dx + b" for x on both sides (specs/012), where one
-// box on the right is written x. The numbers come from the service. It can
+// "ax + c = b" for a two-step equation (specs/011), "ax + c = dx + b" for x on both sides (specs/012), where one
+// box on the right is written x, and "a + ? = b" for the missing part of a number bond (specs/014). The numbers come from the service. It can
 // take focus from code, so a new question can receive it (specs/005 FR-016), but is not a Tab stop.
 import type { Ref } from "react";
 import type { QuestionForm } from "../../api/types";
@@ -12,8 +12,8 @@ export const UNKNOWN = "x";
 
 export { formOf } from "../../state/observations";
 
-const spokenKeys = { addition: "practice.spoken", "unknown-addend": "practice.spokenEquation", "unknown-factor": "practice.spokenTimes", "two-step": "practice.spokenTwoStep", "both-sides": "practice.spokenBothSides" } as const;
-const writtenKeys = { addition: "record.question", "unknown-addend": "record.equation", "unknown-factor": "record.equationTimes", "two-step": "record.equationTwoStep", "both-sides": "record.equationBothSides" } as const;
+const spokenKeys = { addition: "practice.spoken", "unknown-addend": "practice.spokenEquation", "unknown-factor": "practice.spokenTimes", "two-step": "practice.spokenTwoStep", "both-sides": "practice.spokenBothSides", "missing-part": "practice.spokenMissingPart" } as const;
+const writtenKeys = { addition: "record.question", "unknown-addend": "record.equation", "unknown-factor": "record.equationTimes", "two-step": "record.equationTwoStep", "both-sides": "record.equationBothSides", "missing-part": "record.missingPart" } as const;
 
 /** One box on the right is read and written as x, not 1x (specs/012 edge cases). */
 const spokenKey = (form: QuestionForm, d?: number) => (form === "both-sides" && d === 1 ? "practice.spokenBothSidesOne" : spokenKeys[form]);
@@ -53,6 +53,14 @@ export function QuestionRow({ form, a, b, c, d }: { form: QuestionForm; a: numbe
         <mrow>
           <mn>{a}</mn>
           <mi>{UNKNOWN}</mi>
+          <mo>=</mo>
+          <mn>{b}</mn>
+        </mrow>
+      ) : form === "missing-part" ? (
+        <mrow>
+          <mn>{a}</mn>
+          <mo>+</mo>
+          <mi>?</mi>
           <mo>=</mo>
           <mn>{b}</mn>
         </mrow>

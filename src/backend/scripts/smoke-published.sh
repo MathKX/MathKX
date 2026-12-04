@@ -66,4 +66,7 @@ curl -fsS "http://127.0.0.1:$port/api/visuals/balance-two-step-explorer?a=2&c=3&
 curl -fsS "http://127.0.0.1:$port/api/lessons/both-sides-equations" | grep -q '"id":"both-sides-equations"' || { echo "the both-sides lesson did not resolve"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/instances/algebra.both-sides.within-20/1/3" | grep -q '"form":"both-sides"' || { echo "the both-sides practice did not resolve"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/visuals/balance-both-sides-explorer?a=3&c=2&d=1&b=8" | grep -q '"type":"balance-both-sides-explorer"' || { echo "the both-sides explorer did not resolve"; exit 1; }
+# specs/014: the package carries the missing-part practice and its ten-frame help.
+curl -fsS "http://127.0.0.1:$port/api/instances/numbers.number-bonds.missing-part/1/15" | grep -q '"form":"missing-part"' || { echo "the missing-part practice did not resolve"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/instances/numbers.number-bonds.missing-part/1/15/steps/help/0" | grep -q '"representation":"ten-frame"' || { echo "the ten-frame help did not resolve"; exit 1; }
 echo "published service resolved content outside the checkout: ok"

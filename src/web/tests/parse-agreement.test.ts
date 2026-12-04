@@ -34,7 +34,7 @@ describe.each(["nb", "en"])("the %s lesson", (lang) => {
 
   it("has the same directives in order", () => {
     expect(app.directives).toEqual(validator.directives.map(({ name, attributes }) => ({ name, attributes })));
-    expect(app.directives.map((d) => d.name)).toEqual(["visual", "example", "visual", "practice", "practice"]);
+    expect(app.directives.map((d) => d.name)).toEqual(["visual", "example", "visual", "practice", "practice", "practice"]);
   });
 
   it("has the same mathematics in order", () => {
