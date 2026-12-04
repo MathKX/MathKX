@@ -1,0 +1,15 @@
+{
+  "$schema": "../../../schemas/self-check.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.number-bonds.check",
+  "version": 1,
+  "skill": "numbers.number-bonds-to-ten",
+  "title": { "nb": "Tiervenner", "en": "Number bonds to ten" },
+  "scope": { "nb": "Hva som mangler til 10, som i 7 + ? = 10", "en": "What is missing to make 10, as in 7 + ? = 10" },
+  "questions": [
+    { "definition": "numbers.number-bonds.missing-part", "version": 1, "seed": "15" },
+    { "definition": "numbers.number-bonds.missing-part", "version": 1, "seed": "3" },
+    { "definition": "numbers.number-bonds.missing-part", "version": 1, "seed": "1" },
+    { "definition": "numbers.number-bonds.missing-part", "version": 1, "seed": "7" }
+  ]
+}

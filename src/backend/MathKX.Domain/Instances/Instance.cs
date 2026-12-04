@@ -15,7 +15,8 @@ public sealed record InstanceIdentity(string DefinitionId, int Version, Seed? Se
 /// A resolved question: presentation data only. There is deliberately no Sum member. <see cref="Form"/> says how A
 /// and B are asked (specs/009 FR-003): <c>A + B = ?</c> for addition, <c>x + A = B</c> for an unknown addend,
 /// <c>Ax = B</c> for an unknown factor (specs/010), <c>Ax + C = B</c> for a two-step equation (specs/011), and
-/// <c>Ax + C = Dx + B</c> for an equation with x on both sides (specs/012). Only those two forms have a third number
+/// <c>Ax + C = Dx + B</c> for an equation with x on both sides (specs/012), and <c>A + ? = B</c> for the missing part
+/// of a number bond (specs/014). Only the two-step and both-sides forms have a third number
 /// <see cref="C"/>, and only the last a fourth <see cref="D"/>, the boxes on the right.
 /// </summary>
 public sealed record Instance(
@@ -37,6 +38,7 @@ public sealed record Instance(
         QuestionForms.TwoStep => string.Create(CultureInfo.InvariantCulture, $"{A}x + {C} = {B}"),
         // One box on the right is written x, not 1x (specs/012 edge cases).
         QuestionForms.BothSides => string.Create(CultureInfo.InvariantCulture, $"{A}x + {C} = {(D == 1 ? "" : D)}x + {B}"),
+        QuestionForms.MissingPart => string.Create(CultureInfo.InvariantCulture, $"{A} + ? = {B}"),
         _ => string.Create(CultureInfo.InvariantCulture, $"{A} + {B}"),
     };
 }

@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.number-bonds.missing-part",
+  "version": 1,
+  "skill": "numbers.number-bonds-to-ten",
+  "source": "generated",
+  "validator": {
+    "name": "missing-part-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "missing-part-to-ten",
+    "version": 1,
+    "parameters": {
+      "part": {
+        "min": 0,
+        "max": 10
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "ten-frame"
+    ],
+    "explanation": [
+      "ten-frame"
+    ]
+  },
+  "misconceptionCodes": [
+    "bond.total",
+    "bond.added",
+    "bond.part",
+    "bond.offByOne",
+    "bond.generic"
+  ]
+}

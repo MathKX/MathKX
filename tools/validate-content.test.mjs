@@ -14,7 +14,9 @@ const baseExercise = await json(exercisePath);
 const baseWithin10 = await json("content/exercises/numbers/addition-within-10.json");
 const baseCrossingTen = await json("content/exercises/numbers/addition-crossing-ten.json");
 const baseFourPlusFour = await json("content/exercises/numbers/addition-4-plus-4.json");
-const baseBonds = await json("content/skills/numbers.number-bonds-to-ten.json");
+// The skill as it stood before its own practice (specs/014), so the pilot fixture needs no missing-part definition.
+const baseBonds = { ...(await json("content/skills/numbers.number-bonds-to-ten.json")), ladder: undefined };
+const baseMissingPart = await json("content/exercises/numbers/missing-part-to-ten.json");
 const baseAddition = await json("content/skills/numbers.addition-within-20.json");
 const baseCheck = await json("content/checks/numbers/addition-within-20.json");
 const ADD_CODES = baseWithin10.misconceptionCodes;
@@ -288,13 +290,13 @@ test("skips the lesson template folder", async (t) => {
 test("rejects a duplicate registry name", async (t) => {
   const f = await fixture(t);
   await f.registry("generators", (r) => r.entries.push(structuredClone(r.entries[0])));
-  expectFailure(f.run(), /content\/registry\/generators\.json entries\[5\]: duplicate name addition-pair@1/);
+  expectFailure(f.run(), /content\/registry\/generators\.json entries\[6\]: duplicate name addition-pair@1/);
 });
 
 test("rejects a misconception code naming an unknown validator", async (t) => {
   const f = await fixture(t);
   await f.registry("misconception-codes", (r) => { r.entries[0].validator = "nope"; });
-  expectFailure(f.run(), /misconception-codes\.json entries\[0\]\.validator: nope is not a registered validator \(one of: integer-answer, equation-answer, factor-answer, two-step-answer, both-sides-answer\)/);
+  expectFailure(f.run(), /misconception-codes\.json entries\[0\]\.validator: nope is not a registered validator \(one of: integer-answer, equation-answer, factor-answer, two-step-answer, both-sides-answer, missing-part-answer\)/);
 });
 
 test("rejects a visual component naming an unknown representation", async (t) => {
@@ -327,7 +329,7 @@ test("rejects an unregistered generator version", async (t) => {
   const f = await fixture(t);
   await f.pilot();
   await f.definition("addition-within-10", generated({ generator: { version: 2 } }));
-  expectFailure(f.run(), /addition-within-10\.json generator: addition-pair@2 is not registered \(one of: addition-pair@1, unknown-addend@1, unknown-factor@1, two-step@1, both-sides@1\)/);
+  expectFailure(f.run(), /addition-within-10\.json generator: addition-pair@2 is not registered \(one of: addition-pair@1, unknown-addend@1, unknown-factor@1, two-step@1, both-sides@1, missing-part-to-ten@1\)/);
 });
 
 test("rejects a parameter outside the generator's domain", async (t) => {
@@ -632,8 +634,8 @@ test("rejects unregistered representations and validators", async (t) => {
   await f.pilot();
   await f.definition("addition-within-10", { ...baseWithin10, representations: { help: ["nope"], explanation: ["groups"] }, validator: { name: "nonexistent", version: 1 } });
   expectFailure(f.run(),
-    /representations\.help\[0\]: nope is not a registered representation \(one of: groups, make-ten, ten-frame-explorer, balance, balance-sharing, balance-two-step, balance-both-sides\)/,
-    /validator: nonexistent@1 is not registered \(one of: integer-answer@1, equation-answer@1, factor-answer@1, two-step-answer@1, both-sides-answer@1\)/);
+    /representations\.help\[0\]: nope is not a registered representation \(one of: groups, make-ten, ten-frame-explorer, balance, balance-sharing, balance-two-step, balance-both-sides, ten-frame\)/,
+    /validator: nonexistent@1 is not registered \(one of: integer-answer@1, equation-answer@1, factor-answer@1, two-step-answer@1, both-sides-answer@1, missing-part-answer@1\)/);
 });
 
 test("rejects fixed validation data that does not fit the validator's artifact", async (t) => {
@@ -1089,7 +1091,48 @@ test("accepts a directive inside a list item and a longer closing fence", async 
 test("passes the repository's own content and counts its checks", () => {
   const result = spawnSync(process.execPath, [validator], { encoding: "utf8", timeout: 30000 });
   assert.ifError(result.error);
-  expectPass({ status: result.status, output: result.stdout + result.stderr }, /Content validation passed: .*\d+ definition\(s\), 4 check\(s\), /);
+  expectPass({ status: result.status, output: result.stdout + result.stderr }, /Content validation passed: .*\d+ definition\(s\), 5 check\(s\), /);
+});
+
+// ---------------------------------------------------------------------------------------------
+// The missing part that makes ten (specs/014)
+
+async function missingPart(f, mutate = (d) => d) {
+  await f.skill("numbers.number-bonds-to-ten", [], "numbers.number-bonds-to-ten.json", {
+    ladder: [{ definition: "numbers.number-bonds.missing-part", version: 1, description: { nb: "Hva mangler til 10?", en: "What is missing to make 10?" } }],
+  });
+  await f.definition("missing-part-to-ten", mutate(structuredClone(baseMissingPart)));
+}
+
+test("accepts the missing part that makes ten with the ten-frame as help", async (t) => {
+  const f = await fixture(t);
+  await missingPart(f);
+  expectPass(f.run());
+});
+
+test("rejects missing-part bounds that leave zero to ten", async (t) => {
+  const f = await fixture(t);
+  await missingPart(f, (d) => ({ ...d, generator: { ...d.generator, parameters: { part: { min: 11, max: 20 } } } }));
+  expectFailure(f.run(), /missing-part-to-ten\.json generator\.parameters\.part: (min|max) \d+ is outside the generator's domain 0–10/);
+});
+
+test("rejects the ten-frame for a missing part of another whole", async (t) => {
+  const f = await fixture(t);
+  await missingPart(f, (d) => ({ ...d, source: "fixed", generator: undefined, instance: { prompt: { a: 3, b: 8 }, validation: { answer: 5 } } }));
+  expectFailure(f.run(), /ten-frame supports whole 10–10 but the task has whole 8/);
+});
+
+test("rejects a fixed missing part whose part is larger than its whole", async (t) => {
+  const f = await fixture(t);
+  await missingPart(f, (d) => ({ ...d, source: "fixed", generator: undefined, instance: { prompt: { a: 12, b: 10 }, validation: { answer: 0 } } }));
+  expectFailure(f.run(), /a \+ \? = b needs b to be at least a, but 12 \+ \? = 10 gives -2/);
+});
+
+test("rejects the ten-frame as help for an addition question", async (t) => {
+  const f = await fixture(t);
+  await f.pilot();
+  await f.definition("addition-within-10", { ...baseWithin10, representations: { help: ["ten-frame"], explanation: ["groups"] } });
+  expectFailure(f.run(), /representations\.help\[0\]: ten-frame draws missing-part questions, but integer-answer@1 judges addition questions/);
 });
 
 test("dispatches a check file to the self-check schema and reports its violations with the path", async (t) => {

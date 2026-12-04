@@ -21,6 +21,7 @@ Specifications follow the backlog order recorded in the decision log (feature ve
 | [010-equations-sharing](010-equations-sharing/spec.md) | DL-006 milestone two; DL-044 | Equations $ax = b$: the sharing explorer on the balance, the question form `unknown-factor`, a generator, a validator with six misconception codes, sharing help, and the ladder's third rung |
 | [012-equations-both-sides](012-equations-both-sides/spec.md) | DL-006 milestone two; DL-044 | Equations with $x$ on both sides, $ax + c = dx + b$: the skill and lesson "Boxes on both pans", the both-sides explorer, an optional fourth number on a question, the question form `both-sides`, a generator, a validator with six misconception codes, and help that takes the boxes off, then the weights, then shares |
 | [013-equation-checks](013-equation-checks/spec.md) | F8; DL-006 milestone two; DL-044 | Self-checks for equations: the check screens and the summary write every question form, the service's answer names its form, and one four-question check per equation skill |
+| [014-missing-part-to-ten](014-missing-part-to-ten/spec.md) | O2; DL-006 milestone two; DL-044 | The missing part that makes ten: practice of `a + ? = 10` with the ten-frame as help, and a self-check for "Number bonds to ten" |
 
 ## Working on a checked-in specification
 

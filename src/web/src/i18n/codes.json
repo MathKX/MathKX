@@ -33,6 +33,12 @@
     "both.addedWeights",
     "both.offByOne",
     "both.generic",
+    "bond.correct",
+    "bond.total",
+    "bond.added",
+    "bond.part",
+    "bond.offByOne",
+    "bond.generic",
     "invalid.empty",
     "invalid.notAnInteger"
   ],
@@ -93,6 +99,9 @@
     "explain.bothSides.takeAway",
     "explain.bothSides.share",
     "explain.bothSides.makeGroups",
-    "explain.bothSides.solved"
+    "explain.bothSides.solved",
+    "explain.tenFrame.show",
+    "explain.tenFrame.fill",
+    "explain.tenFrame.solved"
   ]
 }

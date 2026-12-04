@@ -64,12 +64,19 @@ export const BOTH_SIDES_SKILL: SkillDto = {
   definitions: ["algebra.both-sides.within-20@1"],
 };
 
+/** specs/014: number bonds to ten, with the one rung of a + ? = 10, as the service gives it. */
 export const BONDS_SKILL: SkillDto = {
   id: "numbers.number-bonds-to-ten",
   name: { nb: "Tiervenner", en: "Number bonds to ten" },
   prerequisites: [],
-  ladder: [],
-  definitions: [],
+  ladder: [
+    {
+      definition: "numbers.number-bonds.missing-part",
+      version: 1,
+      description: { nb: "Hva mangler til 10? Finn tiervennen.", en: "What is missing to make 10? Find the partner." },
+    },
+  ],
+  definitions: ["numbers.number-bonds.missing-part@1"],
 };
 
 const LESSON: LessonDetail = {
@@ -79,7 +86,8 @@ const LESSON: LessonDetail = {
   skills: ["numbers.number-bonds-to-ten", "numbers.addition-within-20"],
   titles: { nb: "Tiervenner", en: "Number bonds to ten" },
   objectives: { nb: "Du lærer tiervennene.", en: "You learn the number bonds to ten." },
-  practice: LADDER.map((l) => ({ definition: l.definition, version: l.version, skill: SKILL.id })),
+  // As the lesson lists them: the missing part first (specs/014 FR-004), then the addition ladder.
+  practice: [{ definition: "numbers.number-bonds.missing-part", version: 1, skill: "numbers.number-bonds-to-ten" }, ...LADDER.map((l) => ({ definition: l.definition, version: l.version, skill: SKILL.id }))],
   visuals: ["ten-frame-explorer", "make-ten"],
   translations: { nb: "nb.md", en: "en.md" },
 };
@@ -170,6 +178,7 @@ const isProduct = (definitionId: string) => definitionId === "algebra.one-step.t
 const isTwoStep = (definitionId: string) => definitionId.startsWith("algebra.two-step.");
 const isBothSides = (definitionId: string) => definitionId.startsWith("algebra.both-sides.");
 const isEquation = (definitionId: string) => definitionId.startsWith("algebra.one-step.") && !isProduct(definitionId);
+const isMissingPart = (definitionId: string) => definitionId.startsWith("numbers.number-bonds.");
 
 type Method = "getSkill" | "getInstance" | "getStep" | "validate" | "getLessonContent" | "getVisualSteps" | "getTenFrameExplorer" | "getBalanceExplorer" | "getSharingExplorer" | "getTwoStepExplorer" | "getBothSidesExplorer" | "getAnswer" | "getChecks";
 
@@ -227,25 +236,26 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
     const product = isProduct(identity.definitionId);
     const twoStep = isTwoStep(identity.definitionId);
     const bothSides = isBothSides(identity.definitionId);
+    const missing = isMissingPart(identity.definitionId);
     const pair: [number, number] =
-      options.instanceOperands ?? bySeed ?? checkPair(identity) ?? poolPair(identity) ?? pairs[identity.definitionId] ?? (bothSides ? [4, 9] : twoStep ? [2, 11] : product ? [3, 12] : equation ? [3, 7] : [3, 5]);
+      options.instanceOperands ?? bySeed ?? checkPair(identity) ?? poolPair(identity) ?? pairs[identity.definitionId] ?? (missing ? [7, 10] : bothSides ? [4, 9] : twoStep ? [2, 11] : product ? [3, 12] : equation ? [3, 7] : [3, 5]);
     const crossing = identity.definitionId.includes("crossing");
-    const representation = bothSides ? "balance-both-sides" : twoStep ? "balance-two-step" : product ? "balance-sharing" : equation ? "balance" : crossing ? "make-ten" : "groups";
+    const representation = missing ? "ten-frame" : bothSides ? "balance-both-sides" : twoStep ? "balance-two-step" : product ? "balance-sharing" : equation ? "balance" : crossing ? "make-ten" : "groups";
     const c = options.instanceC ?? (bothSides ? 1 : 3);
     const d = options.instanceD ?? 2;
     const dto: InstanceDto = {
       identity,
-      skill: bothSides ? "algebra.both-sides-equations" : twoStep ? "algebra.two-step-equations" : equation || product ? "algebra.one-step-equations" : SKILL.id,
+      skill: missing ? "numbers.number-bonds-to-ten" : bothSides ? "algebra.both-sides-equations" : twoStep ? "algebra.two-step-equations" : equation || product ? "algebra.one-step-equations" : SKILL.id,
       a: pair[0],
       b: pair[1],
-      prompt: bothSides ? `${pair[0]}x + ${c} = ${d === 1 ? "" : d}x + ${pair[1]}` : twoStep ? `${pair[0]}x + ${c} = ${pair[1]}` : product ? `${pair[0]}x = ${pair[1]}` : equation ? `x + ${pair[0]} = ${pair[1]}` : `${pair[0]} + ${pair[1]}`,
-      form: options.instanceForm ?? (bothSides ? "both-sides" : twoStep ? "two-step" : product ? "unknown-factor" : equation ? "unknown-addend" : "addition"),
+      prompt: missing ? `${pair[0]} + ? = ${pair[1]}` : bothSides ? `${pair[0]}x + ${c} = ${d === 1 ? "" : d}x + ${pair[1]}` : twoStep ? `${pair[0]}x + ${c} = ${pair[1]}` : product ? `${pair[0]}x = ${pair[1]}` : equation ? `x + ${pair[0]} = ${pair[1]}` : `${pair[0]} + ${pair[1]}`,
+      form: options.instanceForm ?? (missing ? "missing-part" : bothSides ? "both-sides" : twoStep ? "two-step" : product ? "unknown-factor" : equation ? "unknown-addend" : "addition"),
       representations: { help: [representation], explanation: [representation] },
-      validator: { name: bothSides ? "both-sides-answer" : twoStep ? "two-step-answer" : product ? "factor-answer" : equation ? "equation-answer" : "integer-answer", version: 1 },
+      validator: { name: missing ? "missing-part-answer" : bothSides ? "both-sides-answer" : twoStep ? "two-step-answer" : product ? "factor-answer" : equation ? "equation-answer" : "integer-answer", version: 1 },
     };
     if (twoStep || bothSides) dto.c = c;
     if (bothSides) dto.d = d;
-    if (identity.seed !== undefined) dto.generator = { name: bothSides ? "both-sides" : twoStep ? "two-step" : product ? "unknown-factor" : equation ? "unknown-addend" : "addition-pair", version: 1 };
+    if (identity.seed !== undefined) dto.generator = { name: missing ? "missing-part-to-ten" : bothSides ? "both-sides" : twoStep ? "two-step" : product ? "unknown-factor" : equation ? "unknown-addend" : "addition-pair", version: 1 };
     if (!options.omitLessons) {
       const listed = lesson.practice.some((p) => p.definition === identity.definitionId && p.version === identity.version);
       dto.lessons = listed ? lessonIds.map((id) => ({ id, discloses: options.discloses?.(pair[0], pair[1]) ?? false })) : [];
@@ -255,6 +265,17 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
   const steps = (instance: InstanceDto, kind: StepKind): StepDto[] => {
     const { a, b } = instance;
     const representation = instance.representations[kind][0] ?? "groups";
+    if (representation === "ten-frame") {
+      // specs/014: the service's ten-frame steps for a + ? = 10; a full frame has no filling step.
+      const x = b - a;
+      const frame = (filled: number) => Array.from({ length: b }, (_, i) => (i < a ? "a" : i < a + filled ? "b" : "empty"));
+      const raw = [
+        { reveals: false, visual: { frame: frame(0) }, text: { code: "explain.tenFrame.show", values: { a, b } } },
+        ...(x > 0 ? [{ reveals: false, visual: { frame: frame(x) }, text: { code: "explain.tenFrame.fill", values: { a, b } } }] : []),
+        { reveals: true, visual: { frame: frame(x), x }, text: { code: "explain.tenFrame.solved", values: { a, b, x } } },
+      ];
+      return raw.map((s, index) => ({ kind, representation, index, count: raw.length, ...s }));
+    }
     if (representation === "balance-both-sides") {
       // specs/012: the service's both-sides steps for ax + c = dx + b.
       const c = instance.c ?? 0;
@@ -393,11 +414,19 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
       const product = isProduct(identity.definitionId);
       const twoStep = isTwoStep(identity.definitionId);
       const bothSides = isBothSides(identity.definitionId);
-      const base = { validator: { name: bothSides ? "both-sides-answer" : twoStep ? "two-step-answer" : product ? "factor-answer" : equation ? "equation-answer" : "integer-answer", version: 1 }, submissionId };
+      const missing = isMissingPart(identity.definitionId);
+      const base = { validator: { name: missing ? "missing-part-answer" : bothSides ? "both-sides-answer" : twoStep ? "two-step-answer" : product ? "factor-answer" : equation ? "equation-answer" : "integer-answer", version: 1 }, submissionId };
       if (!/^-?[0-9]+$/.test(trimmed)) {
         return { ...base, status: "invalid-response", code: trimmed ? "invalid.notAnInteger" : "invalid.empty", values: { text: originalText } } satisfies ValidationResponse;
       }
       const v = Number(trimmed);
+      if (missing) {
+        // specs/014 FR-001, in its precedence.
+        const x = b - a;
+        if (v === x) return { ...base, status: "correct", code: "bond.correct", values: { a, b, v, x } };
+        const code = v === b ? "bond.total" : v === a + b ? "bond.added" : v === a ? "bond.part" : Math.abs(v - x) === 1 ? "bond.offByOne" : "bond.generic";
+        return { ...base, status: "incorrect", code, values: { a, b, v } };
+      }
       if (bothSides) {
         // specs/012 FR-004, in its precedence.
         const x = (b - c) / (a - d);
@@ -523,7 +552,7 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
       const instance = instanceOf(identity);
       const { a, b, c = 0, d = 0 } = instance;
       const form = instance.form ?? "addition";
-      const value = form === "both-sides" ? (b - c) / (a - d) : form === "two-step" ? (b - c) / a : form === "unknown-factor" ? b / a : form === "unknown-addend" ? b - a : a + b;
+      const value = form === "both-sides" ? (b - c) / (a - d) : form === "two-step" ? (b - c) / a : form === "unknown-factor" ? b / a : form === "unknown-addend" || form === "missing-part" ? b - a : a + b;
       const answer: AnswerDto = { identity, a, b, form, answer: { kind: "integer", value } };
       if (instance.c !== undefined) answer.c = instance.c;
       if (instance.d !== undefined) answer.d = instance.d;

@@ -146,6 +146,22 @@
         "c",
         "d"
       ]
+    },
+    {
+      "name": "missing-part-to-ten",
+      "version": 1,
+      "relation": "missing-part-to-ten",
+      "parameters": {
+        "part": {
+          "quantity": "part",
+          "min": 0,
+          "max": 10
+        }
+      },
+      "produces": [
+        "a",
+        "b"
+      ]
     }
   ]
 }

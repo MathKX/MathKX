@@ -143,6 +143,34 @@ RELATIONS["both-sides"] = {
   },
 };
 
+RELATIONS["missing-part-to-ten"] = {
+  // specs/014: a + ? = b. a is the part, b the whole, and b − a the missing part. The generator always makes b = 10.
+  derive({ a, b }) {
+    return { part: [a, a], whole: [b, b], missing: [b - a, b - a] };
+  },
+  /** A generated definition sets the part only; its whole is always ten. */
+  complete(box) {
+    return { ...box, whole: [10, 10] };
+  },
+  feasible(box) {
+    const { part } = box;
+    if (!part) return true;
+    return Math.max(0, part[0]) <= Math.min(10, part[1]);
+  },
+  infeasible(box) {
+    return `no part within ${range(...box.part)} lies within 0 to 10`;
+  },
+  /** A fixed a + ? = b needs integers a and b with a missing part b − a of at least 0, whatever its help. */
+  unsolvable({ a, b }) {
+    for (const [name, value] of [["a", a], ["b", b]]) {
+      if (!Number.isInteger(value)) return `a + ? = b needs ${name} as an integer`;
+    }
+    if (!(a >= 0)) return `a + ? = b needs a part a of at least 0, but a is ${a}`;
+    if (!(b >= a)) return `a + ? = b needs b to be at least a, but ${a} + ? = ${b} gives ${b - a}`;
+    return undefined;
+  },
+};
+
 export const PILOT_RELATION = "sum-of-two-operands";
 
 
@@ -153,6 +181,7 @@ export const FORM_RELATIONS = {
   "unknown-factor": "unknown-factor",
   "two-step": "two-step",
   "both-sides": "both-sides",
+  "missing-part": "missing-part-to-ten",
 };
 
 const isInteger = (v) => Number.isInteger(v);

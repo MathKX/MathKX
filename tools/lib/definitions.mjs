@@ -75,6 +75,8 @@ function checkPilotDefinition(file, data, registries, diagnostics) {
         }
       });
       box = domainBox(generator, data.generator.parameters);
+      // Quantities the generator fixes rather than takes as parameters, such as the whole ten (specs/014).
+      box = RELATIONS[generator.relation]?.complete?.(box) ?? box;
       // The validator decides how practice asks the question; the generator must make questions of that form (PR 63 review).
       const wanted = validator ? FORM_RELATIONS[validator.form] : undefined;
       if (wanted && generator.relation !== wanted) {

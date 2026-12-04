@@ -114,6 +114,26 @@
     {
       "code": "both.generic",
       "validator": "both-sides-answer"
+    },
+    {
+      "code": "bond.total",
+      "validator": "missing-part-answer"
+    },
+    {
+      "code": "bond.added",
+      "validator": "missing-part-answer"
+    },
+    {
+      "code": "bond.part",
+      "validator": "missing-part-answer"
+    },
+    {
+      "code": "bond.offByOne",
+      "validator": "missing-part-answer"
+    },
+    {
+      "code": "bond.generic",
+      "validator": "missing-part-answer"
     }
   ]
 }

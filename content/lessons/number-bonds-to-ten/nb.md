@@ -60,6 +60,9 @@ Du trenger ikke alltid gå veien om 10. Hvis du ser svaret på en annen måte, e
 
 ## Øv {#practice}
 
+:::practice{definition="numbers.number-bonds.missing-part" version="1"}
+:::
+
 :::practice{definition="numbers.addition.within-10" version="1"}
 :::
 
