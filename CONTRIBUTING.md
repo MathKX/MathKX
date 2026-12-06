@@ -99,7 +99,7 @@ Then give the service its connection string as a user secret, so it is never in 
 dotnet user-secrets --project src/backend/MathKX.Api set "ConnectionStrings:Profiles" "Host=localhost;Database=mathkx;Username=postgres;Password=dev"
 ```
 
-The service applies its migrations at start. Without the secret, profiles are off and the service is the guest service. To change the model, add a migration with `dotnet ef migrations add <Name> --project src/backend/MathKX.Profiles --output-dir Storage/Migrations`; a test fails if the model and the migrations differ.
+The service applies its migrations at start. Without the secret, profiles are off and the service is the guest service. The tests never use this database: the guest tests run with profiles off whatever the secret says, and the profile tests use their own container. To change the model, add a migration with `dotnet ef migrations add <Name> --project src/backend/MathKX.Profiles --output-dir Storage/Migrations`; a test fails if the model and the migrations differ.
 
 ## Pull requests
 

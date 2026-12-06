@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 namespace MathKX.Api.Tests;
 
 /// <summary>Practice of a + ? = 10 over the service (specs/014): the form, validation, ten-frame steps, pool, answer, and lesson.</summary>
-public sealed class MissingPartContractTests(WebApplicationFactory<Program> factory) : IClassFixture<WebApplicationFactory<Program>>
+public sealed class MissingPartContractTests(GuestApiFactory factory) : IClassFixture<GuestApiFactory>
 {
     private const string Definition = "numbers.number-bonds.missing-part";
 

@@ -6,12 +6,12 @@ using Microsoft.AspNetCore.Mvc.Testing;
 namespace MathKX.Api.Tests;
 
 /// <summary>The numbered determinism and privacy tests of specs/002 contracts/api.md, plus the error codes.</summary>
-public sealed class ContractTests : IClassFixture<WebApplicationFactory<Program>>
+public sealed class ContractTests : IClassFixture<GuestApiFactory>
 {
     private const string Crossing42 = "/api/instances/numbers.addition.crossing-ten/1/42";
-    private readonly WebApplicationFactory<Program> _factory;
+    private readonly GuestApiFactory _factory;
 
-    public ContractTests(WebApplicationFactory<Program> factory)
+    public ContractTests(GuestApiFactory factory)
     {
         _factory = factory;
     }
@@ -24,7 +24,7 @@ public sealed class ContractTests : IClassFixture<WebApplicationFactory<Program>
         var second = await client.GetStringAsync(Crossing42);
         Assert.Equal(first, second);
 
-        using var restarted = new WebApplicationFactory<Program>();
+        using var restarted = new GuestApiFactory();
         using var other = restarted.CreateClient();
         Assert.Equal(first, await other.GetStringAsync(Crossing42));
 
@@ -410,11 +410,11 @@ public sealed class ContractTests : IClassFixture<WebApplicationFactory<Program>
 }
 
 /// <summary>Step delivery: one step per request, exactly one revealing step per sequence, the last.</summary>
-public sealed class StepContractTests : IClassFixture<WebApplicationFactory<Program>>
+public sealed class StepContractTests : IClassFixture<GuestApiFactory>
 {
-    private readonly WebApplicationFactory<Program> _factory;
+    private readonly GuestApiFactory _factory;
 
-    public StepContractTests(WebApplicationFactory<Program> factory)
+    public StepContractTests(GuestApiFactory factory)
     {
         _factory = factory;
     }

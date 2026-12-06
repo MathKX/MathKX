@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 namespace MathKX.Api.Tests;
 
 /// <summary>Practice of x + a = b over the service (specs/009): the form, validation, balance steps, pool, and answer.</summary>
-public sealed class EquationContractTests(WebApplicationFactory<Program> factory) : IClassFixture<WebApplicationFactory<Program>>
+public sealed class EquationContractTests(GuestApiFactory factory) : IClassFixture<GuestApiFactory>
 {
     private const string Definition = "algebra.one-step.within-10";
 

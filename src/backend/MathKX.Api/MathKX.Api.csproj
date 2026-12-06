@@ -11,6 +11,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <!-- The learner app's build lands in wwwroot (see scripts/build-web.sh); nothing is checked in there. -->
     <MathKXWebDist>..\..\web\dist</MathKXWebDist>
+    <!-- Local settings such as ConnectionStrings:Profiles live in user secrets, never in the repository (CONTRIBUTING.md). -->
+    <UserSecretsId>mathkx-api</UserSecretsId>
   </PropertyGroup>
 
   <!-- One deployable (ADR 0009): the published output carries the repository content/ beside the binaries

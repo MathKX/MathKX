@@ -51,7 +51,8 @@ public sealed class IdentityProofTests(ProfilesDatabase database) : IClassFixtur
         var hash = Convert.FromBase64String(stored.PasswordHash!);
         Assert.Equal(0x01, hash[0]);
         Assert.Equal(2u, BinaryPrimitives.ReadUInt32BigEndian(hash.AsSpan(1, 4)));
-        Assert.Equal((uint)ProfilesSetup.PasswordIterations, BinaryPrimitives.ReadUInt32BigEndian(hash.AsSpan(5, 4)));
+        // The literal, not ProfilesSetup.PasswordIterations: lowering the constant must fail this proof (specs/007 R2).
+        Assert.Equal(220_000u, BinaryPrimitives.ReadUInt32BigEndian(hash.AsSpan(5, 4)));
     }
 
     [Fact]
