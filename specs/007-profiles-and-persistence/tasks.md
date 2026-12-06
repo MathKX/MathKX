@@ -38,7 +38,7 @@ The service under `src/backend/` (solution `MathKX.slnx`), with the new projects
   - `src/backend/MathKX.Profiles/MathKX.Profiles.csproj`, targeting the same framework as `MathKX.Domain`, referencing `MathKX.Domain`, with `Microsoft.AspNetCore.Identity.EntityFrameworkCore`, `Npgsql.EntityFrameworkCore.PostgreSQL`, and `Microsoft.EntityFrameworkCore.Design` (private assets).
   - `src/backend/MathKX.Profiles.Tests/MathKX.Profiles.Tests.csproj`, as `MathKX.Domain.Tests` is set up, with `Testcontainers.PostgreSql` and `Microsoft.Extensions.TimeProvider.Testing`.
   - Add both to `src/backend/MathKX.slnx`. Reference `MathKX.Profiles` from `Api/MathKX.Api.csproj`, and add `Testcontainers.PostgreSql` and `Microsoft.Extensions.TimeProvider.Testing` to `Api.Tests/MathKX.Api.Tests.csproj`.
-- [ ] T002 [P] Add `Profiles.Tests/PostgresFixture.cs`: one `postgres:17` container per test assembly (an xUnit assembly fixture), and a helper that creates a fresh database per test class and applies the migrations, so classes run in parallel (R7). If Docker is not available, the fixture fails with "These tests need Docker for PostgreSQL (ADR 0008). See CONTRIBUTING.md."
+- [ ] T002 [P] Add `Profiles.Tests/PostgresFixture.cs`: one `postgres:17` container per test assembly, started once through a static `Lazy<Task<PostgreSqlContainer>>`, because the repository's xUnit 2.9 has no assembly fixtures (Testcontainers' Ryuk removes the container after the run). Add a helper that creates a fresh database per test class and applies the migrations, so classes run in parallel (R7). `Api.Tests/ProfilesApiFactory.cs` (T011) uses the same pattern. If Docker is not available, the fixture fails with "These tests need Docker for PostgreSQL (ADR 0008). See CONTRIBUTING.md."
 - [ ] T003 [P] Add `Profiles.Tests/Rules/LearnerIdTests.cs` (R13, FR-001):
   - **Generation**: `MKX-` and 8 characters, all from `23456789ABCDEFGHJKMNPQRSTUVWXYZ`; 10,000 draws use every symbol.
   - **Parsing**: `mkx-7k3p9qxd`, `MKX 7K3P 9QXD`, `MKX7K3P9QXD`, and the prototype's `MKX-7K3P-9QXD` all normalize to `MKX7K3P9QXD`; a wrong length, a `0`, `O`, `1`, `I`, or `L`, or another prefix is refused.
@@ -52,15 +52,16 @@ The service under `src/backend/` (solution `MathKX.slnx`), with the new projects
 - [ ] T007 Add `Profiles.Tests/IdentityProofTests.cs` with `[Trait("Category", "IdentityProof")]`, against PostgreSQL through `UserManager<Profile>` (R1):
   - create a profile with a learner ID as the user name and no email;
   - check its password;
-  - find it by `FindByNameAsync` with a differently formatted ID;
+  - find it by `FindByNameAsync` with the ID in another form, such as `mkx 7k3p 9qxd` for `MKX-7K3P9QXD`, which needs T008's normalizer;
   - update its security stamp;
-  - accept `abcdefgh`, which has no digit, capital, or symbol (FR-002);
+  - accept `plumtreeriver`, a lower-case password with no digit, capital, or symbol (FR-002), which T015 checks is not on the common-password list;
   - and show that no email column was written.
 - [ ] T008 Add `Profiles/ProfilesSetup.cs` with `AddProfiles(this IServiceCollection, string connectionString)` (R1, R2):
   - `AddIdentityCore<Profile>()` with its EF Core stores;
   - `User.RequireUniqueEmail = false`, `User.AllowedUserNameCharacters` set to the learner-ID alphabet and `-`, and `Lockout.AllowedForNewUsers = false`;
   - `Password.RequireDigit`, `RequireLowercase`, `RequireUppercase`, and `RequireNonAlphanumeric` false, `RequiredLength` 8, and `RequiredUniqueChars` 1;
   - `PasswordHasherOptions.IterationCount = 220_000`;
+  - `Profiles/Rules/LearnerIdLookupNormalizer.cs`, an `ILookupNormalizer` whose `NormalizeName` returns `LearnerId.Normalized` for anything `LearnerId.TryParse` accepts, so creation and every lookup use the canonical form. Identity's default only upper-cases, and would not match an ID typed with spaces or another hyphen;
   - `TimeProvider.System`, unless a test has registered another.
 - [ ] T009 [P] Add `Api.Tests/ProfilesOffTests.cs`: without `ConnectionStrings:Profiles`, `GET /api/session` answers `{ profiles: "unavailable", signedIn: false }`, and `POST /api/setups`, `POST /api/session`, `GET /api/profile/record`, and `POST /api/recovery/code` answer 404. The existing contract tests run unchanged in the same assembly.
 - [ ] T010 Change `Api/Program.cs` and add `Api/Endpoints/SessionEndpoints.cs` (R6):
@@ -79,7 +80,9 @@ The service under `src/backend/` (solution `MathKX.slnx`), with the new projects
 
 **Purpose**: the spec leaves Draft only after this, and its findings can change setup's wording before slice 2 builds the screens (plan.md, "Before slice 2").
 
-- [ ] T014 [US1] **Owner's step**: three people (one learner of the target age, one adult, and one on an iPad) complete setup on the prototype's setup flow, with recovery codes offered (design §11). Afterwards each says where they saved the ID, whether they kept the codes, and what happens if they lose both. Record findings, not scores, in `docs/reviews/walkthroughs/` as a new dated file. Change the wording of User Story 1 in `specs/007-profiles-and-persistence/spec.md` if the findings call for it, and set its status from Draft to Accepted.
+- [ ] T014 [US1] Prepare, then run, the observation:
+  - **Prepare**: the prototype's setup in `Prototype/mathkx-designsystemet/src/pages/Profile.jsx` offers the ID reminder (`IdBox`) but no recovery codes. Add a step after it that shows ten mock codes, "Download recovery codes" (a text file), and the warning that the ID and one code are enough to take over the profile (FR-004), in both languages.
+  - **Owner's step**: three people (one learner of the target age, one adult, and one on an iPad) complete setup on that prototype, with recovery codes offered (design §11). Afterwards each says where they saved the ID, whether they kept the codes, and what happens if they lose both. Record findings, not scores, in `docs/reviews/walkthroughs/` as a new dated file. Change the wording of User Story 1 in `specs/007-profiles-and-persistence/spec.md` if the findings call for it, and set its status from Draft to Accepted.
 
 ---
 
@@ -95,7 +98,7 @@ The service under `src/backend/` (solution `MathKX.slnx`), with the new projects
 
 ### Tests
 
-- [ ] T015 [P] Add `Profiles.Tests/Rules/PasswordPolicyTests.cs`: 7 characters gives `too-short`; a listed password in any case gives `too-common`; `abcdefgh` and a 20-character phrase with spaces pass; and, through `UserManager<Profile>`, `CreateAsync` refuses a listed password with the same code (FR-002).
+- [ ] T015 [P] Add `Profiles.Tests/Rules/PasswordPolicyTests.cs`: 7 characters gives `too-short`; a listed password in any case, such as `abcdefgh` or `PASSWORD1`, gives `too-common`; `plumtreeriver` (asserted absent from the list) and a 20-character phrase with spaces pass; and, through `UserManager<Profile>`, `CreateAsync` refuses a listed password with the same code (FR-002).
 - [ ] T016 [P] Add `Profiles.Tests/Rules/RecoveryCodesTests.cs` (R3, FR-013): a set has ten distinct codes shaped `XXXXX-XXXXX` from the learner-ID alphabet; input is normalized (case, spaces, hyphen); each digest is PBKDF2-HMAC-SHA512 at 220,000 iterations with the set's salt; a match returns its slot; a used slot never matches; and a code from another set never matches.
 - [ ] T017 [P] Add `Profiles.Tests/Rules/SessionLifetimeTests.cs` with a `FakeTimeProvider` (R4, FR-009): a session that is not kept ends after 30 minutes idle; a kept one ends after 30 days idle or 90 days from creation, whichever is first; the cookie's `Max-Age` for each; and `last_used_at` is due for an update only after a minute.
 - [ ] T018 [P] Add `Profiles.Tests/Rules/FailureThrottleTests.cs` with a `FakeTimeProvider` (R5): 5 failures on one ID in 15 minutes refuse further tries until 60 seconds after the last failure; 20 failures from one address do the same; a success is never counted; and windows slide.
@@ -111,7 +114,7 @@ The service under `src/backend/` (solution `MathKX.slnx`), with the new projects
   - A wrong ID and a wrong password both give 401 `no-match` with the same body, and a wrong ID still runs one password hash (FR-006).
   - `DELETE /api/session` deletes the row and expires the cookie (FR-010).
   - A state-changing request without `X-MathKX-CSRF` gives 400 `csrf`. A token fetched while signed out fails after sign-in, and one fetched again succeeds (R4).
-  - A sign-in updates `last_sign_in_at`.
+  - A sign-in updates `last_sign_in_at` and clears `inactivity_notice_sent_at`.
   - With profiles on, a guest's `POST /api/validations` sets no cookie and writes no row (FR-027).
 - [ ] T021 [P] [US2] Add `Api.Tests/RejectionTests.cs` (SC-002, first part): an ID alone, a wrong password, a pending setup's ID, a deleted session's cookie, and a cookie past its idle limit on the fake clock are all refused.
 - [ ] T022 [P] [US2] Add `Api.Tests/ThrottleTests.cs` (SC-006, FR-007): 100 tries on one ID with `X-Forwarded-For` varying, and 100 tries from one address across 100 IDs, are answered 429 `too-many-tries` after the limits. After the wait on the fake clock, the right password signs in. No address appears in any table.
@@ -139,7 +142,7 @@ The service under `src/backend/` (solution `MathKX.slnx`), with the new projects
   - `AcceptPassword(offer, password)` checks the policy, hashes, makes the codes, and inserts the pending setup, or returns `id-taken` with a new offer;
   - `Confirm(token, keep)` creates the profile, the code rows, and the session, and deletes the pending row, in one transaction.
 - [ ] T036 [US1] Add `Api/Endpoints/SetupEndpoints.cs` for the three setup routes, with the limit of 20 offers an hour per address, and add their DTOs to `Api/Dto/Dtos.cs`.
-- [ ] T037 [US2] Complete `Api/Endpoints/SessionEndpoints.cs`: `GET` returns the mode, the learner ID when signed in, `kept`, and a fresh antiforgery token; `POST` signs in through the throttle, with a fixed dummy hash for an unknown ID, sets the cookie, updates `last_sign_in_at`, and rehashes when Identity asks; `DELETE` signs out.
+- [ ] T037 [US2] Complete `Api/Endpoints/SessionEndpoints.cs`: `GET` returns the mode, the learner ID when signed in, `kept`, and a fresh antiforgery token; `POST` signs in through the throttle, with a fixed dummy hash for an unknown ID, sets the cookie, updates `last_sign_in_at`, clears `inactivity_notice_sent_at` (contracts/api.md), and rehashes when Identity asks; `DELETE` signs out.
 - [ ] T038 [P] [US2] Add the session and setup calls to `src/web/src/api/types.ts` and `src/web/src/api/client.ts`. Every state-changing call sends `X-MathKX-CSRF`, and `refreshSession()` fetches a new token after a sign-in, a confirmation, a sign-out, or a 401.
 - [ ] T039 [P] [US2] Change `src/web/src/state/storage.ts`: add `mathkx.language.v1` and `mathkx.device.v1`, and read the guest record's language once as the starting value (R10).
 - [ ] T040 [US2] Change `src/web/src/state/store.tsx`: a `mode` of `unavailable`, `guest`, or `profile`, set from `GET /api/session` before the record loads. In profile mode the record is held in memory only and never saved to browser storage; until slice 3 it starts empty.
@@ -168,32 +171,38 @@ The service under `src/backend/` (solution `MathKX.slnx`), with the new projects
   - A `check-run` write ends an unfinished run of the same skill in the same transaction. A `check-run-change` never moves `switchAt` once set.
   - A `lesson-view` row's ID is its write ID.
   - Delivery, run, and write IDs of the form `1733400000000-9f3a2c` are stored as they are.
-- [ ] T045 [P] [US2] Add `Profiles.Tests/Record/ResumeStateTests.cs` (R11, FR-024): a save with `baseSeq` equal to the stored number is kept and stored as that number plus one; any other `baseSeq` is refused with the stored number; and an outcome or result field in the state is dropped.
+- [ ] T045 [P] [US2] Add `Profiles.Tests/Record/ResumeStateTests.cs` (R11, FR-024): a save with `baseSeq` equal to the stored number is kept and stored as that number plus one; any other `baseSeq` is refused with the stored number; an outcome or result field in the state is dropped; a finished-session entry whose `events` exceeds its delivery's count is refused; and the record returns `shownResult` as the stored `ValidationResponse`, `values` included, for a submission and for input guidance.
 - [ ] T046 [P] [US2] Add `Api.Tests/RecordContractTests.cs` for contracts/api.md "The record":
   - `GET /api/profile/record` has the guest record's shape, with `practiceStateSeq` and each run's `resumeSeq`.
   - `POST /api/profile/submissions` validates and records in one request (FR-023). A retry with the same `submissionId` returns the stored result and stores one event (SC-003).
   - `PUT /api/profile/practice-state` and the check-run resume answer 200 `{ seq }` or 409 `{ seq }`.
   - Without a session, every `/api/profile/*` route answers 401 `signed-out`.
   - Another profile's delivery ID is refused as unknown.
-- [ ] T047 [P] [US2] Add `src/web/tests/writes.test.ts` (FR-021): for each reducer action that changes the record (`question`, `result`, `event`, `helpStep`, `explanationStep`, `lessonViewed`, `finish`, `checkStart`, `checkEvent`, `checkSwitch`, `checkResult`, `checkStep`, and the run's position and end), `writesFor(action, before, after)` returns the writes contracts/api.md "Write" lists, each with a fresh write ID; screen-only actions (`draft`, `help`, `explanation`, `notice`) return none.
+- [ ] T047 [P] [US2] Add `src/web/tests/writes.test.ts` (FR-021): `writesFor(action, before, after)` returns the writes contracts/api.md "Write" lists, each with a fresh write ID:
+  - `question` and the first `checkInstance` at a position queue a `delivery` write before any submission to it can be sent; reopening the same position queues none.
+  - `event`, `helpStep`, `explanationStep`, and `end` (its `ended` event) queue an `event` write; `lessonViewed` a `lesson-view`; `checkStart` a `check-run`; `checkSwitch`, a run's position change, finish, and end a `check-run-change`.
+  - `result` and `checkResult` queue nothing: their event was recorded by `POST /api/profile/submissions` under its `submissionId`. A `checkEvent` that records a submission and advances queues only the `check-run-change`.
+  - Screen-only actions (`draft`, `help`, `explanation`, `notice`, `checkDraft`, `checkPanels`) queue none.
 - [ ] T048 [P] [US2] Add `src/web/tests/queue.test.ts` with fake timers (R11): order is kept; up to 50 writes are batched; a submission is sent alone and after the writes before it; a network error, 5xx, 408, or 429 retries with the same write IDs after 1, 2, 4, then 8 seconds and shows "could not be saved"; a 422 drops the named write and later writes to the same delivery or run, says so once, and sends the rest; a 401 stops the queue.
 - [ ] T049 [P] [US2] Add `src/web/tests/profile-mode.test.tsx`:
   - The record loads from the service, and "My work", summaries, replay, and check summaries render it as they do a guest's (FR-025). Session outcomes come from `derive` on the deliveries.
+  - Finish a session with an unanswered question, resume it, and answer it correctly: after a reload, the finished summary still says unfinished, and "My work" says correct (spec 005).
+  - Resuming restores parameterized feedback and invalid-input guidance from `shownResult`, without calling the validator.
   - No "this browser" text is rendered when signed in: the test lists every dictionary key whose English or Bokmål text contains "this browser" or "denne nettleseren", and checks each is absent. "Clear my work" is absent.
   - A draft is saved 1 second after the last keystroke, at once on a help change, and on `pagehide` with `keepalive`. A 409 adopts the stored number and saves again only if something changed.
   - Signing out waits for the queue; with writes left after 5 seconds, a dialog offers "Try again" and "Sign out anyway".
-  - After signing out, with "My work" open in two tabs (a mocked `BroadcastChannel`), both tabs, `localStorage`, `sessionStorage`, and the DOM hold neither the learner ID nor any delivery ID (SC-005). A tab that becomes visible checks `GET /api/session` before showing the record.
+  - After signing out, with "My work" open in two tabs (a mocked `BroadcastChannel`), both tabs, `localStorage`, `sessionStorage`, and the DOM hold neither the learner ID nor any delivery ID (SC-005). Later slices add their screens to this test: settings showing a distinctive email (slices 6 and 7) and setup showing its codes (slice 2), each open in the other tab. A tab that becomes visible checks `GET /api/session` before showing the record.
   - A 401 shows "You were signed out." and, after signing in, reloads the record and returns to the same route.
 
 ### Implementation
 
 - [ ] T050 [US2] Add `Profiles/Storage/AppliedWriteRow.cs`, `DeliveryRow.cs`, `LessonViewRow.cs`, `CheckRunRow.cs`, and `PracticeStateRow.cs` as data-model.md shows them (app-made IDs as `text`, `events` and `questions` and `resume` and `state` as `jsonb`, indexes on the replay identity, FR-026), and the migration `AddRecord`.
-- [ ] T051 [US2] Add `Profiles/Record/RecordWriter.cs`: applies a batch of writes in order in one transaction, each with its row in `applied_writes`, using `MathKX.Domain`'s `InstanceResolver` and steps; and records a submission through `ValidatorRegistry` with its status and code.
+- [ ] T051 [US2] Add `Profiles/Record/RecordWriter.cs`: applies a batch of writes in order in one transaction, each with its row in `applied_writes`, using `MathKX.Domain`'s `InstanceResolver` and steps; and records a submission or input guidance through `ValidatorRegistry`, keeping the full `ValidationResponse` with the event as `response`.
 - [ ] T052 [US2] Add `Profiles/Record/ResumeStates.cs` for the two resume documents (R11), and `Profiles/Record/RecordReader.cs`, which builds the guest record's shape from the rows.
 - [ ] T053 [US2] Add `Api/Endpoints/RecordEndpoints.cs` for the record, writes, submissions, practice-state, and check-run resume routes, with their DTOs in `Api/Dto/Dtos.cs`. Routes carry only delivery and run IDs (FR-035).
 - [ ] T054 [P] [US2] Add `src/web/src/state/writes.ts`: the pure `writesFor(action, before, after)`.
 - [ ] T055 [P] [US2] Add `src/web/src/state/queue.ts`: the ordered queue of R11, with `drain(timeoutMs)` for sign-out.
-- [ ] T056 [US2] Change `src/web/src/state/store.tsx`: in profile mode, hydrate from `GET /api/profile/record`; pass each change's writes to the queue; send submissions through `POST /api/profile/submissions`; save resume state as R11 says; and derive session outcomes and the shown result from the deliveries. Guest mode is unchanged.
+- [ ] T056 [US2] Change `src/web/src/state/store.tsx`: in profile mode, hydrate from `GET /api/profile/record`; pass each change's writes to the queue; send submissions through `POST /api/profile/submissions`; save resume state as R11 says, with the finished session as delivery ID, repeat kind, and event count; derive session outcomes with `derive`, the finished session's from the counted events only; and show `shownResult` from the record. Guest mode is unchanged.
 - [ ] T057 [US2] Add sign-out across tabs in `src/web/src/state/store.tsx`: post `signed-out` on a `BroadcastChannel` named `mathkx-session`, clear on receiving it, and check the session on `visibilitychange` and `pageshow` before showing the record (contracts/app.md "Modes").
 - [ ] T058 [US2] Change `src/web/src/pages/RecordPage.tsx` and the other users of the "this browser" texts to show them only to a guest. Replace "Clear my work" for a signed-in learner with a link to settings (slice 7 fills it).
 - [ ] T059 [P] [US2] Change `src/web/src/state/observations.ts`: `provenance` widens to `"guest" | "own" | "guest-import"`, and every reader treats them alike.
@@ -299,15 +308,15 @@ The service under `src/backend/` (solution `MathKX.slnx`), with the new projects
 
 ### Tests
 
-- [ ] T087 [P] [US5] Add `Profiles.Tests/Rules/RetentionTests.cs` with a `FakeTimeProvider` (R9, FR-032): what is due at a time for pending setups (24 hours), pending email changes (7 days), sessions, codes, deletion requests (7 days), and profiles with no sign-in for 3 years, with the notice due 30 days before and sent once.
+- [ ] T087 [P] [US5] Add `Profiles.Tests/Rules/RetentionTests.cs` with a `FakeTimeProvider` (R9, FR-032): what is due at a time for pending setups (24 hours), pending email changes (7 days), sessions, codes, deletion requests (7 days), and profiles with no sign-in for 3 years, with the notice due 30 days before and sent once. A learner who signs in after the notice starts a new period, and gets the notice again before that period ends.
 - [ ] T088 [P] [US5] Add `Profiles.Tests/Retention/RetentionSweeperTests.cs` against PostgreSQL: one sweep deletes exactly what is due, and deleting a profile removes every row under it in one statement (FR-036).
-- [ ] T089 [P] [US5] Add `Api.Tests/DeletionExportTests.cs` (FR-031): deletion needs the password, ends every session, and hides the profile from everything but sign-in; a sign-in within 7 days returns `cancelledDeletion: true`; after 7 days on the fake clock and a sweep, the ID cannot sign in; the export is the record plus `learnerId` and `exportedAt`, as an attachment, with nothing from another profile (FR-033).
+- [ ] T089 [P] [US5] Add `Api.Tests/DeletionExportTests.cs` (FR-031): deletion needs the password, ends every session, and hides the profile from everything but sign-in; a sign-in within 7 days returns `cancelledDeletion: true`; a sign-in after 7 days on the fake clock is refused with `no-match` **without** a sweep having run, and the deletion is not cancelled (R9); after a sweep the rows are gone; the export is the record plus `learnerId` and `exportedAt`, as an attachment, with nothing from another profile (FR-033).
 - [ ] T090 [P] [US5] Extend `src/web/tests/settings.test.tsx`: "Download my work" saves the file; the deletion confirmation says that signing in within 7 days cancels it, that live data is deleted after 7 days, and that backups holding it expire within 7 more days; a sign-in after a deletion request says it was cancelled.
 
 ### Implementation
 
 - [ ] T091 [US5] Add `Profiles/Rules/Retention.cs` and `Profiles/Retention/RetentionSweeper.cs`, a hosted service that runs every hour on `TimeProvider` and sends the inactivity notice in both languages.
-- [ ] T092 [US5] Add `GET /api/profile/export` and `POST /api/profile/deletion` to `Api/Endpoints/ProfileSettingsEndpoints.cs`, and cancel a deletion on sign-in in `Api/Endpoints/SessionEndpoints.cs`.
+- [ ] T092 [US5] Add `GET /api/profile/export` and `POST /api/profile/deletion` to `Api/Endpoints/ProfileSettingsEndpoints.cs`. In `Api/Endpoints/SessionEndpoints.cs`, cancel a deletion on sign-in only while `now < deletion_requested_at + 7 days`; past that, sign-in fails as for an unknown ID, whether or not the sweep has run.
 - [ ] T093 [US5] Add "Download my work" and "Delete my profile" to `src/web/src/pages/SettingsPage.tsx`, and the cancelled-deletion message after sign-in.
 
 ---
@@ -324,9 +333,9 @@ The service under `src/backend/` (solution `MathKX.slnx`), with the new projects
 - [ ] T095 [P] [US6] Add `src/web/src/pages/PrivacyPage.tsx` at `/privacy` with the `privacy` dictionary section covering the six points of US6, scenario 4, naming the email provider the owner confirms (R8). Link it from setup's step 1 and the footer in `src/web/src/App.tsx`. Add `src/web/tests/privacy.test.tsx` for the six points in both languages and the two links.
 - [ ] T096 [US6] Add the PostgreSQL service to the end-to-end job in `.github/workflows/build-and-test.yml`, with `ConnectionStrings__Profiles` set for the service on port 5080, and check that CI stays under 10 minutes.
 - [ ] T097 [US6] Add `src/web/e2e/profiles.spec.ts` on the desktop and iPad projects, in both languages, reading codes from `.dev-mail/` or the outbox:
-  - SC-001: create a profile without email and sign in on a second browser context.
+  - SC-001 and SC-003: create a profile without email; answer a question, open help, view a lesson, leave a check unfinished, and type a draft; reload and find them all; then sign in on a second browser context and find the same answer, help event, lesson view, unfinished check, and draft.
   - SC-008: by keyboard only, create a profile, sign out, recover with a recovery code, and sign in; focus moves to each heading or error.
-  - SC-005: after signing out with two tabs open, no storage area or DOM holds the learner ID.
+  - SC-005: with settings (showing a distinctive email) open in one tab, sign out in another. No storage area or DOM in either tab holds the learner ID, the email, a recovery code, or a delivery ID.
   - Every new control is at least 44 by 44 pixels.
 - [ ] T098 [US6] Walk through quickstart.md "Walk through by hand" with a keyboard and a screen reader in both languages, fix what it finds, and record findings in `docs/reviews/walkthroughs/` as a new dated file.
 
@@ -336,11 +345,11 @@ The service under `src/backend/` (solution `MathKX.slnx`), with the new projects
 
 **Purpose**: provision production and turn profiles on. Only the owner can do the steps marked as theirs: they create paid resources, accept agreements, or carry legal responsibility.
 
-- [ ] T099 [P] Add `infra/main.bicep` (R15): the existing App Service plan and app, with Always On and 30-day HTTP log retention; Azure Database for PostgreSQL flexible server on the smallest burstable tier in Norway East, with 7-day backups and no geo-redundant backup; and Key Vault holding the connection string and the mail key, referenced from the app's settings. Validate it with `az bicep build`.
+- [ ] T099 [P] Add `infra/main.bicep` (R15): the existing App Service plan and app, with Always On and 30-day HTTP log retention; Azure Database for PostgreSQL flexible server on the smallest burstable tier in Norway East, with 7-day backups and no geo-redundant backup; and Key Vault holding the connection string and the mail key. A parameter `profilesEnabled`, false by default, decides whether the app's settings get `ConnectionStrings__Profiles` and the mail settings as Key Vault references. While it is false, the database and the vault exist but the service stays in guest mode (R6). Validate it with `az bicep build`.
 - [ ] T100 **Owner's step**: read Scaleway Transactional Email's data processing agreement and subprocessor list, confirm it processes within the EU/EEA (ADR 0013), and create the account and its key. Put the confirmed provider's name in the privacy notice.
-- [ ] T101 **Owner's step**: deploy `infra/main.bicep`, confirm the plan's tier offers Always On (R9), and put the connection string and the mail key in Key Vault.
+- [ ] T101 **Owner's step**: deploy `infra/main.bicep` with `profilesEnabled` false, confirm the plan's tier offers Always On (R9), and put the connection string and the mail key in Key Vault. Check that `/api/session` still reports `profiles: "unavailable"`.
 - [ ] T102 **Owner's step**: the legal check of the privacy notice and of what applies to learners under 13 (DL-042 (8)). This is a release gate, not settled by building F9.
-- [ ] T103 Turn profiles on in production by setting the Key Vault references in the App Service settings. Check `/api/session` reports `profiles: "available"`, run the walkthrough against production, and record it in `docs/reviews/walkthroughs/` as a new dated file.
+- [ ] T103 **Owner's step, after T100 to T102**: turn profiles on by deploying `infra/main.bicep` with `profilesEnabled` true. Check `/api/session` reports `profiles: "available"`, run the walkthrough against production, and record it in `docs/reviews/walkthroughs/` as a new dated file.
 
 ---
 

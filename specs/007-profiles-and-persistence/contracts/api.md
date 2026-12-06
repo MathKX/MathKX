@@ -71,7 +71,7 @@
 
 | Route | Body | Answer |
 | --- | --- | --- |
-| `GET /api/profile/record` | — | The record in the guest record's shape ([data-model.md](../data-model.md), "The record as the app sees it"), with `practiceStateSeq` and each run's `resumeSeq` |
+| `GET /api/profile/record` | — | The record in the guest record's shape ([data-model.md](../data-model.md), "The record as the app sees it"), with `practiceStateSeq`, each run's `resumeSeq`, and the validated `shownResult` for practice and for each run's resume |
 | `POST /api/profile/writes` | `{ writes: Write[] }`, at most 50 | 200 `{ applied: writeId[] }`; applied in order, in one transaction; 422 `{ code, writeId }` names the refused write, and nothing in the batch is applied |
 | `POST /api/profile/submissions` | `{ deliveryId, submissionId, originalText }` | 200 `ValidationResponse`, recorded as the delivery's event; a retry with the same `submissionId` returns the stored result |
 | `PUT /api/profile/practice-state` | `{ baseSeq, state }` | 200 `{ seq }` when `baseSeq` is the stored number; otherwise 409 `{ seq }` and nothing is kept (R11) |
@@ -93,7 +93,7 @@ Every write has `writeId` and `kind`:
 - **Submissions and input guidance** go only through `POST /api/profile/submissions`. Their `originalText` is validated there, so a result is never accepted from the app (FR-023).
 - **Retries**: a write whose ID was already applied is listed in `applied` again and changes nothing.
 - **IDs**: delivery, run, and write IDs are opaque strings of at most 64 characters, as the app makes them (R12).
-- **Resume state holds no results**: a `state` or `resume` field that carries an outcome or a validation result is dropped. The app derives them from the deliveries' validated events (R11).
+- **Resume state holds no results**: a `state` or `resume` field that carries an outcome or a validation result is dropped. The record returns a shown result as the stored validation response, and the app derives outcomes from the deliveries' validated events, a finished session's from the events counted at its finish (R11).
 
 ## Messages (FR-020, FR-037)
 
