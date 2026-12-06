@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Button, Card, Heading, Paragraph, Link, Tag, Alert, Textfield, Checkbox, Dialog, ErrorSummary, Radio, Fieldset, useRadioGroup } from '@digdir/designsystemet-react';
 import { FilesIcon, DownloadIcon, ArrowRightIcon, EnvelopeClosedIcon, ShieldCheckmarkIcon } from '@navikt/aksel-icons';
-import { useStore, generateLearnerId, checkCredentials, DEMO, go } from '../store.jsx';
+import { useStore, generateLearnerId, generateRecoveryCodes, checkCredentials, DEMO, go } from '../store.jsx';
 import { PageHead } from '../components/Page.jsx';
 import { LanguageSwitch } from '../App.jsx';
 
@@ -17,6 +17,23 @@ export function guestSummary(learner) {
   return { tasks, lessons, any: learner.events.length > 0 };
 }
 
+/** Saves a text file. Returns 'saved', 'started' (a browser download, which cannot report back), 'declined' or 'failed'. */
+async function saveTextFile(filename, text) {
+  const dl = window.claude?.use ? await window.claude.use('downloads').catch(() => null) : null;
+  if (dl) {
+    try { await dl.save({ filename, data: text }); return 'saved'; }
+    catch (e) { return e?.code === 'declined' ? 'declined' : 'failed'; }
+  }
+  const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  return 'started';
+}
+
+const today = (lang) => new Date().toLocaleDateString(lang === 'nb' ? 'nb-NO' : 'en-GB');
+
 function IdBox({ id }) {
   const { t, lang } = useStore();
   const [msg, setMsg] = useState('');
@@ -24,19 +41,10 @@ function IdBox({ id }) {
     try { await navigator.clipboard.writeText(id); setMsg(t('profile.copied')); } catch { setMsg(t('profile.copyFailed')); }
   };
   const download = async () => {
-    const text = t('profile.reminderFile', { id, date: new Date().toLocaleDateString(lang === 'nb' ? 'nb-NO' : 'en-GB'), url: 'https://mathkx.example/signin (prototype)' });
-    const filename = `mathkx-${id}.txt`;
-    const dl = window.claude?.use ? await window.claude.use('downloads').catch(() => null) : null;
-    if (dl) {
-      try { await dl.save({ filename, data: text }); setMsg(t('profile.reminderSaved')); }
-      catch (e) { if (e?.code !== 'declined') setMsg(t('profile.reminderFailed')); }
-      return;
-    }
-    const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob); a.download = filename;
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    const text = t('profile.reminderFile', { id, date: today(lang), url: 'https://mathkx.example/signin (prototype)' });
+    const result = await saveTextFile(`mathkx-${id}.txt`, text);
+    if (result === 'saved') setMsg(t('profile.reminderSaved'));
+    if (result === 'failed') setMsg(t('profile.reminderFailed'));
   };
   return (
     <div className="mkx-panel-accent flex flex-col gap-3">
@@ -50,6 +58,37 @@ function IdBox({ id }) {
       <p className="m-0 text-sm" role="status">{msg}</p>
       <Paragraph data-size="sm" className="m-0">{t('profile.downloadNote')}</Paragraph>
     </div>
+  );
+}
+
+/**
+ * Ten one-time recovery codes, offered apart from the ID reminder (specs/007 FR-004, FR-013, R3). MOCK: the codes
+ * are random and work nowhere; they are here so the setup observation (T014, SC-009) offers them. The file holds the
+ * codes but not the ID, because the ID and one code are enough to take over the profile. The set belongs to the
+ * signup, so resuming an interrupted setup shows the same codes as the file already saved.
+ */
+function RecoveryCodes({ codes }) {
+  const { t, lang } = useStore();
+  const [msg, setMsg] = useState('');
+  const download = async () => {
+    const result = await saveTextFile('mathkx-recovery-codes.txt', t('profile.codesFile', { date: today(lang), codes: codes.join('\n') }));
+    if (result === 'saved') setMsg(t('profile.codesSaved'));
+    if (result === 'failed') setMsg(t('profile.codesFailed'));
+  };
+  return (
+    <section aria-labelledby="codes-title" className="mkx-panel flex flex-col gap-3">
+      <Heading level={3} data-size="2xs" id="codes-title" className="m-0">{t('profile.codesTitle')}</Heading>
+      <Paragraph data-size="sm" className="m-0">{t('profile.codesLead')}</Paragraph>
+      <ol aria-label={t('profile.codesListLabel')} className="m-0 p-0 list-none grid gap-x-6 gap-y-1 sm:grid-cols-2 font-mono text-lg tracking-wider">
+        {codes.map((c) => (
+          <li key={c}><span aria-hidden="true">{c}</span><span className="sr-only">{c.split('').join(' ')}</span></li>
+        ))}
+      </ol>
+      <Alert data-color="warning"><Paragraph data-size="sm">{t('profile.codesWarning')}</Paragraph></Alert>
+      <div><Button variant="secondary" onClick={download}><DownloadIcon aria-hidden="true" />{t('profile.codesDownload')}</Button></div>
+      <p className="m-0 text-sm" role="status">{msg}</p>
+      <Paragraph data-size="sm" className="m-0">{t('profile.codesOnce')}</Paragraph>
+    </section>
   );
 }
 
@@ -145,6 +184,8 @@ export function CreateProfile() {
   const total = 4;
   const step = signup.step;
   const guest = guestSummary(state.learner);
+  // A setup interrupted at step 2 before codes existed gets its set once, then keeps it.
+  useEffect(() => { if (step === 2 && !signup.codes) setSignup({ codes: generateRecoveryCodes() }); }, [step]); // eslint-disable-line
 
   if (profile && !state.signup) {
     return (
@@ -165,7 +206,7 @@ export function CreateProfile() {
     if (Object.keys(errs).length) return;
     dispatch({ type: 'createProfile', id: signup.id, password: pw });
     setPw(''); setPw2('');
-    setSignup({ step: 2 });
+    setSignup({ step: 2, codes: generateRecoveryCodes() });
   };
   const keepLearning = (
     <Paragraph data-size="sm" className="m-0"><Link href="#/home">{t('profile.continueLearning')}</Link> {step >= 2 ? t('profile.continueLearningNote') : ''}</Paragraph>
@@ -226,6 +267,8 @@ export function CreateProfile() {
           <Heading level={2} data-size="sm">{t('profile.saveTitle')}</Heading>
           <Paragraph data-size="lg" className="m-0">{t('profile.saveLead')}</Paragraph>
           <IdBox id={signup.id} />
+          {signup.codes && <RecoveryCodes codes={signup.codes} />}
+          <Paragraph className="m-0">{t('profile.lostBoth')}</Paragraph>
           <Checkbox label={t('profile.confirmSaved')} checked={saved} onChange={(e) => { setSaved(e.target.checked); setSavedErr(null); }} error={savedErr ?? undefined} />
           <div><Button data-size="lg" onClick={() => { if (!saved) { setSavedErr(t('profile.confirmRequired')); return; } setSignup({ step: 3 }); }}>{t('profile.continue')}<ArrowRightIcon aria-hidden="true" /></Button></div>
           {keepLearning}

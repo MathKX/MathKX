@@ -314,6 +314,44 @@ const en5 = {
   },
 };
 
+// Added for the F9 setup observation (specs/007 T014, SC-009): recovery codes in setup step 2 (FR-004, FR-005),
+// and the sentences that said recovery was undecided or email-only.
+const nb6 = {
+  profile: {
+    codesTitle: 'Gjenopprettingskoder',
+    codesLead: 'Hvis du glemmer passordet, kan du lage et nytt med ID-en og én av disse kodene. Hver kode virker bare én gang.',
+    codesListLabel: 'Ti gjenopprettingskoder',
+    codesWarning: 'ID-en og én kode er nok til å ta over profilen. Ta vare på kodene et annet sted enn ID-påminnelsen, og ikke del dem med noen.',
+    codesDownload: 'Last ned gjenopprettingskoder',
+    codesSaved: 'Gjenopprettingskodene er lagret.',
+    codesFailed: 'Filen kunne ikke lagres her. Skriv av kodene i stedet.',
+    codesOnce: 'Kodene vises bare nå.',
+    codesFile: 'MathKX – gjenopprettingskoder\n\nLaget: {date}\n\n{codes}\n\nHver kode virker én gang. Sammen med læringsprofil-ID-en lar en kode noen sette et nytt passord på profilen din.\nOppbevar denne filen et annet sted enn ID-påminnelsen, og ikke del den.\n\nPrototype: kodene er eksempler og virker ikke noe sted.\n',
+    lostBoth: 'Hvis du ikke legger til e-post, kan profilen ikke gjenopprettes hvis du mister ID-en, eller hvis du mister både passordet og kodene.',
+    emailRisk: 'Uten e-post: Hvis du mister ID-en, kan profilen ikke gjenopprettes, heller ikke med en gjenopprettingskode. Vi har ingen andre opplysninger om deg som kan brukes til å finne den.',
+    reminderFile: 'MathKX – påminnelse om læringsprofil\n\nLæringsprofil-ID: {id}\nLaget: {date}\nLogg inn på: {url}\n\nPassordet ditt står ikke i denne filen.\nHvis du mister ID-en og ikke har en bekreftet e-postadresse, kan profilen ikke gjenopprettes.\n',
+    simulated: 'Prototype: profilen lagres bare i denne nettleseren, og gjenopprettingskodene er eksempler som ikke virker noe sted.',
+  },
+};
+
+const en6 = {
+  profile: {
+    codesTitle: 'Recovery codes',
+    codesLead: 'If you forget your password, you can set a new one with your ID and one of these codes. Each code works only once.',
+    codesListLabel: 'Ten recovery codes',
+    codesWarning: 'Your ID and one code are enough to take over your profile. Keep the codes somewhere other than your ID reminder, and don’t share them with anyone.',
+    codesDownload: 'Download recovery codes',
+    codesSaved: 'Recovery codes saved.',
+    codesFailed: 'The file could not be saved here. Write the codes down instead.',
+    codesOnce: 'The codes are shown only now.',
+    codesFile: 'MathKX – recovery codes\n\nCreated: {date}\n\n{codes}\n\nEach code works once. Together with your learner ID, a code lets someone set a new password for your profile.\nKeep this file somewhere other than your ID reminder, and don’t share it.\n\nPrototype: these codes are examples and work nowhere.\n',
+    lostBoth: 'If you don’t add an email, the profile cannot be recovered if you lose your ID, or if you lose both your password and your codes.',
+    emailRisk: 'Without email: if you lose your ID, the profile cannot be recovered, not even with a recovery code. We hold no other details about you that could be used to find it.',
+    reminderFile: 'MathKX – learner profile reminder\n\nLearner ID: {id}\nCreated: {date}\nSign in at: {url}\n\nYour password is not in this file.\nIf you lose your ID and have no confirmed email, the profile cannot be recovered.\n',
+    simulated: 'Prototype: the profile is stored only in this browser, and the recovery codes are examples that work nowhere.',
+  },
+};
+
 const merge = (a, b) => { const o = { ...a }; for (const [k, v] of Object.entries(b)) o[k] = v && typeof v === 'object' && typeof a[k] === 'object' ? merge(a[k], v) : v; return o; };
-export const nb3x = merge(merge(nb3, nb4), nb5);
-export const en3x = merge(merge(en3, en4), en5);
+export const nb3x = merge(merge(merge(nb3, nb4), nb5), nb6);
+export const en3x = merge(merge(merge(en3, en4), en5), en6);
