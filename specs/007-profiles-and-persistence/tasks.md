@@ -70,7 +70,7 @@ The service under `src/backend/` (solution `MathKX.slnx`), with the new projects
   - Set `Microsoft.AspNetCore.Identity` to `Warning` in `Api/appsettings.json` (R14).
 - [x] T011 Add `Api.Tests/ProfilesApiFactory.cs`: a `WebApplicationFactory<Program>` that sets the connection string to a fresh database in the shared container, registers a `FakeTimeProvider`, and exposes a helper to read rows through `ProfilesDbContext`. Later phases add the outbox mailer to it.
 - [x] T012 [P] Update `CONTRIBUTING.md`: Docker runs the profile tests (ADR 0008); the local database and the user secret, as quickstart.md shows them, with the port bound to `127.0.0.1`. Update `docs/architecture/architecture.md`: the profile store, `MathKX.Profiles`, and the boundary that keeps it out of `MathKX.Domain`.
-- [ ] T013 Run `.github/workflows/build-and-test.yml` on the pull request and record the backend job's time in the pull request. The job needs no change, because GitHub's Ubuntu runners have Docker. CI must stay under 10 minutes (SC-007).
+- [x] T013 Run `.github/workflows/build-and-test.yml` on the pull request and record the backend job's time in the pull request. The job needs no change, because GitHub's Ubuntu runners have Docker. CI must stay under 10 minutes (SC-007).
 
 **Checkpoint**: the proof passes in CI. With profiles off, every existing test passes unchanged.
 
