@@ -154,7 +154,7 @@ A write is applied and its ID inserted in one transaction. A write whose ID is a
 | `state` | jsonb | The practice screen and session (R11): skill, ladder, current delivery, draft, panels and steps, the submission ID of a shown result, resumable entry, and the session's delivery IDs. It holds no outcome or result |
 | `seq` | bigint | As `resume_seq` |
 
-When the record is built, each shown result and each session question's outcome is filled in from the delivery's validated events. A result or outcome the app sends in `state` is dropped (FR-023).
+A result or outcome the app sends in `state` is dropped. The app derives each session question's outcome, and the shown result, from the delivery's validated events, with the same `derive` that "My work" uses (R11, FR-023).
 
 ## Pure rules in `MathKX.Profiles`
 
