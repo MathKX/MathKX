@@ -1,0 +1,180 @@
+# Data Model: Profiles, Recovery, and Persistence
+
+**Feature**: [spec.md](spec.md) | **Plan**: [plan.md](plan.md) | **Research**: [research.md](research.md)
+
+The tables follow design §6:
+- one profile row is the only place an email exists;
+- no learning row holds the learner ID or an email;
+- every row under a profile is keyed by its internal ID and deleted with it in one cascade (FR-036).
+
+Column names are PostgreSQL snake case. Times are `timestamptz`. All IDs below are UUIDs unless stated.
+
+## Accounts
+
+### `profiles` (Identity's user table, renamed)
+
+| Column | Type | Rules |
+| --- | --- | --- |
+| `id` | uuid | Internal ID; never leaves the server (design §1) |
+| `user_name`, `normalized_user_name` | text | The learner ID, shown as `MKX-7K3P9QXD`; `normalized_user_name` is unique (R13) |
+| `password_hash` | text | `PasswordHasher` V3, PBKDF2-HMAC-SHA512, 220,000 iterations (R2) |
+| `security_stamp`, `concurrency_stamp` | text | Identity's; the stamp changes on every password change and reset |
+| `verified_email` | text, null | A verified recovery address; not unique (ADR 0012) |
+| `pending_email` | text, null | An address awaiting its code (DL-022) |
+| `pending_email_since` | timestamptz, null | Discarded 7 days after this (FR-019) |
+| `created_at` | timestamptz | |
+| `last_sign_in_at` | timestamptz | Starts the 3-year inactivity clock (FR-032) |
+| `deletion_requested_at` | timestamptz, null | Hidden while set; deleted 7 days after it (FR-031) |
+| `inactivity_notice_sent_at` | timestamptz, null | The notice is sent once (R9) |
+
+- Identity's other columns (phone, two-factor, lockout, `email`, `normalized_email`, `email_confirmed`) exist and stay empty or false. ADR 0012 accepts them.
+- **States**:
+  - **active**: `deletion_requested_at` is null;
+  - **in deletion grace**: set, and less than 7 days ago. Hidden from everything but sign-in, which clears it (FR-031);
+  - **gone**: deleted by the sweep.
+
+### `pending_setups`
+
+| Column | Type | Rules |
+| --- | --- | --- |
+| `id` | uuid | |
+| `token_hash` | bytea | SHA-256 of the setup token the page holds; unique |
+| `normalized_user_name` | text | Reserved learner ID; unique; never equal to a profile's (R13) |
+| `password_hash` | text, null | As `profiles`; null until step 1's password is accepted |
+| `recovery_salt` | bytea, null | The set's salt (R3); set with the password |
+| `recovery_digests` | bytea[], null | The ten codes' hashes; set with the password |
+| `created_at` | timestamptz | Cannot be confirmed after 24 hours; swept then (FR-003) |
+
+Confirming copies the hash and the codes into `profiles` and `recovery_codes`, creates the session, runs the import, and deletes this row, all in one transaction (DL-027).
+
+### `recovery_codes`
+
+| Column | Type | Rules |
+| --- | --- | --- |
+| `profile_id` | uuid | FK `profiles`, cascade |
+| `slot` | smallint | 0 to 9; PK (`profile_id`, `slot`) |
+| `salt` | bytea | Shared by the set (R3) |
+| `digest` | bytea | |
+| `used_at` | timestamptz, null | A used code never succeeds again (FR-013) |
+
+A new set deletes every row of the profile and inserts ten, in one transaction.
+
+### `email_codes`
+
+| Column | Type | Rules |
+| --- | --- | --- |
+| `profile_id` | uuid | FK, cascade |
+| `purpose` | text | `verify` or `reset`; PK (`profile_id`, `purpose`) |
+| `address` | text | The address the code was sent to; a `verify` code succeeds only for the current `pending_email` |
+| `salt`, `digest` | bytea | SHA-256 (R3) |
+| `expires_at` | timestamptz | 15 minutes after sending |
+| `wrong_tries` | smallint | At 3, the code is deleted, and a new one is needed |
+
+- A new code of the same purpose replaces the old one.
+- Send limits are counted in memory by the throttle (R5), not stored.
+
+### `sessions`
+
+| Column | Type | Rules |
+| --- | --- | --- |
+| `id` | uuid | |
+| `profile_id` | uuid | FK, cascade |
+| `token_hash` | bytea | SHA-256 of the cookie's token; unique (R4) |
+| `kept` | boolean | "Keep me signed in on this device" |
+| `created_at`, `last_used_at` | timestamptz | Expiry rules in R4 (FR-009) |
+
+Settings shows the count and each `last_used_at` only (FR-012). No user agent, address, or device name is stored.
+
+## The profile record
+
+Every learning row carries:
+- `profile_id` (FK, cascade);
+- `provenance`, `own` or `guest-import` (FR-029);
+- the write ID that created it, through `applied_writes`.
+
+### `applied_writes`
+
+| Column | Type | Rules |
+| --- | --- | --- |
+| `profile_id` | uuid | FK, cascade |
+| `write_id` | uuid | PK (`profile_id`, `write_id`) |
+| `kind` | text | For diagnosis only |
+| `applied_at` | timestamptz | |
+
+A write is applied and its ID inserted in one transaction. A write whose ID is already present returns its earlier success without changing anything (FR-022). A submission's write ID is its `submissionId`. An import has one write ID for the whole import.
+
+### `deliveries`
+
+| Column | Type | Rules |
+| --- | --- | --- |
+| `id` | uuid | The app's delivery ID; unique per profile |
+| `purpose` | text | `practice` or `check` |
+| `check_run_id`, `position` | uuid, smallint, null | Set when `purpose = check` |
+| `definition_id`, `definition_version`, `seed` | text, int, text null | Indexed; the replay identity (FR-026, ADR 0004) |
+| `generator_version`, `validator_name`, `validator_version` | int null, text, int | As resolved by the service, never as sent |
+| `form`, `a`, `b`, `c`, `d` | text, int, int, int null, int null | The operands the service resolved from the identity |
+| `started_at` | timestamptz | |
+| `origin_lesson_id`, `repeat_of`, `repeat_reason` | text, uuid, text, null | As in the guest record (specs 003, 005) |
+| `events` | jsonb | Ordered array, in the guest record's `Event` shape plus `writeId` on each (ADR 0008) |
+
+- **Appending**: an event locks the delivery row, appends, and records its write ID.
+- **A submission's event** carries the service's status and code from the same request (FR-023).
+- **A support event's `reveals`** is the service's own (R12).
+
+### `lesson_views`
+
+| Column | Type | Rules |
+| --- | --- | --- |
+| `id` | uuid | The write ID |
+| `lesson_id`, `language`, `at` | text, text, timestamptz | As spec 004 |
+
+### `check_runs`
+
+| Column | Type | Rules |
+| --- | --- | --- |
+| `id` | uuid | The app's run ID |
+| `check_id`, `check_version`, `skill_id` | text, int, text | |
+| `questions` | jsonb | The copy of the check's identities at start (spec 006) |
+| `position`, `switch_at` | smallint, smallint null | |
+| `started_at`, `finished_at`, `ended_at` | timestamptz, null for the last two | One unfinished run per skill (spec 006 FR-003) |
+| `resume` | jsonb, null | The current question's screen state (`CheckResume`) |
+| `resume_seq` | bigint | A save is kept only if its sequence number is higher (FR-024) |
+
+- **Changes**: run changes (position, switch, finish, end) arrive as writes.
+- **A new run** of a skill that has an unfinished one ends the old run in the same transaction, as spec 006 FR-003 says.
+
+### `practice_states`
+
+| Column | Type | Rules |
+| --- | --- | --- |
+| `profile_id` | uuid | PK |
+| `state` | jsonb | The practice screen and session (R11): skill, ladder, current delivery, draft, panels and steps, shown result, resumable entry, and session |
+| `seq` | bigint | As `resume_seq` |
+
+## Pure rules in `MathKX.Profiles`
+
+These are tested without a database:
+- **`LearnerId`**: generation, normalization, display, and parsing (R13).
+- **`PasswordPolicy`**: the length and the common-password list. It returns the broken rule as a code, `too-short` or `too-common` (FR-002).
+- **`RecoveryCodes`**: generating a set, normalizing input, hashing, and matching (R3).
+- **`EmailCode`**: generation, expiry, and tries.
+- **`SessionLifetime`**: whether a session is alive at a time, and the cookie's `Max-Age` (R4).
+- **`Retention`**: what is due for deletion or notice at a time (R9).
+- **`ImportMerge`**: the FR-030 resolution of two unfinished checks of a skill, and of two practice questions in progress (R12).
+- **`FailureThrottle`**: the sliding windows (R5).
+
+## The record as the app sees it
+
+`GET /api/profile/record` and "Download my work" both return the guest record's shape (`PersistedState` in `src/web/src/state/store.tsx`), built from the rows above:
+- `deliveries`;
+- `lessonViews`;
+- `checkRuns`, each with its deliveries;
+- `session`, and the rest of the practice state.
+
+The export adds `learnerId` and `exportedAt`, and leaves out `language`, which is per browser (R10). Deliveries keep `provenance`, now `own` or `guest-import`. The app's type widens from `"guest"` to `"guest" | "own" | "guest-import"`, and every reader treats them alike (FR-025).
+
+## The guest record (unchanged)
+
+`mathkx.guest.v1` keeps its shape and schema version (specs 002 to 006). Two keys are added, neither about a profile:
+- `mathkx.language.v1`: the language, per browser (R10);
+- `mathkx.device.v1`: `{ "keepSignedIn": boolean }`, the last choice on this device. It is false when absent (FR-009).
