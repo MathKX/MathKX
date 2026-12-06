@@ -118,7 +118,7 @@ A write is applied and its ID inserted in one transaction. A write whose ID is a
 | `form`, `a`, `b`, `c`, `d` | text, int, int, int null, int null | The operands the service resolved from the identity |
 | `started_at` | timestamptz | |
 | `origin_lesson_id`, `repeat_of`, `repeat_reason` | text, null | As in the guest record (specs 003, 005) |
-| `events` | jsonb | Ordered array, in the guest record's `Event` shape plus `writeId` on each (ADR 0008) |
+| `events` | jsonb | Ordered array, in the guest record's `Event` shape plus `writeId` on each, and on a submission or input guidance the service's full `ValidationResponse` as `response` (ADR 0008) |
 
 - **Appending**: an event locks the delivery row, appends, and records its write ID.
 - **A submission's event** carries the service's status and code from the same request (FR-023).
@@ -151,10 +151,10 @@ A write is applied and its ID inserted in one transaction. A write whose ID is a
 | Column | Type | Rules |
 | --- | --- | --- |
 | `profile_id` | uuid | PK |
-| `state` | jsonb | The practice screen and session (R11): skill, ladder, current delivery, draft, panels and steps, the submission ID of a shown result, resumable entry, and the session's delivery IDs. It holds no outcome or result |
+| `state` | jsonb | The practice screen and session (R11): skill, ladder, current delivery, draft, panels and steps, the submission ID of a shown result, resumable entry, the current session's delivery IDs, and the last finished session as delivery ID, repeat kind, and event count. It holds no outcome or result |
 | `seq` | bigint | As `resume_seq` |
 
-When the record is built, each shown result and each session question's outcome is filled in from the delivery's validated events. A result or outcome the app sends in `state` is dropped (FR-023).
+A result or outcome the app sends in `state` is dropped. The record returns the shown result as the stored `response` of that submission. The app derives each session question's outcome with the same `derive` that "My work" uses, from the delivery's validated events, and for the finished session from only the events counted at the finish (R11, FR-023; spec 005).
 
 ## Pure rules in `MathKX.Profiles`
 
