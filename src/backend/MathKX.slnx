@@ -4,4 +4,6 @@
   <Project Path="MathKX.Content/MathKX.Content.csproj" />
   <Project Path="MathKX.Domain.Tests/MathKX.Domain.Tests.csproj" />
   <Project Path="MathKX.Domain/MathKX.Domain.csproj" />
+  <Project Path="MathKX.Profiles.Tests/MathKX.Profiles.Tests.csproj" />
+  <Project Path="MathKX.Profiles/MathKX.Profiles.csproj" />
 </Solution>

@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 namespace MathKX.Api.Tests;
 
 /// <summary>A built learner app in a temporary wwwroot, so the app-serving branch of the host is active.</summary>
-public sealed class BuiltAppFactory : WebApplicationFactory<Program>
+public sealed class BuiltAppFactory : GuestApiFactory
 {
     private readonly string _webRoot = Directory.CreateTempSubdirectory("mathkx-wwwroot-").FullName;
 
@@ -21,6 +21,7 @@ public sealed class BuiltAppFactory : WebApplicationFactory<Program>
     {
         // Not Development: there, static web assets also serve the project's own wwwroot, so after a local build of
         // the learner app "/" would return the real index.html instead of this one (CI never builds it there).
+        base.ConfigureWebHost(builder);
         builder.UseEnvironment("Production");
         builder.UseWebRoot(_webRoot);
     }
