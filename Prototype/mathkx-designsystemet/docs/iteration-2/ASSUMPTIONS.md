@@ -9,6 +9,7 @@
 - **Profiles and sign-in.** IDs are generated in the browser; passwords are hashed with a toy hash and stored in `localStorage`. Not security. Demo profile: `MKX-DEMO-4K7P` / `tiervenner10` (contains labelled example history).
 - **Email verification.** No email is sent. The code is always `246810`; three wrong codes lock verification until a new code is requested.
 - **Recovery.** Screens explain options; nothing is looked up or sent.
+- **Recovery codes** (added for the F9 setup observation, specs/007 T014). Setup step 2 shows ten random codes in the specified `XXXXX-XXXXX` form, with the warning that the ID and one code are enough to take over the profile, and offers them as `mathkx-recovery-codes.txt`, apart from the ID reminder. They are mock codes: nothing stores or checks them, and the Recovery and Settings screens do not use them yet.
 - **Guest work.** Kept in this browser only. When a profile is created it becomes part of the profile (still marked `guest`, and tagged “guest work” in the views); when signing in, the learner chooses to import it (marked `guest-import`, its open sessions ended as history) or discard it.
 - **Lesson disclosure.** Whether a lesson shows an exercise's answer is decided by a simple text rule over the lesson's maths and visual directives (`src/domain/disclosure.js`). A real implementation would declare this in lesson metadata.
 - **Contribution.** Suggestions build an issue preview; nothing is sent. “Edit lesson source” links to the repository home page because the lesson folders are not in the repository yet.

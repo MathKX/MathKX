@@ -226,6 +226,10 @@ const SCENARIOS = {
     await page.getByLabel(T('profile.password'), { exact: true }).fill('tiervenner99');
     await page.getByLabel(T('profile.password2'), { exact: true }).fill('tiervenner99');
     await btn(T('profile.create'), false).click();
+    // T014: step 2 offers ten recovery codes apart from the ID reminder (specs/007 FR-004).
+    await expectText(T('profile.codesWarning'), 'setup step 2 offers no recovery codes');
+    const codes = await page.getByRole('list', { name: T('profile.codesListLabel') }).getByRole('listitem').count();
+    if (codes !== 10) throw new Error(`setup step 2 shows ${codes} recovery codes, not 10`);
     await page.getByLabel(T('profile.confirmSaved')).check();
     await btn(T('profile.continue'), false).click();
     await btn(T('profile.noEmail')).click();

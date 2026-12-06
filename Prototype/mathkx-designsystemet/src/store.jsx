@@ -341,6 +341,14 @@ export function generateLearnerId() {
   return `MKX-${c.slice(0, 4)}-${c.slice(4)}`;
 }
 
+/** Ten mock recovery codes in the specified form XXXXX-XXXXX from the ID alphabet (specs/007 R3). They work nowhere. */
+export function generateRecoveryCodes() {
+  const r = new Uint32Array(100);
+  try { crypto.getRandomValues(r); } catch { for (let i = 0; i < r.length; i++) r[i] = Math.floor(Math.random() * 1e9); }
+  const c = [...r].map((n) => ALPH[n % ALPH.length]).join('');
+  return Array.from({ length: 10 }, (_, i) => `${c.slice(i * 10, i * 10 + 5)}-${c.slice(i * 10 + 5, i * 10 + 10)}`);
+}
+
 // ---- Hash router ----------------------------------------------------------
 export function useRoute() {
   const get = () => (window.location.hash.replace(/^#/, '') || '/');
