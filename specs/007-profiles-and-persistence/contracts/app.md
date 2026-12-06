@@ -13,7 +13,9 @@
 | Signed in | Profile | `GET /api/profile/record`, in memory only; changes through the write queue (R11) |
 
 - **Profile mode** writes nothing about the profile to `localStorage`, `sessionStorage`, IndexedDB, or the page's URL (FR-010, SC-005).
-- **Signing out** dispatches `clear`, empties the queue, and navigates to `/`. A test then reads every storage area and the DOM for the learner ID and the record's delivery IDs, and finds none.
+- **Signing out** first waits for the queue (R11): up to 5 seconds for it to empty, then, if writes remain, a dialog says how many changes are not saved and offers "Try again" and "Sign out anyway". Then it ends the session, dispatches `clear`, empties the queue, and navigates to `/`.
+- **Every tab signs out together** (SC-005): signing out posts `signed-out` on a `BroadcastChannel` named `mathkx-session`, and every other tab of the app clears its record and navigates to `/` too. A tab that becomes visible again (`visibilitychange`, or `pageshow` from the back-forward cache) hides the record and asks `GET /api/session` before it shows it again. If the session has ended or belongs to another learner, it clears instead. This covers a tab that missed the message, such as one asleep on a shared iPad.
+- **The test**: with "My work" open in two tabs, sign out in one. Both tabs, every storage area, and the DOM then hold no learner ID and none of the record's delivery IDs.
 
 ## Routes
 
@@ -30,13 +32,13 @@
 
 ## Setup (US1)
 
-1. **Choose a password.** The screen opens with `POST /api/setups`. In this order, it shows:
+1. **Choose a password.** The screen opens with `POST /api/setups`, which stores nothing (R13). In this order, it shows:
    - the learner ID, copyable;
    - "The ID is not secret…";
    - the password rules;
    - the password field.
 
-   If the guest record has work, it shows how much and "It will be added to the new profile, marked as guest work." A refused password shows its rule as the field's error, and focus moves to the field.
+   If the guest record has work, it shows how much and "It will be added to the new profile, marked as guest work." A refused password shows its rule as the field's error, and focus moves to the field. If the ID was taken meanwhile (409 `id-taken`), the new ID replaces it, and a live region says the ID has changed.
 2. **Keep your sign-in details.**
    - **The ID reminder**: "Copy" and "Download the ID reminder" (`mathkx-id.txt`: the ID and the sign-in address).
    - **Recovery codes**: apart from the reminder, "Download recovery codes" (`mathkx-recovery-codes.txt`), with the warning that the ID and one code are enough to take over the profile (FR-004).
@@ -45,7 +47,7 @@
    - **"Keep me signed in on this device"**, unchecked unless `mathkx.device.v1` says otherwise.
    - **"Continue"** confirms with `POST /api/setups/confirm`, sending the guest record when there is one.
 
-   On success, the guest record is removed from the browser.
+   On success, the guest record is removed from the browser, and the app fetches `GET /api/session` for the signed-in anti-forgery token before step 3 sends anything (R4).
 3. **Recovery email (optional).** An address field, "Send code", and "Continue without email".
    - After sending: the code field, "Send a new code", and "Change the address", which edits the address on the code screen (FR-018).
    - Three wrong codes: "Send a new code" is the way on.
@@ -56,7 +58,7 @@ Focus moves to each step's heading. Errors are announced in a live region (FR-03
 ## Signed in (US2)
 
 - **Answers**: practice and checks call `POST /api/profile/submissions` (R10). Everything else is a queued write.
-- **Saving**: a failed write shows spec 002's "could not be saved" notice and retries (R11).
+- **Saving**: a failed write shows spec 002's "could not be saved" notice and retries (R11). A write the service refuses is not retried; one sentence says that some work could not be saved, and the rest goes on.
 - **Signed out on the server** (401): the app says "You were signed out." and offers "Sign in". After signing in, it reloads the record and returns to the same route.
 - **"My work", summaries, replay, and checks**: unchanged, from the in-memory record. Texts with "this browser" are guest-only (R10). "Clear my work" is replaced by "Download my work" and "Delete my profile" in settings.
 - **The app bar** shows "Signed in as MKX-…" and "Sign out". It does not show the ID on a page whose URL can be shared.

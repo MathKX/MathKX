@@ -55,14 +55,14 @@ Generation, validation, outcome derivation, and the identity rule do not change.
   - **SC-003, SC-004**: write-ID retry tests and import tests.
 - **Web (`npm test`)**:
   - `writesFor` against the reducer, action by action;
-  - the queue's order, batching, and retry;
-  - resume saves and their order;
-  - sign-out clearing every storage area;
+  - the queue's order, batching, and retry, and a refused write that does not hold up the rest;
+  - resume saves, their order, and a 409 from a second device;
+  - sign-out waiting for the queue, and clearing every storage area in every tab;
   - the guest-only "this browser" rule;
   - the new screens' focus and errors;
   - dictionary parity and literals.
 - **Playwright**: `e2e/profiles.spec.ts` on the desktop and iPad projects, in both languages, against the service with a database.
-- **Not automatable**: SC-009, the three-person observation, recorded as findings.
+- **Not automatable**: SC-009, the three-person observation, recorded as findings. It runs before slice 2 (below).
 
 **Target Platform**: As specs 002 to 006: modern browsers, iPad Safari, and Azure App Service (Linux) in Norway East
 
@@ -176,7 +176,9 @@ Each slice is one pull request with its tests, reviewed and merged on its own. P
 | 6 | **Email**: the mailer, verification, change and removal, reset by email code, forgotten ID, the reset notice; setup's step 3 | US1 scenario 6; US3 scenarios 2 to 4; US5 scenarios 1, 2; FR-014, FR-015, FR-018 to FR-020 | SC-002 for email codes |
 | 7 | **Deletion, export, retention**: delete with grace, export, the hourly sweep, the inactivity notice | US5 scenarios 6, 7; FR-031 to FR-033 | Retention tests with a fake clock; cascade test |
 | 8 | **Privacy and polish**: the privacy notice, the log-privacy test, keyboard and screen-reader passes, `e2e/profiles.spec.ts` in both languages | US6; FR-034 to FR-038 | SC-001 and SC-008 by e2e; the log test |
-| 9 | **Production** (the owner's steps): confirm the mail provider's agreement and create its account; deploy `infra/main.bicep`; confirm Always On and the tier; set the Key Vault references; turn profiles on | R8, R9, R15 | Health and a production walkthrough recorded; SC-009 run with three people |
+| 9 | **Production** (the owner's steps): confirm the mail provider's agreement and create its account; deploy `infra/main.bicep`; confirm Always On and the tier; set the Key Vault references; turn profiles on | R8, R9, R15 | Health and a production walkthrough recorded |
+
+**Before slice 2**: the spec leaves Draft only after the three-person observation (SC-009; design §11). It runs on the prototype's setup flow, which already offers the ID reminder, so its findings can change setup's wording before slice 2 builds the screens. The owner arranges it, since it involves people, and the findings are recorded in `docs/reviews/walkthroughs/`.
 
 The release gates stay as the milestone-two close-out lists them. In particular, the owner's legal check of the privacy notice and of what applies to learners under 13 (DL-042 (8)) comes before release and is not settled by building F9.
 

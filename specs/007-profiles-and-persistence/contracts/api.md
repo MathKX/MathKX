@@ -6,7 +6,7 @@
 
 - **JSON bodies**: every value that is a learner ID, password, code, email, or answer goes in a JSON body, never in a path or query (FR-035).
 - **Errors**: problem details, as the existing API returns them (`Problems.cs`), with a stable `code`. The app maps each code to a dictionary text.
-- **Anti-forgery**: every state-changing request below needs `X-MathKX-CSRF` with the token from `GET /api/session`. Without it, the answer is 400 `csrf` (R4).
+- **Anti-forgery**: every state-changing request below needs `X-MathKX-CSRF` with the token from `GET /api/session`. Without it, the answer is 400 `csrf` (R4). The token belongs to the identity that fetched it, so the app fetches `GET /api/session` again after every sign-in, setup confirmation, sign-out, and 401, before it sends anything else.
 - **Signed-in routes** (`/api/profile/*`): without a live session, the answer is 401 `signed-out`.
 - **Profiles off**: without a database, every route here except `GET /api/session` answers 404 (R6).
 - **Throttled routes** answer 429 `too-many-tries` (R5).
@@ -28,28 +28,28 @@
 
 | Route | Body | Answer |
 | --- | --- | --- |
-| `POST /api/setups` | — | 201 `{ setupToken, learnerId }`: a pending setup that reserves the ID; 429 after 20 in an hour from one network address |
-| `POST /api/setups/password` | `{ setupToken, password }` | 200 `{ recoveryCodes: string[10] }`; 400 `too-short` or `too-common`, and nothing is stored; 404 `setup-expired` |
+| `POST /api/setups` | — | 200 `{ offer, learnerId }`; stores nothing (R13); 429 after 20 in an hour from one network address |
+| `POST /api/setups/password` | `{ offer, password }` | 201 `{ setupToken, recoveryCodes: string[10] }`: the pending setup, created now; 400 `too-short` or `too-common`, and nothing is stored; 404 `setup-expired` for an offer older than an hour; 409 `id-taken` with a new `{ offer, learnerId }` |
 | `POST /api/setups/confirm` | `{ setupToken, keep, guestRecord? }` | 200 with the session cookie and `{ learnerId, import: { added, leftOut } }`; 404 `setup-expired`; 409 `no-password`; 413 `import-too-large` |
 
-- **Step 1** opens with `POST /api/setups`, so the learner sees the ID they will get before the password field (US1, scenario 1). The password then goes to `POST /api/setups/password`. A refused password leaves the setup without one (US1, scenario 2). A second try may follow.
-- **The page keeps** the setup token, the learner ID, and the codes in memory only. Closing the tab loses them, and the setup expires (US1, scenario 3).
+- **Step 1** opens with `POST /api/setups`, so the learner sees the ID they will get before the password field (US1, scenario 1). Nothing is stored until the password goes to `POST /api/setups/password` and is accepted. A refused password leaves no setup (US1, scenario 2), and a test checks the database after it. A second try may follow with the same offer.
+- **The page keeps** the offer, the setup token, the learner ID, and the codes in memory only. Closing the tab loses them, and the setup expires (US1, scenario 3).
 - **Confirm** creates the profile, the ten code rows, the session, and the import (R12) in one transaction, or none of them (FR-003).
 
 ## Recovery (FR-013 to FR-017)
 
 | Route | Body | Answer |
 | --- | --- | --- |
-| `POST /api/recovery/code` | `{ learnerId, recoveryCode, newPassword }` | 204; 400 `no-match` for a wrong ID, a used code, or another profile's code alike; 400 `too-short`/`too-common`; 429 |
+| `POST /api/recovery/code` | `{ learnerId, recoveryCode, newPassword, language }` | 204; 400 `no-match` for a wrong ID, a used code, or another profile's code alike; 400 `too-short`/`too-common`; 429 |
 | `POST /api/recovery/email-code` | `{ learnerId, language }` | 202 always; sends a reset code if the profile has a verified email (FR-014) |
-| `POST /api/recovery/email` | `{ learnerId, emailCode, newPassword }` | 204; 400 `no-match` or `code-expired`; 429 |
+| `POST /api/recovery/email` | `{ learnerId, emailCode, newPassword, language }` | 204; 400 `no-match` or `code-expired`; 429 |
 | `POST /api/recovery/forgotten-id` | `{ address, language }` | 202 always (FR-015) |
 
 - **A successful reset**:
   - deletes every session of the profile (FR-016);
   - changes the security stamp;
   - uses up the code;
-  - sends the notice to a verified address.
+  - sends the notice to a verified address, in the request's `language` (FR-037).
 - **The browser that completed it** is not signed in, and the app signs in again with the new password.
 - **`forgotten-id`** sends one message to the address, listing every active profile verified with it, each with its own fresh `reset` code (FR-015). The answer is the same whether or not any profile matched.
 
@@ -58,10 +58,10 @@
 | Route | Body | Answer |
 | --- | --- | --- |
 | `GET /api/profile/settings` | — | `{ learnerId, email: { verified?, pending? }, devices: { count, lastUsed: string[] } }` |
-| `POST /api/profile/email` | `{ address, language }` | 202; sets `pending_email` and sends a `verify` code; the verified address is unchanged (DL-022) |
-| `POST /api/profile/email/verify` | `{ code }` | 200; the pending address becomes the verified one; 400 `no-match` or `code-expired`; after 3 wrong tries, `code-expired` |
-| `DELETE /api/profile/email/pending` | — | 204; cancels a pending change |
-| `DELETE /api/profile/email` | — | 204; removes the verified and any pending address |
+| `POST /api/profile/email` | `{ address, language }` | 202; sets `pending_email`, deletes any earlier `verify` code, and sends a new one; the verified address is unchanged (DL-022) |
+| `POST /api/profile/email/verify` | `{ code }` | 200; the pending address becomes the verified one, and any `reset` code sent to the old one is deleted; 400 `no-match` or `code-expired`; after 3 wrong tries, `code-expired` |
+| `DELETE /api/profile/email/pending` | — | 204; cancels a pending change and deletes its `verify` code |
+| `DELETE /api/profile/email` | — | 204; removes the verified and any pending address, and deletes every email code of the profile |
 | `POST /api/profile/password` | `{ currentPassword, newPassword }` | 204; ends every other session (FR-011); 400 `no-match`, `too-short`, `too-common` |
 | `POST /api/profile/recovery-codes` | `{ password }` | 200 `{ recoveryCodes: string[10] }`; every earlier code stops working |
 | `GET /api/profile/export` | — | 200, `application/json`, `Content-Disposition: attachment`: the record plus `learnerId` (FR-033) |
@@ -72,11 +72,11 @@
 | Route | Body | Answer |
 | --- | --- | --- |
 | `GET /api/profile/record` | — | The record in the guest record's shape ([data-model.md](../data-model.md), "The record as the app sees it"), with `practiceStateSeq` and each run's `resumeSeq` |
-| `POST /api/profile/writes` | `{ writes: Write[] }`, at most 50 | 200 `{ applied: writeId[] }`; applied in order, in one transaction |
+| `POST /api/profile/writes` | `{ writes: Write[] }`, at most 50 | 200 `{ applied: writeId[] }`; applied in order, in one transaction; 422 `{ code, writeId }` names the refused write, and nothing in the batch is applied |
 | `POST /api/profile/submissions` | `{ deliveryId, submissionId, originalText }` | 200 `ValidationResponse`, recorded as the delivery's event; a retry with the same `submissionId` returns the stored result |
-| `PUT /api/profile/practice-state` | `{ seq, state }` | 204; ignored if `seq` is not higher than the stored one |
-| `PUT /api/profile/check-runs/{runId}/resume` | `{ seq, resume }` | As above |
-| `POST /api/profile/imports` | `{ writeId, guestRecord }` | 200 `{ added, leftOut }`; 413 `import-too-large` |
+| `PUT /api/profile/practice-state` | `{ baseSeq, state }` | 200 `{ seq }` when `baseSeq` is the stored number; otherwise 409 `{ seq }` and nothing is kept (R11) |
+| `PUT /api/profile/check-runs/{runId}/resume` | `{ baseSeq, resume }` | As above |
+| `POST /api/profile/imports` | `{ writeId, guestRecord }` | 200 `{ added, leftOut }`; a retry with the same `writeId` returns the stored answer (R12); 413 `import-too-large` |
 
 ### `Write`
 
@@ -92,6 +92,8 @@ Every write has `writeId` and `kind`:
 
 - **Submissions and input guidance** go only through `POST /api/profile/submissions`. Their `originalText` is validated there, so a result is never accepted from the app (FR-023).
 - **Retries**: a write whose ID was already applied is listed in `applied` again and changes nothing.
+- **IDs**: delivery, run, and write IDs are opaque strings of at most 64 characters, as the app makes them (R12).
+- **Resume state holds no results**: a `state` or `resume` field that carries an outcome or a validation result is dropped. The record fills them in from the deliveries' validated events (R11).
 
 ## Messages (FR-020, FR-037)
 

@@ -10,8 +10,10 @@ Each entry gives the decision, why, and what else was considered. Facts the spec
   - create a user with no email;
   - check its password;
   - find it by a normalized learner ID;
-  - update its security stamp.
+  - update its security stamp;
+  - accept a password that meets FR-002 and nothing more, such as eight lower-case letters.
 - **Configuration**: `AddIdentityCore<Profile>()` with its EF Core stores. `User.RequireUniqueEmail = false`, `User.AllowedUserNameCharacters` set to the learner-ID alphabet and `-`, and `Lockout.AllowedForNewUsers = false`. No token providers and no email confirmation are registered.
+- **Password options**: Identity's default validator asks for an upper-case letter, a lower-case letter, a digit, and a symbol. FR-002 forbids composition rules, so `Password.RequireDigit`, `RequireLowercase`, `RequireUppercase`, and `RequireNonAlphanumeric` are false, `RequiredLength` is 8, and `RequiredUniqueChars` is 1. `PasswordPolicy` (data-model.md) is registered as an `IPasswordValidator<Profile>`, so `UserManager` and the setup and reset routes apply the same rule.
 - **Why**: ADR 0012's consequence: "The F9 specification must show that sign-in with the learner ID and no email works on Identity before building on it." If the proof fails, work stops and a new ADR replaces the framework. The credential and session rules stand either way.
 - **Alternatives**: building on Identity without a proof, which the ADR forbids, and the design's custom-schema alternative, which is the fallback if the proof fails.
 
@@ -33,6 +35,7 @@ Each entry gives the decision, why, and what else was considered. Facts the spec
 - **Email codes** (FR-014, FR-019):
   - **Format and limits**: six digits from a cryptographic source, valid for 15 minutes, three wrong tries, one active code per profile and purpose (verification or reset).
   - **Storage**: SHA-256 of a per-code salt and the code. The expiry and the three tries are the protection; a slow hash adds nothing for a six-digit space.
+  - **Bound to the address's state, not a copy of it**: a code row holds no address (FR-036). A `verify` code is deleted in the same transaction that changes or cancels `pending_email`. A `reset` code is deleted in the same transaction that removes or replaces `verified_email`. A code sent to an address the profile no longer has therefore never works.
   - **Send limits**: per address, 5 messages an hour; per profile, 5 an hour. A forgotten-ID message counts once against its address, however many profiles it lists (design §4).
 - **Alternatives**: one salt per code (ten hashes per try), and links (refused by ADR 0012).
 
@@ -46,6 +49,7 @@ Each entry gives the decision, why, and what else was considered. Facts the spec
   - **Time**: every rule reads `TimeProvider`, so tests use `FakeTimeProvider` and never sleep.
 - **Why**: the ADR requires an opaque token whose hash only is stored. An `ITicketStore` keys tickets by a value held in the cookie, stores the serialized ticket, and puts claims in the database, which is more than is needed. The handler is about 80 lines and tested directly. Identity still supplies hashing, the user store, and the security stamp.
 - **Anti-forgery** (FR-008): ASP.NET Core antiforgery. `GET /api/session` returns a request token; the app sends it as `X-MathKX-CSRF` on every state-changing `/api/profile/*`, `/api/session`, `/api/setups/*`, and `/api/recovery/*` request. Guest endpoints set no cookie and stay as they are.
+  - **The token follows the identity**: ASP.NET Core binds a request token to the user who fetched it, so a token fetched while signed out fails once the learner is signed in. After every sign-in, setup confirmation, sign-out, and 401, the app fetches `GET /api/session` again and uses its new token before it sends anything else. The queue waits for it. An API test signs in and then writes without reloading, and an end-to-end test goes from setup's step 2 to step 3's email without a reload.
 - **Alternatives**: Identity's application cookie with an `ITicketStore` (above), and JWTs (cannot be revoked; refused by the ADR's server-side model).
 
 ## R5. Throttling in the handlers, in memory
@@ -86,7 +90,7 @@ Each entry gives the decision, why, and what else was considered. Facts the spec
   - **Mailjet** (owned by Sinch, Sweden): EU storage, but its support and tooling chain is international.
   - **Azure Communication Services Email**: in the same cloud, but no source found in this research confirms where it processes email. It would need the owner's own check.
 - **Owner's step**: the owner reads the chosen provider's data processing agreement and list of subprocessors, and creates the account. These are external actions and the owner's (ADR 0013: "the specification confirms where it processes … before it is used"). The plan records the recommendation; the privacy notice names the provider the owner confirms.
-- **In code**: an `IProfileMailer` interface with two implementations. `ScalewayMailer` is for production. `OutboxMailer` keeps messages in memory and is used in development, CI, and tests, where tests read the codes from it. In the Development environment only, it also writes each message to the console under the category `DevMailer`, so a contributor can read a code. That never happens in production. The mailer is told the language and gets only the address, and the learner ID and code where the message needs them (FR-020). Profiles stay off in production until a mailer is configured (R6).
+- **In code**: an `IProfileMailer` interface with two implementations. `ScalewayMailer` is for production. `OutboxMailer` keeps messages in memory and is used in development, CI, and tests, where tests read the codes from it. Message contents never go through logging, in any environment (R14). In the Development environment only, it also writes each message as a file to `.dev-mail/` in the API project's folder, which git ignores, so a contributor can read a code. The folder is never used outside Development, and the service logs only that a message was written, with no address, ID, or code. The mailer is told the language and gets only the address, and the learner ID and code where the message needs them (FR-020). Profiles stay off in production until a mailer is configured (R6).
 
 ## R9. Retention: enforced when read, swept every hour
 
@@ -116,12 +120,18 @@ Each entry gives the decision, why, and what else was considered. Facts the spec
 
 - **The queue**: one ordered queue per tab, held in memory.
   - **Batching**: writes that need no response are sent together, up to 50 at a time, to `POST /api/profile/writes`. A submission is a queue item of its own, so a help event before it is always stored first.
-  - **Failures**: a failed send keeps the queue and retries with the same write IDs (1, 2, 4, then every 8 seconds). The screen shows spec 002's "could not be saved" notice until it succeeds.
+  - **Failures that may pass**: a network error, a timeout, a 5xx, a 408, or a 429 keeps the queue and retries with the same write IDs (1, 2, 4, then every 8 seconds). The screen shows spec 002's "could not be saved" notice until it succeeds.
+  - **Failures that cannot pass**: any other 4xx except 401. The answer names the write that was refused, and the batch was not applied. The queue removes that write and any later write to the same delivery or run, says in one sentence that some work could not be saved, and sends the rest again. A refused write is never retried, so it cannot hold up unrelated work.
   - **Signed out** (401): the queue stops, the learner is told they were signed out, and after signing in again the app reloads the record and the resume state (spec, edge cases).
+  - **Signing out** (FR-021): the app first waits up to 5 seconds for the queue to empty. If writes remain, a dialog says how many changes are not saved, and offers "Try again" and "Sign out anyway". Nothing is dropped without the learner choosing it.
 - **Resume state** (FR-024):
-  - **Where**: practice's resume state is one document per profile, `practice-state`. It holds the skill, the ladder position and pending change, the current delivery, the draft, the open help and explanation and their steps, the shown result, the resumable entry, and the session. Each check run carries its own `resume` document.
+  - **Where**: practice's resume state is one document per profile, `practice-state`. It holds the skill, the ladder position and pending change, the current delivery, the draft, the open help and explanation and their steps, the resumable entry, and the session's delivery IDs. Each check run carries its own `resume` document.
+  - **No results in it**: the document holds no outcome. A shown result is stored as the submission ID it belongs to, and the session's questions as delivery IDs. When the server builds the record (`GET /api/profile/record`), it fills in each outcome from that delivery's validated events, and a result or outcome field sent by the app is dropped. The summary and the result on resume therefore always agree with the server's validation (FR-023).
   - **When saved**: 1 second after the last keystroke, at once on each help or explanation change, and on `pagehide` or `visibilitychange` to hidden. The last uses `fetch` with `keepalive: true`, which outlives the page.
-  - **Order**: each save carries a sequence number, one more than the tab's last. The server keeps a save only if its number is higher than the stored one. A second tab starts from the stored number when it loads, so the latest save wins (spec, edge cases).
+  - **Order**: each save carries `baseSeq`, the stored number this tab last saw. The server keeps the save only if `baseSeq` equals the stored number, stores it as that number plus one, and answers 200 `{ seq }`. Otherwise it answers 409 `{ seq }` with the stored number and keeps nothing.
+    - **A delayed save** from before a newer one has an older `baseSeq`, so it never replaces the newer draft (spec, edge cases).
+    - **On 409**, the tab adopts the stored number. If the learner has changed something since the tab's last accepted save, the tab saves again on the new number, so the device the learner is typing on wins. If not, it does nothing.
+    - **Test**: two clients load the same number, both save, and the last edit typed is the one kept.
   - **Kind**: resume state is screen state, so it is replaced, never appended, and has no write ID.
 - **Limit**: characters typed in the last second before a crash may be lost (spec, edge cases).
 
@@ -131,11 +141,12 @@ Each entry gives the decision, why, and what else was considered. Facts the spec
   1. **Resolves** each delivery's instance from its identity (definition, version, seed) with the existing `InstanceResolver`. A delivery that does not resolve is dropped and counted.
   2. **Re-validates** each submission's and input-guidance event's original text with the existing `ValidatorRegistry`, and stores the service's status and code. A recorded status that disagrees is replaced (FR-029, SC-004).
   3. **Re-derives** `reveals` on each help and explanation step from the instance's steps, so a forged "did not reveal" cannot turn "Answered after the answer was shown" into "Correct with visual help". Out-of-range steps are dropped.
-  4. **Keeps** the event order and timestamps, and marks every item with provenance `guest-import`.
+  4. **Keeps** the event order and timestamps, and marks every item with provenance `guest-import`. Delivery and run IDs are kept as they are: they are opaque text, because a guest ID made without `crypto.randomUUID` is not a UUID (`newId()` in `observations.ts`). Each imported lesson view gets a new row ID; the import's write ID only makes the whole import happen once.
   5. **Merges** check runs and practice's question in progress by FR-030, using a pure function `ImportMerge` in `MathKX.Profiles`, tested without a database.
 - **Caps**: a request body of at most 2 MiB, and at most 5,000 deliveries, 5,000 lesson views, and 500 check runs. A larger record is refused with `import-too-large`, and the guest record stays in the browser (spec, edge cases).
 - **At setup** (FR-028): confirming step 2 runs the same import inside the transaction that creates the profile and the session (FR-003). If the import is refused, setup is not confirmed, and the learner is told why.
-- **Answer to the learner**: the response says how many items were left out, and the app says so in one sentence.
+- **Answer to the learner**: the response says how many items were added and how many left out, and the app says so in one sentence.
+- **A retried import**: `{ added, leftOut }` is stored with the import's write ID in the same transaction. A retry with that ID returns the stored answer and changes nothing, so the app can clear the guest record even when the first answer was lost.
 - **Alternatives**: trusting the client's results (refused by the design), and importing outcomes instead of events (loses replay, ADR 0004).
 
 ## R13. The ID, passwords, and inputs
@@ -143,7 +154,8 @@ Each entry gives the decision, why, and what else was considered. Facts the spec
 - **Learner ID**: `MKX-` and 8 characters from `23456789ABCDEFGHJKMNPQRSTUVWXYZ` (the prototype's 31 symbols, no `0`, `O`, `1`, `I`, or `L`), drawn with `RandomNumberGenerator.GetInt32(31)` to avoid the prototype's modulo bias.
   - **Shown** as `MKX-7K3P9QXD`, as the spec shows it.
   - **Accepted** case-insensitively, with or without spaces or a hyphen after the fourth character, so the prototype's `MKX-7K3P-9QXD` form also signs in.
-  - **Unique** across profiles and pending setups (one unique index on the normalized form in each table, and a check against the other on insert, retried with a new ID on conflict).
+  - **Unique** across profiles and pending setups (one unique index on the normalized form in each table, and a check against the other on insert).
+  - **Offered before anything is stored**: step 1 shows an ID before the password field (US1, scenario 1), but a refused password must leave no setup (US1, scenario 2). So `POST /api/setups` stores nothing: it returns the ID and an offer, the ID protected with ASP.NET Core Data Protection (`ITimeLimitedDataProtector`, one hour). The pending setup is inserted only when a password is accepted. If the ID was taken meanwhile, which is very unlikely with 31⁸ IDs, the answer is 409 `id-taken` with a new offer, and the page shows the new ID. App Service keeps Data Protection's keys in its file system across restarts.
 - **Common passwords** (FR-002): the 10,000 most common passwords from SecLists (MIT licence), keeping those of 8 or more characters, as `src/backend/MathKX.Profiles/Resources/common-passwords.txt`, with its source and licence in a header. The check is case-insensitive. No outside service is called.
 - **Email addresses**: trimmed. Valid when `System.Net.Mail.MailAddress` parses the whole string and the address has at most 254 characters. Stored as typed; compared case-insensitively.
 
@@ -154,6 +166,7 @@ Each entry gives the decision, why, and what else was considered. Facts the spec
   - **Log levels**: `Microsoft.AspNetCore.Identity` is set to `Warning`, because its information logs include user identifiers.
   - **Failed sign-ins**: counted with a `System.Diagnostics.Metrics` counter, never logged with their IDs.
   - **Request bodies**: never logged.
+  - **Mail**: message contents are never logged, including in Development (R8).
 - **Test**: an API test captures every log line during setup, sign-in, a failed sign-in, recovery, email verification, submission, and import. It asserts that none contains the learner ID, the email, a code, the password, or the answer text.
 
 ## R15. Infrastructure as code

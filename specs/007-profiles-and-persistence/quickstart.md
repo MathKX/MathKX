@@ -10,7 +10,7 @@ How to run the feature locally and prove it works. Contracts: [api.md](contracts
 - One local database:
 
   ```powershell
-  docker run --name mathkx-pg -e POSTGRES_PASSWORD=dev -p 5432:5432 -d postgres:17
+  docker run --name mathkx-pg -e POSTGRES_PASSWORD=dev -p 127.0.0.1:5432:5432 -d postgres:17
   ```
 
 - The connection string as a user secret, so it is never in the repository:
@@ -19,7 +19,7 @@ How to run the feature locally and prove it works. Contracts: [api.md](contracts
   dotnet user-secrets --project src/backend/MathKX.Api set "ConnectionStrings:Profiles" "Host=localhost;Database=mathkx;Username=postgres;Password=dev"
   ```
 
-- **Mail**: development uses the in-memory `OutboxMailer` (R8). In the Development environment only, each code also appears in the service's console under the `DevMailer` category.
+- **Mail**: development uses the in-memory `OutboxMailer` (R8). In the Development environment only, each message is also written as a file to `src/backend/MathKX.Api/.dev-mail/`, which git ignores. No code or address appears in the console or a log.
 
 ## Run
 
@@ -38,8 +38,8 @@ The service applies migrations at start (R6), and `GET /api/session` reports `pr
 | The API against the database | `dotnet test src/backend/MathKX.Api.Tests` | Profile contract tests and the existing guest ones |
 | SC-002, every rejection | The API tests' `RejectionTests` | An ID alone, a wrong password, a used or another profile's code, an expired or wrong email code, and a revoked or expired session all fail |
 | SC-006, throttling | `ThrottleTests` with `FakeTimeProvider` | 100 tries on one ID from many addresses, and from one address on many IDs, are slowed. The right password works after the wait |
-| FR-035, logs | `LogPrivacyTests` | No learner ID, email, code, password, or answer in any captured log line |
-| The app | `cd src/web; npm test` | Write mapping, queue, resume, the conditional wording, sign-out clearing, and the dictionaries |
+| FR-035, logs | `LogPrivacyTests` | No learner ID, email, code, password, or answer in any captured log line, in the Development environment too |
+| The app | `cd src/web; npm test` | Write mapping, the queue (retried and refused writes), resume with a 409, the conditional wording, sign-out clearing in every tab, and the dictionaries |
 | End to end | `npm run e2e` with the service on port 5080 and a database | `e2e/profiles.spec.ts` on the desktop and iPad projects, in both languages |
 
 ## Walk through by hand

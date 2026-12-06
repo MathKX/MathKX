@@ -7,7 +7,7 @@ The tables follow design §6:
 - no learning row holds the learner ID or an email;
 - every row under a profile is keyed by its internal ID and deleted with it in one cascade (FR-036).
 
-Column names are PostgreSQL snake case. Times are `timestamptz`. All IDs below are UUIDs unless stated.
+Column names are PostgreSQL snake case. Times are `timestamptz`. Server-made IDs are UUIDs. IDs the app makes (delivery, run, and write IDs) are opaque `text` of at most 64 characters, because a guest ID made without `crypto.randomUUID` is not a UUID (R12).
 
 ## Accounts
 
@@ -40,10 +40,12 @@ Column names are PostgreSQL snake case. Times are `timestamptz`. All IDs below a
 | `id` | uuid | |
 | `token_hash` | bytea | SHA-256 of the setup token the page holds; unique |
 | `normalized_user_name` | text | Reserved learner ID; unique; never equal to a profile's (R13) |
-| `password_hash` | text, null | As `profiles`; null until step 1's password is accepted |
-| `recovery_salt` | bytea, null | The set's salt (R3); set with the password |
-| `recovery_digests` | bytea[], null | The ten codes' hashes; set with the password |
+| `password_hash` | text | As `profiles` |
+| `recovery_salt` | bytea | The set's salt (R3) |
+| `recovery_digests` | bytea[] | The ten codes' hashes |
 | `created_at` | timestamptz | Cannot be confirmed after 24 hours; swept then (FR-003) |
+
+A row is inserted only when step 1's password is accepted. Before that, the offered ID is held by the page in a protected offer, and nothing is stored (R13; US1, scenario 2).
 
 Confirming copies the hash and the codes into `profiles` and `recovery_codes`, creates the session, runs the import, and deletes this row, all in one transaction (DL-027).
 
@@ -65,12 +67,12 @@ A new set deletes every row of the profile and inserts ten, in one transaction.
 | --- | --- | --- |
 | `profile_id` | uuid | FK, cascade |
 | `purpose` | text | `verify` or `reset`; PK (`profile_id`, `purpose`) |
-| `address` | text | The address the code was sent to; a `verify` code succeeds only for the current `pending_email` |
 | `salt`, `digest` | bytea | SHA-256 (R3) |
 | `expires_at` | timestamptz | 15 minutes after sending |
 | `wrong_tries` | smallint | At 3, the code is deleted, and a new one is needed |
 
 - A new code of the same purpose replaces the old one.
+- **No address is stored here** (FR-036). A `verify` code is deleted in the transaction that changes or cancels `pending_email`, and a `reset` code in the one that removes or replaces `verified_email` (R3). A code therefore only works while the address it was sent to is still the profile's.
 - Send limits are counted in memory by the throttle (R5), not stored.
 
 ### `sessions`
@@ -97,9 +99,10 @@ Every learning row carries:
 | Column | Type | Rules |
 | --- | --- | --- |
 | `profile_id` | uuid | FK, cascade |
-| `write_id` | uuid | PK (`profile_id`, `write_id`) |
+| `write_id` | text | PK (`profile_id`, `write_id`) |
 | `kind` | text | For diagnosis only |
 | `applied_at` | timestamptz | |
+| `result` | jsonb, null | For an import, its `{ added, leftOut }`, returned again to a retry (R12) |
 
 A write is applied and its ID inserted in one transaction. A write whose ID is already present returns its earlier success without changing anything (FR-022). A submission's write ID is its `submissionId`. An import has one write ID for the whole import.
 
@@ -107,14 +110,14 @@ A write is applied and its ID inserted in one transaction. A write whose ID is a
 
 | Column | Type | Rules |
 | --- | --- | --- |
-| `id` | uuid | The app's delivery ID; unique per profile |
+| `id` | text | The app's delivery ID; unique per profile |
 | `purpose` | text | `practice` or `check` |
-| `check_run_id`, `position` | uuid, smallint, null | Set when `purpose = check` |
+| `check_run_id`, `position` | text, smallint, null | Set when `purpose = check` |
 | `definition_id`, `definition_version`, `seed` | text, int, text null | Indexed; the replay identity (FR-026, ADR 0004) |
 | `generator_version`, `validator_name`, `validator_version` | int null, text, int | As resolved by the service, never as sent |
 | `form`, `a`, `b`, `c`, `d` | text, int, int, int null, int null | The operands the service resolved from the identity |
 | `started_at` | timestamptz | |
-| `origin_lesson_id`, `repeat_of`, `repeat_reason` | text, uuid, text, null | As in the guest record (specs 003, 005) |
+| `origin_lesson_id`, `repeat_of`, `repeat_reason` | text, null | As in the guest record (specs 003, 005) |
 | `events` | jsonb | Ordered array, in the guest record's `Event` shape plus `writeId` on each (ADR 0008) |
 
 - **Appending**: an event locks the delivery row, appends, and records its write ID.
@@ -125,20 +128,20 @@ A write is applied and its ID inserted in one transaction. A write whose ID is a
 
 | Column | Type | Rules |
 | --- | --- | --- |
-| `id` | uuid | The write ID |
+| `id` | text | The write ID for a view written by the app; a new ID for each view an import adds, since one import has one write ID (R12) |
 | `lesson_id`, `language`, `at` | text, text, timestamptz | As spec 004 |
 
 ### `check_runs`
 
 | Column | Type | Rules |
 | --- | --- | --- |
-| `id` | uuid | The app's run ID |
+| `id` | text | The app's run ID |
 | `check_id`, `check_version`, `skill_id` | text, int, text | |
 | `questions` | jsonb | The copy of the check's identities at start (spec 006) |
 | `position`, `switch_at` | smallint, smallint null | |
 | `started_at`, `finished_at`, `ended_at` | timestamptz, null for the last two | One unfinished run per skill (spec 006 FR-003) |
 | `resume` | jsonb, null | The current question's screen state (`CheckResume`) |
-| `resume_seq` | bigint | A save is kept only if its sequence number is higher (FR-024) |
+| `resume_seq` | bigint | A save is kept only if its `baseSeq` equals this; it then becomes this plus one (R11, FR-024) |
 
 - **Changes**: run changes (position, switch, finish, end) arrive as writes.
 - **A new run** of a skill that has an unfinished one ends the old run in the same transaction, as spec 006 FR-003 says.
@@ -148,8 +151,10 @@ A write is applied and its ID inserted in one transaction. A write whose ID is a
 | Column | Type | Rules |
 | --- | --- | --- |
 | `profile_id` | uuid | PK |
-| `state` | jsonb | The practice screen and session (R11): skill, ladder, current delivery, draft, panels and steps, shown result, resumable entry, and session |
+| `state` | jsonb | The practice screen and session (R11): skill, ladder, current delivery, draft, panels and steps, the submission ID of a shown result, resumable entry, and the session's delivery IDs. It holds no outcome or result |
 | `seq` | bigint | As `resume_seq` |
+
+When the record is built, each shown result and each session question's outcome is filled in from the delivery's validated events. A result or outcome the app sends in `state` is dropped (FR-023).
 
 ## Pure rules in `MathKX.Profiles`
 
