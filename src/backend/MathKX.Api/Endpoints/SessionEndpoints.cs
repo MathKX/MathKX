@@ -11,6 +11,12 @@ public static class SessionEndpoints
     {
         var answer = new SessionDto(profilesAvailable ? "available" : "unavailable", SignedIn: false);
         app.MapGet("/api/session", () => Results.Ok(answer));
+        if (!profilesAvailable)
+        {
+            // Without these, routing would answer 405 here, because GET matches the path (contracts/api.md: 404).
+            app.MapMethods("/api/session", [HttpMethods.Post, HttpMethods.Delete], () => Results.NotFound());
+        }
+
         return app;
     }
 }
