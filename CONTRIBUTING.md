@@ -83,6 +83,24 @@ cd src/web && npm ci && npm test && npm run build
 
 To run the app, start the service with `dotnet run --project src/backend/MathKX.Api` and the learner app with `npm run dev` in `src/web`; the dev server proxies `/api` to the service. The end-to-end checks (`npm run e2e` in `src/web`) need a built app and service; see `src/web/README.md`. All three suites and the content checks run in CI on every pull request.
 
+### Profiles and PostgreSQL
+
+The profile tests (`MathKX.Profiles.Tests`, and the profile tests in `MathKX.Api.Tests`) run against real PostgreSQL 17 in a container (ADR 0008), so `dotnet test` needs Docker, or a Docker-compatible engine such as Podman. Without one, those tests fail with a message saying so; the domain and guest tests still run.
+
+To run the service with profiles, start one local database, bound to this machine only:
+
+```bash
+docker run --name mathkx-pg -e POSTGRES_PASSWORD=dev -p 127.0.0.1:5432:5432 -d postgres:17
+```
+
+Then give the service its connection string as a user secret, so it is never in the repository:
+
+```bash
+dotnet user-secrets --project src/backend/MathKX.Api set "ConnectionStrings:Profiles" "Host=localhost;Database=mathkx;Username=postgres;Password=dev"
+```
+
+The service applies its migrations at start. Without the secret, profiles are off and the service is the guest service. To change the model, add a migration with `dotnet ef migrations add <Name> --project src/backend/MathKX.Profiles --output-dir Storage/Migrations`; a test fails if the model and the migrations differ.
+
 ## Pull requests
 
 - Keep each pull request to one coherent change.

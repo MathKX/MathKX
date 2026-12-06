@@ -2,6 +2,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\MathKX.Content\MathKX.Content.csproj" />
+    <ProjectReference Include="..\MathKX.Profiles\MathKX.Profiles.csproj" />
   </ItemGroup>
 
   <PropertyGroup>

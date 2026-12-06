@@ -16,13 +16,15 @@ The top-level organization, created by spec 001 (content and validator) and spec
 content/       versioned skills, exercise definitions, lessons, and the capability registries
 schemas/       machine-readable validation for contributed content
 tools/         repository tooling: the content validator and its regression tests
-src/backend/   MathKX.slnx: the C# mathematics domain, the content loader, the thin ASP.NET Core service, and their xUnit tests
+src/backend/   MathKX.slnx: the C# mathematics domain, the content loader, the profile store, the thin ASP.NET Core service, and their xUnit tests
 src/web/       the React/TypeScript learner app (Designsystemet + Tailwind) with vitest and Playwright checks
 specs/         GitHub Spec Kit specifications, plans, and task lists per feature
 docs/          product, learning, design, and architecture documentation
 ```
 
-The domain library has no framework references; the service resolves questions and validates answers and never sends private data to the learner; the learner app renders what the service returns and computes nothing mathematical. See [src/backend/README.md](../../src/backend/README.md) and [src/web/README.md](../../src/web/README.md).
+The domain library has no framework references; the service resolves questions and validates answers and never sends private data to the learner; the learner app renders what the service returns and computes nothing mathematical.
+
+Learner profiles (spec 007) live in `MathKX.Profiles`: accounts on ASP.NET Core Identity's core, sessions, and the profile record, stored in PostgreSQL through EF Core with migrations in the repository (ADR 0008, ADR 0012). It may use `MathKX.Domain`, for example to re-derive outcomes, but the domain never references it, so the mathematics stays free of storage and identity. The service turns profiles on only when `ConnectionStrings:Profiles` is set and migrates the database before it answers; without it, the service is the stateless guest service. See [src/backend/README.md](../../src/backend/README.md) and [src/web/README.md](../../src/web/README.md).
 
 Directories should be created when they contain real work, not maintained as empty placeholders. [content/README.md](../../content/README.md) describes the layout inside `content/`.
 

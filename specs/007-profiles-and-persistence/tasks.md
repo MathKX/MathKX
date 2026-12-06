@@ -34,42 +34,42 @@ The service under `src/backend/` (solution `MathKX.slnx`), with the new projects
 
 **Done when**: the proof passes in CI against PostgreSQL, and the guest API tests and the publish smoke test are unchanged.
 
-- [ ] T001 Create the projects:
+- [x] T001 Create the projects:
   - `src/backend/MathKX.Profiles/MathKX.Profiles.csproj`, targeting the same framework as `MathKX.Domain`, referencing `MathKX.Domain`, with `Microsoft.AspNetCore.Identity.EntityFrameworkCore`, `Npgsql.EntityFrameworkCore.PostgreSQL`, and `Microsoft.EntityFrameworkCore.Design` (private assets).
   - `src/backend/MathKX.Profiles.Tests/MathKX.Profiles.Tests.csproj`, as `MathKX.Domain.Tests` is set up, with `Testcontainers.PostgreSql` and `Microsoft.Extensions.TimeProvider.Testing`.
   - Add both to `src/backend/MathKX.slnx`. Reference `MathKX.Profiles` from `Api/MathKX.Api.csproj`, and add `Testcontainers.PostgreSql` and `Microsoft.Extensions.TimeProvider.Testing` to `Api.Tests/MathKX.Api.Tests.csproj`.
-- [ ] T002 [P] Add `Profiles.Tests/PostgresFixture.cs`: one `postgres:17` container per test assembly, started once through a static `Lazy<Task<PostgreSqlContainer>>`, because the repository's xUnit 2.9 has no assembly fixtures (Testcontainers' Ryuk removes the container after the run). Add a helper that creates a fresh database per test class and applies the migrations, so classes run in parallel (R7). `Api.Tests/ProfilesApiFactory.cs` (T011) uses the same pattern. If Docker is not available, the fixture fails with "These tests need Docker for PostgreSQL (ADR 0008). See CONTRIBUTING.md."
-- [ ] T003 [P] Add `Profiles.Tests/Rules/LearnerIdTests.cs` (R13, FR-001):
+- [x] T002 [P] Add `Profiles.Tests/PostgresFixture.cs`: one `postgres:17` container per test assembly, started once through a static `Lazy<Task<PostgreSqlContainer>>`, because the repository's xUnit 2.9 has no assembly fixtures (Testcontainers' Ryuk removes the container after the run). Add a helper that creates a fresh database per test class and applies the migrations, so classes run in parallel (R7). `Api.Tests/ProfilesApiFactory.cs` (T011) uses the same pattern. If Docker is not available, the fixture fails with "These tests need Docker for PostgreSQL (ADR 0008). See CONTRIBUTING.md."
+- [x] T003 [P] Add `Profiles.Tests/Rules/LearnerIdTests.cs` (R13, FR-001):
   - **Generation**: `MKX-` and 8 characters, all from `23456789ABCDEFGHJKMNPQRSTUVWXYZ`; 10,000 draws use every symbol.
   - **Parsing**: `mkx-7k3p9qxd`, `MKX 7K3P 9QXD`, `MKX7K3P9QXD`, and the prototype's `MKX-7K3P-9QXD` all normalize to `MKX7K3P9QXD`; a wrong length, a `0`, `O`, `1`, `I`, or `L`, or another prefix is refused.
   - **Display**: `MKX-7K3P9QXD`.
-- [ ] T004 Add `Profiles/Rules/LearnerId.cs`: `New()`, drawing each symbol with `RandomNumberGenerator.GetInt32(31)`; `TryParse(string, out LearnerId)`; `Normalized`; and `Display`. No I/O.
-- [ ] T005 Add the storage, as data-model.md "Accounts" shows it:
+- [x] T004 Add `Profiles/Rules/LearnerId.cs`: `New()`, drawing each symbol with `RandomNumberGenerator.GetInt32(31)`; `TryParse(string, out LearnerId)`; `Normalized`; and `Display`. No I/O.
+- [x] T005 Add the storage, as data-model.md "Accounts" shows it:
   - `Profiles/Storage/Profile.cs`: `IdentityUser<Guid>` plus `VerifiedEmail`, `PendingEmail`, `PendingEmailSince`, `CreatedAt`, `LastSignInAt`, `DeletionRequestedAt`, and `InactivityNoticeSentAt`.
   - `Profiles/Storage/SessionRow.cs`: `Id`, `ProfileId`, `TokenHash` (unique), `Kept`, `CreatedAt`, `LastUsedAt`.
   - `Profiles/Storage/ProfilesDbContext.cs`: an `IdentityUserContext<Profile, Guid>` with snake-case names, the user table named `profiles`, and every row under a profile deleted with it by cascade (FR-036).
-- [ ] T006 Generate the first migration in `Profiles/Storage/Migrations/` with `dotnet ef migrations add Initial` (profiles, Identity's user tables, and sessions). Check the generated SQL: snake case, the unique index on `normalized_user_name`, and the cascade.
-- [ ] T007 Add `Profiles.Tests/IdentityProofTests.cs` with `[Trait("Category", "IdentityProof")]`, against PostgreSQL through `UserManager<Profile>` (R1):
+- [x] T006 Generate the first migration in `Profiles/Storage/Migrations/` with `dotnet ef migrations add Initial` (profiles, Identity's user tables, and sessions). Check the generated SQL: snake case, the unique index on `normalized_user_name`, and the cascade.
+- [x] T007 Add `Profiles.Tests/IdentityProofTests.cs` with `[Trait("Category", "IdentityProof")]`, against PostgreSQL through `UserManager<Profile>` (R1):
   - create a profile with a learner ID as the user name and no email;
   - check its password;
   - find it by `FindByNameAsync` with the ID in another form, such as `mkx 7k3p 9qxd` for `MKX-7K3P9QXD`, which needs T008's normalizer;
   - update its security stamp;
   - accept `plumtreeriver`, a lower-case password with no digit, capital, or symbol (FR-002), which T015 checks is not on the common-password list;
   - and show that no email column was written.
-- [ ] T008 Add `Profiles/ProfilesSetup.cs` with `AddProfiles(this IServiceCollection, string connectionString)` (R1, R2):
+- [x] T008 Add `Profiles/ProfilesSetup.cs` with `AddProfiles(this IServiceCollection, string connectionString)` (R1, R2):
   - `AddIdentityCore<Profile>()` with its EF Core stores;
   - `User.RequireUniqueEmail = false`, `User.AllowedUserNameCharacters` set to the learner-ID alphabet and `-`, and `Lockout.AllowedForNewUsers = false`;
   - `Password.RequireDigit`, `RequireLowercase`, `RequireUppercase`, and `RequireNonAlphanumeric` false, `RequiredLength` 8, and `RequiredUniqueChars` 1;
   - `PasswordHasherOptions.IterationCount = 220_000`;
   - `Profiles/Rules/LearnerIdLookupNormalizer.cs`, an `ILookupNormalizer` whose `NormalizeName` returns `LearnerId.Normalized` for anything `LearnerId.TryParse` accepts, so creation and every lookup use the canonical form. Identity's default only upper-cases, and would not match an ID typed with spaces or another hyphen;
   - `TimeProvider.System`, unless a test has registered another.
-- [ ] T009 [P] Add `Api.Tests/ProfilesOffTests.cs`: without `ConnectionStrings:Profiles`, `GET /api/session` answers `{ profiles: "unavailable", signedIn: false }`, and `POST /api/setups`, `POST /api/session`, `GET /api/profile/record`, and `POST /api/recovery/code` answer 404. The existing contract tests run unchanged in the same assembly.
-- [ ] T010 Change `Api/Program.cs` and add `Api/Endpoints/SessionEndpoints.cs` (R6):
+- [x] T009 [P] Add `Api.Tests/ProfilesOffTests.cs`: without `ConnectionStrings:Profiles`, `GET /api/session` answers `{ profiles: "unavailable", signedIn: false }`, and `POST /api/setups`, `POST /api/session`, `GET /api/profile/record`, and `POST /api/recovery/code` answer 404. The existing contract tests run unchanged in the same assembly.
+- [x] T010 Change `Api/Program.cs` and add `Api/Endpoints/SessionEndpoints.cs` (R6):
   - When `ConnectionStrings:Profiles` is set: call `AddProfiles`, then `MigrateAsync()` on `ProfilesDbContext` before the app starts listening, and map the profile routes.
   - Otherwise: map only `GET /api/session`, answering `profiles: "unavailable"`.
   - Set `Microsoft.AspNetCore.Identity` to `Warning` in `Api/appsettings.json` (R14).
-- [ ] T011 Add `Api.Tests/ProfilesApiFactory.cs`: a `WebApplicationFactory<Program>` that sets the connection string to a fresh database in the shared container, registers a `FakeTimeProvider`, and exposes a helper to read rows through `ProfilesDbContext`. Later phases add the outbox mailer to it.
-- [ ] T012 [P] Update `CONTRIBUTING.md`: Docker runs the profile tests (ADR 0008); the local database and the user secret, as quickstart.md shows them, with the port bound to `127.0.0.1`. Update `docs/architecture/architecture.md`: the profile store, `MathKX.Profiles`, and the boundary that keeps it out of `MathKX.Domain`.
+- [x] T011 Add `Api.Tests/ProfilesApiFactory.cs`: a `WebApplicationFactory<Program>` that sets the connection string to a fresh database in the shared container, registers a `FakeTimeProvider`, and exposes a helper to read rows through `ProfilesDbContext`. Later phases add the outbox mailer to it.
+- [x] T012 [P] Update `CONTRIBUTING.md`: Docker runs the profile tests (ADR 0008); the local database and the user secret, as quickstart.md shows them, with the port bound to `127.0.0.1`. Update `docs/architecture/architecture.md`: the profile store, `MathKX.Profiles`, and the boundary that keeps it out of `MathKX.Domain`.
 - [ ] T013 Run `.github/workflows/build-and-test.yml` on the pull request and record the backend job's time in the pull request. The job needs no change, because GitHub's Ubuntu runners have Docker. CI must stay under 10 minutes (SC-007).
 
 **Checkpoint**: the proof passes in CI. With profiles off, every existing test passes unchanged.
