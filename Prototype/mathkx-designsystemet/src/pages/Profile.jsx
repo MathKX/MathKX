@@ -64,11 +64,11 @@ function IdBox({ id }) {
 /**
  * Ten one-time recovery codes, offered apart from the ID reminder (specs/007 FR-004, FR-013, R3). MOCK: the codes
  * are random and work nowhere; they are here so the setup observation (T014, SC-009) offers them. The file holds the
- * codes but not the ID, because the ID and one code are enough to take over the profile.
+ * codes but not the ID, because the ID and one code are enough to take over the profile. The set belongs to the
+ * signup, so resuming an interrupted setup shows the same codes as the file already saved.
  */
-function RecoveryCodes() {
+function RecoveryCodes({ codes }) {
   const { t, lang } = useStore();
-  const [codes] = useState(generateRecoveryCodes);
   const [msg, setMsg] = useState('');
   const download = async () => {
     const result = await saveTextFile('mathkx-recovery-codes.txt', t('profile.codesFile', { date: today(lang), codes: codes.join('\n') }));
@@ -184,6 +184,8 @@ export function CreateProfile() {
   const total = 4;
   const step = signup.step;
   const guest = guestSummary(state.learner);
+  // A setup interrupted at step 2 before codes existed gets its set once, then keeps it.
+  useEffect(() => { if (step === 2 && !signup.codes) setSignup({ codes: generateRecoveryCodes() }); }, [step]); // eslint-disable-line
 
   if (profile && !state.signup) {
     return (
@@ -204,7 +206,7 @@ export function CreateProfile() {
     if (Object.keys(errs).length) return;
     dispatch({ type: 'createProfile', id: signup.id, password: pw });
     setPw(''); setPw2('');
-    setSignup({ step: 2 });
+    setSignup({ step: 2, codes: generateRecoveryCodes() });
   };
   const keepLearning = (
     <Paragraph data-size="sm" className="m-0"><Link href="#/home">{t('profile.continueLearning')}</Link> {step >= 2 ? t('profile.continueLearningNote') : ''}</Paragraph>
@@ -265,7 +267,7 @@ export function CreateProfile() {
           <Heading level={2} data-size="sm">{t('profile.saveTitle')}</Heading>
           <Paragraph data-size="lg" className="m-0">{t('profile.saveLead')}</Paragraph>
           <IdBox id={signup.id} />
-          <RecoveryCodes />
+          {signup.codes && <RecoveryCodes codes={signup.codes} />}
           <Paragraph className="m-0">{t('profile.lostBoth')}</Paragraph>
           <Checkbox label={t('profile.confirmSaved')} checked={saved} onChange={(e) => { setSaved(e.target.checked); setSavedErr(null); }} error={savedErr ?? undefined} />
           <div><Button data-size="lg" onClick={() => { if (!saved) { setSavedErr(t('profile.confirmRequired')); return; } setSignup({ step: 3 }); }}>{t('profile.continue')}<ArrowRightIcon aria-hidden="true" /></Button></div>
