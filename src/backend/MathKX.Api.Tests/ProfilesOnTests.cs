@@ -13,10 +13,13 @@ public sealed class ProfilesOnTests(ProfilesApiFactory factory) : IClassFixture<
     [Fact]
     public async Task The_service_migrates_at_start_and_says_profiles_are_available()
     {
+        // As App Service forwards it: plain http, with the front end's X-Forwarded-Proto.
         using var client = factory.CreateClient();
+        client.DefaultRequestHeaders.Add("X-Forwarded-Proto", "https");
         using var response = await client.GetAsync("/api/session");
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Contains(response.Headers.GetValues("Set-Cookie"), cookie => cookie.StartsWith("__Host-mkx-csrf=", StringComparison.Ordinal));
         using var body = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
         Assert.Equal("available", body.RootElement.GetProperty("profiles").GetString());
         Assert.False(body.RootElement.GetProperty("signedIn").GetBoolean());

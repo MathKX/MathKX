@@ -184,3 +184,23 @@ public sealed record PoolQuestionDto(
     int B,
     int? C = null,
     int? D = null);
+
+// Profiles (specs/007 contracts/api.md). Learner IDs, passwords, and codes travel in JSON bodies only (FR-035).
+
+/// <summary>The answer of <c>GET /api/session</c>.</summary>
+public sealed record SessionDto(string Profiles, bool SignedIn, string? LearnerId = null, bool? Kept = null, string? Csrf = null);
+
+public sealed record SignInRequestDto(string? LearnerId, string? Password, bool Keep);
+
+public sealed record SignInResponseDto(string LearnerId, bool CancelledDeletion);
+
+public sealed record SetupOfferDto(string Offer, string LearnerId);
+
+public sealed record SetupPasswordRequestDto(string? Offer, string? Password);
+
+public sealed record SetupAcceptedDto(string SetupToken, IReadOnlyList<string> RecoveryCodes);
+
+public sealed record SetupConfirmRequestDto(string? SetupToken, bool Keep);
+
+/// <summary>The answer of a confirmed setup. The import of guest work comes with slice 4 (R12).</summary>
+public sealed record SetupConfirmedDto(string LearnerId);

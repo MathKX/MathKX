@@ -22,6 +22,57 @@ namespace MathKX.Profiles.Storage.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("MathKX.Profiles.Storage.PendingSetupRow", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("NormalizedUserName")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("normalized_user_name");
+
+                    b.Property<string>("PasswordHash")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("password_hash");
+
+                    b.PrimitiveCollection<byte[][]>("RecoveryDigests")
+                        .IsRequired()
+                        .HasColumnType("bytea[]")
+                        .HasColumnName("recovery_digests");
+
+                    b.Property<byte[]>("RecoverySalt")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("recovery_salt");
+
+                    b.Property<byte[]>("TokenHash")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("token_hash");
+
+                    b.HasKey("Id")
+                        .HasName("pk_pending_setups");
+
+                    b.HasIndex("NormalizedUserName")
+                        .IsUnique()
+                        .HasDatabaseName("ix_pending_setups_normalized_user_name");
+
+                    b.HasIndex("TokenHash")
+                        .IsUnique()
+                        .HasDatabaseName("ix_pending_setups_token_hash");
+
+                    b.ToTable("pending_setups", (string)null);
+                });
+
             modelBuilder.Entity("MathKX.Profiles.Storage.Profile", b =>
                 {
                     b.Property<Guid>("Id")
@@ -129,6 +180,36 @@ namespace MathKX.Profiles.Storage.Migrations
                         .HasDatabaseName("user_name_index");
 
                     b.ToTable("profiles", (string)null);
+                });
+
+            modelBuilder.Entity("MathKX.Profiles.Storage.RecoveryCodeRow", b =>
+                {
+                    b.Property<Guid>("ProfileId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("profile_id");
+
+                    b.Property<short>("Slot")
+                        .HasColumnType("smallint")
+                        .HasColumnName("slot");
+
+                    b.Property<byte[]>("Digest")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("digest");
+
+                    b.Property<byte[]>("Salt")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("salt");
+
+                    b.Property<DateTimeOffset?>("UsedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("used_at");
+
+                    b.HasKey("ProfileId", "Slot")
+                        .HasName("pk_recovery_codes");
+
+                    b.ToTable("recovery_codes", (string)null);
                 });
 
             modelBuilder.Entity("MathKX.Profiles.Storage.SessionRow", b =>
@@ -251,6 +332,16 @@ namespace MathKX.Profiles.Storage.Migrations
                         .HasName("pk_profile_tokens");
 
                     b.ToTable("profile_tokens", (string)null);
+                });
+
+            modelBuilder.Entity("MathKX.Profiles.Storage.RecoveryCodeRow", b =>
+                {
+                    b.HasOne("MathKX.Profiles.Storage.Profile", null)
+                        .WithMany()
+                        .HasForeignKey("ProfileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_recovery_codes_profiles_profile_id");
                 });
 
             modelBuilder.Entity("MathKX.Profiles.Storage.SessionRow", b =>

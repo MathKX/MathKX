@@ -1,6 +1,7 @@
 // MathKX practice service: a thin, stateless host in front of the mathematics domain.
 using System.Text.Json.Serialization;
 using MathKX.Api;
+using MathKX.Api.Auth;
 using MathKX.Api.Endpoints;
 using MathKX.Content;
 using MathKX.Domain.Content;
@@ -9,6 +10,8 @@ using MathKX.Domain.Instances;
 using MathKX.Domain.Validators;
 using MathKX.Profiles;
 using MathKX.Profiles.Storage;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -32,6 +35,36 @@ var profilesAvailable = !string.IsNullOrWhiteSpace(profilesConnection);
 if (profilesAvailable)
 {
     builder.Services.AddProfiles(profilesConnection!);
+    builder.Services.AddSingleton<SetupOfferLimit>();
+
+    // Sessions held on the server, read from an opaque cookie (R4, FR-008).
+    builder.Services
+        .AddAuthentication(SessionAuthenticationHandler.SchemeName)
+        .AddScheme<AuthenticationSchemeOptions, SessionAuthenticationHandler>(SessionAuthenticationHandler.SchemeName, configureOptions: null);
+
+    // Anti-forgery for the profile routes only; the token follows the identity that fetched it (R4). Its cookie
+    // must be Secure, which antiforgery checks against the request's scheme; only the local service in Development
+    // runs over plain http, so only there the cookie has no __Host- prefix and follows the request.
+    var development = builder.Environment.IsDevelopment();
+    builder.Services.AddAntiforgery(options =>
+    {
+        options.HeaderName = RequireCsrf.HeaderName;
+        options.Cookie.Name = development ? "mkx-csrf" : "__Host-mkx-csrf";
+        options.Cookie.Path = "/";
+        options.Cookie.SecurePolicy = development ? CookieSecurePolicy.SameAsRequest : CookieSecurePolicy.Always;
+        options.Cookie.SameSite = SameSiteMode.Strict;
+    });
+
+    // App Service's front end ends TLS and forwards over http: the scheme comes from X-Forwarded-Proto. The client's
+    // address for throttling (R5) is the value the front end appends to X-Forwarded-For. The service is reachable
+    // only through that front end, so the last value is taken whatever proxy sent it.
+    builder.Services.Configure<ForwardedHeadersOptions>(options =>
+    {
+        options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+        options.ForwardLimit = 1;
+        options.KnownIPNetworks.Clear();
+        options.KnownProxies.Clear();
+    });
 }
 
 var app = builder.Build();
@@ -44,6 +77,11 @@ if (profilesAvailable)
 {
     await using var scope = app.Services.CreateAsyncScope();
     await scope.ServiceProvider.GetRequiredService<ProfilesDbContext>().Database.MigrateAsync();
+}
+
+if (profilesAvailable)
+{
+    app.UseForwardedHeaders();
 }
 
 app.UseExceptionHandler();
@@ -66,6 +104,10 @@ app.MapVisuals();
 app.MapDefinitions();
 app.MapChecks();
 app.MapSession(profilesAvailable);
+if (profilesAvailable)
+{
+    app.MapSetups();
+}
 
 // The built learner app, when present in wwwroot: static files plus a history-API fallback that never
 // shadows /api/* (an unknown API route stays a 404 problem, not the app shell). The shell is always
@@ -93,6 +135,12 @@ if (servesApp)
 // Routing runs after the static files: static files step aside for any request that matched an endpoint, so
 // an existing file must be served before the fallback's catch-all can claim it.
 app.UseRouting();
+
+// After routing, so static files and the app shell never touch the session store.
+if (profilesAvailable)
+{
+    app.UseAuthentication();
+}
 
 if (servesApp)
 {

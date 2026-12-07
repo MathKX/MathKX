@@ -1,4 +1,6 @@
 using MathKX.Profiles.Rules;
+using MathKX.Profiles.Sessions;
+using MathKX.Profiles.Setup;
 using MathKX.Profiles.Storage;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -42,6 +44,17 @@ public static class ProfilesSetup
 
         services.Configure<PasswordHasherOptions>(options => options.IterationCount = PasswordIterations);
         services.Replace(ServiceDescriptor.Scoped<ILookupNormalizer, LearnerIdLookupNormalizer>());
+
+        // The one password rule, with its own codes, in place of Identity's validator (FR-002).
+        services.Replace(ServiceDescriptor.Scoped<IPasswordValidator<Profile>, PasswordPolicyValidator>());
+
+        services.AddDataProtection();
+        services.AddSingleton<FailureThrottle>();
+        services.AddSingleton<DummyPasswordHash>();
+        services.AddSingleton<SetupOffers>();
+        services.AddScoped<SessionStore>();
+        services.AddScoped<SignInService>();
+        services.AddScoped<SetupService>();
 
         return services;
     }

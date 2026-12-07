@@ -15,6 +15,10 @@ public sealed class ProfilesDbContext(DbContextOptions<ProfilesDbContext> option
 {
     public DbSet<SessionRow> Sessions => Set<SessionRow>();
 
+    public DbSet<PendingSetupRow> PendingSetups => Set<PendingSetupRow>();
+
+    public DbSet<RecoveryCodeRow> RecoveryCodes => Set<RecoveryCodeRow>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
@@ -31,6 +35,22 @@ public sealed class ProfilesDbContext(DbContextOptions<ProfilesDbContext> option
             session.HasIndex(s => s.TokenHash).IsUnique();
             session.HasIndex(s => s.ProfileId);
             session.HasOne<Profile>().WithMany().HasForeignKey(s => s.ProfileId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<PendingSetupRow>(setup =>
+        {
+            setup.ToTable("pending_setups");
+            setup.HasKey(s => s.Id);
+            setup.HasIndex(s => s.TokenHash).IsUnique();
+            setup.HasIndex(s => s.NormalizedUserName).IsUnique();
+            setup.Property(s => s.NormalizedUserName).HasMaxLength(256);
+        });
+
+        builder.Entity<RecoveryCodeRow>(code =>
+        {
+            code.ToTable("recovery_codes");
+            code.HasKey(c => new { c.ProfileId, c.Slot });
+            code.HasOne<Profile>().WithMany().HasForeignKey(c => c.ProfileId).OnDelete(DeleteBehavior.Cascade);
         });
 
         UseSnakeCase(builder);
