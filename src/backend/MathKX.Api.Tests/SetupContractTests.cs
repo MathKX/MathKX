@@ -238,6 +238,35 @@ public sealed partial class SetupContractTests(ProfilesApiFactory factory) : ICl
         await other.OfferAsync();
     }
 
+    [Fact]
+    public async Task A_new_offer_after_id_taken_counts_against_the_hourly_limit()
+    {
+        using var client = factory.CreateProfileClient();
+        var (_, offer) = await client.OfferAsync();
+        using (var accepted = await client.PostAsync("/api/setups/password", new { offer, password = ProfileClient.Password }))
+        {
+            Assert.Equal(HttpStatusCode.Created, accepted.StatusCode);
+        }
+
+        // The same offer again: its ID is now taken, and the new offer is the address's second this hour.
+        using (var taken = await client.PostAsync("/api/setups/password", new { offer, password = ProfileClient.Password }))
+        {
+            Assert.Equal(HttpStatusCode.Conflict, taken.StatusCode);
+        }
+
+        for (var i = 2; i < 20; i++)
+        {
+            await client.OfferAsync();
+        }
+
+        var pending = await factory.ReadAsync(db => db.PendingSetups.CountAsync());
+        using var refused = await client.PostAsync("/api/setups/password", new { offer, password = ProfileClient.Password });
+
+        Assert.Equal((HttpStatusCode)429, refused.StatusCode);
+        Assert.Equal("too-many-tries", await refused.CodeAsync());
+        Assert.Equal(pending, await factory.ReadAsync(db => db.PendingSetups.CountAsync()));
+    }
+
     internal static string SessionCookieHeader(HttpResponseMessage response) =>
         Assert.Single(response.Headers.GetValues("Set-Cookie"), value => value.StartsWith("__Host-mkx-session=", StringComparison.Ordinal));
 

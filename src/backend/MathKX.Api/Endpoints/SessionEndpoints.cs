@@ -25,8 +25,8 @@ public static class SessionEndpoints
             return app;
         }
 
-        app.MapGet("/api/session", GetSession);
-        var session = app.MapGroup("/api/session").AddEndpointFilter<RequireCsrf>();
+        app.MapGet("/api/session", GetSession).UsesSession();
+        var session = app.MapGroup("/api/session").UsesSession().AddEndpointFilter<RequireCsrf>();
         session.MapPost("/", SignIn);
         session.MapDelete("/", SignOut);
         return app;

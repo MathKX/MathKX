@@ -83,6 +83,36 @@ public sealed class RejectionTests(ProfilesApiFactory factory) : IClassFixture<P
         Assert.False(await IsSignedInWithAsync(OpaqueToken.New()));
     }
 
+    [Fact]
+    public async Task A_token_in_a_form_field_without_the_header_is_refused()
+    {
+        using var client = factory.CreateProfileClient();
+        await client.GetSessionAsync();
+
+        using var form = new FormUrlEncodedContent(new Dictionary<string, string> { ["__RequestVerificationToken"] = client.Csrf! });
+        using var response = await client.Http.PostAsync("/api/setups", form);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal("csrf", await response.CodeAsync());
+    }
+
+    [Fact]
+    public async Task A_guest_route_ignores_a_stale_session_cookie()
+    {
+        using var client = factory.CreateClient(new Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactoryClientOptions
+        {
+            BaseAddress = new Uri("https://localhost"),
+            HandleCookies = false,
+        });
+        using var request = new HttpRequestMessage(HttpMethod.Get, "/api/health");
+        request.Headers.Add("Cookie", $"__Host-mkx-session={OpaqueToken.New()}");
+
+        using var response = await client.SendAsync(request);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.False(response.Headers.Contains("Set-Cookie"));
+    }
+
     private async Task<string> NewProfileAsync()
     {
         using var creator = factory.CreateProfileClient();

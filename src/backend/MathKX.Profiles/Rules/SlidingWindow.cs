@@ -26,16 +26,35 @@ public sealed class SlidingWindow(TimeProvider time, int limit, TimeSpan window,
         lock (events)
         {
             Prune(events, now);
-            if (events.Count < limit)
-            {
-                return false;
-            }
-
-            return wait is not { } pause || now < events.Last() + pause;
+            return Blocks(events, now);
         }
     }
 
-    public void Record(string key)
+    /// <summary>How many events the window holds for the key now.</summary>
+    public int Count(string key)
+    {
+        if (!_events.TryGetValue(key, out var events))
+        {
+            return 0;
+        }
+
+        var now = time.GetUtcNow();
+        lock (events)
+        {
+            Prune(events, now);
+            return events.Count;
+        }
+    }
+
+    public void Record(string key) => Add(key, refuseWhenBlocked: false);
+
+    /// <summary>
+    /// Records an event unless the key is blocked, in one step, so requests that overlap cannot all pass the check
+    /// before any of them records.
+    /// </summary>
+    public bool TryRecord(string key) => Add(key, refuseWhenBlocked: true);
+
+    private bool Add(string key, bool refuseWhenBlocked)
     {
         var now = time.GetUtcNow();
         while (true)
@@ -50,6 +69,11 @@ public sealed class SlidingWindow(TimeProvider time, int limit, TimeSpan window,
                 }
 
                 Prune(events, now);
+                if (refuseWhenBlocked && Blocks(events, now))
+                {
+                    return false;
+                }
+
                 events.Enqueue(now);
                 break;
             }
@@ -60,7 +84,12 @@ public sealed class SlidingWindow(TimeProvider time, int limit, TimeSpan window,
             Interlocked.Exchange(ref _recordsSinceSweep, 0);
             Sweep(now);
         }
+
+        return true;
     }
+
+    private bool Blocks(Queue<DateTimeOffset> events, DateTimeOffset now) =>
+        events.Count >= limit && (wait is not { } pause || now < events.Last() + pause);
 
     private void Prune(Queue<DateTimeOffset> events, DateTimeOffset now)
     {

@@ -20,7 +20,7 @@ namespace MathKX.Api.Tests;
 /// container, migrated by the service's own start, and a <see cref="FakeTimeProvider"/>. Use one per test class.
 /// It also counts password checks (FR-006) and can make a setup's confirmation fail part-way (FR-003).
 /// </summary>
-public sealed class ProfilesApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
+public class ProfilesApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
     private string _connectionString = null!;
     private int _passwordChecks;
@@ -50,11 +50,15 @@ public sealed class ProfilesApiFactory : WebApplicationFactory<Program>, IAsyncL
 
     Task IAsyncLifetime.DisposeAsync() => DisposeAsync().AsTask();
 
+    /// <summary>Whether the service trusts <c>X-Forwarded-For</c> and <c>X-Forwarded-Proto</c>, as behind App Service.</summary>
+    protected virtual bool TrustsProxy => true;
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         // As deployed: Production's cookie and anti-forgery settings, and no user secrets.
         builder.UseEnvironment("Production");
         builder.UseSetting("ConnectionStrings:Profiles", _connectionString);
+        builder.UseSetting("Proxy:TrustForwardedHeaders", TrustsProxy ? "true" : "false");
         builder.ConfigureTestServices(services =>
         {
             services.Replace(ServiceDescriptor.Singleton<TimeProvider>(Time));

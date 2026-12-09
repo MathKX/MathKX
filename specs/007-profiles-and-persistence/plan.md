@@ -132,7 +132,7 @@ src/backend/
 ├── MathKX.Profiles.Tests/                           # NEW: rules, and stores against PostgreSQL
 ├── MathKX.Api/
 │   ├── Program.cs                                   # CHANGED: profiles only when configured (R6)
-│   ├── Auth/SessionAuthenticationHandler.cs         # NEW (R4)
+│   ├── Auth/SessionAuthentication.cs                # NEW (R4)
 │   ├── Endpoints/SessionEndpoints.cs, SetupEndpoints.cs, RecoveryEndpoints.cs,
 │   │   ProfileSettingsEndpoints.cs, RecordEndpoints.cs                          # NEW
 │   └── appsettings.json                             # CHANGED: Identity log level (R14)

@@ -22,8 +22,8 @@ public abstract record AcceptOutcome
     /// <summary>The offer is not one or is more than an hour old.</summary>
     public sealed record Expired : AcceptOutcome;
 
-    /// <summary>The ID was taken meanwhile; here is a new offer.</summary>
-    public sealed record IdTaken(SetupOffer NewOffer) : AcceptOutcome;
+    /// <summary>The ID was taken meanwhile. The caller offers a new one, within the hourly limit on offers.</summary>
+    public sealed record IdTaken : AcceptOutcome;
 }
 
 /// <summary>What became of a confirmation.</summary>
@@ -79,7 +79,7 @@ public class SetupService(
 
         if (await IsTakenAsync(id, cancellationToken))
         {
-            return new AcceptOutcome.IdTaken(await OfferAsync(cancellationToken));
+            return new AcceptOutcome.IdTaken();
         }
 
         var codes = RecoveryCodes.NewSet();
@@ -103,7 +103,7 @@ public class SetupService(
         {
             // Another setup reserved the same ID between the check and the insert.
             db.ChangeTracker.Clear();
-            return new AcceptOutcome.IdTaken(await OfferAsync(cancellationToken));
+            return new AcceptOutcome.IdTaken();
         }
 
         return new AcceptOutcome.Accepted(token, codes.Codes);
@@ -141,9 +141,29 @@ public class SetupService(
             LastSignInAt = now,
         };
 
-        var created = await users.CreateAsync(profile);
+        // The ID can have become a profile since it was reserved, if an offer was used twice at once. Then this
+        // setup has nothing left to create: it has expired, and the learner starts again.
+        IdentityResult created;
+        try
+        {
+            created = await users.CreateAsync(profile);
+        }
+        catch (DbUpdateException exception) when (exception.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
+        {
+            db.ChangeTracker.Clear();
+            return new ConfirmOutcome.Expired();
+        }
+
         if (!created.Succeeded)
         {
+            if (created.Errors.Any(error => error.Code == nameof(IdentityErrorDescriber.DuplicateUserName)))
+            {
+                // Commit only the pending setup's end, which nothing else needs.
+                db.ChangeTracker.Clear();
+                await transaction.CommitAsync(cancellationToken);
+                return new ConfirmOutcome.Expired();
+            }
+
             throw new InvalidOperationException("A confirmed setup's profile was refused: " + string.Join(", ", created.Errors.Select(e => e.Code)));
         }
 
@@ -170,7 +190,11 @@ public class SetupService(
     /// <summary>Runs inside the confirmation's transaction, after the profile is inserted. Tests make it throw (FR-003).</summary>
     protected virtual Task OnProfileCreatedAsync(Profile profile, CancellationToken cancellationToken) => Task.CompletedTask;
 
+    /// <summary>
+    /// Whether the ID is a profile or reserved. Pending setups are read first: a confirmation turns its pending row
+    /// into a profile in one transaction, so a confirmation that commits between the two reads is seen by the second.
+    /// </summary>
     private async Task<bool> IsTakenAsync(LearnerId id, CancellationToken cancellationToken) =>
-        await db.Users.AnyAsync(p => p.NormalizedUserName == id.Normalized, cancellationToken)
-        || await db.PendingSetups.AnyAsync(s => s.NormalizedUserName == id.Normalized, cancellationToken);
+        await db.PendingSetups.AnyAsync(s => s.NormalizedUserName == id.Normalized, cancellationToken)
+        || await db.Users.AnyAsync(p => p.NormalizedUserName == id.Normalized, cancellationToken);
 }

@@ -10,7 +10,6 @@ using MathKX.Domain.Instances;
 using MathKX.Domain.Validators;
 using MathKX.Profiles;
 using MathKX.Profiles.Storage;
-using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
 
@@ -37,11 +36,6 @@ if (profilesAvailable)
     builder.Services.AddProfiles(profilesConnection!);
     builder.Services.AddSingleton<SetupOfferLimit>();
 
-    // Sessions held on the server, read from an opaque cookie (R4, FR-008).
-    builder.Services
-        .AddAuthentication(SessionAuthenticationHandler.SchemeName)
-        .AddScheme<AuthenticationSchemeOptions, SessionAuthenticationHandler>(SessionAuthenticationHandler.SchemeName, configureOptions: null);
-
     // Anti-forgery for the profile routes only; the token follows the identity that fetched it (R4). Its cookie
     // must be Secure, which antiforgery checks against the request's scheme; only the local service in Development
     // runs over plain http, so only there the cookie has no __Host- prefix and follows the request.
@@ -54,10 +48,16 @@ if (profilesAvailable)
         options.Cookie.SecurePolicy = development ? CookieSecurePolicy.SameAsRequest : CookieSecurePolicy.Always;
         options.Cookie.SameSite = SameSiteMode.Strict;
     });
+}
 
-    // App Service's front end ends TLS and forwards over http: the scheme comes from X-Forwarded-Proto. The client's
-    // address for throttling (R5) is the value the front end appends to X-Forwarded-For. The service is reachable
-    // only through that front end, so the last value is taken whatever proxy sent it.
+// App Service's front end ends TLS and forwards over http, so the scheme comes from X-Forwarded-Proto, and the client's
+// address for throttling (R5) is the value the front end appends to X-Forwarded-For. Those headers are the client's
+// to write wherever no such front end stands in between, so they are read only when the deployment says it is behind
+// one: Proxy:TrustForwardedHeaders (Proxy__TrustForwardedHeaders in App Service's settings). App Service is reachable
+// only through its front end, so the service then takes the last X-Forwarded-For value, the one the front end added.
+var trustsProxy = profilesAvailable && builder.Configuration.GetValue<bool>("Proxy:TrustForwardedHeaders");
+if (trustsProxy)
+{
     builder.Services.Configure<ForwardedHeadersOptions>(options =>
     {
         options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
@@ -79,7 +79,7 @@ if (profilesAvailable)
     await scope.ServiceProvider.GetRequiredService<ProfilesDbContext>().Database.MigrateAsync();
 }
 
-if (profilesAvailable)
+if (trustsProxy)
 {
     app.UseForwardedHeaders();
 }
@@ -135,12 +135,6 @@ if (servesApp)
 // Routing runs after the static files: static files step aside for any request that matched an endpoint, so
 // an existing file must be served before the fallback's catch-all can claim it.
 app.UseRouting();
-
-// After routing, so static files and the app shell never touch the session store.
-if (profilesAvailable)
-{
-    app.UseAuthentication();
-}
 
 if (servesApp)
 {

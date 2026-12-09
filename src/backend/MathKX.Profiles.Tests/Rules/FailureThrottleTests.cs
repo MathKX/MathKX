@@ -112,4 +112,86 @@ public sealed class FailureThrottleTests
         throttle.RecordFailure(Id, Address);
         Assert.True(throttle.IsBlocked(Id, Address));
     }
+
+    [Fact]
+    public void Tries_in_progress_hold_a_place_until_they_end()
+    {
+        var throttle = new FailureThrottle(_time);
+
+        for (var i = 0; i < FailureThrottle.IdLimit; i++)
+        {
+            Assert.Equal(TryStart.Begun, throttle.TryBegin(Id, Address));
+        }
+
+        Assert.Equal(TryStart.Busy, throttle.TryBegin(Id, Address));
+
+        throttle.End(Id, Address, failed: false);
+        Assert.Equal(TryStart.Begun, throttle.TryBegin(Id, Address));
+    }
+
+    [Fact]
+    public void Tries_that_fail_while_others_wait_block_the_waiting_ones()
+    {
+        var throttle = new FailureThrottle(_time);
+        for (var i = 0; i < FailureThrottle.IdLimit; i++)
+        {
+            Assert.Equal(TryStart.Begun, throttle.TryBegin(Id, Address));
+        }
+
+        for (var i = 0; i < FailureThrottle.IdLimit; i++)
+        {
+            throttle.End(Id, Address, failed: true);
+        }
+
+        Assert.Equal(TryStart.Blocked, throttle.TryBegin(Id, Address));
+    }
+
+    [Fact]
+    public void A_try_that_succeeds_is_never_counted()
+    {
+        var throttle = new FailureThrottle(_time);
+
+        for (var i = 0; i < 50; i++)
+        {
+            Assert.Equal(TryStart.Begun, throttle.TryBegin(Id, Address));
+            throttle.End(Id, Address, failed: false);
+        }
+
+        Assert.False(throttle.IsBlocked(Id, Address));
+    }
+
+    [Fact]
+    public void Past_the_wait_tries_go_one_at_a_time()
+    {
+        var throttle = new FailureThrottle(_time);
+        for (var i = 0; i < FailureThrottle.IdLimit; i++)
+        {
+            throttle.RecordFailure(Id, Address);
+        }
+
+        _time.Advance(FailureThrottle.Wait);
+
+        Assert.Equal(TryStart.Begun, throttle.TryBegin(Id, Address));
+        Assert.Equal(TryStart.Busy, throttle.TryBegin(Id, Address));
+    }
+
+    [Fact]
+    public void A_try_refused_by_its_address_holds_no_place_on_the_id()
+    {
+        var throttle = new FailureThrottle(_time);
+        for (var i = 0; i < FailureThrottle.AddressLimit; i++)
+        {
+            throttle.RecordFailure(null, Address);
+        }
+
+        for (var i = 0; i < 10; i++)
+        {
+            Assert.Equal(TryStart.Blocked, throttle.TryBegin(Id, Address));
+        }
+
+        for (var i = 0; i < FailureThrottle.IdLimit; i++)
+        {
+            Assert.Equal(TryStart.Begun, throttle.TryBegin(Id, "198.51.100.9"));
+        }
+    }
 }

@@ -41,7 +41,9 @@ public sealed class SessionStore(ProfilesDbContext db, TimeProvider time)
 
     /// <summary>
     /// The live session for a cookie's token, or <c>null</c>. An expired session is deleted here, whenever the
-    /// hourly sweep runs (research R9). <c>last_used_at</c> is updated at most once a minute.
+    /// hourly sweep runs (research R9). <c>last_used_at</c> is updated at most once a minute, by one statement that
+    /// checks the stored value, so overlapping requests write it once and never move it back. The row is not tracked,
+    /// so a later save in the same request cannot write it again.
     /// </summary>
     public async Task<SessionRow?> FindAliveAsync(string? token, CancellationToken cancellationToken = default)
     {
@@ -51,7 +53,7 @@ public sealed class SessionStore(ProfilesDbContext db, TimeProvider time)
             return null;
         }
 
-        var row = await db.Sessions.SingleOrDefaultAsync(s => s.TokenHash == hash, cancellationToken);
+        var row = await db.Sessions.AsNoTracking().SingleOrDefaultAsync(s => s.TokenHash == hash, cancellationToken);
         if (row is null)
         {
             return null;
@@ -66,9 +68,10 @@ public sealed class SessionStore(ProfilesDbContext db, TimeProvider time)
 
         if (SessionLifetime.TouchDue(row, now))
         {
-            row.LastUsedAt = now;
-            await db.Sessions.Where(s => s.Id == row.Id)
+            var due = now - SessionLifetime.TouchInterval;
+            await db.Sessions.Where(s => s.Id == row.Id && s.LastUsedAt <= due)
                 .ExecuteUpdateAsync(set => set.SetProperty(s => s.LastUsedAt, now), cancellationToken);
+            row.LastUsedAt = now;
         }
 
         return row;
