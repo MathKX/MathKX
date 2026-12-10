@@ -9,6 +9,10 @@ import {
   type LessonSummary,
   type PoolDto,
   type PracticeApi,
+  type SessionDto,
+  type SetupAcceptedDto,
+  type SetupOfferDto,
+  type SignInResultDto,
   type SkillDto,
   type StepDto,
   type StepKind,
@@ -23,6 +27,12 @@ import {
 
 const NO_SEED = "-";
 
+/** The anti-forgery header (specs/007 R4). */
+export const CSRF_HEADER = "X-MathKX-CSRF";
+
+/** The anti-forgery token from the last `GET /api/session`, in memory only: never stored, never in a URL. */
+let csrfToken: string | null = null;
+
 async function request<T>(input: string, init?: RequestInit): Promise<T> {
   let response: Response;
   try {
@@ -33,16 +43,51 @@ async function request<T>(input: string, init?: RequestInit): Promise<T> {
   if (!response.ok) {
     let code = "error";
     let detail = response.statusText;
+    let extensions: Record<string, unknown> = {};
     try {
-      const problem = (await response.json()) as { code?: string; detail?: string; title?: string };
-      code = problem.code ?? problem.title ?? code;
-      detail = problem.detail ?? detail;
+      const problem = (await response.json()) as { code?: string; detail?: string; title?: string } & Record<string, unknown>;
+      const { code: problemCode, detail: problemDetail, title, type: _type, status: _status, instance: _instance, ...rest } = problem;
+      code = problemCode ?? title ?? code;
+      detail = problemDetail ?? detail;
+      extensions = rest;
     } catch {
       // not a problem-details body
     }
-    throw new ApiError(response.status, code, detail);
+    // The session ended on the server: the token belonged to it, so fetch one for the identity now in force.
+    if (response.status === 401 && code !== "no-match") void renewToken();
+    throw new ApiError(response.status, code, detail, extensions);
   }
+  if (response.status === 204) return undefined as T;
   return (await response.json()) as T;
+}
+
+/** `GET /api/session`, keeping its anti-forgery token for the next state-changing calls. */
+export async function refreshSession(): Promise<SessionDto> {
+  const session = await request<SessionDto>("/api/session");
+  csrfToken = session.csrf ?? null;
+  return session;
+}
+
+/**
+ * Fetches the token for the identity now in force, after a sign-in, a confirmation, or a sign-out. If that fails, the
+ * old token is dropped, and the next state-changing call fetches one first.
+ */
+async function renewToken(): Promise<void> {
+  try {
+    await refreshSession();
+  } catch {
+    csrfToken = null;
+  }
+}
+
+/** A state-changing profile call: JSON, with the anti-forgery header, fetching a token first when there is none. */
+async function send<T>(method: "POST" | "DELETE", input: string, body?: unknown): Promise<T> {
+  if (csrfToken === null) await refreshSession();
+  return request<T>(input, {
+    method,
+    headers: { "content-type": "application/json", [CSRF_HEADER]: csrfToken ?? "" },
+    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+  });
 }
 
 const seedSegment = (identity: Identity) => identity.seed ?? NO_SEED;
@@ -75,6 +120,23 @@ export const practiceApi: PracticeApi = {
   getCheck: (id, version) => request<CheckDto>(`/api/checks/${encodeURIComponent(id)}/${version}`),
   getAnswer: (identity) =>
     request<AnswerDto>(`/api/instances/${encodeURIComponent(identity.definitionId)}/${identity.version}/${seedSegment(identity)}/answer`),
+  getSession: refreshSession,
+  startSetup: () => send<SetupOfferDto>("POST", "/api/setups"),
+  setPassword: (offer, password) => send<SetupAcceptedDto>("POST", "/api/setups/password", { offer, password }),
+  async confirmSetup(setupToken, keep) {
+    const confirmed = await send<{ learnerId: string }>("POST", "/api/setups/confirm", { setupToken, keep });
+    await renewToken(); // the token belongs to the identity that fetched it (R4)
+    return confirmed;
+  },
+  async signIn(learnerId, password, keep) {
+    const result = await send<SignInResultDto>("POST", "/api/session", { learnerId, password, keep });
+    await renewToken();
+    return result;
+  },
+  async signOut() {
+    await send<void>("DELETE", "/api/session");
+    await renewToken();
+  },
 };
 
 /** A fresh seed from the platform's cryptographic source: seed selection, not generation; never a secret. */

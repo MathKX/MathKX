@@ -56,7 +56,7 @@ describe("a recorded question, replayed (tests 1 and 2)", () => {
     expect((await screen.findByTestId("prompt")).getAttribute("aria-label")).toBe("6 plus 5. What is the sum?");
     expect(screen.getByTestId("replay-outcome").textContent).toBe("Not correct yet");
     expect(document.body.innerHTML).not.toMatch(/\b11\b/);
-    expect(api.calls).toEqual(["getInstance numbers.addition.crossing-ten@1 1"]);
+    expect(api.calls.filter((c) => c !== "getSession")).toEqual(["getInstance numbers.addition.crossing-ten@1 1"]);
   });
 
   it("lists unreadable input as could not be read, and says when no answer was given", async () => {
