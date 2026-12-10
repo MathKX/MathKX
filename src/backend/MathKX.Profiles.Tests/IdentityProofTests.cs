@@ -100,7 +100,8 @@ public sealed class IdentityProofTests(ProfilesDatabase database) : IClassFixtur
         var users = scope.ServiceProvider.GetRequiredService<UserManager<Profile>>();
         var result = await users.CreateAsync(NewProfile(learnerId), "plumtre");
 
-        Assert.Contains(result.Errors, error => error.Code == nameof(IdentityErrorDescriber.PasswordTooShort));
+        // The password policy replaces Identity's validator, with the contract's code (FR-002).
+        Assert.Equal([PasswordPolicy.TooShort], result.Errors.Select(error => error.Code));
         Assert.Null(await users.FindByNameAsync(learnerId.Display));
     }
 
