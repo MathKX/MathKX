@@ -21,6 +21,7 @@ const scenarioOne = (): CheckRun => checkRun({ id: "run-1", positions: ["correct
 
 function show(run: CheckRun, options: FakeOptions = {}, language: "en" | "nb" = "en") {
   window.localStorage.setItem(KEY, JSON.stringify({ schema: 1, value: { ...beforeThisFeature(), deliveries: [], language, checkRuns: [run] } }));
+  window.localStorage.setItem("mathkx.language.v1", language); // the language is the browser's, not the record's (specs/007 R10)
   const api = createFakeApi(options);
   render(<App api={api} initialPath={`/checks/${PILOT_CHECK.id}/${run.id}`} />);
   return { api, user: userEvent.setup() };
