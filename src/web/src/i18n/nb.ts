@@ -242,8 +242,11 @@ export const nb = {
     account: "Profil",
     create: "Opprett en profil",
     signIn: "Logg inn",
+    signedIn: "Logget inn",
     signedInAs: "Logget inn som {learnerId}",
     signOut: "Logg ut",
+    signOutFailed: "Du er fortsatt innlogget, fordi MathKX ikke svarte. Prøv igjen før du går fra denne enheten.",
+    signOutRetry: "Prøv igjen",
   },
   signIn: {
     title: "Logg inn",

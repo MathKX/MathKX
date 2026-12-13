@@ -1,10 +1,14 @@
 // The profile controls in the app bar (specs/007 contracts/app.md "Modes" and "Signed in"). Nothing while the mode is
 // unknown or profiles are unavailable; "Sign in" for a guest; "Signed in as …" and "Sign out" for a profile. The ID is
-// shown here only, never put in an address. "Create a profile" joins "Sign in" with the setup screens (T041).
+// never put in an address, nor shown on a page whose address can be shared: there, "Signed in" stands alone.
+// "Create a profile" joins "Sign in" with the setup screens (T041).
 import { Button } from "@digdir/designsystemet-react";
 import { translate } from "../i18n";
-import { Link, matchRoute, useRouter } from "../router";
+import { Link, matchRoute, useRouter, type Route } from "../router";
 import { useStore } from "../state/store";
+
+/** The learner's own pages, whose addresses show nothing to anyone else. Every other page can be shared. */
+const OWN_PAGES = new Set<Route["name"]>(["record", "replay", "session", "checkRun"]);
 
 export function AccountBar() {
   const { state, signOut } = useStore();
@@ -13,8 +17,7 @@ export function AccountBar() {
   if (state.mode !== "guest" && state.mode !== "profile") return null;
 
   const onSignOut = async () => {
-    await signOut();
-    navigate("/");
+    if (await signOut()) navigate("/");
   };
 
   return (
@@ -26,9 +29,9 @@ export function AccountBar() {
       ) : (
         <>
           <span className="mkx-account__who" data-testid="account-learner">
-            {translate(lang, "profile.signedInAs", { learnerId: state.learnerId ?? "" })}
+            {OWN_PAGES.has(matchRoute(path).name) ? translate(lang, "profile.signedInAs", { learnerId: state.learnerId ?? "" }) : translate(lang, "profile.signedIn")}
           </span>
-          <Button type="button" variant="tertiary" data-size="sm" className="mkx-target" onClick={() => void onSignOut()} data-testid="sign-out">
+          <Button type="button" variant="tertiary" data-size="sm" className="mkx-target" disabled={state.signOut === "working"} onClick={() => void onSignOut()} data-testid="sign-out">
             {translate(lang, "profile.signOut")}
           </Button>
         </>

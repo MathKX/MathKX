@@ -32,19 +32,24 @@ async function fillIn(user: ReturnType<typeof userEvent.setup>, learnerId: strin
 }
 
 describe("sign-in", () => {
-  it("signs a guest in from the app bar, and the bar then names the learner", async () => {
+  it("signs a guest in from the app bar, and the bar names the learner on their own pages only", async () => {
     const { api, user } = await openSignIn();
     expect(window.location.pathname).toBe("/sign-in");
 
     await fillIn(user, ID, "plumtreeriver");
 
     const bar = await screen.findByTestId("account-bar");
-    await within(bar).findByText(`Signed in as ${ID}`);
+    await within(bar).findByText("Signed in");
+    // The lessons' address can be shared, so the page does not show the ID (contracts/app.md "Signed in").
+    expect(document.body.textContent).not.toContain(ID);
     expect(within(bar).getByRole("button", { name: "Sign out" })).toBeTruthy();
     expect(within(bar).queryByRole("link", { name: "Sign in" })).toBeNull();
     expect(api.calls).toContain(`signIn ${ID} false`);
     expect(window.location.pathname).toBe("/");
     expect(window.location.href).not.toContain(ID);
+
+    await user.click(screen.getByText("My work"));
+    await within(bar).findByText(`Signed in as ${ID}`);
   });
 
   it("says the same for a wrong ID and a wrong password", async () => {
@@ -86,7 +91,7 @@ describe("sign-in", () => {
 
     await user.click(keep);
     await fillIn(user, ID, "plumtreeriver");
-    await screen.findByText(`Signed in as ${ID}`);
+    await screen.findByText("Signed in");
 
     expect(api.calls).toContain(`signIn ${ID} true`);
     expect(JSON.parse(window.localStorage.getItem(DEVICE_KEY) ?? "null")).toEqual({ keepSignedIn: true });
@@ -136,5 +141,76 @@ describe("the modes", () => {
     expect(document.body.textContent).not.toContain(ID);
     await user.click(screen.getByText("My work"));
     expect((await screen.findAllByTestId("record-item")).length).toBe(1);
+  });
+
+  it("shows and saves no record until the session has answered, then starts a signed-in learner's practice", async () => {
+    english();
+    const guestRecord = JSON.stringify({ schema: 1, value: { ...beforeThisFeature(), deliveries: [delivery({ id: "guest-question", events: [correct(8)] })] } });
+    window.localStorage.setItem(STORAGE_KEY, guestRecord);
+    const api = createFakeApi({ profiles: { learnerId: ID } });
+    api.hold("getSession");
+    render(<App api={api} initialPath="/practice/numbers.addition-within-20" />);
+
+    await waitFor(() => expect(api.calls).toContain("getSession"));
+    expect(screen.queryByTestId("answer")).toBeNull();
+    expect(api.calls).toEqual(["getSession"]);
+
+    api.release("getSession");
+    await screen.findByTestId("answer");
+    expect(window.localStorage.getItem(STORAGE_KEY)).toBe(guestRecord);
+    expect(screen.queryByTestId("storage-note")).toBeNull();
+  });
+
+  it("offers a signed-in learner no clearing and no 'this browser' note, which are the guest record's", async () => {
+    english();
+    render(<App api={createFakeApi({ profiles: { learnerId: ID } })} initialPath="/record" />);
+
+    await screen.findByTestId("record-empty");
+    expect(screen.queryByTestId("clear")).toBeNull();
+    expect(screen.queryByTestId("storage-note")).toBeNull();
+  });
+});
+
+describe("a sign-out the service does not confirm", () => {
+  async function signOutWhileUnreachable() {
+    english();
+    const api = createFakeApi({ profiles: { learnerId: ID } });
+    render(<App api={api} initialPath="/record" />);
+    const user = userEvent.setup();
+    await screen.findByTestId("record-empty");
+    api.fail.add("signOut");
+    api.fail.add("getSession");
+    await user.click(screen.getByRole("button", { name: "Sign out" }));
+    const alert = await screen.findByTestId("sign-out-failed");
+    return { api, user, alert };
+  }
+
+  it("says so, hides the record, and signs out when tried again", async () => {
+    const { api, user, alert } = await signOutWhileUnreachable();
+    expect(alert.textContent).toContain("You are still signed in");
+    expect(screen.queryByTestId("record-page")).toBeNull();
+    expect(screen.queryByRole("link", { name: "Sign in" })).toBeNull();
+
+    api.fail.clear();
+    await user.click(screen.getByRole("button", { name: "Try again" }));
+
+    await screen.findByRole("link", { name: "Sign in" });
+    expect(screen.queryByTestId("sign-out-failed")).toBeNull();
+    expect(window.location.pathname).toBe("/");
+  });
+
+  it("is signed out when only the answer was lost", async () => {
+    english();
+    const api = createFakeApi({ profiles: { learnerId: ID } });
+    const end = api.signOut;
+    api.signOut = async () => {
+      await end();
+      throw new Error("the answer was lost");
+    };
+    render(<App api={api} initialPath="/record" />);
+    await userEvent.setup().click(await screen.findByRole("button", { name: "Sign out" }));
+
+    await screen.findByRole("link", { name: "Sign in" });
+    expect(screen.queryByTestId("sign-out-failed")).toBeNull();
   });
 });

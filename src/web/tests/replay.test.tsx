@@ -172,7 +172,7 @@ describe("a fixed task (test 7)", () => {
     const { api } = replay([delivery({ id: "f", definitionId: FOUR_PLUS_FOUR, seed: null, a: 4, b: 4, events: [correct(8)] })], "f", createFakeApi({ pairs: { [FOUR_PLUS_FOUR]: [4, 4] } }));
     await screen.findByTestId("replay-outcome");
     expect(api.calls.filter((c) => c.startsWith("getInstance"))).toEqual(["getInstance numbers.addition.four-plus-four@1 -"]);
-    expect(within(screen.getByTestId("replay-page")).getByTestId("prompt").getAttribute("aria-label")).toBe("4 plus 4. What is the sum?");
+    expect((await within(screen.getByTestId("replay-page")).findByTestId("prompt")).getAttribute("aria-label")).toBe("4 plus 4. What is the sum?");
     await waitFor(() => expect(screen.queryByTestId("replay-unavailable")).toBeNull());
   });
 });

@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { Paragraph } from "@digdir/designsystemet-react";
 import type { PracticeApi } from "./api/types";
 import { translate } from "./i18n";
 import { Link, RouterProvider, matchRoute, useRouter } from "./router";
@@ -6,6 +7,7 @@ import { StoreProvider, useStore } from "./state/store";
 import type { Storage } from "./state/storage";
 import type { PersistedState } from "./state/store";
 import { AccountBar } from "./components/AccountBar";
+import { SignOutFailed } from "./components/SignOutFailed";
 import { LanguageSwitch } from "./components/LanguageSwitch";
 import { UNKNOWN } from "./components/math/MathExpr";
 import { LessonListPage } from "./pages/LessonListPage";
@@ -55,17 +57,26 @@ function Shell({ api }: { api?: PracticeApi }) {
           <LanguageSwitch />
         </div>
       </header>
+      {/* No page before the session says whose record this is (specs/007 contracts/app.md "Modes"), or while signing out. */}
       <main id="main" className="mkx-container" lang={lang} data-testid="app-root">
-        {route.name === "lessons" ? <LessonListPage {...(api ? { api } : {})} /> : null}
-        {route.name === "lesson" ? <LessonPage key={route.id} id={route.id} {...(api ? { api } : {})} /> : null}
-        {route.name === "practice" ? <PracticePage skillId={route.skillId} {...(api ? { api } : {})} /> : null}
-        {route.name === "record" ? <RecordPage {...(api ? { api } : {})} /> : null}
-        {route.name === "replay" ? <ReplayPage key={route.deliveryId} deliveryId={route.deliveryId} {...(api ? { api } : {})} /> : null}
-        {route.name === "session" ? <SessionPage {...(api ? { api } : {})} /> : null}
-        {route.name === "check" ? <CheckStartPage key={route.checkId} checkId={route.checkId} {...(api ? { api } : {})} /> : null}
-        {route.name === "checkRun" ? <CheckRunPage key={route.runId} checkId={route.checkId} runId={route.runId} {...(api ? { api } : {})} /> : null}
-        {route.name === "signIn" ? <SignInPage /> : null}
-        {route.name === "unknown" ? <LessonListPage {...(api ? { api } : {})} /> : null}
+        {state.mode === "pending" || state.signOut === "working" ? (
+          <Paragraph>{translate(lang, "lesson.loading")}</Paragraph>
+        ) : state.signOut === "failed" ? (
+          <SignOutFailed />
+        ) : (
+          <>
+            {route.name === "lessons" ? <LessonListPage {...(api ? { api } : {})} /> : null}
+            {route.name === "lesson" ? <LessonPage key={route.id} id={route.id} {...(api ? { api } : {})} /> : null}
+            {route.name === "practice" ? <PracticePage skillId={route.skillId} {...(api ? { api } : {})} /> : null}
+            {route.name === "record" ? <RecordPage {...(api ? { api } : {})} /> : null}
+            {route.name === "replay" ? <ReplayPage key={route.deliveryId} deliveryId={route.deliveryId} {...(api ? { api } : {})} /> : null}
+            {route.name === "session" ? <SessionPage {...(api ? { api } : {})} /> : null}
+            {route.name === "check" ? <CheckStartPage key={route.checkId} checkId={route.checkId} {...(api ? { api } : {})} /> : null}
+            {route.name === "checkRun" ? <CheckRunPage key={route.runId} checkId={route.checkId} runId={route.runId} {...(api ? { api } : {})} /> : null}
+            {route.name === "signIn" ? <SignInPage /> : null}
+            {route.name === "unknown" ? <LessonListPage {...(api ? { api } : {})} /> : null}
+          </>
+        )}
       </main>
     </>
   );

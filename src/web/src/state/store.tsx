@@ -105,6 +105,8 @@ export interface State extends PersistedState {
   mode: Mode;
   /** The signed-in learner's ID; only in profile mode, and never stored. */
   learnerId: string | null;
+  /** A sign-out the service has not confirmed: under way, or failed and to be tried again. The record is hidden meanwhile. */
+  signOut: "working" | "failed" | null;
   kept: boolean;
   checking: boolean;
   notice: { key: string; params?: Record<string, string | number> } | null;
@@ -141,6 +143,7 @@ type Action =
   | { type: "hydrate"; state: PersistedState; kept: boolean }
   | { type: "mode"; mode: "unavailable" | "guest" }
   | { type: "signedIn"; learnerId: string }
+  | { type: "signOut"; signOut: "working" | "failed" }
   | { type: "signedOut"; guest: PersistedState | null; kept: boolean }
   | { type: "language"; language: Lang }
   | { type: "kept"; kept: boolean }
@@ -346,7 +349,9 @@ function reducer(state: State, action: Action): State {
       return state.mode === "profile" ? state : { ...state, mode: action.mode };
     case "signedIn":
       // Until slice 3 loads it from the service, a signed-in learner's record starts empty, in memory only.
-      return { ...state, ...initialPersisted, language: state.language, check: null, checking: false, notice: null, loadError: false, mode: "profile", learnerId: action.learnerId };
+      return { ...state, ...initialPersisted, language: state.language, check: null, checking: false, notice: null, loadError: false, mode: "profile", learnerId: action.learnerId, signOut: null };
+    case "signOut":
+      return { ...state, signOut: action.signOut };
     case "signedOut":
       return {
         ...state,
@@ -363,6 +368,7 @@ function reducer(state: State, action: Action): State {
         kept: action.kept,
         mode: "guest",
         learnerId: null,
+        signOut: null,
       };
     case "kept":
       return { ...state, kept: action.kept };
@@ -529,8 +535,11 @@ export interface StoreApi {
   clearRecord(): void;
   /** Signs in (specs/007 US2). Resolves to null, or to the error code the page shows. */
   signIn(learnerId: string, password: string, keep: boolean): Promise<string | null>;
-  /** Signs out: ends the session, forgets the profile's record, and gives the browser's guest record back. */
-  signOut(): Promise<void>;
+  /**
+   * Signs out: ends the session, forgets the profile's record, and gives the browser's guest record back. False, and still
+   * signed in, when the service has not confirmed it.
+   */
+  signOut(): Promise<boolean>;
   dismissNotice(): void;
   /**
    * "Start the check" (specs/006 contracts/check-run.md): the check's newest version, ending an unfinished run of the
@@ -572,7 +581,7 @@ export interface StoreProviderProps {
 }
 
 const persistedOf = (s: State): PersistedState => {
-  const { mode: _mode, learnerId: _learnerId, kept: _kept, checking: _checking, notice: _notice, loadError: _loadError, presenting: _presenting, check: _check, ...persisted } = s;
+  const { mode: _mode, learnerId: _learnerId, signOut: _signOut, kept: _kept, checking: _checking, notice: _notice, loadError: _loadError, presenting: _presenting, check: _check, ...persisted } = s;
   return persisted;
 };
 
@@ -589,6 +598,7 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
       checkRuns: loaded.value?.checkRuns ?? [],
       mode: "pending",
       learnerId: null,
+      signOut: null,
       kept: loaded.kept,
       checking: false,
       notice: null,
@@ -614,7 +624,8 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
   }, []);
 
   useEffect(() => {
-    if (state.mode === "profile") return; // nothing about a profile goes to browser storage (FR-010)
+    // Only a guest's record goes to browser storage (FR-010), and none before the session says whose this is.
+    if (state.mode === "profile" || state.mode === "pending") return;
     const kept = store.save(persistedOf(state));
     if (kept !== state.kept) dispatch({ type: "kept", kept });
   }, [state, store]);
@@ -1008,6 +1019,7 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
         dispatch({ type: "finish", at: new Date().toISOString() });
       },
       clearRecord() {
+        if (latest.current.mode === "profile") return; // the browser's record is the guest's, not this learner's to clear
         forgetLoads();
         store.clear();
         dispatch({ type: "clear" });
@@ -1023,14 +1035,26 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
         }
       },
       async signOut() {
+        if (latest.current.signOut === "working") return false;
+        dispatch({ type: "signOut", signOut: "working" });
         try {
           await api.signOut();
         } catch {
-          // Signed out here whatever the service answered: the session ends there by its own limits (FR-009).
+          // The answer may be all that was lost, or the session may have ended elsewhere, so ask. Signed out is said only
+          // when the service says it: on a shared device, the cookie would sign the next learner in to this profile.
+          const ended = await api.getSession().then(
+            (session) => !session.signedIn,
+            () => false,
+          );
+          if (!ended) {
+            dispatch({ type: "signOut", signOut: "failed" });
+            return false;
+          }
         }
         forgetLoads();
         const guest = store.load();
         dispatch({ type: "signedOut", guest: guest.value, kept: guest.kept });
+        return true;
       },
       dismissNotice: () => dispatch({ type: "notice", notice: null }),
       async startCheck(checkId, signal) {

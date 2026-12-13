@@ -182,8 +182,8 @@ export interface FakeOptions {
 /** The ID the fake's setup offers first. */
 export const OFFERED_ID = "MKX-7K3P9QXD";
 
-/** The ten recovery codes the fake's setup makes. */
-export const RECOVERY_CODES = Array.from({ length: 10 }, (_, i) => `ABCD${i + 2}-EFGH${i + 2}`);
+/** The ten recovery codes the fake's setup makes, in the service's form: two groups of five from its alphabet. */
+export const RECOVERY_CODES = [..."23456789AB"].map((symbol) => `ABCD${symbol}-EFGH${symbol}`);
 
 /** The repository's own lesson files, so component tests render the real lesson. */
 export function lessonMarkdown(lang: string): string {
@@ -197,7 +197,7 @@ const isBothSides = (definitionId: string) => definitionId.startsWith("algebra.b
 const isEquation = (definitionId: string) => definitionId.startsWith("algebra.one-step.") && !isProduct(definitionId);
 const isMissingPart = (definitionId: string) => definitionId.startsWith("numbers.number-bonds.");
 
-type Method = "getSkill" | "getInstance" | "getStep" | "validate" | "getLessonContent" | "getVisualSteps" | "getTenFrameExplorer" | "getBalanceExplorer" | "getSharingExplorer" | "getTwoStepExplorer" | "getBothSidesExplorer" | "getAnswer" | "getChecks";
+type Method = "getSkill" | "getInstance" | "getStep" | "validate" | "getLessonContent" | "getVisualSteps" | "getTenFrameExplorer" | "getBalanceExplorer" | "getSharingExplorer" | "getTwoStepExplorer" | "getBothSidesExplorer" | "getAnswer" | "getChecks" | "getSession" | "signOut";
 
 /** Test controls: hold a method's responses until released, or make it fail, to drive timing and failure cases. */
 export interface FakeControls {
@@ -212,6 +212,7 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
   const profiles = options.profiles ?? "unavailable";
   let signedIn: { learnerId: string; kept: boolean } | null = typeof profiles === "object" ? { learnerId: profiles.learnerId, kept: profiles.kept ?? false } : null;
   let idTaken = options.idTaken;
+  let offered = OFFERED_ID; // the ID of the latest offer, which a confirmation signs in as
   const sessionDto = (): SessionDto =>
     profiles === "unavailable"
       ? { profiles: "unavailable", signedIn: false }
@@ -226,7 +227,7 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
   const lessonFor = (id: string): LessonDetail =>
     id === lesson.id ? lesson : { ...lesson, id, titles: { nb: id, en: id } };
   const held = new Set<Method>();
-  const waiting: Record<Method, (() => void)[]> = { getSkill: [], getInstance: [], getStep: [], validate: [], getLessonContent: [], getVisualSteps: [], getTenFrameExplorer: [], getBalanceExplorer: [], getSharingExplorer: [], getTwoStepExplorer: [], getBothSidesExplorer: [], getAnswer: [], getChecks: [] };
+  const waiting: Record<Method, (() => void)[]> = { getSkill: [], getInstance: [], getStep: [], validate: [], getLessonContent: [], getVisualSteps: [], getTenFrameExplorer: [], getBalanceExplorer: [], getSharingExplorer: [], getTwoStepExplorer: [], getBothSidesExplorer: [], getAnswer: [], getChecks: [], getSession: [], signOut: [] };
   const fail = new Set<Method>();
   const gate = async (method: Method) => {
     if (fail.has(method)) throw new Error(`${method} failed`);
@@ -383,27 +384,29 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
     },
     getSession: async () => {
       calls.push("getSession");
+      await gate("getSession");
       return sessionDto();
     },
     startSetup: async () => {
       calls.push("startSetup");
-      return { offer: "offer-1", learnerId: OFFERED_ID };
+      offered = OFFERED_ID;
+      return { offer: "offer-1", learnerId: offered };
     },
     // The password is never logged.
     setPassword: async (offer) => {
       calls.push(`setPassword ${offer}`);
       if (options.passwordRefused) throw new ApiError(400, options.passwordRefused, "Refused.");
       if (idTaken) {
-        const learnerId = idTaken;
+        offered = idTaken;
         idTaken = undefined;
-        throw new ApiError(409, "id-taken", "Taken.", { offer: "offer-2", learnerId });
+        throw new ApiError(409, "id-taken", "Taken.", { offer: "offer-2", learnerId: offered });
       }
       return { setupToken: "setup-token", recoveryCodes: RECOVERY_CODES };
     },
     confirmSetup: async (setupToken, keep) => {
       calls.push(`confirmSetup ${setupToken} ${keep}`);
-      signedIn = { learnerId: OFFERED_ID, kept: keep };
-      return { learnerId: OFFERED_ID };
+      signedIn = { learnerId: offered, kept: keep };
+      return { learnerId: offered };
     },
     signIn: async (learnerId, _password, keep) => {
       calls.push(`signIn ${learnerId} ${keep}`);
@@ -414,6 +417,7 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
     },
     signOut: async () => {
       calls.push("signOut");
+      await gate("signOut");
       signedIn = null;
     },
     getLessons: async () => {

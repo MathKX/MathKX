@@ -33,7 +33,8 @@ export const CSRF_HEADER = "X-MathKX-CSRF";
 /** The anti-forgery token from the last `GET /api/session`, in memory only: never stored, never in a URL. */
 let csrfToken: string | null = null;
 
-async function request<T>(input: string, init?: RequestInit): Promise<T> {
+/** `renewOn401` is false for the session call itself, which would otherwise ask for itself again without end. */
+async function request<T>(input: string, init?: RequestInit, renewOn401 = true): Promise<T> {
   let response: Response;
   try {
     response = await fetch(input, { ...init, headers: { accept: "application/json", ...(init?.headers ?? {}) } });
@@ -54,7 +55,7 @@ async function request<T>(input: string, init?: RequestInit): Promise<T> {
       // not a problem-details body
     }
     // The session ended on the server: the token belonged to it, so fetch one for the identity now in force.
-    if (response.status === 401 && code !== "no-match") void renewToken();
+    if (renewOn401 && response.status === 401 && code !== "no-match") void renewToken();
     throw new ApiError(response.status, code, detail, extensions);
   }
   if (response.status === 204) return undefined as T;
@@ -63,7 +64,7 @@ async function request<T>(input: string, init?: RequestInit): Promise<T> {
 
 /** `GET /api/session`, keeping its anti-forgery token for the next state-changing calls. */
 export async function refreshSession(): Promise<SessionDto> {
-  const session = await request<SessionDto>("/api/session");
+  const session = await request<SessionDto>("/api/session", undefined, false);
   csrfToken = session.csrf ?? null;
   return session;
 }

@@ -241,8 +241,11 @@ export const en = {
     account: "Profile",
     create: "Create a profile",
     signIn: "Sign in",
+    signedIn: "Signed in",
     signedInAs: "Signed in as {learnerId}",
     signOut: "Sign out",
+    signOutFailed: "You are still signed in, because MathKX could not be reached. Try again before you leave this device.",
+    signOutRetry: "Try again",
   },
   signIn: {
     title: "Sign in",
