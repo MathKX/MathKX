@@ -1,10 +1,13 @@
 import { useEffect } from "react";
+import { Paragraph } from "@digdir/designsystemet-react";
 import type { PracticeApi } from "./api/types";
 import { translate } from "./i18n";
 import { Link, RouterProvider, matchRoute, useRouter } from "./router";
 import { StoreProvider, useStore } from "./state/store";
 import type { Storage } from "./state/storage";
 import type { PersistedState } from "./state/store";
+import { AccountBar } from "./components/AccountBar";
+import { SignOutFailed } from "./components/SignOutFailed";
 import { LanguageSwitch } from "./components/LanguageSwitch";
 import { UNKNOWN } from "./components/math/MathExpr";
 import { LessonListPage } from "./pages/LessonListPage";
@@ -15,6 +18,7 @@ import { ReplayPage } from "./pages/ReplayPage";
 import { SessionPage } from "./pages/SessionPage";
 import { CheckStartPage } from "./pages/CheckStartPage";
 import { CheckRunPage } from "./pages/CheckRunPage";
+import { SignInPage } from "./pages/SignInPage";
 
 function Shell({ api }: { api?: PracticeApi }) {
   const { state } = useStore();
@@ -24,7 +28,9 @@ function Shell({ api }: { api?: PracticeApi }) {
   useEffect(() => {
     document.documentElement.lang = lang;
   }, [lang]);
-  const route = matchRoute(path);
+  const matched = matchRoute(path);
+  // Sign-in is a guest's page: without profiles, or signed in already, its address shows the lessons.
+  const route = matched.name === "signIn" && state.mode !== "guest" ? ({ name: "unknown" } as const) : matched;
   return (
     <>
       <a href="#main" className="mkx-skip">
@@ -47,19 +53,30 @@ function Shell({ api }: { api?: PracticeApi }) {
               {translate(lang, "nav.record")}
             </Link>
           </nav>
+          <AccountBar />
           <LanguageSwitch />
         </div>
       </header>
+      {/* No page before the session says whose record this is (specs/007 contracts/app.md "Modes"), or while signing out. */}
       <main id="main" className="mkx-container" lang={lang} data-testid="app-root">
-        {route.name === "lessons" ? <LessonListPage {...(api ? { api } : {})} /> : null}
-        {route.name === "lesson" ? <LessonPage key={route.id} id={route.id} {...(api ? { api } : {})} /> : null}
-        {route.name === "practice" ? <PracticePage skillId={route.skillId} {...(api ? { api } : {})} /> : null}
-        {route.name === "record" ? <RecordPage {...(api ? { api } : {})} /> : null}
-        {route.name === "replay" ? <ReplayPage key={route.deliveryId} deliveryId={route.deliveryId} {...(api ? { api } : {})} /> : null}
-        {route.name === "session" ? <SessionPage {...(api ? { api } : {})} /> : null}
-        {route.name === "check" ? <CheckStartPage key={route.checkId} checkId={route.checkId} {...(api ? { api } : {})} /> : null}
-        {route.name === "checkRun" ? <CheckRunPage key={route.runId} checkId={route.checkId} runId={route.runId} {...(api ? { api } : {})} /> : null}
-        {route.name === "unknown" ? <LessonListPage {...(api ? { api } : {})} /> : null}
+        {state.mode === "pending" || state.signOut === "working" ? (
+          <Paragraph>{translate(lang, "lesson.loading")}</Paragraph>
+        ) : state.signOut === "failed" ? (
+          <SignOutFailed />
+        ) : (
+          <>
+            {route.name === "lessons" ? <LessonListPage {...(api ? { api } : {})} /> : null}
+            {route.name === "lesson" ? <LessonPage key={route.id} id={route.id} {...(api ? { api } : {})} /> : null}
+            {route.name === "practice" ? <PracticePage skillId={route.skillId} {...(api ? { api } : {})} /> : null}
+            {route.name === "record" ? <RecordPage {...(api ? { api } : {})} /> : null}
+            {route.name === "replay" ? <ReplayPage key={route.deliveryId} deliveryId={route.deliveryId} {...(api ? { api } : {})} /> : null}
+            {route.name === "session" ? <SessionPage {...(api ? { api } : {})} /> : null}
+            {route.name === "check" ? <CheckStartPage key={route.checkId} checkId={route.checkId} {...(api ? { api } : {})} /> : null}
+            {route.name === "checkRun" ? <CheckRunPage key={route.runId} checkId={route.checkId} runId={route.runId} {...(api ? { api } : {})} /> : null}
+            {route.name === "signIn" ? <SignInPage /> : null}
+            {route.name === "unknown" ? <LessonListPage {...(api ? { api } : {})} /> : null}
+          </>
+        )}
       </main>
     </>
   );

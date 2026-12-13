@@ -54,9 +54,11 @@ export function PracticePage({ skillId, api = practiceApi }: { skillId: string; 
         </Button>
       </div>
       <CheckEntry skills={[skillId]} lang={lang} api={api} />
-      <Paragraph data-size="sm" className="mkx-storage-note" data-testid="storage-note">
-        {translate(lang, state.kept ? "storage.kept" : "storage.notKept")}
-      </Paragraph>
+      {state.mode === "profile" ? null : (
+        <Paragraph data-size="sm" className="mkx-storage-note" data-testid="storage-note">
+          {translate(lang, state.kept ? "storage.kept" : "storage.notKept")}
+        </Paragraph>
+      )}
     </section>
   );
 }

@@ -56,7 +56,7 @@ describe("a recorded question, replayed (tests 1 and 2)", () => {
     expect((await screen.findByTestId("prompt")).getAttribute("aria-label")).toBe("6 plus 5. What is the sum?");
     expect(screen.getByTestId("replay-outcome").textContent).toBe("Not correct yet");
     expect(document.body.innerHTML).not.toMatch(/\b11\b/);
-    expect(api.calls).toEqual(["getInstance numbers.addition.crossing-ten@1 1"]);
+    expect(api.calls.filter((c) => c !== "getSession")).toEqual(["getInstance numbers.addition.crossing-ten@1 1"]);
   });
 
   it("lists unreadable input as could not be read, and says when no answer was given", async () => {
@@ -172,7 +172,7 @@ describe("a fixed task (test 7)", () => {
     const { api } = replay([delivery({ id: "f", definitionId: FOUR_PLUS_FOUR, seed: null, a: 4, b: 4, events: [correct(8)] })], "f", createFakeApi({ pairs: { [FOUR_PLUS_FOUR]: [4, 4] } }));
     await screen.findByTestId("replay-outcome");
     expect(api.calls.filter((c) => c.startsWith("getInstance"))).toEqual(["getInstance numbers.addition.four-plus-four@1 -"]);
-    expect(within(screen.getByTestId("replay-page")).getByTestId("prompt").getAttribute("aria-label")).toBe("4 plus 4. What is the sum?");
+    expect((await within(screen.getByTestId("replay-page")).findByTestId("prompt")).getAttribute("aria-label")).toBe("4 plus 4. What is the sum?");
     await waitFor(() => expect(screen.queryByTestId("replay-unavailable")).toBeNull());
   });
 });

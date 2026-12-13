@@ -61,3 +61,61 @@ export function createStorage<T>(key = STORAGE_KEY, schema = SCHEMA_VERSION): St
     },
   };
 }
+
+// Per browser, never about a profile (specs/007 R10, SC-005): the language, and the last "Keep me signed in" choice.
+export const LANGUAGE_KEY = "mathkx.language.v1";
+export const DEVICE_KEY = "mathkx.device.v1";
+
+export interface DeviceSettings {
+  keepSignedIn: boolean;
+}
+
+type Language = "nb" | "en";
+const isLanguage = (value: unknown): value is Language => value === "nb" || value === "en";
+
+function read(key: string): string | null {
+  try {
+    return typeof window !== "undefined" ? window.localStorage.getItem(key) : null;
+  } catch {
+    return null;
+  }
+}
+
+function write(key: string, value: string): void {
+  try {
+    window.localStorage.setItem(key, value);
+  } catch {
+    // storage unavailable: the setting lasts for this visit only
+  }
+}
+
+/**
+ * The language to start in: the language key's, or else, once, the guest record's, which then becomes the key's.
+ * Norwegian when there is neither.
+ */
+export function initialLanguage(guestLanguage: Language | undefined): Language {
+  const stored = read(LANGUAGE_KEY);
+  if (isLanguage(stored)) return stored;
+  if (isLanguage(guestLanguage)) {
+    write(LANGUAGE_KEY, guestLanguage);
+    return guestLanguage;
+  }
+  return "nb";
+}
+
+export function saveLanguage(language: Language): void {
+  write(LANGUAGE_KEY, language);
+}
+
+export function loadDevice(): DeviceSettings {
+  try {
+    const parsed = JSON.parse(read(DEVICE_KEY) ?? "null") as Partial<DeviceSettings> | null;
+    return { keepSignedIn: parsed?.keepSignedIn === true };
+  } catch {
+    return { keepSignedIn: false };
+  }
+}
+
+export function saveDevice(settings: DeviceSettings): void {
+  write(DEVICE_KEY, JSON.stringify({ keepSignedIn: settings.keepSignedIn } satisfies DeviceSettings));
+}

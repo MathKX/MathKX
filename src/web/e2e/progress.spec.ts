@@ -347,7 +347,10 @@ test.describe("the progress view", () => {
       resumable: null,
     };
     await page.goto("/");
-    await page.evaluate((value) => window.localStorage.setItem("mathkx.guest.v1", JSON.stringify({ schema: 1, value })), old);
+    await page.evaluate((value) => {
+      window.localStorage.setItem("mathkx.guest.v1", JSON.stringify({ schema: 1, value }));
+      window.localStorage.removeItem("mathkx.language.v1"); // newer than such a record, which gives the language (specs/007 R10)
+    }, old);
 
     await page.goto("/record");
     await expect(page.getByTestId("skill-name")).toHaveText(["Addition within 20"]);

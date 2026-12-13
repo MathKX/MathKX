@@ -7,4 +7,7 @@ await import("../src/lesson/LessonView");
 
 afterEach(() => {
   cleanup();
+  // Language and device settings have keys of their own (specs/007 R10): no test inherits another's.
+  window.localStorage.clear();
+  window.sessionStorage.clear();
 });

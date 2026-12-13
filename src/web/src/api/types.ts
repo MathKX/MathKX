@@ -242,14 +242,59 @@ export class ApiError extends Error {
     public readonly status: number,
     public readonly code: string,
     message: string,
+    /** The problem's other members, such as the new offer with `id-taken`. */
+    public readonly extensions: Record<string, unknown> = {},
   ) {
     super(message);
     this.name = "ApiError";
   }
 }
 
+/** `GET /api/session` (specs/007 contracts/api.md "Session"). */
+export interface SessionDto {
+  profiles: "available" | "unavailable";
+  signedIn: boolean;
+  learnerId?: string;
+  kept?: boolean;
+  /** The anti-forgery token for this identity; absent when profiles are unavailable. */
+  csrf?: string;
+}
+
+/** Step 1 of setup: the ID the learner will get, and the offer that holds it. */
+export interface SetupOfferDto {
+  offer: string;
+  learnerId: string;
+}
+
+/** An accepted password: the pending setup's token and its ten recovery codes, shown once. */
+export interface SetupAcceptedDto {
+  setupToken: string;
+  recoveryCodes: string[];
+}
+
+export interface SignInResultDto {
+  learnerId: string;
+  /** The sign-in cancelled a deletion that was asked for (FR-031). */
+  cancelledDeletion: boolean;
+}
+
+/**
+ * Profiles' session and setup calls (specs/007). Each state-changing call sends the anti-forgery header, and after a
+ * sign-in, a confirmation, or a sign-out the client fetches the session again for the new identity's token (R4).
+ */
+export interface SessionApi {
+  getSession(): Promise<SessionDto>;
+  startSetup(): Promise<SetupOfferDto>;
+  /** Rejects with `too-short` or `too-common` (400), `setup-expired` (404), or `id-taken` (409, a new offer in `extensions`). */
+  setPassword(offer: string, password: string): Promise<SetupAcceptedDto>;
+  confirmSetup(setupToken: string, keep: boolean): Promise<{ learnerId: string }>;
+  /** Rejects with `no-match` (401) or `too-many-tries` (429). */
+  signIn(learnerId: string, password: string, keep: boolean): Promise<SignInResultDto>;
+  signOut(): Promise<void>;
+}
+
 /** The calls the learner app makes; a test can substitute a fake. */
-export interface PracticeApi {
+export interface PracticeApi extends SessionApi {
   getLessons(): Promise<LessonSummary[]>;
   getLesson(id: string): Promise<LessonDetail>;
   getSkills(): Promise<SkillDto[]>;

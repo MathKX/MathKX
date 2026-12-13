@@ -1,11 +1,12 @@
 // The session store: one reducer for language, the current question, draft, help and explanation state,
-// the ladder position, and the guest record. Persisted on every change through storage.ts.
+// the ladder position, and the record. A guest's record is persisted on every change through storage.ts; a signed-in
+// learner's is held in memory only (specs/007 R10).
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, type ReactNode } from "react";
-import type { InstanceDto, LadderEntry, PoolDto, PracticeApi, StepDto, StepKind, ValidationResponse } from "../api/types";
+import { ApiError, type InstanceDto, type LadderEntry, type PoolDto, type PracticeApi, type StepDto, type StepKind, type ValidationResponse } from "../api/types";
 import { newSeed, practiceApi } from "../api/client";
 import type { Lang } from "../i18n";
 import { derive, type Outcome } from "./outcomes";
-import { createStorage, type Storage } from "./storage";
+import { createStorage, initialLanguage, saveLanguage, type Storage } from "./storage";
 import { hasCorrect, hasSubmission, identityOf, newId, recordEvent, sameQuestion, type ChallengeRequest, type Delivery, type Event } from "./observations";
 import { repeatKind, repeats, type RepeatKind } from "./progress";
 import { choose, pairKey, recentWindow } from "./selection";
@@ -94,7 +95,18 @@ export interface CheckScreen {
   loadError: false | "failed" | "changed";
 }
 
+/**
+ * Where the record lives (specs/007 contracts/app.md "Modes"), from `GET /api/session` at start. Until it answers,
+ * `pending`, and the guest record is shown as before.
+ */
+export type Mode = "pending" | "unavailable" | "guest" | "profile";
+
 export interface State extends PersistedState {
+  mode: Mode;
+  /** The signed-in learner's ID; only in profile mode, and never stored. */
+  learnerId: string | null;
+  /** A sign-out the service has not confirmed: under way, or failed and to be tried again. The record is hidden meanwhile. */
+  signOut: "working" | "failed" | null;
   kept: boolean;
   checking: boolean;
   notice: { key: string; params?: Record<string, string | number> } | null;
@@ -129,6 +141,10 @@ const initialPersisted: PersistedState = {
 
 type Action =
   | { type: "hydrate"; state: PersistedState; kept: boolean }
+  | { type: "mode"; mode: "unavailable" | "guest" }
+  | { type: "signedIn"; learnerId: string }
+  | { type: "signOut"; signOut: "working" | "failed" }
+  | { type: "signedOut"; guest: PersistedState | null; kept: boolean }
   | { type: "language"; language: Lang }
   | { type: "kept"; kept: boolean }
   | { type: "ladder"; skillId: string; entries: LadderEntry[]; current: DefinitionRef }
@@ -329,6 +345,31 @@ function reducer(state: State, action: Action): State {
       return { ...state, ...action.state, lessonViews: action.state.lessonViews ?? [], session: sessionOf(action.state), checkRuns: action.state.checkRuns ?? [], kept: action.kept };
     case "language":
       return { ...state, language: action.language };
+    case "mode":
+      return state.mode === "profile" ? state : { ...state, mode: action.mode };
+    case "signedIn":
+      // Until slice 3 loads it from the service, a signed-in learner's record starts empty, in memory only.
+      return { ...state, ...initialPersisted, language: state.language, check: null, checking: false, notice: null, loadError: false, mode: "profile", learnerId: action.learnerId, signOut: null };
+    case "signOut":
+      return { ...state, signOut: action.signOut };
+    case "signedOut":
+      return {
+        ...state,
+        ...initialPersisted,
+        ...(action.guest ?? {}),
+        language: state.language,
+        session: action.guest ? sessionOf(action.guest) : initialPersisted.session,
+        checkRuns: action.guest?.checkRuns ?? [],
+        lessonViews: action.guest?.lessonViews ?? [],
+        check: null,
+        checking: false,
+        notice: null,
+        loadError: false,
+        kept: action.kept,
+        mode: "guest",
+        learnerId: null,
+        signOut: null,
+      };
     case "kept":
       return { ...state, kept: action.kept };
     case "ladder":
@@ -492,6 +533,13 @@ export interface StoreApi {
   /** "Finish practice" (specs/005 contracts/session.md): ends the session and keeps its summary in `session.last`. */
   finishPractice(): void;
   clearRecord(): void;
+  /** Signs in (specs/007 US2). Resolves to null, or to the error code the page shows. */
+  signIn(learnerId: string, password: string, keep: boolean): Promise<string | null>;
+  /**
+   * Signs out: ends the session, forgets the profile's record, and gives the browser's guest record back. False, and still
+   * signed in, when the service has not confirmed it.
+   */
+  signOut(): Promise<boolean>;
   dismissNotice(): void;
   /**
    * "Start the check" (specs/006 contracts/check-run.md): the check's newest version, ending an unfinished run of the
@@ -533,7 +581,7 @@ export interface StoreProviderProps {
 }
 
 const persistedOf = (s: State): PersistedState => {
-  const { kept: _kept, checking: _checking, notice: _notice, loadError: _loadError, presenting: _presenting, check: _check, ...persisted } = s;
+  const { mode: _mode, learnerId: _learnerId, signOut: _signOut, kept: _kept, checking: _checking, notice: _notice, loadError: _loadError, presenting: _presenting, check: _check, ...persisted } = s;
   return persisted;
 };
 
@@ -542,7 +590,22 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
   const [state, dispatch] = useReducer(reducer, undefined, (): State => {
     const loaded = store.load();
     const value = loaded.value ?? {};
-    return { ...initialPersisted, ...value, session: loaded.value ? sessionOf(loaded.value) : initialPersisted.session, checkRuns: loaded.value?.checkRuns ?? [], kept: loaded.kept, checking: false, notice: null, loadError: false, presenting: false, check: null };
+    return {
+      ...initialPersisted,
+      ...value,
+      language: initialLanguage(loaded.value?.language),
+      session: loaded.value ? sessionOf(loaded.value) : initialPersisted.session,
+      checkRuns: loaded.value?.checkRuns ?? [],
+      mode: "pending",
+      learnerId: null,
+      signOut: null,
+      kept: loaded.kept,
+      checking: false,
+      notice: null,
+      loadError: false,
+      presenting: false,
+      check: null,
+    };
   });
   const checkToken = useRef(0); // the check's own load token: a check load never supersedes practice's, or the reverse
   const checkStarts = useRef(0); // a check start still under way belongs to the record it began in
@@ -552,11 +615,39 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
   const practiceRun = useRef(0); // a practice start still under way belongs to the run it began in
   const pendingHelpOpen = useRef<string | null>(null); // "Show visual help instead", for this delivery
   const pendingCheckHelp = useRef<{ runId: string; position: number } | null>(null); // the same, for a supported check question
+  /** A question or check still on its way belongs to the record it was asked for in. */
+  const forgetLoads = useCallback(() => {
+    loadToken.current++;
+    practiceRun.current++;
+    checkToken.current++;
+    checkStarts.current++;
+  }, []);
 
   useEffect(() => {
+    // Only a guest's record goes to browser storage (FR-010), and none before the session says whose this is.
+    if (state.mode === "profile" || state.mode === "pending") return;
     const kept = store.save(persistedOf(state));
     if (kept !== state.kept) dispatch({ type: "kept", kept });
   }, [state, store]);
+
+  useEffect(() => saveLanguage(state.language), [state.language]);
+
+  // The mode, from the service (contracts/app.md "Modes"). Unreachable, the app is the guest app it was.
+  useEffect(() => {
+    let current = true;
+    api.getSession().then(
+      (session) => {
+        if (!current) return;
+        if (session.profiles === "unavailable") dispatch({ type: "mode", mode: "unavailable" });
+        else if (session.signedIn && session.learnerId) dispatch({ type: "signedIn", learnerId: session.learnerId });
+        else dispatch({ type: "mode", mode: "guest" });
+      },
+      () => current && dispatch({ type: "mode", mode: "unavailable" }),
+    );
+    return () => {
+      current = false;
+    };
+  }, [api]);
 
   const toDelivery = useCallback((instance: InstanceDto, originLessonId?: string, repeat?: Pick<Delivery, "repeatOf" | "repeatReason">, purpose: Delivery["purpose"] = "practice"): Delivery => {
     const d: Delivery["instance"] = {
@@ -928,12 +1019,42 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
         dispatch({ type: "finish", at: new Date().toISOString() });
       },
       clearRecord() {
-        loadToken.current++; // a question still on its way belongs to the record being cleared
-        practiceRun.current++;
-        checkToken.current++;
-        checkStarts.current++;
+        if (latest.current.mode === "profile") return; // the browser's record is the guest's, not this learner's to clear
+        forgetLoads();
         store.clear();
         dispatch({ type: "clear" });
+      },
+      async signIn(learnerId, password, keep) {
+        try {
+          const result = await api.signIn(learnerId, password, keep);
+          forgetLoads();
+          dispatch({ type: "signedIn", learnerId: result.learnerId });
+          return null;
+        } catch (error) {
+          return error instanceof ApiError ? error.code : "unreachable";
+        }
+      },
+      async signOut() {
+        if (latest.current.signOut === "working") return false;
+        dispatch({ type: "signOut", signOut: "working" });
+        try {
+          await api.signOut();
+        } catch {
+          // The answer may be all that was lost, or the session may have ended elsewhere, so ask. Signed out is said only
+          // when the service says it: on a shared device, the cookie would sign the next learner in to this profile.
+          const ended = await api.getSession().then(
+            (session) => !session.signedIn,
+            () => false,
+          );
+          if (!ended) {
+            dispatch({ type: "signOut", signOut: "failed" });
+            return false;
+          }
+        }
+        forgetLoads();
+        const guest = store.load();
+        dispatch({ type: "signedOut", guest: guest.value, kept: guest.kept });
+        return true;
       },
       dismissNotice: () => dispatch({ type: "notice", notice: null }),
       async startCheck(checkId, signal) {
@@ -1097,7 +1218,7 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
         pendingCheckHelp.current = run ? { runId, position: run.position } : null;
       },
     }),
-    [api, load, state, store, startPracticeOnly, consumePendingHelp, openHelp, loadCheckQuestion, shownQuestion],
+    [api, load, state, store, startPracticeOnly, consumePendingHelp, openHelp, loadCheckQuestion, shownQuestion, forgetLoads],
   );
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;

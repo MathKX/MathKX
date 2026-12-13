@@ -3,7 +3,7 @@
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { ApiError, type AnswerDto, type CheckDto, type Identity, type InstanceDto, type LadderEntry, type LessonDetail, type LessonSummary, type PracticeApi, type QuestionForm, type SkillDto, type StepDto, type StepKind, type ValidationResponse } from "../src/api/types";
+import { ApiError, type AnswerDto, type CheckDto, type Identity, type InstanceDto, type LadderEntry, type LessonDetail, type LessonSummary, type PracticeApi, type QuestionForm, type SessionDto, type SkillDto, type StepDto, type StepKind, type ValidationResponse } from "../src/api/types";
 
 export const LADDER: LadderEntry[] = [
   { definition: "numbers.addition.within-10", version: 1, description: { nb: "Summen er høyst 10.", en: "The sum is at most 10." } },
@@ -166,7 +166,24 @@ export interface FakeOptions {
   instanceForm?: QuestionForm;
   /** The definitions the pilot lesson practises (default: the pilot ladder's), so an equation question can detour to it. */
   lessonPractice?: LessonDetail["practice"];
+  /**
+   * Profiles (specs/007): `"unavailable"` (the default, as in production today), `"guest"` (profiles on, signed out),
+   * or signed in as this learner.
+   */
+  profiles?: "unavailable" | "guest" | { learnerId: string; kept?: boolean };
+  /** `setPassword` refuses every password with this rule. */
+  passwordRefused?: "too-short" | "too-common";
+  /** The first `setPassword` answers `id-taken` with this new ID. */
+  idTaken?: string;
+  /** `signIn` fails with this code. */
+  signInFails?: "no-match" | "too-many-tries";
 }
+
+/** The ID the fake's setup offers first. */
+export const OFFERED_ID = "MKX-7K3P9QXD";
+
+/** The ten recovery codes the fake's setup makes, in the service's form: two groups of five from its alphabet. */
+export const RECOVERY_CODES = [..."23456789AB"].map((symbol) => `ABCD${symbol}-EFGH${symbol}`);
 
 /** The repository's own lesson files, so component tests render the real lesson. */
 export function lessonMarkdown(lang: string): string {
@@ -180,7 +197,7 @@ const isBothSides = (definitionId: string) => definitionId.startsWith("algebra.b
 const isEquation = (definitionId: string) => definitionId.startsWith("algebra.one-step.") && !isProduct(definitionId);
 const isMissingPart = (definitionId: string) => definitionId.startsWith("numbers.number-bonds.");
 
-type Method = "getSkill" | "getInstance" | "getStep" | "validate" | "getLessonContent" | "getVisualSteps" | "getTenFrameExplorer" | "getBalanceExplorer" | "getSharingExplorer" | "getTwoStepExplorer" | "getBothSidesExplorer" | "getAnswer" | "getChecks";
+type Method = "getSkill" | "getInstance" | "getStep" | "validate" | "getLessonContent" | "getVisualSteps" | "getTenFrameExplorer" | "getBalanceExplorer" | "getSharingExplorer" | "getTwoStepExplorer" | "getBothSidesExplorer" | "getAnswer" | "getChecks" | "getSession" | "signOut";
 
 /** Test controls: hold a method's responses until released, or make it fail, to drive timing and failure cases. */
 export interface FakeControls {
@@ -192,6 +209,16 @@ export interface FakeControls {
 }
 
 export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeControls {
+  const profiles = options.profiles ?? "unavailable";
+  let signedIn: { learnerId: string; kept: boolean } | null = typeof profiles === "object" ? { learnerId: profiles.learnerId, kept: profiles.kept ?? false } : null;
+  let idTaken = options.idTaken;
+  let offered = OFFERED_ID; // the ID of the latest offer, which a confirmation signs in as
+  const sessionDto = (): SessionDto =>
+    profiles === "unavailable"
+      ? { profiles: "unavailable", signedIn: false }
+      : signedIn
+        ? { profiles: "available", signedIn: true, learnerId: signedIn.learnerId, kept: signedIn.kept, csrf: "token" }
+        : { profiles: "available", signedIn: false, csrf: "token" };
   const pairs: Record<string, [number, number]> = { "numbers.addition.within-10": [4, 4], "numbers.addition.crossing-ten": [8, 5], ...options.pairs };
   const calls: string[] = [];
   const skills = options.skills ?? [SKILL, BONDS_SKILL];
@@ -200,7 +227,7 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
   const lessonFor = (id: string): LessonDetail =>
     id === lesson.id ? lesson : { ...lesson, id, titles: { nb: id, en: id } };
   const held = new Set<Method>();
-  const waiting: Record<Method, (() => void)[]> = { getSkill: [], getInstance: [], getStep: [], validate: [], getLessonContent: [], getVisualSteps: [], getTenFrameExplorer: [], getBalanceExplorer: [], getSharingExplorer: [], getTwoStepExplorer: [], getBothSidesExplorer: [], getAnswer: [], getChecks: [] };
+  const waiting: Record<Method, (() => void)[]> = { getSkill: [], getInstance: [], getStep: [], validate: [], getLessonContent: [], getVisualSteps: [], getTenFrameExplorer: [], getBalanceExplorer: [], getSharingExplorer: [], getTwoStepExplorer: [], getBothSidesExplorer: [], getAnswer: [], getChecks: [], getSession: [], signOut: [] };
   const fail = new Set<Method>();
   const gate = async (method: Method) => {
     if (fail.has(method)) throw new Error(`${method} failed`);
@@ -354,6 +381,44 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
     release(method) {
       held.delete(method);
       waiting[method].splice(0).forEach((resolve) => resolve());
+    },
+    getSession: async () => {
+      calls.push("getSession");
+      await gate("getSession");
+      return sessionDto();
+    },
+    startSetup: async () => {
+      calls.push("startSetup");
+      offered = OFFERED_ID;
+      return { offer: "offer-1", learnerId: offered };
+    },
+    // The password is never logged.
+    setPassword: async (offer) => {
+      calls.push(`setPassword ${offer}`);
+      if (options.passwordRefused) throw new ApiError(400, options.passwordRefused, "Refused.");
+      if (idTaken) {
+        offered = idTaken;
+        idTaken = undefined;
+        throw new ApiError(409, "id-taken", "Taken.", { offer: "offer-2", learnerId: offered });
+      }
+      return { setupToken: "setup-token", recoveryCodes: RECOVERY_CODES };
+    },
+    confirmSetup: async (setupToken, keep) => {
+      calls.push(`confirmSetup ${setupToken} ${keep}`);
+      signedIn = { learnerId: offered, kept: keep };
+      return { learnerId: offered };
+    },
+    signIn: async (learnerId, _password, keep) => {
+      calls.push(`signIn ${learnerId} ${keep}`);
+      if (options.signInFails === "no-match") throw new ApiError(401, "no-match", "No match.");
+      if (options.signInFails === "too-many-tries") throw new ApiError(429, "too-many-tries", "Too many tries.");
+      signedIn = { learnerId, kept: keep };
+      return { learnerId, cancelledDeletion: false };
+    },
+    signOut: async () => {
+      calls.push("signOut");
+      await gate("signOut");
+      signedIn = null;
     },
     getLessons: async () => {
       calls.push("getLessons");

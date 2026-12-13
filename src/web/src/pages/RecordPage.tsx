@@ -56,6 +56,7 @@ export function RecordPage({ api = practiceApi }: { api?: PracticeApi }) {
   const store = useStore();
   const { state } = store;
   const lang = state.language;
+  const guest = state.mode !== "profile"; // "this browser" and clearing are about the guest record (specs/007 contracts/app.md)
   const [confirming, setConfirming] = useState(false);
   const [skills, setSkills] = useState<SkillDto[] | "failed" | null>(null);
   const [lessons, setLessons] = useState<LessonSummary[] | "failed" | null>(null);
@@ -90,9 +91,11 @@ export function RecordPage({ api = practiceApi }: { api?: PracticeApi }) {
   return (
     <section className="mkx-prose" data-testid="record-page">
       <PageHeading>{translate(lang, "record.title")}</PageHeading>
-      <Paragraph data-size="sm" data-testid="storage-note">
-        {translate(lang, state.kept ? "storage.kept" : "storage.notKept")}
-      </Paragraph>
+      {guest ? (
+        <Paragraph data-size="sm" data-testid="storage-note">
+          {translate(lang, state.kept ? "storage.kept" : "storage.notKept")}
+        </Paragraph>
+      ) : null}
       {groups.length === 0 && state.lessonViews.length === 0 && state.checkRuns.length === 0 ? (
         <Paragraph data-testid="record-empty">
           {translate(lang, "record.empty")} <Link to="/lessons" className="mkx-inline-target">{translate(lang, "progress.toLessons")}</Link>
@@ -197,7 +200,7 @@ export function RecordPage({ api = practiceApi }: { api?: PracticeApi }) {
           ))}
         </>
       )}
-      {!confirming ? (
+      {!guest ? null : !confirming ? (
         <Button variant="secondary" data-size="md" className="mkx-target" onClick={() => setConfirming(true)} data-testid="clear">
           {translate(lang, "record.clear")}
         </Button>
