@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using MathKX.Domain.Content;
+using MathKX.Profiles.Storage;
 
 namespace MathKX.Profiles.Record;
 
@@ -25,6 +26,17 @@ internal static class DeliveryEvents
     /// <summary>Whether a check's question is answered: a submission, or skipped (spec 006 data-model.md "Answered").</summary>
     public static bool HasAnswer(string events) =>
         JsonNode.Parse(events)!.AsArray().Any(e => (string?)e!["type"] is "submission" or "skipped");
+
+    /// <summary>Whether practice's question is still in progress: neither solved nor skipped.</summary>
+    public static bool IsOpen(string events) =>
+        !JsonNode.Parse(events)!.AsArray().Any(e => (string?)e!["type"] == "skipped" || (string?)e["status"] == "correct");
+
+    /// <summary>How many events there are, or how many before the first answer.</summary>
+    public static int Count(string events, bool untilAnswered)
+    {
+        var list = JsonNode.Parse(events)!.AsArray();
+        return untilAnswered ? list.TakeWhile(e => (string?)e!["type"] is not ("submission" or "skipped")).Count() : list.Count;
+    }
 
     /// <summary>The stored response to a submission or input guidance, or <c>null</c>.</summary>
     public static JsonObject? ResponseTo(string events, string submissionId) =>
@@ -72,4 +84,18 @@ internal static class RunQuestions
         JsonSerializer.Deserialize<List<Stored>>(questions, JsonSerializerOptions.Web)!
             .Select(q => new CheckQuestion(q.DefinitionId, q.Version, q.Seed))
             .ToList();
+
+    /// <summary>To the next question, or to the finish after the last one. What was on screen belonged to the question left.</summary>
+    public static void MoveOn(CheckRunRow run, DateTimeOffset now)
+    {
+        run.Resume = null;
+        if (run.Position < Read(run.Questions).Count)
+        {
+            run.Position++;
+        }
+        else
+        {
+            run.FinishedAt = now;
+        }
+    }
 }

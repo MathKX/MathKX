@@ -66,10 +66,13 @@ Focus moves to each step's heading. Errors are announced in a live region (FR-03
 
 ## Guest work on sign-in (US4)
 
-- **The prompt**: after a sign-in, if the guest record has work, a dialog says how much and offers "Add it to the profile" or "Don't add it". It has no default button, and Escape does nothing (FR-028).
+- **The prompt**: after a sign-in, if the guest record has work, a dialog says how much and offers "Add it to the profile" or "Don't add it". It has no default button, and Escape does nothing (FR-028). It stands in place of the page, so no practice starts behind it, and it says that the work may be someone else's on a shared device.
 - **Add**: `POST /api/profile/imports`, then remove the guest record, then reload the record. If anything was left out, one sentence says how many.
 - **Don't add**: remove the guest record.
-- **Too large**: the guest record stays, and the dialog says so.
+- **Too large**: the guest record stays, and the dialog says so. "Add it to the profile" is then gone.
+- **Not added for another reason**: the guest record stays, and the dialog says so and offers to try again, with the same write ID.
+- **Decide later**: after either failure, a third button closes the dialog and keeps the guest record. The learner is asked again after the next sign-in or reload.
+- **Other tabs**: once the guest record is gone, a tab that still shows it forgets it, so its next save cannot bring it back.
 
 ## Recovery (US3)
 

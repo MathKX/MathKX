@@ -1,9 +1,5 @@
-using System.Text.Json;
-using System.Text.Json.Nodes;
 using MathKX.Domain.Content;
-using MathKX.Domain.Explanations;
 using MathKX.Domain.Instances;
-using MathKX.Domain.Results;
 using MathKX.Domain.Validators;
 using MathKX.Profiles.Storage;
 using Microsoft.EntityFrameworkCore;
@@ -22,15 +18,6 @@ public sealed class RecordWriter(
     ValidatorRegistry validators,
     TimeProvider time)
 {
-    private static readonly HashSet<string> SupportKinds = new(StringComparer.Ordinal)
-    {
-        "visual-help-opened", "counting", "counting-complete", "explanation-open", "lesson-opened", "lesson-reveal", "answer-reveal",
-    };
-
-    private static readonly HashSet<string> ChallengeRequests = new(StringComparer.Ordinal) { "easier", "harder", "another", "same" };
-
-    private static readonly HashSet<string> ChallengeOutcomes = new(StringComparer.Ordinal) { "requested", "applied", "cleared", "unavailable" };
-
     /// <summary>Applies the writes in order, in one transaction. One that is refused means none is applied.</summary>
     public async Task<WriteOutcome> ApplyAsync(Guid profileId, IReadOnlyList<RecordWrite> writes, CancellationToken cancellationToken = default)
     {
@@ -123,11 +110,9 @@ public sealed class RecordWriter(
             return new SubmissionOutcome.Refused(RecordRefusals.Unresolvable);
         }
 
-        var artifact = ResponseArtifact.ReadInteger(originalText!);
-        var result = validators.Get(instance.Validator).Validate(instance, artifact);
-        var response = ResponseOf(result, submissionId!);
-        delivery.Events = DeliveryEvents.Append(delivery.Events, AnswerEvent(result, artifact, submissionId!, response));
-        if (run is { IsSupported: false } && result.Status != ValidationStatus.InvalidResponse)
+        var answer = StoredEvents.Judge(validators, instance, submissionId!, originalText!, submissionId!);
+        delivery.Events = DeliveryEvents.Append(delivery.Events, answer.Event);
+        if (run is { IsSupported: false } && answer.IsSubmission)
         {
             MoveOn(run);
         }
@@ -135,38 +120,7 @@ public sealed class RecordWriter(
         AddApplied(profileId, submissionId!, "submission");
         await db.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
-        return new SubmissionOutcome.Recorded(response);
-    }
-
-    /// <summary>The same JSON as <c>POST /api/validations</c> answers.</summary>
-    private static JsonObject ResponseOf(ValidationResult result, string submissionId) => new()
-    {
-        ["status"] = result.Status.ToWire(),
-        ["code"] = result.Code,
-        ["values"] = JsonSerializer.SerializeToNode(result.Values, JsonSerializerOptions.Web),
-        ["validator"] = new JsonObject { ["name"] = result.Validator.Name, ["version"] = result.Validator.Version },
-        ["submissionId"] = submissionId,
-    };
-
-    private static JsonObject AnswerEvent(ValidationResult result, ResponseArtifact artifact, string submissionId, JsonObject response)
-    {
-        var guidance = result.Status == ValidationStatus.InvalidResponse;
-        var answer = new JsonObject
-        {
-            ["type"] = guidance ? "input-guidance" : "submission",
-            ["submissionId"] = submissionId,
-            ["originalText"] = artifact.OriginalText,
-        };
-        if (!guidance)
-        {
-            answer["value"] = artifact.Value;
-            answer["status"] = result.Status.ToWire();
-        }
-
-        answer["code"] = result.Code;
-        answer[DeliveryEvents.WriteId] = submissionId;
-        answer[DeliveryEvents.Response] = response.DeepClone();
-        return answer;
+        return new SubmissionOutcome.Recorded(answer.Response);
     }
 
     private Task<bool> IsAppliedAsync(Guid profileId, string writeId, CancellationToken cancellationToken) =>
@@ -206,32 +160,14 @@ public sealed class RecordWriter(
             return RecordRefusals.Invalid;
         }
 
-        db.Deliveries.Add(new DeliveryRow
-        {
-            ProfileId = profileId,
-            Id = write.Id,
-            Purpose = write.Purpose,
-            Provenance = RecordRules.Own,
-            CheckRunId = write.CheckRunId,
-            Position = write.Position,
-            DefinitionId = instance.Identity.DefinitionId,
-            DefinitionVersion = instance.Identity.Version,
-            Seed = instance.Identity.Seed?.Format(),
-            GeneratorVersion = instance.Generator?.Version,
-            ValidatorName = instance.Validator.Name,
-            ValidatorVersion = instance.Validator.Version,
-            Form = instance.Form,
-            A = instance.A,
-            B = instance.B,
-            C = instance.C,
-            D = instance.D,
-            StartedAt = RecordRules.Stored(write.StartedAt),
-            // Where practice was started from is navigation context, so an unknown lesson is left out, not refused.
-            OriginLessonId = write.OriginLessonId is { } lesson && catalog.Lessons.ContainsKey(lesson) ? lesson : null,
-            RepeatOf = write.RepeatOf,
-            RepeatReason = write.RepeatReason,
-            Events = DeliveryEvents.None,
-        });
+        var row = RecordRules.Delivery(profileId, write.Id, write.Purpose, RecordRules.Own, instance, RecordRules.Stored(write.StartedAt));
+        row.CheckRunId = write.CheckRunId;
+        row.Position = write.Position;
+        // Where practice was started from is navigation context, so an unknown lesson is left out, not refused.
+        row.OriginLessonId = write.OriginLessonId is { } lesson && catalog.Lessons.ContainsKey(lesson) ? lesson : null;
+        row.RepeatOf = write.RepeatOf;
+        row.RepeatReason = write.RepeatReason;
+        db.Deliveries.Add(row);
         return null;
     }
 
@@ -278,19 +214,7 @@ public sealed class RecordWriter(
             cancellationToken) is { } current
         && DeliveryEvents.HasAnswer(current.Events);
 
-    /// <summary>To the next question, or to the finish after the last one. What was on screen belonged to the question left.</summary>
-    private void MoveOn(CheckRunRow run)
-    {
-        run.Resume = null;
-        if (run.Position < RunQuestions.Read(run.Questions).Count)
-        {
-            run.Position++;
-        }
-        else
-        {
-            run.FinishedAt = RecordRules.Stored(time.GetUtcNow());
-        }
-    }
+    private void MoveOn(CheckRunRow run) => RunQuestions.MoveOn(run, RecordRules.Stored(time.GetUtcNow()));
 
     private async Task<string?> AddEventAsync(Guid profileId, EventWrite write, CancellationToken cancellationToken)
     {
@@ -311,40 +235,12 @@ public sealed class RecordWriter(
             return closed;
         }
 
-        var happened = new JsonObject { ["type"] = write.Type };
-        switch (write.Type)
+        var (happened, refusal) = StoredEvents.Read(write, () => resolver.Resolve(delivery));
+        if (happened is null)
         {
-            case "support" when write.SupportKind is "help-step" or "explanation-step":
-                if (resolver.Resolve(delivery) is not { } instance)
-                {
-                    return RecordRefusals.Unresolvable;
-                }
-
-                var kind = write.SupportKind == "help-step" ? StepKind.Help : StepKind.Explanation;
-                if (Reveals(instance, kind, write.Step) is not { } reveals)
-                {
-                    return RecordRefusals.UnknownStep;
-                }
-
-                happened["kind"] = write.SupportKind;
-                happened["step"] = write.Step;
-                happened["reveals"] = reveals; // the service's own (R12)
-                break;
-            case "support" when write.SupportKind is not null && SupportKinds.Contains(write.SupportKind):
-                happened["kind"] = write.SupportKind;
-                break;
-            case "challenge-request" when write.Request is not null && ChallengeRequests.Contains(write.Request)
-                && write.Outcome is not null && ChallengeOutcomes.Contains(write.Outcome):
-                happened["request"] = write.Request;
-                happened["outcome"] = write.Outcome;
-                break;
-            case "skipped" or "ended":
-                break;
-            default:
-                return RecordRefusals.Invalid; // an answer among them: those are validated by SubmitAsync
+            return refusal;
         }
 
-        happened[DeliveryEvents.WriteId] = write.WriteId;
         delivery.Events = DeliveryEvents.Append(delivery.Events, happened);
         if (run is not null && write.Type == "skipped")
         {
@@ -352,18 +248,6 @@ public sealed class RecordWriter(
         }
 
         return null;
-    }
-
-    /// <summary>Whether a step of the question shows the answer, or <c>null</c> when it has no such step.</summary>
-    private static bool? Reveals(Instance instance, StepKind kind, int? step)
-    {
-        if (StepModels.RepresentationFor(instance, kind) is not { } representation)
-        {
-            return null;
-        }
-
-        var steps = StepModels.For(instance, representation, kind);
-        return step is { } index && index >= 0 && index < steps.Count ? steps[index].Reveals : null;
     }
 
     private string? AddLessonView(Guid profileId, LessonViewWrite write)

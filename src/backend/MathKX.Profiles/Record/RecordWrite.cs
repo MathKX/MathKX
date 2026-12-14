@@ -89,6 +89,9 @@ public static class RecordRefusals
 
     /// <summary>The resume document has a value the app never makes, or counts more events than a delivery has.</summary>
     public const string InvalidState = "invalid-state";
+
+    /// <summary>A guest record beyond an import's caps (R12).</summary>
+    public const string TooLarge = "import-too-large";
 }
 
 public abstract record WriteOutcome

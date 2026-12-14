@@ -69,16 +69,21 @@ public static class SetupEndpoints
         };
     }
 
-    /// <summary>Step 2: creates the profile, its codes, and the session together, and signs in (FR-003).</summary>
+    /// <summary>Step 2: creates the profile, its codes, any guest work, and the session together, and signs in (FR-003, FR-028).</summary>
     private static async Task<IResult> Confirm(
-        SetupConfirmRequestDto request,
         HttpContext context,
         SetupService setups,
         SessionStore sessions,
         TimeProvider time,
         CancellationToken cancellationToken)
     {
-        var outcome = await setups.ConfirmAsync(request.SetupToken, request.Keep, cancellationToken);
+        var (request, refused) = await GuestWork.ReadAsync<SetupConfirmRequestDto>(context.Request, r => r.GuestRecord, cancellationToken);
+        if (refused is not null)
+        {
+            return refused; // the pending setup is as it was, so the learner can confirm it without the guest work
+        }
+
+        var outcome = await setups.ConfirmAsync(request!.Body.SetupToken, request.Body.Keep, request.Guest, cancellationToken);
         if (outcome is not ConfirmOutcome.Confirmed confirmed)
         {
             return Problems.NotFound("setup-expired", "This setup has expired. Start again.");
@@ -91,7 +96,7 @@ public static class SetupEndpoints
         }
 
         SessionCookie.Set(context.Response, confirmed.Session, time);
-        return Results.Ok(new SetupConfirmedDto(confirmed.LearnerId));
+        return Results.Ok(new SetupConfirmedDto(confirmed.LearnerId, confirmed.Import));
     }
 }
 

@@ -30,7 +30,7 @@
 | --- | --- | --- |
 | `POST /api/setups` | — | 200 `{ offer, learnerId }`; stores nothing (R13); 429 after 20 in an hour from one network address |
 | `POST /api/setups/password` | `{ offer, password }` | 201 `{ setupToken, recoveryCodes: string[10] }`: the pending setup, created now; 400 `too-short` or `too-common`, and nothing is stored; 404 `setup-expired` for an offer older than an hour; 409 `id-taken` with a new `{ offer, learnerId }` |
-| `POST /api/setups/confirm` | `{ setupToken, keep, guestRecord? }` | 200 with the session cookie and `{ learnerId, import: { added, leftOut } }`; 404 `setup-expired`; 413 `import-too-large` |
+| `POST /api/setups/confirm` | `{ setupToken, keep, guestRecord? }` | 200 with the session cookie and `{ learnerId, import: { added, leftOut } }`; 404 `setup-expired`; 413 `import-too-large` or 422 `invalid-write` for the guest record, and the pending setup can then be confirmed again |
 
 - **Step 1** opens with `POST /api/setups`, so the learner sees the ID they will get before the password field (US1, scenario 1). Nothing is stored until the password goes to `POST /api/setups/password` and is accepted. A refused password leaves no setup (US1, scenario 2), and a test checks the database after it. A second try may follow with the same offer.
 - **The page keeps** the offer, the setup token, the learner ID, and the codes in memory only. Closing the tab loses them, and the setup expires (US1, scenario 3).
@@ -76,7 +76,10 @@
 | `POST /api/profile/submissions` | `{ deliveryId, submissionId, originalText }` | 200 `ValidationResponse`, recorded as the delivery's event; a retry with the same `submissionId` returns the stored result; 422 `{ code }` when it is refused |
 | `PUT /api/profile/practice-state` | `{ baseSeq, state }` | 200 `{ seq }` when `baseSeq` is the stored number; otherwise 409 `stale-state` with `{ seq }`, and nothing is kept (R11); 422 `{ code }` when the state is refused |
 | `PUT /api/profile/check-runs/{runId}/resume` | `{ baseSeq, resume }` | As above |
-| `POST /api/profile/imports` | `{ writeId, guestRecord }` | 200 `{ added, leftOut }`; a retry with the same `writeId` returns the stored answer (R12); 413 `import-too-large` |
+| `POST /api/profile/imports` | `{ writeId, guestRecord }` | 200 `{ added, leftOut }`; a retry with the same `writeId` returns the stored answer (R12); 413 `import-too-large`; 400 `invalid-request` for a body that is not JSON; 422 `invalid-write` for a record that is not a guest record |
+
+- **What an import counts**: `added` and `leftOut` count practice questions, self-checks, and lesson views. A check counts once, with its questions. An item that an earlier import already added is in neither number.
+- **A body over 2 MiB** is read to its end, up to 16 MiB, before the 413. A browser that is answered while it still sends reports a lost connection instead.
 
 ### `Write`
 

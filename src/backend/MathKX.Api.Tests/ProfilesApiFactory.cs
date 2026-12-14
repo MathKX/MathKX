@@ -1,4 +1,5 @@
 using DotNet.Testcontainers.Builders;
+using MathKX.Profiles.Record;
 using MathKX.Profiles.Sessions;
 using MathKX.Profiles.Setup;
 using MathKX.Profiles.Storage;
@@ -86,8 +87,9 @@ public class ProfilesApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         IPasswordHasher<Profile> hasher,
         SetupOffers offers,
         SessionStore sessions,
+        GuestImporter importer,
         TimeProvider time)
-        : SetupService(db, users, hasher, offers, sessions, time)
+        : SetupService(db, users, hasher, offers, sessions, importer, time)
     {
         protected override Task OnProfileCreatedAsync(Profile profile, CancellationToken cancellationToken)
         {

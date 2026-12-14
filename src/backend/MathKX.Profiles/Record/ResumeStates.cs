@@ -12,7 +12,7 @@ namespace MathKX.Profiles.Record;
 public sealed class ResumeStates(ProfilesDbContext db, ContentCatalog catalog)
 {
     /// <summary>More than any question's steps.</summary>
-    private const int MaxStep = 100;
+    internal const int MaxStep = 100;
 
     private sealed record DeliverySize(string Id, int Events);
 
