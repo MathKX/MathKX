@@ -16,6 +16,8 @@ public static class Problems
     public static IResult Unprocessable(string code, string detail, IReadOnlyDictionary<string, object?>? extra = null) =>
         Problem(StatusCodes.Status422UnprocessableEntity, code, detail, extra);
 
+    public static IResult TooLarge(string code, string detail) => Problem(StatusCodes.Status413PayloadTooLarge, code, detail);
+
     public static IResult SignedOut() => Unauthorized("signed-out", "You are signed out. Sign in and try again.");
 
     public static IResult TooManyTries() =>

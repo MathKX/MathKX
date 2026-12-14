@@ -18,6 +18,9 @@ internal static class RecordRules
 
     public const string Own = "own";
 
+    /// <summary>Done as a guest, and added to the profile afterwards (FR-029).</summary>
+    public const string GuestImport = "guest-import";
+
     public const string Practice = "practice";
 
     public const string Check = "check";
@@ -31,9 +34,35 @@ internal static class RecordRules
     public static DateTimeOffset Stored(DateTimeOffset time) =>
         new(time.UtcTicks - (time.UtcTicks % TimeSpan.TicksPerMillisecond), TimeSpan.Zero);
 
+    /// <summary>A time sent as text, as it is stored, or <c>null</c> when it is missing or malformed.</summary>
+    public static DateTimeOffset? Time(string? text) =>
+        DateTimeOffset.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var time) ? Stored(time) : null;
+
     /// <summary>JavaScript's <c>toISOString()</c>, which the app compares as text.</summary>
     public static string Wire(DateTimeOffset time) =>
         time.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss.fff'Z'", CultureInfo.InvariantCulture);
+
+    /// <summary>A delivery's row, without events, with the operands and versions the service resolved.</summary>
+    public static DeliveryRow Delivery(Guid profileId, string id, string purpose, string provenance, Instance instance, DateTimeOffset startedAt) => new()
+    {
+        ProfileId = profileId,
+        Id = id,
+        Purpose = purpose,
+        Provenance = provenance,
+        DefinitionId = instance.Identity.DefinitionId,
+        DefinitionVersion = instance.Identity.Version,
+        Seed = instance.Identity.Seed?.Format(),
+        GeneratorVersion = instance.Generator?.Version,
+        ValidatorName = instance.Validator.Name,
+        ValidatorVersion = instance.Validator.Version,
+        Form = instance.Form,
+        A = instance.A,
+        B = instance.B,
+        C = instance.C,
+        D = instance.D,
+        StartedAt = startedAt,
+        Events = DeliveryEvents.None,
+    };
 
     /// <summary>The question an identity names, or <c>null</c>.</summary>
     public static Instance? Resolve(this InstanceResolver resolver, string definitionId, int version, string? seed)

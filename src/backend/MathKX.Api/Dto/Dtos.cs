@@ -202,10 +202,10 @@ public sealed record SetupPasswordRequestDto(string? Offer, string? Password);
 
 public sealed record SetupAcceptedDto(string SetupToken, IReadOnlyList<string> RecoveryCodes);
 
-public sealed record SetupConfirmRequestDto(string? SetupToken, bool Keep);
+public sealed record SetupConfirmRequestDto(string? SetupToken, bool Keep, JsonElement? GuestRecord = null);
 
-/// <summary>The answer of a confirmed setup. The import of guest work comes with slice 4 (R12).</summary>
-public sealed record SetupConfirmedDto(string LearnerId);
+/// <summary>The answer of a confirmed setup, with what became of the browser's guest work (R12).</summary>
+public sealed record SetupConfirmedDto(string LearnerId, ImportResult Import);
 
 // The profile record (specs/007 contracts/api.md, "The record"). The record itself is JSON from RecordReader, whose
 // stored results are returned as they were validated.
@@ -259,3 +259,6 @@ public sealed record PracticeStateRequestDto(long? BaseSeq, PracticeState? State
 public sealed record CheckResumeRequestDto(long? BaseSeq, CheckResumeState? Resume);
 
 public sealed record SeqDto(long Seq);
+
+/// <summary>The browser's guest record to add to the profile, read by <see cref="MathKX.Profiles.Record.GuestRecord"/>. The answer is its <see cref="ImportResult"/>.</summary>
+public sealed record ImportRequestDto(string? WriteId, JsonElement? GuestRecord);

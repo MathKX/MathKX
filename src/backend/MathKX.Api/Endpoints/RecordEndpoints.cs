@@ -24,6 +24,7 @@ public static class RecordEndpoints
         var changes = profile.MapGroup(string.Empty).AddEndpointFilter<RequireCsrf>();
         changes.MapPost("/writes", Write);
         changes.MapPost("/submissions", Submit);
+        changes.MapPost("/imports", Import);
         changes.MapPut("/practice-state", SavePractice);
         changes.MapPut("/check-runs/{runId}/resume", SaveCheck);
         return app;
@@ -68,6 +69,27 @@ public static class RecordEndpoints
             SubmissionOutcome.Refused refused => Problems.Unprocessable(refused.Code, "The answer was not recorded."),
             _ => Problems.SignedOut(),
         };
+
+    private static async Task<IResult> Import(HttpContext context, GuestImporter importer, CancellationToken cancellationToken)
+    {
+        var (request, refused) = await GuestWork.ReadAsync<ImportRequestDto>(context.Request, r => r.GuestRecord, cancellationToken);
+        if (refused is not null)
+        {
+            return refused;
+        }
+
+        if (request!.Guest is not { } guest)
+        {
+            return GuestWork.Refused(RecordRefusals.Invalid);
+        }
+
+        return await importer.ImportAsync(context.User.ProfileId()!.Value, request.Body.WriteId, guest, cancellationToken) switch
+        {
+            ImportOutcome.Imported imported => Results.Ok(imported.Result),
+            ImportOutcome.Refused outcome => GuestWork.Refused(outcome.Code),
+            _ => Problems.SignedOut(),
+        };
+    }
 
     private static async Task<IResult> SavePractice(
         PracticeStateRequestDto request,

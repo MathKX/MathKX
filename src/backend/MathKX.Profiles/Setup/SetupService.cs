@@ -1,3 +1,4 @@
+using MathKX.Profiles.Record;
 using MathKX.Profiles.Rules;
 using MathKX.Profiles.Sessions;
 using MathKX.Profiles.Storage;
@@ -29,8 +30,8 @@ public abstract record AcceptOutcome
 /// <summary>What became of a confirmation.</summary>
 public abstract record ConfirmOutcome
 {
-    /// <summary>The profile, its codes, and the session exist, and the pending setup is gone.</summary>
-    public sealed record Confirmed(string LearnerId, NewSession Session) : ConfirmOutcome;
+    /// <summary>The profile, its codes, any guest work, and the session exist, and the pending setup is gone.</summary>
+    public sealed record Confirmed(string LearnerId, NewSession Session, ImportResult Import) : ConfirmOutcome;
 
     /// <summary>No pending setup has this token, or it is more than 24 hours old.</summary>
     public sealed record Expired : ConfirmOutcome;
@@ -39,7 +40,7 @@ public abstract record ConfirmOutcome
 /// <summary>
 /// Setup without email (specs/007 FR-001 to FR-005, US1; DL-027). Step 1 offers an ID and stores nothing until a
 /// password is accepted. The accepted password makes a pending setup that reserves the ID. Confirming step 2 creates
-/// the profile, its recovery codes, and a session in one transaction, or none of them (FR-003).
+/// the profile, its recovery codes, the browser's guest work, and a session in one transaction, or none of them (FR-003).
 /// </summary>
 public class SetupService(
     ProfilesDbContext db,
@@ -47,6 +48,7 @@ public class SetupService(
     IPasswordHasher<Profile> hasher,
     SetupOffers offers,
     SessionStore sessions,
+    GuestImporter importer,
     TimeProvider time)
 {
     /// <summary>A pending setup cannot be confirmed after this (FR-003, FR-032).</summary>
@@ -109,7 +111,12 @@ public class SetupService(
         return new AcceptOutcome.Accepted(token, codes.Codes);
     }
 
-    public async Task<ConfirmOutcome> ConfirmAsync(string? setupToken, bool keep, CancellationToken cancellationToken = default)
+    /// <param name="guest">The browser's guest work, added to the new profile (FR-028), or <c>null</c> when there is none.</param>
+    public async Task<ConfirmOutcome> ConfirmAsync(
+        string? setupToken,
+        bool keep,
+        GuestRecord? guest = null,
+        CancellationToken cancellationToken = default)
     {
         var hash = OpaqueToken.Hash(setupToken);
         if (hash is null)
@@ -182,9 +189,14 @@ public class SetupService(
 
         var session = sessions.Add(profile.Id, keep);
         await db.SaveChangesAsync(cancellationToken);
+
+        // The setup's token makes this happen once, so its write ID is only the one its events name.
+        var import = guest is null
+            ? new ImportResult(0, 0)
+            : await importer.AddAsync(profile.Id, Guid.NewGuid().ToString(), guest, cancellationToken);
         await transaction.CommitAsync(cancellationToken);
 
-        return new ConfirmOutcome.Confirmed(id.Display, session);
+        return new ConfirmOutcome.Confirmed(id.Display, session, import);
     }
 
     /// <summary>Runs inside the confirmation's transaction, after the profile is inserted. Tests make it throw (FR-003).</summary>

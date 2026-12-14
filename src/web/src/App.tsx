@@ -7,6 +7,7 @@ import { StoreProvider, useStore } from "./state/store";
 import type { Storage } from "./state/storage";
 import type { PersistedState } from "./state/store";
 import { AccountBar } from "./components/AccountBar";
+import { ImportPrompt, LeftOutStatus } from "./components/ImportPrompt";
 import { SignOutFailed } from "./components/SignOutFailed";
 import { CoverFailed, RecordFailed, SavingStatus, SessionEnded, UnsavedWork } from "./components/ProfileNotices";
 import { LanguageSwitch } from "./components/LanguageSwitch";
@@ -89,18 +90,25 @@ function Shell({ api }: { api?: PracticeApi }) {
           <>
             {state.cover === "failed" ? <CoverFailed /> : null}
             <div className={covered ? "mkx-covered" : undefined} aria-busy={covered} data-testid="page">
-              <SavingStatus />
-              {route.name === "lessons" ? <LessonListPage {...(api ? { api } : {})} /> : null}
-              {route.name === "lesson" ? <LessonPage key={route.id} id={route.id} {...(api ? { api } : {})} /> : null}
-              {route.name === "practice" ? <PracticePage skillId={route.skillId} {...(api ? { api } : {})} /> : null}
-              {route.name === "record" ? <RecordPage {...(api ? { api } : {})} /> : null}
-              {route.name === "replay" ? <ReplayPage key={route.deliveryId} deliveryId={route.deliveryId} {...(api ? { api } : {})} /> : null}
-              {route.name === "session" ? <SessionPage {...(api ? { api } : {})} /> : null}
-              {route.name === "check" ? <CheckStartPage key={route.checkId} checkId={route.checkId} {...(api ? { api } : {})} /> : null}
-              {route.name === "checkRun" ? <CheckRunPage key={route.runId} checkId={route.checkId} runId={route.runId} {...(api ? { api } : {})} /> : null}
-              {route.name === "signIn" ? <SignInPage /> : null}
-              {route.name === "settings" ? <SettingsPage /> : null}
-              {route.name === "unknown" ? <LessonListPage {...(api ? { api } : {})} /> : null}
+              {state.guestWork !== null ? (
+                <ImportPrompt />
+              ) : (
+                <>
+                  <SavingStatus />
+                  <LeftOutStatus />
+                  {route.name === "lessons" ? <LessonListPage {...(api ? { api } : {})} /> : null}
+                  {route.name === "lesson" ? <LessonPage key={route.id} id={route.id} {...(api ? { api } : {})} /> : null}
+                  {route.name === "practice" ? <PracticePage skillId={route.skillId} {...(api ? { api } : {})} /> : null}
+                  {route.name === "record" ? <RecordPage {...(api ? { api } : {})} /> : null}
+                  {route.name === "replay" ? <ReplayPage key={route.deliveryId} deliveryId={route.deliveryId} {...(api ? { api } : {})} /> : null}
+                  {route.name === "session" ? <SessionPage {...(api ? { api } : {})} /> : null}
+                  {route.name === "check" ? <CheckStartPage key={route.checkId} checkId={route.checkId} {...(api ? { api } : {})} /> : null}
+                  {route.name === "checkRun" ? <CheckRunPage key={route.runId} checkId={route.checkId} runId={route.runId} {...(api ? { api } : {})} /> : null}
+                  {route.name === "signIn" ? <SignInPage /> : null}
+                  {route.name === "settings" ? <SettingsPage /> : null}
+                  {route.name === "unknown" ? <LessonListPage {...(api ? { api } : {})} /> : null}
+                </>
+              )}
             </div>
           </>
         )}

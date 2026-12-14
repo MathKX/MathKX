@@ -61,6 +61,7 @@ public static class ProfilesSetup
         services.AddScoped<RecordWriter>();
         services.AddScoped<ResumeStates>();
         services.AddScoped<RecordReader>();
+        services.AddScoped<GuestImporter>();
 
         return services;
     }

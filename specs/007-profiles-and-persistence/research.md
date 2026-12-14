@@ -141,15 +141,17 @@ Each entry gives the decision, why, and what else was considered. Facts the spec
 ## R12. The import: untrusted, re-derived, and merged by domain code
 
 - **Decision**: `POST /api/profile/imports` takes the guest record and one write ID. In one transaction, it:
-  1. **Resolves** each delivery's instance from its identity (definition, version, seed) with the existing `InstanceResolver`. A delivery that does not resolve is dropped and counted.
+  1. **Resolves** each delivery's instance from its identity (definition, version, seed) with the existing `InstanceResolver`. A delivery that does not resolve, or whose sent operands differ from the resolved question, is dropped and counted. So is a whole check run that the app could not have made, such as one that left a question without an answer the service can read.
   2. **Re-validates** each submission's and input-guidance event's original text with the existing `ValidatorRegistry`, and stores the service's status and code. A recorded status that disagrees is replaced (FR-029, SC-004).
   3. **Re-derives** `reveals` on each help and explanation step from the instance's steps, so a forged "did not reveal" cannot turn "Answered after the answer was shown" into "Correct with visual help". Out-of-range steps are dropped.
   4. **Keeps** the event order and timestamps, and marks every item with provenance `guest-import`. Delivery and run IDs are kept as they are: they are opaque text, because a guest ID made without `crypto.randomUUID` is not a UUID (`newId()` in `observations.ts`). Each imported lesson view gets a new row ID; the import's write ID only makes the whole import happen once.
-  5. **Merges** check runs and practice's question in progress by FR-030, using a pure function `ImportMerge` in `MathKX.Profiles`, tested without a database.
+  5. **Merges** check runs and practice's question in progress by FR-030, using a pure function `ImportMerge` in `MathKX.Profiles`, tested without a database. The two practice sessions become one: the questions of both, and the later of the two finished sessions.
 - **Caps**: a request body of at most 2 MiB, and at most 5,000 deliveries, 5,000 lesson views, and 500 check runs. A larger record is refused with `import-too-large`, and the guest record stays in the browser (spec, edge cases).
 - **At setup** (FR-028): confirming step 2 runs the same import inside the transaction that creates the profile and the session (FR-003). If the import is refused, setup is not confirmed, and the learner is told why.
 - **Answer to the learner**: the response says how many items were added and how many left out, and the app says so in one sentence.
-- **A retried import**: `{ added, leftOut }` is stored with the import's write ID in the same transaction. A retry with that ID returns the stored answer and changes nothing, so the app can clear the guest record even when the first answer was lost.
+- **A retried import**: `{ added, leftOut }` is stored with the import's write ID in the same transaction. A retry with that ID returns the stored answer and changes nothing, so the app can clear the guest record even when the first answer was lost. The same guest record sent again with another write ID adds nothing either, because its items are recognized.
+- **Work gone on with since an earlier import**: when the first answer was lost, the learner can go on as a guest and add the work again. New events on a question, and new progress in a check, are then added to what was imported, as long as the guest record has everything the profile has. If the profile has gone on with it too, the item is left out and counted, so the learner is told.
+- **Another device with the screen from before the import** follows R11: if the learner goes on typing there, its screen and session list replace the merged ones. The imported questions and answers are not affected.
 - **Alternatives**: trusting the client's results (refused by the design), and importing outcomes instead of events (loses replay, ADR 0004).
 
 ## R13. The ID, passwords, and inputs

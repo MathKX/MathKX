@@ -14,6 +14,7 @@ import { isUnfinished, partOf, type CheckResume, type CheckRun } from "./checks"
 import { createSaver, loadRecord, outcomeAt, runOf, type ResumeSaver } from "./profileRecord";
 import { createQueue, type Refusal, type WriteQueue } from "./queue";
 import { writesFor } from "./writes";
+import { guestRecordOf, workOf, type GuestWork } from "./guestWork";
 import { useRouter } from "../router";
 
 export interface DefinitionRef {
@@ -83,7 +84,7 @@ export interface PracticeSession {
 }
 
 /** A record written before specs/005 has no session: every question in it belongs to the first one. */
-const sessionOf = (value: Partial<PersistedState>): PracticeSession =>
+export const sessionOf = (value: Partial<PersistedState>): PracticeSession =>
   value.session ?? { current: (value.deliveries ?? []).map((d) => d.id), last: null };
 
 /** What the check run page shows beside its run (specs/006 data-model "Check screen state"); never persisted. */
@@ -128,6 +129,10 @@ export interface State extends PersistedState {
   saving: "retrying" | "dropped" | null;
   /** The address where the service said the session had ended, to return to after signing in again. */
   endedAt: string | null;
+  /** Signed in, and the browser still has guest work the learner has not been asked about (specs/007 FR-028). */
+  guestWork: GuestWork | null;
+  /** How much of the guest work just added could not be. */
+  leftOut: number;
   kept: boolean;
   checking: boolean;
   notice: { key: string; params?: Record<string, string | number> } | null;
@@ -161,16 +166,19 @@ const initialPersisted: PersistedState = {
 };
 
 /** What a change of account leaves behind: nothing on screen, and no word about the last one's saving. */
-const freshAccount = { check: null, checking: false, notice: null, loadError: false, presenting: false, learnerId: null, signOut: null, unsaved: 0, recordFailed: false, cover: null, saving: null, endedAt: null } satisfies Partial<State>;
+const freshAccount = { check: null, checking: false, notice: null, loadError: false, presenting: false, learnerId: null, signOut: null, unsaved: 0, recordFailed: false, cover: null, saving: null, endedAt: null, guestWork: null, leftOut: 0 } satisfies Partial<State>;
 
 /** Before the session has said whose record this is. */
 export const emptyState: State = { ...initialPersisted, ...freshAccount, mode: "pending", kept: false };
 
 export type Action =
   | { type: "hydrate"; state: PersistedState; kept: boolean }
-  | { type: "mode"; mode: "unavailable" | "guest" }
+  | { type: "mode"; mode: "pending" | "unavailable" | "guest" }
   /** `record`: the learner's, from the service; null when it could not be loaded. */
-  | { type: "signedIn"; learnerId: string; record: PersistedState | null }
+  | { type: "signedIn"; learnerId: string; record: PersistedState | null; guestWork: GuestWork | null }
+  /** The learner has decided about the browser's guest work, or puts it off. */
+  | { type: "guestWorkSeen" }
+  | { type: "leftOut"; leftOut: number }
   | { type: "signOut"; signOut: "working" | "failed" }
   | { type: "signOut"; signOut: "unsaved"; unsaved: number }
   /** `endedAt`: the address, when the service ended the session rather than the learner. */
@@ -406,7 +414,11 @@ export function reducer(state: State, action: Action): State {
     case "mode":
       return state.mode === "profile" ? state : { ...state, mode: action.mode };
     case "signedIn":
-      return { ...state, ...initialPersisted, ...(action.record ?? {}), language: state.language, ...freshAccount, mode: "profile", learnerId: action.learnerId, recordFailed: action.record === null };
+      return { ...state, ...initialPersisted, ...(action.record ?? {}), language: state.language, ...freshAccount, mode: "profile", learnerId: action.learnerId, recordFailed: action.record === null, guestWork: action.guestWork, leftOut: state.learnerId === action.learnerId ? state.leftOut : 0 };
+    case "guestWorkSeen":
+      return { ...state, guestWork: null };
+    case "leftOut":
+      return { ...state, leftOut: action.leftOut };
     case "signOut":
       return { ...state, signOut: action.signOut, unsaved: action.signOut === "unsaved" ? action.unsaved : 0 };
     case "signedOut":
@@ -599,6 +611,17 @@ export interface StoreApi {
   retryRecord(): Promise<void>;
   /** Asks the service again whose session this is, after it did not answer. */
   uncover(): Promise<void>;
+  /**
+   * "Add it to the profile": imports the browser's guest work, removes it from the browser once the service has confirmed
+   * it, and loads the record again. Resolves to null, or to why nothing was added; the guest work is then still there.
+   */
+  addGuestWork(): Promise<"too-large" | "failed" | null>;
+  /** "Don't add it": removes the guest work from the browser. */
+  discardGuestWork(): void;
+  /** Leaves the guest work in the browser, to be asked about after the next sign-in or reload. */
+  postponeGuestWork(): void;
+  /** How much was left out has been read. */
+  dismissLeftOut(): void;
   /** "Some of your work could not be saved" has been read. */
   dismissSaving(): void;
   /**
@@ -650,6 +673,8 @@ export interface StoreProviderProps {
 /** Every tab of the app signs out together (specs/007 contracts/app.md "Modes"). */
 export const SESSION_CHANNEL = "mathkx-session";
 const SIGNED_OUT = "signed-out";
+/** The browser's guest work was added to a profile or removed, so no tab may go on showing it, or save it again. */
+const GUEST_WORK_GONE = "guest-work-gone";
 /** How long signing out waits for work to be saved. */
 const SIGN_OUT_WAIT_MS = 5000;
 /** The run has moved on elsewhere, so what this tab shows of it is out of date. */
@@ -666,7 +691,7 @@ interface Account {
 }
 
 const persistedOf = (s: State): PersistedState => {
-  const { mode: _mode, learnerId: _learnerId, signOut: _signOut, unsaved: _unsaved, recordFailed: _recordFailed, cover: _cover, saving: _saving, endedAt: _endedAt, kept: _kept, checking: _checking, notice: _notice, loadError: _loadError, presenting: _presenting, check: _check, ...persisted } = s;
+  const { mode: _mode, learnerId: _learnerId, signOut: _signOut, unsaved: _unsaved, recordFailed: _recordFailed, cover: _cover, saving: _saving, endedAt: _endedAt, guestWork: _guestWork, leftOut: _leftOut, kept: _kept, checking: _checking, notice: _notice, loadError: _loadError, presenting: _presenting, check: _check, ...persisted } = s;
   return persisted;
 };
 
@@ -689,6 +714,7 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
   const latest = useRef(state); // the state after the last action, also before React has rendered it
   const account = useRef<Account | null>(null);
   const accountToken = useRef(0); // a record still on its way belongs to the sign-in that asked for it
+  const importTry = useRef<{ writeId: string; sent: string } | null>(null); // an import that may have been stored, though its answer was lost
   const pendingAnswers = useRef(new Set<string>()); // deliveries whose answer the service has not judged yet
   const dispatch = useCallback((action: Action) => {
     const before = latest.current;
@@ -782,6 +808,7 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
       const token = ++accountToken.current;
       const held = account.current?.learnerId === learnerId ? account.current : null;
       if (!held) account.current?.queue.close();
+      account.current?.saver?.stop();
       const opened: Account = { learnerId, queue: held?.queue ?? newQueue(learnerId), saver: null };
       account.current = opened;
       try {
@@ -796,14 +823,14 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
         const loaded = await loadRecord(api, latest.current.language);
         if (token !== accountToken.current) return;
         opened.saver = createSaver(api, opened.queue, loaded);
-        dispatch({ type: "signedIn", learnerId, record: loaded.state });
+        dispatch({ type: "signedIn", learnerId, record: loaded.state, guestWork: workOf(store.load().value) });
       } catch (error) {
         if (token !== accountToken.current) return;
         if (error instanceof ApiError && error.status === 401) sessionEnded();
-        else dispatch({ type: "signedIn", learnerId, record: null });
+        else dispatch({ type: "signedIn", learnerId, record: null, guestWork: null });
       }
     },
-    [api, dispatch, forgetLoads, newQueue, sessionEnded],
+    [api, dispatch, forgetLoads, newQueue, sessionEnded, store],
   );
 
   // The mode, from the service (contracts/app.md "Modes"). Unreachable, the app is the guest app it was.
@@ -832,12 +859,34 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
     if (state.endedAt !== null && address !== state.endedAt && path !== "/sign-in") dispatch({ type: "endedSeen" });
   }, [state.endedAt, address, path, dispatch]);
 
+  const settleSession = useRef<() => Promise<void>>(() => Promise.resolve()); // `uncover`, set below
   const channel = useRef<BroadcastChannel | null>(null);
   useEffect(() => {
     if (typeof BroadcastChannel === "undefined") return;
     const opened = new BroadcastChannel(SESSION_CHANNEL);
     channel.current = opened;
     opened.onmessage = (message: MessageEvent<unknown>) => {
+      if (message.data === GUEST_WORK_GONE) {
+        const { mode, guestWork, endedAt } = latest.current;
+        if (mode === "profile") {
+          // Asked here too, and answered there. A hidden tab asks whose session it is when it is next seen.
+          if (guestWork && document.visibilityState !== "hidden") void settleSession.current();
+          return;
+        }
+        // What this tab had of the guest work goes too, or its next save would bring it back.
+        forgetAccount(endedAt ?? undefined);
+        if (mode === "pending") dispatch({ type: "mode", mode });
+        else router.current.navigate("/");
+        void api.getSession().then(
+          (session) => {
+            if (latest.current.mode === "profile") return;
+            if (session.profiles === "available" && session.signedIn && session.learnerId) void openProfile(session.learnerId);
+            else dispatch({ type: "mode", mode: session.profiles === "available" ? "guest" : "unavailable" });
+          },
+          () => mode !== "guest" && dispatch({ type: "mode", mode: "unavailable" }),
+        );
+        return;
+      }
       if (message.data !== SIGNED_OUT || account.current === null) return;
       forgetAccount();
       router.current.navigate("/");
@@ -847,7 +896,7 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
       channel.current = null;
       opened.close();
     };
-  }, [api, forgetAccount]);
+  }, [api, dispatch, forgetAccount, openProfile]);
 
   /** Only the newest question of whose session it is may show the record: the answer to an older one may be out of date. */
   const coverCheck = useRef(0);
@@ -867,6 +916,8 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
     if (check !== coverCheck.current || account.current !== opened || latest.current.mode !== "profile") return;
     if (session.signedIn && session.learnerId === opened.learnerId) {
       dispatch({ type: "cover", cover: null });
+      // Asked about in another tab too, and answered there: the record has the work now, or the browser no longer does.
+      if (latest.current.guestWork && !workOf(store.load().value)) await openProfile(opened.learnerId);
       return;
     }
     if (!session.signedIn && opened.queue.size() > 0) {
@@ -876,7 +927,8 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
     forgetAccount();
     router.current.navigate("/");
     if (session.signedIn && session.learnerId) await openProfile(session.learnerId);
-  }, [api, dispatch, forgetAccount, openProfile, sessionEnded]);
+  }, [api, dispatch, forgetAccount, openProfile, sessionEnded, store]);
+  settleSession.current = uncover;
 
   useEffect(() => {
     const save = () => {
@@ -1345,6 +1397,49 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
         if (latest.current.learnerId) await openProfile(latest.current.learnerId);
       },
       uncover,
+      async addGuestWork() {
+        const opened = account.current;
+        const guest = store.load().value;
+        if (!opened || !guest) {
+          dispatch({ type: "guestWorkSeen" }); // it is gone already
+          return null;
+        }
+        const record = guestRecordOf(guest);
+        const sent = JSON.stringify(record);
+        if (importTry.current?.sent !== sent) importTry.current = { writeId: newId(), sent };
+        const { writeId } = importTry.current;
+        let result;
+        try {
+          result = await api.importGuest(writeId, record);
+        } catch (error) {
+          if (account.current !== opened) return null; // signed out meanwhile, and the guest work is the guest's again
+          if (error instanceof ApiError && error.status === 401) {
+            sessionEnded();
+            return null;
+          }
+          if (error instanceof ApiError && error.code === "csrf") await uncover(); // another tab changed the session: a new token, if it is still theirs
+          if (account.current !== opened) return null;
+          return error instanceof ApiError && error.code === "import-too-large" ? "too-large" : "failed";
+        }
+        if (account.current !== opened) return null;
+        // A tab that was still a guest's can have added to it since; what it added is then asked about.
+        const now = store.load().value;
+        if (now && JSON.stringify(guestRecordOf(now)) === sent) {
+          store.clear();
+          channel.current?.postMessage(GUEST_WORK_GONE);
+        }
+        importTry.current = null;
+        dispatch({ type: "leftOut", leftOut: result.leftOut });
+        await openProfile(opened.learnerId);
+        return null;
+      },
+      discardGuestWork() {
+        store.clear();
+        channel.current?.postMessage(GUEST_WORK_GONE);
+        dispatch({ type: "guestWorkSeen" });
+      },
+      postponeGuestWork: () => dispatch({ type: "guestWorkSeen" }),
+      dismissLeftOut: () => dispatch({ type: "leftOut", leftOut: 0 }),
       dismissSaving: () => dispatch({ type: "saving", saving: null }),
       async signOut(anyway = false) {
         if (latest.current.signOut === "working") return false;
@@ -1553,7 +1648,7 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
         pendingCheckHelp.current = run ? { runId, position: run.position } : null;
       },
     }),
-    [api, dispatch, load, state, store, startPracticeOnly, consumePendingHelp, openHelp, loadCheckQuestion, shownQuestion, forgetLoads, forgetAccount, openProfile, uncover, judge],
+    [api, dispatch, load, state, store, startPracticeOnly, consumePendingHelp, openHelp, loadCheckQuestion, shownQuestion, forgetLoads, forgetAccount, openProfile, sessionEnded, uncover, judge],
   );
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;

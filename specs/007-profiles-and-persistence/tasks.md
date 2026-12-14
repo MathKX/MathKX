@@ -92,7 +92,7 @@ The service under `src/backend/` (solution `MathKX.slnx`), with the new projects
 
 **Independent test**: create a profile, sign out, sign in with the ID in another form, and fail five times to see the wait.
 
-**Incomplete until later slices**: the signed-in record is empty and in memory only until slice 3; confirming setup leaves the guest record untouched until slice 4 imports it; and setup has no step 3 until slice 6.
+**Incomplete until later slices**: the signed-in record is empty and in memory only until slice 3; confirming setup takes the guest record from slice 4 on, and the app sends it once the setup screens exist (T041); and setup has no step 3 until slice 6.
 
 **Done when**: SC-002 for the ID, password, and session, and SC-006.
 
@@ -146,7 +146,7 @@ The service under `src/backend/` (solution `MathKX.slnx`), with the new projects
 - [x] T038 [P] [US2] Add the session and setup calls to `src/web/src/api/types.ts` and `src/web/src/api/client.ts`. Every state-changing call sends `X-MathKX-CSRF`, and `refreshSession()` fetches a new token after a sign-in, a confirmation, a sign-out, or a 401.
 - [x] T039 [P] [US2] Change `src/web/src/state/storage.ts`: add `mathkx.language.v1` and `mathkx.device.v1`, and read the guest record's language once as the starting value (R10).
 - [x] T040 [US2] Change `src/web/src/state/store.tsx`: a `mode` of `unavailable`, `guest`, or `profile`, set from `GET /api/session` before the record loads. In profile mode the record is held in memory only and never saved to browser storage; until slice 3 it starts empty. *Built with a fourth mode, `pending`, until the session answers: no page shows and nothing is saved meanwhile, so a signed-in learner's work never reaches the guest record.*
-- [ ] T041 [US1] Add `src/web/src/pages/SetupPage.tsx` with steps 1, 2, and 4 as contracts/app.md shows them; the step is component state, not part of the route.
+- [ ] T041 [US1] Add `src/web/src/pages/SetupPage.tsx` with steps 1, 2, and 4 as contracts/app.md shows them; the step is component state, not part of the route. *Also the guest work from T066: step 1 says how much will be added, the confirm sends it, and success removes it from the browser; T024 tests this.*
 - [x] T042 [US2] Add `src/web/src/pages/SignInPage.tsx`, and `src/web/src/components/AccountBar.tsx` in the app bar of `src/web/src/App.tsx`: "Create a profile" and "Sign in" for a guest, and "Signed in as MKX-…" and "Sign out" for a profile, never on a page whose URL can be shared. Add `/profile/new` and `/sign-in` to `src/web/src/router.tsx`. *Slice 2 adds `/sign-in`; "Create a profile" and `/profile/new` come with the setup screens (T041). "I forgot my password" comes with recovery (slice 5).*
 - [x] T043 [P] [US1] Add the `profile`, `signIn`, and `profileErrors` sections to `src/web/src/i18n/en.ts` and `src/web/src/i18n/nb.ts`, with one error text for each of `too-short`, `too-common`, `no-match`, `too-many-tries`, `setup-expired`, `id-taken`, `csrf`, and `signed-out`. Run `src/web/tests/dictionaries.test.ts` and `src/web/tests/literals.test.ts`. *Setup's step texts come with T041, so the observation can still change them.*
 
@@ -221,8 +221,8 @@ The service under `src/backend/` (solution `MathKX.slnx`), with the new projects
 
 ### Tests
 
-- [ ] T060 [P] [US4] Add `Profiles.Tests/Rules/ImportMergeTests.cs` (FR-030): two unfinished checks of one skill keep the later-started one resumable and end the other as spec 006 FR-003 ends a check; two practice questions in progress keep the later-delivered one; and work with no overlap is kept whole.
-- [ ] T061 [P] [US4] Add `Api.Tests/ImportTests.cs` (SC-004, R12, FR-029):
+- [x] T060 [P] [US4] Add `Profiles.Tests/Rules/ImportMergeTests.cs` (FR-030): two unfinished checks of one skill keep the later-started one resumable and end the other as spec 006 FR-003 ends a check; two practice questions in progress keep the later-delivered one; and work with no overlap is kept whole.
+- [x] T061 [P] [US4] Add `Api.Tests/ImportTests.cs` (SC-004, R12, FR-029):
   - A forged `correct` status is replaced by the service's own, and a forged "did not reveal" step is replaced by the service's `reveals`.
   - A delivery that does not resolve is dropped and counted in `leftOut`.
   - Every imported row has provenance `guest-import`, and two imported lesson views get two rows.
@@ -230,14 +230,14 @@ The service under `src/backend/` (solution `MathKX.slnx`), with the new projects
   - A body over 2 MiB, or over 5,000 deliveries, 5,000 lesson views, or 500 runs, gives 413 `import-too-large`.
   - At setup, a refused import leaves no profile (FR-003).
   - Non-UUID guest IDs import, with `repeatOf` and the session's references intact.
-- [ ] T062 [P] [US4] Add `src/web/tests/import-prompt.test.tsx` (contracts/app.md "Guest work on sign-in", FR-028): the dialog says how much work there is, has no default button, and ignores Escape; "Add it to the profile" removes the guest record only after the service confirms, then reloads the record and says how many were left out; "Don't add it" removes the guest record; a refused import keeps it and says so. Setup's step 1 says how much guest work will be added.
+- [x] T062 [P] [US4] Add `src/web/tests/import-prompt.test.tsx` (contracts/app.md "Guest work on sign-in", FR-028): the dialog says how much work there is, has no default button, and ignores Escape; "Add it to the profile" removes the guest record only after the service confirms, then reloads the record and says how many were left out; "Don't add it" removes the guest record; a refused import keeps it and says so. Setup's step 1 says how much guest work will be added. *Setup's step 1 is tested with its screen (T024).*
 
 ### Implementation
 
-- [ ] T063 [US4] Add `Profiles/Rules/ImportMerge.cs`, the pure FR-030 resolution.
-- [ ] T064 [US4] Add `Profiles/Record/GuestImporter.cs`: in one transaction, resolve, re-validate, re-derive `reveals`, keep order and timestamps, mark `guest-import`, apply `ImportMerge`, and store `{ added, leftOut }` in `applied_writes.result` (R12).
-- [ ] T065 [US4] Add `POST /api/profile/imports` to `Api/Endpoints/RecordEndpoints.cs` with the caps, and run the importer inside `SetupService.Confirm` when the confirm carries a guest record.
-- [ ] T066 [US4] Add `src/web/src/components/ImportPrompt.tsx`, show it after a sign-in when the guest record has work, and send the guest record with setup's confirm in `src/web/src/pages/SetupPage.tsx`, removing it from the browser on success.
+- [x] T063 [US4] Add `Profiles/Rules/ImportMerge.cs`, the pure FR-030 resolution.
+- [x] T064 [US4] Add `Profiles/Record/GuestImporter.cs`: in one transaction, resolve, re-validate, re-derive `reveals`, keep order and timestamps, mark `guest-import`, apply `ImportMerge`, and store `{ added, leftOut }` in `applied_writes.result` (R12).
+- [x] T065 [US4] Add `POST /api/profile/imports` to `Api/Endpoints/RecordEndpoints.cs` with the caps, and run the importer inside `SetupService.Confirm` when the confirm carries a guest record.
+- [x] T066 [US4] Add `src/web/src/components/ImportPrompt.tsx`, show it after a sign-in when the guest record has work, and send the guest record with setup's confirm in `src/web/src/pages/SetupPage.tsx`, removing it from the browser on success. *Sending it from `SetupPage.tsx` comes with that page (T041); the service already takes it.*
 
 ---
 

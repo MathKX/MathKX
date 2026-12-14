@@ -17,6 +17,7 @@ public sealed class RecordContractTests(ProfilesApiFactory factory) : IClassFixt
         { "GET", "/api/profile/record" },
         { "POST", "/api/profile/writes" },
         { "POST", "/api/profile/submissions" },
+        { "POST", "/api/profile/imports" },
         { "PUT", "/api/profile/practice-state" },
         { "PUT", "/api/profile/check-runs/r1/resume" },
     };
