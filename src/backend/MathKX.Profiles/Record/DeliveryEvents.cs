@@ -23,6 +23,17 @@ internal static class DeliveryEvents
         return list.ToJsonString();
     }
 
+    public static string Append(string events, JsonArray later)
+    {
+        var list = JsonNode.Parse(events)!.AsArray();
+        foreach (var happened in later)
+        {
+            list.Add(happened!.DeepClone());
+        }
+
+        return list.ToJsonString();
+    }
+
     /// <summary>Whether a check's question is answered: a submission, or skipped (spec 006 data-model.md "Answered").</summary>
     public static bool HasAnswer(string events) =>
         JsonNode.Parse(events)!.AsArray().Any(e => (string?)e!["type"] is "submission" or "skipped");
@@ -36,6 +47,22 @@ internal static class DeliveryEvents
     {
         var list = JsonNode.Parse(events)!.AsArray();
         return untilAnswered ? list.TakeWhile(e => (string?)e!["type"] is not ("submission" or "skipped")).Count() : list.Count;
+    }
+
+    /// <summary>
+    /// What <paramref name="sent"/> has after everything in <paramref name="stored"/>: empty when there is nothing new, and
+    /// <c>null</c> when each has something the other does not.
+    /// </summary>
+    public static JsonArray? Later(string stored, string sent)
+    {
+        var (before, now) = (ForApp(stored), ForApp(sent));
+        var same = before.Zip(now).TakeWhile(pair => JsonNode.DeepEquals(pair.First, pair.Second)).Count();
+        if (same < before.Count && same < now.Count)
+        {
+            return null;
+        }
+
+        return new JsonArray(JsonNode.Parse(sent)!.AsArray().Skip(same).Select(e => e!.DeepClone()).ToArray());
     }
 
     /// <summary>The stored response to a submission or input guidance, or <c>null</c>.</summary>

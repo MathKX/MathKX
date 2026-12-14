@@ -173,7 +173,7 @@ export const emptyState: State = { ...initialPersisted, ...freshAccount, mode: "
 
 export type Action =
   | { type: "hydrate"; state: PersistedState; kept: boolean }
-  | { type: "mode"; mode: "unavailable" | "guest" }
+  | { type: "mode"; mode: "pending" | "unavailable" | "guest" }
   /** `record`: the learner's, from the service; null when it could not be loaded. */
   | { type: "signedIn"; learnerId: string; record: PersistedState | null; guestWork: GuestWork | null }
   /** The learner has decided about the browser's guest work, or puts it off. */
@@ -859,6 +859,7 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
     if (state.endedAt !== null && address !== state.endedAt && path !== "/sign-in") dispatch({ type: "endedSeen" });
   }, [state.endedAt, address, path, dispatch]);
 
+  const settleSession = useRef<() => Promise<void>>(() => Promise.resolve()); // `uncover`, set below
   const channel = useRef<BroadcastChannel | null>(null);
   useEffect(() => {
     if (typeof BroadcastChannel === "undefined") return;
@@ -866,12 +867,24 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
     channel.current = opened;
     opened.onmessage = (message: MessageEvent<unknown>) => {
       if (message.data === GUEST_WORK_GONE) {
-        const { mode, guestWork, learnerId } = latest.current;
-        if (mode === "guest") {
-          forgetAccount(latest.current.endedAt ?? undefined); // what this tab had of the guest work goes too, or its next save would bring it back
-          router.current.navigate("/");
-          void api.getSession().then((session) => (session.signedIn && session.learnerId ? openProfile(session.learnerId) : undefined), () => undefined);
-        } else if (guestWork && learnerId) void openProfile(learnerId); // asked here too, and answered there
+        const { mode, guestWork, endedAt } = latest.current;
+        if (mode === "profile") {
+          // Asked here too, and answered there. A hidden tab asks whose session it is when it is next seen.
+          if (guestWork && document.visibilityState !== "hidden") void settleSession.current();
+          return;
+        }
+        // What this tab had of the guest work goes too, or its next save would bring it back.
+        forgetAccount(endedAt ?? undefined);
+        if (mode === "pending") dispatch({ type: "mode", mode });
+        else router.current.navigate("/");
+        void api.getSession().then(
+          (session) => {
+            if (latest.current.mode === "profile") return;
+            if (session.profiles === "available" && session.signedIn && session.learnerId) void openProfile(session.learnerId);
+            else dispatch({ type: "mode", mode: session.profiles === "available" ? "guest" : "unavailable" });
+          },
+          () => mode !== "guest" && dispatch({ type: "mode", mode: "unavailable" }),
+        );
         return;
       }
       if (message.data !== SIGNED_OUT || account.current === null) return;
@@ -883,7 +896,7 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
       channel.current = null;
       opened.close();
     };
-  }, [api, forgetAccount, openProfile]);
+  }, [api, dispatch, forgetAccount, openProfile]);
 
   /** Only the newest question of whose session it is may show the record: the answer to an older one may be out of date. */
   const coverCheck = useRef(0);
@@ -903,6 +916,8 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
     if (check !== coverCheck.current || account.current !== opened || latest.current.mode !== "profile") return;
     if (session.signedIn && session.learnerId === opened.learnerId) {
       dispatch({ type: "cover", cover: null });
+      // Asked about in another tab too, and answered there: the record has the work now, or the browser no longer does.
+      if (latest.current.guestWork && !workOf(store.load().value)) await openProfile(opened.learnerId);
       return;
     }
     if (!session.signedIn && opened.queue.size() > 0) {
@@ -912,7 +927,8 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
     forgetAccount();
     router.current.navigate("/");
     if (session.signedIn && session.learnerId) await openProfile(session.learnerId);
-  }, [api, dispatch, forgetAccount, openProfile, sessionEnded]);
+  }, [api, dispatch, forgetAccount, openProfile, sessionEnded, store]);
+  settleSession.current = uncover;
 
   useEffect(() => {
     const save = () => {
@@ -1384,7 +1400,10 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
       async addGuestWork() {
         const opened = account.current;
         const guest = store.load().value;
-        if (!opened || !guest) return null;
+        if (!opened || !guest) {
+          dispatch({ type: "guestWorkSeen" }); // it is gone already
+          return null;
+        }
         const record = guestRecordOf(guest);
         const sent = JSON.stringify(record);
         if (importTry.current?.sent !== sent) importTry.current = { writeId: newId(), sent };

@@ -61,17 +61,20 @@ public sealed class ImportTests(ProfilesApiFactory factory) : IClassFixture<Prof
         seedless["instance"]!.AsObject().Remove("seed");
         var (other, _) = await client.QuestionAsync("other", "22", 3);
         other["instance"]!["a"] = 99; // not the question its identity gives now
+        var (partial, _) = await client.QuestionAsync("partial", "22", 3);
+        partial["instance"]!.AsObject().Remove("a");
+        partial["instance"]!["b"] = 99;
         var (timeless, _) = await client.QuestionAsync("timeless", "22", 4);
         timeless["startedAt"] = "yesterday";
         var (twin, _) = await client.QuestionAsync("good", "23", 5);
         var run = await client.RunAsync("r1", 6, answers: 1);
         run["questions"]!.AsArray().RemoveAt(0);
         var guest = Guest(
-            deliveries: [good, unknown, seedless, other, timeless, twin, 7, null],
+            deliveries: [good, unknown, seedless, other, partial, timeless, twin, 7, null],
             views: [View(Lesson, 0), View("no-such-lesson", 0), new JsonObject { ["lessonId"] = 3 }],
             runs: [run, "nonsense"]);
 
-        Assert.Equal((2, 11), await ImportAsync(client, guest));
+        Assert.Equal((2, 12), await ImportAsync(client, guest));
 
         var record = await RecordAsync(client);
         Assert.Equal("good", (string?)Assert.Single(Items(record, "deliveries"))["id"]);
@@ -152,6 +155,92 @@ public sealed class ImportTests(ProfilesApiFactory factory) : IClassFixture<Prof
         Assert.Equal(before.ToJsonString(), (await RecordAsync(client)).ToJsonString());
     }
 
+    /// <summary>The answer to the first import was lost, and the learner went on as a guest before adding the work again.</summary>
+    [Fact]
+    public async Task What_the_guest_has_done_since_an_earlier_import_is_added_to_it()
+    {
+        using var client = await SignedInAsync();
+        var (question, sum) = await client.QuestionAsync("d1", "22", 0);
+        question["events"] = new JsonArray(Answer("s1", $"{sum + 1}", "incorrect"), Step(0, reveals: false));
+        var run = await client.RunAsync("r1", 1, answers: 1);
+        Assert.Equal((2, 0), await ImportAsync(client, Guest([question], runs: [run], current: "d1", draft: "4")));
+
+        question["events"]!.AsArray().Add((JsonNode)Answer("s2", $"{sum}", "incorrect"));
+        var guest = Guest([question], runs: [await client.RunAsync("r1", 1, answers: 3)], current: "d1");
+        guest["result"] = new JsonObject { ["submissionId"] = "s2" };
+        Assert.Equal((2, 0), await ImportAsync(client, guest));
+        var record = await RecordAsync(client);
+
+        Assert.Equal(["submission", "support", "submission"], Events(record, "d1").Select(e => (string?)e!["type"]));
+        Assert.Equal("correct", (string?)Events(record, "d1")[2]!["status"]);
+        Assert.Equal(("d1", "correct"), ((string?)record["currentDeliveryId"], (string?)record["shownResult"]!["status"]));
+        Assert.Equal(["d1"], record["session"]!["current"]!.AsArray().Select(id => (string?)id));
+        var imported = Assert.Single(Items(record, "checkRuns"));
+        Assert.Equal((4, 4), ((int)imported["position"]!, imported["deliveries"]!.AsArray().Count));
+        Assert.Equal([1, 1, 1, 0], imported["deliveries"]!.AsArray().Select(d => d!["events"]!.AsArray().Count));
+
+        Assert.Equal((0, 0), await ImportAsync(client, guest));
+        Assert.Equal(record.ToJsonString(), (await RecordAsync(client)).ToJsonString());
+    }
+
+    [Fact]
+    public async Task A_session_finished_since_an_earlier_import_has_the_questions_of_both()
+    {
+        using var client = await SignedInAsync();
+        var (first, sum) = await client.QuestionAsync("d1", "22", 0);
+        first["events"] = new JsonArray(Answer("s1", $"{sum}", "correct"));
+        await ImportAsync(client, Guest([first], current: "d1"));
+        var (second, _) = await client.QuestionAsync("d2", "23", 1);
+        second["events"] = new JsonArray(Answer("s2", "1", "incorrect"));
+        var guest = Guest([first, second]);
+        guest["session"] = new JsonObject
+        {
+            ["current"] = new JsonArray(),
+            ["last"] = new JsonObject { ["finishedAt"] = At(2), ["questions"] = new JsonArray(new JsonObject { ["id"] = "d1" }, new JsonObject { ["id"] = "d2" }) },
+        };
+
+        Assert.Equal((1, 0), await ImportAsync(client, guest));
+
+        var session = (await RecordAsync(client))["session"]!;
+        Assert.Empty(session["current"]!.AsArray());
+        Assert.Equal(["d1", "d2"], session["last"]!["questions"]!.AsArray().Select(q => (string?)q!["id"]));
+    }
+
+    /// <summary>Both the profile and the guest went on from the first import, so the learner is told that one was not added.</summary>
+    [Fact]
+    public async Task Work_that_the_profile_has_gone_on_with_in_its_own_way_is_left_out_and_counted()
+    {
+        using var client = await SignedInAsync();
+        var (question, sum) = await client.QuestionAsync("d1", "22", 0);
+        Assert.Equal((2, 0), await ImportAsync(client, Guest([question], runs: [await client.RunAsync("r1", 1, answers: 1)], current: "d1")));
+        await SubmitAsync(client, "d1", "own-answer");
+        await SubmitAsync(client, "r1-2", "own-check-answer");
+        var before = await RecordAsync(client);
+
+        question["events"] = new JsonArray(Answer("s1", $"{sum}", "correct"));
+        Assert.Equal((0, 2), await ImportAsync(client, Guest([question], runs: [await client.RunAsync("r1", 1, answers: 2)], current: "d1")));
+
+        Assert.Equal(before.ToJsonString(), (await RecordAsync(client)).ToJsonString());
+
+        // And what the guest record had from the start is still there, behind the profile's own answers.
+        question["events"] = new JsonArray();
+        Assert.Equal((0, 0), await ImportAsync(client, Guest([question], runs: [await client.RunAsync("r1", 1, answers: 1)], current: "d1")));
+    }
+
+    [Fact]
+    public async Task A_check_the_import_ended_takes_nothing_more()
+    {
+        using var client = await SignedInAsync();
+        var questions = await client.CheckQuestionsAsync();
+        await WriteAsync(client, new { writeId = "w1", kind = "check-run", id = "own", checkId = Check, checkVersion = 1, skillId = Addition, questions, startedAt = At(20) });
+        Assert.Equal((1, 0), await ImportAsync(client, Guest(runs: [await client.RunAsync("r1", 1, answers: 1)])));
+
+        Assert.Equal((0, 1), await ImportAsync(client, Guest(runs: [await client.RunAsync("r1", 1, answers: 2)])));
+
+        var run = Items(await RecordAsync(client), "checkRuns").Single(r => (string?)r["id"] == "r1");
+        Assert.Equal((2, At(20)), ((int)run["position"]!, (string?)run["endedAt"]));
+    }
+
     [Fact]
     public async Task Two_tabs_adding_the_same_guest_record_at_once_add_it_once()
     {
@@ -225,7 +314,9 @@ public sealed class ImportTests(ProfilesApiFactory factory) : IClassFixture<Prof
     [InlineData("""{ "writeId": "w1" }""", HttpStatusCode.UnprocessableEntity, "invalid-write")]
     [InlineData("""{ "writeId": "w1", "guestRecord": [] }""", HttpStatusCode.UnprocessableEntity, "invalid-write")]
     [InlineData("""{ "writeId": "w1", "guestRecord": { "deliveries": {} } }""", HttpStatusCode.UnprocessableEntity, "invalid-write")]
-    [InlineData("""{ "guestRecord": {} }""", HttpStatusCode.UnprocessableEntity, "invalid-write")]
+    [InlineData("""{ "writeId": "w1", "guestRecord": {} }""", HttpStatusCode.UnprocessableEntity, "invalid-write")]
+    [InlineData("""{ "writeId": "w1", "guestRecord": { "deliveries": null } }""", HttpStatusCode.UnprocessableEntity, "invalid-write")]
+    [InlineData("""{ "guestRecord": { "deliveries": [] } }""", HttpStatusCode.UnprocessableEntity, "invalid-write")]
     [InlineData("""{ "writeId": """, HttpStatusCode.BadRequest, "invalid-request")]
     [InlineData("null", HttpStatusCode.BadRequest, "invalid-request")]
     public async Task A_malformed_request_is_refused(string body, HttpStatusCode status, string code)
@@ -289,6 +380,20 @@ public sealed class ImportTests(ProfilesApiFactory factory) : IClassFixture<Prof
         AssertJson(
             $$"""{ "current": ["{{Second}}"], "last": { "finishedAt": "{{At(1)}}", "questions": [{ "id": "{{First}}", "repeat": null, "events": 1 }] } }""",
             record["session"]);
+    }
+
+    /// <summary>"Finish practice" before any answer: the summary says that nothing was practised, not that nothing was finished.</summary>
+    [Fact]
+    public async Task A_session_finished_with_no_questions_is_still_the_last_one()
+    {
+        using var client = await SignedInAsync();
+        var (question, _) = await client.QuestionAsync("d1", "22", 0);
+        var guest = Guest(deliveries: [question]);
+        guest["session"] = new JsonObject { ["current"] = new JsonArray(), ["last"] = new JsonObject { ["finishedAt"] = At(3), ["questions"] = new JsonArray() } };
+
+        await ImportAsync(client, guest);
+
+        AssertJson($$"""{ "current": [], "last": { "finishedAt": "{{At(3)}}", "questions": [] } }""", (await RecordAsync(client))["session"]);
     }
 
     /// <summary>Spec 005: a finished session's summary does not change when its question is come back to and answered.</summary>
@@ -430,7 +535,12 @@ public sealed class ImportTests(ProfilesApiFactory factory) : IClassFixture<Prof
         var ahead = await client.RunAsync("switched-ahead", 4, answers: 2);
         ahead["switchAt"] = 5;
 
-        Assert.Equal((0, 5), await ImportAsync(client, Guest(runs: [skipped, swapped, early, version, ahead])));
+        var unread = await client.RunAsync("left-without-an-answer", 5, answers: 2);
+        unread["deliveries"]![1]!["events"]![0]!["originalText"] = "seven"; // the service reads no number in it
+        var unanswered = await client.RunAsync("finished-without-an-answer", 6, answers: 3);
+        unanswered["finishedAt"] = At(7);
+
+        Assert.Equal((0, 7), await ImportAsync(client, Guest(runs: [skipped, swapped, early, version, ahead, unread, unanswered])));
 
         var profile = await ProfileIdAsync(client);
         Assert.Equal(0, await factory.ReadAsync(db => db.Deliveries.CountAsync(d => d.ProfileId == profile)));
@@ -555,6 +665,12 @@ public sealed class ImportTests(ProfilesApiFactory factory) : IClassFixture<Prof
             },
         });
         Assert.Equal(HttpStatusCode.OK, saved.StatusCode);
+    }
+
+    private static async Task SubmitAsync(ProfileClient client, string deliveryId, string submissionId)
+    {
+        using var response = await client.PostAsync("/api/profile/submissions", new { deliveryId, submissionId, originalText = "1" });
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
 
     private static async Task WriteAsync(ProfileClient client, params object[] writes)

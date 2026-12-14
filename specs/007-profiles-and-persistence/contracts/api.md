@@ -76,9 +76,9 @@
 | `POST /api/profile/submissions` | `{ deliveryId, submissionId, originalText }` | 200 `ValidationResponse`, recorded as the delivery's event; a retry with the same `submissionId` returns the stored result; 422 `{ code }` when it is refused |
 | `PUT /api/profile/practice-state` | `{ baseSeq, state }` | 200 `{ seq }` when `baseSeq` is the stored number; otherwise 409 `stale-state` with `{ seq }`, and nothing is kept (R11); 422 `{ code }` when the state is refused |
 | `PUT /api/profile/check-runs/{runId}/resume` | `{ baseSeq, resume }` | As above |
-| `POST /api/profile/imports` | `{ writeId, guestRecord }` | 200 `{ added, leftOut }`; a retry with the same `writeId` returns the stored answer (R12); 413 `import-too-large`; 400 `invalid-request` for a body that is not JSON; 422 `invalid-write` for a record that is not a guest record |
+| `POST /api/profile/imports` | `{ writeId, guestRecord }` | 200 `{ added, leftOut }`; a retry with the same `writeId` returns the stored answer (R12); 413 `import-too-large`; 400 `invalid-request` for a body that is not JSON; 422 `invalid-write` for a record that is not a guest record, such as one without `deliveries` |
 
-- **What an import counts**: `added` and `leftOut` count practice questions, self-checks, and lesson views. A check counts once, with its questions. An item that an earlier import already added is in neither number.
+- **What an import counts**: `added` and `leftOut` count practice questions, self-checks, and lesson views. A check counts once, with its questions. An item that an earlier import already added is in neither number, unless the guest has gone on with it since: then it counts as added, or as left out when the profile has gone on with it too.
 - **A body over 2 MiB** is read to its end, up to 16 MiB, before the 413. A browser that is answered while it still sends reports a lost connection instead.
 
 ### `Write`

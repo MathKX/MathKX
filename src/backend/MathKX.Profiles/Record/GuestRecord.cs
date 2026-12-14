@@ -40,6 +40,8 @@ public sealed class GuestRecord
     public static (GuestRecord? Record, string? Refusal) Read(JsonElement sent)
     {
         if (sent.ValueKind != JsonValueKind.Object
+            || !sent.TryGetProperty("deliveries", out var questionsSent)
+            || questionsSent.ValueKind != JsonValueKind.Array // every guest record has them, so without them this is something else
             || List(sent, "deliveries") is not { } deliveries
             || List(sent, "lessonViews") is not { } views
             || List(sent, "checkRuns") is not { } runs)

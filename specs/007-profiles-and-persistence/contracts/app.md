@@ -72,7 +72,8 @@ Focus moves to each step's heading. Errors are announced in a live region (FR-03
 - **Too large**: the guest record stays, and the dialog says so. "Add it to the profile" is then gone.
 - **Not added for another reason**: the guest record stays, and the dialog says so and offers to try again, with the same write ID.
 - **Decide later**: after either failure, a third button closes the dialog and keeps the guest record. The learner is asked again after the next sign-in or reload.
-- **Other tabs**: once the guest record is gone, a tab that still shows it forgets it, so its next save cannot bring it back.
+- **Other tabs**: once the guest record is gone, a tab that still shows it forgets it, so its next save cannot bring it back. A tab that still asks about it first asks `GET /api/session` whose session it is, and then loads the record again.
+- **Covered like the page**: while the app checks whose session it is ("Modes"), the dialog is hidden and cannot be answered.
 
 ## Recovery (US3)
 

@@ -1,6 +1,6 @@
 // "Add it to the profile" or "Don't add it" (specs/007 US4, FR-028, SC-004; contracts/app.md "Guest work on sign-in"; T062).
 // What the service makes of an import is tested in the backend (ImportTests.cs). Setup's part comes with its screens (T041).
-import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "../src/App";
@@ -12,6 +12,7 @@ import { createFakeApi } from "./fakeApi";
 import { at, beforeThisFeature, checkRun, correct, delivery, ended } from "./records";
 
 const ID = "MKX-7K3P9QXD";
+const OTHER = "MKX-22222222";
 
 /** Every tab of the browser, as `BroadcastChannel` connects them. */
 class Channel {
@@ -38,7 +39,14 @@ afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
   Channel.open = [];
+  seen("visible", false);
 });
+
+/** The tab is hidden, or seen again. */
+function seen(state: "hidden" | "visible", tell = true) {
+  Object.defineProperty(document, "visibilityState", { configurable: true, get: () => state });
+  if (tell) act(() => void document.dispatchEvent(new Event("visibilitychange")));
+}
 
 const guest = (over: Partial<PersistedState> = {}) =>
   ({
@@ -232,6 +240,95 @@ describe("signing in with guest work in the browser", () => {
     await waitFor(() => expect(screen.getAllByText("Signed in")).toHaveLength(2)); // the other tab is the learner's too now
     expect(workOf(kept())).toBeNull();
     expect(screen.queryByTestId("import-prompt")).toBeNull();
+  });
+});
+
+describe("the prompt and whose session it is", () => {
+  const signedIn = () => createFakeApi({ profiles: { learnerId: ID } });
+
+  it("is hidden with the rest of the page until the service has said who is signed in", async () => {
+    keep(guest());
+    const api = signedIn();
+    render(<App api={api} initialPath="/" />);
+    const prompt = await screen.findByTestId("import-prompt");
+    expect(prompt.closest(".mkx-covered")).toBeNull();
+
+    seen("hidden");
+    api.fail.add("getSession");
+    seen("visible");
+
+    const retry = await screen.findByTestId("cover-failed");
+    expect(screen.getByTestId("import-prompt").closest(".mkx-covered")).not.toBeNull();
+    api.fail.clear();
+    await userEvent.setup().click(within(retry).getByRole("button"));
+    await waitFor(() => expect(screen.getByTestId("import-prompt").closest(".mkx-covered")).toBeNull());
+  });
+
+  it("goes when the tab is seen again and the work has been dealt with elsewhere", async () => {
+    keep(guest());
+    const api = signedIn();
+    render(<App api={api} initialPath="/" />);
+    await screen.findByTestId("import-prompt");
+
+    seen("hidden");
+    window.localStorage.removeItem(STORAGE_KEY);
+    api.record.deliveries = [delivery({ id: "g1", events: [correct(8)] })];
+    seen("visible");
+
+    await screen.findByTestId("lesson-list");
+    expect(screen.queryByTestId("import-prompt")).toBeNull();
+    await userEvent.setup().click(screen.getByText("My work"));
+    expect(await screen.findAllByTestId("record-item")).toHaveLength(1); // the record was read again
+  });
+
+  it("never shows another learner's record as this one's when the work is dealt with in another tab", async () => {
+    keep(guest());
+    const api = signedIn();
+    const mine = render(<App api={api} initialPath="/record" />);
+    const stale = render(<App api={api} initialPath="/record" />);
+    await waitFor(() => expect(screen.getAllByTestId("import-prompt")).toHaveLength(2));
+    api.signInAs(OTHER); // in a third tab
+    api.record.deliveries = [delivery({ id: "theirs", events: [correct(8)] })];
+    const before = api.calls.length;
+
+    await userEvent.setup().click(within(mine.container).getByTestId("import-discard"));
+
+    await waitFor(() => expect(api.calls.slice(before).filter((c) => /getSession|getRecord/.test(c))).toEqual(["getSession", "getRecord"]));
+    await within(stale.container).findByTestId("lesson-list");
+    await userEvent.setup().click(within(stale.container).getByText("My work"));
+    await within(stale.container).findByText(`Signed in as ${OTHER}`);
+    expect(stale.container.textContent).not.toContain(ID);
+  });
+
+  it("takes the work from a tab that could not reach the service at first, too", async () => {
+    keep(guest());
+    const api = signedIn();
+    api.fail.add("getSession");
+    const offline = render(<App api={api} initialPath="/record" />);
+    await waitFor(() => expect(within(offline.container).getAllByTestId("record-item")).toHaveLength(2));
+    api.fail.clear();
+    const mine = render(<App api={api} initialPath="/" />);
+    api.fail.add("getSession"); // and still cannot
+
+    await userEvent.setup().click(await within(mine.container).findByTestId("import-discard"));
+    await userEvent.setup().click(within(offline.container).getByRole("button", { name: "Norsk bokmål" }));
+
+    expect(workOf(kept())).toBeNull();
+    expect(within(offline.container).queryByTestId("record-item")).toBeNull();
+  });
+});
+
+describe("guest work that is not as the app writes it", () => {
+  it("does not keep the learner from their profile, and only what can be read is sent", async () => {
+    keep(guest({ lessonViews: [null, 3] as never, checkRuns: "none" as never, ladder: undefined as never }));
+    const { api, user } = await signIn();
+    const imports = vi.spyOn(api.record, "importGuest");
+
+    expect((await screen.findByTestId("import-work")).textContent).toBe("This browser has 2 questions, done without being signed in.");
+    await user.click(screen.getByTestId("import-add"));
+
+    await screen.findByTestId("lesson-list");
+    expect(imports.mock.calls[0]![1]).toMatchObject({ lessonViews: [], checkRuns: [], ladder: { current: null, pending: null } });
   });
 });
 

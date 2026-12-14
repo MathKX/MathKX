@@ -71,7 +71,7 @@ public sealed class GuestImporter(
         var import = new Import(profileId, writeId, RecordRules.Stored(time.GetUtcNow()));
         var questions = record.Deliveries.Select(GuestRecord.As<GuestDelivery>).ToList();
         var runs = record.CheckRuns.Select(GuestRecord.As<GuestRun>).ToList();
-        await FindKnownAsync(import, questions, runs, cancellationToken);
+        await FindKnownAsync(import, questions, runs, record.LessonViews.Select(GuestRecord.As<GuestLessonView>).ToList(), cancellationToken);
 
         var deliveries = questions.Select(d => PracticeQuestion(import, d)).OfType<DeliveryRow>().ToList();
         var checks = runs.Select(r => Check(import, r)).OfType<Placed>().ToList();
@@ -81,10 +81,10 @@ public sealed class GuestImporter(
         await MergePracticeAsync(import, record.Practice, deliveries, cancellationToken);
 
         await InsertAsync(checks.Select(c => c.Run), r => r.StartedAt, cancellationToken);
-        await InsertAsync(deliveries.Concat(checks.SelectMany(c => c.Questions)), d => d.StartedAt, cancellationToken);
+        await InsertAsync(deliveries.Concat(checks.SelectMany(c => c.Questions)).Concat(import.Reached), d => d.StartedAt, cancellationToken);
         await InsertAsync(views, v => v.At, cancellationToken);
 
-        var result = new ImportResult(deliveries.Count + checks.Count + views.Count, import.LeftOut);
+        var result = new ImportResult(deliveries.Count + checks.Count + views.Count + import.Extended.Count + import.ExtendedRuns, import.LeftOut);
         db.AppliedWrites.Add(new AppliedWriteRow
         {
             ProfileId = profileId,
@@ -106,12 +106,26 @@ public sealed class GuestImporter(
 
         public DateTimeOffset Now { get; } = now;
 
-        /// <summary>The delivery and run IDs that are taken, each with whether an earlier import brought it.</summary>
-        public Dictionary<string, bool> Deliveries { get; } = new(StringComparer.Ordinal);
+        /// <summary>The profile's deliveries that the guest record names, or that belong to a run it names.</summary>
+        public Dictionary<string, DeliveryRow> Deliveries { get; } = new(StringComparer.Ordinal);
 
-        public Dictionary<string, bool> Runs { get; } = new(StringComparer.Ordinal);
+        /// <summary>The profile's runs that the guest record names.</summary>
+        public Dictionary<string, CheckRunRow> Runs { get; } = new(StringComparer.Ordinal);
+
+        /// <summary>The delivery and run IDs this import has used.</summary>
+        public HashSet<string> Used { get; } = new(StringComparer.Ordinal);
+
+        public HashSet<string> UsedRuns { get; } = new(StringComparer.Ordinal);
 
         public HashSet<(string Lesson, string Language, DateTimeOffset At)> Views { get; } = [];
+
+        /// <summary>Practice questions from an earlier import that were gone on with since.</summary>
+        public List<DeliveryRow> Extended { get; } = [];
+
+        /// <summary>The same for check runs, and the questions they have reached since.</summary>
+        public int ExtendedRuns { get; set; }
+
+        public List<DeliveryRow> Reached { get; } = [];
 
         public int LeftOut { get; set; }
     }
@@ -120,48 +134,68 @@ public sealed class GuestImporter(
 
     /// <summary>
     /// What the profile has already. The answer to an import can be lost and the page closed, so the same guest record can
-    /// come again with another write ID. What an earlier import brought is then neither added again nor counted as left out.
+    /// come again with another write ID, and by then the learner may have gone on as a guest. What an earlier import
+    /// brought is neither added again nor counted as left out, and what was done since is added to it.
     /// </summary>
-    private async Task FindKnownAsync(Import import, List<GuestDelivery?> questions, List<GuestRun?> runs, CancellationToken cancellationToken)
+    private async Task FindKnownAsync(Import import, List<GuestDelivery?> questions, List<GuestRun?> runs, IReadOnlyList<GuestLessonView?> views, CancellationToken cancellationToken)
     {
         var ids = questions.Concat(runs.SelectMany(r => r?.Deliveries ?? [])).Select(d => d?.Id).Where(RecordRules.IsId).Distinct().ToArray();
-        var known = await db.Deliveries.Where(d => d.ProfileId == import.ProfileId && ids.Contains(d.Id))
-            .Select(d => new { d.Id, d.Provenance }).ToListAsync(cancellationToken);
-        known.ForEach(d => import.Deliveries[d.Id] = d.Provenance == RecordRules.GuestImport);
-
         var runIds = runs.Select(r => r?.Id).Where(RecordRules.IsId).Distinct().ToArray();
-        var knownRuns = await db.CheckRuns.Where(r => r.ProfileId == import.ProfileId && runIds.Contains(r.Id))
-            .Select(r => new { r.Id, r.Provenance }).ToListAsync(cancellationToken);
-        knownRuns.ForEach(r => import.Runs[r.Id] = r.Provenance == RecordRules.GuestImport);
+        var known = await db.Deliveries
+            .Where(d => d.ProfileId == import.ProfileId && (ids.Contains(d.Id) || runIds.Contains(d.CheckRunId)))
+            .ToListAsync(cancellationToken);
+        known.ForEach(d => import.Deliveries[d.Id] = d);
 
-        var views = await db.LessonViews.Where(v => v.ProfileId == import.ProfileId && v.Provenance == RecordRules.GuestImport)
-            .Select(v => new { v.LessonId, v.Language, v.At }).ToListAsync(cancellationToken);
-        views.ForEach(v => import.Views.Add((v.LessonId, v.Language, v.At)));
+        var knownRuns = await db.CheckRuns.Where(r => r.ProfileId == import.ProfileId && runIds.Contains(r.Id)).ToListAsync(cancellationToken);
+        knownRuns.ForEach(r => import.Runs[r.Id] = r);
+
+        var times = views.Select(v => RecordRules.Time(v?.At)).OfType<DateTimeOffset>().Distinct().ToArray();
+        if (times.Length > 0)
+        {
+            var knownViews = await db.LessonViews
+                .Where(v => v.ProfileId == import.ProfileId && v.Provenance == RecordRules.GuestImport && times.Contains(v.At))
+                .Select(v => new { v.LessonId, v.Language, v.At }).ToListAsync(cancellationToken);
+            knownViews.ForEach(v => import.Views.Add((v.LessonId, v.Language, v.At)));
+        }
     }
 
+    /// <summary>The question as a new row, or <c>null</c> when there is none to add.</summary>
     private DeliveryRow? PracticeQuestion(Import import, GuestDelivery? sent)
     {
-        if (RecordRules.IsId(sent?.Id) && import.Deliveries.TryGetValue(sent!.Id!, out var before) && before)
-        {
-            return null;
-        }
-
-        if (Question(import, sent, RecordRules.Practice) is not { } row)
+        if (Question(import, sent, RecordRules.Practice) is not { } row || !import.Used.Add(row.Id))
         {
             import.LeftOut++;
             return null;
         }
 
-        import.Deliveries[row.Id] = false; // once in the record
-        return row;
+        if (!import.Deliveries.TryGetValue(row.Id, out var before))
+        {
+            return row;
+        }
+
+        if (!IsSameImported(before, row) || DeliveryEvents.Later(before.Events, row.Events) is not { } later)
+        {
+            import.LeftOut++; // another question, or one the profile has gone on with in its own way
+        }
+        else if (later.Count > 0)
+        {
+            before.Events = DeliveryEvents.Append(before.Events, later);
+            import.Extended.Add(before);
+        }
+
+        return null;
     }
+
+    private static bool IsSameImported(DeliveryRow before, DeliveryRow sent) =>
+        before.Provenance == RecordRules.GuestImport
+        && (before.Purpose, before.CheckRunId, before.Position, before.DefinitionId, before.DefinitionVersion, before.Seed)
+            == (sent.Purpose, sent.CheckRunId, sent.Position, sent.DefinitionId, sent.DefinitionVersion, sent.Seed);
 
     /// <summary>The question with its events, or <c>null</c> when it cannot be placed.</summary>
     private DeliveryRow? Question(Import import, GuestDelivery? sent, string purpose)
     {
         if (sent is not { Id: { } id, Instance: { DefinitionId: { } definition } shown }
             || !RecordRules.IsId(id)
-            || import.Deliveries.ContainsKey(id)
             || RecordRules.Time(sent.StartedAt) is not { } startedAt
             || resolver.Resolve(definition, shown.Version, shown.Seed) is not { } instance
             || !IsWhatWasShown(shown, instance))
@@ -183,8 +217,7 @@ public sealed class GuestImporter(
 
     /// <summary>An answer is never judged against a question the learner did not see, should its identity now give another.</summary>
     private static bool IsWhatWasShown(GuestQuestion shown, Instance instance) =>
-        shown.A is null
-        || (shown.Form ?? QuestionForms.Addition, shown.A, shown.B, shown.C, shown.D) == (instance.Form, instance.A, instance.B, instance.C, instance.D);
+        (shown.Form ?? QuestionForms.Addition, shown.A, shown.B, shown.C, shown.D) == (instance.Form, instance.A, instance.B, instance.C, instance.D);
 
     /// <summary>The events in their order, each the service's own version. One that says nothing it can place is dropped.</summary>
     private JsonArray EventsOf(Import import, Instance instance, IReadOnlyList<JsonElement> sent)
@@ -218,26 +251,75 @@ public sealed class GuestImporter(
         return events;
     }
 
+    /// <summary>The run as new rows, or <c>null</c> when there is none to add.</summary>
     private Placed? Check(Import import, GuestRun? sent)
     {
-        if (RecordRules.IsId(sent?.Id) && import.Runs.TryGetValue(sent!.Id!, out var before) && before)
-        {
-            return null;
-        }
-
-        if (Run(import, sent) is not { } placed)
+        if (Run(import, sent) is not { } placed
+            || import.UsedRuns.Contains(placed.Run.Id)
+            || placed.Questions.Any(q => import.Used.Contains(q.Id)))
         {
             import.LeftOut++;
             return null;
         }
 
-        import.Runs[placed.Run.Id] = false;
-        foreach (var question in placed.Questions)
+        import.UsedRuns.Add(placed.Run.Id);
+        import.Used.UnionWith(placed.Questions.Select(q => q.Id));
+        if (import.Runs.TryGetValue(placed.Run.Id, out var before))
         {
-            import.Deliveries[question.Id] = false;
+            GoOn(import, before, placed);
+            return null;
+        }
+
+        if (placed.Questions.Any(q => import.Deliveries.ContainsKey(q.Id)))
+        {
+            import.LeftOut++;
+            return null;
         }
 
         return placed;
+    }
+
+    /// <summary>
+    /// A run that is in the profile already takes what the guest has done in it since. When the profile has gone on with it
+    /// too, or it is over, nothing more fits, and it counts as left out.
+    /// </summary>
+    private static void GoOn(Import import, CheckRunRow run, Placed sent)
+    {
+        var known = import.Deliveries.Values.Where(d => d.CheckRunId == run.Id).OrderBy(d => d.Position).ToList();
+        var pairs = known.Zip(sent.Questions, (before, now) => (Before: before, Now: now, Later: DeliveryEvents.Later(before.Events, now.Events))).ToList();
+        var hasMore = sent.Questions.Count > known.Count
+            || sent.Run.Position > run.Position
+            || (sent.Run.IsOver && !run.IsOver)
+            || (sent.Run.SwitchAt is not null && run.SwitchAt is null)
+            || pairs.Exists(p => p.Later is not { Count: 0 });
+        if (run.Provenance == RecordRules.GuestImport && !hasMore)
+        {
+            return;
+        }
+
+        if (run.Provenance != RecordRules.GuestImport
+            || run.IsOver
+            || known.Count > sent.Questions.Count
+            || run.Position > sent.Run.Position
+            || (run.SwitchAt is not null && run.SwitchAt != sent.Run.SwitchAt)
+            || pairs.Exists(p => !IsSameImported(p.Before, p.Now)
+                || p.Later is null
+                || DeliveryEvents.Count(p.Before.Events, untilAnswered: false) > DeliveryEvents.Count(p.Now.Events, untilAnswered: false)))
+        {
+            import.LeftOut++;
+            return;
+        }
+
+        foreach (var (before, _, later) in pairs.Where(p => p.Later!.Count > 0))
+        {
+            before.Events = DeliveryEvents.Append(before.Events, later!);
+        }
+
+        (run.Position, run.SwitchAt, run.FinishedAt, run.EndedAt, run.Resume) =
+            (sent.Run.Position, sent.Run.SwitchAt, sent.Run.FinishedAt, sent.Run.EndedAt, sent.Run.Resume);
+        run.ResumeSeq++;
+        import.Reached.AddRange(sent.Questions.Skip(known.Count));
+        import.ExtendedRuns++;
     }
 
     /// <summary>The run with the questions it reached, or <c>null</c> when it is not a run of a check as it was authored.</summary>
@@ -245,7 +327,6 @@ public sealed class GuestImporter(
     {
         if (sent is not { CheckId: { } checkId, Questions: { } asked }
             || !RecordRules.IsId(sent.Id)
-            || import.Runs.ContainsKey(sent.Id!)
             || RecordRules.Time(sent.StartedAt) is not { } startedAt
             || !catalog.TryGetCheck(checkId, sent.CheckVersion, out var check)
             || check.Skill != sent.SkillId
@@ -279,6 +360,12 @@ public sealed class GuestImporter(
             row.CheckRunId = sent.Id;
             row.Position = index + 1;
             questions.Add(row);
+        }
+
+        // A question is left only when it is answered or skipped, and the answers are judged again here.
+        if (questions.Take(finishedAt is null ? sent.Position - 1 : questions.Count).Any(q => !DeliveryEvents.HasAnswer(q.Events)))
+        {
+            return null;
         }
 
         var run = new CheckRunRow
@@ -352,6 +439,7 @@ public sealed class GuestImporter(
     /// <summary>One unfinished run per skill: <see cref="ImportMerge"/> says which ones end, the profile's and the import's alike.</summary>
     private async Task EndOlderRunsAsync(Guid profileId, List<CheckRunRow> imported, CancellationToken cancellationToken)
     {
+        await db.SaveChangesAsync(cancellationToken); // a run that was gone on with may be over now
         var unfinished = await db.CheckRuns.Where(r => r.ProfileId == profileId && r.FinishedAt == null && r.EndedAt == null).ToListAsync(cancellationToken);
         var ended = ImportMerge.RunsToEnd(
             unfinished.Select(r => new UnfinishedRun(r.Id, r.SkillId, r.StartedAt, IsGuests: false))
@@ -368,24 +456,33 @@ public sealed class GuestImporter(
 
     /// <summary>
     /// Practice's question in progress and session. The screen is the one whose question goes on (FR-030), and the profile's
-    /// when neither has one. The sessions become one, so the next finish counts the questions of both.
+    /// when neither has one. The sessions become one, so the next finish counts the questions of both. What an earlier
+    /// import brought, and is as it was, has its place in the profile's state already.
     /// </summary>
     private async Task MergePracticeAsync(Import import, GuestPractice? sent, List<DeliveryRow> added, CancellationToken cancellationToken)
     {
-        if (sent is null || added.Count == 0)
+        var changed = added.Concat(import.Extended).ToDictionary(d => d.Id, StringComparer.Ordinal);
+        if (sent is null || changed.Count == 0)
         {
             return;
         }
 
+        var placed = import.Deliveries.Values
+            .Where(d => d.Provenance == RecordRules.GuestImport && d.Purpose == RecordRules.Practice)
+            .Concat(added)
+            .ToDictionary(d => d.Id, StringComparer.Ordinal);
+
         var row = await db.PracticeStates.FindAsync([import.ProfileId], cancellationToken);
         var own = row is null ? null : JsonSerializer.Deserialize<PracticeState>(row.State, JsonSerializerOptions.Web);
-        var guests = StateOf(sent, added.ToDictionary(d => d.Id, StringComparer.Ordinal));
+        var guests = StateOf(sent, changed, placed);
 
         var ownId = own?.CurrentDeliveryId ?? own?.Resumable?.DeliveryId;
         var ownQuestion = ownId is null ? null : await db.Deliveries.FindAsync([import.ProfileId, ownId], cancellationToken);
         var guestId = guests.CurrentDeliveryId ?? guests.Resumable?.DeliveryId;
-        var guestQuestion = added.Find(d => d.Id == guestId);
-        var merge = ImportMerge.Question(OpenOf(ownQuestion), OpenOf(guestQuestion));
+        var guestQuestion = guestId is null ? null : changed[guestId];
+        var merge = guestQuestion is not null && guestQuestion.Id == ownId
+            ? new QuestionMerge(ContinuesGuests: true, Closed: null) // the same question, gone on with
+            : ImportMerge.Question(OpenOf(ownQuestion), OpenOf(guestQuestion));
         if (new[] { ownQuestion, guestQuestion }.OfType<DeliveryRow>().FirstOrDefault(d => d.Id == merge.Closed) is { } closed
             && !DeliveryEvents.HasAnswer(closed.Events))
         {
@@ -394,10 +491,11 @@ public sealed class GuestImporter(
         }
 
         var screen = own is null || merge.ContinuesGuests ? guests : own;
+        var finished = (guests.Session?.Last?.Questions ?? []).Select(q => q!.Id).Except(sent.Session?.Current ?? []).ToHashSet();
         var state = screen with
         {
             Session = new PracticeSessionState(
-                [.. own?.Session?.Current ?? [], .. guests.Session?.Current ?? []],
+                (own?.Session?.Current ?? []).Where(id => !finished.Contains(id)).Concat(guests.Session?.Current ?? []).Distinct().ToList(),
                 new[] { own?.Session?.Last, guests.Session?.Last }.OfType<FinishedSession>().MaxBy(last => last.FinishedAt)),
         };
         var json = JsonSerializer.Serialize(state, JsonSerializerOptions.Web);
@@ -415,14 +513,18 @@ public sealed class GuestImporter(
     private static OpenQuestion? OpenOf(DeliveryRow? delivery) =>
         delivery is not null && DeliveryEvents.IsOpen(delivery.Events) ? new OpenQuestion(delivery.Id, delivery.StartedAt) : null;
 
-    /// <summary>The guest's practice state as the profile keeps one. What the app never makes, or names a question that was not added, is left out.</summary>
-    private PracticeState StateOf(GuestPractice sent, Dictionary<string, DeliveryRow> added)
+    /// <summary>
+    /// The guest's practice state as the profile keeps one. What the app never makes, or names a question that was not
+    /// added, is left out. <paramref name="added"/> has the questions this import changed, and <paramref name="placed"/>
+    /// also the ones an earlier import brought, which a finished session can name.
+    /// </summary>
+    private PracticeState StateOf(GuestPractice sent, Dictionary<string, DeliveryRow> added, Dictionary<string, DeliveryRow> placed)
     {
         var current = sent.CurrentDeliveryId is { } id && added.ContainsKey(id) ? id : null;
         var left = sent.Resumable is { DeliveryId: { } leftId } resumable && added.ContainsKey(leftId) ? resumable : null;
         var position = sent.Ladder?.Current;
         var pending = sent.Ladder?.Pending;
-        var session = (sent.Session?.Current ?? []).OfType<string>().Where(added.ContainsKey).Distinct().ToList();
+        var session = (sent.Session?.Current ?? []).OfType<string>().Where(placed.ContainsKey).Distinct().ToList();
         return new PracticeState(
             sent.SkillId is { } skill && catalog.Skills.ContainsKey(skill) ? skill : null,
             new PracticeLadder(
@@ -436,7 +538,7 @@ public sealed class GuestImporter(
             current is null ? -1 : StepOf(sent.ExplanationStep),
             current is null ? null : IdOf(sent.Result?.SubmissionId),
             left is null ? null : new ResumableQuestion(left.DeliveryId, DraftOf(left.Draft), left.HelpOpen, StepOf(left.HelpStep), left.ExplanationOpen, StepOf(left.ExplanationStep)),
-            new PracticeSessionState(session, FinishOf(sent.Session?.Last, session, added)));
+            new PracticeSessionState(session.Where(added.ContainsKey).ToList(), FinishOf(sent.Session?.Last, session, placed)));
     }
 
     /// <summary>
@@ -459,7 +561,8 @@ public sealed class GuestImporter(
                 q.Repeat is "requested" or "chance" ? q.Repeat : null,
                 DeliveryEvents.Count(added[q.Id!].Events, untilAnswered: sinceThen.Contains(q.Id!))))
             .ToList();
-        return questions.Count == 0 ? null : new FinishedSession(finishedAt, questions);
+        // A session can be finished with no questions in it, which is not the same as one whose questions were all left out.
+        return questions.Count == 0 && sent.Questions is { Count: > 0 } ? null : new FinishedSession(finishedAt, questions);
     }
 
     private bool IsDefinition(string? id, int version) => id is not null && catalog.TryGetDefinition(id, version, out _);
