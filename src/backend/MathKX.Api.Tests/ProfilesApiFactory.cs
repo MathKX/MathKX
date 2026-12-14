@@ -34,6 +34,9 @@ public class ProfilesApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     /// <summary>Runs inside a setup's confirmation, after the profile is inserted.</summary>
     public Action? AfterProfileCreated { get; set; }
 
+    /// <summary>Runs once, right after the next password was checked and before anything is done with the answer.</summary>
+    public Action? AfterNextPasswordCheck { get; set; }
+
     public async Task InitializeAsync()
     {
         _connectionString = await ProfilesPostgres.CreateDatabaseAsync();
@@ -76,7 +79,11 @@ public class ProfilesApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         public PasswordVerificationResult VerifyHashedPassword(Profile user, string hashedPassword, string providedPassword)
         {
             Interlocked.Increment(ref factory._passwordChecks);
-            return inner.VerifyHashedPassword(user, hashedPassword, providedPassword);
+            var result = inner.VerifyHashedPassword(user, hashedPassword, providedPassword);
+            var after = factory.AfterNextPasswordCheck;
+            factory.AfterNextPasswordCheck = null;
+            after?.Invoke();
+            return result;
         }
     }
 

@@ -62,9 +62,7 @@ public static class SetupEndpoints
             AcceptOutcome.Accepted accepted => Results.Json(
                 new SetupAcceptedDto(accepted.SetupToken, accepted.RecoveryCodes),
                 statusCode: StatusCodes.Status201Created),
-            AcceptOutcome.Refused refused => Problems.BadRequest(refused.Code, refused.Code == PasswordPolicy.TooShort
-                ? "The password must have at least 8 characters."
-                : "That password is too common."),
+            AcceptOutcome.Refused refused => Problems.PasswordRefused(refused.Code),
             _ => Problems.NotFound("setup-expired", "This setup has expired. Start again."),
         };
     }

@@ -62,7 +62,7 @@ Focus moves to each step's heading. Errors are announced in a live region (FR-03
 - **Saving**: a failed write shows spec 002's "could not be saved" notice and retries (R11). A write the service refuses is not retried; one sentence says that some work could not be saved, and the rest goes on.
 - **Signed out on the server** (401): the app says "You were signed out." and offers "Sign in". After signing in, it sends what was not saved, reloads the record, and returns to the same route. Until that work is saved, the record is not shown, and "Try again" waits for it. Another learner starts at the lessons, because the route may name the first one's question or check.
 - **"My work", summaries, replay, and checks**: unchanged, from the in-memory record. Texts with "this browser" are guest-only (R10). "Clear my work" is replaced by "Download my work" and "Delete my profile" in settings.
-- **The app bar** shows "Signed in as MKX-…" and "Sign out". It does not show the ID on a page whose URL can be shared: there it says "Signed in". The ID shows on "My work", replay, the practice summary, and a check run.
+- **The app bar** shows "Signed in as MKX-…" and "Sign out". It does not show the ID on a page whose URL can be shared: there it says "Signed in". The ID shows on "My work", replay, the practice summary, a check run, and settings.
 
 ## Guest work on sign-in (US4)
 
@@ -77,7 +77,7 @@ Focus moves to each step's heading. Errors are announced in a live region (FR-03
 
 ## Recovery (US3)
 
-- **By recovery code**: the ID, the code, and a new password, then "Sign in with your new password".
+- **By recovery code**: the ID, the code, and a new password, then "Sign in with your new password". Without an answer, the app says that the password may have been changed, because only the answer may be lost.
 - **By email code**: the ID, "Send a code", the code, and a new password.
 - **"I don't know my ID"**: an address, then "If this address is on a profile, we have sent it a message."
 - **"I have neither"**: the honest sentence and "Create a new profile". Nothing suggests that support can help (FR-017).
@@ -86,7 +86,9 @@ Focus moves to each step's heading. Errors are announced in a live region (FR-03
 
 Each change asks for the password where the spec says so, and confirms before anything irreversible:
 - **Removing the email**: says email recovery will be lost, before confirming.
-- **New recovery codes**: shows them once, with the download.
+- **New recovery codes**: shows them once, with the download. The file has the warning but not the ID, which is the other half of what it takes.
+- **Password**: the current one and a new one. This device stays signed in.
+- **Sign out everywhere**: as signing out, it first waits for the queue, and it is never claimed unless the service confirms it. "Try again" is still everywhere.
 - **Delete my profile**: the confirmation says signing in within 7 days cancels it, that the live data is deleted after 7 days, and that backups that hold it expire within 7 more days (R9).
 - **Devices**: "2 devices" and each last-used date, and nothing more (FR-012).
 
