@@ -43,6 +43,16 @@ describe("the session client", () => {
     expect(calls).toEqual(["GET /api/session", "POST /api/session token-1", "GET /api/session"]);
   });
 
+  it("fetches a new token after a reset and after signing out everywhere, which end sessions", async () => {
+    const calls = serve((call) => (call.startsWith("GET") ? { status: 200, body: { profiles: "available", signedIn: false, csrf: "token" } } : { status: 204 }));
+    const api = await client();
+
+    await api.resetByCode("MKX-7K3P9QXD", "7K3P9-QXD24", "orchardlantern", "nb");
+    await api.endAllSessions();
+
+    expect(calls).toEqual(["GET /api/session", "POST /api/recovery/code token", "GET /api/session", "POST /api/profile/sessions/end-all token", "GET /api/session"]);
+  });
+
   it("fetches one new token after a 401, but none after a sign-in that does not match", async () => {
     let code = "no-match";
     const calls = serve((call) => (call.startsWith("GET") ? { status: 200, body: { profiles: "available", signedIn: false, csrf: "token" } } : { status: 401, body: { code } }));

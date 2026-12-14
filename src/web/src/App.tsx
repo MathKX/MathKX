@@ -15,6 +15,7 @@ import { UNKNOWN } from "./components/math/MathExpr";
 import { LessonListPage } from "./pages/LessonListPage";
 import { LessonPage } from "./pages/LessonPage";
 import { PracticePage } from "./pages/PracticePage";
+import { RecoverPage } from "./pages/RecoverPage";
 import { RecordPage } from "./pages/RecordPage";
 import { ReplayPage } from "./pages/ReplayPage";
 import { SessionPage } from "./pages/SessionPage";
@@ -32,8 +33,10 @@ function Shell({ api }: { api?: PracticeApi }) {
     document.documentElement.lang = lang;
   }, [lang]);
   const matched = matchRoute(path);
-  // Sign-in is a guest's page, and settings a signed-in learner's: to anyone else, their address shows the lessons.
-  const notTheirs = (matched.name === "signIn" && state.mode !== "guest") || (matched.name === "settings" && state.mode !== "profile" && state.endedAt === null);
+  // Sign-in is a guest's page, as is a forgotten password, and settings a signed-in learner's: to anyone else, their
+  // address shows the lessons.
+  const signingIn = matched.name === "signIn" || matched.name === "recover";
+  const notTheirs = (signingIn && state.mode !== "guest") || (matched.name === "settings" && state.mode !== "profile" && state.endedAt === null);
   const route = notTheirs ? ({ name: "unknown" } as const) : matched;
 
   // The record is out of sight, not gone, while the service is asked whose session this is: the page keeps its place and
@@ -84,7 +87,7 @@ function Shell({ api }: { api?: PracticeApi }) {
           <SignOutFailed />
         ) : state.recordFailed ? (
           <RecordFailed />
-        ) : state.endedAt !== null && route.name !== "signIn" ? (
+        ) : state.endedAt !== null && !signingIn ? (
           <SessionEnded />
         ) : (
           <>
@@ -105,7 +108,8 @@ function Shell({ api }: { api?: PracticeApi }) {
                   {route.name === "check" ? <CheckStartPage key={route.checkId} checkId={route.checkId} {...(api ? { api } : {})} /> : null}
                   {route.name === "checkRun" ? <CheckRunPage key={route.runId} checkId={route.checkId} runId={route.runId} {...(api ? { api } : {})} /> : null}
                   {route.name === "signIn" ? <SignInPage /> : null}
-                  {route.name === "settings" ? <SettingsPage /> : null}
+                  {route.name === "recover" ? <RecoverPage /> : null}
+                  {route.name === "settings" ? <SettingsPage key={state.learnerId} /> : null}
                   {route.name === "unknown" ? <LessonListPage {...(api ? { api } : {})} /> : null}
                 </>
               )}

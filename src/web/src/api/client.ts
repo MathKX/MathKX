@@ -11,6 +11,7 @@ import {
   type PoolDto,
   type PracticeApi,
   type ProfileRecordDto,
+  type ProfileSettingsDto,
   type SessionDto,
   type SetupAcceptedDto,
   type SetupOfferDto,
@@ -151,6 +152,17 @@ export const practiceApi: PracticeApi = {
   },
   async signOut() {
     await send<void>("DELETE", "/api/session");
+    await renewToken();
+  },
+  async resetByCode(learnerId, recoveryCode, newPassword, language) {
+    await send<void>("POST", "/api/recovery/code", { learnerId, recoveryCode, newPassword, language });
+    await renewToken(); // this browser's session may have been one of those that ended
+  },
+  getSettings: () => request<ProfileSettingsDto>("/api/profile/settings"),
+  changePassword: (currentPassword, newPassword) => send<void>("POST", "/api/profile/password", { currentPassword, newPassword }),
+  newRecoveryCodes: (password) => send<{ recoveryCodes: string[] }>("POST", "/api/profile/recovery-codes", { password }),
+  async endAllSessions() {
+    await send<void>("POST", "/api/profile/sessions/end-all");
     await renewToken();
   },
   getRecord: () => request<ProfileRecordDto>("/api/profile/record"),

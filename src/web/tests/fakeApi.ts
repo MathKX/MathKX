@@ -199,7 +199,7 @@ const isBothSides = (definitionId: string) => definitionId.startsWith("algebra.b
 const isEquation = (definitionId: string) => definitionId.startsWith("algebra.one-step.") && !isProduct(definitionId);
 const isMissingPart = (definitionId: string) => definitionId.startsWith("numbers.number-bonds.");
 
-type Method = "getSkill" | "getInstance" | "getStep" | "validate" | "getLessonContent" | "getVisualSteps" | "getTenFrameExplorer" | "getBalanceExplorer" | "getSharingExplorer" | "getTwoStepExplorer" | "getBothSidesExplorer" | "getAnswer" | "getChecks" | "getSession" | "signOut" | "getRecord" | "sendWrites" | "submitAnswer" | "savePracticeState" | "saveCheckResume" | "importGuest";
+type Method = "getSkill" | "getInstance" | "getStep" | "validate" | "getLessonContent" | "getVisualSteps" | "getTenFrameExplorer" | "getBalanceExplorer" | "getSharingExplorer" | "getTwoStepExplorer" | "getBothSidesExplorer" | "getAnswer" | "getChecks" | "getSession" | "signOut" | "getRecord" | "sendWrites" | "submitAnswer" | "savePracticeState" | "saveCheckResume" | "importGuest" | "resetByCode" | "getSettings" | "changePassword" | "newRecoveryCodes" | "endAllSessions";
 
 /** Test controls: hold a method's responses until released, or make it fail, to drive timing and failure cases. */
 export interface FakeControls {
@@ -208,6 +208,10 @@ export interface FakeControls {
   release(method: Method): void;
   /** Methods that throw while listed here. */
   fail: Set<Method>;
+  /** The next call of a method is refused with this status and code. */
+  refuse: Map<Method, [status: number, code: string]>;
+  /** When each signed-in device was last used, the latest first. */
+  devices: string[];
   /** What the service keeps of the signed-in learner's record: the same on every device, and after a reload. */
   record: FakeRecord;
   /** The session ends on the service, as when it expires or is signed out elsewhere; `signInAs` starts another. */
@@ -234,9 +238,16 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
   const lessonFor = (id: string): LessonDetail =>
     id === lesson.id ? lesson : { ...lesson, id, titles: { nb: id, en: id } };
   const held = new Set<Method>();
-  const waiting: Record<Method, (() => void)[]> = { getSkill: [], getInstance: [], getStep: [], validate: [], getLessonContent: [], getVisualSteps: [], getTenFrameExplorer: [], getBalanceExplorer: [], getSharingExplorer: [], getTwoStepExplorer: [], getBothSidesExplorer: [], getAnswer: [], getChecks: [], getSession: [], signOut: [], getRecord: [], sendWrites: [], submitAnswer: [], savePracticeState: [], saveCheckResume: [], importGuest: [] };
+  const waiting: Record<Method, (() => void)[]> = { getSkill: [], getInstance: [], getStep: [], validate: [], getLessonContent: [], getVisualSteps: [], getTenFrameExplorer: [], getBalanceExplorer: [], getSharingExplorer: [], getTwoStepExplorer: [], getBothSidesExplorer: [], getAnswer: [], getChecks: [], getSession: [], signOut: [], getRecord: [], sendWrites: [], submitAnswer: [], savePracticeState: [], saveCheckResume: [], importGuest: [], resetByCode: [], getSettings: [], changePassword: [], newRecoveryCodes: [], endAllSessions: [] };
   const fail = new Set<Method>();
+  const refuse: FakeControls["refuse"] = new Map();
+  const devices = ["2026-12-14T09:00:00Z"];
   const gate = async (method: Method) => {
+    const refusal = refuse.get(method);
+    if (refusal) {
+      refuse.delete(method);
+      throw new ApiError(refusal[0], refusal[1], "Refused.");
+    }
     if (fail.has(method)) throw new Error(`${method} failed`);
     if (held.has(method)) await new Promise<void>((resolve) => waiting[method].push(resolve));
   };
@@ -444,12 +455,36 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
   const api: PracticeApi & FakeControls = {
     calls,
     fail,
+    refuse,
+    devices,
     record,
     expire: () => {
       signedIn = null;
     },
     signInAs: (learnerId) => {
       signedIn = { learnerId, kept: false };
+    },
+    // Codes and passwords are never logged.
+    resetByCode: async (learnerId, _recoveryCode, _newPassword, language) => {
+      calls.push(`resetByCode ${learnerId} ${language}`);
+      await gate("resetByCode");
+      if (signedIn?.learnerId === learnerId) signedIn = null;
+    },
+    getSettings: async () => {
+      await profileCall("getSettings", "getSettings");
+      return { learnerId: signedIn!.learnerId, devices: { count: devices.length, lastUsed: [...devices] } };
+    },
+    changePassword: async () => {
+      await profileCall("changePassword", "changePassword");
+      devices.splice(1);
+    },
+    newRecoveryCodes: async () => {
+      await profileCall("newRecoveryCodes", "newRecoveryCodes");
+      return { recoveryCodes: RECOVERY_CODES };
+    },
+    endAllSessions: async () => {
+      await profileCall("endAllSessions", "endAllSessions");
+      signedIn = null;
     },
     getRecord: async () => {
       await profileCall("getRecord", "getRecord");

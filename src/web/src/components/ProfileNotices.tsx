@@ -35,7 +35,7 @@ export function UnsavedWork() {
   const panel = useRef<HTMLDivElement>(null);
   useEffect(() => panel.current?.focus(), []);
   const leave = async (anyway: boolean) => {
-    if (await signOut(anyway)) navigate("/");
+    if (await signOut(anyway, state.everywhere)) navigate("/");
   };
   return (
     <div ref={panel} role="alertdialog" tabIndex={-1} aria-labelledby="unsaved-title" aria-describedby="unsaved-text" className="mkx-prose mkx-panel" data-testid="unsaved-work">
