@@ -10,6 +10,7 @@ import { nb } from "../src/i18n/nb";
 import { LANGUAGE_KEY, STORAGE_KEY } from "../src/state/storage";
 import { ApiError, type SessionDto } from "../src/api/types";
 import type { Write } from "../src/state/writes";
+import { decideLater } from "./importPrompt";
 import { createFakeApi, PILOT_CHECK, type FakeOptions } from "./fakeApi";
 import { at, beforeThisFeature, checkRun, delivery, correct, ended, everyOutcome } from "./records";
 
@@ -100,7 +101,8 @@ describe("a signed-in learner's record", () => {
     for (const [path, testId] of pages) {
       const texts: string[] = [];
       for (const as of [createFakeApi(), api]) {
-        window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ schema: 1, value: guest }));
+        if (as === api) window.localStorage.removeItem(STORAGE_KEY); // the learner is asked about guest work first
+        else window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ schema: 1, value: guest }));
         open(as, path);
         await waitFor(() => expect(as.calls.some((c) => c.startsWith("getSkills") || c.startsWith("getInstance") || c.startsWith("getAnswer"))).toBe(true));
         await act(async () => void (await new Promise((resolve) => setTimeout(resolve, 20))));
@@ -842,6 +844,7 @@ describe("a session the service has ended", () => {
     window.localStorage.setItem(STORAGE_KEY, stored);
     const api = signedIn();
     const user = open(api, PRACTICE);
+    await decideLater(api, user);
     await answerField();
     api.expire();
     await user.click(screen.getByTestId("toggle-help"));

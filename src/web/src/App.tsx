@@ -7,6 +7,7 @@ import { StoreProvider, useStore } from "./state/store";
 import type { Storage } from "./state/storage";
 import type { PersistedState } from "./state/store";
 import { AccountBar } from "./components/AccountBar";
+import { ImportPrompt, LeftOutStatus } from "./components/ImportPrompt";
 import { SignOutFailed } from "./components/SignOutFailed";
 import { CoverFailed, RecordFailed, SavingStatus, SessionEnded, UnsavedWork } from "./components/ProfileNotices";
 import { LanguageSwitch } from "./components/LanguageSwitch";
@@ -85,11 +86,14 @@ function Shell({ api }: { api?: PracticeApi }) {
           <RecordFailed />
         ) : state.endedAt !== null && route.name !== "signIn" ? (
           <SessionEnded />
+        ) : state.guestWork !== null ? (
+          <ImportPrompt />
         ) : (
           <>
             {state.cover === "failed" ? <CoverFailed /> : null}
             <div className={covered ? "mkx-covered" : undefined} aria-busy={covered} data-testid="page">
               <SavingStatus />
+              <LeftOutStatus />
               {route.name === "lessons" ? <LessonListPage {...(api ? { api } : {})} /> : null}
               {route.name === "lesson" ? <LessonPage key={route.id} id={route.id} {...(api ? { api } : {})} /> : null}
               {route.name === "practice" ? <PracticePage skillId={route.skillId} {...(api ? { api } : {})} /> : null}

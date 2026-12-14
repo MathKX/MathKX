@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import { App } from "../src/App";
 import { DEVICE_KEY, LANGUAGE_KEY, STORAGE_KEY } from "../src/state/storage";
 import { createFakeApi } from "./fakeApi";
+import { decideLater } from "./importPrompt";
 import { beforeThisFeature, correct, delivery } from "./records";
 
 const ID = "MKX-7K3P9QXD";
@@ -126,6 +127,7 @@ describe("the modes", () => {
 
     const bar = await screen.findByTestId("account-bar");
     await within(bar).findByText(`Signed in as ${ID}`);
+    await decideLater(api, user);
     expect((await screen.findByTestId("record-empty")).textContent).toContain("No questions yet.");
     expect(screen.queryAllByTestId("record-item")).toHaveLength(0);
     // The guest record keeps its work; nothing of the signed-in learner's goes there.
@@ -156,6 +158,7 @@ describe("the modes", () => {
     expect(api.calls).toEqual(["getSession"]);
 
     api.release("getSession");
+    await decideLater(api, userEvent.setup());
     await screen.findByTestId("answer");
     expect(window.localStorage.getItem(STORAGE_KEY)).toBe(guestRecord);
     expect(screen.queryByTestId("storage-note")).toBeNull();

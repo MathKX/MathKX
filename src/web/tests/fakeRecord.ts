@@ -4,7 +4,9 @@
 import {
   ApiError,
   type CheckResumeDto,
+  type GuestRecordDto,
   type Identity,
+  type ImportResultDto,
   type InstanceDto,
   type LadderEntry,
   type PracticeStateDto,
@@ -43,6 +45,9 @@ export interface FakeRecord {
   refuse: ((write: Write) => string | undefined) | null;
   read(): ProfileRecordDto;
   write(writes: Write[]): void;
+  /** Adds the record's items, marked as guest work, and takes over its screen. `leaveOut` of them are refused. */
+  importGuest(writeId: string, guest: GuestRecordDto): ImportResultDto;
+  leaveOut: number;
   submit(deliveryId: string, submissionId: string, originalText: string, judge: (identity: Identity) => Promise<ValidationResponse>): Promise<ValidationResponse>;
   savePractice(baseSeq: number, state: PracticeStateDto): { seq: number };
   saveResume(runId: string, baseSeq: number, resume: CheckResumeDto): { seq: number };
@@ -50,6 +55,7 @@ export interface FakeRecord {
 
 export function createFakeRecord(resolve: (identity: Identity) => InstanceDto, ladderOf: (skillId: string) => LadderEntry[]): FakeRecord {
   const applied = new Set<string>();
+  const imports = new Map<string, ImportResultDto>();
   const responses = new Map<string, ValidationResponse>();
   const refused = (code: string, extensions: Record<string, unknown> = {}) => new ApiError(422, code, "Refused.", extensions);
   const all = () => [...record.deliveries, ...record.checkRuns.flatMap((r) => r.deliveries)];
@@ -161,6 +167,24 @@ export function createFakeRecord(resolve: (identity: Identity) => InstanceDto, l
     checkRuns: [],
     practice: null,
     refuse: null,
+    leaveOut: 0,
+    importGuest(writeId, guest) {
+      const stored = imports.get(writeId);
+      if (stored) return stored;
+      const asGuests = (d: Delivery): Delivery => ({ ...d, provenance: "guest-import" });
+      const added = guest.deliveries.slice(record.leaveOut);
+      record.deliveries.push(...added.map(asGuests));
+      record.lessonViews.push(...guest.lessonViews);
+      for (const { resume, ...run } of guest.checkRuns) {
+        const { result, ...screen } = resume ?? { result: null };
+        record.checkRuns.push({ ...run, deliveries: run.deliveries.map(asGuests), resume: "draft" in screen ? { ...screen, position: run.position, shownSubmissionId: result?.submissionId ?? null } : null, resumeSeq: 0 });
+      }
+      const screen = { draft: guest.draft, helpOpen: guest.helpOpen, helpStep: guest.helpStep, explanationOpen: guest.explanationOpen, explanationStep: guest.explanationStep };
+      record.practice ??= { state: { ...screen, skillId: guest.skillId, ladder: guest.ladder, currentDeliveryId: guest.currentDeliveryId, shownSubmissionId: null, resumable: guest.resumable, session: { current: guest.session.current, last: null } }, seq: 1 };
+      const result = { added: added.length + guest.lessonViews.length + guest.checkRuns.length, leftOut: record.leaveOut };
+      imports.set(writeId, result);
+      return result;
+    },
     read() {
       const state = record.practice?.state;
       return structuredClone({

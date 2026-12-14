@@ -2,6 +2,7 @@
 // validation result, a revealing step, and the check summary's answer (specs/006).
 import type { CheckResume, CheckRun } from "../state/checks";
 import type { Delivery } from "../state/observations";
+import type { PersistedState } from "../state/store";
 import type { Write } from "../state/writes";
 
 export interface NamedVersion {
@@ -360,8 +361,34 @@ export interface ProfileRecordDto extends PracticeScreenDto<FinishedQuestionDto 
 }
 
 /** The signed-in learner's record (specs/007 contracts/api.md "The record"). Each call rejects with 401 `signed-out`. */
+/** A browser's guest record as an import sends it (specs/007 R12): what the service reads of it. */
+export type GuestRecordDto = Pick<
+  PersistedState,
+  | "skillId"
+  | "currentDeliveryId"
+  | "draft"
+  | "helpOpen"
+  | "helpStep"
+  | "explanationOpen"
+  | "explanationStep"
+  | "result"
+  | "resumable"
+  | "session"
+  | "deliveries"
+  | "lessonViews"
+  | "checkRuns"
+> & { ladder: Pick<PersistedState["ladder"], "current" | "pending"> };
+
+/** How many questions, checks, and lesson views were added to the profile, and how many could not be. */
+export interface ImportResultDto {
+  added: number;
+  leftOut: number;
+}
+
 export interface RecordApi {
   getRecord(): Promise<ProfileRecordDto>;
+  /** Adds guest work; the same `writeId` again gives the first answer. Rejects with `import-too-large` (413). */
+  importGuest(writeId: string, guestRecord: GuestRecordDto): Promise<ImportResultDto>;
   /** Rejects with 422 and the refused write's `writeId` in `extensions`; nothing in the batch was then applied. */
   sendWrites(writes: Write[]): Promise<void>;
   /** Judges and records an answer in one request; the same `submissionId` again gives the stored result. */
