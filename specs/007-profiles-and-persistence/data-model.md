@@ -154,7 +154,7 @@ A write is applied and its ID inserted in one transaction. A write whose ID is a
 | Column | Type | Rules |
 | --- | --- | --- |
 | `profile_id` | uuid | PK |
-| `state` | jsonb | The practice screen and session (R11): skill, ladder, current delivery, draft, panels and steps, the submission ID of a shown result, resumable entry, the current session's delivery IDs, and the last finished session as delivery ID, repeat kind, and event count. It holds no outcome or result |
+| `state` | jsonb | The practice screen and session (R11): skill, ladder, current delivery, draft, panels and steps, the submission ID of a shown result, resumable entry, the current session's delivery IDs, and the last finished session as delivery ID, repeat kind, and the service's event count at the finish. It holds no outcome or result |
 | `seq` | bigint | As `resume_seq` |
 
 A result or outcome the app sends in `state` is dropped. The record returns the shown result as the stored `response` of that submission. The app derives each session question's outcome with the same `derive` that "My work" uses, from the delivery's validated events, and for the finished session from only the events counted at the finish (R11, FR-023; spec 005).

@@ -41,7 +41,9 @@ public sealed record FinishedSession(DateTimeOffset FinishedAt, IReadOnlyList<Fi
 
 /// <summary>
 /// One question of a finished session. Its outcome is derived from the first <paramref name="Events"/> events of its
-/// delivery, so answering it later does not change the summary already shown (spec 005 contracts/session.md).
+/// delivery, so answering it later does not change the summary already shown (spec 005 contracts/session.md). The service
+/// counts them when the session is first saved: the app may not know of events another device recorded. What the app
+/// sends is ignored.
 /// </summary>
 public sealed record FinishedQuestion(string? Id, string? Repeat, int Events);
 

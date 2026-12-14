@@ -41,12 +41,13 @@ public sealed class ResumeStates(ProfilesDbContext db, ContentCatalog catalog)
             return new SaveOutcome.Stale(stored);
         }
 
-        if (await CheckDeliveriesAsync(profileId, state, cancellationToken) is { } refusal)
+        if (await SizesAsync(profileId, state, cancellationToken) is not { } sizes)
         {
-            return new SaveOutcome.Refused(refusal);
+            return new SaveOutcome.Refused(RecordRefusals.UnknownDelivery);
         }
 
-        var json = JsonSerializer.Serialize(state, JsonSerializerOptions.Web);
+        var before = row is null ? null : JsonSerializer.Deserialize<PracticeState>(row.State, JsonSerializerOptions.Web);
+        var json = JsonSerializer.Serialize(Counted(state, before?.Session?.Last, sizes), JsonSerializerOptions.Web);
         if (row is null)
         {
             db.PracticeStates.Add(new PracticeStateRow { ProfileId = profileId, State = json, Seq = stored + 1 });
@@ -139,31 +140,42 @@ public sealed class ResumeStates(ProfilesDbContext db, ContentCatalog catalog)
     private static bool IsFinishedQuestion(FinishedQuestion? question) =>
         question is not null
         && RecordRules.IsId(question.Id)
-        && question.Repeat is null or "requested" or "chance"
-        && question.Events >= 0;
+        && question.Repeat is null or "requested" or "chance";
 
-    /// <summary>Every delivery the state names is this profile's, from practice, and has the events the state counts.</summary>
-    private async Task<string?> CheckDeliveriesAsync(Guid profileId, PracticeState state, CancellationToken cancellationToken)
+    /// <summary>
+    /// The state with each finished question's events counted: as they were when this finish was first saved, or as they
+    /// are now, when this is the first save of it.
+    /// </summary>
+    private static PracticeState Counted(PracticeState state, FinishedSession? before, Dictionary<string, int> sizes)
     {
-        var finished = (state.Session?.Last?.Questions ?? []).Select(q => (Id: q!.Id!, q.Events)).ToList();
-        var named = finished.Select(q => q.Id)
+        if (state.Session?.Last is not { } last)
+        {
+            return state;
+        }
+
+        var known = before is not null && before.FinishedAt == last.FinishedAt ? before.Questions ?? [] : [];
+        var questions = (last.Questions ?? [])
+            .Select(q => q! with { Events = known.FirstOrDefault(k => k!.Id == q.Id)?.Events ?? sizes[q.Id!] })
+            .ToList();
+        return state with { Session = state.Session with { Last = last with { Questions = questions } } };
+    }
+
+    /// <summary>How many events each delivery the state names has, or <c>null</c> when one is not this profile's, from practice.</summary>
+    private async Task<Dictionary<string, int>?> SizesAsync(Guid profileId, PracticeState state, CancellationToken cancellationToken)
+    {
+        var named = (state.Session?.Last?.Questions ?? []).Select(q => q!.Id!)
             .Concat((state.Session?.Current ?? []).Select(id => id!))
             .Concat(new[] { state.CurrentDeliveryId, state.Resumable?.DeliveryId }.OfType<string>())
             .Distinct(StringComparer.Ordinal)
             .ToArray();
         if (named.Length == 0)
         {
-            return null;
+            return [];
         }
 
         var sizes = await db.Database
             .SqlQuery<DeliverySize>($"SELECT id AS \"Id\", jsonb_array_length(events) AS \"Events\" FROM deliveries WHERE profile_id = {profileId} AND purpose = {RecordRules.Practice} AND id = ANY({named})")
             .ToDictionaryAsync(d => d.Id, d => d.Events, StringComparer.Ordinal, cancellationToken);
-        if (named.Any(id => !sizes.ContainsKey(id)))
-        {
-            return RecordRefusals.UnknownDelivery;
-        }
-
-        return finished.Any(q => q.Events > sizes[q.Id]) ? RecordRefusals.InvalidState : null;
+        return named.All(sizes.ContainsKey) ? sizes : null;
     }
 }

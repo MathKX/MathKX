@@ -3,7 +3,7 @@
 // Practice and a check's supported part each drive it with their own controller and put their controls in the slot.
 import { useEffect, useId, useRef, type FormEvent, type ReactNode } from "react";
 import { Button, Textfield } from "@digdir/designsystemet-react";
-import type { InstanceDto, StepDto, ValidationResponse } from "../api/types";
+import { MAX_ANSWER_LENGTH, type InstanceDto, type StepDto, type ValidationResponse } from "../api/types";
 import { translate, type Lang } from "../i18n";
 import { Link, hasNavigatedInApp } from "../router";
 import { QuestionPrompt, formOf } from "./math/MathExpr";
@@ -88,6 +88,7 @@ export function QuestionWorkspace({ controller: c, controls, testId, takeFocus }
           label={translate(lang, "practice.answerLabel")}
           value={c.draft}
           onChange={(e) => c.setDraft(e.currentTarget.value)}
+          maxLength={MAX_ANSWER_LENGTH}
           inputMode="numeric"
           autoComplete="off"
           data-size="lg"

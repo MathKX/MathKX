@@ -45,7 +45,8 @@ export interface Delivery {
   instance: DeliveryInstance;
   /** A check delivery lives only inside its run (specs/006), never in the record's `deliveries`. */
   purpose: "practice" | "check";
-  provenance: "guest";
+  /** Where the work was done (specs/007): as a guest, signed in, or as a guest before it was added to a profile. Every reader treats them alike. */
+  provenance: "guest" | "own" | "guest-import";
   startedAt: string;
   events: Event[];
   /** The lesson whose practice entry started this practice run (specs/003); navigation context, never evidence. */
@@ -85,13 +86,16 @@ export function newId(): string {
   return typeof crypto.randomUUID === "function" ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
 }
 
-/** Appends an event; a submission or input-guidance event whose submissionId already exists is dropped. */
-export function recordEvent(delivery: Delivery, event: Event): Delivery {
+/**
+ * Appends an event; a submission or input-guidance event whose submissionId already exists is dropped. `at` puts an
+ * answer where it was given, before what was recorded while it was on its way (specs/007: the service's order).
+ */
+export function recordEvent(delivery: Delivery, event: Event, at = delivery.events.length): Delivery {
   if (event.type === "submission" || event.type === "input-guidance") {
     const duplicate = delivery.events.some((e) => (e.type === "submission" || e.type === "input-guidance") && e.submissionId === event.submissionId);
     if (duplicate) return delivery;
   }
-  return { ...delivery, events: [...delivery.events, event] };
+  return { ...delivery, events: [...delivery.events.slice(0, at), event, ...delivery.events.slice(at)] };
 }
 
 export const hasSubmission = (d: Delivery) => d.events.some((e) => e.type === "submission");

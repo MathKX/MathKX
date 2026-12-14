@@ -171,20 +171,20 @@ The service under `src/backend/` (solution `MathKX.slnx`), with the new projects
   - A `check-run` write ends an unfinished run of the same skill in the same transaction. A `check-run-change` never moves `switchAt` once set.
   - A `lesson-view` row's ID is its write ID.
   - Delivery, run, and write IDs of the form `1733400000000-9f3a2c` are stored as they are.
-- [x] T045 [P] [US2] Add `Profiles.Tests/Record/ResumeStateTests.cs` (R11, FR-024): a save with `baseSeq` equal to the stored number is kept and stored as that number plus one; any other `baseSeq` is refused with the stored number; an outcome or result field in the state is dropped; a finished-session entry whose `events` exceeds its delivery's count is refused; and the record returns `shownResult` as the stored `ValidationResponse`, `values` included, for a submission and for input guidance.
+- [x] T045 [P] [US2] Add `Profiles.Tests/Record/ResumeStateTests.cs` (R11, FR-024): a save with `baseSeq` equal to the stored number is kept and stored as that number plus one; any other `baseSeq` is refused with the stored number; an outcome or result field in the state is dropped; a finished-session entry's `events` is the service's own count from the first save of that finish; and the record returns `shownResult` as the stored `ValidationResponse`, `values` included, for a submission and for input guidance.
 - [x] T046 [P] [US2] Add `Api.Tests/RecordContractTests.cs` for contracts/api.md "The record":
   - `GET /api/profile/record` has the guest record's shape, with `practiceStateSeq` and each run's `resumeSeq`.
   - `POST /api/profile/submissions` validates and records in one request (FR-023). A retry with the same `submissionId` returns the stored result and stores one event (SC-003).
   - `PUT /api/profile/practice-state` and the check-run resume answer 200 `{ seq }` or 409 `{ seq }`.
   - Without a session, every `/api/profile/*` route answers 401 `signed-out`.
   - Another profile's delivery ID is refused as unknown.
-- [ ] T047 [P] [US2] Add `src/web/tests/writes.test.ts` (FR-021): `writesFor(action, before, after)` returns the writes contracts/api.md "Write" lists, each with a fresh write ID:
+- [x] T047 [P] [US2] Add `src/web/tests/writes.test.ts` (FR-021): `writesFor(action, before, after)` returns the writes contracts/api.md "Write" lists, each with a fresh write ID:
   - `question` and the first `checkInstance` at a position queue a `delivery` write before any submission to it can be sent; reopening the same position queues none.
   - `event`, `helpStep`, `explanationStep`, and `end` (its `ended` event) queue an `event` write; `lessonViewed` a `lesson-view`; `checkStart` a `check-run`; `checkSwitch`, a run's end, and its position change or finish from a submitted supported question a `check-run-change`.
   - `result` and `checkResult` queue nothing: their event was recorded by `POST /api/profile/submissions` under its `submissionId`. A `checkEvent` that records a submission and advances queues nothing either, and one that records `skipped` queues only its `event`: the service moves the run on with them (contracts/api.md "What moves a check run on").
   - Screen-only actions (`draft`, `help`, `explanation`, `notice`, `checkDraft`, `checkPanels`) queue none.
-- [ ] T048 [P] [US2] Add `src/web/tests/queue.test.ts` with fake timers (R11): order is kept; up to 50 writes are batched; a submission is sent alone and after the writes before it; a network error, 5xx, 408, or 429 retries with the same write IDs after 1, 2, 4, then 8 seconds and shows "could not be saved"; a 422 drops the named write and later writes to the same delivery or run, says so once, and sends the rest; a 401 stops the queue.
-- [ ] T049 [P] [US2] Add `src/web/tests/profile-mode.test.tsx`:
+- [x] T048 [P] [US2] Add `src/web/tests/queue.test.ts` with fake timers (R11): order is kept; up to 50 writes are batched; a submission is sent alone and after the writes before it; a network error, 5xx, 408, or 429 retries with the same write IDs after 1, 2, 4, then 8 seconds and shows "could not be saved"; a 422 drops the named write and later writes to the same delivery or run, says so once, and sends the rest; a 401 stops the queue.
+- [x] T049 [P] [US2] Add `src/web/tests/profile-mode.test.tsx`:
   - The record loads from the service, and "My work", summaries, replay, and check summaries render it as they do a guest's (FR-025). Session outcomes come from `derive` on the deliveries.
   - Finish a session with an unanswered question, resume it, and answer it correctly: after a reload, the finished summary still says unfinished, and "My work" says correct (spec 005).
   - Resuming restores parameterized feedback and invalid-input guidance from `shownResult`, without calling the validator.
@@ -200,12 +200,12 @@ The service under `src/backend/` (solution `MathKX.slnx`), with the new projects
 - [x] T051 [US2] Add `Profiles/Record/RecordWriter.cs`: applies a batch of writes in order in one transaction, each with its row in `applied_writes`, using `MathKX.Domain`'s `InstanceResolver` and steps; and records a submission or input guidance through `ValidatorRegistry`, keeping the full `ValidationResponse` with the event as `response`.
 - [x] T052 [US2] Add `Profiles/Record/ResumeStates.cs` for the two resume documents (R11), and `Profiles/Record/RecordReader.cs`, which builds the guest record's shape from the rows.
 - [x] T053 [US2] Add `Api/Endpoints/RecordEndpoints.cs` for the record, writes, submissions, practice-state, and check-run resume routes, with their DTOs in `Api/Dto/Dtos.cs`. Routes carry only delivery and run IDs (FR-035).
-- [ ] T054 [P] [US2] Add `src/web/src/state/writes.ts`: the pure `writesFor(action, before, after)`.
-- [ ] T055 [P] [US2] Add `src/web/src/state/queue.ts`: the ordered queue of R11, with `drain(timeoutMs)` for sign-out.
-- [ ] T056 [US2] Change `src/web/src/state/store.tsx`: in profile mode, hydrate from `GET /api/profile/record`; pass each change's writes to the queue; send submissions through `POST /api/profile/submissions`; save resume state as R11 says, with the finished session as delivery ID, repeat kind, and event count; derive session outcomes with `derive`, the finished session's from the counted events only; and show `shownResult` from the record. Guest mode is unchanged.
-- [ ] T057 [US2] Add sign-out across tabs in `src/web/src/state/store.tsx`: post `signed-out` on a `BroadcastChannel` named `mathkx-session`, clear on receiving it, and check the session on `visibilitychange` and `pageshow` before showing the record (contracts/app.md "Modes").
-- [ ] T058 [US2] Change `src/web/src/pages/RecordPage.tsx` and the other users of the "this browser" texts to show them only to a guest. Replace "Clear my work" for a signed-in learner with a link to settings (slice 7 fills it). *Slice 2 already hides the "this browser" texts and "Clear my work" from a signed-in learner; the link remains.*
-- [ ] T059 [P] [US2] Change `src/web/src/state/observations.ts`: `provenance` widens to `"guest" | "own" | "guest-import"`, and every reader treats them alike.
+- [x] T054 [P] [US2] Add `src/web/src/state/writes.ts`: the pure `writesFor(action, before, after)`.
+- [x] T055 [P] [US2] Add `src/web/src/state/queue.ts`: the ordered queue of R11, with `drain(timeoutMs)` for sign-out.
+- [x] T056 [US2] Change `src/web/src/state/store.tsx`: in profile mode, hydrate from `GET /api/profile/record`; pass each change's writes to the queue; send submissions through `POST /api/profile/submissions`; save resume state as R11 says, with the finished session as delivery ID and repeat kind; derive session outcomes with `derive`, the finished session's from the counted events only; and show `shownResult` from the record. Guest mode is unchanged.
+- [x] T057 [US2] Add sign-out across tabs in `src/web/src/state/store.tsx`: post `signed-out` on a `BroadcastChannel` named `mathkx-session`, clear on receiving it, and check the session on `visibilitychange` and `pageshow` before showing the record (contracts/app.md "Modes").
+- [x] T058 [US2] Change `src/web/src/pages/RecordPage.tsx` and the other users of the "this browser" texts to show them only to a guest. Replace "Clear my work" for a signed-in learner with a link to settings (slice 7 fills it). *Slice 2 already hides the "this browser" texts and "Clear my work" from a signed-in learner; the link remains.*
+- [x] T059 [P] [US2] Change `src/web/src/state/observations.ts`: `provenance` widens to `"guest" | "own" | "guest-import"`, and every reader treats them alike.
 
 **Checkpoint**: with a local database, a signed-in learner's work follows them to a second browser, and nothing remains after signing out.
 

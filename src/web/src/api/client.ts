@@ -9,6 +9,7 @@ import {
   type LessonSummary,
   type PoolDto,
   type PracticeApi,
+  type ProfileRecordDto,
   type SessionDto,
   type SetupAcceptedDto,
   type SetupOfferDto,
@@ -82,18 +83,28 @@ async function renewToken(): Promise<void> {
 }
 
 /** A state-changing profile call: JSON, with the anti-forgery header, fetching a token first when there is none. */
-async function send<T>(method: "POST" | "DELETE", input: string, body?: unknown): Promise<T> {
+async function send<T>(method: "POST" | "PUT" | "DELETE", input: string, body?: unknown, init?: RequestInit): Promise<T> {
   if (csrfToken === null) await refreshSession();
   return request<T>(input, {
+    ...init,
     method,
     headers: { "content-type": "application/json", [CSRF_HEADER]: csrfToken ?? "" },
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   });
 }
 
+/** Browsers refuse a `keepalive` body over 64 KiB, counted in bytes. */
+const KEEPALIVE_LIMIT = 60_000;
+/** A save that has had no answer by then is tried again (specs/007 R11). */
+const SAVE_TIMEOUT_MS = 20_000;
+
+/** A change to the record. `keepalive` lets it outlive the page, so the last one before leaving is saved too. */
+const save = <T>(method: "POST" | "PUT", input: string, body: unknown): Promise<T> =>
+  send<T>(method, input, body, { keepalive: new TextEncoder().encode(JSON.stringify(body)).length < KEEPALIVE_LIMIT, signal: AbortSignal.timeout(SAVE_TIMEOUT_MS) });
+
 const seedSegment = (identity: Identity) => identity.seed ?? NO_SEED;
 
-/** The real client. No retries: a retry of a validation would duplicate a submission; the store decides. */
+/** The real client. No retries: a retry of a validation would duplicate a submission; the store and its queue decide. */
 export const practiceApi: PracticeApi = {
   getLessons: () => request<LessonSummary[]>("/api/lessons"),
   getLesson: (id) => request<LessonDetail>(`/api/lessons/${encodeURIComponent(id)}`),
@@ -138,6 +149,13 @@ export const practiceApi: PracticeApi = {
     await send<void>("DELETE", "/api/session");
     await renewToken();
   },
+  getRecord: () => request<ProfileRecordDto>("/api/profile/record"),
+  async sendWrites(writes) {
+    await save<{ applied: string[] }>("POST", "/api/profile/writes", { writes });
+  },
+  submitAnswer: (deliveryId, submissionId, originalText) => save<ValidationResponse>("POST", "/api/profile/submissions", { deliveryId, submissionId, originalText }),
+  savePracticeState: (baseSeq, state) => save<{ seq: number }>("PUT", "/api/profile/practice-state", { baseSeq, state }),
+  saveCheckResume: (runId, baseSeq, resume) => save<{ seq: number }>("PUT", `/api/profile/check-runs/${encodeURIComponent(runId)}/resume`, { baseSeq, resume }),
 };
 
 /** A fresh seed from the platform's cryptographic source: seed selection, not generation; never a secret. */

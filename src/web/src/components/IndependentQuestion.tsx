@@ -6,7 +6,7 @@ import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent 
 import { Button, Heading, Paragraph, Textfield } from "@digdir/designsystemet-react";
 import { translate, translateCode, type Lang } from "../i18n";
 import type { CheckScreen } from "../state/store";
-import type { QuestionForm } from "../api/types";
+import { MAX_ANSWER_LENGTH, type QuestionForm } from "../api/types";
 import { QuestionPrompt } from "./math/MathExpr";
 
 export interface IndependentQuestionProps {
@@ -94,6 +94,7 @@ export function IndependentQuestion(props: IndependentQuestionProps) {
           label={translate(lang, "practice.answerLabel")}
           value={props.draft}
           onChange={(e) => props.onDraft(e.currentTarget.value)}
+          maxLength={MAX_ANSWER_LENGTH}
           inputMode="numeric"
           autoComplete="off"
           data-size="lg"

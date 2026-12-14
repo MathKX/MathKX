@@ -121,6 +121,10 @@
   .mkx-account__link { display: inline-flex; align-items: center; padding-inline: 0.75rem; border-radius: 0.5rem; color: var(--ds-color-accent-text-default); font-weight: 600; text-decoration: none; }
   .mkx-account__link:hover, .mkx-account__link[aria-current="page"] { background: var(--ds-color-accent-surface-tinted); }
   .mkx-account__who { color: var(--ds-color-neutral-text-subtle); font-variant-numeric: tabular-nums; }
+  /* Out of sight and out of reach, but in its place, while the service is asked whose session this is. */
+  .mkx-covered { visibility: hidden; }
+  .mkx-saving { margin-block-end: 1rem; }
+  .mkx-panel { padding: 1.25rem; border: 1px solid var(--ds-color-warning-border-default); border-radius: 1rem; background: var(--ds-color-neutral-surface-default); }
   .mkx-sign-in__form { display: grid; gap: 1rem; max-width: 24rem; }
 
   /* Exercise */
