@@ -1,3 +1,4 @@
+using MathKX.Profiles.Record;
 using MathKX.Profiles.Rules;
 using MathKX.Profiles.Sessions;
 using MathKX.Profiles.Setup;
@@ -55,6 +56,11 @@ public static class ProfilesSetup
         services.AddScoped<SessionStore>();
         services.AddScoped<SignInService>();
         services.AddScoped<SetupService>();
+
+        // These also need the host's content catalog, resolver, and validators.
+        services.AddScoped<RecordWriter>();
+        services.AddScoped<ResumeStates>();
+        services.AddScoped<RecordReader>();
 
         return services;
     }

@@ -32,6 +32,10 @@ public abstract class ProfilesOffTests(GuestApiFactory factory)
     [InlineData("POST", "/api/session")]
     [InlineData("DELETE", "/api/session")]
     [InlineData("GET", "/api/profile/record")]
+    [InlineData("POST", "/api/profile/writes")]
+    [InlineData("POST", "/api/profile/submissions")]
+    [InlineData("PUT", "/api/profile/practice-state")]
+    [InlineData("PUT", "/api/profile/check-runs/r1/resume")]
     [InlineData("POST", "/api/recovery/code")]
     public async Task Every_other_profile_route_answers_404(string method, string path)
     {

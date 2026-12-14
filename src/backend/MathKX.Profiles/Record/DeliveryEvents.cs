@@ -1,0 +1,71 @@
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using MathKX.Domain.Content;
+
+namespace MathKX.Profiles.Record;
+
+/// <summary>A delivery's events as stored: the guest record's <c>Event</c> shape, with two fields of the service's own.</summary>
+internal static class DeliveryEvents
+{
+    public const string None = "[]";
+
+    /// <summary>The write that recorded the event.</summary>
+    public const string WriteId = "writeId";
+
+    /// <summary>The full validation response, on a submission or input guidance (ADR 0008).</summary>
+    public const string Response = "response";
+
+    public static string Append(string events, JsonObject happened)
+    {
+        var list = JsonNode.Parse(events)!.AsArray();
+        list.Add(happened);
+        return list.ToJsonString();
+    }
+
+    /// <summary>The stored response to a submission or input guidance, or <c>null</c>.</summary>
+    public static JsonObject? ResponseTo(string events, string submissionId) =>
+        JsonNode.Parse(events)!.AsArray()
+            .Select(e => e!.AsObject())
+            .FirstOrDefault(e => (string?)e["submissionId"] == submissionId)?[Response]?.DeepClone().AsObject();
+
+    /// <summary>The events as the app knows them, without the service's own fields.</summary>
+    public static JsonArray ForApp(string events)
+    {
+        var list = JsonNode.Parse(events)!.AsArray();
+        foreach (var happened in list)
+        {
+            happened!.AsObject().Remove(WriteId);
+            happened.AsObject().Remove(Response);
+        }
+
+        return list;
+    }
+}
+
+/// <summary>A run's copy of its check's questions, in the guest record's shape: identities, never operands.</summary>
+internal static class RunQuestions
+{
+    private sealed record Stored(string DefinitionId, int Version, string? Seed);
+
+    public static string Write(IReadOnlyList<CheckQuestion> questions)
+    {
+        var list = new JsonArray();
+        foreach (var question in questions)
+        {
+            var item = new JsonObject { ["definitionId"] = question.Definition, ["version"] = question.Version };
+            if (question.Seed is not null)
+            {
+                item["seed"] = question.Seed;
+            }
+
+            list.Add(item);
+        }
+
+        return list.ToJsonString();
+    }
+
+    public static IReadOnlyList<CheckQuestion> Read(string questions) =>
+        JsonSerializer.Deserialize<List<Stored>>(questions, JsonSerializerOptions.Web)!
+            .Select(q => new CheckQuestion(q.DefinitionId, q.Version, q.Seed))
+            .ToList();
+}

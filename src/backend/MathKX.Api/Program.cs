@@ -107,6 +107,7 @@ app.MapSession(profilesAvailable);
 if (profilesAvailable)
 {
     app.MapSetups();
+    app.MapRecord();
 }
 
 // The built learner app, when present in wwwroot: static files plus a history-API fallback that never

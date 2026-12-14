@@ -1,5 +1,6 @@
 using DotNet.Testcontainers.Builders;
 using MathKX.Profiles.Storage;
+using MathKX.Profiles.Tests.Record;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
@@ -66,6 +67,7 @@ public sealed class ProfilesDatabase : IAsyncLifetime
         var connectionString = await PostgresFixture.CreateDatabaseAsync();
         Services = new ServiceCollection()
             .AddSingleton<TimeProvider>(Time)
+            .AddContent()
             .AddProfiles(connectionString)
             .BuildServiceProvider();
 

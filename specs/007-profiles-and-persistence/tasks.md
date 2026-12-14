@@ -164,15 +164,15 @@ The service under `src/backend/` (solution `MathKX.slnx`), with the new projects
 
 ### Tests
 
-- [ ] T044 [P] [US2] Add `Profiles.Tests/Record/RecordWriterTests.cs` against PostgreSQL:
+- [x] T044 [P] [US2] Add `Profiles.Tests/Record/RecordWriterTests.cs` against PostgreSQL:
   - A write whose ID was applied returns its earlier success and changes nothing (FR-022).
   - A `delivery` write resolves its identity with `InstanceResolver` and stores the resolved operands and versions, not the sent ones. One that does not resolve refuses the batch with `unresolvable`, naming that write, and applies nothing.
   - An `event` write appends in order, with `reveals` the service's own (R12). A second genuine help event with its own write ID is stored as a second event (US2, scenario 6).
   - A `check-run` write ends an unfinished run of the same skill in the same transaction. A `check-run-change` never moves `switchAt` once set.
   - A `lesson-view` row's ID is its write ID.
   - Delivery, run, and write IDs of the form `1733400000000-9f3a2c` are stored as they are.
-- [ ] T045 [P] [US2] Add `Profiles.Tests/Record/ResumeStateTests.cs` (R11, FR-024): a save with `baseSeq` equal to the stored number is kept and stored as that number plus one; any other `baseSeq` is refused with the stored number; an outcome or result field in the state is dropped; a finished-session entry whose `events` exceeds its delivery's count is refused; and the record returns `shownResult` as the stored `ValidationResponse`, `values` included, for a submission and for input guidance.
-- [ ] T046 [P] [US2] Add `Api.Tests/RecordContractTests.cs` for contracts/api.md "The record":
+- [x] T045 [P] [US2] Add `Profiles.Tests/Record/ResumeStateTests.cs` (R11, FR-024): a save with `baseSeq` equal to the stored number is kept and stored as that number plus one; any other `baseSeq` is refused with the stored number; an outcome or result field in the state is dropped; a finished-session entry whose `events` exceeds its delivery's count is refused; and the record returns `shownResult` as the stored `ValidationResponse`, `values` included, for a submission and for input guidance.
+- [x] T046 [P] [US2] Add `Api.Tests/RecordContractTests.cs` for contracts/api.md "The record":
   - `GET /api/profile/record` has the guest record's shape, with `practiceStateSeq` and each run's `resumeSeq`.
   - `POST /api/profile/submissions` validates and records in one request (FR-023). A retry with the same `submissionId` returns the stored result and stores one event (SC-003).
   - `PUT /api/profile/practice-state` and the check-run resume answer 200 `{ seq }` or 409 `{ seq }`.
@@ -196,10 +196,10 @@ The service under `src/backend/` (solution `MathKX.slnx`), with the new projects
 
 ### Implementation
 
-- [ ] T050 [US2] Add `Profiles/Storage/AppliedWriteRow.cs`, `DeliveryRow.cs`, `LessonViewRow.cs`, `CheckRunRow.cs`, and `PracticeStateRow.cs` as data-model.md shows them (app-made IDs as `text`, `events` and `questions` and `resume` and `state` as `jsonb`, indexes on the replay identity, FR-026), and the migration `AddRecord`.
-- [ ] T051 [US2] Add `Profiles/Record/RecordWriter.cs`: applies a batch of writes in order in one transaction, each with its row in `applied_writes`, using `MathKX.Domain`'s `InstanceResolver` and steps; and records a submission or input guidance through `ValidatorRegistry`, keeping the full `ValidationResponse` with the event as `response`.
-- [ ] T052 [US2] Add `Profiles/Record/ResumeStates.cs` for the two resume documents (R11), and `Profiles/Record/RecordReader.cs`, which builds the guest record's shape from the rows.
-- [ ] T053 [US2] Add `Api/Endpoints/RecordEndpoints.cs` for the record, writes, submissions, practice-state, and check-run resume routes, with their DTOs in `Api/Dto/Dtos.cs`. Routes carry only delivery and run IDs (FR-035).
+- [x] T050 [US2] Add `Profiles/Storage/AppliedWriteRow.cs`, `DeliveryRow.cs`, `LessonViewRow.cs`, `CheckRunRow.cs`, and `PracticeStateRow.cs` as data-model.md shows them (app-made IDs as `text`, `events` and `questions` and `resume` and `state` as `jsonb`, indexes on the replay identity, FR-026), and the migration `AddRecord`.
+- [x] T051 [US2] Add `Profiles/Record/RecordWriter.cs`: applies a batch of writes in order in one transaction, each with its row in `applied_writes`, using `MathKX.Domain`'s `InstanceResolver` and steps; and records a submission or input guidance through `ValidatorRegistry`, keeping the full `ValidationResponse` with the event as `response`.
+- [x] T052 [US2] Add `Profiles/Record/ResumeStates.cs` for the two resume documents (R11), and `Profiles/Record/RecordReader.cs`, which builds the guest record's shape from the rows.
+- [x] T053 [US2] Add `Api/Endpoints/RecordEndpoints.cs` for the record, writes, submissions, practice-state, and check-run resume routes, with their DTOs in `Api/Dto/Dtos.cs`. Routes carry only delivery and run IDs (FR-035).
 - [ ] T054 [P] [US2] Add `src/web/src/state/writes.ts`: the pure `writesFor(action, before, after)`.
 - [ ] T055 [P] [US2] Add `src/web/src/state/queue.ts`: the ordered queue of R11, with `drain(timeoutMs)` for sign-out.
 - [ ] T056 [US2] Change `src/web/src/state/store.tsx`: in profile mode, hydrate from `GET /api/profile/record`; pass each change's writes to the queue; send submissions through `POST /api/profile/submissions`; save resume state as R11 says, with the finished session as delivery ID, repeat kind, and event count; derive session outcomes with `derive`, the finished session's from the counted events only; and show `shownResult` from the record. Guest mode is unchanged.

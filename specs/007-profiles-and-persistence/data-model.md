@@ -92,7 +92,10 @@ Settings shows the count and each `last_used_at` only (FR-012). No user agent, a
 Every learning row carries:
 - `profile_id` (FK, cascade);
 - `provenance`, `own` or `guest-import` (FR-029);
-- the write ID that created it, through `applied_writes`.
+- the write ID that created it, through `applied_writes`;
+- `ordinal`, an identity column, on deliveries, lesson views, and check runs. It orders rows with the same time, and is never sent to the app.
+
+Every key starts with `profile_id`, so an ID reaches only the profile's own rows. A delivery of a check run has an FK to it, and a position in a run has one delivery.
 
 ### `applied_writes`
 
@@ -120,7 +123,7 @@ A write is applied and its ID inserted in one transaction. A write whose ID is a
 | `origin_lesson_id`, `repeat_of`, `repeat_reason` | text, null | As in the guest record (specs 003, 005) |
 | `events` | jsonb | Ordered array, in the guest record's `Event` shape plus `writeId` on each, and on a submission or input guidance the service's full `ValidationResponse` as `response` (ADR 0008) |
 
-- **Appending**: an event locks the delivery row, appends, and records its write ID.
+- **Appending**: every change to a record locks the profile's row for its transaction, so changes to one record run one after the other: an overlapping retry waits and then finds its write applied. An event then appends and records its write ID.
 - **A submission's event** carries the service's status and code from the same request (FR-023).
 - **A support event's `reveals`** is the service's own (R12).
 
@@ -140,11 +143,11 @@ A write is applied and its ID inserted in one transaction. A write whose ID is a
 | `questions` | jsonb | The copy of the check's identities at start (spec 006) |
 | `position`, `switch_at` | smallint, smallint null | |
 | `started_at`, `finished_at`, `ended_at` | timestamptz, null for the last two | One unfinished run per skill (spec 006 FR-003) |
-| `resume` | jsonb, null | The current question's screen state (`CheckResume`) |
+| `resume` | jsonb, null | The current question's screen state (`CheckResume`), with its position and the submission ID of a shown result. Cleared when the run finishes or ends |
 | `resume_seq` | bigint | A save is kept only if its `baseSeq` equals this; it then becomes this plus one (R11, FR-024) |
 
 - **Changes**: run changes (position, switch, finish, end) arrive as writes.
-- **A new run** of a skill that has an unfinished one ends the old run in the same transaction, as spec 006 FR-003 says.
+- **A new run** of a skill that has an unfinished one ends the old run in the same transaction, as spec 006 FR-003 says. A partial unique index also allows one unfinished run per profile and skill.
 
 ### `practice_states`
 
