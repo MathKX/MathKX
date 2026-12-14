@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.Json;
 using MathKX.Api.Auth;
 using MathKX.Api.Dto;
 using MathKX.Domain.Content;
@@ -44,9 +45,9 @@ public static class RecordEndpoints
         var writes = new List<RecordWrite>(request.Writes.Count);
         foreach (var sent in request.Writes)
         {
-            if (Read(sent) is not { } write)
+            if (Read(As<WriteDto>(sent)) is not { } write)
             {
-                return Refused(RecordRefusals.Invalid, sent?.WriteId);
+                return Refused(RecordRefusals.Invalid, As<WriteIdDto>(sent)?.WriteId);
             }
 
             writes.Add(write);
@@ -102,6 +103,20 @@ public static class RecordEndpoints
         code,
         "Nothing in the batch was applied.",
         new Dictionary<string, object?> { ["writeId"] = writeId });
+
+    /// <summary>One item of a batch, or <c>null</c> when a field has the wrong type, so the refusal can name its write.</summary>
+    private static T? As<T>(JsonElement sent)
+        where T : class
+    {
+        try
+        {
+            return sent.Deserialize<T>(JsonSerializerOptions.Web);
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
 
     /// <summary>The write in its own kind, or <c>null</c> when a field it needs is missing or malformed.</summary>
     private static RecordWrite? Read(WriteDto? sent)

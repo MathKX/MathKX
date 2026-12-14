@@ -45,4 +45,7 @@ public sealed class CheckRunRow
     public long ResumeSeq { get; set; }
 
     public bool IsOver => FinishedAt is not null || EndedAt is not null;
+
+    /// <summary>Whether the question on screen is supported practice rather than answered independently (spec 006 FR-008).</summary>
+    public bool IsSupported => Position >= SwitchAt;
 }

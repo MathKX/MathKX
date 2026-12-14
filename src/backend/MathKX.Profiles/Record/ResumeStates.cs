@@ -62,7 +62,7 @@ public sealed class ResumeStates(ProfilesDbContext db, ContentCatalog catalog)
         return new SaveOutcome.Saved(stored + 1);
     }
 
-    /// <summary>Saves a run's resume state; <c>null</c> clears it.</summary>
+    /// <summary>Saves the screen state of the run's current question. Moving on clears it, so the app never does.</summary>
     public async Task<SaveOutcome> SaveCheckAsync(
         Guid profileId,
         string runId,
@@ -70,10 +70,10 @@ public sealed class ResumeStates(ProfilesDbContext db, ContentCatalog catalog)
         CheckResumeState? resume,
         CancellationToken cancellationToken = default)
     {
-        if (resume is not null
-            && (resume.Position < 1
-                || !IsScreen(resume.Draft, resume.HelpStep, resume.ExplanationStep)
-                || !IsOptionalId(resume.ShownSubmissionId)))
+        if (resume is null
+            || resume.Position < 1
+            || !IsScreen(resume.Draft, resume.HelpStep, resume.ExplanationStep)
+            || !IsOptionalId(resume.ShownSubmissionId))
         {
             return new SaveOutcome.Refused(RecordRefusals.InvalidState);
         }
@@ -96,12 +96,18 @@ public sealed class ResumeStates(ProfilesDbContext db, ContentCatalog catalog)
             return new SaveOutcome.Refused(RecordRefusals.RunOver);
         }
 
+        // Before the number: a tab left on an earlier question must not take the stored number and save on that.
+        if (resume.Position != run.Position)
+        {
+            return new SaveOutcome.Refused(RecordRefusals.NotCurrent);
+        }
+
         if (baseSeq != run.ResumeSeq)
         {
             return new SaveOutcome.Stale(run.ResumeSeq);
         }
 
-        run.Resume = resume is null ? null : JsonSerializer.Serialize(resume, JsonSerializerOptions.Web);
+        run.Resume = JsonSerializer.Serialize(resume, JsonSerializerOptions.Web);
         run.ResumeSeq++;
         await db.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);

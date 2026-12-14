@@ -143,10 +143,10 @@ A write is applied and its ID inserted in one transaction. A write whose ID is a
 | `questions` | jsonb | The copy of the check's identities at start (spec 006) |
 | `position`, `switch_at` | smallint, smallint null | |
 | `started_at`, `finished_at`, `ended_at` | timestamptz, null for the last two | One unfinished run per skill (spec 006 FR-003) |
-| `resume` | jsonb, null | The current question's screen state (`CheckResume`), with its position and the submission ID of a shown result. Cleared when the run finishes or ends |
+| `resume` | jsonb, null | The current question's screen state (`CheckResume`), with its position and the submission ID of a shown result. Cleared when the run moves on, finishes, or ends |
 | `resume_seq` | bigint | A save is kept only if its `baseSeq` equals this; it then becomes this plus one (R11, FR-024) |
 
-- **Changes**: run changes (position, switch, finish, end) arrive as writes.
+- **Changes**: the switch, the end, and moving on or finishing in the supported part arrive as writes. A valid answer in the independent part, and a skip in either, moves the run on or finishes it in its own transaction, so a question is never left answered but open (spec 006 FR-005).
 - **A new run** of a skill that has an unfinished one ends the old run in the same transaction, as spec 006 FR-003 says. A partial unique index also allows one unfinished run per profile and skill.
 
 ### `practice_states`

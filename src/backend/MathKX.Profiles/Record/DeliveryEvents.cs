@@ -22,6 +22,10 @@ internal static class DeliveryEvents
         return list.ToJsonString();
     }
 
+    /// <summary>Whether a check's question is answered: a submission, or skipped (spec 006 data-model.md "Answered").</summary>
+    public static bool HasAnswer(string events) =>
+        JsonNode.Parse(events)!.AsArray().Any(e => (string?)e!["type"] is "submission" or "skipped");
+
     /// <summary>The stored response to a submission or input guidance, or <c>null</c>.</summary>
     public static JsonObject? ResponseTo(string events, string submissionId) =>
         JsonNode.Parse(events)!.AsArray()

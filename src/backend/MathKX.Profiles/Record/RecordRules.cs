@@ -63,8 +63,15 @@ internal static class RecordRules
         }
     }
 
+    /// <summary>
+    /// The question that was delivered, or <c>null</c> when its identity now resolves to another one. An answer or a step is
+    /// never recorded against a question the learner did not see.
+    /// </summary>
     public static Instance? Resolve(this InstanceResolver resolver, DeliveryRow delivery) =>
-        resolver.Resolve(delivery.DefinitionId, delivery.DefinitionVersion, delivery.Seed);
+        resolver.Resolve(delivery.DefinitionId, delivery.DefinitionVersion, delivery.Seed) is { } instance
+        && (instance.Form, instance.A, instance.B, instance.C, instance.D) == (delivery.Form, delivery.A, delivery.B, delivery.C, delivery.D)
+            ? instance
+            : null;
 
     /// <summary>
     /// Takes the profile's row for the rest of the transaction, so changes to one record run one after the other: a retry

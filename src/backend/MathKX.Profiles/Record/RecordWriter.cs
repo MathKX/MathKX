@@ -77,7 +77,8 @@ public sealed class RecordWriter(
 
     /// <summary>
     /// Validates an answer to a delivered question and records it, in one transaction (FR-023). Its write ID is the
-    /// submission ID, and a retry returns the stored result.
+    /// submission ID, and a retry returns the stored result. An answer in a check's independent part is the question's only
+    /// one (spec 006 FR-005), so the run moves on with it.
     /// </summary>
     public async Task<SubmissionOutcome> SubmitAsync(
         Guid profileId,
@@ -111,9 +112,10 @@ public sealed class RecordWriter(
                 : new SubmissionOutcome.Refused(RecordRefusals.IdUsed);
         }
 
-        if (await IsOfOverRunAsync(delivery, cancellationToken))
+        var run = await RunOfAsync(delivery, cancellationToken);
+        if (ClosedBy(run, delivery) is { } closed)
         {
-            return new SubmissionOutcome.Refused(RecordRefusals.RunOver);
+            return new SubmissionOutcome.Refused(closed);
         }
 
         if (resolver.Resolve(delivery) is not { } instance)
@@ -125,6 +127,11 @@ public sealed class RecordWriter(
         var result = validators.Get(instance.Validator).Validate(instance, artifact);
         var response = ResponseOf(result, submissionId!);
         delivery.Events = DeliveryEvents.Append(delivery.Events, AnswerEvent(result, artifact, submissionId!, response));
+        if (run is { IsSupported: false } && result.Status != ValidationStatus.InvalidResponse)
+        {
+            MoveOn(run);
+        }
+
         AddApplied(profileId, submissionId!, "submission");
         await db.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
@@ -247,19 +254,43 @@ public sealed class RecordWriter(
             return RecordRefusals.RunOver;
         }
 
-        var reached = await ReachedAsync(run, cancellationToken);
+        var reached = await db.Deliveries.CountAsync(d => d.ProfileId == profileId && d.CheckRunId == run.Id, cancellationToken);
         var fits = write.Position == run.Position
             && reached == run.Position - 1
             && RunQuestions.Read(run.Questions)[run.Position - 1].IsQuestion(instance);
         return fits ? null : RecordRefusals.Invalid;
     }
 
-    private Task<int> ReachedAsync(CheckRunRow run, CancellationToken cancellationToken) =>
-        db.Deliveries.CountAsync(d => d.ProfileId == run.ProfileId && d.CheckRunId == run.Id, cancellationToken);
+    private async Task<CheckRunRow?> RunOfAsync(DeliveryRow delivery, CancellationToken cancellationToken) =>
+        delivery.CheckRunId is { } runId ? await db.CheckRuns.FindAsync([delivery.ProfileId, runId], cancellationToken) : null;
 
-    private async Task<bool> IsOfOverRunAsync(DeliveryRow delivery, CancellationToken cancellationToken) =>
-        delivery.CheckRunId is { } runId
-        && await db.CheckRuns.FindAsync([delivery.ProfileId, runId], cancellationToken) is { IsOver: true };
+    /// <summary>Why a check's question takes nothing more: its run is over, or has moved on, perhaps in another tab.</summary>
+    private static string? ClosedBy(CheckRunRow? run, DeliveryRow delivery) => run switch
+    {
+        null => null,
+        { IsOver: true } => RecordRefusals.RunOver,
+        _ => delivery.Position == run.Position ? null : RecordRefusals.NotCurrent,
+    };
+
+    private async Task<bool> IsAnsweredAsync(CheckRunRow run, CancellationToken cancellationToken) =>
+        await db.Deliveries.SingleOrDefaultAsync(
+            d => d.ProfileId == run.ProfileId && d.CheckRunId == run.Id && d.Position == run.Position,
+            cancellationToken) is { } current
+        && DeliveryEvents.HasAnswer(current.Events);
+
+    /// <summary>To the next question, or to the finish after the last one. What was on screen belonged to the question left.</summary>
+    private void MoveOn(CheckRunRow run)
+    {
+        run.Resume = null;
+        if (run.Position < RunQuestions.Read(run.Questions).Count)
+        {
+            run.Position++;
+        }
+        else
+        {
+            run.FinishedAt = RecordRules.Stored(time.GetUtcNow());
+        }
+    }
 
     private async Task<string?> AddEventAsync(Guid profileId, EventWrite write, CancellationToken cancellationToken)
     {
@@ -274,17 +305,23 @@ public sealed class RecordWriter(
             return RecordRefusals.UnknownDelivery;
         }
 
-        if (await IsOfOverRunAsync(delivery, cancellationToken))
+        var run = await RunOfAsync(delivery, cancellationToken);
+        if (ClosedBy(run, delivery) is { } closed)
         {
-            return RecordRefusals.RunOver;
+            return closed;
         }
 
         var happened = new JsonObject { ["type"] = write.Type };
         switch (write.Type)
         {
             case "support" when write.SupportKind is "help-step" or "explanation-step":
+                if (resolver.Resolve(delivery) is not { } instance)
+                {
+                    return RecordRefusals.Unresolvable;
+                }
+
                 var kind = write.SupportKind == "help-step" ? StepKind.Help : StepKind.Explanation;
-                if (Reveals(delivery, kind, write.Step) is not { } reveals)
+                if (Reveals(instance, kind, write.Step) is not { } reveals)
                 {
                     return RecordRefusals.UnknownStep;
                 }
@@ -309,13 +346,18 @@ public sealed class RecordWriter(
 
         happened[DeliveryEvents.WriteId] = write.WriteId;
         delivery.Events = DeliveryEvents.Append(delivery.Events, happened);
+        if (run is not null && write.Type == "skipped")
+        {
+            MoveOn(run); // skipping a check's question is leaving it, in either part
+        }
+
         return null;
     }
 
-    /// <summary>Whether a step of the delivery's question shows the answer, or <c>null</c> when it has no such step.</summary>
-    private bool? Reveals(DeliveryRow delivery, StepKind kind, int? step)
+    /// <summary>Whether a step of the question shows the answer, or <c>null</c> when it has no such step.</summary>
+    private static bool? Reveals(Instance instance, StepKind kind, int? step)
     {
-        if (resolver.Resolve(delivery) is not { } instance || StepModels.RepresentationFor(instance, kind) is not { } representation)
+        if (StepModels.RepresentationFor(instance, kind) is not { } representation)
         {
             return null;
         }
@@ -414,16 +456,23 @@ public sealed class RecordWriter(
             return RecordRefusals.RunOver;
         }
 
-        var reached = await ReachedAsync(run, cancellationToken);
         var questions = RunQuestions.Read(run.Questions).Count;
         if (write.Position is { } position)
         {
-            if (position < 1 || position > questions || position > reached + 1)
+            if (position < 1 || position > questions)
             {
                 return RecordRefusals.Invalid;
             }
 
-            run.Position = Math.Max(run.Position, position); // another tab may be further on; a run never goes back
+            if (position > run.Position) // otherwise another tab is as far or further on, and a run never goes back
+            {
+                if (position != run.Position + 1 || !await IsAnsweredAsync(run, cancellationToken))
+                {
+                    return RecordRefusals.Invalid;
+                }
+
+                MoveOn(run);
+            }
         }
 
         if (write.SwitchAt is { } switchAt && run.SwitchAt is null)
@@ -439,7 +488,7 @@ public sealed class RecordWriter(
 
         if (write.FinishedAt is { } finishedAt)
         {
-            if (run.Position != questions || reached != questions)
+            if (run.Position != questions || !await IsAnsweredAsync(run, cancellationToken))
             {
                 return RecordRefusals.Invalid;
             }

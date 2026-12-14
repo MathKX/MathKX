@@ -155,12 +155,17 @@ public sealed class ResumeStateTests(ProfilesDatabase database) : IClassFixture<
         Assert.Equal(("4", 1L), ((string?)run["resume"]!["draft"], (long?)run["resumeSeq"]));
 
         // The learner moved on: the state saved for question 1 is not question 2's.
-        await ApplyAsync(profile, new CheckRunChangeWrite("next", "r1", Position: 2));
+        await ApplyAsync(profile, new EventWrite("skip", "q1", "skipped"));
         Assert.Null((await RecordAsync(profile))["checkRuns"]![0]!["resume"]);
 
-        Assert.Equal(new SaveOutcome.Saved(2), await SaveRunAsync(profile, 1, null));
-        Assert.Equal(new SaveOutcome.Refused("unknown-run"), await SaveRunAsync(profile, 0, null, "r9"));
+        // A tab left on question 1 cannot replace question 2's draft, whatever number it has.
+        Assert.Equal(new SaveOutcome.Saved(2), await SaveRunAsync(profile, 1, Resume(2, "7")));
+        Assert.Equal(new SaveOutcome.Refused("not-current"), await SaveRunAsync(profile, 1, Resume(1, "4")));
+        Assert.Equal(new SaveOutcome.Refused("not-current"), await SaveRunAsync(profile, 2, Resume(1, "4")));
+        Assert.Equal(new SaveOutcome.Refused("invalid-state"), await SaveRunAsync(profile, 2, null));
         Assert.Equal(new SaveOutcome.Refused("invalid-state"), await SaveRunAsync(profile, 2, Resume(0, "")));
+        Assert.Equal("7", (string?)(await RecordAsync(profile))["checkRuns"]![0]!["resume"]!["draft"]);
+        Assert.Equal(new SaveOutcome.Refused("unknown-run"), await SaveRunAsync(profile, 0, Resume(1, ""), "r9"));
 
         await ApplyAsync(profile, new CheckRunChangeWrite("end", "r1", EndedAt: Start));
         Assert.Equal(new SaveOutcome.Refused("run-over"), await SaveRunAsync(profile, 2, Resume(2, "")));
@@ -170,8 +175,8 @@ public sealed class ResumeStateTests(ProfilesDatabase database) : IClassFixture<
     public async Task A_runs_shown_result_is_returned_in_the_supported_part_only()
     {
         var profile = await ProfileWithRunAsync();
-        var recorded = Assert.IsType<SubmissionOutcome.Recorded>(await SubmitAsync(profile, "q1", "s1", "99"));
-        await SaveRunAsync(profile, 0, Resume(1, "99") with { ShownSubmissionId = "s1" });
+        var recorded = Assert.IsType<SubmissionOutcome.Recorded>(await SubmitAsync(profile, "q1", "s1", "three"));
+        await SaveRunAsync(profile, 0, Resume(1, "three") with { ShownSubmissionId = "s1" });
 
         Assert.Null((await RecordAsync(profile))["checkRuns"]![0]!["resume"]!["shownResult"]);
 

@@ -95,6 +95,7 @@ public sealed class ProfilesDbContext(DbContextOptions<ProfilesDbContext> option
             run.Property(r => r.Position).HasConversion<short>();
             run.Property(r => r.SwitchAt).HasConversion<short?>();
             run.Ignore(r => r.IsOver);
+            run.Ignore(r => r.IsSupported);
 
             // One unfinished run per skill (spec 006 FR-003), held by the database too.
             run.HasIndex(r => new { r.ProfileId, r.SkillId }, "ix_check_runs_unfinished")

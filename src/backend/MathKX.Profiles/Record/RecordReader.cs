@@ -158,16 +158,14 @@ public sealed class RecordReader(ProfilesDbContext db, ContentCatalog catalog)
 
     private static JsonObject? ResumeOf(CheckRunRow row, List<DeliveryRow> deliveries)
     {
-        // A state saved for an earlier question, just before the learner moved on, is not this question's.
-        if (row.Resume is null
-            || JsonSerializer.Deserialize<CheckResumeState>(row.Resume, JsonSerializerOptions.Web) is not { } resume
-            || resume.Position != row.Position)
+        if (row.Resume is null)
         {
             return null;
         }
 
+        var resume = JsonSerializer.Deserialize<CheckResumeState>(row.Resume, JsonSerializerOptions.Web)!;
+
         // An answer in the independent part shows no result before the summary (spec 006), so none is returned either.
-        var supported = row.SwitchAt is { } switchAt && row.Position >= switchAt;
         return new JsonObject
         {
             ["draft"] = resume.Draft ?? string.Empty,
@@ -175,7 +173,7 @@ public sealed class RecordReader(ProfilesDbContext db, ContentCatalog catalog)
             ["helpStep"] = resume.HelpStep,
             ["explanationOpen"] = resume.ExplanationOpen,
             ["explanationStep"] = resume.ExplanationStep,
-            ["shownResult"] = supported ? ShownResult(deliveries.Find(d => d.Position == row.Position), resume.ShownSubmissionId) : null,
+            ["shownResult"] = row.IsSupported ? ShownResult(deliveries.Find(d => d.Position == row.Position), resume.ShownSubmissionId) : null,
         };
     }
 

@@ -266,6 +266,18 @@ public sealed class RecordWriterTests(ProfilesDatabase database) : IClassFixture
         Assert.Equal(new SubmissionOutcome.Refused("invalid-write"), await SubmitAsync(profile, "d1", "s1", text));
     }
 
+    [Fact]
+    public async Task Nothing_is_recorded_on_a_question_whose_identity_now_gives_another_one()
+    {
+        var profile = await database.NewProfileAsync();
+        await AppliedAsync(profile, Delivery("d1"));
+        await ReadAsync(db => db.Deliveries.Where(d => d.ProfileId == profile).ExecuteUpdateAsync(set => set.SetProperty(d => d.B, d => d.B + 1)));
+
+        Assert.Equal(new SubmissionOutcome.Refused("unresolvable"), await SubmitAsync(profile, "d1", "s1", "3"));
+        Assert.Equal("unresolvable", await RefusedAsync(profile, Support("e1", "d1", "help-step") with { Step = 0 }));
+        Assert.Empty(await EventsAsync(profile, "d1"));
+    }
+
     // Self-checks (spec 006)
 
     [Fact]
@@ -306,18 +318,12 @@ public sealed class RecordWriterTests(ProfilesDatabase database) : IClassFixture
         {
             await AppliedAsync(profile, RunDelivery($"q{position}", "r1", position));
             Assert.Equal("invalid-write", await RefusedAsync(profile, RunDelivery($"again{position}", "r1", position)));
-            await SubmitAsync(profile, $"q{position}", $"s{position}", "1");
-            if (position < run.Questions.Count)
-            {
-                Assert.Equal("invalid-write", await RefusedAsync(profile, new CheckRunChangeWrite($"early{position}", "r1", FinishedAt: Start)));
-                await AppliedAsync(profile, new CheckRunChangeWrite($"p{position}", "r1", Position: position + 1));
-            }
+            Assert.Equal("invalid-write", await RefusedAsync(profile, new CheckRunChangeWrite($"early{position}", "r1", FinishedAt: Start)));
+            Assert.IsType<SubmissionOutcome.Recorded>(await SubmitAsync(profile, $"q{position}", $"s{position}", "1"));
         }
 
-        await AppliedAsync(profile, new CheckRunChangeWrite("end", "r1", FinishedAt: Start.AddMinutes(9)));
-
         var row = await RunRowAsync(profile, "r1");
-        Assert.Equal((run.Questions.Count, Start.AddMinutes(9)), (row.Position, row.FinishedAt));
+        Assert.Equal((run.Questions.Count, database.Time.GetUtcNow()), (row.Position, row.FinishedAt));
         Assert.Equal(new SubmissionOutcome.Refused("run-over"), await SubmitAsync(profile, "q1", "late", "1"));
         Assert.Equal("run-over", await RefusedAsync(profile, Event("e", "q1", "ended")));
     }
@@ -341,9 +347,11 @@ public sealed class RecordWriterTests(ProfilesDatabase database) : IClassFixture
             profile,
             Run("r1"),
             RunDelivery("q1", "r1", 1),
-            new CheckRunChangeWrite("c1", "r1", Position: 2),
+            Event("e1", "q1", "skipped"),
+            new CheckRunChangeWrite("c1", "r1", Position: 2), // the skip moved it there already
             new CheckRunChangeWrite("c2", "r1", SwitchAt: 2),
             RunDelivery("q2", "r1", 2),
+            Event("e2", "q2", "skipped"),
             new CheckRunChangeWrite("c3", "r1", Position: 3),
             new CheckRunChangeWrite("c4", "r1", SwitchAt: 3),
             new CheckRunChangeWrite("c5", "r1", Position: 1));
@@ -351,6 +359,82 @@ public sealed class RecordWriterTests(ProfilesDatabase database) : IClassFixture
         var row = await RunRowAsync(profile, "r1");
 
         Assert.Equal((2, 3), (row.SwitchAt, row.Position));
+    }
+
+    [Fact]
+    public async Task An_independent_answer_is_the_questions_only_one_and_moves_the_run_on()
+    {
+        var profile = await database.NewProfileAsync();
+        await AppliedAsync(profile, Run("r1"), RunDelivery("q1", "r1", 1));
+
+        Assert.IsType<SubmissionOutcome.Recorded>(await SubmitAsync(profile, "q1", "unreadable", "three"));
+        Assert.Equal(1, (await RunRowAsync(profile, "r1")).Position); // guidance leaves the question open
+
+        var answers = await Task.WhenAll(Enumerable.Range(0, 5).Select(n => SubmitAsync(profile, "q1", $"s{n}", $"{n}")));
+
+        var kept = Assert.Single(answers.OfType<SubmissionOutcome.Recorded>());
+        Assert.All(answers.Where(a => a != kept), a => Assert.Equal(new SubmissionOutcome.Refused("not-current"), a));
+        Assert.Equal(2, (await RunRowAsync(profile, "r1")).Position);
+        Assert.Equal(2, (await EventsAsync(profile, "q1")).Count);
+        var retry = Assert.IsType<SubmissionOutcome.Recorded>(await SubmitAsync(profile, "q1", (string)kept.Response["submissionId"]!, "7"));
+        AssertSame(kept.Response, JsonSerializer.SerializeToElement(retry.Response));
+    }
+
+    [Fact]
+    public async Task A_supported_question_stays_open_until_the_learner_moves_on()
+    {
+        var profile = await database.NewProfileAsync();
+        await AppliedAsync(profile, Run("r1"), RunDelivery("q1", "r1", 1), new CheckRunChangeWrite("c1", "r1", SwitchAt: 1));
+        Assert.Equal("invalid-write", await RefusedAsync(profile, new CheckRunChangeWrite("c2", "r1", Position: 2)));
+        await SubmitAsync(profile, "q1", "s1", "three");
+        Assert.Equal("invalid-write", await RefusedAsync(profile, new CheckRunChangeWrite("c2", "r1", Position: 2))); // guidance is no answer
+
+        Assert.IsType<SubmissionOutcome.Recorded>(await SubmitAsync(profile, "q1", "s2", "1"));
+        Assert.IsType<SubmissionOutcome.Recorded>(await SubmitAsync(profile, "q1", "s3", "2"));
+        var opened = Support("e1", "q1", "counting");
+        await AppliedAsync(profile, opened, new CheckRunChangeWrite("c2", "r1", Position: 2));
+
+        Assert.Equal(new SubmissionOutcome.Refused("not-current"), await SubmitAsync(profile, "q1", "s4", "3"));
+        Assert.Equal("not-current", await RefusedAsync(profile, Support("e2", "q1", "counting")));
+        await AppliedAsync(profile, opened); // a retry of what was recorded before still succeeds
+        Assert.Equal(4, (await EventsAsync(profile, "q1")).Count);
+    }
+
+    [Fact]
+    public async Task A_supported_run_finishes_only_once_its_last_question_is_answered()
+    {
+        var profile = await database.NewProfileAsync();
+        var run = Run("r1");
+        var last = run.Questions.Count;
+        await AppliedAsync(profile, run);
+        for (var position = 1; position < last; position++)
+        {
+            await AppliedAsync(profile, RunDelivery($"q{position}", "r1", position), Event($"e{position}", $"q{position}", "skipped"));
+        }
+
+        await AppliedAsync(profile, new CheckRunChangeWrite("switch", "r1", SwitchAt: last), RunDelivery("last", "r1", last));
+        var finish = new CheckRunChangeWrite("finish", "r1", FinishedAt: Start.AddMinutes(9));
+        Assert.Equal("invalid-write", await RefusedAsync(profile, finish));
+
+        await SubmitAsync(profile, "last", "s1", "1");
+        await AppliedAsync(profile, finish);
+
+        Assert.Equal(Start.AddMinutes(9), (await RunRowAsync(profile, "r1")).FinishedAt);
+    }
+
+    [Fact]
+    public async Task Skipping_the_last_question_finishes_the_run()
+    {
+        var profile = await database.NewProfileAsync();
+        var run = Run("r1");
+        await AppliedAsync(profile, run);
+
+        for (var position = 1; position <= run.Questions.Count; position++)
+        {
+            await AppliedAsync(profile, RunDelivery($"q{position}", "r1", position), Event($"e{position}", $"q{position}", "skipped"));
+        }
+
+        Assert.NotNull((await RunRowAsync(profile, "r1")).FinishedAt);
     }
 
     // Helpers

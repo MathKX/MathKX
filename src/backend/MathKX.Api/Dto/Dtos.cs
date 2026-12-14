@@ -1,3 +1,4 @@
+using System.Text.Json;
 using System.Text.Json.Serialization;
 using MathKX.Domain.Content;
 using MathKX.Domain.Generators;
@@ -211,7 +212,7 @@ public sealed record SetupConfirmedDto(string LearnerId);
 
 /// <summary>
 /// One write as sent: every kind's fields, of which only its own are read. Times are text, so one that is missing or
-/// malformed refuses this write by its ID rather than the whole request.
+/// malformed refuses this write by its ID rather than the whole request. Each write is read on its own for the same reason.
 /// </summary>
 public sealed record WriteDto(
     string? WriteId,
@@ -244,7 +245,10 @@ public sealed record EventDto(string? Type, string? Kind = null, int? Step = nul
 
 public sealed record RunQuestionDto(string? DefinitionId, int Version, string? Seed = null);
 
-public sealed record WritesRequestDto(IReadOnlyList<WriteDto?>? Writes);
+/// <summary>A write's ID alone, to name one that cannot be read.</summary>
+public sealed record WriteIdDto(string? WriteId);
+
+public sealed record WritesRequestDto(IReadOnlyList<JsonElement>? Writes);
 
 public sealed record WritesResponseDto(IReadOnlyList<string> Applied);
 

@@ -67,7 +67,7 @@ public static class RecordRefusals
     /// <summary>The delivery, run, or submission ID is already used for something else.</summary>
     public const string IdUsed = "id-used";
 
-    /// <summary>The identity does not resolve to a question.</summary>
+    /// <summary>The identity does not resolve to a question, or no longer to the one that was delivered.</summary>
     public const string Unresolvable = "unresolvable";
 
     public const string UnknownDelivery = "unknown-delivery";
@@ -83,6 +83,9 @@ public static class RecordRefusals
 
     /// <summary>The check run is finished or ended, so it does not change any more.</summary>
     public const string RunOver = "run-over";
+
+    /// <summary>The check run has moved on from that question, perhaps in another tab.</summary>
+    public const string NotCurrent = "not-current";
 
     /// <summary>The resume document has a value the app never makes, or counts more events than a delivery has.</summary>
     public const string InvalidState = "invalid-state";

@@ -193,6 +193,8 @@ public sealed class RecordContractTests(ProfilesApiFactory factory) : IClassFixt
             new { writeId = "bad", kind = "check-run-change", runId = "r1", finishedAt = "soon" },
             new { writeId = "bad", kind = "event", deliveryId = "d1", @event = new { type = "submission", submissionId = "s1", originalText = "3", status = "correct" } },
             new { writeId = "bad", kind = "no-such-kind" },
+            new { writeId = "bad", kind = "check-run-change", runId = "r1", position = "two" },
+            new { writeId = "bad", kind = "event", deliveryId = "d1", @event = "ended" },
         ];
         foreach (var write in refused)
         {
@@ -243,6 +245,12 @@ public sealed class RecordContractTests(ProfilesApiFactory factory) : IClassFixt
         Assert.Equal((HttpStatusCode.Conflict, 1), (stale.StatusCode, await SeqAsync(stale)));
         Assert.Equal((HttpStatusCode.OK, 2), (next.StatusCode, await SeqAsync(next)));
         Assert.Equal((HttpStatusCode.UnprocessableEntity, "invalid-state"), (without.StatusCode, await without.CodeAsync()));
+
+        // A save without its state clears nothing.
+        using var empty = await client.SendAsync(HttpMethod.Put, $"/api/profile/{path}", new { baseSeq = 2 });
+        Assert.Equal((HttpStatusCode.UnprocessableEntity, "invalid-state"), (empty.StatusCode, await empty.CodeAsync()));
+        using var unchanged = await SaveAsync(2);
+        Assert.Equal(3, await SeqAsync(unchanged));
 
         Task<HttpResponseMessage> SaveAsync(int baseSeq) =>
             client.SendAsync(HttpMethod.Put, $"/api/profile/{path}", new Dictionary<string, object> { ["baseSeq"] = baseSeq, [field] = state });
