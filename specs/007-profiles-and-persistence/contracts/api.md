@@ -72,9 +72,9 @@
 | Route | Body | Answer |
 | --- | --- | --- |
 | `GET /api/profile/record` | — | The record in the guest record's shape ([data-model.md](../data-model.md), "The record as the app sees it"), with `practiceStateSeq`, each run's `resumeSeq`, and the validated `shownResult` for practice and for each run's resume |
-| `POST /api/profile/writes` | `{ writes: Write[] }`, at most 50 | 200 `{ applied: writeId[] }`; applied in order, in one transaction; 422 `{ code, writeId }` names the refused write, and nothing in the batch is applied |
-| `POST /api/profile/submissions` | `{ deliveryId, submissionId, originalText }` | 200 `ValidationResponse`, recorded as the delivery's event; a retry with the same `submissionId` returns the stored result |
-| `PUT /api/profile/practice-state` | `{ baseSeq, state }` | 200 `{ seq }` when `baseSeq` is the stored number; otherwise 409 `{ seq }` and nothing is kept (R11) |
+| `POST /api/profile/writes` | `{ writes: Write[] }`, at most 50 | 200 `{ applied: writeId[] }`; applied in order, in one transaction; 422 `{ code, writeId }` names the refused write, and nothing in the batch is applied; 400 `invalid-writes` without `writes` or with more than 50 |
+| `POST /api/profile/submissions` | `{ deliveryId, submissionId, originalText }` | 200 `ValidationResponse`, recorded as the delivery's event; a retry with the same `submissionId` returns the stored result; 422 `{ code }` when it is refused |
+| `PUT /api/profile/practice-state` | `{ baseSeq, state }` | 200 `{ seq }` when `baseSeq` is the stored number; otherwise 409 `stale-state` with `{ seq }`, and nothing is kept (R11); 422 `{ code }` when the state is refused |
 | `PUT /api/profile/check-runs/{runId}/resume` | `{ baseSeq, resume }` | As above |
 | `POST /api/profile/imports` | `{ writeId, guestRecord }` | 200 `{ added, leftOut }`; a retry with the same `writeId` returns the stored answer (R12); 413 `import-too-large` |
 
@@ -94,6 +94,35 @@ Every write has `writeId` and `kind`:
 - **Retries**: a write whose ID was already applied is listed in `applied` again and changes nothing.
 - **IDs**: delivery, run, and write IDs are opaque strings of at most 64 characters, as the app makes them (R12).
 - **Resume state holds no results**: a `state` or `resume` field that carries an outcome or a validation result is dropped. The record returns a shown result as the stored validation response, and the app derives outcomes from the deliveries' validated events, a finished session's from the events counted at its finish (R11).
+- **A check run moves forward only**: a `delivery` with a `checkRunId` is the check's own question at the run's current position, and its first delivery. A question the run has left takes no more answers, events, or resume states (`not-current`), and a finished or ended run takes nothing at all (`run-over`). A retry of something already applied still succeeds.
+- **What moves a check run on**:
+  - **In the independent part**, the service moves the run itself when it records a valid answer, in the same transaction, so the answer is the question's only one even if the tab closes or another tab answers too (spec 006 FR-005). After the last question it sets `finishedAt`. Input guidance leaves the question open.
+  - **A `skipped` event** does the same, in either part.
+  - **In the supported part**, the learner chooses "Next question" or "See summary", and the app sends `check-run-change` with `position` or `finishedAt`. It is refused (`invalid-write`) until the question has a submission.
+  - **Moving on** clears `resume`. A `position` the run has already reached changes nothing.
+
+### The codes of a 422
+
+A refused request fails again if it is sent again, so the app does not retry it (R11).
+
+| Code | Meaning |
+| --- | --- |
+| `invalid-write` | A field is missing, malformed, or does not fit the record as it is |
+| `id-used` | The delivery, run, or submission ID already names something else in this profile |
+| `unresolvable` | The identity does not resolve to a question, or no longer to the one that was delivered |
+| `unknown-delivery`, `unknown-run` | This profile has no such delivery or run; another profile's is unknown too |
+| `unknown-check` | No such check version, or another skill or other questions than it has |
+| `unknown-lesson`, `unknown-step` | No such lesson, or the question has no such help or explanation step |
+| `run-over` | The check run is finished or ended |
+| `not-current` | The check run has moved on from that question, perhaps in another tab |
+| `invalid-state` | A resume state with a value the app never makes, or a finished question that counts more events than its delivery has |
+
+### The resume states
+
+- **`state`** (practice): `{ skillId, ladder: { current, pending }, currentDeliveryId, draft, helpOpen, helpStep, explanationOpen, explanationStep, shownSubmissionId, resumable, session: { current: deliveryId[], last: { finishedAt, questions: { id, repeat, events }[] } } }`. The ladder's entries are content, so the record adds them and the app does not send them.
+- **`resume`** (a check run): `{ position, draft, helpOpen, helpStep, explanationOpen, explanationStep, shownSubmissionId }`. It belongs to the question at `position`, which must be the run's current one. The app never clears it: moving on, finishing, and ending do.
+- **Every delivery a state names** must already be stored, so the app saves a state after the writes it depends on.
+- **`shownResult`** for a check run is returned in the supported part only, as an answer in the independent part shows no result before the summary (spec 006).
 
 ## Messages (FR-020, FR-037)
 

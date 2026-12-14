@@ -1,9 +1,11 @@
+using System.Text.Json;
 using System.Text.Json.Serialization;
 using MathKX.Domain.Content;
 using MathKX.Domain.Generators;
 using MathKX.Domain.Instances;
 using MathKX.Domain.Results;
 using MathKX.Domain.Validators;
+using MathKX.Profiles.Record;
 
 namespace MathKX.Api.Dto;
 
@@ -204,3 +206,56 @@ public sealed record SetupConfirmRequestDto(string? SetupToken, bool Keep);
 
 /// <summary>The answer of a confirmed setup. The import of guest work comes with slice 4 (R12).</summary>
 public sealed record SetupConfirmedDto(string LearnerId);
+
+// The profile record (specs/007 contracts/api.md, "The record"). The record itself is JSON from RecordReader, whose
+// stored results are returned as they were validated.
+
+/// <summary>
+/// One write as sent: every kind's fields, of which only its own are read. Times are text, so one that is missing or
+/// malformed refuses this write by its ID rather than the whole request. Each write is read on its own for the same reason.
+/// </summary>
+public sealed record WriteDto(
+    string? WriteId,
+    string? Kind,
+    string? Id = null,
+    string? Purpose = null,
+    IdentityRequestDto? Identity = null,
+    string? StartedAt = null,
+    string? OriginLessonId = null,
+    string? RepeatOf = null,
+    string? RepeatReason = null,
+    string? CheckRunId = null,
+    int? Position = null,
+    string? DeliveryId = null,
+    EventDto? Event = null,
+    string? LessonId = null,
+    string? Language = null,
+    string? At = null,
+    string? CheckId = null,
+    int? CheckVersion = null,
+    string? SkillId = null,
+    IReadOnlyList<RunQuestionDto?>? Questions = null,
+    string? RunId = null,
+    int? SwitchAt = null,
+    string? FinishedAt = null,
+    string? EndedAt = null);
+
+/// <summary>An event other than an answer. A <c>reveals</c> the app sends is not read; the service has its own.</summary>
+public sealed record EventDto(string? Type, string? Kind = null, int? Step = null, string? Request = null, string? Outcome = null);
+
+public sealed record RunQuestionDto(string? DefinitionId, int Version, string? Seed = null);
+
+/// <summary>A write's ID alone, to name one that cannot be read.</summary>
+public sealed record WriteIdDto(string? WriteId);
+
+public sealed record WritesRequestDto(IReadOnlyList<JsonElement>? Writes);
+
+public sealed record WritesResponseDto(IReadOnlyList<string> Applied);
+
+public sealed record SubmissionRequestDto(string? DeliveryId, string? SubmissionId, string? OriginalText);
+
+public sealed record PracticeStateRequestDto(long? BaseSeq, PracticeState? State);
+
+public sealed record CheckResumeRequestDto(long? BaseSeq, CheckResumeState? Resume);
+
+public sealed record SeqDto(long Seq);

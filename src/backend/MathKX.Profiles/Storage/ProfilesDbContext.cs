@@ -19,6 +19,16 @@ public sealed class ProfilesDbContext(DbContextOptions<ProfilesDbContext> option
 
     public DbSet<RecoveryCodeRow> RecoveryCodes => Set<RecoveryCodeRow>();
 
+    public DbSet<AppliedWriteRow> AppliedWrites => Set<AppliedWriteRow>();
+
+    public DbSet<DeliveryRow> Deliveries => Set<DeliveryRow>();
+
+    public DbSet<LessonViewRow> LessonViews => Set<LessonViewRow>();
+
+    public DbSet<CheckRunRow> CheckRuns => Set<CheckRunRow>();
+
+    public DbSet<PracticeStateRow> PracticeStates => Set<PracticeStateRow>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
@@ -53,7 +63,77 @@ public sealed class ProfilesDbContext(DbContextOptions<ProfilesDbContext> option
             code.HasOne<Profile>().WithMany().HasForeignKey(c => c.ProfileId).OnDelete(DeleteBehavior.Cascade);
         });
 
+        ConfigureRecord(builder);
         UseSnakeCase(builder);
+    }
+
+    /// <summary>
+    /// The profile record. IDs the app makes are opaque text of at most 64 characters (R12), unique per profile, so every
+    /// key starts with the profile, and one profile can never reach another's rows by an ID.
+    /// </summary>
+    private static void ConfigureRecord(ModelBuilder builder)
+    {
+        const int idLength = 64;
+
+        builder.Entity<AppliedWriteRow>(write =>
+        {
+            write.ToTable("applied_writes");
+            write.HasKey(w => new { w.ProfileId, w.WriteId });
+            write.Property(w => w.WriteId).HasMaxLength(idLength);
+            write.Property(w => w.Result).HasColumnType("jsonb");
+            write.HasOne<Profile>().WithMany().HasForeignKey(w => w.ProfileId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<CheckRunRow>(run =>
+        {
+            run.ToTable("check_runs");
+            run.HasKey(r => new { r.ProfileId, r.Id });
+            run.Property(r => r.Id).HasMaxLength(idLength);
+            run.Property(r => r.Ordinal).UseIdentityAlwaysColumn();
+            run.Property(r => r.Questions).HasColumnType("jsonb");
+            run.Property(r => r.Resume).HasColumnType("jsonb");
+            run.Property(r => r.Position).HasConversion<short>();
+            run.Property(r => r.SwitchAt).HasConversion<short?>();
+            run.Ignore(r => r.IsOver);
+            run.Ignore(r => r.IsSupported);
+
+            // One unfinished run per skill (spec 006 FR-003), held by the database too.
+            run.HasIndex(r => new { r.ProfileId, r.SkillId }, "ix_check_runs_unfinished")
+                .IsUnique()
+                .HasFilter("finished_at IS NULL AND ended_at IS NULL");
+            run.HasOne<Profile>().WithMany().HasForeignKey(r => r.ProfileId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<DeliveryRow>(delivery =>
+        {
+            delivery.ToTable("deliveries");
+            delivery.HasKey(d => new { d.ProfileId, d.Id });
+            delivery.Property(d => d.Id).HasMaxLength(idLength);
+            delivery.Property(d => d.Ordinal).UseIdentityAlwaysColumn();
+            delivery.Property(d => d.Events).HasColumnType("jsonb");
+            delivery.Property(d => d.Position).HasConversion<short?>();
+            delivery.HasIndex(d => new { d.DefinitionId, d.DefinitionVersion, d.Seed }); // the replay identity (FR-026)
+            delivery.HasIndex(d => new { d.ProfileId, d.CheckRunId, d.Position }).IsUnique();
+            delivery.HasOne<Profile>().WithMany().HasForeignKey(d => d.ProfileId).OnDelete(DeleteBehavior.Cascade);
+            delivery.HasOne<CheckRunRow>().WithMany().HasForeignKey(d => new { d.ProfileId, d.CheckRunId }).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<LessonViewRow>(view =>
+        {
+            view.ToTable("lesson_views");
+            view.HasKey(v => new { v.ProfileId, v.Id });
+            view.Property(v => v.Id).HasMaxLength(idLength);
+            view.Property(v => v.Ordinal).UseIdentityAlwaysColumn();
+            view.HasOne<Profile>().WithMany().HasForeignKey(v => v.ProfileId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<PracticeStateRow>(state =>
+        {
+            state.ToTable("practice_states");
+            state.HasKey(s => s.ProfileId);
+            state.Property(s => s.State).HasColumnType("jsonb");
+            state.HasOne<Profile>().WithOne().HasForeignKey<PracticeStateRow>(s => s.ProfileId).OnDelete(DeleteBehavior.Cascade);
+        });
     }
 
     /// <summary>Renames every table, column, key, index, and foreign key to snake case.</summary>

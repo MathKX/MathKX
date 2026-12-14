@@ -17,10 +17,281 @@ namespace MathKX.Profiles.Storage.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.15")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
+
+            modelBuilder.Entity("MathKX.Profiles.Storage.AppliedWriteRow", b =>
+                {
+                    b.Property<Guid>("ProfileId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("profile_id");
+
+                    b.Property<string>("WriteId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("write_id");
+
+                    b.Property<DateTimeOffset>("AppliedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("applied_at");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("kind");
+
+                    b.Property<string>("Result")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("result");
+
+                    b.HasKey("ProfileId", "WriteId")
+                        .HasName("pk_applied_writes");
+
+                    b.ToTable("applied_writes", (string)null);
+                });
+
+            modelBuilder.Entity("MathKX.Profiles.Storage.CheckRunRow", b =>
+                {
+                    b.Property<Guid>("ProfileId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("profile_id");
+
+                    b.Property<string>("Id")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("id");
+
+                    b.Property<string>("CheckId")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("check_id");
+
+                    b.Property<int>("CheckVersion")
+                        .HasColumnType("integer")
+                        .HasColumnName("check_version");
+
+                    b.Property<DateTimeOffset?>("EndedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ended_at");
+
+                    b.Property<DateTimeOffset?>("FinishedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("finished_at");
+
+                    b.Property<long>("Ordinal")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("ordinal");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(b.Property<long>("Ordinal"));
+
+                    b.Property<short>("Position")
+                        .HasColumnType("smallint")
+                        .HasColumnName("position");
+
+                    b.Property<string>("Provenance")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("provenance");
+
+                    b.Property<string>("Questions")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("questions");
+
+                    b.Property<string>("Resume")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("resume");
+
+                    b.Property<long>("ResumeSeq")
+                        .HasColumnType("bigint")
+                        .HasColumnName("resume_seq");
+
+                    b.Property<string>("SkillId")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("skill_id");
+
+                    b.Property<DateTimeOffset>("StartedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("started_at");
+
+                    b.Property<short?>("SwitchAt")
+                        .HasColumnType("smallint")
+                        .HasColumnName("switch_at");
+
+                    b.HasKey("ProfileId", "Id")
+                        .HasName("pk_check_runs");
+
+                    b.HasIndex(new[] { "ProfileId", "SkillId" }, "ix_check_runs_unfinished")
+                        .IsUnique()
+                        .HasDatabaseName("ix_check_runs_unfinished")
+                        .HasFilter("finished_at IS NULL AND ended_at IS NULL");
+
+                    b.ToTable("check_runs", (string)null);
+                });
+
+            modelBuilder.Entity("MathKX.Profiles.Storage.DeliveryRow", b =>
+                {
+                    b.Property<Guid>("ProfileId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("profile_id");
+
+                    b.Property<string>("Id")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("id");
+
+                    b.Property<int>("A")
+                        .HasColumnType("integer")
+                        .HasColumnName("a");
+
+                    b.Property<int>("B")
+                        .HasColumnType("integer")
+                        .HasColumnName("b");
+
+                    b.Property<int?>("C")
+                        .HasColumnType("integer")
+                        .HasColumnName("c");
+
+                    b.Property<string>("CheckRunId")
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("check_run_id");
+
+                    b.Property<int?>("D")
+                        .HasColumnType("integer")
+                        .HasColumnName("d");
+
+                    b.Property<string>("DefinitionId")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("definition_id");
+
+                    b.Property<int>("DefinitionVersion")
+                        .HasColumnType("integer")
+                        .HasColumnName("definition_version");
+
+                    b.Property<string>("Events")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("events");
+
+                    b.Property<string>("Form")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("form");
+
+                    b.Property<int?>("GeneratorVersion")
+                        .HasColumnType("integer")
+                        .HasColumnName("generator_version");
+
+                    b.Property<long>("Ordinal")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("ordinal");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(b.Property<long>("Ordinal"));
+
+                    b.Property<string>("OriginLessonId")
+                        .HasColumnType("text")
+                        .HasColumnName("origin_lesson_id");
+
+                    b.Property<short?>("Position")
+                        .HasColumnType("smallint")
+                        .HasColumnName("position");
+
+                    b.Property<string>("Provenance")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("provenance");
+
+                    b.Property<string>("Purpose")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("purpose");
+
+                    b.Property<string>("RepeatOf")
+                        .HasColumnType("text")
+                        .HasColumnName("repeat_of");
+
+                    b.Property<string>("RepeatReason")
+                        .HasColumnType("text")
+                        .HasColumnName("repeat_reason");
+
+                    b.Property<string>("Seed")
+                        .HasColumnType("text")
+                        .HasColumnName("seed");
+
+                    b.Property<DateTimeOffset>("StartedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("started_at");
+
+                    b.Property<string>("ValidatorName")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("validator_name");
+
+                    b.Property<int>("ValidatorVersion")
+                        .HasColumnType("integer")
+                        .HasColumnName("validator_version");
+
+                    b.HasKey("ProfileId", "Id")
+                        .HasName("pk_deliveries");
+
+                    b.HasIndex("DefinitionId", "DefinitionVersion", "Seed")
+                        .HasDatabaseName("ix_deliveries_definition_id_definition_version_seed");
+
+                    b.HasIndex("ProfileId", "CheckRunId", "Position")
+                        .IsUnique()
+                        .HasDatabaseName("ix_deliveries_profile_id_check_run_id_position");
+
+                    b.ToTable("deliveries", (string)null);
+                });
+
+            modelBuilder.Entity("MathKX.Profiles.Storage.LessonViewRow", b =>
+                {
+                    b.Property<Guid>("ProfileId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("profile_id");
+
+                    b.Property<string>("Id")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("At")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("at");
+
+                    b.Property<string>("Language")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("language");
+
+                    b.Property<string>("LessonId")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("lesson_id");
+
+                    b.Property<long>("Ordinal")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("ordinal");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(b.Property<long>("Ordinal"));
+
+                    b.Property<string>("Provenance")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("provenance");
+
+                    b.HasKey("ProfileId", "Id")
+                        .HasName("pk_lesson_views");
+
+                    b.ToTable("lesson_views", (string)null);
+                });
 
             modelBuilder.Entity("MathKX.Profiles.Storage.PendingSetupRow", b =>
                 {
@@ -71,6 +342,27 @@ namespace MathKX.Profiles.Storage.Migrations
                         .HasDatabaseName("ix_pending_setups_token_hash");
 
                     b.ToTable("pending_setups", (string)null);
+                });
+
+            modelBuilder.Entity("MathKX.Profiles.Storage.PracticeStateRow", b =>
+                {
+                    b.Property<Guid>("ProfileId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("profile_id");
+
+                    b.Property<long>("Seq")
+                        .HasColumnType("bigint")
+                        .HasColumnName("seq");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("state");
+
+                    b.HasKey("ProfileId")
+                        .HasName("pk_practice_states");
+
+                    b.ToTable("practice_states", (string)null);
                 });
 
             modelBuilder.Entity("MathKX.Profiles.Storage.Profile", b =>
@@ -332,6 +624,62 @@ namespace MathKX.Profiles.Storage.Migrations
                         .HasName("pk_profile_tokens");
 
                     b.ToTable("profile_tokens", (string)null);
+                });
+
+            modelBuilder.Entity("MathKX.Profiles.Storage.AppliedWriteRow", b =>
+                {
+                    b.HasOne("MathKX.Profiles.Storage.Profile", null)
+                        .WithMany()
+                        .HasForeignKey("ProfileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_applied_writes_profiles_profile_id");
+                });
+
+            modelBuilder.Entity("MathKX.Profiles.Storage.CheckRunRow", b =>
+                {
+                    b.HasOne("MathKX.Profiles.Storage.Profile", null)
+                        .WithMany()
+                        .HasForeignKey("ProfileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_check_runs_profiles_profile_id");
+                });
+
+            modelBuilder.Entity("MathKX.Profiles.Storage.DeliveryRow", b =>
+                {
+                    b.HasOne("MathKX.Profiles.Storage.Profile", null)
+                        .WithMany()
+                        .HasForeignKey("ProfileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_deliveries_profiles_profile_id");
+
+                    b.HasOne("MathKX.Profiles.Storage.CheckRunRow", null)
+                        .WithMany()
+                        .HasForeignKey("ProfileId", "CheckRunId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .HasConstraintName("fk_deliveries_check_runs_profile_id_check_run_id");
+                });
+
+            modelBuilder.Entity("MathKX.Profiles.Storage.LessonViewRow", b =>
+                {
+                    b.HasOne("MathKX.Profiles.Storage.Profile", null)
+                        .WithMany()
+                        .HasForeignKey("ProfileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_lesson_views_profiles_profile_id");
+                });
+
+            modelBuilder.Entity("MathKX.Profiles.Storage.PracticeStateRow", b =>
+                {
+                    b.HasOne("MathKX.Profiles.Storage.Profile", null)
+                        .WithOne()
+                        .HasForeignKey("MathKX.Profiles.Storage.PracticeStateRow", "ProfileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_practice_states_profiles_profile_id");
                 });
 
             modelBuilder.Entity("MathKX.Profiles.Storage.RecoveryCodeRow", b =>

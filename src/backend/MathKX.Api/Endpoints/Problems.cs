@@ -12,6 +12,12 @@ public static class Problems
     public static IResult Conflict(string code, string detail, IReadOnlyDictionary<string, object?>? extra = null) =>
         Problem(StatusCodes.Status409Conflict, code, detail, extra);
 
+    /// <summary>A well-formed request the record does not take. The same request fails again.</summary>
+    public static IResult Unprocessable(string code, string detail, IReadOnlyDictionary<string, object?>? extra = null) =>
+        Problem(StatusCodes.Status422UnprocessableEntity, code, detail, extra);
+
+    public static IResult SignedOut() => Unauthorized("signed-out", "You are signed out. Sign in and try again.");
+
     public static IResult TooManyTries() =>
         Problem(StatusCodes.Status429TooManyRequests, "too-many-tries", "Too many tries. Wait a minute and try again.");
 
