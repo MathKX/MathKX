@@ -1,4 +1,6 @@
+using MathKX.Profiles.Account;
 using MathKX.Profiles.Record;
+using MathKX.Profiles.Recovery;
 using MathKX.Profiles.Rules;
 using MathKX.Profiles.Sessions;
 using MathKX.Profiles.Setup;
@@ -51,11 +53,14 @@ public static class ProfilesSetup
 
         services.AddDataProtection();
         services.AddSingleton<FailureThrottle>();
+        services.AddSingleton<ThrottledTries>();
         services.AddSingleton<DummyPasswordHash>();
         services.AddSingleton<SetupOffers>();
         services.AddScoped<SessionStore>();
         services.AddScoped<SignInService>();
         services.AddScoped<SetupService>();
+        services.AddScoped<RecoveryService>();
+        services.AddScoped<AccountService>();
 
         // These also need the host's content catalog, resolver, and validators.
         services.AddScoped<RecordWriter>();

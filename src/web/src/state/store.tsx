@@ -2,7 +2,7 @@
 // the ladder position, and the record. A guest's record is persisted on every change through storage.ts; a signed-in
 // learner's is held in memory only, loaded from the service and changed there through the write queue (specs/007 R10).
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { ApiError, type InstanceDto, type LadderEntry, type PoolDto, type PracticeApi, type StepDto, type StepKind, type ValidationResponse } from "../api/types";
+import { ApiError, type InstanceDto, type LadderEntry, type PoolDto, type PracticeApi, type ProfileSettingsDto, type StepDto, type StepKind, type ValidationResponse } from "../api/types";
 import { newSeed, practiceApi } from "../api/client";
 import type { Lang } from "../i18n";
 import { derive, type Outcome } from "./outcomes";
@@ -119,6 +119,8 @@ export interface State extends PersistedState {
    * be tried again. The record is hidden meanwhile.
    */
   signOut: "working" | "unsaved" | "failed" | null;
+  /** The sign-out above is of every device, so trying it again is too. */
+  everywhere: boolean;
   /** How many changes a sign-out stopped for. */
   unsaved: number;
   /** Signed in, but the record could not be loaded. */
@@ -129,6 +131,8 @@ export interface State extends PersistedState {
   saving: "retrying" | "dropped" | null;
   /** The address where the service said the session had ended, to return to after signing in again. */
   endedAt: string | null;
+  /** The session ended while signing out everywhere, so the other devices may still be signed in. */
+  othersUnknown: boolean;
   /** Signed in, and the browser still has guest work the learner has not been asked about (specs/007 FR-028). */
   guestWork: GuestWork | null;
   /** How much of the guest work just added could not be. */
@@ -166,7 +170,7 @@ const initialPersisted: PersistedState = {
 };
 
 /** What a change of account leaves behind: nothing on screen, and no word about the last one's saving. */
-const freshAccount = { check: null, checking: false, notice: null, loadError: false, presenting: false, learnerId: null, signOut: null, unsaved: 0, recordFailed: false, cover: null, saving: null, endedAt: null, guestWork: null, leftOut: 0 } satisfies Partial<State>;
+const freshAccount = { check: null, checking: false, notice: null, loadError: false, presenting: false, learnerId: null, signOut: null, everywhere: false, unsaved: 0, recordFailed: false, cover: null, saving: null, endedAt: null, othersUnknown: false, guestWork: null, leftOut: 0 } satisfies Partial<State>;
 
 /** Before the session has said whose record this is. */
 export const emptyState: State = { ...initialPersisted, ...freshAccount, mode: "pending", kept: false };
@@ -179,10 +183,11 @@ export type Action =
   /** The learner has decided about the browser's guest work, or puts it off. */
   | { type: "guestWorkSeen" }
   | { type: "leftOut"; leftOut: number }
-  | { type: "signOut"; signOut: "working" | "failed" }
+  | { type: "signOut"; signOut: "working"; everywhere: boolean }
+  | { type: "signOut"; signOut: "failed" }
   | { type: "signOut"; signOut: "unsaved"; unsaved: number }
   /** `endedAt`: the address, when the service ended the session rather than the learner. */
-  | { type: "signedOut"; guest: PersistedState | null; kept: boolean; endedAt?: string }
+  | { type: "signedOut"; guest: PersistedState | null; kept: boolean; endedAt?: string; othersUnknown?: boolean }
   | { type: "endedSeen" }
   | { type: "cover"; cover: State["cover"] }
   | { type: "saving"; saving: State["saving"] }
@@ -420,7 +425,7 @@ export function reducer(state: State, action: Action): State {
     case "leftOut":
       return { ...state, leftOut: action.leftOut };
     case "signOut":
-      return { ...state, signOut: action.signOut, unsaved: action.signOut === "unsaved" ? action.unsaved : 0 };
+      return { ...state, signOut: action.signOut, everywhere: action.signOut === "working" ? action.everywhere : state.everywhere, unsaved: action.signOut === "unsaved" ? action.unsaved : 0 };
     case "signedOut":
       return {
         ...state,
@@ -434,6 +439,7 @@ export function reducer(state: State, action: Action): State {
         kept: action.kept,
         mode: "guest",
         endedAt: action.endedAt ?? null,
+        othersUnknown: action.othersUnknown ?? false,
       };
     case "endedSeen":
       return { ...state, endedAt: null };
@@ -627,9 +633,17 @@ export interface StoreApi {
   /**
    * Signs out: waits for work to be saved, ends the session, forgets the profile's record, and gives the browser's guest
    * record back. False, and still signed in, when work is not saved after 5 seconds, unless `anyway`, or when the service
-   * has not confirmed it.
+   * has not confirmed it. `everywhere` ends the profile's sessions on every device (FR-011).
    */
-  signOut(anyway?: boolean): Promise<boolean>;
+  signOut(anyway?: boolean, everywhere?: boolean): Promise<boolean>;
+  /** Sets a new password with a recovery code (specs/007 US3). Resolves to null, or to the error code the page shows. */
+  resetByCode(learnerId: string, recoveryCode: string, newPassword: string): Promise<string | null>;
+  /** The signed-in devices, or null when they could not be loaded. */
+  loadSettings(): Promise<ProfileSettingsDto | null>;
+  /** Resolves to "changed", to the error code the page shows, or to null when the learner was signed out meanwhile. */
+  changePassword(currentPassword: string, newPassword: string): Promise<string | null>;
+  /** The new codes, which only the page holds; or as `changePassword`. */
+  newRecoveryCodes(password: string): Promise<readonly string[] | string | null>;
   dismissNotice(): void;
   /**
    * "Start the check" (specs/006 contracts/check-run.md): the check's newest version, ending an unfinished run of the
@@ -691,7 +705,7 @@ interface Account {
 }
 
 const persistedOf = (s: State): PersistedState => {
-  const { mode: _mode, learnerId: _learnerId, signOut: _signOut, unsaved: _unsaved, recordFailed: _recordFailed, cover: _cover, saving: _saving, endedAt: _endedAt, guestWork: _guestWork, leftOut: _leftOut, kept: _kept, checking: _checking, notice: _notice, loadError: _loadError, presenting: _presenting, check: _check, ...persisted } = s;
+  const { mode: _mode, learnerId: _learnerId, signOut: _signOut, everywhere: _everywhere, unsaved: _unsaved, recordFailed: _recordFailed, cover: _cover, saving: _saving, endedAt: _endedAt, othersUnknown: _othersUnknown, guestWork: _guestWork, leftOut: _leftOut, kept: _kept, checking: _checking, notice: _notice, loadError: _loadError, presenting: _presenting, check: _check, ...persisted } = s;
   return persisted;
 };
 
@@ -759,7 +773,7 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
    * session: what was not sent stays in the queue, for the same learner only.
    */
   const forgetAccount = useCallback(
-    (endedAt?: string) => {
+    (endedAt?: string, othersUnknown = false) => {
       forgetLoads();
       accountToken.current++;
       pendingAnswers.current = new Set();
@@ -769,16 +783,16 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
         account.current = null;
       }
       const guest = store.load();
-      dispatch({ type: "signedOut", guest: guest.value, kept: guest.kept, ...(endedAt === undefined ? {} : { endedAt }) });
+      dispatch({ type: "signedOut", guest: guest.value, kept: guest.kept, ...(endedAt === undefined ? {} : { endedAt, othersUnknown }) });
     },
     [dispatch, forgetLoads, store],
   );
 
   /** The service says nobody is signed in: the learner is told, and what was not sent waits for them (R11). */
-  const sessionEnded = useCallback(() => {
+  const sessionEnded = useCallback((othersUnknown = false) => {
     account.current?.queue.pause();
     account.current?.saver?.flush(); // a draft still waiting for its pause waits with the rest
-    forgetAccount(latest.current.endedAt ?? router.current.address); // signing in again may fail the same way
+    forgetAccount(latest.current.endedAt ?? router.current.address, othersUnknown); // signing in again may fail the same way
   }, [forgetAccount]);
 
   // Set below; the queue outlives a render, and reaches the newest one through it.
@@ -856,7 +870,7 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
 
   // Once the learner has gone on elsewhere, "You were signed out." has been read.
   useEffect(() => {
-    if (state.endedAt !== null && address !== state.endedAt && path !== "/sign-in") dispatch({ type: "endedSeen" });
+    if (state.endedAt !== null && address !== state.endedAt && path !== "/sign-in" && path !== "/sign-in/recover") dispatch({ type: "endedSeen" });
   }, [state.endedAt, address, path, dispatch]);
 
   const settleSession = useRef<() => Promise<void>>(() => Promise.resolve()); // `uncover`, set below
@@ -929,6 +943,34 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
     if (session.signedIn && session.learnerId) await openProfile(session.learnerId);
   }, [api, dispatch, forgetAccount, openProfile, sessionEnded, store]);
   settleSession.current = uncover;
+
+  /**
+   * A call about the account, for the learner signed in now. A refused anti-forgery token means that nothing was done, and
+   * that another tab changed the session: if it is still theirs, the call is made once more with the new token.
+   */
+  const accountCall = useCallback(
+    async <T,>(call: (learnerId: string) => Promise<T>): Promise<{ value: T } | { code: string } | null> => {
+      const opened = account.current;
+      if (!opened) return null;
+      for (let again = false; ; again = true) {
+        try {
+          const value = await call(opened.learnerId);
+          return account.current === opened ? { value } : null;
+        } catch (error) {
+          if (account.current !== opened) return null;
+          if (!(error instanceof ApiError)) return { code: "unreachable" };
+          if (error.status === 401) {
+            sessionEnded();
+            return null;
+          }
+          if (error.code !== "csrf" || again) return { code: error.code };
+          await uncover();
+          if (account.current !== opened) return null;
+        }
+      }
+    },
+    [sessionEnded, uncover],
+  );
 
   useEffect(() => {
     const save = () => {
@@ -1441,36 +1483,68 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
       postponeGuestWork: () => dispatch({ type: "guestWorkSeen" }),
       dismissLeftOut: () => dispatch({ type: "leftOut", leftOut: 0 }),
       dismissSaving: () => dispatch({ type: "saving", saving: null }),
-      async signOut(anyway = false) {
-        if (latest.current.signOut === "working") return false;
-        dispatch({ type: "signOut", signOut: "working" });
-        const opened = account.current;
-        if (opened) {
-          opened.queue.resume();
-          if (!anyway) {
-            await new Promise((resolve) => setTimeout(resolve)); // the page is leaving, and records that it was left
-            opened.saver?.flush();
-            const unsaved = await opened.queue.drain(SIGN_OUT_WAIT_MS);
-            if (account.current !== opened || latest.current.mode !== "profile") return false; // the session ended, and the learner was told
-            if (unsaved > 0) {
-              dispatch({ type: "signOut", signOut: "unsaved", unsaved });
-              return false;
-            }
-          }
-          opened.queue.pause();
-        }
+      async resetByCode(learnerId, recoveryCode, newPassword) {
         try {
-          await api.signOut();
+          await api.resetByCode(learnerId, recoveryCode, newPassword, latest.current.language);
+          return null;
+        } catch (error) {
+          return error instanceof ApiError ? error.code : "unreachable";
+        }
+      },
+      async loadSettings() {
+        const opened = account.current;
+        const answer = await accountCall(() => api.getSettings());
+        if (!answer || !("value" in answer)) return null;
+        if (answer.value.learnerId === opened?.learnerId) return answer.value;
+        await uncover(); // another tab signed in someone else, and these are their devices
+        return null;
+      },
+      async changePassword(currentPassword, newPassword) {
+        const answer = await accountCall((learnerId) => api.changePassword(learnerId, currentPassword, newPassword));
+        return answer === null ? null : "code" in answer ? answer.code : "changed";
+      },
+      async newRecoveryCodes(password) {
+        const answer = await accountCall((learnerId) => api.newRecoveryCodes(learnerId, password));
+        return answer === null ? null : "code" in answer ? answer.code : answer.value.recoveryCodes;
+      },
+      async signOut(anyway = false, everywhere = false) {
+        const opened = account.current;
+        if (!opened || latest.current.signOut === "working") return false;
+        dispatch({ type: "signOut", signOut: "working", everywhere });
+        opened.queue.resume();
+        if (!anyway) {
+          await new Promise((resolve) => setTimeout(resolve)); // the page is leaving, and records that it was left
+          opened.saver?.flush();
+          const unsaved = await opened.queue.drain(SIGN_OUT_WAIT_MS);
+          if (account.current !== opened || latest.current.mode !== "profile") return false; // the session ended, and the learner was told
+          if (unsaved > 0) {
+            dispatch({ type: "signOut", signOut: "unsaved", unsaved });
+            return false;
+          }
+        }
+        opened.queue.pause();
+        try {
+          await (everywhere ? api.endAllSessions(opened.learnerId) : api.signOut(opened.learnerId));
         } catch {
           // The answer may be all that was lost, or the session may have ended elsewhere, so ask. Signed out is said only
           // when the service says it: on a shared device, the cookie would sign the next learner in to this profile.
-          const ended = await api.getSession().then(
-            (session) => !session.signedIn,
-            () => false,
-          );
-          if (!ended) {
-            opened?.queue.resume();
+          const session = await api.getSession().catch(() => null);
+          if (!everywhere && account.current !== opened) return false; // signed out in another tab, which this one followed
+          if (session === null || (session.signedIn && session.learnerId === opened.learnerId)) {
+            opened.queue.resume();
             dispatch({ type: "signOut", signOut: "failed" });
+            return false;
+          }
+          // This session is over, but nothing says that the request ended the ones on the other devices.
+          if (everywhere) {
+            sessionEnded(true);
+            return false;
+          }
+          // Another tab signed in someone else. They are not the one who asked to be signed out.
+          if (session.signedIn && session.learnerId) {
+            forgetAccount();
+            router.current.navigate("/");
+            await openProfile(session.learnerId);
             return false;
           }
         }
@@ -1648,7 +1722,7 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
         pendingCheckHelp.current = run ? { runId, position: run.position } : null;
       },
     }),
-    [api, dispatch, load, state, store, startPracticeOnly, consumePendingHelp, openHelp, loadCheckQuestion, shownQuestion, forgetLoads, forgetAccount, openProfile, sessionEnded, uncover, judge],
+    [api, dispatch, load, state, store, startPracticeOnly, consumePendingHelp, openHelp, loadCheckQuestion, shownQuestion, forgetLoads, forgetAccount, openProfile, sessionEnded, uncover, accountCall, judge],
   );
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;

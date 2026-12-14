@@ -43,9 +43,40 @@ describe("the session client", () => {
     expect(calls).toEqual(["GET /api/session", "POST /api/session token-1", "GET /api/session"]);
   });
 
+  it("fetches a new token after a reset and after signing out everywhere, which end sessions", async () => {
+    const calls = serve((call) => (call.startsWith("GET") ? { status: 200, body: { profiles: "available", signedIn: true, learnerId: "MKX-7K3P9QXD", csrf: "token" } } : { status: 204 }));
+    const api = await client();
+
+    await api.resetByCode("MKX-7K3P9QXD", "7K3P9-QXD24", "orchardlantern", "nb");
+    await api.endAllSessions("MKX-7K3P9QXD");
+
+    expect(calls).toEqual(["GET /api/session", "POST /api/recovery/code token", "GET /api/session", "POST /api/profile/sessions/end-all token", "GET /api/session"]);
+  });
+
+  it("sends nothing about a profile in another learner's session, or in nobody's", async () => {
+    let session: object = { signedIn: true, learnerId: "MKX-22222222" };
+    const calls = serve((call) => (call.startsWith("GET") ? { status: 200, body: { profiles: "available", csrf: "token", ...session } } : { status: 204 }));
+    const api = await client();
+    const all = [
+      () => api.signOut("MKX-7K3P9QXD"),
+      () => api.endAllSessions("MKX-7K3P9QXD"),
+      () => api.changePassword("MKX-7K3P9QXD", "plumtreeriver", "orchardlantern"),
+      () => api.newRecoveryCodes("MKX-7K3P9QXD", "plumtreeriver"),
+    ];
+
+    for (const call of all) await expect(call()).rejects.toMatchObject({ status: 400, code: "csrf" });
+    session = { signedIn: false };
+    for (const call of all) await expect(call()).rejects.toMatchObject({ status: 401, code: "signed-out" });
+    expect(calls.filter((call) => !call.startsWith("GET"))).toEqual([]);
+
+    session = { signedIn: true, learnerId: "MKX-7K3P9QXD" }; // theirs again: the old token is not held against them
+    await api.changePassword("MKX-7K3P9QXD", "plumtreeriver", "orchardlantern");
+    expect(calls.at(-1)).toBe("POST /api/profile/password token");
+  });
+
   it("fetches one new token after a 401, but none after a sign-in that does not match", async () => {
     let code = "no-match";
-    const calls = serve((call) => (call.startsWith("GET") ? { status: 200, body: { profiles: "available", signedIn: false, csrf: "token" } } : { status: 401, body: { code } }));
+    const calls = serve((call) => (call.startsWith("GET") ? { status: 200, body: { profiles: "available", signedIn: true, learnerId: "MKX-7K3P9QXD", csrf: "token" } } : { status: 401, body: { code } }));
     const api = await client();
 
     await expect(api.signIn("MKX-7K3P9QXD", "wrong", false)).rejects.toMatchObject({ code: "no-match" });
@@ -53,7 +84,7 @@ describe("the session client", () => {
     expect(calls).toHaveLength(2);
 
     code = "signed-out";
-    await expect(api.signOut()).rejects.toMatchObject({ code: "signed-out" });
+    await expect(api.signOut("MKX-7K3P9QXD")).rejects.toMatchObject({ code: "signed-out" });
     await settle();
     expect(calls.slice(2)).toEqual(["DELETE /api/session token", "GET /api/session"]);
   });

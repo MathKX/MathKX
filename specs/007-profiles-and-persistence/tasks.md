@@ -146,7 +146,7 @@ The service under `src/backend/` (solution `MathKX.slnx`), with the new projects
 - [x] T038 [P] [US2] Add the session and setup calls to `src/web/src/api/types.ts` and `src/web/src/api/client.ts`. Every state-changing call sends `X-MathKX-CSRF`, and `refreshSession()` fetches a new token after a sign-in, a confirmation, a sign-out, or a 401.
 - [x] T039 [P] [US2] Change `src/web/src/state/storage.ts`: add `mathkx.language.v1` and `mathkx.device.v1`, and read the guest record's language once as the starting value (R10).
 - [x] T040 [US2] Change `src/web/src/state/store.tsx`: a `mode` of `unavailable`, `guest`, or `profile`, set from `GET /api/session` before the record loads. In profile mode the record is held in memory only and never saved to browser storage; until slice 3 it starts empty. *Built with a fourth mode, `pending`, until the session answers: no page shows and nothing is saved meanwhile, so a signed-in learner's work never reaches the guest record.*
-- [ ] T041 [US1] Add `src/web/src/pages/SetupPage.tsx` with steps 1, 2, and 4 as contracts/app.md shows them; the step is component state, not part of the route. *Also the guest work from T066: step 1 says how much will be added, the confirm sends it, and success removes it from the browser; T024 tests this.*
+- [ ] T041 [US1] Add `src/web/src/pages/SetupPage.tsx` with steps 1, 2, and 4 as contracts/app.md shows them; the step is component state, not part of the route. *Also the guest work from T066: step 1 says how much will be added, the confirm sends it, and success removes it from the browser; T024 tests this.* *Also "Create a new profile" on the recovery page, after "I have neither" (T073).*
 - [x] T042 [US2] Add `src/web/src/pages/SignInPage.tsx`, and `src/web/src/components/AccountBar.tsx` in the app bar of `src/web/src/App.tsx`: "Create a profile" and "Sign in" for a guest, and "Signed in as MKX-…" and "Sign out" for a profile, never on a page whose URL can be shared. Add `/profile/new` and `/sign-in` to `src/web/src/router.tsx`. *Slice 2 adds `/sign-in`; "Create a profile" and `/profile/new` come with the setup screens (T041). "I forgot my password" comes with recovery (slice 5).*
 - [x] T043 [P] [US1] Add the `profile`, `signIn`, and `profileErrors` sections to `src/web/src/i18n/en.ts` and `src/web/src/i18n/nb.ts`, with one error text for each of `too-short`, `too-common`, `no-match`, `too-many-tries`, `setup-expired`, `id-taken`, `csrf`, and `signed-out`. Run `src/web/tests/dictionaries.test.ts` and `src/web/tests/literals.test.ts`. *Setup's step texts come with T041, so the observation can still change them.*
 
@@ -251,18 +251,18 @@ The service under `src/backend/` (solution `MathKX.slnx`), with the new projects
 
 ### Tests
 
-- [ ] T067 [P] [US3] Add `Api.Tests/RecoveryCodeTests.cs`: a reset with an unused code changes the password, marks the code used, changes the security stamp, and deletes every session, including the caller's (FR-016); a used code, another profile's code, and a wrong ID all give the same 400 `no-match`; tries are throttled; the new password is checked against the policy.
-- [ ] T068 [P] [US5] Add `Api.Tests/AccountSafetyTests.cs`: new recovery codes need the password, show ten, and stop every earlier code; a password change needs the current password, ends every other session, and keeps this one (FR-011); `GET /api/profile/settings` shows the device count and each last-used date and nothing more (FR-012); "sign out everywhere" ends every session, this one included.
-- [ ] T069 [P] [US3] Add `src/web/tests/recover.test.tsx`: by recovery code, then "Sign in with your new password"; "I have neither" shows the honest sentence and "Create a new profile", and no text mentions support (FR-017).
-- [ ] T070 [P] [US5] Add `src/web/tests/settings.test.tsx` for the recovery-code, password, devices, and sign-out-everywhere parts of contracts/app.md "Settings".
+- [x] T067 [P] [US3] Add `Api.Tests/RecoveryCodeTests.cs`: a reset with an unused code changes the password, marks the code used, changes the security stamp, and deletes every session, including the caller's (FR-016); a used code, another profile's code, and a wrong ID all give the same 400 `no-match`; tries are throttled; the new password is checked against the policy.
+- [x] T068 [P] [US5] Add `Api.Tests/AccountSafetyTests.cs`: new recovery codes need the password, show ten, and stop every earlier code; a password change needs the current password, ends every other session, and keeps this one (FR-011); `GET /api/profile/settings` shows the device count and each last-used date and nothing more (FR-012); "sign out everywhere" ends every session, this one included.
+- [x] T069 [P] [US3] Add `src/web/tests/recover.test.tsx`: by recovery code, then "Sign in with your new password"; "I have neither" shows the honest sentence and "Create a new profile", and no text mentions support (FR-017). *"Create a new profile" comes with the setup screens (T041); until then the page says that one can go on as a guest.*
+- [x] T070 [P] [US5] Add `src/web/tests/settings.test.tsx` for the recovery-code, password, devices, and sign-out-everywhere parts of contracts/app.md "Settings".
 
 ### Implementation
 
-- [ ] T071 [US3] Add `Profiles/Recovery/RecoveryService.cs` (reset by code, in one transaction) and `Api/Endpoints/RecoveryEndpoints.cs` with `POST /api/recovery/code`, taking `language` for the notice that slice 6 sends.
-- [ ] T072 [US5] Add `Api/Endpoints/ProfileSettingsEndpoints.cs` with `GET /api/profile/settings`, `POST /api/profile/password`, `POST /api/profile/recovery-codes`, and `POST /api/profile/sessions/end-all`.
-- [ ] T073 [US3] Add `src/web/src/pages/RecoverPage.tsx` at `/sign-in/recover`, with the recovery-code way and "I have neither", linked from "I forgot my password" on the sign-in page.
-- [ ] T074 [US5] Add `src/web/src/pages/SettingsPage.tsx` at `/settings` with recovery codes, password, devices, and "Sign out everywhere".
-- [ ] T075 [P] [US3] Add the `recover` and `settings` sections to `src/web/src/i18n/en.ts` and `nb.ts`, and the error texts for the new codes.
+- [x] T071 [US3] Add `Profiles/Recovery/RecoveryService.cs` (reset by code, in one transaction) and `Api/Endpoints/RecoveryEndpoints.cs` with `POST /api/recovery/code`, taking `language` for the notice that slice 6 sends.
+- [x] T072 [US5] Add `Api/Endpoints/ProfileSettingsEndpoints.cs` with `GET /api/profile/settings`, `POST /api/profile/password`, `POST /api/profile/recovery-codes`, and `POST /api/profile/sessions/end-all`.
+- [x] T073 [US3] Add `src/web/src/pages/RecoverPage.tsx` at `/sign-in/recover`, with the recovery-code way and "I have neither", linked from "I forgot my password" on the sign-in page. *As T069: "Create a new profile" comes with T041.*
+- [x] T074 [US5] Add `src/web/src/pages/SettingsPage.tsx` at `/settings` with recovery codes, password, devices, and "Sign out everywhere".
+- [x] T075 [P] [US3] Add the `recover` and `settings` sections to `src/web/src/i18n/en.ts` and `nb.ts`, and the error texts for the new codes.
 
 ---
 
@@ -291,9 +291,9 @@ The service under `src/backend/` (solution `MathKX.slnx`), with the new projects
 - [ ] T080 [US3] Add `Profiles/Rules/EmailCode.cs`, `Profiles/Storage/EmailCodeRow.cs` (no address column), and the migration `AddEmailCodes`.
 - [ ] T081 [US3] Add `Profiles/Mail/IProfileMailer.cs`, `Profiles/Mail/OutboxMailer.cs`, and the five messages of contracts/api.md "Messages" in `Profiles/Mail/Templates/`, in both languages, each carrying only what that table lists (FR-020, FR-037). In Development only, `OutboxMailer` also writes each message as a file to `.dev-mail/` in the API project's folder, and logs only that it did (R8). Add `.dev-mail/` to `.gitignore`. Register the outbox in `Api.Tests/ProfilesApiFactory.cs`.
 - [ ] T082 [US3] Add `Profiles/Mail/ScalewayMailer.cs`, sending through Scaleway Transactional Email's HTTP API with `HttpClient`, configured by `Mail:Scaleway:*`. Profiles stay off unless a mailer is configured outside Development (R6, R8).
-- [ ] T083 [US5] Add the email routes to `Api/Endpoints/ProfileSettingsEndpoints.cs`, deleting codes in the same transaction as each address change (R3).
+- [ ] T083 [US5] Add the email routes to `Api/Endpoints/ProfileSettingsEndpoints.cs`, deleting codes in the same transaction as each address change (R3). Add `email` to `GET /api/profile/settings`.
 - [ ] T084 [US3] Add `POST /api/recovery/email-code`, `POST /api/recovery/email`, and `POST /api/recovery/forgotten-id` to `Api/Endpoints/RecoveryEndpoints.cs`, and send the notice after every successful reset.
-- [ ] T085 [US1] Add step 3 to `src/web/src/pages/SetupPage.tsx`; the email ways to `src/web/src/pages/RecoverPage.tsx`; and the email part to `src/web/src/pages/SettingsPage.tsx`, with their texts in `en.ts` and `nb.ts`.
+- [ ] T085 [US1] Add step 3 to `src/web/src/pages/SetupPage.tsx`; the email ways to `src/web/src/pages/RecoverPage.tsx`; and the email part to `src/web/src/pages/SettingsPage.tsx`, with their texts in `en.ts` and `nb.ts`. The recovery page then also names a verified email in what it takes to get a profile back (`recover.lost`).
 - [ ] T086 [P] Update `specs/007-profiles-and-persistence/quickstart.md` if the mail folder or settings changed while building.
 
 ---

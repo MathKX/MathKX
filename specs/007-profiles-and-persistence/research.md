@@ -45,7 +45,7 @@ Each entry gives the decision, why, and what else was considered. Facts the spec
   - **The token**: 32 random bytes, base64url, in a cookie named `__Host-mkx-session` (`Secure`, `HttpOnly`, `SameSite=Lax`, `Path=/`). The table holds only its SHA-256.
   - **Each request**: hash the cookie, find the row, end it if it has expired, and update `last_used_at` at most once a minute.
   - **Expiry** (FR-009): a kept session ends when `now > last_used_at + 30 days` or `now > created_at + 90 days`. A session that is not kept ends when `now > last_used_at + 30 minutes`. The cookie of a kept session carries `Max-Age` up to its 90-day cap. Otherwise the cookie is a browser-session cookie, and the idle limit is the real protection on iPad (design §3).
-  - **Revocation**: deleting rows signs those devices out. "Sign out everywhere", a reset, and deletion delete them all. A password change deletes all but the current one.
+  - **Revocation**: deleting rows signs those devices out. "Sign out everywhere", a reset, and deletion delete them all. A password change deletes all but the current one. A sign-in asks for the security stamp it read with the password, in the statement that updates the profile. So a sign-in with the old password that overlaps a reset or a change gets no session.
   - **Time**: every rule reads `TimeProvider`, so tests use `FakeTimeProvider` and never sleep.
 - **Why**: the ADR requires an opaque token whose hash only is stored. An `ITicketStore` keys tickets by a value held in the cookie, stores the serialized ticket, and puts claims in the database, which is more than is needed. The handler is about 80 lines and tested directly. Identity still supplies hashing, the user store, and the security stamp.
 - **Anti-forgery** (FR-008): ASP.NET Core antiforgery. `GET /api/session` returns a request token; the app sends it as `X-MathKX-CSRF` on every state-changing `/api/profile/*`, `/api/session`, `/api/setups/*`, and `/api/recovery/*` request. Guest endpoints set no cookie and stay as they are.
@@ -58,7 +58,7 @@ Each entry gives the decision, why, and what else was considered. Facts the spec
   - **by normalized learner ID**: after 5 failures in 15 minutes, further tries are refused until 60 seconds after the last failure;
   - **by network address**: after 20 failures in 15 minutes, the same wait.
 - **Message**: the refusal is HTTP 429 with code `too-many-tries`, which the app shows as "Too many tries. Wait a minute and try again." The profile is never locked (FR-007).
-- **Also throttled** with the same service: recovery-code tries, email-code tries, and code sends.
+- **Also throttled** with the same service: recovery-code tries, email-code tries, and code sends. Tries at a password in settings count too. They share one count per ID and per address, so another way in gives no more guesses.
 - **Network address**: read through `ForwardedHeaders` (App Service sets `X-Forwarded-For`), only when `Proxy:TrustForwardedHeaders` says a front end stands in between; otherwise the connection's own address. It is kept only as a key in memory and never written to the database or a log (ADR 0012).
 - **Why in the handler**: ASP.NET Core's rate limiting counts requests, not failures. Throttling successes would slow learners who sign in correctly on a shared school address.
 - **Limit**: the counts live in one process. That is right for one App Service instance (ADR 0009). Scaling out would need a shared store, as a later change.

@@ -108,6 +108,8 @@ if (profilesAvailable)
 {
     app.MapSetups();
     app.MapRecord();
+    app.MapRecovery();
+    app.MapProfileSettings();
 }
 
 // The built learner app, when present in wwwroot: static files plus a history-API fallback that never

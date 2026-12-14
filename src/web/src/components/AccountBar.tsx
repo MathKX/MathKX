@@ -8,7 +8,7 @@ import { Link, matchRoute, useRouter, type Route } from "../router";
 import { useStore } from "../state/store";
 
 /** The learner's own pages, whose addresses show nothing to anyone else. Every other page can be shared. */
-const OWN_PAGES = new Set<Route["name"]>(["record", "replay", "session", "checkRun"]);
+const OWN_PAGES = new Set<Route["name"]>(["record", "replay", "session", "checkRun", "settings"]);
 
 export function AccountBar() {
   const { state, signOut } = useStore();

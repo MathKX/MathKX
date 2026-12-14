@@ -207,6 +207,22 @@ public sealed record SetupConfirmRequestDto(string? SetupToken, bool Keep, JsonE
 /// <summary>The answer of a confirmed setup, with what became of the browser's guest work (R12).</summary>
 public sealed record SetupConfirmedDto(string LearnerId, ImportResult Import);
 
+/// <param name="Language">The language of the notice a verified address gets, from slice 6 on (FR-037).</param>
+public sealed record RecoveryCodeRequestDto(string? LearnerId, string? RecoveryCode, string? NewPassword, string? Language = null);
+
+/// <summary>The answer of <c>GET /api/profile/settings</c>. Email joins it with slice 6.</summary>
+public sealed record ProfileSettingsDto(string LearnerId, DevicesDto Devices);
+
+/// <summary>The signed-in devices: how many, and when each was last used, the latest first. Nothing else about them (FR-012).</summary>
+public sealed record DevicesDto(int Count, IReadOnlyList<DateTimeOffset> LastUsed);
+
+public sealed record ChangePasswordRequestDto(string? CurrentPassword, string? NewPassword);
+
+public sealed record NewRecoveryCodesRequestDto(string? Password);
+
+/// <summary>A new set of recovery codes, shown once.</summary>
+public sealed record RecoveryCodesDto(IReadOnlyList<string> RecoveryCodes);
+
 // The profile record (specs/007 contracts/api.md, "The record"). The record itself is JSON from RecordReader, whose
 // stored results are returned as they were validated.
 

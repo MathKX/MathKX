@@ -131,7 +131,7 @@ describe("practice's writes", () => {
       { type: "checking", checking: true, deliveryId: "q1" },
       { type: "pending", pending: { definition: "numbers.addition.within-10", version: 1, request: "easier" } },
       { type: "language", language: "en" },
-      { type: "signOut", signOut: "working" },
+      { type: "signOut", signOut: "working", everywhere: false },
     ];
     for (const action of screenOnly) expect(last(practising, action), action.type).toEqual([]);
   });

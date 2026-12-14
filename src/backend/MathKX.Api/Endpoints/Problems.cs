@@ -1,3 +1,5 @@
+using MathKX.Profiles.Rules;
+
 namespace MathKX.Api.Endpoints;
 
 /// <summary>Problem-details responses with the contract's error codes (specs/002 and specs/007 contracts/api.md).</summary>
@@ -19,6 +21,11 @@ public static class Problems
     public static IResult TooLarge(string code, string detail) => Problem(StatusCodes.Status413PayloadTooLarge, code, detail);
 
     public static IResult SignedOut() => Unauthorized("signed-out", "You are signed out. Sign in and try again.");
+
+    /// <param name="code">The rule a new password broke (<see cref="PasswordPolicy"/>).</param>
+    public static IResult PasswordRefused(string code) => BadRequest(code, code == PasswordPolicy.TooShort
+        ? "The password must have at least 8 characters."
+        : "That password is too common.");
 
     public static IResult TooManyTries() =>
         Problem(StatusCodes.Status429TooManyRequests, "too-many-tries", "Too many tries. Wait a minute and try again.");

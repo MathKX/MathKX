@@ -10,7 +10,7 @@ export function SignOutFailed() {
   const { navigate } = useRouter();
   const lang = state.language;
   const retry = async () => {
-    if (await signOut()) navigate("/");
+    if (await signOut(false, state.everywhere)) navigate("/");
   };
   return (
     <Alert data-color="danger" role="alert" className="mkx-prose" data-testid="sign-out-failed">

@@ -51,19 +51,21 @@
   - uses up the code;
   - sends the notice to a verified address, in the request's `language` (FR-037).
 - **The browser that completed it** is not signed in, and the app signs in again with the new password.
+- **The new password is checked first**: a refused one uses up neither the code nor a try.
+- **A profile in its deletion grace** answers `no-match`: it is hidden from everything but sign-in (data-model.md).
 - **`forgotten-id`** sends one message to the address, listing every active profile verified with it, each with its own fresh `reset` code (FR-015). The answer is the same whether or not any profile matched.
 
 ## Settings (FR-011, FR-012, FR-018, FR-019, FR-031, FR-033)
 
 | Route | Body | Answer |
 | --- | --- | --- |
-| `GET /api/profile/settings` | — | `{ learnerId, email: { verified?, pending? }, devices: { count, lastUsed: string[] } }` |
+| `GET /api/profile/settings` | — | `{ learnerId, email: { verified?, pending? }, devices: { count, lastUsed: string[] } }`; the devices signed in now, the latest used first. `email` comes with slice 6 |
 | `POST /api/profile/email` | `{ address, language }` | 202; sets `pending_email`, deletes any earlier `verify` code, and sends a new one; the verified address is unchanged (DL-022) |
 | `POST /api/profile/email/verify` | `{ code }` | 200; the pending address becomes the verified one, and any `reset` code sent to the old one is deleted; 400 `no-match` or `code-expired`; after 3 wrong tries, `code-expired` |
 | `DELETE /api/profile/email/pending` | — | 204; cancels a pending change and deletes its `verify` code |
 | `DELETE /api/profile/email` | — | 204; removes the verified and any pending address, and deletes every email code of the profile |
-| `POST /api/profile/password` | `{ currentPassword, newPassword }` | 204; ends every other session (FR-011); 400 `no-match`, `too-short`, `too-common` |
-| `POST /api/profile/recovery-codes` | `{ password }` | 200 `{ recoveryCodes: string[10] }`; every earlier code stops working |
+| `POST /api/profile/password` | `{ currentPassword, newPassword }` | 204; ends every other session (FR-011); 400 `no-match`, `too-short`, `too-common`; 429 |
+| `POST /api/profile/recovery-codes` | `{ password }` | 200 `{ recoveryCodes: string[10] }`; every earlier code stops working; 400 `no-match`; 429 |
 | `GET /api/profile/export` | — | 200, `application/json`, `Content-Disposition: attachment`: the record plus `learnerId` (FR-033) |
 | `POST /api/profile/deletion` | `{ password }` | 204; sets `deletion_requested_at`, ends every session (FR-031) |
 

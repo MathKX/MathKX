@@ -40,17 +40,12 @@ public sealed class SignInService(
     UserManager<Profile> users,
     IPasswordHasher<Profile> hasher,
     DummyPasswordHash dummy,
-    FailureThrottle throttle,
+    ThrottledTries tries,
     SessionStore sessions,
     TimeProvider time)
 {
     /// <summary>A profile whose deletion was asked for can be signed in to, which cancels it, for this long (FR-031).</summary>
     public static readonly TimeSpan DeletionGrace = TimeSpan.FromDays(7);
-
-    /// <summary>How long a try waits between asks while other tries fill its places, and for how long in all.</summary>
-    private static readonly TimeSpan BusyPause = TimeSpan.FromMilliseconds(25);
-
-    private static readonly TimeSpan BusyLimit = TimeSpan.FromSeconds(10);
 
     private static readonly Meter Meter = new("MathKX.Profiles");
     private static readonly Counter<long> FailedSignIns = Meter.CreateCounter<long>("mathkx.profiles.sign_in.failed");
@@ -67,41 +62,39 @@ public sealed class SignInService(
     {
         var normalized = LearnerId.TryParse(learnerId, out var id) ? id.Normalized : null;
 
-        // The try holds its place before the password is checked, so overlapping tries cannot pass the limit (R5).
-        // While other tries fill the places, it waits for one to end.
-        var waited = TimeSpan.Zero;
-        while (true)
-        {
-            var start = throttle.TryBegin(normalized, address);
-            if (start == TryStart.Begun)
-            {
-                break;
-            }
-
-            if (start == TryStart.Blocked || waited >= BusyLimit)
-            {
-                return new SignInOutcome.Throttled();
-            }
-
-            await Task.Delay(BusyPause, cancellationToken);
-            waited += BusyPause;
-        }
-
-        // Only a password found wrong counts; a try that broke off with an error does not.
-        var failed = false;
-        try
-        {
-            var outcome = await CheckAndSignInAsync(normalized, password, keep, currentSessionId, cancellationToken);
-            failed = outcome is SignInOutcome.NoMatch;
-            return outcome;
-        }
-        finally
-        {
-            throttle.End(normalized, address, failed);
-        }
+        return await tries.RunAsync(
+            normalized,
+            address,
+            () => CheckAndSignInAsync(normalized, password, keep, currentSessionId, cancellationToken),
+            outcome => outcome is SignInOutcome.NoMatch,
+            new SignInOutcome.Throttled(),
+            cancellationToken);
     }
 
+    /// <summary>
+    /// A password changed between its check and the session (<see cref="TrySignInAsync"/>) is checked once more: the old
+    /// password then no longer matches, and the new one does.
+    /// </summary>
     private async Task<SignInOutcome> CheckAndSignInAsync(
+        string? normalized,
+        string? password,
+        bool keep,
+        Guid? currentSessionId,
+        CancellationToken cancellationToken)
+    {
+        var outcome = await TrySignInAsync(normalized, password, keep, currentSessionId, cancellationToken)
+            ?? await TrySignInAsync(normalized, password, keep, currentSessionId, cancellationToken)
+            ?? new SignInOutcome.NoMatch();
+        if (outcome is SignInOutcome.NoMatch)
+        {
+            FailedSignIns.Add(1);
+        }
+
+        return outcome;
+    }
+
+    /// <summary><c>null</c> when the password was changed, or the profile deleted, after the password was checked.</summary>
+    private async Task<SignInOutcome?> TrySignInAsync(
         string? normalized,
         string? password,
         bool keep,
@@ -130,17 +123,18 @@ public sealed class SignInService(
 
         if (!matches)
         {
-            FailedSignIns.Add(1);
             return new SignInOutcome.NoMatch();
         }
 
         // The profile's sign-in fields, the old session's end, and the new session commit together, so a sign-in that
         // fails part-way neither signs the browser out nor cancels a deletion. The update is one statement with a new
-        // concurrency stamp, so devices signing in to one profile at once do not conflict.
+        // concurrency stamp, so devices signing in to one profile at once do not conflict. It asks for the security stamp
+        // that was read with the password: a reset or a password change ends the sessions it finds, and this one would
+        // come after it.
         db.ChangeTracker.Clear();
         await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
         var updated = await db.Users
-            .Where(p => p.Id == profile!.Id)
+            .Where(p => p.Id == profile!.Id && p.SecurityStamp == profile.SecurityStamp)
             .ExecuteUpdateAsync(
                 set => set
                     .SetProperty(p => p.DeletionRequestedAt, (DateTimeOffset?)null)
@@ -150,8 +144,7 @@ public sealed class SignInService(
                 cancellationToken);
         if (updated == 0)
         {
-            // Deleted since it was read: there is nothing to sign in to.
-            return new SignInOutcome.NoMatch();
+            return null;
         }
 
         if (currentSessionId is { } current)

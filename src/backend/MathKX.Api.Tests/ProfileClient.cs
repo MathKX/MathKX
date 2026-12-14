@@ -94,13 +94,17 @@ public sealed class ProfileClient : IDisposable
     }
 
     /// <summary>A whole setup without email; leaves this client signed in, with a fresh token, as the app does.</summary>
-    public async Task<string> CreateProfileAsync(string password = Password, bool keep = false)
+    public async Task<string> CreateProfileAsync(string password = Password, bool keep = false) =>
+        (await CreateProfileWithCodesAsync(password, keep)).LearnerId;
+
+    /// <summary>As <see cref="CreateProfileAsync"/>, with the recovery codes setup showed.</summary>
+    public async Task<(string LearnerId, string[] Codes)> CreateProfileWithCodesAsync(string password = Password, bool keep = false)
     {
-        var (learnerId, setupToken, _) = await PendingSetupAsync(password);
+        var (learnerId, setupToken, codes) = await PendingSetupAsync(password);
         using var response = await PostAsync("/api/setups/confirm", new { setupToken, keep });
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         await GetSessionAsync();
-        return learnerId;
+        return (learnerId, codes);
     }
 
     public Task<HttpResponseMessage> SignInAsync(string? learnerId, string? password, bool keep = false, string? address = null) =>
