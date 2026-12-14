@@ -94,7 +94,7 @@ export function SessionEnded() {
   const lang = state.language;
   return (
     <Alert data-color="info" role="alert" className="mkx-prose" data-testid="session-ended">
-      <Paragraph>{translate(lang, "profileErrors.signed-out")}</Paragraph>
+      <Paragraph>{translate(lang, state.othersUnknown ? "profile.othersUnknown" : "profileErrors.signed-out")}</Paragraph>
       <div className="mkx-controls">
         <Button type="button" data-size="md" className="mkx-target" onClick={() => navigate("/sign-in")} data-testid="session-ended-sign-in">
           {translate(lang, "profile.signIn")}

@@ -35,6 +35,8 @@ export const CSRF_HEADER = "X-MathKX-CSRF";
 
 /** The anti-forgery token from the last `GET /api/session`, in memory only: never stored, never in a URL. */
 let csrfToken: string | null = null;
+/** Whose session that token belongs to; null when nobody was signed in. */
+let csrfLearner: string | null = null;
 
 /** `renewOn401` is false for the session call itself, which would otherwise ask for itself again without end. */
 async function request<T>(input: string, init?: RequestInit, renewOn401 = true): Promise<T> {
@@ -69,6 +71,7 @@ async function request<T>(input: string, init?: RequestInit, renewOn401 = true):
 export async function refreshSession(): Promise<SessionDto> {
   const session = await request<SessionDto>("/api/session", undefined, false);
   csrfToken = session.csrf ?? null;
+  csrfLearner = (session.signedIn && session.learnerId) || null;
   return session;
 }
 
@@ -93,6 +96,17 @@ async function send<T>(method: "POST" | "PUT" | "DELETE", input: string, body?: 
     headers: { "content-type": "application/json", [CSRF_HEADER]: csrfToken ?? "" },
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   });
+}
+
+/**
+ * As `send`, but only in this learner's session. Another tab can have signed in someone else, and a token fetched since
+ * then is valid for them: without this, a change to one profile could be made to another.
+ */
+async function sendAs<T>(learnerId: string, method: "POST" | "DELETE", input: string, body?: unknown): Promise<T> {
+  if (csrfToken === null || csrfLearner !== learnerId) await refreshSession();
+  if (csrfLearner === null) throw new ApiError(401, "signed-out", "Signed out.");
+  if (csrfLearner !== learnerId) throw new ApiError(400, "csrf", "Another learner is signed in.");
+  return send<T>(method, input, body);
 }
 
 /** Browsers refuse a `keepalive` body over 64 KiB, counted in bytes. */
@@ -150,8 +164,8 @@ export const practiceApi: PracticeApi = {
     await renewToken();
     return result;
   },
-  async signOut() {
-    await send<void>("DELETE", "/api/session");
+  async signOut(learnerId) {
+    await sendAs<void>(learnerId, "DELETE", "/api/session");
     await renewToken();
   },
   async resetByCode(learnerId, recoveryCode, newPassword, language) {
@@ -159,10 +173,10 @@ export const practiceApi: PracticeApi = {
     await renewToken(); // this browser's session may have been one of those that ended
   },
   getSettings: () => request<ProfileSettingsDto>("/api/profile/settings"),
-  changePassword: (currentPassword, newPassword) => send<void>("POST", "/api/profile/password", { currentPassword, newPassword }),
-  newRecoveryCodes: (password) => send<{ recoveryCodes: string[] }>("POST", "/api/profile/recovery-codes", { password }),
-  async endAllSessions() {
-    await send<void>("POST", "/api/profile/sessions/end-all");
+  changePassword: (learnerId, currentPassword, newPassword) => sendAs<void>(learnerId, "POST", "/api/profile/password", { currentPassword, newPassword }),
+  newRecoveryCodes: (learnerId, password) => sendAs<{ recoveryCodes: string[] }>(learnerId, "POST", "/api/profile/recovery-codes", { password }),
+  async endAllSessions(learnerId) {
+    await sendAs<void>(learnerId, "POST", "/api/profile/sessions/end-all");
     await renewToken();
   },
   getRecord: () => request<ProfileRecordDto>("/api/profile/record"),

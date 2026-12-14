@@ -73,7 +73,8 @@ describe("a forgotten password", () => {
     const field = screen.getByLabelText("New password");
     await waitFor(() => expect(document.activeElement).toBe(field));
     expect(field.getAttribute("aria-invalid")).toBe("true");
-    expect(screen.getByText("That password is too common. Choose another one.")).toBeTruthy();
+    expect(field.closest(".ds-field")!.textContent).toContain("That password is too common. Choose another one.");
+    expect(screen.getByTestId("recover-password-alert").textContent).toBe("That password is too common. Choose another one.");
     expect(screen.queryByTestId("recover-error")).toBeNull();
   });
 

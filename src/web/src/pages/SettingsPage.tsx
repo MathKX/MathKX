@@ -54,7 +54,6 @@ function RecoveryCodesSection({ lang }: { lang: Lang }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [codes, setCodes] = useState<readonly string[] | null>(null);
-  const field = useRef<HTMLInputElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
 
   const onSubmit = async (event: FormEvent) => {
@@ -67,7 +66,6 @@ function RecoveryCodesSection({ lang }: { lang: Lang }) {
     if (made === null) return; // signed out meanwhile
     if (typeof made === "string") {
       setError(made);
-      if (made === "no-match") field.current?.focus();
       return;
     }
     setPassword("");
@@ -97,7 +95,6 @@ function RecoveryCodesSection({ lang }: { lang: Lang }) {
               onChange={setPassword}
               autoComplete="current-password"
               error={error === "no-match" ? translate(lang, "settings.wrongPassword") : undefined}
-              inputRef={field}
               data-testid="codes-password"
             />
             <div className="mkx-controls">
@@ -119,8 +116,6 @@ function PasswordSection({ lang, onChanged }: { lang: Lang; onChanged: () => Pro
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [changed, setChanged] = useState(false);
-  const currentField = useRef<HTMLInputElement>(null);
-  const nextField = useRef<HTMLInputElement>(null);
 
   const onSubmit = async (event: FormEvent) => {
     event.preventDefault();
@@ -133,8 +128,6 @@ function PasswordSection({ lang, onChanged }: { lang: Lang; onChanged: () => Pro
     if (answer === null) return; // signed out meanwhile
     if (answer !== "changed") {
       setError(answer);
-      if (isPasswordRule(answer)) nextField.current?.focus();
-      else if (answer === "no-match") currentField.current?.focus();
       return;
     }
     setCurrent("");
@@ -166,7 +159,6 @@ function PasswordSection({ lang, onChanged }: { lang: Lang; onChanged: () => Pro
           onChange={setCurrent}
           autoComplete="current-password"
           error={error === "no-match" ? translate(lang, "settings.wrongPassword") : undefined}
-          inputRef={currentField}
           data-testid="password-current"
         />
         <PasswordField
@@ -176,7 +168,6 @@ function PasswordSection({ lang, onChanged }: { lang: Lang; onChanged: () => Pro
           onChange={setNext}
           autoComplete="new-password"
           error={isPasswordRule(error) ? translate(lang, `profileErrors.${error}`) : undefined}
-          inputRef={nextField}
           data-testid="password-new"
         />
         <div className="mkx-controls">

@@ -131,6 +131,8 @@ export interface State extends PersistedState {
   saving: "retrying" | "dropped" | null;
   /** The address where the service said the session had ended, to return to after signing in again. */
   endedAt: string | null;
+  /** The session ended while signing out everywhere, so the other devices may still be signed in. */
+  othersUnknown: boolean;
   /** Signed in, and the browser still has guest work the learner has not been asked about (specs/007 FR-028). */
   guestWork: GuestWork | null;
   /** How much of the guest work just added could not be. */
@@ -168,7 +170,7 @@ const initialPersisted: PersistedState = {
 };
 
 /** What a change of account leaves behind: nothing on screen, and no word about the last one's saving. */
-const freshAccount = { check: null, checking: false, notice: null, loadError: false, presenting: false, learnerId: null, signOut: null, everywhere: false, unsaved: 0, recordFailed: false, cover: null, saving: null, endedAt: null, guestWork: null, leftOut: 0 } satisfies Partial<State>;
+const freshAccount = { check: null, checking: false, notice: null, loadError: false, presenting: false, learnerId: null, signOut: null, everywhere: false, unsaved: 0, recordFailed: false, cover: null, saving: null, endedAt: null, othersUnknown: false, guestWork: null, leftOut: 0 } satisfies Partial<State>;
 
 /** Before the session has said whose record this is. */
 export const emptyState: State = { ...initialPersisted, ...freshAccount, mode: "pending", kept: false };
@@ -185,7 +187,7 @@ export type Action =
   | { type: "signOut"; signOut: "failed" }
   | { type: "signOut"; signOut: "unsaved"; unsaved: number }
   /** `endedAt`: the address, when the service ended the session rather than the learner. */
-  | { type: "signedOut"; guest: PersistedState | null; kept: boolean; endedAt?: string }
+  | { type: "signedOut"; guest: PersistedState | null; kept: boolean; endedAt?: string; othersUnknown?: boolean }
   | { type: "endedSeen" }
   | { type: "cover"; cover: State["cover"] }
   | { type: "saving"; saving: State["saving"] }
@@ -437,6 +439,7 @@ export function reducer(state: State, action: Action): State {
         kept: action.kept,
         mode: "guest",
         endedAt: action.endedAt ?? null,
+        othersUnknown: action.othersUnknown ?? false,
       };
     case "endedSeen":
       return { ...state, endedAt: null };
@@ -702,7 +705,7 @@ interface Account {
 }
 
 const persistedOf = (s: State): PersistedState => {
-  const { mode: _mode, learnerId: _learnerId, signOut: _signOut, everywhere: _everywhere, unsaved: _unsaved, recordFailed: _recordFailed, cover: _cover, saving: _saving, endedAt: _endedAt, guestWork: _guestWork, leftOut: _leftOut, kept: _kept, checking: _checking, notice: _notice, loadError: _loadError, presenting: _presenting, check: _check, ...persisted } = s;
+  const { mode: _mode, learnerId: _learnerId, signOut: _signOut, everywhere: _everywhere, unsaved: _unsaved, recordFailed: _recordFailed, cover: _cover, saving: _saving, endedAt: _endedAt, othersUnknown: _othersUnknown, guestWork: _guestWork, leftOut: _leftOut, kept: _kept, checking: _checking, notice: _notice, loadError: _loadError, presenting: _presenting, check: _check, ...persisted } = s;
   return persisted;
 };
 
@@ -770,7 +773,7 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
    * session: what was not sent stays in the queue, for the same learner only.
    */
   const forgetAccount = useCallback(
-    (endedAt?: string) => {
+    (endedAt?: string, othersUnknown = false) => {
       forgetLoads();
       accountToken.current++;
       pendingAnswers.current = new Set();
@@ -780,16 +783,16 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
         account.current = null;
       }
       const guest = store.load();
-      dispatch({ type: "signedOut", guest: guest.value, kept: guest.kept, ...(endedAt === undefined ? {} : { endedAt }) });
+      dispatch({ type: "signedOut", guest: guest.value, kept: guest.kept, ...(endedAt === undefined ? {} : { endedAt, othersUnknown }) });
     },
     [dispatch, forgetLoads, store],
   );
 
   /** The service says nobody is signed in: the learner is told, and what was not sent waits for them (R11). */
-  const sessionEnded = useCallback(() => {
+  const sessionEnded = useCallback((othersUnknown = false) => {
     account.current?.queue.pause();
     account.current?.saver?.flush(); // a draft still waiting for its pause waits with the rest
-    forgetAccount(latest.current.endedAt ?? router.current.address); // signing in again may fail the same way
+    forgetAccount(latest.current.endedAt ?? router.current.address, othersUnknown); // signing in again may fail the same way
   }, [forgetAccount]);
 
   // Set below; the queue outlives a render, and reaches the newest one through it.
@@ -946,12 +949,12 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
    * that another tab changed the session: if it is still theirs, the call is made once more with the new token.
    */
   const accountCall = useCallback(
-    async <T,>(call: () => Promise<T>): Promise<{ value: T } | { code: string } | null> => {
+    async <T,>(call: (learnerId: string) => Promise<T>): Promise<{ value: T } | { code: string } | null> => {
       const opened = account.current;
       if (!opened) return null;
       for (let again = false; ; again = true) {
         try {
-          const value = await call();
+          const value = await call(opened.learnerId);
           return account.current === opened ? { value } : null;
         } catch (error) {
           if (account.current !== opened) return null;
@@ -1489,52 +1492,59 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
         }
       },
       async loadSettings() {
+        const opened = account.current;
         const answer = await accountCall(() => api.getSettings());
-        return answer && "value" in answer ? answer.value : null;
+        if (!answer || !("value" in answer)) return null;
+        if (answer.value.learnerId === opened?.learnerId) return answer.value;
+        await uncover(); // another tab signed in someone else, and these are their devices
+        return null;
       },
       async changePassword(currentPassword, newPassword) {
-        const answer = await accountCall(() => api.changePassword(currentPassword, newPassword));
+        const answer = await accountCall((learnerId) => api.changePassword(learnerId, currentPassword, newPassword));
         return answer === null ? null : "code" in answer ? answer.code : "changed";
       },
       async newRecoveryCodes(password) {
-        const answer = await accountCall(() => api.newRecoveryCodes(password));
+        const answer = await accountCall((learnerId) => api.newRecoveryCodes(learnerId, password));
         return answer === null ? null : "code" in answer ? answer.code : answer.value.recoveryCodes;
       },
       async signOut(anyway = false, everywhere = false) {
-        if (latest.current.signOut === "working") return false;
-        dispatch({ type: "signOut", signOut: "working", everywhere });
         const opened = account.current;
-        if (opened) {
-          opened.queue.resume();
-          if (!anyway) {
-            await new Promise((resolve) => setTimeout(resolve)); // the page is leaving, and records that it was left
-            opened.saver?.flush();
-            const unsaved = await opened.queue.drain(SIGN_OUT_WAIT_MS);
-            if (account.current !== opened || latest.current.mode !== "profile") return false; // the session ended, and the learner was told
-            if (unsaved > 0) {
-              dispatch({ type: "signOut", signOut: "unsaved", unsaved });
-              return false;
-            }
-          }
-          opened.queue.pause();
-        }
-        try {
-          await (everywhere ? api.endAllSessions() : api.signOut());
-        } catch (error) {
-          // This session had ended already, so the request did nothing for the other devices: that is not "everywhere".
-          if (everywhere && error instanceof ApiError && error.status === 401) {
-            sessionEnded();
+        if (!opened || latest.current.signOut === "working") return false;
+        dispatch({ type: "signOut", signOut: "working", everywhere });
+        opened.queue.resume();
+        if (!anyway) {
+          await new Promise((resolve) => setTimeout(resolve)); // the page is leaving, and records that it was left
+          opened.saver?.flush();
+          const unsaved = await opened.queue.drain(SIGN_OUT_WAIT_MS);
+          if (account.current !== opened || latest.current.mode !== "profile") return false; // the session ended, and the learner was told
+          if (unsaved > 0) {
+            dispatch({ type: "signOut", signOut: "unsaved", unsaved });
             return false;
           }
+        }
+        opened.queue.pause();
+        try {
+          await (everywhere ? api.endAllSessions(opened.learnerId) : api.signOut(opened.learnerId));
+        } catch {
           // The answer may be all that was lost, or the session may have ended elsewhere, so ask. Signed out is said only
           // when the service says it: on a shared device, the cookie would sign the next learner in to this profile.
-          const ended = await api.getSession().then(
-            (session) => !session.signedIn,
-            () => false,
-          );
-          if (!ended) {
-            opened?.queue.resume();
+          const session = await api.getSession().catch(() => null);
+          if (!everywhere && account.current !== opened) return false; // signed out in another tab, which this one followed
+          if (session === null || (session.signedIn && session.learnerId === opened.learnerId)) {
+            opened.queue.resume();
             dispatch({ type: "signOut", signOut: "failed" });
+            return false;
+          }
+          // This session is over, but nothing says that the request ended the ones on the other devices.
+          if (everywhere) {
+            sessionEnded(true);
+            return false;
+          }
+          // Another tab signed in someone else. They are not the one who asked to be signed out.
+          if (session.signedIn && session.learnerId) {
+            forgetAccount();
+            router.current.navigate("/");
+            await openProfile(session.learnerId);
             return false;
           }
         }

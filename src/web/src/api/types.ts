@@ -297,12 +297,14 @@ export interface AccountApi {
   /** Sets a new password with the ID and a recovery code, and ends every session. Also rejects with `too-short` or `too-common`. */
   resetByCode(learnerId: string, recoveryCode: string, newPassword: string, language: string): Promise<void>;
   getSettings(): Promise<ProfileSettingsDto>;
+  // The calls below name the learner they are for. When this browser's session is now another learner's, nothing is sent,
+  // and they reject with `csrf` (400), or with `signed-out` (401) when nobody is signed in.
   /** Ends every other session and keeps this one. Also rejects with `too-short` or `too-common`. */
-  changePassword(currentPassword: string, newPassword: string): Promise<void>;
+  changePassword(learnerId: string, currentPassword: string, newPassword: string): Promise<void>;
   /** Ten new codes, shown once; every earlier one stops working. */
-  newRecoveryCodes(password: string): Promise<{ recoveryCodes: string[] }>;
+  newRecoveryCodes(learnerId: string, password: string): Promise<{ recoveryCodes: string[] }>;
   /** Ends every session, this one included. */
-  endAllSessions(): Promise<void>;
+  endAllSessions(learnerId: string): Promise<void>;
 }
 
 /**
@@ -317,7 +319,8 @@ export interface SessionApi {
   confirmSetup(setupToken: string, keep: boolean): Promise<{ learnerId: string }>;
   /** Rejects with `no-match` (401) or `too-many-tries` (429). */
   signIn(learnerId: string, password: string, keep: boolean): Promise<SignInResultDto>;
-  signOut(): Promise<void>;
+  /** Signs out this learner and nobody else, as the account calls do. */
+  signOut(learnerId: string): Promise<void>;
 }
 
 /** The longest text the service keeps as an answer or a draft; only an accidental paste is longer. */

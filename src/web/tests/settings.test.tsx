@@ -8,6 +8,7 @@ import { LANGUAGE_KEY } from "../src/state/storage";
 import { createFakeApi, RECOVERY_CODES } from "./fakeApi";
 
 const ID = "MKX-7K3P9QXD";
+const OTHER = "MKX-22222222";
 const PASSWORD = "plumtreeriver";
 const NEW_PASSWORD = "orchardlantern";
 
@@ -92,7 +93,7 @@ describe("new recovery codes", () => {
 
     await makeCodes(user);
 
-    await screen.findByText("That is not your password.");
+    await waitFor(() => expect(screen.getByTestId("codes-password-alert").textContent).toBe("That is not your password."));
     expect(document.activeElement).toBe(screen.getByLabelText("Your password"));
     expect(screen.queryByTestId("recovery-codes")).toBeNull();
   });
@@ -124,17 +125,31 @@ describe("changing the password", () => {
 
   it("shows each refusal at the field it is about, with the focus there", async () => {
     const { api, user } = await openSettings();
-    for (const [code, text, label] of [
-      ["no-match", "That is not your password.", "The password you have now"],
-      ["too-short", "The password must have at least 8 characters.", "New password"],
-      ["too-common", "That password is too common. Choose another one.", "New password"],
+    for (const [code, text, label, field] of [
+      ["no-match", "That is not your password.", "The password you have now", "password-current"],
+      ["too-short", "The password must have at least 8 characters.", "New password", "password-new"],
+      ["too-common", "That password is too common. Choose another one.", "New password", "password-new"],
     ] as const) {
       api.refuse.set("changePassword", [400, code]);
       await changePassword(user);
-      await screen.findByText(text);
+      await waitFor(() => expect(screen.getByTestId(`${field}-alert`).textContent).toBe(text));
+      expect(screen.getByLabelText(label).closest(".ds-field")!.textContent).toContain(text);
       expect(document.activeElement).toBe(screen.getByLabelText(label));
       expect(screen.getByTestId("password-status").textContent).toBe("");
     }
+  });
+
+  it("announces a refusal when Enter left the focus in the field", async () => {
+    const { api, user } = await openSettings();
+    const region = screen.getByTestId("password-new-alert");
+    expect(region.getAttribute("role")).toBe("alert"); // there before the text, so the text is announced
+    api.refuse.set("changePassword", [400, "too-common"]);
+
+    await user.type(screen.getByLabelText("The password you have now"), PASSWORD);
+    await user.type(screen.getByLabelText("New password"), "password1{Enter}");
+
+    await waitFor(() => expect(region.textContent).toBe("That password is too common. Choose another one."));
+    expect(screen.getByTestId("password-new-alert")).toBe(region);
   });
 
   it("says when there have been too many tries, and when there was no answer", async () => {
@@ -160,13 +175,12 @@ describe("changing the password", () => {
 
   it("is not made on another learner's profile when another tab signed them in", async () => {
     const { api, user } = await openSettings();
-    api.refuse.set("changePassword", [400, "csrf"]);
-    api.signInAs("MKX-22222222");
+    api.signInAs(OTHER);
 
     await changePassword(user);
 
     await waitFor(() => expect(window.location.pathname).toBe("/"));
-    expect(api.calls.filter((call) => call === "changePassword")).toHaveLength(1);
+    expect(api.calls).not.toContain("changePassword");
   });
 
   it("tells a learner whose session has ended, and keeps nothing on screen", async () => {
@@ -183,13 +197,32 @@ describe("changing the password", () => {
 
 describe("the signed-in devices", () => {
   it("shows how many there are and the date each was last used, and nothing else", async () => {
-    const { user } = await openSettings(["2026-12-14T09:00:00Z", "2026-12-02T09:00:00Z"]);
+    const { user } = await openSettings(["2026-12-14T12:00:00", "2026-12-02T12:00:00"]); // local times, so the dates hold in any time zone
 
     expect(screen.getByTestId("devices-count").textContent).toBe("You are signed in on 2 devices, including the one you are using now.");
     expect(within(screen.getByTestId("devices")).getAllByRole("listitem").map((item) => item.textContent)).toEqual(["Last used 14 December 2026", "Last used 2 December 2026"]);
 
     await user.click(screen.getByTestId("lang-nb"));
     expect(within(screen.getByTestId("devices")).getAllByRole("listitem")[0]!.textContent).toBe("Sist brukt 14. desember 2026");
+  });
+
+  it("are never another learner's, when another tab signed them in", async () => {
+    window.localStorage.setItem(LANGUAGE_KEY, "en");
+    const api = createFakeApi({ profiles: { learnerId: ID } });
+    api.devices.push("2026-12-02T12:00:00");
+    api.hold("getSettings");
+    render(<App api={api} initialPath="/settings" />);
+    await waitFor(() => expect(api.calls).toContain("getSettings"));
+    const shown: string[] = [];
+    const watch = new MutationObserver(() => shown.push(document.body.textContent ?? ""));
+    watch.observe(document.body, { childList: true, subtree: true, characterData: true });
+
+    api.signInAs(OTHER);
+    api.release("getSettings");
+
+    await waitFor(() => expect(window.location.pathname).toBe("/"));
+    watch.disconnect();
+    expect(shown.join()).not.toContain("You are signed in on");
   });
 
   it("offers to try again when they could not be loaded, and the rest of the page works", async () => {
@@ -243,6 +276,48 @@ describe("signing out everywhere", () => {
 
     await user.click(screen.getByRole("button", { name: "Sign out everywhere" }));
 
+    expect((await screen.findByTestId("session-ended")).textContent).toContain("your other devices may still be signed in");
+  });
+
+  it("is not claimed when there was no answer and this session is over", async () => {
+    const { api, user } = await openSettings();
+    api.fail.add("endAllSessions");
+    api.expire();
+
+    await user.click(screen.getByRole("button", { name: "Sign out everywhere" }));
+
+    expect((await screen.findByTestId("session-ended")).textContent).toContain("your other devices may still be signed in");
+    expect(screen.queryByTestId("sign-out-failed")).toBeNull();
+  });
+
+  it("never signs out another learner, also when it is tried again", async () => {
+    const { api, user } = await openSettings();
+    api.fail.add("endAllSessions");
+    await user.click(screen.getByRole("button", { name: "Sign out everywhere" }));
+    await screen.findByTestId("sign-out-failed");
+    const tries = api.calls.filter((call) => call === "endAllSessions").length;
+
+    api.fail.clear();
+    api.signInAs(OTHER); // in another tab
+    await user.click(screen.getByRole("button", { name: "Try again" }));
+
     await screen.findByTestId("session-ended");
+    expect(api.calls.filter((call) => call === "endAllSessions")).toHaveLength(tries);
+    expect((await api.getSession()).learnerId).toBe(OTHER);
+  });
+});
+
+describe("signing out, when another tab has signed in someone else", () => {
+  it("shows that learner their own profile, and does not sign them out", async () => {
+    const { api, user } = await openSettings();
+    api.signInAs(OTHER);
+
+    await user.click(screen.getByRole("button", { name: "Sign out" }));
+
+    await waitFor(() => expect(window.location.pathname).toBe("/"));
+    expect(api.calls).not.toContain("signOut");
+    expect((await api.getSession()).learnerId).toBe(OTHER);
+    await screen.findByRole("button", { name: "Sign out" });
+    expect(document.body.innerHTML).not.toContain(ID);
   });
 });

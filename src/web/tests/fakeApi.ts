@@ -452,6 +452,11 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
     await gate(method);
     if (!signedIn) throw new ApiError(401, "signed-out", "Signed out.");
   };
+  /** The calls that name their learner do nothing in anyone else's session, as in the client. */
+  const callAs = async (learnerId: string, method: Method) => {
+    if (signedIn && signedIn.learnerId !== learnerId) throw new ApiError(400, "csrf", "Another learner is signed in.");
+    await profileCall(method, method);
+  };
   const api: PracticeApi & FakeControls = {
     calls,
     fail,
@@ -474,16 +479,16 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
       await profileCall("getSettings", "getSettings");
       return { learnerId: signedIn!.learnerId, devices: { count: devices.length, lastUsed: [...devices] } };
     },
-    changePassword: async () => {
-      await profileCall("changePassword", "changePassword");
+    changePassword: async (learnerId) => {
+      await callAs(learnerId, "changePassword");
       devices.splice(1);
     },
-    newRecoveryCodes: async () => {
-      await profileCall("newRecoveryCodes", "newRecoveryCodes");
+    newRecoveryCodes: async (learnerId) => {
+      await callAs(learnerId, "newRecoveryCodes");
       return { recoveryCodes: RECOVERY_CODES };
     },
-    endAllSessions: async () => {
-      await profileCall("endAllSessions", "endAllSessions");
+    endAllSessions: async (learnerId) => {
+      await callAs(learnerId, "endAllSessions");
       signedIn = null;
     },
     getRecord: async () => {
@@ -548,7 +553,8 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
       signedIn = { learnerId, kept: keep };
       return { learnerId, cancelledDeletion: false };
     },
-    signOut: async () => {
+    signOut: async (learnerId) => {
+      if (signedIn && signedIn.learnerId !== learnerId) throw new ApiError(400, "csrf", "Another learner is signed in.");
       calls.push("signOut");
       await gate("signOut");
       signedIn = null;

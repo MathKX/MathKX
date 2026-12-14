@@ -206,8 +206,8 @@ describe("a sign-out the service does not confirm", () => {
     english();
     const api = createFakeApi({ profiles: { learnerId: ID } });
     const end = api.signOut;
-    api.signOut = async () => {
-      await end();
+    api.signOut = async (learnerId) => {
+      await end(learnerId);
       throw new Error("the answer was lost");
     };
     render(<App api={api} initialPath="/record" />);

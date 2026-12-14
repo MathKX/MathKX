@@ -18,7 +18,6 @@ export function RecoverPage() {
   // The error's code, not its text, so a language switch shows it in the new language.
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
-  const passwordField = useRef<HTMLInputElement>(null);
   const doneText = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (done) doneText.current?.focus(); // the pressed button is gone
@@ -38,7 +37,6 @@ export function RecoverPage() {
       return;
     }
     setError(failed);
-    if (isPasswordRule(failed)) passwordField.current?.focus();
   };
 
   if (done) {
@@ -98,7 +96,6 @@ export function RecoverPage() {
           onChange={setPassword}
           autoComplete="new-password"
           error={isPasswordRule(error) ? translate(lang, `profileErrors.${error}`) : undefined}
-          inputRef={passwordField}
           data-testid="recover-password"
         />
         <div className="mkx-controls">

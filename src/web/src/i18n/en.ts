@@ -247,6 +247,7 @@ export const en = {
     signedInAs: "Signed in as {learnerId}",
     signOut: "Sign out",
     signOutFailed: "You are still signed in, because MathKX could not be reached. Try again before you leave this device.",
+    othersUnknown: "You are signed out here, but your other devices may still be signed in. Sign in again to check them in the settings.",
     tryAgain: "Try again",
     unsavedOne: "1 change is not saved.",
     unsavedMany: "{n} changes are not saved.",

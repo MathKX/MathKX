@@ -248,6 +248,7 @@ export const nb = {
     signedInAs: "Logget inn som {learnerId}",
     signOut: "Logg ut",
     signOutFailed: "Du er fortsatt innlogget, fordi MathKX ikke svarte. Prøv igjen før du går fra denne enheten.",
+    othersUnknown: "Du er logget ut her, men kan fortsatt være innlogget på andre enheter. Logg inn igjen og se etter i innstillingene.",
     tryAgain: "Prøv igjen",
     unsavedOne: "1 endring er ikke lagret.",
     unsavedMany: "{n} endringer er ikke lagret.",
