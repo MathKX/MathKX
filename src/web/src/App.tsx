@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { Paragraph } from "@digdir/designsystemet-react";
 import type { PracticeApi } from "./api/types";
 import { translate } from "./i18n";
@@ -8,6 +8,7 @@ import type { Storage } from "./state/storage";
 import type { PersistedState } from "./state/store";
 import { AccountBar } from "./components/AccountBar";
 import { SignOutFailed } from "./components/SignOutFailed";
+import { CoverFailed, RecordFailed, SavingStatus, SessionEnded, UnsavedWork } from "./components/ProfileNotices";
 import { LanguageSwitch } from "./components/LanguageSwitch";
 import { UNKNOWN } from "./components/math/MathExpr";
 import { LessonListPage } from "./pages/LessonListPage";
@@ -18,6 +19,7 @@ import { ReplayPage } from "./pages/ReplayPage";
 import { SessionPage } from "./pages/SessionPage";
 import { CheckStartPage } from "./pages/CheckStartPage";
 import { CheckRunPage } from "./pages/CheckRunPage";
+import { SettingsPage } from "./pages/SettingsPage";
 import { SignInPage } from "./pages/SignInPage";
 
 function Shell({ api }: { api?: PracticeApi }) {
@@ -29,8 +31,22 @@ function Shell({ api }: { api?: PracticeApi }) {
     document.documentElement.lang = lang;
   }, [lang]);
   const matched = matchRoute(path);
-  // Sign-in is a guest's page: without profiles, or signed in already, its address shows the lessons.
-  const route = matched.name === "signIn" && state.mode !== "guest" ? ({ name: "unknown" } as const) : matched;
+  // Sign-in is a guest's page, and settings a signed-in learner's: to anyone else, their address shows the lessons.
+  const notTheirs = (matched.name === "signIn" && state.mode !== "guest") || (matched.name === "settings" && state.mode !== "profile" && state.endedAt === null);
+  const route = notTheirs ? ({ name: "unknown" } as const) : matched;
+
+  // The record is out of sight, not gone, while the service is asked whose session this is: the page keeps its place and
+  // what it was doing, and gives the focus back.
+  const covered = state.cover !== null;
+  const focused = useRef<HTMLElement | null>(null);
+  useLayoutEffect(() => {
+    if (covered) {
+      focused.current = document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null;
+    } else if (focused.current) {
+      if (document.activeElement === document.body) focused.current.focus({ preventScroll: true });
+      focused.current = null;
+    }
+  }, [covered]);
   return (
     <>
       <a href="#main" className="mkx-skip">
@@ -61,20 +77,31 @@ function Shell({ api }: { api?: PracticeApi }) {
       <main id="main" className="mkx-container" lang={lang} data-testid="app-root">
         {state.mode === "pending" || state.signOut === "working" ? (
           <Paragraph>{translate(lang, "lesson.loading")}</Paragraph>
+        ) : state.signOut === "unsaved" ? (
+          <UnsavedWork />
         ) : state.signOut === "failed" ? (
           <SignOutFailed />
+        ) : state.recordFailed ? (
+          <RecordFailed />
+        ) : state.endedAt !== null && route.name !== "signIn" ? (
+          <SessionEnded />
         ) : (
           <>
-            {route.name === "lessons" ? <LessonListPage {...(api ? { api } : {})} /> : null}
-            {route.name === "lesson" ? <LessonPage key={route.id} id={route.id} {...(api ? { api } : {})} /> : null}
-            {route.name === "practice" ? <PracticePage skillId={route.skillId} {...(api ? { api } : {})} /> : null}
-            {route.name === "record" ? <RecordPage {...(api ? { api } : {})} /> : null}
-            {route.name === "replay" ? <ReplayPage key={route.deliveryId} deliveryId={route.deliveryId} {...(api ? { api } : {})} /> : null}
-            {route.name === "session" ? <SessionPage {...(api ? { api } : {})} /> : null}
-            {route.name === "check" ? <CheckStartPage key={route.checkId} checkId={route.checkId} {...(api ? { api } : {})} /> : null}
-            {route.name === "checkRun" ? <CheckRunPage key={route.runId} checkId={route.checkId} runId={route.runId} {...(api ? { api } : {})} /> : null}
-            {route.name === "signIn" ? <SignInPage /> : null}
-            {route.name === "unknown" ? <LessonListPage {...(api ? { api } : {})} /> : null}
+            {state.cover === "failed" ? <CoverFailed /> : null}
+            <div className={covered ? "mkx-covered" : undefined} aria-busy={covered} data-testid="page">
+              <SavingStatus />
+              {route.name === "lessons" ? <LessonListPage {...(api ? { api } : {})} /> : null}
+              {route.name === "lesson" ? <LessonPage key={route.id} id={route.id} {...(api ? { api } : {})} /> : null}
+              {route.name === "practice" ? <PracticePage skillId={route.skillId} {...(api ? { api } : {})} /> : null}
+              {route.name === "record" ? <RecordPage {...(api ? { api } : {})} /> : null}
+              {route.name === "replay" ? <ReplayPage key={route.deliveryId} deliveryId={route.deliveryId} {...(api ? { api } : {})} /> : null}
+              {route.name === "session" ? <SessionPage {...(api ? { api } : {})} /> : null}
+              {route.name === "check" ? <CheckStartPage key={route.checkId} checkId={route.checkId} {...(api ? { api } : {})} /> : null}
+              {route.name === "checkRun" ? <CheckRunPage key={route.runId} checkId={route.checkId} runId={route.runId} {...(api ? { api } : {})} /> : null}
+              {route.name === "signIn" ? <SignInPage /> : null}
+              {route.name === "settings" ? <SettingsPage /> : null}
+              {route.name === "unknown" ? <LessonListPage {...(api ? { api } : {})} /> : null}
+            </div>
           </>
         )}
       </main>

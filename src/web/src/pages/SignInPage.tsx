@@ -20,6 +20,9 @@ export function SignInPage() {
   // The error's code, not its text, so a language switch shows it in the new language.
   const [error, setError] = useState<string | null>(null);
 
+  // Back to where the learner was, when the service had signed them out there (contracts/app.md "Signed in").
+  const returnTo = state.endedAt ?? "/";
+
   const onSubmit = async (event: FormEvent) => {
     event.preventDefault();
     if (busy) return;
@@ -28,7 +31,7 @@ export function SignInPage() {
     const failed = await signIn(learnerId, password, keep);
     setBusy(false);
     if (failed === null) {
-      navigate("/");
+      navigate(returnTo);
       return;
     }
     setError(failed);

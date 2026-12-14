@@ -17,7 +17,7 @@ export function SignOutFailed() {
       <Paragraph>{translate(lang, "profile.signOutFailed")}</Paragraph>
       <div className="mkx-controls">
         <Button type="button" data-size="md" className="mkx-target" onClick={() => void retry()} data-testid="sign-out-retry">
-          {translate(lang, "profile.signOutRetry")}
+          {translate(lang, "profile.tryAgain")}
         </Button>
       </div>
     </Alert>

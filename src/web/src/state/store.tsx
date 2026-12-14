@@ -1,7 +1,7 @@
 // The session store: one reducer for language, the current question, draft, help and explanation state,
 // the ladder position, and the record. A guest's record is persisted on every change through storage.ts; a signed-in
-// learner's is held in memory only (specs/007 R10).
-import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, type ReactNode } from "react";
+// learner's is held in memory only, loaded from the service and changed there through the write queue (specs/007 R10).
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ApiError, type InstanceDto, type LadderEntry, type PoolDto, type PracticeApi, type StepDto, type StepKind, type ValidationResponse } from "../api/types";
 import { newSeed, practiceApi } from "../api/client";
 import type { Lang } from "../i18n";
@@ -11,6 +11,10 @@ import { hasCorrect, hasSubmission, identityOf, newId, recordEvent, sameQuestion
 import { repeatKind, repeats, type RepeatKind } from "./progress";
 import { choose, pairKey, recentWindow } from "./selection";
 import { isUnfinished, partOf, type CheckResume, type CheckRun } from "./checks";
+import { createSaver, loadRecord, outcomeAt, runOf, type ResumeSaver } from "./profileRecord";
+import { createQueue, type Refusal, type WriteQueue } from "./queue";
+import { writesFor } from "./writes";
+import { useRouter } from "../router";
 
 export interface DefinitionRef {
   definition: string;
@@ -71,7 +75,11 @@ export interface PersistedState {
 /** The questions worked in the current session, and a snapshot of the last finished one (specs/005). */
 export interface PracticeSession {
   current: string[];
-  last: { finishedAt: string; questions: { id: string; outcome: Exclude<Outcome, "none">; repeat: RepeatKind | null }[] } | null;
+  last: {
+    finishedAt: string;
+    /** `events`: how many events the question had at the finish; only in a profile's record, which keeps it for the outcome (specs/007 R11). */
+    questions: { id: string; outcome: Exclude<Outcome, "none">; repeat: RepeatKind | null; events?: number }[];
+  } | null;
 }
 
 /** A record written before specs/005 has no session: every question in it belongs to the first one. */
@@ -105,8 +113,21 @@ export interface State extends PersistedState {
   mode: Mode;
   /** The signed-in learner's ID; only in profile mode, and never stored. */
   learnerId: string | null;
-  /** A sign-out the service has not confirmed: under way, or failed and to be tried again. The record is hidden meanwhile. */
-  signOut: "working" | "failed" | null;
+  /**
+   * A sign-out the service has not confirmed: under way, stopped because work is not saved (`unsaved`), or failed and to
+   * be tried again. The record is hidden meanwhile.
+   */
+  signOut: "working" | "unsaved" | "failed" | null;
+  /** How many changes a sign-out stopped for. */
+  unsaved: number;
+  /** Signed in, but the record could not be loaded. */
+  recordFailed: boolean;
+  /** The tab was hidden, so the record is too until the service says whose session this is; `failed` when it did not answer. */
+  cover: "checking" | "failed" | null;
+  /** Saving is being tried again, or some work could not be saved at all (specs/007 R11). */
+  saving: "retrying" | "dropped" | null;
+  /** The address where the service said the session had ended, to return to after signing in again. */
+  endedAt: string | null;
   kept: boolean;
   checking: boolean;
   notice: { key: string; params?: Record<string, string | number> } | null;
@@ -139,12 +160,26 @@ const initialPersisted: PersistedState = {
   checkRuns: [],
 };
 
-type Action =
+/** What a change of account leaves behind: nothing on screen, and no word about the last one's saving. */
+const freshAccount = { check: null, checking: false, notice: null, loadError: false, presenting: false, learnerId: null, signOut: null, unsaved: 0, recordFailed: false, cover: null, saving: null, endedAt: null } satisfies Partial<State>;
+
+/** Before the session has said whose record this is. */
+export const emptyState: State = { ...initialPersisted, ...freshAccount, mode: "pending", kept: false };
+
+export type Action =
   | { type: "hydrate"; state: PersistedState; kept: boolean }
   | { type: "mode"; mode: "unavailable" | "guest" }
-  | { type: "signedIn"; learnerId: string }
+  /** `record`: the learner's, from the service; null when it could not be loaded. */
+  | { type: "signedIn"; learnerId: string; record: PersistedState | null }
   | { type: "signOut"; signOut: "working" | "failed" }
-  | { type: "signedOut"; guest: PersistedState | null; kept: boolean }
+  | { type: "signOut"; signOut: "unsaved"; unsaved: number }
+  /** `endedAt`: the address, when the service ended the session rather than the learner. */
+  | { type: "signedOut"; guest: PersistedState | null; kept: boolean; endedAt?: string }
+  | { type: "endedSeen" }
+  | { type: "cover"; cover: State["cover"] }
+  | { type: "saving"; saving: State["saving"] }
+  /** A run as the service has it, after another tab moved it on. */
+  | { type: "checkReload"; run: CheckRun }
   | { type: "language"; language: Lang }
   | { type: "kept"; kept: boolean }
   | { type: "ladder"; skillId: string; entries: LadderEntry[]; current: DefinitionRef }
@@ -153,7 +188,8 @@ type Action =
   // Asynchronous responses carry the id of the delivery they were requested for. A response that arrives after
   // the learner moved on is recorded on that delivery and never changes the screen of the current one.
   | { type: "checking"; checking: boolean; deliveryId: string }
-  | { type: "result"; result: ValidationResponse; event: Event; deliveryId: string }
+  // `index`: where among the delivery's events the answer was given; only in a profile, whose service keeps that order.
+  | { type: "result"; result: ValidationResponse; event: Event; deliveryId: string; index?: number | undefined }
   | { type: "event"; event: Event; deliveryId?: string }
   | { type: "help"; open: boolean }
   // A step is recorded as support only when it is presented, so the reducer records it together with showing it.
@@ -181,11 +217,11 @@ type Action =
   | { type: "checkSaving"; runId: string; checking: boolean }
   | { type: "checkNotice"; runId: string; notice: CheckScreen["notice"] }
   /** Records the event, if any, on the delivery at `position`; `advance` then moves on, or finishes the run after the last question. */
-  | { type: "checkEvent"; runId: string; position: number; event: Event | null; advance: boolean; at: string }
+  | { type: "checkEvent"; runId: string; position: number; event: Event | null; advance: boolean; at: string; index?: number | undefined }
   // The supported part (specs/006 contracts/check-run.md "Supported part").
   | { type: "checkSwitch"; runId: string; position: number }
   | { type: "checkPanels"; runId: string; position: number; panels: Partial<Pick<CheckResume, "helpOpen" | "explanationOpen">> }
-  | { type: "checkResult"; runId: string; position: number; event: Event; result: ValidationResponse }
+  | { type: "checkResult"; runId: string; position: number; event: Event; result: ValidationResponse; index?: number | undefined }
   | { type: "checkStep"; runId: string; position: number; kind: StepKind; step: StepDto };
 
 function updateRun(state: State, runId: string, fn: (run: CheckRun) => CheckRun): State {
@@ -242,7 +278,7 @@ function checkReducer(state: State, action: Extract<Action, { type: `check${stri
     case "checkResult": {
       const run = onScreen(state, action.runId, action.position);
       if (!run || partOf(run, action.position) !== "supported") return updateScreen(state, action.runId, (s) => ({ ...s, checking: false }));
-      const next = updateRun(state, run.id, (r) => ({ ...r, deliveries: withDelivery(r, action.position, (d) => recordEvent(d, action.event)), resume: { ...(r.resume ?? emptyResume()), result: action.result } }));
+      const next = updateRun(state, run.id, (r) => ({ ...r, deliveries: withDelivery(r, action.position, (d) => recordEvent(d, action.event, action.index)), resume: { ...(r.resume ?? emptyResume()), result: action.result } }));
       return updateScreen(next, run.id, (s) => ({ ...s, checking: false, notice: null }));
     }
     case "checkStep": {
@@ -260,6 +296,8 @@ function checkReducer(state: State, action: Extract<Action, { type: `check${stri
     }
     case "checkLoadError":
       return updateScreen(state, action.runId, (s) => ({ ...s, loadError: action.error }));
+    case "checkReload":
+      return updateRun(state, action.run.id, () => action.run);
     case "checkDraft":
       return updateRun(state, action.runId, (r) => ({ ...r, resume: { ...(r.resume ?? emptyResume()), draft: action.draft } }));
     case "checkSaving":
@@ -272,7 +310,7 @@ function checkReducer(state: State, action: Extract<Action, { type: `check${stri
       // Only the question on screen: an action that raced a move on (a second press before the render) changes nothing.
       if (!run || !target || !isUnfinished(run) || run.position !== action.position) return state;
       const event = action.event;
-      const deliveries = event ? withDelivery(run, action.position, (d) => recordEvent(d, event)) : run.deliveries;
+      const deliveries = event ? withDelivery(run, action.position, (d) => recordEvent(d, event, action.index)) : run.deliveries;
       if (!action.advance) return updateRun(state, run.id, (r) => ({ ...r, deliveries }));
       const last = action.position >= run.questions.length;
       const moved: CheckRun = last ? { ...run, deliveries, resume: null, finishedAt: action.at } : { ...run, deliveries, position: action.position + 1, resume: null };
@@ -321,7 +359,7 @@ export function presentStep<S extends StepScreen>(screen: S, delivery: Delivery,
     if (!screen.helpOpen) return null;
     const events: Event[] = [{ type: "support", kind: "help-step", step: step.index, reveals: step.reveals }];
     if (step.reveals && step.representation === "groups") events.push({ type: "support", kind: "counting-complete" });
-    return { screen: { ...screen, helpSteps: [...screen.helpSteps.slice(0, step.index), step], helpStep: step.index }, delivery: events.reduce(recordEvent, delivery) };
+    return { screen: { ...screen, helpSteps: [...screen.helpSteps.slice(0, step.index), step], helpStep: step.index }, delivery: events.reduce((d, event) => recordEvent(d, event), delivery) };
   }
   if (!screen.explanationOpen) return null;
   return {
@@ -339,7 +377,27 @@ function practiceStep(state: State, deliveryId: string, kind: StepKind, step: St
   return { ...shown.screen, deliveries: state.deliveries.map((d) => (d.id === deliveryId ? shown.delivery : d)) };
 }
 
-function reducer(state: State, action: Action): State {
+/**
+ * An answer given before the learner left its question or finished the session, whose result came after (specs/007 R11):
+ * the question is then not left unanswered, and the finished session counts the answer, as the service's record does.
+ */
+function answered(state: State, { deliveryId, event, index }: Extract<Action, { type: "result" }>): State {
+  const delivery = state.deliveries.find((d) => d.id === deliveryId);
+  if (index === undefined || !delivery) return state;
+  const last = state.session.last;
+  const questions = last?.questions.flatMap((q) => {
+    if (q.id !== deliveryId || q.events === undefined || q.events <= index) return [q];
+    const outcome = outcomeAt(delivery, q.events + 1);
+    return outcome === "none" ? [] : [{ ...q, outcome, events: q.events + 1 }];
+  });
+  return {
+    ...state,
+    session: last && questions ? { ...state.session, last: { ...last, questions } } : state.session,
+    resumable: event.type === "submission" && state.resumable?.deliveryId === deliveryId ? null : state.resumable,
+  };
+}
+
+export function reducer(state: State, action: Action): State {
   switch (action.type) {
     case "hydrate":
       return { ...state, ...action.state, lessonViews: action.state.lessonViews ?? [], session: sessionOf(action.state), checkRuns: action.state.checkRuns ?? [], kept: action.kept };
@@ -348,10 +406,9 @@ function reducer(state: State, action: Action): State {
     case "mode":
       return state.mode === "profile" ? state : { ...state, mode: action.mode };
     case "signedIn":
-      // Until slice 3 loads it from the service, a signed-in learner's record starts empty, in memory only.
-      return { ...state, ...initialPersisted, language: state.language, check: null, checking: false, notice: null, loadError: false, mode: "profile", learnerId: action.learnerId, signOut: null };
+      return { ...state, ...initialPersisted, ...(action.record ?? {}), language: state.language, ...freshAccount, mode: "profile", learnerId: action.learnerId, recordFailed: action.record === null };
     case "signOut":
-      return { ...state, signOut: action.signOut };
+      return { ...state, signOut: action.signOut, unsaved: action.signOut === "unsaved" ? action.unsaved : 0 };
     case "signedOut":
       return {
         ...state,
@@ -361,15 +418,17 @@ function reducer(state: State, action: Action): State {
         session: action.guest ? sessionOf(action.guest) : initialPersisted.session,
         checkRuns: action.guest?.checkRuns ?? [],
         lessonViews: action.guest?.lessonViews ?? [],
-        check: null,
-        checking: false,
-        notice: null,
-        loadError: false,
+        ...freshAccount,
         kept: action.kept,
         mode: "guest",
-        learnerId: null,
-        signOut: null,
+        endedAt: action.endedAt ?? null,
       };
+    case "endedSeen":
+      return { ...state, endedAt: null };
+    case "cover":
+      return state.mode === "profile" ? { ...state, cover: action.cover } : state;
+    case "saving":
+      return state.saving === action.saving ? state : { ...state, saving: action.saving };
     case "kept":
       return { ...state, kept: action.kept };
     case "ladder":
@@ -418,7 +477,7 @@ function reducer(state: State, action: Action): State {
     case "checking":
       return isCurrent(state, action.deliveryId) ? { ...state, checking: action.checking } : state;
     case "result": {
-      const recorded = updateDelivery(state, action.deliveryId, (d) => recordEvent(d, action.event));
+      const recorded = answered(updateDelivery(state, action.deliveryId, (d) => recordEvent(d, action.event, action.index)), action);
       if (!isCurrent(state, action.deliveryId)) return recorded; // a late answer to an earlier question
       return { ...recorded, result: action.result, checking: false, notice: null };
     }
@@ -461,7 +520,7 @@ function reducer(state: State, action: Action): State {
       const questions = ended.session.current.flatMap((id) => {
         const d = ended.deliveries.find((x) => x.id === id);
         const outcome = d ? derive(d, { resumable: id === resumableId }).outcome : "none";
-        return d && outcome !== "none" ? [{ id, outcome, repeat: repeatKind(d, ordered) }] : [];
+        return d && outcome !== "none" ? [{ id, outcome, repeat: repeatKind(d, ordered), ...(state.mode === "profile" ? { events: d.events.length } : {}) }] : [];
       });
       return {
         ...ended,
@@ -488,6 +547,7 @@ function reducer(state: State, action: Action): State {
     case "checkLeave":
     case "checkInstance":
     case "checkLoadError":
+    case "checkReload":
     case "checkDraft":
     case "checkSaving":
     case "checkNotice":
@@ -535,11 +595,18 @@ export interface StoreApi {
   clearRecord(): void;
   /** Signs in (specs/007 US2). Resolves to null, or to the error code the page shows. */
   signIn(learnerId: string, password: string, keep: boolean): Promise<string | null>;
+  /** Loads the signed-in learner's record again, after it failed. */
+  retryRecord(): Promise<void>;
+  /** Asks the service again whose session this is, after it did not answer. */
+  uncover(): Promise<void>;
+  /** "Some of your work could not be saved" has been read. */
+  dismissSaving(): void;
   /**
-   * Signs out: ends the session, forgets the profile's record, and gives the browser's guest record back. False, and still
-   * signed in, when the service has not confirmed it.
+   * Signs out: waits for work to be saved, ends the session, forgets the profile's record, and gives the browser's guest
+   * record back. False, and still signed in, when work is not saved after 5 seconds, unless `anyway`, or when the service
+   * has not confirmed it.
    */
-  signOut(): Promise<boolean>;
+  signOut(anyway?: boolean): Promise<boolean>;
   dismissNotice(): void;
   /**
    * "Start the check" (specs/006 contracts/check-run.md): the check's newest version, ending an unfinished run of the
@@ -580,37 +647,63 @@ export interface StoreProviderProps {
   storage?: Storage<PersistedState>;
 }
 
+/** Every tab of the app signs out together (specs/007 contracts/app.md "Modes"). */
+export const SESSION_CHANNEL = "mathkx-session";
+const SIGNED_OUT = "signed-out";
+/** How long signing out waits for work to be saved. */
+const SIGN_OUT_WAIT_MS = 5000;
+/** The run has moved on elsewhere, so what this tab shows of it is out of date. */
+const MOVED_ON = new Set(["not-current", "run-over", "unknown-run"]);
+
+/** The signed-in learner's way to the service. After the session ends, it keeps what was not sent until they are back. */
+interface Account {
+  learnerId: string;
+  queue: WriteQueue;
+  /** Null until the record is loaded. */
+  saver: ResumeSaver | null;
+}
+
 const persistedOf = (s: State): PersistedState => {
-  const { mode: _mode, learnerId: _learnerId, signOut: _signOut, kept: _kept, checking: _checking, notice: _notice, loadError: _loadError, presenting: _presenting, check: _check, ...persisted } = s;
+  const { mode: _mode, learnerId: _learnerId, signOut: _signOut, unsaved: _unsaved, recordFailed: _recordFailed, cover: _cover, saving: _saving, endedAt: _endedAt, kept: _kept, checking: _checking, notice: _notice, loadError: _loadError, presenting: _presenting, check: _check, ...persisted } = s;
   return persisted;
 };
 
 export function StoreProvider({ children, api = practiceApi, storage }: StoreProviderProps) {
   const store = useMemo(() => storage ?? createStorage<PersistedState>(), [storage]);
-  const [state, dispatch] = useReducer(reducer, undefined, (): State => {
+  const [state, setState] = useState((): State => {
     const loaded = store.load();
     const value = loaded.value ?? {};
     return {
-      ...initialPersisted,
+      ...emptyState,
       ...value,
       language: initialLanguage(loaded.value?.language),
       session: loaded.value ? sessionOf(loaded.value) : initialPersisted.session,
       checkRuns: loaded.value?.checkRuns ?? [],
-      mode: "pending",
-      learnerId: null,
-      signOut: null,
       kept: loaded.kept,
-      checking: false,
-      notice: null,
-      loadError: false,
-      presenting: false,
-      check: null,
     };
   });
   const checkToken = useRef(0); // the check's own load token: a check load never supersedes practice's, or the reverse
   const checkStarts = useRef(0); // a check start still under way belongs to the record it began in
-  const latest = useRef(state);
-  latest.current = state;
+  const latest = useRef(state); // the state after the last action, also before React has rendered it
+  const account = useRef<Account | null>(null);
+  const accountToken = useRef(0); // a record still on its way belongs to the sign-in that asked for it
+  const pendingAnswers = useRef(new Set<string>()); // deliveries whose answer the service has not judged yet
+  const dispatch = useCallback((action: Action) => {
+    const before = latest.current;
+    const after = reducer(before, action);
+    if (after === before) return;
+    latest.current = after;
+    setState(after);
+    const current = account.current;
+    if (!current?.saver || before.mode !== "profile" || after.mode !== "profile") return;
+    const writes = writesFor(action, before, after);
+    if (writes.length > 0) current.queue.add(writes);
+    current.saver.changed(after, action); // after the writes it depends on
+  }, []);
+  const { path, search, navigate } = useRouter();
+  const address = path + search;
+  const router = useRef({ address, navigate });
+  router.current = { address, navigate };
   const loadToken = useRef(0); // only the most recent instance request may become the current question
   const practiceRun = useRef(0); // a practice start still under way belongs to the run it began in
   const pendingHelpOpen = useRef<string | null>(null); // "Show visual help instead", for this delivery
@@ -623,14 +716,90 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
     checkStarts.current++;
   }, []);
 
-  useEffect(() => {
+  // In the same step as the screen changes, so that nothing is shown that a page closed at once would lose.
+  useLayoutEffect(() => {
     // Only a guest's record goes to browser storage (FR-010), and none before the session says whose this is.
     if (state.mode === "profile" || state.mode === "pending") return;
     const kept = store.save(persistedOf(state));
     if (kept !== state.kept) dispatch({ type: "kept", kept });
-  }, [state, store]);
+  }, [state, store, dispatch]);
 
   useEffect(() => saveLanguage(state.language), [state.language]);
+
+  /**
+   * The profile's record leaves this tab, and the browser's guest record is back. With `endedAt`, the service ended the
+   * session: what was not sent stays in the queue, for the same learner only.
+   */
+  const forgetAccount = useCallback(
+    (endedAt?: string) => {
+      forgetLoads();
+      accountToken.current++;
+      pendingAnswers.current = new Set();
+      account.current?.saver?.stop();
+      if (endedAt === undefined) {
+        account.current?.queue.close();
+        account.current = null;
+      }
+      const guest = store.load();
+      dispatch({ type: "signedOut", guest: guest.value, kept: guest.kept, ...(endedAt === undefined ? {} : { endedAt }) });
+    },
+    [dispatch, forgetLoads, store],
+  );
+
+  /** The service says nobody is signed in: the learner is told, and what was not sent waits for them (R11). */
+  const sessionEnded = useCallback(() => {
+    account.current?.queue.pause();
+    account.current?.saver?.flush(); // a draft still waiting for its pause waits with the rest
+    forgetAccount(router.current.address);
+  }, [forgetAccount]);
+
+  // Set below; the queue outlives a render, and reaches the newest one through it.
+  const onRefused = useRef<(refusal: Refusal) => void>(() => undefined);
+
+  const newQueue = useCallback(
+    (learnerId: string): WriteQueue =>
+      createQueue({
+        sendWrites: (writes) => api.sendWrites(writes),
+        onRetrying: (retrying) => {
+          if (retrying) dispatch({ type: "saving", saving: "retrying" });
+          else if (latest.current.saving === "retrying") dispatch({ type: "saving", saving: null });
+        },
+        onRefused: (refusal) => onRefused.current(refusal),
+        onSignedOut: () => {
+          if (account.current?.learnerId === learnerId && latest.current.mode === "profile") sessionEnded();
+        },
+        renewToken: async () => (await api.getSession()).learnerId === learnerId,
+      }),
+    [api, dispatch, sessionEnded],
+  );
+
+  /** Signed in as this learner: their record is loaded, after anything a session that ended had left unsent. */
+  const openProfile = useCallback(
+    async (learnerId: string) => {
+      forgetLoads();
+      const token = ++accountToken.current;
+      const held = account.current?.learnerId === learnerId ? account.current : null;
+      if (!held) account.current?.queue.close();
+      const opened: Account = { learnerId, queue: held?.queue ?? newQueue(learnerId), saver: null };
+      account.current = opened;
+      if (held) {
+        held.queue.resume();
+        await held.queue.drain(SIGN_OUT_WAIT_MS);
+        if (token !== accountToken.current) return;
+      }
+      try {
+        const loaded = await loadRecord(api, latest.current.language);
+        if (token !== accountToken.current) return;
+        opened.saver = createSaver(api, opened.queue, loaded);
+        dispatch({ type: "signedIn", learnerId, record: loaded.state });
+      } catch (error) {
+        if (token !== accountToken.current) return;
+        if (error instanceof ApiError && error.status === 401) sessionEnded();
+        else dispatch({ type: "signedIn", learnerId, record: null });
+      }
+    },
+    [api, dispatch, forgetLoads, newQueue, sessionEnded],
+  );
 
   // The mode, from the service (contracts/app.md "Modes"). Unreachable, the app is the guest app it was.
   useEffect(() => {
@@ -639,15 +808,111 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
       (session) => {
         if (!current) return;
         if (session.profiles === "unavailable") dispatch({ type: "mode", mode: "unavailable" });
-        else if (session.signedIn && session.learnerId) dispatch({ type: "signedIn", learnerId: session.learnerId });
+        else if (session.signedIn && session.learnerId) void openProfile(session.learnerId);
         else dispatch({ type: "mode", mode: "guest" });
       },
       () => current && dispatch({ type: "mode", mode: "unavailable" }),
     );
     return () => {
       current = false;
+      accountToken.current++;
+      account.current?.saver?.stop();
+      account.current?.queue.close();
+      account.current = null;
     };
-  }, [api]);
+  }, [api, dispatch, openProfile]);
+
+  // Once the learner has gone on elsewhere, "You were signed out." has been read.
+  useEffect(() => {
+    if (state.endedAt !== null && address !== state.endedAt && path !== "/sign-in") dispatch({ type: "endedSeen" });
+  }, [state.endedAt, address, path, dispatch]);
+
+  const channel = useRef<BroadcastChannel | null>(null);
+  useEffect(() => {
+    if (typeof BroadcastChannel === "undefined") return;
+    const opened = new BroadcastChannel(SESSION_CHANNEL);
+    channel.current = opened;
+    opened.onmessage = (message: MessageEvent<unknown>) => {
+      if (message.data !== SIGNED_OUT || account.current === null) return;
+      forgetAccount();
+      router.current.navigate("/");
+      void api.getSession().catch(() => undefined); // this tab's anti-forgery token belonged to the session that ended
+    };
+    return () => {
+      channel.current = null;
+      opened.close();
+    };
+  }, [api, forgetAccount]);
+
+  /** Shows the record again only to the learner whose it is (contracts/app.md "Modes"). */
+  const uncover = useCallback(async () => {
+    const opened = account.current;
+    if (!opened || latest.current.mode !== "profile" || latest.current.signOut !== null) return;
+    dispatch({ type: "cover", cover: "checking" });
+    let session;
+    try {
+      session = await api.getSession();
+    } catch {
+      if (account.current === opened) dispatch({ type: "cover", cover: "failed" });
+      return;
+    }
+    if (account.current !== opened || latest.current.mode !== "profile") return;
+    if (session.signedIn && session.learnerId === opened.learnerId) {
+      dispatch({ type: "cover", cover: null });
+      return;
+    }
+    if (!session.signedIn && opened.queue.size() > 0) {
+      sessionEnded(); // work that is not saved is never dropped without a word
+      return;
+    }
+    forgetAccount();
+    router.current.navigate("/");
+    if (session.signedIn && session.learnerId) await openProfile(session.learnerId);
+  }, [api, dispatch, forgetAccount, openProfile, sessionEnded]);
+
+  useEffect(() => {
+    const save = () => {
+      account.current?.saver?.flush();
+      account.current?.queue.flush();
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === "hidden") {
+        save();
+        dispatch({ type: "cover", cover: "checking" }); // already hidden when the tab is next seen
+      } else void uncover();
+    };
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) void uncover();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("pagehide", save);
+    window.addEventListener("pageshow", onPageShow);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("pagehide", save);
+      window.removeEventListener("pageshow", onPageShow);
+    };
+  }, [dispatch, uncover]);
+
+  /**
+   * Has an answer judged, and in a profile recorded by the same request, after everything queued before it (R10). `index`
+   * is then its place among the delivery's events. A guest's answer is judged only, and the store records it.
+   */
+  const judge = useCallback(
+    async (delivery: Delivery, originalText: string, submissionId: string): Promise<{ result: ValidationResponse; index: number | undefined }> => {
+      const opened = latest.current.mode === "profile" ? account.current : null;
+      if (!opened) return { result: await api.validate(identityOf(delivery), originalText, submissionId), index: undefined };
+      const pending = pendingAnswers.current;
+      pending.add(delivery.id);
+      try {
+        const result = await opened.queue.submit(delivery.id, () => api.submitAnswer(delivery.id, submissionId, originalText));
+        return { result: { ...result, submissionId }, index: delivery.events.length };
+      } finally {
+        pending.delete(delivery.id);
+      }
+    },
+    [api],
+  );
 
   const toDelivery = useCallback((instance: InstanceDto, originLessonId?: string, repeat?: Pick<Delivery, "repeatOf" | "repeatReason">, purpose: Delivery["purpose"] = "practice"): Delivery => {
     const d: Delivery["instance"] = {
@@ -663,7 +928,7 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
     if (instance.identity.seed !== undefined) d.seed = instance.identity.seed;
     if (instance.generator) d.generatorVersion = instance.generator.version;
     if (instance.form && instance.form !== "addition") d.form = instance.form;
-    const delivery: Delivery = { id: newId(), instance: d, purpose, provenance: "guest", startedAt: new Date().toISOString(), events: [] };
+    const delivery: Delivery = { id: newId(), instance: d, purpose, provenance: latest.current.mode === "profile" ? "own" : "guest", startedAt: new Date().toISOString(), events: [] };
     if (originLessonId) delivery.originLessonId = originLessonId;
     if (repeat?.repeatOf) delivery.repeatOf = repeat.repeatOf;
     if (repeat?.repeatReason) delivery.repeatReason = repeat.repeatReason;
@@ -745,7 +1010,7 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
         return null;
       }
     },
-    [api, toDelivery, poolFor],
+    [api, dispatch, toDelivery, poolFor],
   );
 
   /** Resumes the unanswered question; "cancelled" when a later request or a finish superseded it, "failed" on an error. */
@@ -758,6 +1023,8 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
         const identity = identityOf(delivery);
         const instance = await api.getInstance(identity.definitionId, identity.version, identity.seed ?? null);
         if (token !== loadToken.current) return "cancelled";
+        // A profile's service refuses an answer to a question that is no longer the one that was delivered.
+        if (latest.current.mode === "profile" && !sameQuestion(instance, delivery.instance)) return "failed";
         // Steps that cannot be fetched again start over rather than keep the question from resuming.
         const stepsUpTo = (kind: StepKind, last: number) =>
           Promise.all(Array.from({ length: last + 1 }, (_, i) => api.getStep(instance.identity, kind, i))).catch(() => []);
@@ -765,12 +1032,13 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
         if (token !== loadToken.current) return "cancelled";
         dispatch({ type: "question", instance, delivery, resumedFrom: resumable, restored });
         dispatch({ type: "notice", notice: { key: "practice.resumed" } });
+        if (pendingAnswers.current.has(delivery.id)) dispatch({ type: "checking", checking: true, deliveryId: delivery.id });
         return "resumed";
       } catch {
         return token !== loadToken.current ? "cancelled" : "failed";
       }
     },
-    [api],
+    [api, dispatch],
   );
 
   // Opening help is recorded on this one path (spec 002), whether the learner pressed "Show visual help" or chose
@@ -778,7 +1046,7 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
   const openHelp = useCallback(() => {
     dispatch({ type: "help", open: true });
     dispatch({ type: "event", event: { type: "support", kind: "visual-help-opened" } });
-  }, []);
+  }, [dispatch]);
 
   /** Carries out "Show visual help instead" once the practice view presents that same question; drops it otherwise. */
   const consumePendingHelp = useCallback(() => {
@@ -821,13 +1089,13 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
       // first question of this one (PR 63 review), as a selection's is.
       await load(first, false, { origin: originLessonId ?? null, clearPending: current.skillId !== null && current.skillId !== skillId });
     },
-    [api, load, resume],
+    [api, dispatch, load, resume],
   );
 
   /**
-   * Fetches the question at `position` of the run (default: its position as last rendered). A run's question is always
-   * its listed identity, never avoided. Callers that just dispatched a move pass the new position, since `latest` is
-   * only updated by the next render.
+   * Fetches the question at `position` of the run (default: the one it is at). A run's question is always its listed
+   * identity, never avoided. Callers that just moved the run on pass the new position: a question reached now has no
+   * steps to restore.
    */
   const loadCheckQuestion = useCallback(async (runId: string, at?: number) => {
     const run = latest.current.checkRuns.find((r) => r.id === runId);
@@ -847,8 +1115,7 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
         dispatch({ type: "checkLoadError", runId: run.id, error: "changed" });
         return;
       }
-      // A resumed supported question shows the steps it had reached; they were recorded when first shown. Only the
-      // rendered position has a `resume` of its own: after a move on, `latest` still holds the previous one's.
+      // A resumed supported question shows the steps it had reached; they were recorded when first shown.
       const resume = at === undefined && partOf(run, position) === "supported" ? run.resume : null;
       let restored: RestoredSteps | undefined;
       if (resume) {
@@ -858,6 +1125,7 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
         if (token !== checkToken.current) return;
       }
       dispatch({ type: "checkInstance", runId: run.id, position, instance, delivery: run.deliveries[position - 1] ?? toDelivery(instance, undefined, undefined, "check"), ...(restored ? { restored } : {}) });
+      if (recorded && pendingAnswers.current.has(recorded.id)) dispatch({ type: "checkSaving", runId: run.id, checking: true });
       const wanted = pendingCheckHelp.current;
       pendingCheckHelp.current = null;
       if (wanted?.runId === run.id && wanted.position === position && partOf(run, position) === "supported" && !resume?.helpOpen && instance.representations.help.length > 0) {
@@ -867,7 +1135,28 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
     } catch {
       if (token === checkToken.current) dispatch({ type: "checkLoadError", runId: run.id, error: "failed" });
     }
-  }, [api, toDelivery]);
+  }, [api, dispatch, toDelivery]);
+
+  // Some work could not be saved: the learner is told once. When another tab has moved the run on, this one shows it as
+  // it now is, or everything done here would be refused too.
+  onRefused.current = ({ code, about }) => {
+    dispatch({ type: "saving", saving: "dropped" });
+    const opened = account.current;
+    const run = latest.current.checkRuns.find((r) => about.includes(r.id) || r.deliveries.some((d) => about.includes(d.id)));
+    if (!opened || !run || !MOVED_ON.has(code)) return;
+    void api.getRecord().then(
+      (record) => {
+        const stored = record.checkRuns.find((r) => r.id === run.id);
+        if (account.current !== opened || !stored) return;
+        opened.saver?.adopt(stored);
+        dispatch({ type: "checkReload", run: runOf(stored) });
+        if (latest.current.check?.runId !== run.id) return;
+        dispatch({ type: "checkOpen", runId: run.id });
+        void loadCheckQuestion(run.id);
+      },
+      () => undefined, // it stays as it was, and is right after a reload
+    );
+  };
 
   /** The shown run, its current position, and that position's delivery, while the run is unfinished. */
   const shownQuestion = useCallback(() => {
@@ -911,18 +1200,20 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
       async submit() {
         const current = latest.current;
         const deliveryId = current.currentDeliveryId;
-        if (!current.instance || !deliveryId || current.checking) return;
+        const delivery = current.deliveries.find((d) => d.id === deliveryId);
+        if (!current.instance || !deliveryId || !delivery || current.checking) return;
         const submissionId = newId();
         dispatch({ type: "checking", checking: true, deliveryId });
         try {
-          const result = await api.validate(current.instance.identity, current.draft, submissionId);
+          const { result, index } = await judge(delivery, current.draft, submissionId);
           const event: Event =
             result.status === "invalid-response"
               ? { type: "input-guidance", submissionId, originalText: current.draft, code: result.code }
               : { type: "submission", submissionId, originalText: current.draft, value: Number(result.values.v), status: result.status, code: result.code };
-          dispatch({ type: "result", result, event, deliveryId });
+          dispatch({ type: "result", result, event, deliveryId, index });
         } catch {
           dispatch({ type: "checking", checking: false, deliveryId });
+          if (current.mode === "profile") return; // the queue has tried again, and has said what became of it
           if (latest.current.currentDeliveryId === deliveryId) dispatch({ type: "notice", notice: { key: "practice.unreachable" } });
         }
       },
@@ -1012,7 +1303,9 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
         const instance = await load({ definition: definitionId, version }, false, { repeat: { of: deliveryId, seed: seed ?? null }, signal });
         return instance ? instance.skill : null;
       },
-      endSession: () => dispatch({ type: "end" }),
+      endSession() {
+        if (latest.current.presenting) dispatch({ type: "end" }); // not for a record that was swapped in meanwhile
+      },
       finishPractice() {
         loadToken.current++; // a question still on its way belongs to the finished session
         practiceRun.current++; // and so does a practice start still under way
@@ -1027,16 +1320,35 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
       async signIn(learnerId, password, keep) {
         try {
           const result = await api.signIn(learnerId, password, keep);
-          forgetLoads();
-          dispatch({ type: "signedIn", learnerId: result.learnerId });
+          await openProfile(result.learnerId);
           return null;
         } catch (error) {
           return error instanceof ApiError ? error.code : "unreachable";
         }
       },
-      async signOut() {
+      async retryRecord() {
+        if (latest.current.learnerId) await openProfile(latest.current.learnerId);
+      },
+      uncover,
+      dismissSaving: () => dispatch({ type: "saving", saving: null }),
+      async signOut(anyway = false) {
         if (latest.current.signOut === "working") return false;
         dispatch({ type: "signOut", signOut: "working" });
+        const opened = account.current;
+        if (opened) {
+          opened.queue.resume();
+          if (!anyway) {
+            await new Promise((resolve) => setTimeout(resolve)); // the page is leaving, and records that it was left
+            opened.saver?.flush();
+            const unsaved = await opened.queue.drain(SIGN_OUT_WAIT_MS);
+            if (account.current !== opened || latest.current.mode !== "profile") return false; // the session ended, and the learner was told
+            if (unsaved > 0) {
+              dispatch({ type: "signOut", signOut: "unsaved", unsaved });
+              return false;
+            }
+          }
+          opened.queue.pause();
+        }
         try {
           await api.signOut();
         } catch {
@@ -1047,13 +1359,13 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
             () => false,
           );
           if (!ended) {
+            opened?.queue.resume();
             dispatch({ type: "signOut", signOut: "failed" });
             return false;
           }
         }
-        forgetLoads();
-        const guest = store.load();
-        dispatch({ type: "signedOut", guest: guest.value, kept: guest.kept });
+        channel.current?.postMessage(SIGNED_OUT);
+        forgetAccount();
         return true;
       },
       dismissNotice: () => dispatch({ type: "notice", notice: null }),
@@ -1105,32 +1417,36 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
         const draft = run.resume?.draft ?? "";
         const submissionId = newId();
         const token = checkToken.current;
+        const inProfile = latest.current.mode === "profile";
         dispatch({ type: "checkSaving", runId: run.id, checking: true });
         dispatch({ type: "checkNotice", runId: run.id, notice: null });
         let result: ValidationResponse;
+        let index: number | undefined;
         try {
-          result = await api.validate(identityOf(delivery), draft, submissionId);
+          ({ result, index } = await judge(delivery, draft, submissionId));
         } catch {
-          if (token !== checkToken.current) return;
+          if (token !== checkToken.current && !inProfile) return;
           // Not saved: nothing is recorded, and the draft stays to save again.
           dispatch({ type: "checkSaving", runId: run.id, checking: false });
+          if (inProfile) return; // the queue has tried again, and has said what became of it
           dispatch({ type: "checkNotice", runId: run.id, notice: { kind: "unsaved" } });
           return;
         }
         // A response to a screen that is gone (the page left, the record cleared, another question loaded) belongs to
-        // none: nothing is recorded or loaded, and the question on screen now keeps its own state (PR 53 review).
-        if (token !== checkToken.current) return;
+        // none: nothing is recorded or loaded, and the question on screen now keeps its own state (PR 53 review). In a
+        // profile the service has recorded it and moved the run on, so the run here does too, whatever is on screen.
+        if (token !== checkToken.current && !inProfile) return;
         const at = new Date().toISOString();
         if (result.status === "invalid-response") {
-          dispatch({ type: "checkEvent", runId: run.id, position, event: { type: "input-guidance", submissionId, originalText: draft, code: result.code }, advance: false, at });
+          dispatch({ type: "checkEvent", runId: run.id, position, event: { type: "input-guidance", submissionId, originalText: draft, code: result.code }, advance: false, at, index });
           dispatch({ type: "checkSaving", runId: run.id, checking: false });
           dispatch({ type: "checkNotice", runId: run.id, notice: { kind: "guidance", code: result.code, text: draft } });
           return;
         }
         // The question's only submission; the response itself never reaches the screen.
         const event: Event = { type: "submission", submissionId, originalText: draft, value: Number(result.values.v), status: result.status, code: result.code };
-        dispatch({ type: "checkEvent", runId: run.id, position, event, advance: true, at });
-        if (position < run.questions.length) await loadCheckQuestion(run.id, position + 1);
+        dispatch({ type: "checkEvent", runId: run.id, position, event, advance: true, at, index });
+        if (position < run.questions.length && latest.current.check?.runId === run.id) await loadCheckQuestion(run.id, position + 1);
       },
       async skipCheckQuestion() {
         const shown = shownQuestion();
@@ -1156,24 +1472,28 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
         const draft = run.resume?.draft ?? "";
         const submissionId = newId();
         const token = checkToken.current;
+        const inProfile = latest.current.mode === "profile";
         dispatch({ type: "checkSaving", runId: run.id, checking: true });
         let result: ValidationResponse;
+        let index: number | undefined;
         try {
-          result = await api.validate(identityOf(delivery), draft, submissionId);
+          ({ result, index } = await judge(delivery, draft, submissionId));
         } catch {
-          if (token !== checkToken.current) return;
+          if (token !== checkToken.current && !inProfile) return;
           dispatch({ type: "checkSaving", runId: run.id, checking: false });
+          if (inProfile) return; // the queue has tried again, and has said what became of it
           dispatch({ type: "checkNotice", runId: run.id, notice: { kind: "unsaved" } });
           return;
         }
         // A response to a screen that is gone (the page left, the record cleared, another question loaded) belongs to
-        // none: nothing is recorded or loaded, and the question on screen now keeps its own state (PR 53 review).
-        if (token !== checkToken.current) return;
+        // none: nothing is recorded or loaded, and the question on screen now keeps its own state (PR 53 review). In a
+        // profile the service has recorded it, so it is recorded here too.
+        if (token !== checkToken.current && !inProfile) return;
         const event: Event =
           result.status === "invalid-response"
             ? { type: "input-guidance", submissionId, originalText: draft, code: result.code }
             : { type: "submission", submissionId, originalText: draft, value: Number(result.values.v), status: result.status, code: result.code };
-        dispatch({ type: "checkResult", runId: run.id, position, event, result });
+        dispatch({ type: "checkResult", runId: run.id, position, event, result, index });
       },
       toggleCheckPanel(kind) {
         const shown = shownQuestion();
@@ -1218,7 +1538,7 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
         pendingCheckHelp.current = run ? { runId, position: run.position } : null;
       },
     }),
-    [api, load, state, store, startPracticeOnly, consumePendingHelp, openHelp, loadCheckQuestion, shownQuestion, forgetLoads],
+    [api, dispatch, load, state, store, startPracticeOnly, consumePendingHelp, openHelp, loadCheckQuestion, shownQuestion, forgetLoads, forgetAccount, openProfile, uncover, judge],
   );
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;

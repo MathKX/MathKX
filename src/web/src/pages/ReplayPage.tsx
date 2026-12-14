@@ -54,7 +54,7 @@ export function ReplayPage({ deliveryId, api = practiceApi }: { deliveryId: stri
   if (!delivery) {
     return (
       <section className="mkx-prose" data-testid="replay-page">
-        <PageHeading data-testid="replay-not-found">{translate(lang, "replay.notFound")}</PageHeading>
+        <PageHeading data-testid="replay-not-found">{translate(lang, state.mode === "profile" ? "replay.notInProfile" : "replay.notFound")}</PageHeading>
         <Paragraph>{back}</Paragraph>
       </section>
     );

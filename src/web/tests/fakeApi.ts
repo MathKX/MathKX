@@ -5,6 +5,8 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { ApiError, type AnswerDto, type CheckDto, type Identity, type InstanceDto, type LadderEntry, type LessonDetail, type LessonSummary, type PracticeApi, type QuestionForm, type SessionDto, type SkillDto, type StepDto, type StepKind, type ValidationResponse } from "../src/api/types";
 
+import { createFakeRecord, type FakeRecord } from "./fakeRecord";
+
 export const LADDER: LadderEntry[] = [
   { definition: "numbers.addition.within-10", version: 1, description: { nb: "Summen er høyst 10.", en: "The sum is at most 10." } },
   { definition: "numbers.addition.crossing-ten", version: 1, description: { nb: "Over tieren, som 8 + 5.", en: "Across ten, like 8 + 5." } },
@@ -197,7 +199,7 @@ const isBothSides = (definitionId: string) => definitionId.startsWith("algebra.b
 const isEquation = (definitionId: string) => definitionId.startsWith("algebra.one-step.") && !isProduct(definitionId);
 const isMissingPart = (definitionId: string) => definitionId.startsWith("numbers.number-bonds.");
 
-type Method = "getSkill" | "getInstance" | "getStep" | "validate" | "getLessonContent" | "getVisualSteps" | "getTenFrameExplorer" | "getBalanceExplorer" | "getSharingExplorer" | "getTwoStepExplorer" | "getBothSidesExplorer" | "getAnswer" | "getChecks" | "getSession" | "signOut";
+type Method = "getSkill" | "getInstance" | "getStep" | "validate" | "getLessonContent" | "getVisualSteps" | "getTenFrameExplorer" | "getBalanceExplorer" | "getSharingExplorer" | "getTwoStepExplorer" | "getBothSidesExplorer" | "getAnswer" | "getChecks" | "getSession" | "signOut" | "getRecord" | "sendWrites" | "submitAnswer" | "savePracticeState" | "saveCheckResume";
 
 /** Test controls: hold a method's responses until released, or make it fail, to drive timing and failure cases. */
 export interface FakeControls {
@@ -206,6 +208,11 @@ export interface FakeControls {
   release(method: Method): void;
   /** Methods that throw while listed here. */
   fail: Set<Method>;
+  /** What the service keeps of the signed-in learner's record: the same on every device, and after a reload. */
+  record: FakeRecord;
+  /** The session ends on the service, as when it expires or is signed out elsewhere; `signInAs` starts another. */
+  expire(): void;
+  signInAs(learnerId: string): void;
 }
 
 export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeControls {
@@ -227,7 +234,7 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
   const lessonFor = (id: string): LessonDetail =>
     id === lesson.id ? lesson : { ...lesson, id, titles: { nb: id, en: id } };
   const held = new Set<Method>();
-  const waiting: Record<Method, (() => void)[]> = { getSkill: [], getInstance: [], getStep: [], validate: [], getLessonContent: [], getVisualSteps: [], getTenFrameExplorer: [], getBalanceExplorer: [], getSharingExplorer: [], getTwoStepExplorer: [], getBothSidesExplorer: [], getAnswer: [], getChecks: [], getSession: [], signOut: [] };
+  const waiting: Record<Method, (() => void)[]> = { getSkill: [], getInstance: [], getStep: [], validate: [], getLessonContent: [], getVisualSteps: [], getTenFrameExplorer: [], getBalanceExplorer: [], getSharingExplorer: [], getTwoStepExplorer: [], getBothSidesExplorer: [], getAnswer: [], getChecks: [], getSession: [], signOut: [], getRecord: [], sendWrites: [], submitAnswer: [], savePracticeState: [], saveCheckResume: [] };
   const fail = new Set<Method>();
   const gate = async (method: Method) => {
     if (fail.has(method)) throw new Error(`${method} failed`);
@@ -374,9 +381,96 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
       { kind, representation, index: 2, count: 3, reveals: true, visual: { combined: true, countedAll: a + b }, text: { code: "explain.groups.total", values: { a, b, sum: a + b } } },
     ];
   };
-  return {
+  const judge = async (identity: Identity, originalText: string, submissionId: string): Promise<ValidationResponse> => {
+    const { a, b, c = 0, d = 0 } = instanceOf(identity);
+    const trimmed = originalText.trim();
+    const equation = isEquation(identity.definitionId);
+    const product = isProduct(identity.definitionId);
+    const twoStep = isTwoStep(identity.definitionId);
+    const bothSides = isBothSides(identity.definitionId);
+    const missing = isMissingPart(identity.definitionId);
+    const base = { validator: { name: missing ? "missing-part-answer" : bothSides ? "both-sides-answer" : twoStep ? "two-step-answer" : product ? "factor-answer" : equation ? "equation-answer" : "integer-answer", version: 1 }, submissionId };
+    if (!/^-?[0-9]+$/.test(trimmed)) {
+      return { ...base, status: "invalid-response", code: trimmed ? "invalid.notAnInteger" : "invalid.empty", values: { text: originalText } } satisfies ValidationResponse;
+    }
+    const v = Number(trimmed);
+    if (missing) {
+      // specs/014 FR-001, in its precedence.
+      const x = b - a;
+      if (v === x) return { ...base, status: "correct", code: "bond.correct", values: { a, b, v, x } };
+      const code = v === b ? "bond.total" : v === a + b ? "bond.added" : v === a ? "bond.part" : Math.abs(v - x) === 1 ? "bond.offByOne" : "bond.generic";
+      return { ...base, status: "incorrect", code, values: { a, b, v } };
+    }
+    if (bothSides) {
+      // specs/012 FR-004, in its precedence.
+      const x = (b - c) / (a - d);
+      if (v === x) return { ...base, status: "correct", code: "both.correct", values: { a, b, c, d, v, x } };
+      const code =
+        v === b - c ? "both.notShared" : v * a === b - c ? "both.ignoredRight" : v * (a + d) === b - c ? "both.addedBoxes" : v * (a - d) === b + c ? "both.addedWeights" : Math.abs(v - x) === 1 ? "both.offByOne" : "both.generic";
+      return { ...base, status: "incorrect", code, values: { a, b, c, d, v } };
+    }
+    if (twoStep) {
+      // specs/011 FR-004, in its precedence.
+      const x = (b - c) / a;
+      if (v === x) return { ...base, status: "correct", code: "two.correct", values: { a, b, c, v, x } };
+      const code =
+        v === b - c ? "two.notShared" : v * a === b + c ? "two.addedFirst" : (v + c) * a === b ? "two.divideFirst" : v === b - c - a ? "two.factorAsAddend" : Math.abs(v - x) === 1 ? "two.offByOne" : "two.generic";
+      return { ...base, status: "incorrect", code, values: { a, b, c, v } };
+    }
+    if (product) {
+      // specs/010 FR-003, in its precedence.
+      const x = b / a;
+      if (v === x) return { ...base, status: "correct", code: "fac.correct", values: { a, b, v, x } };
+      const code = v === a * b ? "fac.multiplied" : v === b ? "fac.total" : v === b - a ? "fac.subtracted" : v === a ? "fac.factor" : Math.abs(v - x) === 1 ? "fac.offByOne" : "fac.generic";
+      return { ...base, status: "incorrect", code, values: { a, b, v } };
+    }
+    if (equation) {
+      // specs/009 FR-002, in its precedence.
+      if (v === b - a) return { ...base, status: "correct", code: "eq.correct", values: { a, b, v, x: b - a } };
+      const code = v === a + b ? "eq.added" : v === b ? "eq.total" : v === a ? "eq.addend" : Math.abs(v - (b - a)) === 1 ? "eq.offByOne" : "eq.generic";
+      return { ...base, status: "incorrect", code, values: { a, b, v } };
+    }
+    if (v === a + b) return { ...base, status: "correct", code: "correct", values: { a, b, v, sum: a + b } };
+    if (v === a || v === b) return { ...base, status: "incorrect", code: "add.oneGroup", values: { a, b, v } };
+    return { ...base, status: "incorrect", code: "add.generic", values: { a, b, v } };
+  };
+  const record = createFakeRecord(instanceOf, (skillId) => skills.find((x) => x.id === skillId)?.ladder ?? []);
+  /** As RequireSession: signed out is said before anything else. */
+  const profileCall = async (method: Method, call: string) => {
+    calls.push(call);
+    await gate(method);
+    if (!signedIn) throw new ApiError(401, "signed-out", "Signed out.");
+  };
+  const api: PracticeApi & FakeControls = {
     calls,
     fail,
+    record,
+    expire: () => {
+      signedIn = null;
+    },
+    signInAs: (learnerId) => {
+      signedIn = { learnerId, kept: false };
+    },
+    getRecord: async () => {
+      await profileCall("getRecord", "getRecord");
+      return record.read();
+    },
+    sendWrites: async (writes) => {
+      await profileCall("sendWrites", `sendWrites ${writes.map((w) => (w.kind === "event" ? (w.event.type === "support" ? w.event.kind : w.event.type) : w.kind)).join(",")}`);
+      record.write(structuredClone(writes));
+    },
+    submitAnswer: async (deliveryId, submissionId, originalText) => {
+      await profileCall("submitAnswer", `submitAnswer ${originalText}`);
+      return record.submit(deliveryId, submissionId, originalText, (identity) => judge(identity, originalText, submissionId));
+    },
+    savePracticeState: async (baseSeq, state) => {
+      await profileCall("savePracticeState", `savePracticeState ${state.draft}`);
+      return record.savePractice(baseSeq, state);
+    },
+    saveCheckResume: async (runId, baseSeq, resume) => {
+      await profileCall("saveCheckResume", `saveCheckResume ${resume.draft}`);
+      return record.saveResume(runId, baseSeq, resume);
+    },
     hold: (method) => held.add(method),
     release(method) {
       held.delete(method);
@@ -473,57 +567,7 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
         throw new Error("unreachable");
       }
       await gate("validate");
-      const { a, b, c = 0, d = 0 } = instanceOf(identity);
-      const trimmed = originalText.trim();
-      const equation = isEquation(identity.definitionId);
-      const product = isProduct(identity.definitionId);
-      const twoStep = isTwoStep(identity.definitionId);
-      const bothSides = isBothSides(identity.definitionId);
-      const missing = isMissingPart(identity.definitionId);
-      const base = { validator: { name: missing ? "missing-part-answer" : bothSides ? "both-sides-answer" : twoStep ? "two-step-answer" : product ? "factor-answer" : equation ? "equation-answer" : "integer-answer", version: 1 }, submissionId };
-      if (!/^-?[0-9]+$/.test(trimmed)) {
-        return { ...base, status: "invalid-response", code: trimmed ? "invalid.notAnInteger" : "invalid.empty", values: { text: originalText } } satisfies ValidationResponse;
-      }
-      const v = Number(trimmed);
-      if (missing) {
-        // specs/014 FR-001, in its precedence.
-        const x = b - a;
-        if (v === x) return { ...base, status: "correct", code: "bond.correct", values: { a, b, v, x } };
-        const code = v === b ? "bond.total" : v === a + b ? "bond.added" : v === a ? "bond.part" : Math.abs(v - x) === 1 ? "bond.offByOne" : "bond.generic";
-        return { ...base, status: "incorrect", code, values: { a, b, v } };
-      }
-      if (bothSides) {
-        // specs/012 FR-004, in its precedence.
-        const x = (b - c) / (a - d);
-        if (v === x) return { ...base, status: "correct", code: "both.correct", values: { a, b, c, d, v, x } };
-        const code =
-          v === b - c ? "both.notShared" : v * a === b - c ? "both.ignoredRight" : v * (a + d) === b - c ? "both.addedBoxes" : v * (a - d) === b + c ? "both.addedWeights" : Math.abs(v - x) === 1 ? "both.offByOne" : "both.generic";
-        return { ...base, status: "incorrect", code, values: { a, b, c, d, v } };
-      }
-      if (twoStep) {
-        // specs/011 FR-004, in its precedence.
-        const x = (b - c) / a;
-        if (v === x) return { ...base, status: "correct", code: "two.correct", values: { a, b, c, v, x } };
-        const code =
-          v === b - c ? "two.notShared" : v * a === b + c ? "two.addedFirst" : (v + c) * a === b ? "two.divideFirst" : v === b - c - a ? "two.factorAsAddend" : Math.abs(v - x) === 1 ? "two.offByOne" : "two.generic";
-        return { ...base, status: "incorrect", code, values: { a, b, c, v } };
-      }
-      if (product) {
-        // specs/010 FR-003, in its precedence.
-        const x = b / a;
-        if (v === x) return { ...base, status: "correct", code: "fac.correct", values: { a, b, v, x } };
-        const code = v === a * b ? "fac.multiplied" : v === b ? "fac.total" : v === b - a ? "fac.subtracted" : v === a ? "fac.factor" : Math.abs(v - x) === 1 ? "fac.offByOne" : "fac.generic";
-        return { ...base, status: "incorrect", code, values: { a, b, v } };
-      }
-      if (equation) {
-        // specs/009 FR-002, in its precedence.
-        if (v === b - a) return { ...base, status: "correct", code: "eq.correct", values: { a, b, v, x: b - a } };
-        const code = v === a + b ? "eq.added" : v === b ? "eq.total" : v === a ? "eq.addend" : Math.abs(v - (b - a)) === 1 ? "eq.offByOne" : "eq.generic";
-        return { ...base, status: "incorrect", code, values: { a, b, v } };
-      }
-      if (v === a + b) return { ...base, status: "correct", code: "correct", values: { a, b, v, sum: a + b } };
-      if (v === a || v === b) return { ...base, status: "incorrect", code: "add.oneGroup", values: { a, b, v } };
-      return { ...base, status: "incorrect", code: "add.generic", values: { a, b, v } };
+      return judge(identity, originalText, submissionId);
     },
     getLessonContent: async (id, lang) => {
       calls.push(`getLessonContent ${id} ${lang}`);
@@ -624,6 +668,7 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
       return answer;
     },
   };
+  return api;
 }
 
 /** The canonical ordered pairs of the fake's variations, as the generator enumerates them (specs/005 pools). */

@@ -1,5 +1,8 @@
 // Shapes of the practice service (specs/002 contracts/api.md). No sum anywhere except a correct
 // validation result, a revealing step, and the check summary's answer (specs/006).
+import type { CheckResume, CheckRun } from "../state/checks";
+import type { Delivery } from "../state/observations";
+import type { Write } from "../state/writes";
 
 export interface NamedVersion {
   name: string;
@@ -293,8 +296,75 @@ export interface SessionApi {
   signOut(): Promise<void>;
 }
 
+/** Which panels are open, how far they had come, and the typed draft. */
+export interface ScreenDto {
+  draft: string;
+  helpOpen: boolean;
+  helpStep: number;
+  explanationOpen: boolean;
+  explanationStep: number;
+}
+
+interface DefinitionDto {
+  definition: string;
+  version: number;
+}
+
+/** The parts of practice's resume state that are the same in the record and in a save. */
+interface PracticeScreenDto extends ScreenDto {
+  skillId: string | null;
+  currentDeliveryId: string | null;
+  resumable: ({ deliveryId: string } & ScreenDto) | null;
+  /** A finished question's outcome is derived from the first `events` events of its delivery, never sent (R11). */
+  session: { current: string[]; last: { finishedAt: string; questions: { id: string; repeat: "requested" | "chance" | null; events: number }[] } | null };
+}
+
+interface PracticeLadderDto {
+  current: DefinitionDto | null;
+  pending: (DefinitionDto & { request: "easier" | "harder" }) | null;
+}
+
+/** Practice's resume state as saved (specs/007 contracts/api.md "The resume states"): no outcome and no result. */
+export interface PracticeStateDto extends PracticeScreenDto {
+  ladder: PracticeLadderDto;
+  shownSubmissionId: string | null;
+}
+
+/** A check run's resume state: the question at `position`, which must be the run's current one. */
+export interface CheckResumeDto extends ScreenDto {
+  position: number;
+  shownSubmissionId: string | null;
+}
+
+export interface ProfileRunDto extends Omit<CheckRun, "resume"> {
+  resume: (Omit<CheckResume, "result"> & { shownResult: ValidationResponse | null }) | null;
+  resumeSeq: number;
+}
+
+/** `GET /api/profile/record`: the guest record's shape, with the numbers the next saves are made on. */
+export interface ProfileRecordDto extends PracticeScreenDto {
+  practiceStateSeq: number;
+  ladder: PracticeLadderDto & { entries: LadderEntry[] };
+  shownResult: ValidationResponse | null;
+  deliveries: Delivery[];
+  lessonViews: { lessonId: string; language: "nb" | "en"; at: string }[];
+  checkRuns: ProfileRunDto[];
+}
+
+/** The signed-in learner's record (specs/007 contracts/api.md "The record"). Each call rejects with 401 `signed-out`. */
+export interface RecordApi {
+  getRecord(): Promise<ProfileRecordDto>;
+  /** Rejects with 422 and the refused write's `writeId` in `extensions`; nothing in the batch was then applied. */
+  sendWrites(writes: Write[]): Promise<void>;
+  /** Judges and records an answer in one request; the same `submissionId` again gives the stored result. */
+  submitAnswer(deliveryId: string, submissionId: string, originalText: string): Promise<ValidationResponse>;
+  /** Both saves reject with 409 `stale-state`, the stored number in `extensions.seq`, when `baseSeq` is not that number. */
+  savePracticeState(baseSeq: number, state: PracticeStateDto): Promise<{ seq: number }>;
+  saveCheckResume(runId: string, baseSeq: number, resume: CheckResumeDto): Promise<{ seq: number }>;
+}
+
 /** The calls the learner app makes; a test can substitute a fake. */
-export interface PracticeApi extends SessionApi {
+export interface PracticeApi extends SessionApi, RecordApi {
   getLessons(): Promise<LessonSummary[]>;
   getLesson(id: string): Promise<LessonDetail>;
   getSkills(): Promise<SkillDto[]>;

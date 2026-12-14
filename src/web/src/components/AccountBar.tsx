@@ -21,7 +21,7 @@ export function AccountBar() {
   };
 
   return (
-    <div className="mkx-account" role="group" aria-label={translate(lang, "profile.account")} data-testid="account-bar">
+    <div className={state.cover !== null ? "mkx-account mkx-covered" : "mkx-account"} role="group" aria-label={translate(lang, "profile.account")} data-testid="account-bar">
       {state.mode === "guest" ? (
         <Link to="/sign-in" className="mkx-target mkx-account__link" aria-current={matchRoute(path).name === "signIn" ? "page" : undefined}>
           {translate(lang, "profile.signIn")}

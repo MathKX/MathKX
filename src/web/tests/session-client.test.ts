@@ -58,3 +58,33 @@ describe("the session client", () => {
     expect(calls.slice(2)).toEqual(["DELETE /api/session token", "GET /api/session"]);
   });
 });
+
+describe("the record's client", () => {
+  beforeEach(() => void vi.resetModules());
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("lets a save outlive the page, unless its body is larger than a browser allows for that", async () => {
+    const saves: [call: string, keepalive: boolean | undefined, signal: boolean, body: unknown][] = [];
+    vi.stubGlobal("fetch", async (input: string, init?: RequestInit) => {
+      if (init?.method === undefined) return new Response(JSON.stringify({ profiles: "available", signedIn: true, csrf: "token" }));
+      saves.push([`${init.method} ${input}`, init.keepalive, init.signal instanceof AbortSignal, JSON.parse(init.body as string)]);
+      return new Response(JSON.stringify({ seq: 2, applied: [] }));
+    });
+    const { practiceApi } = await import("../src/api/client");
+    const resume = (draft: string) => ({ position: 1, draft }) as Parameters<typeof practiceApi.saveCheckResume>[2];
+
+    await expect(practiceApi.saveCheckResume("a run", 1, resume("7"))).resolves.toMatchObject({ seq: 2 });
+    await practiceApi.saveCheckResume("a run", 2, resume("7".repeat(70_000)));
+    await practiceApi.submitAnswer("d", "s", "8");
+    await practiceApi.sendWrites([]);
+
+    expect(saves.map(([call, keepalive, signal]) => [call, keepalive, signal])).toEqual([
+      ["PUT /api/profile/check-runs/a%20run/resume", true, true],
+      ["PUT /api/profile/check-runs/a%20run/resume", false, true],
+      ["POST /api/profile/submissions", true, true],
+      ["POST /api/profile/writes", true, true],
+    ]);
+    expect(saves[0]![3]).toEqual({ baseSeq: 1, resume: { position: 1, draft: "7" } });
+    expect(saves[2]![3]).toEqual({ deliveryId: "d", submissionId: "s", originalText: "8" });
+  });
+});

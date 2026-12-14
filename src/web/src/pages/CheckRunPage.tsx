@@ -33,7 +33,7 @@ export function CheckRunPage({ runId, api = practiceApi }: { checkId: string; ru
   if (!run) {
     return (
       <section className="mkx-prose" data-testid="check-run-page">
-        <PageHeading data-testid="check-run-not-found">{translate(lang, "check.runNotFound")}</PageHeading>
+        <PageHeading data-testid="check-run-not-found">{translate(lang, state.mode === "profile" ? "check.runNotInProfile" : "check.runNotFound")}</PageHeading>
         <Paragraph>
           <Link to="/record" className="mkx-inline-target">
             {translate(lang, "check.toRecord")}

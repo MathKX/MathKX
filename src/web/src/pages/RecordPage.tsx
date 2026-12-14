@@ -200,7 +200,13 @@ export function RecordPage({ api = practiceApi }: { api?: PracticeApi }) {
           ))}
         </>
       )}
-      {!guest ? null : !confirming ? (
+      {!guest ? (
+        <Paragraph>
+          <Link to="/settings" className="mkx-inline-target" data-testid="record-settings">
+            {translate(lang, "settings.title")}
+          </Link>
+        </Paragraph>
+      ) : !confirming ? (
         <Button variant="secondary" data-size="md" className="mkx-target" onClick={() => setConfirming(true)} data-testid="clear">
           {translate(lang, "record.clear")}
         </Button>
