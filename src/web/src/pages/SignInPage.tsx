@@ -5,13 +5,11 @@ import { useState, type FormEvent } from "react";
 import { Alert, Button, Checkbox, Textfield } from "@digdir/designsystemet-react";
 import { translate } from "../i18n";
 import { PageHeading } from "../components/PageHeading";
-import { useRouter } from "../router";
 import { loadDevice, saveDevice } from "../state/storage";
 import { useStore } from "../state/store";
 
 export function SignInPage() {
   const { state, signIn } = useStore();
-  const { navigate } = useRouter();
   const lang = state.language;
   const [learnerId, setLearnerId] = useState("");
   const [password, setPassword] = useState("");
@@ -20,9 +18,6 @@ export function SignInPage() {
   // The error's code, not its text, so a language switch shows it in the new language.
   const [error, setError] = useState<string | null>(null);
 
-  // Back to where the learner was, when the service had signed them out there (contracts/app.md "Signed in").
-  const returnTo = state.endedAt ?? "/";
-
   const onSubmit = async (event: FormEvent) => {
     event.preventDefault();
     if (busy) return;
@@ -30,11 +25,7 @@ export function SignInPage() {
     saveDevice({ keepSignedIn: keep });
     const failed = await signIn(learnerId, password, keep);
     setBusy(false);
-    if (failed === null) {
-      navigate(returnTo);
-      return;
-    }
-    setError(failed);
+    if (failed !== null) setError(failed);
   };
 
   const errorText = error === null ? null : translate(lang, `profileErrors.${KNOWN_ERRORS.has(error) ? error : "unreachable"}`);

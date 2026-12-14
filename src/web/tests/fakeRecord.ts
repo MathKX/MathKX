@@ -31,11 +31,14 @@ interface StoredRun {
   resumeSeq: number;
 }
 
+/** As saved, with the events of a finished session's questions counted. */
+type StoredPractice = Omit<PracticeStateDto, "session"> & Pick<ProfileRecordDto, "session">;
+
 export interface FakeRecord {
   deliveries: Delivery[];
   lessonViews: ProfileRecordDto["lessonViews"];
   checkRuns: StoredRun[];
-  practice: { state: PracticeStateDto; seq: number } | null;
+  practice: { state: StoredPractice; seq: number } | null;
   /** Refuse a write with this code, as the service would; the batch is then not applied. */
   refuse: ((write: Write) => string | undefined) | null;
   read(): ProfileRecordDto;
@@ -99,7 +102,7 @@ export function createFakeRecord(resolve: (identity: Identity) => InstanceDto, l
         const run = record.checkRuns.find((r) => r.id === write.checkRunId);
         if (!run) return "unknown-run";
         if (isOver(run)) return "run-over";
-        if (write.position !== run.position || run.deliveries.length !== run.position - 1) return "not-current";
+        if (write.position !== run.position || run.deliveries.length !== run.position - 1) return "invalid-write";
         run.deliveries.push(delivery);
         return undefined;
       }
@@ -220,8 +223,14 @@ export function createFakeRecord(resolve: (identity: Identity) => InstanceDto, l
       const finished = state.session.last?.questions ?? [];
       const named = [...state.session.current, state.currentDeliveryId, state.resumable?.deliveryId, ...finished.map((q) => q.id)].filter((id): id is string => typeof id === "string");
       if (named.some((id) => !record.deliveries.some((d) => d.id === id))) throw refused("unknown-delivery");
-      if (finished.some((q) => q.events > record.deliveries.find((d) => d.id === q.id)!.events.length)) throw refused("invalid-state");
-      record.practice = { state: structuredClone(state), seq: seq + 1 };
+      if (state.draft.length > 1000) throw refused("invalid-state");
+      const { last } = state.session;
+      const before = record.practice?.state.session.last;
+      const counted = (q: (typeof finished)[number]) => {
+        const known = before && before.finishedAt === last?.finishedAt ? before.questions.find((k) => k.id === q.id) : undefined;
+        return { ...q, events: known?.events ?? record.deliveries.find((d) => d.id === q.id)!.events.length };
+      };
+      record.practice = { state: structuredClone({ ...state, session: { ...state.session, last: last && { ...last, questions: last.questions.map(counted) } } }), seq: seq + 1 };
       return { seq: seq + 1 };
     },
     saveResume(runId, baseSeq, resume) {

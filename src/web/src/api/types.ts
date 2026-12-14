@@ -296,6 +296,9 @@ export interface SessionApi {
   signOut(): Promise<void>;
 }
 
+/** The longest text the service keeps as an answer or a draft; only an accidental paste is longer. */
+export const MAX_ANSWER_LENGTH = 1000;
+
 /** Which panels are open, how far they had come, and the typed draft. */
 export interface ScreenDto {
   draft: string;
@@ -310,13 +313,18 @@ interface DefinitionDto {
   version: number;
 }
 
+interface FinishedQuestionDto {
+  id: string;
+  repeat: "requested" | "chance" | null;
+}
+
 /** The parts of practice's resume state that are the same in the record and in a save. */
-interface PracticeScreenDto extends ScreenDto {
+interface PracticeScreenDto<Q extends FinishedQuestionDto> extends ScreenDto {
   skillId: string | null;
   currentDeliveryId: string | null;
   resumable: ({ deliveryId: string } & ScreenDto) | null;
-  /** A finished question's outcome is derived from the first `events` events of its delivery, never sent (R11). */
-  session: { current: string[]; last: { finishedAt: string; questions: { id: string; repeat: "requested" | "chance" | null; events: number }[] } | null };
+  /** A finished question's outcome is derived, never sent (R11). */
+  session: { current: string[]; last: { finishedAt: string; questions: Q[] } | null };
 }
 
 interface PracticeLadderDto {
@@ -325,7 +333,7 @@ interface PracticeLadderDto {
 }
 
 /** Practice's resume state as saved (specs/007 contracts/api.md "The resume states"): no outcome and no result. */
-export interface PracticeStateDto extends PracticeScreenDto {
+export interface PracticeStateDto extends PracticeScreenDto<FinishedQuestionDto> {
   ladder: PracticeLadderDto;
   shownSubmissionId: string | null;
 }
@@ -342,7 +350,7 @@ export interface ProfileRunDto extends Omit<CheckRun, "resume"> {
 }
 
 /** `GET /api/profile/record`: the guest record's shape, with the numbers the next saves are made on. */
-export interface ProfileRecordDto extends PracticeScreenDto {
+export interface ProfileRecordDto extends PracticeScreenDto<FinishedQuestionDto & { /** How many events the question had at the finish, by the service's count. */ events: number }> {
   practiceStateSeq: number;
   ladder: PracticeLadderDto & { entries: LadderEntry[] };
   shownResult: ValidationResponse | null;

@@ -1,7 +1,7 @@
 // The write queue (specs/007 research R11; T048), with fake timers.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "../src/api/types";
-import { createQueue, type Refusal, type WriteQueue } from "../src/state/queue";
+import { createQueue, type Refusal, type Save, type WriteQueue } from "../src/state/queue";
 import type { Write } from "../src/state/writes";
 
 let n = 0;
@@ -19,6 +19,8 @@ const run = (id: string): Write => ({ writeId: `w${++n}`, kind: "check-run", id,
 const view = (): Write => ({ writeId: `w${++n}`, kind: "lesson-view", lessonId: "l", language: "nb", at: "2026-12-01T10:00:00.000Z" });
 const idsOf = (writes: Write[]) => writes.map((w) => w.writeId);
 const refusal = (write: Write, code = "invalid-write") => new ApiError(422, code, "Refused.", { writeId: write.writeId });
+
+const saving = (send: () => Promise<void>, rest: Partial<Save> = {}): Save => ({ send, leave: () => undefined, ...rest });
 
 /** Lets every promise that is ready settle, without moving the clock. */
 const settle = () => vi.advanceTimersByTimeAsync(0);
@@ -126,7 +128,6 @@ describe("the write queue", () => {
     expect(refused).toEqual([{ code: "invalid-write", about: ["b"] }]);
     expect(retrying).toEqual([]);
     expect(queue.isRefused("b")).toBe(false); // the question itself is stored
-    expect(queue.refusedEvents("b")).toBe(2);
   });
 
   it("lets everything about a refused question or run go, now and later, its answers too", async () => {
@@ -223,17 +224,71 @@ describe("the write queue", () => {
     };
     const [first, second] = [event("a"), event("a")];
     queue.add([first]);
-    queue.save("practice", async () => void order.push("old"));
+    queue.save("practice", saving(async () => void order.push("old")));
     queue.add([second]);
-    queue.save("practice", async () => {
+    queue.save("practice", saving(async () => {
       order.push("new");
       throw new ApiError(422, "not-current", "");
-    });
+    }));
     release();
     await settle();
 
     expect(order).toEqual([first.writeId, second.writeId, "new"]);
     expect(refused).toEqual([]);
+    expect(queue.size()).toBe(0);
+  });
+
+  it("keeps a save that stays, in its place, when a newer one follows, also when it has to be tried again", async () => {
+    const order: string[] = [];
+    let fails = 1;
+    const write = event("a");
+    queue.save("practice", saving(async () => {
+      if (fails-- > 0) throw new ApiError(0, "unreachable", "");
+      order.push("finish");
+    }, { stays: true }));
+    queue.add([write]);
+    answer = async (writes) => void order.push(...idsOf(writes));
+    queue.save("practice", saving(async () => void order.push("later")));
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(order).toEqual(["finish", write.writeId, "later"]);
+  });
+
+  it("says so when a save is refused for what it holds, and not when the record has moved on from it", async () => {
+    for (const code of ["not-current", "run-over", "unknown-run", "unknown-delivery", "invalid-state"]) {
+      queue.save("practice", saving(async () => {
+        throw new ApiError(422, code, "");
+      }));
+      await settle();
+    }
+    expect(refused).toEqual([{ code: "invalid-state", about: [] }]);
+    expect(queue.size()).toBe(0);
+  });
+
+  it("sends what waits behind the request under way when the page may be going away, in one turn, and keeps it", async () => {
+    const left: string[] = [];
+    const waiting: (() => void)[] = [];
+    answer = () => new Promise<void>((resolve) => waiting.push(resolve));
+    const [first, second, third] = [event("a"), event("a"), event("a")];
+    queue.add([first]);
+    queue.add([second]);
+    const result = queue.submit("a", async () => {
+      left.push("answer");
+      return "judged";
+    });
+    queue.add([third]);
+    queue.save("practice", { send: async () => void left.push("save"), leave: () => void left.push("save, leaving") });
+
+    queue.leave();
+    // The write under way goes again, before the one that follows it: its ID keeps it from being applied twice.
+    expect(sent).toEqual([[first.writeId], [first.writeId, second.writeId], [third.writeId]]);
+    expect(left).toEqual(["answer", "save, leaving"]);
+    expect(queue.size()).toBe(5);
+
+    answer = async () => undefined;
+    waiting.forEach((resolve) => resolve());
+    await expect(result).resolves.toBe("judged");
+    await settle();
+    expect(left.at(-1)).toBe("save"); // the page lived on
     expect(queue.size()).toBe(0);
   });
 

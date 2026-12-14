@@ -93,14 +93,14 @@ async function send<T>(method: "POST" | "PUT" | "DELETE", input: string, body?: 
   });
 }
 
-/** Browsers refuse a `keepalive` body over 64 KiB. */
+/** Browsers refuse a `keepalive` body over 64 KiB, counted in bytes. */
 const KEEPALIVE_LIMIT = 60_000;
 /** A save that has had no answer by then is tried again (specs/007 R11). */
 const SAVE_TIMEOUT_MS = 20_000;
 
 /** A change to the record. `keepalive` lets it outlive the page, so the last one before leaving is saved too. */
 const save = <T>(method: "POST" | "PUT", input: string, body: unknown): Promise<T> =>
-  send<T>(method, input, body, { keepalive: JSON.stringify(body).length < KEEPALIVE_LIMIT, signal: AbortSignal.timeout(SAVE_TIMEOUT_MS) });
+  send<T>(method, input, body, { keepalive: new TextEncoder().encode(JSON.stringify(body)).length < KEEPALIVE_LIMIT, signal: AbortSignal.timeout(SAVE_TIMEOUT_MS) });
 
 const seedSegment = (identity: Identity) => identity.seed ?? NO_SEED;
 

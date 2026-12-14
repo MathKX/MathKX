@@ -8,6 +8,8 @@ import { flattenKeys } from "../src/i18n";
 import { en } from "../src/i18n/en";
 import { nb } from "../src/i18n/nb";
 import { LANGUAGE_KEY, STORAGE_KEY } from "../src/state/storage";
+import { ApiError, type SessionDto } from "../src/api/types";
+import type { Write } from "../src/state/writes";
 import { createFakeApi, PILOT_CHECK, type FakeOptions } from "./fakeApi";
 import { at, beforeThisFeature, checkRun, delivery, correct, ended, everyOutcome } from "./records";
 
@@ -179,6 +181,29 @@ describe("a signed-in learner's record", () => {
     expect((await screen.findByTestId("record-summary")).textContent).toContain("correct");
   });
 
+  it("keeps the summary of a question another device also worked on, or that had something refused later", async () => {
+    const api = signedIn();
+    let user = open(api, PRACTICE);
+    await answerField();
+    await waitFor(() => expect(api.record.deliveries).toHaveLength(1));
+    const question = api.record.deliveries[0]!.id;
+    const help = (writeId: string): Write => ({ writeId, kind: "event", deliveryId: question, event: { type: "support", kind: "visual-help-opened" } });
+    api.record.write([help("other-1"), help("other-2")]); // this device does not know of these
+    await user.click(screen.getByTestId("finish-practice"));
+    await screen.findByTestId("session-summary");
+    await waitFor(() => expect(api.record.practice?.state.session.last?.questions).toEqual([{ id: question, repeat: null, events: 3 }]));
+
+    api.record.refuse = (write) => (write.kind === "event" ? "invalid-write" : undefined);
+    await user.click(screen.getByTestId("session-again"));
+    await screen.findByText(en.practice.resumed);
+    await user.click(screen.getByTestId("toggle-help"));
+    await screen.findByText(en.profile.savingDropped);
+    await waitFor(() => expect(api.record.practice?.state.helpOpen).toBe(true));
+
+    user = open(api, "/session");
+    expect((await screen.findByTestId("session-summary")).textContent).toContain("1 unfinished");
+  });
+
   it("restores the question with its draft, help, and steps, recording nothing again", async () => {
     const api = signedIn();
     let user = open(api, PRACTICE);
@@ -343,6 +368,33 @@ describe("a check in a profile", () => {
     expect(api.record.checkRuns[0]!.deliveries).toHaveLength(2);
   });
 
+  it("takes over the question another tab was first to open", async () => {
+    const { api, user } = await startCheck();
+    await waitFor(() => expect(api.record.checkRuns[0]!.deliveries).toHaveLength(1));
+    const run = api.record.checkRuns[0]!;
+    const { definitionId, version, seed } = run.questions[1]!;
+    const identity = { definitionId, version, ...(seed === undefined ? {} : { seed }) };
+    const real = api.sendWrites;
+    api.sendWrites = async (writes) => {
+      if (writes.some((w) => w.kind === "delivery")) {
+        api.sendWrites = real;
+        api.record.write([{ writeId: "other", kind: "delivery", id: "other-tabs", purpose: "check", identity, startedAt: at(1), checkRunId: run.id, position: 2 }]);
+      }
+      return real(writes);
+    };
+    await user.type(await answerField(), "10");
+    await user.click(screen.getByTestId("check-save"));
+    await atPosition(2);
+    await screen.findByText(en.profile.savingDropped);
+    await waitFor(() => expect((screen.getByTestId("answer") as HTMLInputElement).disabled).toBe(false));
+    await user.type(await answerField(), "9");
+    await user.click(screen.getByTestId("check-save"));
+    await atPosition(3);
+    const now = api.record.checkRuns[0]!;
+    expect(now.deliveries[1]!.id).toBe("other-tabs");
+    expect(now.deliveries[1]!.events).toHaveLength(1);
+  });
+
   it("shows the run as it is when another tab has moved it on", async () => {
     const { api, user } = await startCheck();
     const run = api.record.checkRuns[0]!;
@@ -392,6 +444,7 @@ describe("the resume state's saves", () => {
     fireEvent.change(field, { target: { value: "1234" } });
     act(() => void window.dispatchEvent(new Event("pagehide")));
     expect(saves(api).slice(start + 2)).toEqual(["savePracticeState 1234"]); // in the same turn: the page is going away
+    await act(async () => undefined);
 
     fireEvent.change(field, { target: { value: "5" } });
     setVisibility("hidden");
@@ -416,6 +469,67 @@ describe("the resume state's saves", () => {
     await user.type(field, "8");
     await waitFor(() => expect(api.record.practice!.state.draft).toBe("8"), { timeout: 3000 });
     expect(api.record.practice!.seq).toBe(other.seq + 2);
+  });
+
+  it("reach the service when the page closes while another is on its way", async () => {
+    for (const held of ["savePracticeState", "sendWrites"] as const) {
+      const api = signedIn();
+      open(api, PRACTICE);
+      const field = await answerField();
+      await waitFor(() => expect(api.record.practice?.state.currentDeliveryId).toBeTruthy());
+      // The request under way arrives, but its answer never does: the page is gone by then.
+      const real = api[held] as (...args: unknown[]) => Promise<unknown>;
+      let first = true;
+      Object.assign(api, {
+        [held]: async (...args: unknown[]) => {
+          const lost = first;
+          first = false;
+          const result = await real(...args);
+          return lost ? new Promise(() => undefined) : result;
+        },
+      });
+      fireEvent.click(screen.getByTestId("toggle-help"));
+      await act(async () => undefined);
+      fireEvent.change(field, { target: { value: "12" } });
+      act(() => void window.dispatchEvent(new Event("pagehide")));
+      cleanup(); // nothing after this is sent by the page
+
+      await waitFor(() => expect(api.record.practice?.state.draft, held).toBe("12"));
+      expect(api.record.practice!.state.helpOpen).toBe(true);
+      expect(api.record.deliveries[0]!.events).toHaveLength(1);
+    }
+  });
+
+  it("are sent again when the answer to an earlier one was lost, also when the draft is back to what it was", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"], shouldAdvanceTime: true });
+    const api = signedIn();
+    open(api, PRACTICE);
+    const field = await answerField();
+    const typeAndWait = async (value: string) => {
+      fireEvent.change(field, { target: { value } });
+      await act(() => vi.advanceTimersByTimeAsync(1000));
+    };
+    await typeAndWait("1");
+    await waitFor(() => expect(api.record.practice?.state.draft).toBe("1"));
+    const real = api.savePracticeState;
+    let lose = () => undefined as void;
+    api.savePracticeState = async (...args) => {
+      api.savePracticeState = real;
+      await real(...args); // kept, but the answer is lost
+      return new Promise((_, reject) => (lose = () => reject(new ApiError(0, "unreachable", ""))));
+    };
+    await typeAndWait("12");
+    expect(api.record.practice!.state.draft).toBe("12");
+    await typeAndWait("1");
+    lose();
+    await act(() => vi.advanceTimersByTimeAsync(1100));
+    await waitFor(() => expect(api.record.practice!.state.draft).toBe("1"));
+    expect(screen.getByTestId("saving-status").textContent).toBe("");
+  });
+
+  it("take no more text than the service keeps", async () => {
+    open(signedIn(), PRACTICE);
+    expect((await answerField()).maxLength).toBe(1000);
   });
 
   it("name nothing the service refused, so they go on being kept", async () => {
@@ -596,6 +710,25 @@ describe("a tab that is seen again", () => {
     await screen.findByTestId("record-empty");
   });
 
+  it("is shown by the newest check only, when an older one is answered late", async () => {
+    const api = signedIn();
+    api.record.deliveries = [delivery({ id: "a-delivery-id", startedAt: at(1), events: [correct(8)] })];
+    open(api, "/record");
+    await screen.findByTestId("record-summary");
+    const answers: ((value: SessionDto) => void)[] = [];
+    api.getSession = () => new Promise((resolve) => answers.push(resolve));
+    for (let i = 0; i < 2; i++) {
+      setVisibility("hidden");
+      setVisibility("visible");
+    }
+    expect(answers).toHaveLength(2);
+    await act(async () => answers[0]!({ profiles: "available", signedIn: true, learnerId: ID }));
+    expect(screen.getByTestId("page").className).toBe("mkx-covered"); // it was that learner's then
+    await act(async () => answers[1]!({ profiles: "available", signedIn: false }));
+    await screen.findByRole("link", { name: "Sign in" });
+    expect(document.body.innerHTML).not.toContain("a-delivery-id");
+  });
+
   it("stays out of sight when the service does not answer, until it does", async () => {
     const api = signedIn();
     const user = open(api, PRACTICE);
@@ -641,6 +774,47 @@ describe("a session the service has ended", () => {
     expect(api.record.deliveries[0]!.events).toEqual([{ type: "support", kind: "visual-help-opened" }]); // made before, stored now
   });
 
+  it("shows no record until the work that waited is saved", async () => {
+    const api = signedIn();
+    const user = open(api, PRACTICE);
+    await answerField();
+    await waitFor(() => expect(api.record.practice?.state.currentDeliveryId).toBeTruthy());
+    api.expire();
+    await user.click(screen.getByTestId("toggle-help"));
+    await user.click(await screen.findByTestId("session-ended-sign-in"));
+    api.hold("sendWrites");
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"], shouldAdvanceTime: true });
+    fireEvent.change(await screen.findByLabelText("Your ID"), { target: { value: ID } });
+    fireEvent.change(screen.getByLabelText("Password"), { target: { value: "plumtreeriver" } });
+    fireEvent.click(screen.getByTestId("sign-in-submit"));
+    await act(() => vi.advanceTimersByTimeAsync(5100));
+    await screen.findByTestId("record-failed");
+    expect(window.location.pathname).toBe(PRACTICE);
+    expect(screen.queryByTestId("answer")).toBeNull();
+
+    api.release("sendWrites");
+    fireEvent.click(screen.getByTestId("record-failed-retry"));
+    await answerField();
+    expect(screen.getByTestId("help-panel")).toBeTruthy();
+    expect(api.record.deliveries).toHaveLength(1);
+    expect(api.record.deliveries[0]!.events).toHaveLength(1);
+  });
+
+  it("takes another learner to the lessons, not to the address of the first one's check", async () => {
+    const api = signedIn();
+    const user = open(api, CHECK);
+    await user.click(await screen.findByTestId("check-start"));
+    await screen.findByTestId("independent-question");
+    const address = window.location.pathname;
+    expect(address).toContain(api.record.checkRuns[0]!.id);
+    api.expire();
+    await user.click(screen.getByTestId("check-skip"));
+    await screen.findByTestId("session-ended");
+    await signInAgain(user, "MKX-22222222");
+    await screen.findByTestId("lesson-list");
+    expect(window.location.pathname).toBe("/");
+  });
+
   it("gives another learner none of it", async () => {
     const api = signedIn();
     const user = open(api, PRACTICE);
@@ -652,6 +826,11 @@ describe("a session the service has ended", () => {
     api.record.deliveries = []; // another learner's record
     api.record.practice = null;
     await signInAgain(user, "MKX-22222222");
+    await screen.findByTestId("lesson-list");
+    act(() => {
+      window.history.pushState(null, "", PRACTICE);
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    });
     expect((await answerField()).value).toBe("");
     await waitFor(() => expect(api.record.deliveries).toHaveLength(1));
     expect(api.record.deliveries[0]!.events).toEqual([]);

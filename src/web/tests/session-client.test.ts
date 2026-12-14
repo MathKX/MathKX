@@ -75,16 +75,18 @@ describe("the record's client", () => {
 
     await expect(practiceApi.saveCheckResume("a run", 1, resume("7"))).resolves.toMatchObject({ seq: 2 });
     await practiceApi.saveCheckResume("a run", 2, resume("7".repeat(70_000)));
+    await practiceApi.saveCheckResume("a run", 3, resume("七".repeat(24_000))); // 24,000 characters, but 72,000 bytes
     await practiceApi.submitAnswer("d", "s", "8");
     await practiceApi.sendWrites([]);
 
     expect(saves.map(([call, keepalive, signal]) => [call, keepalive, signal])).toEqual([
       ["PUT /api/profile/check-runs/a%20run/resume", true, true],
       ["PUT /api/profile/check-runs/a%20run/resume", false, true],
+      ["PUT /api/profile/check-runs/a%20run/resume", false, true],
       ["POST /api/profile/submissions", true, true],
       ["POST /api/profile/writes", true, true],
     ]);
     expect(saves[0]![3]).toEqual({ baseSeq: 1, resume: { position: 1, draft: "7" } });
-    expect(saves[2]![3]).toEqual({ deliveryId: "d", submissionId: "s", originalText: "8" });
+    expect(saves[3]![3]).toEqual({ deliveryId: "d", submissionId: "s", originalText: "8" });
   });
 });

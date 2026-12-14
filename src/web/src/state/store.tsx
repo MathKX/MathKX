@@ -77,7 +77,7 @@ export interface PracticeSession {
   current: string[];
   last: {
     finishedAt: string;
-    /** `events`: how many events the question had at the finish; only in a profile's record, which keeps it for the outcome (specs/007 R11). */
+    /** `events`: how many of the question's events here are from before the finish; only in a profile's record (specs/007 R11). */
     questions: { id: string; outcome: Exclude<Outcome, "none">; repeat: RepeatKind | null; events?: number }[];
   } | null;
 }
@@ -654,6 +654,8 @@ const SIGNED_OUT = "signed-out";
 const SIGN_OUT_WAIT_MS = 5000;
 /** The run has moved on elsewhere, so what this tab shows of it is out of date. */
 const MOVED_ON = new Set(["not-current", "run-over", "unknown-run"]);
+/** Where the run is, as far as another tab or device has taken it. */
+const placeOf = (run: CheckRun) => JSON.stringify([run.position, isUnfinished(run), run.deliveries.map((d) => d.id)]);
 
 /** The signed-in learner's way to the service. After the session ends, it keeps what was not sent until they are back. */
 interface Account {
@@ -750,7 +752,7 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
   const sessionEnded = useCallback(() => {
     account.current?.queue.pause();
     account.current?.saver?.flush(); // a draft still waiting for its pause waits with the rest
-    forgetAccount(router.current.address);
+    forgetAccount(latest.current.endedAt ?? router.current.address); // signing in again may fail the same way
   }, [forgetAccount]);
 
   // Set below; the queue outlives a render, and reaches the newest one through it.
@@ -782,12 +784,15 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
       if (!held) account.current?.queue.close();
       const opened: Account = { learnerId, queue: held?.queue ?? newQueue(learnerId), saver: null };
       account.current = opened;
-      if (held) {
-        held.queue.resume();
-        await held.queue.drain(SIGN_OUT_WAIT_MS);
-        if (token !== accountToken.current) return;
-      }
       try {
+        if (held) {
+          held.queue.resume();
+          const unsent = await held.queue.drain(SIGN_OUT_WAIT_MS);
+          if (token !== accountToken.current) return;
+          // A record without the work still on its way would show an older draft, and the work would be missing from it:
+          // "could not be fetched", and trying again waits for the rest.
+          if (unsent > 0) throw (await api.getSession()).learnerId === learnerId ? new Error("unsent work") : new ApiError(401, "signed-out", "Signed out.");
+        }
         const loaded = await loadRecord(api, latest.current.language);
         if (token !== accountToken.current) return;
         opened.saver = createSaver(api, opened.queue, loaded);
@@ -844,8 +849,11 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
     };
   }, [api, forgetAccount]);
 
+  /** Only the newest question of whose session it is may show the record: the answer to an older one may be out of date. */
+  const coverCheck = useRef(0);
   /** Shows the record again only to the learner whose it is (contracts/app.md "Modes"). */
   const uncover = useCallback(async () => {
+    const check = ++coverCheck.current;
     const opened = account.current;
     if (!opened || latest.current.mode !== "profile" || latest.current.signOut !== null) return;
     dispatch({ type: "cover", cover: "checking" });
@@ -853,10 +861,10 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
     try {
       session = await api.getSession();
     } catch {
-      if (account.current === opened) dispatch({ type: "cover", cover: "failed" });
+      if (check === coverCheck.current && account.current === opened) dispatch({ type: "cover", cover: "failed" });
       return;
     }
-    if (account.current !== opened || latest.current.mode !== "profile") return;
+    if (check !== coverCheck.current || account.current !== opened || latest.current.mode !== "profile") return;
     if (session.signedIn && session.learnerId === opened.learnerId) {
       dispatch({ type: "cover", cover: null });
       return;
@@ -873,11 +881,12 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
   useEffect(() => {
     const save = () => {
       account.current?.saver?.flush();
-      account.current?.queue.flush();
+      account.current?.queue.leave();
     };
     const onVisibility = () => {
       if (document.visibilityState === "hidden") {
         save();
+        coverCheck.current++;
         dispatch({ type: "cover", cover: "checking" }); // already hidden when the tab is next seen
       } else void uncover();
     };
@@ -1143,11 +1152,13 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
     dispatch({ type: "saving", saving: "dropped" });
     const opened = account.current;
     const run = latest.current.checkRuns.find((r) => about.includes(r.id) || r.deliveries.some((d) => about.includes(d.id)));
-    if (!opened || !run || !MOVED_ON.has(code)) return;
+    // `invalid-write`: another tab was first to a question, or moved the run on, unless the stored run is as it is here.
+    if (!opened || !run || (!MOVED_ON.has(code) && code !== "invalid-write")) return;
+    const here = placeOf({ ...run, deliveries: run.deliveries.filter((d) => !opened.queue.isRefused(d.id)) });
     void api.getRecord().then(
       (record) => {
         const stored = record.checkRuns.find((r) => r.id === run.id);
-        if (account.current !== opened || !stored) return;
+        if (account.current !== opened || !stored || (!MOVED_ON.has(code) && placeOf(runOf(stored)) === here)) return;
         opened.saver?.adopt(stored);
         dispatch({ type: "checkReload", run: runOf(stored) });
         if (latest.current.check?.runId !== run.id) return;
@@ -1320,7 +1331,11 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
       async signIn(learnerId, password, keep) {
         try {
           const result = await api.signIn(learnerId, password, keep);
+          // Back to where the learner was when the service signed them out (contracts/app.md "Signed in"). The address may
+          // name a question or a check of theirs, so another learner starts at the lessons.
+          const back = account.current?.learnerId === result.learnerId ? latest.current.endedAt : null;
           await openProfile(result.learnerId);
+          router.current.navigate(back ?? "/");
           return null;
         } catch (error) {
           return error instanceof ApiError ? error.code : "unreachable";

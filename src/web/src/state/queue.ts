@@ -18,13 +18,19 @@ interface SubmissionItem {
   resolve(value: unknown): void;
   reject(error: unknown): void;
 }
-/** A replaceable save: a newer one with the same key takes the place of one that has not been sent. */
-interface SaveItem {
+/** A replaceable save: a newer one with the same key takes the place of one that has not been sent, unless it `stays`. */
+interface SaveItem extends Save {
   type: "save";
   key: string;
-  send(): Promise<void>;
 }
 type Item = WriteItem | SubmissionItem | SaveItem;
+
+export interface Save {
+  send(): Promise<void>;
+  /** Sends it without waiting for an answer, for `leave`. */
+  leave(): void;
+  stays?: boolean;
+}
 
 export interface Refusal {
   code: string;
@@ -36,7 +42,7 @@ export interface QueueOptions {
   sendWrites(writes: Write[]): Promise<void>;
   /** "Could not be saved", while what is first in the queue is being tried again. */
   onRetrying(retrying: boolean): void;
-  /** Some work could not be saved, and is not tried again. Never called for a save. */
+  /** Some work could not be saved, and is not tried again. Not called for a save the record has moved on from. */
   onRefused(refusal: Refusal): void;
   /** The session ended (401): the queue is paused, and keeps its writes. */
   onSignedOut(): void;
@@ -48,10 +54,13 @@ export interface WriteQueue {
   add(writes: Write[]): void;
   /** Sends an answer alone, after the writes before it, and gives what the service answered. */
   submit<T>(deliveryId: string, send: () => Promise<T>): Promise<T>;
-  save(key: string, send: () => Promise<void>): void;
+  save(key: string, save: Save): void;
   size(): number;
-  /** Tries again now, rather than at the next delay. */
-  flush(): void;
+  /**
+   * The page may be going away: tries again now, and sends what waits behind the request under way too, in order and
+   * without waiting. It all stays in the queue, so a page that lives on sends it again; its IDs let that change nothing.
+   */
+  leave(): void;
   /** Waits for the queue to empty, at most `timeoutMs`; gives how many changes are left. */
   drain(timeoutMs: number): Promise<number>;
   pause(): void;
@@ -60,9 +69,10 @@ export interface WriteQueue {
   close(): void;
   /** Whether the service refused the delivery or run itself, so nothing about it can be saved. */
   isRefused(id: string): boolean;
-  /** How many of the delivery's events were refused: the service has that many fewer. */
-  refusedEvents(deliveryId: string): number;
 }
+
+/** A refused save with one of these is about what is gone, or was refused itself and told of then. */
+const OBSOLETE = new Set(["not-current", "run-over", "unknown-run", "unknown-delivery"]);
 
 const mayPass = (error: unknown) => !(error instanceof ApiError) || error.status === 0 || error.status >= 500 || error.status === 408 || error.status === 429;
 
@@ -85,13 +95,13 @@ const idsOf = (write: Write): string[] => {
 export function createQueue(options: QueueOptions): WriteQueue {
   let items: Item[] = [];
   let busy = false;
+  let underWay: Item[] = [];
   let paused = false;
   let failures = 0;
   let limit = BATCH;
   let timer: ReturnType<typeof setTimeout> | null = null;
   let waiting: (() => void)[] = [];
   const refused = new Set<string>();
-  const refusedEvents = new Map<string, number>();
 
   const wake = () => {
     if (items.length > 0 && !paused) return;
@@ -131,18 +141,15 @@ export function createQueue(options: QueueOptions): WriteQueue {
       dropped.push(item);
       return false;
     });
-    for (const item of dropped) {
-      if (item.type === "submission") refuseAnswer(item, code);
-      else if (item.type === "write" && item.write.kind === "event") refusedEvents.set(item.write.deliveryId, (refusedEvents.get(item.write.deliveryId) ?? 0) + 1);
-    }
+    for (const item of dropped) if (item.type === "submission") refuseAnswer(item, code);
     options.onRefused({ code, about });
   };
 
-  /** The first item, or the run of writes at the front. */
-  const front = (): Item[] => {
-    if (items[0]?.type !== "write") return items.slice(0, 1);
-    const end = items.findIndex((i) => i.type !== "write");
-    return items.slice(0, Math.min(limit, end < 0 ? items.length : end));
+  /** What is sent together from `from` on: one item, or the writes there. */
+  const together = (from: number): Item[] => {
+    if (items[from]?.type !== "write") return items.slice(from, from + 1);
+    const end = items.findIndex((i, index) => index > from && i.type !== "write");
+    return items.slice(from, Math.min(from + limit, end < 0 ? items.length : end));
   };
 
   const sendFront = async (sent: Item[]): Promise<void> => {
@@ -161,7 +168,7 @@ export function createQueue(options: QueueOptions): WriteQueue {
     if (expired && !(await options.renewToken().catch(() => true))) return signedOut();
     if (expired || mayPass(error)) {
       const [save] = sent;
-      if (save?.type === "save" && items.some((i) => i !== save && i.type === "save" && i.key === save.key)) items = items.filter((i) => i !== save); // a newer one follows
+      if (save?.type === "save" && !save.stays && items.some((i) => i !== save && i.type === "save" && i.key === save.key)) items = items.filter((i) => i !== save); // a newer one follows
       setFailures(failures + 1);
       timer = setTimeout(() => {
         timer = null;
@@ -172,7 +179,8 @@ export function createQueue(options: QueueOptions): WriteQueue {
     const { code, extensions } = error as ApiError;
     const [first] = sent;
     if (first?.type === "save") {
-      items = items.filter((i) => i !== first); // screen state only, and the service has moved on from it
+      items = items.filter((i) => i !== first);
+      if (!OBSOLETE.has(code)) options.onRefused({ code, about: [] });
     } else if (first?.type === "submission") {
       items = items.filter((i) => i !== first);
       first.reject(error);
@@ -202,7 +210,8 @@ export function createQueue(options: QueueOptions): WriteQueue {
     if (busy) return;
     busy = true;
     while (items.length > 0 && !paused && timer === null) {
-      const sent = front();
+      const sent = together(0);
+      underWay = sent;
       try {
         await sendFront(sent); // the request starts in this turn: the page may be going away
         items = items.filter((i) => !sent.includes(i));
@@ -213,6 +222,7 @@ export function createQueue(options: QueueOptions): WriteQueue {
       if (items.length === 0) limit = BATCH;
     }
     busy = false;
+    underWay = [];
     wake();
   };
 
@@ -236,16 +246,27 @@ export function createQueue(options: QueueOptions): WriteQueue {
         void pump();
       });
     },
-    save(key, send) {
+    save(key, save) {
       // One under way is left to finish; the newer one follows it.
-      items = items.filter((item, index) => item.type !== "save" || item.key !== key || (index === 0 && busy));
-      items.push({ type: "save", key, send });
+      items = items.filter((item) => item.type !== "save" || item.key !== key || item.stays || underWay.includes(item));
+      items.push({ ...save, type: "save", key });
       void pump();
     },
     size: () => items.length,
-    flush() {
+    leave() {
+      if (paused) return;
       stopTimer();
       void pump();
+      for (let at = 0; at < items.length; ) {
+        const next = together(at);
+        at += next.length;
+        const [first] = next;
+        if (next.every((i) => underWay.includes(i))) continue;
+        // Writes go with those under way before them, which may not have arrived.
+        if (first?.type === "write") void options.sendWrites(next.flatMap((i) => (i.type === "write" ? [i.write] : []))).catch(() => undefined);
+        else if (first?.type === "submission") void first.send().catch(() => undefined);
+        else first?.leave();
+      }
     },
     drain(timeoutMs) {
       stopTimer();
@@ -278,6 +299,5 @@ export function createQueue(options: QueueOptions): WriteQueue {
       wake();
     },
     isRefused: (id) => refused.has(id),
-    refusedEvents: (deliveryId) => refusedEvents.get(deliveryId) ?? 0,
   };
 }

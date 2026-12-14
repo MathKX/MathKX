@@ -93,7 +93,7 @@ export async function loadRecord(api: PracticeApi, language: Lang): Promise<{ re
 }
 
 /** What the service could not store, which a state must not name (contracts/api.md "The resume states"). */
-export type Refused = Pick<WriteQueue, "isRefused" | "refusedEvents">;
+export type Refused = Pick<WriteQueue, "isRefused">;
 
 export function practiceStateOf(s: PersistedState, refused: Refused): PracticeStateDto {
   const stored = (id: string) => !refused.isRefused(id);
@@ -111,7 +111,7 @@ export function practiceStateOf(s: PersistedState, refused: Refused): PracticeSt
       current: s.session.current.filter(stored),
       last: last && {
         finishedAt: last.finishedAt,
-        questions: last.questions.filter((q) => stored(q.id)).map((q) => ({ id: q.id, repeat: q.repeat, events: Math.max(0, (q.events ?? 0) - refused.refusedEvents(q.id)) })),
+        questions: last.questions.filter((q) => stored(q.id)).map((q) => ({ id: q.id, repeat: q.repeat })),
       },
     },
   };
@@ -138,10 +138,12 @@ export interface ResumeSaver {
 interface Slot {
   /** The stored number this tab last saw. */
   seq: number;
-  /** The last accepted state, and the last one asked for, as JSON. */
+  /** The last accepted state, or null while that is not known, and the last one asked for, as JSON. */
   saved: string | null;
   latest: string | null;
   waiting: { timer: ReturnType<typeof setTimeout>; send(): void } | null;
+  /** A save has been sent and not answered, so the stored number may be one more than `seq`. */
+  sending: boolean;
 }
 
 /**
@@ -154,7 +156,7 @@ export function createSaver(api: PracticeApi, queue: WriteQueue, loaded: { recor
   const slot = (key: string): Slot => {
     const known = slots.get(key);
     if (known) return known;
-    const fresh: Slot = { seq: 0, saved: null, latest: null, waiting: null };
+    const fresh: Slot = { seq: 0, saved: null, latest: null, waiting: null, sending: false };
     slots.set(key, fresh);
     return fresh;
   };
@@ -170,24 +172,33 @@ export function createSaver(api: PracticeApi, queue: WriteQueue, loaded: { recor
     s.waiting = null;
   };
 
-  const keep = (key: string, json: string, put: (seq: number) => Promise<{ seq: number }>, pause: boolean) => {
+  const keep = (key: string, json: string, put: (seq: number) => Promise<{ seq: number }>, { pause = false, stays = false }) => {
     const s = slot(key);
     if (json === s.latest) return;
     s.latest = json;
     cancel(s);
     const send = () => {
       cancel(s);
-      queue.save(key, async () => {
-        while (json !== s.saved) {
-          try {
-            s.seq = (await put(s.seq)).seq;
-            s.saved = json;
-          } catch (error) {
-            const stored = error instanceof ApiError && error.code === "stale-state" ? error.extensions.seq : undefined;
-            if (typeof stored !== "number" || stored === s.seq) throw error;
-            s.seq = stored;
+      queue.save(key, {
+        stays,
+        async send() {
+          while (json !== s.saved) {
+            s.saved = null; // the service may keep this one even if its answer is lost
+            s.sending = true;
+            try {
+              s.seq = (await put(s.seq)).seq;
+              s.saved = json;
+            } catch (error) {
+              const stored = error instanceof ApiError && error.code === "stale-state" ? error.extensions.seq : undefined;
+              if (typeof stored !== "number" || stored === s.seq) throw error;
+              s.seq = stored;
+            } finally {
+              s.sending = false;
+            }
           }
-        }
+        },
+        // Nobody will be here to read the stored number, so it is tried on both it can be.
+        leave: () => (s.sending ? [s.seq, s.seq + 1] : [s.seq]).forEach((seq) => void put(seq).catch(() => undefined)),
       });
     };
     if (pause) s.waiting = { timer: setTimeout(send, DRAFT_PAUSE_MS), send };
@@ -197,13 +208,15 @@ export function createSaver(api: PracticeApi, queue: WriteQueue, loaded: { recor
   return {
     changed(state, action) {
       const typed = action.type === "draft" || action.type === "checkDraft";
-      const practice = practiceStateOf(state, queue);
-      keep(PRACTICE, JSON.stringify(practice), (seq) => api.savePracticeState(seq, practice), typed);
+      // What the service has refused is known only when the save is sent. A finish is saved before anything after it is
+      // recorded, because the service counts the finished questions' events then.
+      const practice = JSON.stringify(practiceStateOf(state, queue));
+      keep(PRACTICE, practice, (seq) => api.savePracticeState(seq, practiceStateOf(state, queue)), { pause: typed, stays: action.type === "finish" });
       for (const run of state.checkRuns) {
         if (!isUnfinished(run) && !slots.has(run.id)) continue;
         const resume = queue.isRefused(run.id) ? null : checkResumeOf(run);
         if (resume) {
-          keep(run.id, JSON.stringify(resume), (seq) => api.saveCheckResume(run.id, seq, resume), typed);
+          keep(run.id, JSON.stringify(resume), (seq) => api.saveCheckResume(run.id, seq, resume), { pause: typed });
         } else {
           const s = slot(run.id);
           cancel(s); // the service clears it when the run moves on, finishes, or ends

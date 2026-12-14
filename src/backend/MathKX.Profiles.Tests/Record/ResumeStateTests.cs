@@ -75,15 +75,27 @@ public sealed class ResumeStateTests(ProfilesDatabase database) : IClassFixture<
         AssertSame("""{"finishedAt":"2026-12-01T09:05:00.000Z","questions":[{"id":"d1","repeat":null,"events":0}]}""", record["session"]!["last"]);
     }
 
+    /// <summary>
+    /// A finished session is frozen at its finish (spec 005), by the events the service has: another device may have
+    /// recorded some that the finishing one never saw.
+    /// </summary>
     [Fact]
-    public async Task A_finished_question_counts_no_more_events_than_its_delivery_has()
+    public async Task A_finished_questions_events_are_counted_by_the_service_when_the_finish_is_first_saved()
     {
         var profile = await ProfileWithDeliveryAsync();
-        await SubmitAsync(profile, "d1", "s1", "1");
+        await ApplyAsync(profile, Help("other-device-1"), Help("other-device-2"), new EventWrite("w2", "d1", "ended"));
 
-        Assert.Equal(new SaveOutcome.Refused("invalid-state"), await SaveAsync(profile, 0, Finished("d1", 2)));
-        Assert.Equal(new SaveOutcome.Refused("invalid-state"), await SaveAsync(profile, 0, Finished("d1", -1)));
-        Assert.Equal(new SaveOutcome.Saved(1), await SaveAsync(profile, 0, Finished("d1", 1)));
+        Assert.Equal(new SaveOutcome.Saved(1), await SaveAsync(profile, 0, Finished("d1", events: 1)));
+        Assert.Equal(3, await EventsAsync(profile));
+
+        // Answered later: the same finish, saved again, still counts what there was then.
+        await SubmitAsync(profile, "d1", "s1", "10");
+        Assert.Equal(new SaveOutcome.Saved(2), await SaveAsync(profile, 1, Finished("d1", events: 4) with { Draft = "10" }));
+        Assert.Equal(3, await EventsAsync(profile));
+
+        // Another finish counts anew.
+        Assert.Equal(new SaveOutcome.Saved(3), await SaveAsync(profile, 2, Finished("d1", events: 0, Start.AddMinutes(1))));
+        Assert.Equal(4, await EventsAsync(profile));
     }
 
     [Fact]
@@ -189,8 +201,13 @@ public sealed class ResumeStateTests(ProfilesDatabase database) : IClassFixture<
     private static PracticeState State(string draft) =>
         new("numbers.addition-within-20", null, null, draft, false, -1, false, -1, null, null, null);
 
-    private static PracticeState Finished(string deliveryId, int events) =>
-        State("") with { Session = new PracticeSessionState([], new FinishedSession(Start, [new FinishedQuestion(deliveryId, null, events)])) };
+    private static PracticeState Finished(string deliveryId, int events, DateTimeOffset? at = null) =>
+        State("") with { Session = new PracticeSessionState([], new FinishedSession(at ?? Start, [new FinishedQuestion(deliveryId, null, events)])) };
+
+    private static EventWrite Help(string writeId) => new(writeId, "d1", "support", "visual-help-opened");
+
+    private async Task<int?> EventsAsync(Guid profile) =>
+        (int?)(await RecordAsync(profile))["session"]!["last"]!["questions"]![0]!["events"];
 
     private static CheckResumeState Resume(int position, string draft) => new(position, draft, false, -1, false, -1, null);
 
