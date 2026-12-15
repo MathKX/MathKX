@@ -117,6 +117,37 @@ describe("the record's client", () => {
     await expect(api.getRecord("MKX-22222222")).resolves.toMatchObject({ learnerId: "MKX-22222222" });
   });
 
+  it("drops the token when the record is another learner's, so signing in again fetches one for the session now", async () => {
+    let session: object = { signedIn: true, learnerId: ID, csrf: "token-of-first" };
+    const calls = serve((call) => ({
+      status: 200,
+      body: call === "GET /api/session" ? { profiles: "available", ...session } : call === "GET /api/profile/record" ? { learnerId: "MKX-22222222" } : { learnerId: ID, cancelledDeletion: false },
+    }));
+    const { practiceApi: api } = await import("../src/api/client");
+    await api.getSession();
+    session = { signedIn: true, learnerId: "MKX-22222222", csrf: "token-of-other" }; // another tab signed them in
+
+    await expect(api.getRecord(ID)).rejects.toMatchObject({ status: 401 });
+    await api.signIn(ID, "plumtreeriver", false);
+
+    expect(calls.find((call) => call.startsWith("POST /api/session"))).toBe("POST /api/session token-of-other");
+  });
+
+  it("gives up a save at its deadline, also while it asks whose session it is", async () => {
+    const deadline = new AbortController();
+    vi.spyOn(AbortSignal, "timeout").mockReturnValue(deadline.signal);
+    vi.stubGlobal("fetch", (_input: string, init?: RequestInit) =>
+      new Promise((_resolve, reject) => init?.signal?.addEventListener("abort", () => reject(new DOMException("Timed out.", "TimeoutError")))),
+    ); // the service does not answer
+    const { practiceApi: api } = await import("../src/api/client");
+
+    const saving = api.sendWrites(ID, []);
+    deadline.abort();
+
+    await expect(saving).rejects.toMatchObject({ status: 0, code: "unreachable" });
+    vi.restoreAllMocks();
+  });
+
   it("lets a save outlive the page, unless its body is larger than a browser allows for that", async () => {
     const saves: [call: string, keepalive: boolean | undefined, signal: boolean, body: unknown][] = [];
     vi.stubGlobal("fetch", async (input: string, init?: RequestInit) => {

@@ -67,9 +67,9 @@ async function request<T>(input: string, init?: RequestInit, renewOn401 = true):
   return (await response.json()) as T;
 }
 
-/** `GET /api/session`, keeping its anti-forgery token for the next state-changing calls. */
-export async function refreshSession(): Promise<SessionDto> {
-  const session = await request<SessionDto>("/api/session", undefined, false);
+/** `GET /api/session`, keeping its anti-forgery token for the next state-changing calls. `signal` gives up waiting. */
+export async function refreshSession(signal?: AbortSignal | null): Promise<SessionDto> {
+  const session = await request<SessionDto>("/api/session", signal ? { signal } : undefined, false);
   csrfToken = session.csrf ?? null;
   csrfLearner = (session.signedIn && session.learnerId) || null;
   return session;
@@ -89,7 +89,7 @@ async function renewToken(): Promise<void> {
 
 /** A state-changing profile call: JSON, with the anti-forgery header, fetching a token first when there is none. */
 async function send<T>(method: "POST" | "PUT" | "DELETE", input: string, body?: unknown, init?: RequestInit): Promise<T> {
-  if (csrfToken === null) await refreshSession();
+  if (csrfToken === null) await refreshSession(init?.signal); // within the call's own deadline
   return request<T>(input, {
     ...init,
     method,
@@ -103,7 +103,7 @@ async function send<T>(method: "POST" | "PUT" | "DELETE", input: string, body?: 
  * then is valid for them: without this, a change to one profile could be made to another.
  */
 async function sendAs<T>(learnerId: string, method: "POST" | "PUT" | "DELETE", input: string, body?: unknown, init?: RequestInit): Promise<T> {
-  if (csrfToken === null || csrfLearner !== learnerId) await refreshSession();
+  if (csrfToken === null || csrfLearner !== learnerId) await refreshSession(init?.signal); // a save waits no longer for it
   if (csrfLearner === null) throw new ApiError(401, "signed-out", "Signed out.");
   if (csrfLearner !== learnerId) throw new ApiError(400, "csrf", "Another learner is signed in.");
   return send<T>(method, input, body, init);
@@ -151,7 +151,7 @@ export const practiceApi: PracticeApi = {
   getCheck: (id, version) => request<CheckDto>(`/api/checks/${encodeURIComponent(id)}/${version}`),
   getAnswer: (identity) =>
     request<AnswerDto>(`/api/instances/${encodeURIComponent(identity.definitionId)}/${identity.version}/${seedSegment(identity)}/answer`),
-  getSession: refreshSession,
+  getSession: () => refreshSession(),
   startSetup: () => send<SetupOfferDto>("POST", "/api/setups"),
   setPassword: (offer, password) => send<SetupAcceptedDto>("POST", "/api/setups/password", { offer, password }),
   async confirmSetup(setupToken, keep) {
@@ -181,7 +181,10 @@ export const practiceApi: PracticeApi = {
   },
   async getRecord(learnerId) {
     const record = await request<ProfileRecordDto>("/api/profile/record");
-    if (record.learnerId !== learnerId) throw new ApiError(401, "signed-out", "Another learner is signed in.");
+    if (record.learnerId !== learnerId) {
+      csrfToken = null; // it was this learner's, so signing in again fetches one for the session now in force
+      throw new ApiError(401, "signed-out", "Another learner is signed in.");
+    }
     return record;
   },
   importGuest: (learnerId, writeId, guestRecord) => sendAs<ImportResultDto>(learnerId, "POST", "/api/profile/imports", { writeId, guestRecord }, { signal: AbortSignal.timeout(IMPORT_TIMEOUT_MS) }),
