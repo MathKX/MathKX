@@ -276,25 +276,25 @@ The service under `src/backend/` (solution `MathKX.slnx`), with the new projects
 
 ### Tests
 
-- [ ] T076 [P] [US3] Add `Profiles.Tests/Rules/EmailCodeTests.cs` (R3, FR-014): six digits from a cryptographic source; a match needs the right code before 15 minutes; the third wrong try deletes it; and a new code of the same purpose replaces the old.
-- [ ] T077 [P] [US5] Add `Api.Tests/EmailTests.cs` (FR-018, FR-019):
+- [x] T076 [P] [US3] Add `Profiles.Tests/Rules/EmailCodeTests.cs` (R3, FR-014): six digits from a cryptographic source; a match needs the right code before 15 minutes; the third wrong try deletes it; and a new code of the same purpose replaces the old.
+- [x] T077 [P] [US5] Add `Api.Tests/EmailTests.cs` (FR-018, FR-019):
   - Adding an address sets it pending; the verified one stays until the code succeeds (DL-022). Cancelling deletes the `verify` code.
   - Three wrong codes give `code-expired`, and the address stays unverified (US1, scenario 6).
   - Removing or replacing the verified address deletes any outstanding `reset` code, so a code sent to the old address fails.
   - Sends are limited to 5 an hour per address and per profile.
   - No `email_codes` row holds an address (FR-036).
-- [ ] T078 [P] [US3] Add `Api.Tests/EmailRecoveryTests.cs`: `POST /api/recovery/email-code` answers 202 whether or not the profile has an email; a reset by email code works once and sends the notice in the request's language; `POST /api/recovery/forgotten-id` answers 202 always (FR-015) and sends one message listing every active profile verified with the address, each with its own code, and each code works only with its own ID (US3, scenario 4).
+- [x] T078 [P] [US3] Add `Api.Tests/EmailRecoveryTests.cs`: `POST /api/recovery/email-code` answers 202 whether or not the profile has an email; a reset by email code works once and sends the notice in the request's language; `POST /api/recovery/forgotten-id` answers 202 always (FR-015) and sends one message listing every active profile verified with the address, each with its own code, and each code works only with its own ID (US3, scenario 4).
 - [ ] T079 [P] [US1] Extend `src/web/tests/setup.test.tsx` with step 3 (contracts/app.md): "Send code", "Send a new code", "Change the address" on the code screen, three wrong codes, and "Continue without email" at every stage (FR-018). Extend `src/web/tests/recover.test.tsx` with the email-code way and "I don't know my ID", and `src/web/tests/settings.test.tsx` with adding, changing, cancelling, and removing the address, with the warning before removing.
 
 ### Implementation
 
-- [ ] T080 [US3] Add `Profiles/Rules/EmailCode.cs`, `Profiles/Storage/EmailCodeRow.cs` (no address column), and the migration `AddEmailCodes`.
-- [ ] T081 [US3] Add `Profiles/Mail/IProfileMailer.cs`, `Profiles/Mail/OutboxMailer.cs`, and the five messages of contracts/api.md "Messages" in `Profiles/Mail/Templates/`, in both languages, each carrying only what that table lists (FR-020, FR-037). In Development only, `OutboxMailer` also writes each message as a file to `.dev-mail/` in the API project's folder, and logs only that it did (R8). Add `.dev-mail/` to `.gitignore`. Register the outbox in `Api.Tests/ProfilesApiFactory.cs`.
-- [ ] T082 [US3] Add `Profiles/Mail/ScalewayMailer.cs`, sending through Scaleway Transactional Email's HTTP API with `HttpClient`, configured by `Mail:Scaleway:*`. Profiles stay off unless a mailer is configured outside Development (R6, R8).
-- [ ] T083 [US5] Add the email routes to `Api/Endpoints/ProfileSettingsEndpoints.cs`, deleting codes in the same transaction as each address change (R3). Add `email` to `GET /api/profile/settings`.
-- [ ] T084 [US3] Add `POST /api/recovery/email-code`, `POST /api/recovery/email`, and `POST /api/recovery/forgotten-id` to `Api/Endpoints/RecoveryEndpoints.cs`, and send the notice after every successful reset.
+- [x] T080 [US3] Add `Profiles/Rules/EmailCode.cs`, `Profiles/Storage/EmailCodeRow.cs` (no address column), and the migration `AddEmailCodes`.
+- [x] T081 [US3] Add `Profiles/Mail/IProfileMailer.cs`, `Profiles/Mail/OutboxMailer.cs`, and the five messages of contracts/api.md "Messages" in `Profiles/Mail/Templates/`, in both languages, each carrying only what that table lists (FR-020, FR-037). In Development only, `OutboxMailer` also writes each message as a file to `.dev-mail/` in the API project's folder, and logs only that it did (R8). Add `.dev-mail/` to `.gitignore`. Register the outbox in `Api.Tests/ProfilesApiFactory.cs`.
+- [x] T082 [US3] Add `Profiles/Mail/ScalewayMailer.cs`, sending through Scaleway Transactional Email's HTTP API with `HttpClient`, configured by `Mail:Scaleway:*`. Profiles stay off unless a mailer is configured outside Development (R6, R8).
+- [x] T083 [US5] Add the email routes to `Api/Endpoints/ProfileSettingsEndpoints.cs`, deleting codes in the same transaction as each address change (R3). Add `email` to `GET /api/profile/settings`.
+- [x] T084 [US3] Add `POST /api/recovery/email-code`, `POST /api/recovery/email`, and `POST /api/recovery/forgotten-id` to `Api/Endpoints/RecoveryEndpoints.cs`, and send the notice after every successful reset.
 - [ ] T085 [US1] Add step 3 to `src/web/src/pages/SetupPage.tsx`; the email ways to `src/web/src/pages/RecoverPage.tsx`; and the email part to `src/web/src/pages/SettingsPage.tsx`, with their texts in `en.ts` and `nb.ts`. The recovery page then also names a verified email in what it takes to get a profile back (`recover.lost`).
-- [ ] T086 [P] Update `specs/007-profiles-and-persistence/quickstart.md` if the mail folder or settings changed while building.
+- [x] T086 [P] Update `specs/007-profiles-and-persistence/quickstart.md` if the mail folder or settings changed while building.
 
 ---
 

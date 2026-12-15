@@ -250,6 +250,41 @@ namespace MathKX.Profiles.Storage.Migrations
                     b.ToTable("deliveries", (string)null);
                 });
 
+            modelBuilder.Entity("MathKX.Profiles.Storage.EmailCodeRow", b =>
+                {
+                    b.Property<Guid>("ProfileId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("profile_id");
+
+                    b.Property<string>("Purpose")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("purpose");
+
+                    b.Property<byte[]>("Digest")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("digest");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at");
+
+                    b.Property<byte[]>("Salt")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("salt");
+
+                    b.Property<short>("WrongTries")
+                        .HasColumnType("smallint")
+                        .HasColumnName("wrong_tries");
+
+                    b.HasKey("ProfileId", "Purpose")
+                        .HasName("pk_email_codes");
+
+                    b.ToTable("email_codes", (string)null);
+                });
+
             modelBuilder.Entity("MathKX.Profiles.Storage.LessonViewRow", b =>
                 {
                     b.Property<Guid>("ProfileId")
@@ -660,6 +695,16 @@ namespace MathKX.Profiles.Storage.Migrations
                         .HasForeignKey("ProfileId", "CheckRunId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .HasConstraintName("fk_deliveries_check_runs_profile_id_check_run_id");
+                });
+
+            modelBuilder.Entity("MathKX.Profiles.Storage.EmailCodeRow", b =>
+                {
+                    b.HasOne("MathKX.Profiles.Storage.Profile", null)
+                        .WithMany()
+                        .HasForeignKey("ProfileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_email_codes_profiles_profile_id");
                 });
 
             modelBuilder.Entity("MathKX.Profiles.Storage.LessonViewRow", b =>

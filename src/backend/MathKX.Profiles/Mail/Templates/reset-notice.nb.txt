@@ -1,0 +1,13 @@
+Subject: Passordet ditt i MathKX er endret
+
+Hei!
+
+Passordet for profilen {learnerId} i MathKX ble endret {time}. Alle enheter som var logget inn på profilen, er logget ut.
+
+Vi sender dette til {address}, fordi det er e-postadressen til profilen.
+
+Var det deg? Da trenger du ikke gjøre noe.
+
+Var det ikke deg? Lag et nytt passord med ID-en og en av gjenopprettingskodene dine. Bytt også passordet til e-postkontoen din.
+
+Hilsen MathKX

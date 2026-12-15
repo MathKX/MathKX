@@ -1,0 +1,13 @@
+Subject: Kode for å lage nytt passord i MathKX
+
+Hei!
+
+Noen ba om å lage et nytt passord for profilen {learnerId} i MathKX. Profilen har {address} som e-postadresse.
+
+Koden er: {code}
+
+Skriv den inn i MathKX innen 15 minutter, sammen med ID-en og det nye passordet.
+
+Var det ikke deg? Da kan du se bort fra denne e-posten. Passordet blir ikke endret uten koden.
+
+Hilsen MathKX

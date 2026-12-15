@@ -1,0 +1,13 @@
+Subject: Your profiles in MathKX
+
+Hello,
+
+Someone asked which profiles in MathKX have {address} as their email address. Here is the ID of each, with a code for a new password:
+
+{profiles}
+
+Sign in with the ID. If you have forgotten the password, you can make a new one with the ID and the code beside it within 15 minutes. Each code works only with its own ID.
+
+Wasn't this you? Then you can ignore this email. Nothing changes without a code.
+
+MathKX

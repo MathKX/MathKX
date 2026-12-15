@@ -207,11 +207,24 @@ public sealed record SetupConfirmRequestDto(string? SetupToken, bool Keep, JsonE
 /// <summary>The answer of a confirmed setup, with what became of the browser's guest work (R12).</summary>
 public sealed record SetupConfirmedDto(string LearnerId, ImportResult Import);
 
-/// <param name="Language">The language of the notice a verified address gets, from slice 6 on (FR-037).</param>
+/// <param name="Language">The language of the notice a verified address gets (FR-037).</param>
 public sealed record RecoveryCodeRequestDto(string? LearnerId, string? RecoveryCode, string? NewPassword, string? Language = null);
 
-/// <summary>The answer of <c>GET /api/profile/settings</c>. Email joins it with slice 6.</summary>
-public sealed record ProfileSettingsDto(string LearnerId, DevicesDto Devices);
+/// <summary>The answer of <c>GET /api/profile/settings</c>.</summary>
+public sealed record ProfileSettingsDto(string LearnerId, EmailDto Email, DevicesDto Devices);
+
+/// <summary>The recovery address: the verified one, and one awaiting its code. Either may be absent.</summary>
+public sealed record EmailDto(string? Verified, string? Pending);
+
+public sealed record EmailRequestDto(string? Address, string? Language = null);
+
+public sealed record EmailVerifyRequestDto(string? Code);
+
+public sealed record ResetCodeByEmailRequestDto(string? LearnerId, string? Language = null);
+
+public sealed record ResetByEmailRequestDto(string? LearnerId, string? EmailCode, string? NewPassword, string? Language = null);
+
+public sealed record ForgottenIdRequestDto(string? Address, string? Language = null);
 
 /// <summary>The signed-in devices: how many, and when each was last used, the latest first. Nothing else about them (FR-012).</summary>
 public sealed record DevicesDto(int Count, IReadOnlyList<DateTimeOffset> LastUsed);

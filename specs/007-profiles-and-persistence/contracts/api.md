@@ -42,7 +42,7 @@
 | --- | --- | --- |
 | `POST /api/recovery/code` | `{ learnerId, recoveryCode, newPassword, language }` | 204; 400 `no-match` for a wrong ID, a used code, or another profile's code alike; 400 `too-short`/`too-common`; 429 |
 | `POST /api/recovery/email-code` | `{ learnerId, language }` | 202 always; sends a reset code if the profile has a verified email (FR-014) |
-| `POST /api/recovery/email` | `{ learnerId, emailCode, newPassword, language }` | 204; 400 `no-match` or `code-expired`; 429 |
+| `POST /api/recovery/email` | `{ learnerId, emailCode, newPassword, language }` | 204; 400 `no-match` for a wrong ID, a wrong code, or no code at all; 400 `code-expired` for a code past its 15 minutes, and at the third wrong try, which deletes it; 429 |
 | `POST /api/recovery/forgotten-id` | `{ address, language }` | 202 always (FR-015) |
 
 - **A successful reset**:
@@ -53,15 +53,16 @@
 - **The browser that completed it** is not signed in, and the app signs in again with the new password.
 - **The new password is checked first**: a refused one uses up neither the code nor a try.
 - **A profile in its deletion grace** answers `no-match`: it is hidden from everything but sign-in (data-model.md).
-- **`forgotten-id`** sends one message to the address, listing every active profile verified with it, each with its own fresh `reset` code (FR-015). The answer is the same whether or not any profile matched.
+- **`forgotten-id`** sends one message to the address, listing every active profile verified with it, each with its own fresh `reset` code (FR-015). The answer is the same whether or not any profile matched. Addresses match without regard to case; the message goes to the address as the profiles have it.
+- **Messages leave after the answer**, from a queue in the service, so the time of an answer does not tell whether a message was sent. Past the send limits (R3), these routes still answer 202 and send nothing.
 
 ## Settings (FR-011, FR-012, FR-018, FR-019, FR-031, FR-033)
 
 | Route | Body | Answer |
 | --- | --- | --- |
-| `GET /api/profile/settings` | — | `{ learnerId, email: { verified?, pending? }, devices: { count, lastUsed: string[] } }`; the devices signed in now, the latest used first. `email` comes with slice 6 |
-| `POST /api/profile/email` | `{ address, language }` | 202; sets `pending_email`, deletes any earlier `verify` code, and sends a new one; the verified address is unchanged (DL-022) |
-| `POST /api/profile/email/verify` | `{ code }` | 200; the pending address becomes the verified one, and any `reset` code sent to the old one is deleted; 400 `no-match` or `code-expired`; after 3 wrong tries, `code-expired` |
+| `GET /api/profile/settings` | — | `{ learnerId, email: { verified?, pending? }, devices: { count, lastUsed: string[] } }`; the devices signed in now, the latest used first. `email` holds only what is set |
+| `POST /api/profile/email` | `{ address, language }` | 202; sets `pending_email`, deletes any earlier `verify` code, and sends a new one; the verified address is unchanged (DL-022); 400 `invalid-email`; 429 `too-many-tries` past the send limits (R3), and nothing changes |
+| `POST /api/profile/email/verify` | `{ code }` | 200; the pending address becomes the verified one, and any `reset` code sent to the old one is deleted; 400 `no-match` for a wrong code; 400 `code-expired` for an expired code, at the third wrong try, or with no code or pending address; 429 |
 | `DELETE /api/profile/email/pending` | — | 204; cancels a pending change and deletes its `verify` code |
 | `DELETE /api/profile/email` | — | 204; removes the verified and any pending address, and deletes every email code of the profile |
 | `POST /api/profile/password` | `{ currentPassword, newPassword }` | 204; ends every other session (FR-011); 400 `no-match`, `too-short`, `too-common`; 429 |

@@ -1,4 +1,5 @@
 using MathKX.Profiles.Account;
+using MathKX.Profiles.Mail;
 using MathKX.Profiles.Record;
 using MathKX.Profiles.Recovery;
 using MathKX.Profiles.Rules;
@@ -56,11 +57,15 @@ public static class ProfilesSetup
         services.AddSingleton<ThrottledTries>();
         services.AddSingleton<DummyPasswordHash>();
         services.AddSingleton<SetupOffers>();
+        services.AddSingleton<EmailSendLimit>();
+        services.AddSingleton<MailQueue>(); // sent by the mailer that AddProfileMail registers
+        services.AddScoped<EmailCodeStore>();
         services.AddScoped<SessionStore>();
         services.AddScoped<SignInService>();
         services.AddScoped<SetupService>();
         services.AddScoped<RecoveryService>();
         services.AddScoped<AccountService>();
+        services.AddScoped<EmailService>();
 
         // These also need the host's content catalog, resolver, and validators.
         services.AddScoped<RecordWriter>();

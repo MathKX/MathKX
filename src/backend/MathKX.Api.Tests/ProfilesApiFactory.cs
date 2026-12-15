@@ -1,4 +1,5 @@
 using DotNet.Testcontainers.Builders;
+using MathKX.Profiles.Mail;
 using MathKX.Profiles.Record;
 using MathKX.Profiles.Sessions;
 using MathKX.Profiles.Setup;
@@ -9,6 +10,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Time.Testing;
 using Npgsql;
@@ -19,7 +21,8 @@ namespace MathKX.Api.Tests;
 /// <summary>
 /// The service with profiles on (specs/007 research R7): a fresh database in this assembly's shared PostgreSQL
 /// container, migrated by the service's own start, and a <see cref="FakeTimeProvider"/>. Use one per test class.
-/// It also counts password checks (FR-006) and can make a setup's confirmation fail part-way (FR-003).
+/// It also counts password checks (FR-006) and can make a setup's confirmation fail part-way (FR-003). Mail goes to
+/// <see cref="Outbox"/> in place of Scaleway, whose settings it gives so that profiles are on, as deployed (R8).
 /// </summary>
 public class ProfilesApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
@@ -27,6 +30,9 @@ public class ProfilesApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     private int _passwordChecks;
 
     public FakeTimeProvider Time { get; } = new(new DateTimeOffset(2026, 12, 1, 8, 0, 0, TimeSpan.Zero));
+
+    /// <summary>Every message the service sent; read it through <see cref="MailAsync"/>.</summary>
+    public OutboxMailer Outbox { get; } = new(NullLogger<OutboxMailer>.Instance);
 
     /// <summary>How many times a password was checked against a hash, a dummy one included.</summary>
     public int PasswordChecks => Volatile.Read(ref _passwordChecks);
@@ -52,7 +58,32 @@ public class ProfilesApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         return await read(scope.ServiceProvider.GetRequiredService<ProfilesDbContext>());
     }
 
+    /// <summary>The messages sent so far, once those the service has queued have gone (they leave after the answer).</summary>
+    public async Task<IReadOnlyList<OutboxEntry>> MailAsync()
+    {
+        var queue = Services.GetRequiredService<MailQueue>();
+        for (var waited = 0; queue.Waiting > 0; waited += 10)
+        {
+            if (waited > 10_000)
+            {
+                throw new TimeoutException("Mail is still waiting to be sent.");
+            }
+
+            await Task.Delay(10);
+        }
+
+        return Outbox.Entries;
+    }
+
+    /// <summary>The messages of one kind sent to an address so far.</summary>
+    public async Task<IReadOnlyList<T>> MailToAsync<T>(string address)
+        where T : ProfileMessage =>
+        [.. (await MailAsync()).Select(entry => entry.Message).OfType<T>().Where(message => message.Address == address)];
+
     Task IAsyncLifetime.DisposeAsync() => DisposeAsync().AsTask();
+
+    /// <summary>Whether a mailer is configured; without one, profiles stay off outside Development (R8).</summary>
+    protected virtual bool HasMailer => true;
 
     /// <summary>Whether the service trusts <c>X-Forwarded-For</c> and <c>X-Forwarded-Proto</c>, as behind App Service.</summary>
     protected virtual bool TrustsProxy => true;
@@ -63,8 +94,16 @@ public class ProfilesApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseEnvironment("Production");
         builder.UseSetting("ConnectionStrings:Profiles", _connectionString);
         builder.UseSetting("Proxy:TrustForwardedHeaders", TrustsProxy ? "true" : "false");
+        if (HasMailer)
+        {
+            builder.UseSetting("Mail:Scaleway:SecretKey", "not-a-key");
+            builder.UseSetting("Mail:Scaleway:ProjectId", "not-a-project");
+            builder.UseSetting("Mail:Scaleway:FromAddress", "noreply@mathkx.example");
+        }
+
         builder.ConfigureTestServices(services =>
         {
+            services.Replace(ServiceDescriptor.Singleton<IProfileMailer>(Outbox));
             services.Replace(ServiceDescriptor.Singleton<TimeProvider>(Time));
             services.Replace(ServiceDescriptor.Scoped<IPasswordHasher<Profile>>(provider =>
                 new CountingPasswordHasher(new PasswordHasher<Profile>(provider.GetRequiredService<IOptions<PasswordHasherOptions>>()), this)));

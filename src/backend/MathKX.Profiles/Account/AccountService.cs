@@ -6,8 +6,11 @@ using Microsoft.EntityFrameworkCore;
 
 namespace MathKX.Profiles.Account;
 
-/// <summary>What settings shows. <see cref="LastUsed"/> has one time for each signed-in device, the latest first (FR-012).</summary>
-public sealed record AccountSettings(string LearnerId, IReadOnlyList<DateTimeOffset> LastUsed);
+/// <summary>
+/// What settings shows. <see cref="LastUsed"/> has one time for each signed-in device, the latest first (FR-012). The
+/// pending address is left out once it is 7 days old (FR-019).
+/// </summary>
+public sealed record AccountSettings(string LearnerId, string? VerifiedEmail, string? PendingEmail, IReadOnlyList<DateTimeOffset> LastUsed);
 
 /// <summary>What became of a change that asks for the current password.</summary>
 public abstract record AccountOutcome
@@ -40,8 +43,11 @@ public sealed class AccountService(
 {
     public async Task<AccountSettings?> ReadAsync(Guid profileId, CancellationToken cancellationToken = default)
     {
-        var learnerId = await db.Users.Where(p => p.Id == profileId).Select(p => p.UserName).SingleOrDefaultAsync(cancellationToken);
-        if (learnerId is null)
+        var profile = await db.Users
+            .Where(p => p.Id == profileId)
+            .Select(p => new { p.UserName, p.VerifiedEmail, p.PendingEmail, p.PendingEmailSince })
+            .SingleOrDefaultAsync(cancellationToken);
+        if (profile?.UserName is null)
         {
             return null;
         }
@@ -50,7 +56,9 @@ public sealed class AccountService(
         var now = time.GetUtcNow();
         var rows = await db.Sessions.AsNoTracking().Where(s => s.ProfileId == profileId).ToListAsync(cancellationToken);
         return new AccountSettings(
-            learnerId,
+            profile.UserName,
+            profile.VerifiedEmail,
+            EmailAddress.PendingStands(profile.PendingEmailSince, now) ? profile.PendingEmail : null,
             [.. rows.Where(row => SessionLifetime.IsAlive(row, now)).Select(row => row.LastUsedAt).OrderDescending()]);
     }
 

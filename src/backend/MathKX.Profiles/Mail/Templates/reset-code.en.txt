@@ -1,0 +1,13 @@
+Subject: Your code for a new password in MathKX
+
+Hello,
+
+Someone asked to make a new password for the profile {learnerId} in MathKX. The profile has {address} as its email address.
+
+The code is: {code}
+
+Type it in MathKX within 15 minutes, with the ID and the new password.
+
+Wasn't this you? Then you can ignore this email. The password does not change without the code.
+
+MathKX
