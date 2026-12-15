@@ -187,6 +187,9 @@ export const OFFERED_ID = "MKX-7K3P9QXD";
 /** The ten recovery codes the fake's setup makes, in the service's form: two groups of five from its alphabet. */
 export const RECOVERY_CODES = [..."23456789AB"].map((symbol) => `ABCD${symbol}-EFGH${symbol}`);
 
+/** The code in every email the fake's service sends. */
+export const EMAIL_CODE = "246810";
+
 /** The repository's own lesson files, so component tests render the real lesson. */
 export function lessonMarkdown(lang: string): string {
   // A path, not `new URL(…, import.meta.url)`: Vite would turn that into an asset import outside its root.
@@ -199,7 +202,7 @@ const isBothSides = (definitionId: string) => definitionId.startsWith("algebra.b
 const isEquation = (definitionId: string) => definitionId.startsWith("algebra.one-step.") && !isProduct(definitionId);
 const isMissingPart = (definitionId: string) => definitionId.startsWith("numbers.number-bonds.");
 
-type Method = "getSkill" | "getInstance" | "getStep" | "validate" | "getLessonContent" | "getVisualSteps" | "getTenFrameExplorer" | "getBalanceExplorer" | "getSharingExplorer" | "getTwoStepExplorer" | "getBothSidesExplorer" | "getAnswer" | "getChecks" | "getSession" | "signOut" | "getRecord" | "sendWrites" | "submitAnswer" | "savePracticeState" | "saveCheckResume" | "importGuest" | "resetByCode" | "getSettings" | "changePassword" | "newRecoveryCodes" | "endAllSessions";
+type Method = "getSkill" | "getInstance" | "getStep" | "validate" | "getLessonContent" | "getVisualSteps" | "getTenFrameExplorer" | "getBalanceExplorer" | "getSharingExplorer" | "getTwoStepExplorer" | "getBothSidesExplorer" | "getAnswer" | "getChecks" | "getSession" | "signOut" | "getRecord" | "sendWrites" | "submitAnswer" | "savePracticeState" | "saveCheckResume" | "importGuest" | "resetByCode" | "getSettings" | "changePassword" | "newRecoveryCodes" | "endAllSessions" | "sendResetCode" | "resetByEmail" | "sendForgottenIds" | "requestEmail" | "verifyEmail" | "cancelPendingEmail" | "removeEmail";
 
 /** Test controls: hold a method's responses until released, or make it fail, to drive timing and failure cases. */
 export interface FakeControls {
@@ -212,6 +215,8 @@ export interface FakeControls {
   refuse: Map<Method, [status: number, code: string]>;
   /** When each signed-in device was last used, the latest first. */
   devices: string[];
+  /** The signed-in learner's recovery address, and one that waits for its code. */
+  email: { verified?: string; pending?: string };
   /** What the service keeps of the signed-in learner's record: the same on every device, and after a reload. */
   record: FakeRecord;
   /** The session ends on the service, as when it expires or is signed out elsewhere; `signInAs` starts another. */
@@ -238,10 +243,12 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
   const lessonFor = (id: string): LessonDetail =>
     id === lesson.id ? lesson : { ...lesson, id, titles: { nb: id, en: id } };
   const held = new Set<Method>();
-  const waiting: Record<Method, (() => void)[]> = { getSkill: [], getInstance: [], getStep: [], validate: [], getLessonContent: [], getVisualSteps: [], getTenFrameExplorer: [], getBalanceExplorer: [], getSharingExplorer: [], getTwoStepExplorer: [], getBothSidesExplorer: [], getAnswer: [], getChecks: [], getSession: [], signOut: [], getRecord: [], sendWrites: [], submitAnswer: [], savePracticeState: [], saveCheckResume: [], importGuest: [], resetByCode: [], getSettings: [], changePassword: [], newRecoveryCodes: [], endAllSessions: [] };
+  const waiting: Record<Method, (() => void)[]> = { getSkill: [], getInstance: [], getStep: [], validate: [], getLessonContent: [], getVisualSteps: [], getTenFrameExplorer: [], getBalanceExplorer: [], getSharingExplorer: [], getTwoStepExplorer: [], getBothSidesExplorer: [], getAnswer: [], getChecks: [], getSession: [], signOut: [], getRecord: [], sendWrites: [], submitAnswer: [], savePracticeState: [], saveCheckResume: [], importGuest: [], resetByCode: [], getSettings: [], changePassword: [], newRecoveryCodes: [], endAllSessions: [], sendResetCode: [], resetByEmail: [], sendForgottenIds: [], requestEmail: [], verifyEmail: [], cancelPendingEmail: [], removeEmail: [] };
   const fail = new Set<Method>();
   const refuse: FakeControls["refuse"] = new Map();
   const devices = ["2026-12-14T09:00:00Z"];
+  const email: FakeControls["email"] = {};
+  let wrongCodes = 3; // none was sent yet
   const gate = async (method: Method) => {
     const refusal = refuse.get(method);
     if (refusal) {
@@ -462,6 +469,7 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
     fail,
     refuse,
     devices,
+    email,
     record,
     expire: () => {
       signedIn = null;
@@ -475,9 +483,43 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
       await gate("resetByCode");
       if (signedIn?.learnerId === learnerId) signedIn = null;
     },
+    resetByEmail: async (learnerId, _emailCode, _newPassword, language) => {
+      calls.push(`resetByEmail ${learnerId} ${language}`);
+      await gate("resetByEmail");
+      if (signedIn?.learnerId === learnerId) signedIn = null;
+    },
+    sendResetCode: async (learnerId, language) => {
+      calls.push(`sendResetCode ${learnerId} ${language}`);
+      await gate("sendResetCode");
+    },
+    sendForgottenIds: async (address, language) => {
+      calls.push(`sendForgottenIds ${address} ${language}`);
+      await gate("sendForgottenIds");
+    },
+    requestEmail: async (learnerId, address, language) => {
+      await callAs(learnerId, "requestEmail", `requestEmail ${address} ${language}`);
+      email.pending = address;
+      wrongCodes = 0;
+    },
+    verifyEmail: async (learnerId, code) => {
+      await callAs(learnerId, "verifyEmail");
+      if (!email.pending || wrongCodes >= 3) throw new ApiError(400, "code-expired", "Refused.");
+      if (code !== EMAIL_CODE) throw new ApiError(400, ++wrongCodes >= 3 ? "code-expired" : "no-match", "Refused.");
+      email.verified = email.pending;
+      delete email.pending;
+    },
+    cancelPendingEmail: async (learnerId) => {
+      await callAs(learnerId, "cancelPendingEmail");
+      delete email.pending;
+    },
+    removeEmail: async (learnerId) => {
+      await callAs(learnerId, "removeEmail");
+      delete email.verified;
+      delete email.pending;
+    },
     getSettings: async () => {
       await profileCall("getSettings", "getSettings");
-      return { learnerId: signedIn!.learnerId, devices: { count: devices.length, lastUsed: [...devices] } };
+      return { learnerId: signedIn!.learnerId, email: { ...email }, devices: { count: devices.length, lastUsed: [...devices] } };
     },
     changePassword: async (learnerId) => {
       await callAs(learnerId, "changePassword");

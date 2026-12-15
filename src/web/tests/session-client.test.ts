@@ -64,6 +64,10 @@ describe("the session client", () => {
       () => api.endAllSessions("MKX-7K3P9QXD"),
       () => api.changePassword("MKX-7K3P9QXD", "plumtreeriver", "orchardlantern"),
       () => api.newRecoveryCodes("MKX-7K3P9QXD", "plumtreeriver"),
+      () => api.requestEmail("MKX-7K3P9QXD", "kari@example.no", "nb"),
+      () => api.verifyEmail("MKX-7K3P9QXD", "246810"),
+      () => api.cancelPendingEmail("MKX-7K3P9QXD"),
+      () => api.removeEmail("MKX-7K3P9QXD"),
     ];
 
     for (const call of all) await expect(call()).rejects.toMatchObject({ status: 400, code: "csrf" });
@@ -74,6 +78,42 @@ describe("the session client", () => {
     session = { signedIn: true, learnerId: "MKX-7K3P9QXD" }; // theirs again: the old token is not held against them
     await api.changePassword("MKX-7K3P9QXD", "plumtreeriver", "orchardlantern");
     expect(calls.at(-1)).toBe("POST /api/profile/password token");
+  });
+
+  it("takes the service's empty answers to the email calls, and puts nothing about the learner in an address", async () => {
+    const session = { profiles: "available", signedIn: true, learnerId: "MKX-7K3P9QXD", csrf: "token" };
+    // As the service answers: 202 to what sends a message, 200 to a right code, and 204 to the rest, none with a body.
+    const calls = serve((call) => (call.startsWith("GET") ? { status: 200, body: session } : { status: call.endsWith("/verify") ? 200 : call.startsWith("DELETE") || call.endsWith("/recovery/email") ? 204 : 202 }));
+    const api = await client();
+
+    await api.sendResetCode("MKX-7K3P9QXD", "nb");
+    await api.sendForgottenIds("kari@example.no", "nb");
+    await api.resetByEmail("MKX-7K3P9QXD", "246810", "orchardlantern", "nb");
+    await api.requestEmail("MKX-7K3P9QXD", "kari@example.no", "nb");
+    await api.verifyEmail("MKX-7K3P9QXD", "246810");
+    await api.cancelPendingEmail("MKX-7K3P9QXD");
+    await api.removeEmail("MKX-7K3P9QXD");
+
+    expect(calls).toEqual([
+      "GET /api/session",
+      "POST /api/recovery/email-code token",
+      "POST /api/recovery/forgotten-id token",
+      "POST /api/recovery/email token",
+      "GET /api/session", // a reset ends sessions, so the token may be another's
+      "POST /api/profile/email token",
+      "POST /api/profile/email/verify token",
+      "DELETE /api/profile/email/pending token",
+      "DELETE /api/profile/email token",
+    ]);
+  });
+
+  it("fails when an answer that should say something is empty", async () => {
+    const session = { profiles: "available", signedIn: true, learnerId: "MKX-7K3P9QXD", csrf: "token" };
+    serve((call) => ({ status: 200, ...(call === "GET /api/session" ? { body: session } : {}) }));
+    const api = await client();
+
+    await expect(api.getSettings()).rejects.toThrow();
+    await expect(api.newRecoveryCodes("MKX-7K3P9QXD", "plumtreeriver")).rejects.toThrow();
   });
 
   it("fetches one new token after a 401, but none after a sign-in that does not match", async () => {

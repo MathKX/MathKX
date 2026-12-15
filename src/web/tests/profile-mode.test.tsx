@@ -683,6 +683,26 @@ describe("signing out", () => {
     expect(window.location.pathname).toBe("/");
     expect(within(second.container).queryByTestId("record-page")).toBeNull();
   });
+
+  it("leaves nothing of the recovery address in a tab with the settings open (SC-005)", async () => {
+    const api = signedIn();
+    const addresses = ["a-recovery-address@example.no", "a-waiting-address@example.no"];
+    api.email.verified = addresses[0]!;
+    api.email.pending = addresses[1]!;
+    window.history.replaceState(null, "", "/settings");
+    const first = render(<App api={api} initialPath="/record" />);
+    const second = render(<App api={api} initialPath="/settings" />);
+    await within(second.container).findByTestId("email-pending");
+    for (const address of addresses) expect(second.container.textContent).toContain(address);
+    fireEvent.change(within(second.container).getByTestId("email-code"), { target: { value: "135790" } });
+
+    fireEvent.click(await within(first.container).findByTestId("sign-out"));
+
+    for (const tab of [first, second]) await within(tab.container).findByRole("link", { name: "Sign in" });
+    const everything = `${document.documentElement.outerHTML}\n${storages()}\n${window.location.href}`;
+    for (const gone of [...addresses, "135790", ID]) expect(everything).not.toContain(gone);
+    expect(within(second.container).queryByTestId("settings-page")).toBeNull();
+  });
 });
 
 describe("a tab that is seen again", () => {

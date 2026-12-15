@@ -1,21 +1,22 @@
-// A signed-in learner's recovery codes, password, and devices (specs/007 contracts/app.md "Settings"; US5 scenarios 3 to 5,
-// FR-010 to FR-013; T070).
+// A signed-in learner's recovery address, recovery codes, password, and devices (specs/007 contracts/app.md "Settings";
+// US5 scenarios 1 to 5, FR-010 to FR-013, FR-018, FR-019; T070, T079).
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { App } from "../src/App";
 import { LANGUAGE_KEY } from "../src/state/storage";
-import { createFakeApi, RECOVERY_CODES } from "./fakeApi";
+import { createFakeApi, EMAIL_CODE, RECOVERY_CODES } from "./fakeApi";
 
 const ID = "MKX-7K3P9QXD";
 const OTHER = "MKX-22222222";
 const PASSWORD = "plumtreeriver";
 const NEW_PASSWORD = "orchardlantern";
 
-async function openSettings(devices: string[] = ["2026-12-14T09:00:00Z"]) {
+async function openSettings(devices: string[] = ["2026-12-14T09:00:00Z"], email: { verified?: string; pending?: string } = {}) {
   window.localStorage.setItem(LANGUAGE_KEY, "en");
   const api = createFakeApi({ profiles: { learnerId: ID } });
   api.devices.splice(0, 1, ...devices);
+  Object.assign(api.email, email);
   const view = render(<App api={api} initialPath="/settings" />);
   const user = userEvent.setup();
   await screen.findByTestId("devices-count");
@@ -34,6 +35,265 @@ async function changePassword(user: ReturnType<typeof userEvent.setup>) {
 }
 
 const everythingKept = () => JSON.stringify(window.localStorage) + JSON.stringify(window.sessionStorage) + window.location.href;
+
+const ADDRESS = "kari@example.no";
+const NEW_ADDRESS = "kari.ny@example.no";
+const openWithEmail = (email: { verified?: string; pending?: string }) => openSettings(undefined, email);
+
+async function sendCode(user: ReturnType<typeof userEvent.setup>, address: string) {
+  const field = screen.getByTestId("email-address");
+  await user.clear(field);
+  await user.type(field, address);
+  await user.click(screen.getByRole("button", { name: "Send code" }));
+}
+
+async function confirm(user: ReturnType<typeof userEvent.setup>, code = EMAIL_CODE) {
+  await user.clear(await screen.findByLabelText("Code from the email"));
+  await user.type(screen.getByLabelText("Code from the email"), code);
+  await user.click(screen.getByRole("button", { name: "Confirm" }));
+}
+
+/** What was done is said, and has the focus, because the button that did it may be gone. */
+async function expectSaid(text: string) {
+  await waitFor(() => expect(screen.getByTestId("email-said").textContent).toBe(text));
+  expect(document.activeElement).toBe(screen.getByTestId("email-said"));
+}
+
+describe("the recovery address", () => {
+  it("is added once its code is typed, and says who could use it", async () => {
+    const { api, user } = await openSettings();
+    expect(screen.getByTestId("settings-page").textContent).toContain("Anyone who can read the email sent to the address can take over the profile.");
+    expect(screen.queryByTestId("email-remove")).toBeNull();
+
+    await sendCode(user, ` ${ADDRESS} `);
+
+    await expectSaid(`We have sent a code to ${ADDRESS}.`);
+    expect(api.calls).toContain(`requestEmail ${ADDRESS} en`);
+    expect(screen.getByTestId("email-pending").textContent).toBe(`${ADDRESS} is not confirmed yet. Type the code we sent to it.`);
+    expect(screen.queryByTestId("email-verified")).toBeNull();
+
+    await confirm(user);
+
+    await expectSaid("The email address is confirmed.");
+    expect(screen.getByTestId("email-verified").textContent).toBe(`Your recovery address is ${ADDRESS}.`);
+    expect(screen.queryByLabelText("Code from the email")).toBeNull();
+    expect(everythingKept()).not.toMatch(new RegExp(`${ADDRESS}|${EMAIL_CODE}`));
+  });
+
+  it("is refused at its field when it is not an address", async () => {
+    const { api, user } = await openSettings();
+    api.refuse.set("requestEmail", [400, "invalid-email"]);
+
+    await sendCode(user, "kari");
+
+    await waitFor(() => expect(screen.getByTestId("email-address-alert").textContent).toBe("Write a whole email address, like name@example.com."));
+    expect(document.activeElement).toBe(screen.getByLabelText("Email address"));
+    expect(screen.queryByTestId("email-said")).toBeNull();
+  });
+
+  it("can be corrected on the code screen, or left out", async () => {
+    const { api, user } = await openSettings();
+    await sendCode(user, "kari@example.n");
+    await user.click(await screen.findByRole("button", { name: "Change the address" }));
+    const field = screen.getByLabelText("Email address") as HTMLInputElement;
+    expect(field.value).toBe("kari@example.n");
+    expect(document.activeElement).toBe(field);
+
+    await sendCode(user, ADDRESS);
+    await expectSaid(`We have sent a code to ${ADDRESS}.`);
+
+    await user.click(screen.getByRole("button", { name: "Continue without email" }));
+    await expectSaid("No email address was added.");
+    expect(api.email).toEqual({});
+    expect((screen.getByLabelText("Email address") as HTMLInputElement).value).toBe(ADDRESS);
+  });
+
+  it("takes a new code after three wrong ones", async () => {
+    const { user } = await openSettings();
+    await sendCode(user, ADDRESS);
+    const alert = () => screen.getByTestId("email-code-alert").textContent;
+    for (const text of ["That code is not right.", "That code is not right.", "That code no longer works. Send a new one."]) {
+      await confirm(user, "111111");
+      await waitFor(() => expect(alert()).toBe(text));
+      expect(document.activeElement).toBe(screen.getByLabelText("Code from the email"));
+    }
+
+    await confirm(user); // the right code, too late
+    await waitFor(() => expect(alert()).toBe("That code no longer works. Send a new one."));
+    expect(screen.queryByTestId("email-verified")).toBeNull();
+
+    await user.click(screen.getByRole("button", { name: "Send a new code" }));
+    await expectSaid(`We have sent a new code to ${ADDRESS}. The old one no longer works.`);
+    expect((screen.getByLabelText("Code from the email") as HTMLInputElement).value).toBe("");
+    expect(alert()).toBe("");
+    await confirm(user);
+    await expectSaid("The email address is confirmed.");
+  });
+
+  it("stays in use while a new one waits, and after the change is dropped", async () => {
+    const { api, user } = await openWithEmail({ verified: ADDRESS });
+    await user.click(screen.getByRole("button", { name: "Change the address" }));
+    expect((screen.getByLabelText("New email address") as HTMLInputElement).value).toBe("");
+    await sendCode(user, NEW_ADDRESS);
+
+    await expectSaid(`We have sent a code to ${NEW_ADDRESS}.`);
+    expect(screen.getByTestId("email-verified").textContent).toContain(ADDRESS);
+    expect(screen.getByTestId("email-pending").textContent).toContain("Until then, the old address still works.");
+
+    await user.click(screen.getByRole("button", { name: "Keep the old address" }));
+    await expectSaid("The new address is not used. You keep the old one.");
+    expect(api.email).toEqual({ verified: ADDRESS });
+    expect(screen.queryByTestId("email-pending")).toBeNull();
+  });
+
+  it("is replaced by the new one once its code is typed", async () => {
+    const { user } = await openWithEmail({ verified: ADDRESS });
+    await user.click(screen.getByRole("button", { name: "Change the address" }));
+    await sendCode(user, NEW_ADDRESS);
+    await confirm(user);
+    await expectSaid("The email address is confirmed.");
+    expect(screen.getByTestId("email-verified").textContent).toBe(`Your recovery address is ${NEW_ADDRESS}.`);
+  });
+
+  it("still waits for its code when the page is opened again", async () => {
+    await openWithEmail({ pending: ADDRESS });
+    expect(screen.getByTestId("email-pending").textContent).toContain(ADDRESS);
+    expect(screen.getByLabelText("Code from the email")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Send a new code" })).toBeTruthy();
+  });
+
+  it("is removed only after the learner was told what they lose", async () => {
+    const { api, user } = await openWithEmail({ verified: ADDRESS, pending: NEW_ADDRESS });
+    await user.click(screen.getByRole("button", { name: "Remove the address" }));
+
+    const panel = screen.getByTestId("email-remove-panel");
+    expect(document.activeElement).toBe(panel);
+    expect(panel.textContent).toContain("You can then only get back in with your ID and a recovery code. If you lose your ID, the profile cannot be recovered.");
+    expect(api.calls).not.toContain("removeEmail");
+
+    await user.click(within(panel).getByRole("button", { name: "Keep the address" }));
+    expect(api.calls).not.toContain("removeEmail");
+    expect(document.activeElement).toBe(screen.getByRole("heading", { name: "Recovery email" }));
+
+    await user.click(screen.getByRole("button", { name: "Remove the address" }));
+    await user.click(within(screen.getByTestId("email-remove-panel")).getByRole("button", { name: "Remove the address" }));
+    await expectSaid("The email address is removed.");
+    expect(api.email).toEqual({});
+    expect(document.body.textContent).not.toContain(ADDRESS);
+  });
+
+  it("tells too many sends from too many wrong codes", async () => {
+    const { api, user } = await openWithEmail({ pending: ADDRESS });
+    api.refuse.set("requestEmail", [429, "too-many-tries"]);
+    await user.click(screen.getByRole("button", { name: "Send a new code" }));
+    expect((await screen.findByTestId("email-error")).textContent).toBe("Too many codes have been sent. Wait an hour, then try again.");
+
+    api.refuse.set("verifyEmail", [429, "too-many-tries"]);
+    await confirm(user);
+    await waitFor(() => expect(screen.getByTestId("email-error").textContent).toBe("Too many tries. Wait a minute, then try again."));
+  });
+
+  it("shows how it is now when the answer was lost after the change was made", async () => {
+    const { api, user } = await openSettings();
+    await sendCode(user, ADDRESS);
+    const verify = api.verifyEmail.bind(api);
+    api.verifyEmail = async (...call) => {
+      await verify(...call);
+      throw new TypeError("no answer");
+    };
+
+    await confirm(user);
+
+    expect((await screen.findByTestId("email-error")).textContent).toContain("There was no answer, so the change may have been made.");
+    expect(screen.getByTestId("email-verified").textContent).toContain(ADDRESS);
+  });
+
+  it("asks for the code, and not for another send, when only the answer to a change was lost", async () => {
+    for (const reload of [false, true]) {
+      const { api, user, unmount } = await openWithEmail({ verified: ADDRESS });
+      const request = api.requestEmail.bind(api);
+      api.requestEmail = async (...call) => {
+        await request(...call);
+        throw new TypeError("no answer");
+      };
+      if (reload) api.fail.add("getSettings"); // and then the settings have none either, until they are asked for again
+      await user.click(screen.getByRole("button", { name: "Change the address" }));
+      await sendCode(user, NEW_ADDRESS);
+      if (reload) {
+        await screen.findByTestId("email-failed");
+        api.fail.clear();
+        await user.click(screen.getByTestId("email-retry"));
+      }
+
+      await screen.findByLabelText("Code from the email");
+      expect(screen.getByTestId("email-error").textContent).toContain("There was no answer");
+      expect(screen.queryByTestId("email-address")).toBeNull();
+      await confirm(user);
+      await expectSaid("The email address is confirmed.");
+      expect(api.calls.filter((call) => call.startsWith("requestEmail"))).toHaveLength(1);
+      unmount();
+    }
+  });
+
+  it("stays in the form when the change was not made", async () => {
+    const { api, user } = await openWithEmail({ verified: ADDRESS });
+    await user.click(screen.getByRole("button", { name: "Change the address" }));
+    api.fail.add("requestEmail");
+
+    await sendCode(user, NEW_ADDRESS);
+
+    await screen.findByTestId("email-error");
+    expect((screen.getByLabelText("New email address") as HTMLInputElement).value).toBe(NEW_ADDRESS);
+  });
+
+  it("does not say that the old one is kept when another tab has confirmed the new one", async () => {
+    const { api, user } = await openWithEmail({ verified: ADDRESS, pending: NEW_ADDRESS });
+    api.email.verified = NEW_ADDRESS;
+    delete api.email.pending;
+
+    await user.click(screen.getByRole("button", { name: "Keep the old address" }));
+
+    await expectSaid("No new address is waiting for a code.");
+    expect(screen.getByTestId("email-verified").textContent).toBe(`Your recovery address is ${NEW_ADDRESS}.`);
+  });
+
+  it("claims nothing about the address when neither the change nor the settings had an answer", async () => {
+    const { api, user } = await openWithEmail({ verified: ADDRESS });
+    await user.click(screen.getByRole("button", { name: "Remove the address" }));
+    api.fail.add("removeEmail").add("getSettings");
+    await user.click(screen.getByTestId("email-remove-yes"));
+
+    await screen.findByTestId("email-failed");
+    expect(screen.getByTestId("email-error").textContent).toContain("There was no answer");
+    expect(screen.queryByTestId("email-verified")).toBeNull();
+
+    api.fail.clear();
+    await user.click(screen.getByTestId("email-retry"));
+    await waitFor(() => expect(screen.queryByTestId("email-failed")).toBeNull());
+  });
+
+  it("is not changed on another learner's profile when another tab signed them in", async () => {
+    const { api, user } = await openSettings();
+    api.signInAs(OTHER);
+
+    await sendCode(user, ADDRESS);
+
+    await waitFor(() => expect(window.location.pathname).toBe("/"));
+    expect(api.email).toEqual({});
+  });
+
+  it("is written in the language of the page, and keeps what was typed across a switch", async () => {
+    const { api, user } = await openSettings();
+    await user.type(screen.getByLabelText("Email address"), ADDRESS);
+    await user.click(screen.getByTestId("lang-nb"));
+    expect((screen.getByLabelText("E-postadresse") as HTMLInputElement).value).toBe(ADDRESS);
+
+    await user.click(screen.getByRole("button", { name: "Send kode" }));
+
+    await expectSaid(`Vi har sendt en kode til ${ADDRESS}.`);
+    expect(api.calls).toContain(`requestEmail ${ADDRESS} nb`);
+  });
+});
 
 describe("new recovery codes", () => {
   afterEach(() => vi.restoreAllMocks());

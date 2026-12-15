@@ -38,11 +38,17 @@ let csrfToken: string | null = null;
 /** Whose session that token belongs to; null when nobody was signed in. */
 let csrfLearner: string | null = null;
 
+/** `empty`: a success has no body, whatever its status. Elsewhere a missing body is a failure, as a 204 is the only answer without one. */
+interface Call extends RequestInit {
+  empty?: boolean;
+}
+const EMPTY: Call = { empty: true };
+
 /** `renewOn401` is false for the session call itself, which would otherwise ask for itself again without end. */
-async function request<T>(input: string, init?: RequestInit, renewOn401 = true): Promise<T> {
+async function request<T>(input: string, { empty = false, ...init }: Call = {}, renewOn401 = true): Promise<T> {
   let response: Response;
   try {
-    response = await fetch(input, { ...init, headers: { accept: "application/json", ...(init?.headers ?? {}) } });
+    response = await fetch(input, { ...init, headers: { accept: "application/json", ...(init.headers ?? {}) } });
   } catch (error) {
     throw new ApiError(0, "unreachable", error instanceof Error ? error.message : String(error));
   }
@@ -63,7 +69,7 @@ async function request<T>(input: string, init?: RequestInit, renewOn401 = true):
     if (renewOn401 && response.status === 401 && code !== "no-match") void renewToken();
     throw new ApiError(response.status, code, detail, extensions);
   }
-  if (response.status === 204) return undefined as T;
+  if (empty || response.status === 204) return undefined as T;
   return (await response.json()) as T;
 }
 
@@ -88,7 +94,7 @@ async function renewToken(): Promise<void> {
 }
 
 /** A state-changing profile call: JSON, with the anti-forgery header, fetching a token first when there is none. */
-async function send<T>(method: "POST" | "PUT" | "DELETE", input: string, body?: unknown, init?: RequestInit): Promise<T> {
+async function send<T>(method: "POST" | "PUT" | "DELETE", input: string, body?: unknown, init?: Call): Promise<T> {
   if (csrfToken === null) await refreshSession(init?.signal); // within the call's own deadline
   return request<T>(input, {
     ...init,
@@ -102,7 +108,7 @@ async function send<T>(method: "POST" | "PUT" | "DELETE", input: string, body?: 
  * As `send`, but only in this learner's session. Another tab can have signed in someone else, and a token fetched since
  * then is valid for them: without this, a change to one profile could be made to another.
  */
-async function sendAs<T>(learnerId: string, method: "POST" | "PUT" | "DELETE", input: string, body?: unknown, init?: RequestInit): Promise<T> {
+async function sendAs<T>(learnerId: string, method: "POST" | "PUT" | "DELETE", input: string, body?: unknown, init?: Call): Promise<T> {
   if (csrfToken === null || csrfLearner !== learnerId) await refreshSession(init?.signal); // a save waits no longer for it
   if (csrfLearner === null) throw new ApiError(401, "signed-out", "Signed out.");
   if (csrfLearner !== learnerId) throw new ApiError(400, "csrf", "Another learner is signed in.");
@@ -172,9 +178,23 @@ export const practiceApi: PracticeApi = {
     await send<void>("POST", "/api/recovery/code", { learnerId, recoveryCode, newPassword, language });
     await renewToken(); // this browser's session may have been one of those that ended
   },
+  async sendResetCode(learnerId, language) {
+    await send<void>("POST", "/api/recovery/email-code", { learnerId, language }, EMPTY);
+  },
+  async resetByEmail(learnerId, emailCode, newPassword, language) {
+    await send<void>("POST", "/api/recovery/email", { learnerId, emailCode, newPassword, language });
+    await renewToken(); // as above
+  },
+  async sendForgottenIds(address, language) {
+    await send<void>("POST", "/api/recovery/forgotten-id", { address, language }, EMPTY);
+  },
   getSettings: () => request<ProfileSettingsDto>("/api/profile/settings"),
   changePassword: (learnerId, currentPassword, newPassword) => sendAs<void>(learnerId, "POST", "/api/profile/password", { currentPassword, newPassword }),
   newRecoveryCodes: (learnerId, password) => sendAs<{ recoveryCodes: string[] }>(learnerId, "POST", "/api/profile/recovery-codes", { password }),
+  requestEmail: (learnerId, address, language) => sendAs<void>(learnerId, "POST", "/api/profile/email", { address, language }, EMPTY),
+  verifyEmail: (learnerId, code) => sendAs<void>(learnerId, "POST", "/api/profile/email/verify", { code }, EMPTY),
+  cancelPendingEmail: (learnerId) => sendAs<void>(learnerId, "DELETE", "/api/profile/email/pending"),
+  removeEmail: (learnerId) => sendAs<void>(learnerId, "DELETE", "/api/profile/email"),
   async endAllSessions(learnerId) {
     await sendAs<void>(learnerId, "POST", "/api/profile/sessions/end-all");
     await renewToken();

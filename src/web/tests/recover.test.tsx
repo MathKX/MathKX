@@ -1,21 +1,22 @@
-// "I forgot my password" (specs/007 contracts/app.md "Recovery"; US3 scenarios 1, 5, and 6; T069).
+// "I forgot my password or ID" (specs/007 contracts/app.md "Recovery"; US3 scenarios 1 to 3, 5, and 6; T069, T079).
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { App } from "../src/App";
 import { LANGUAGE_KEY } from "../src/state/storage";
-import { createFakeApi, RECOVERY_CODES } from "./fakeApi";
+import { createFakeApi, EMAIL_CODE, RECOVERY_CODES } from "./fakeApi";
 
 const ID = "MKX-7K3P9QXD";
 const CODE = RECOVERY_CODES[0]!;
 const NEW_PASSWORD = "orchardlantern";
+const ADDRESS = "kari@example.no";
 
 async function openRecover(api = createFakeApi({ profiles: "guest" })) {
   window.localStorage.setItem(LANGUAGE_KEY, "en");
   render(<App api={api} initialPath="/sign-in" />);
   const user = userEvent.setup();
-  await user.click(await screen.findByRole("link", { name: "I forgot my password" }));
-  await screen.findByRole("heading", { level: 1, name: "Forgotten password" });
+  await user.click(await screen.findByRole("link", { name: "I forgot my password or ID" }));
+  await screen.findByRole("heading", { level: 1, name: "Forgotten password or ID" });
   return { api, user };
 }
 
@@ -98,8 +99,8 @@ describe("a forgotten password", () => {
 
   it("tells a learner who has neither the plain truth, and never that anyone can help", async () => {
     for (const [language, summary, truth] of [
-      ["en", "I don't have the ID or a code", "Then the profile cannot be recovered."],
-      ["nb", "Jeg mangler ID-en eller en kode", "Da kan ikke profilen hentes tilbake."],
+      ["en", "I have none of these", "Then the profile cannot be recovered. It takes the ID and a recovery code, or a confirmed email address"],
+      ["nb", "Jeg har ikke noe av dette", "Da kan ikke profilen hentes tilbake. Du trenger ID-en og en gjenopprettingskode, eller en bekreftet e-postadresse"],
     ] as const) {
       window.localStorage.setItem(LANGUAGE_KEY, language);
       const { unmount } = render(<App api={createFakeApi({ profiles: "guest" })} initialPath="/sign-in/recover" />);
@@ -140,5 +141,220 @@ describe("a forgotten password", () => {
 
     await screen.findByTestId("settings-page");
     expect(window.location.pathname).toBe("/settings");
+  });
+});
+
+const kept = () => JSON.stringify(window.localStorage) + JSON.stringify(window.sessionStorage) + window.location.href;
+
+describe("a forgotten password, with a code by email", () => {
+  async function openEmailWay() {
+    const opened = await openRecover();
+    await opened.user.click(screen.getByLabelText("My ID and a confirmed email address"));
+    return opened;
+  }
+  async function typeCode(user: ReturnType<typeof userEvent.setup>, code = EMAIL_CODE) {
+    await user.type(screen.getByLabelText("Code from the email"), code);
+    await user.type(screen.getByLabelText("New password"), NEW_PASSWORD);
+    await user.click(screen.getByRole("button", { name: "Change password" }));
+  }
+
+  it("is replaced with the ID and the code, and what the page says never tells whether the profile has an address", async () => {
+    const { api, user } = await openEmailWay();
+    expect(screen.queryByLabelText("New password")).toBeNull(); // not before there is a code to type
+    await user.type(screen.getByLabelText("Your ID"), ID);
+
+    await user.click(screen.getByRole("button", { name: "Send a code" }));
+
+    const sent = await screen.findByTestId("recover-sent");
+    expect(sent.textContent).toBe("If the profile has a confirmed email address, we have sent a code to it. It can take a few minutes. Look in the spam folder too.");
+    expect(document.activeElement).toBe(sent);
+    expect(api.calls).toContain(`sendResetCode ${ID} en`);
+
+    await typeCode(user);
+
+    expect(document.activeElement).toBe(await screen.findByTestId("recover-done"));
+    expect(api.calls).toContain(`resetByEmail ${ID} en`);
+    expect(kept()).not.toMatch(new RegExp(`${ID}|${EMAIL_CODE}|${NEW_PASSWORD}`));
+  });
+
+  it("sends another code, and reads the answer again", async () => {
+    const { api, user } = await openEmailWay();
+    await user.type(screen.getByLabelText("Your ID"), ID);
+    await user.click(screen.getByRole("button", { name: "Send a code" }));
+    await screen.findByTestId("recover-sent");
+
+    await user.click(screen.getByRole("button", { name: "Send a new code" }));
+
+    await waitFor(() => expect(api.calls.filter((call) => call.startsWith("sendResetCode"))).toHaveLength(2));
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByTestId("recover-sent")));
+  });
+
+  it("forgets the old code and what was wrong with it when a new one is sent, but not the ID and the password", async () => {
+    const { api, user } = await openEmailWay();
+    await user.type(screen.getByLabelText("Your ID"), ID);
+    await user.click(screen.getByRole("button", { name: "Send a code" }));
+    await screen.findByTestId("recover-sent");
+    api.refuse.set("resetByEmail", [400, "code-expired"]);
+    await typeCode(user, "111111");
+    await screen.findByTestId("recover-error");
+
+    await user.click(screen.getByRole("button", { name: "Send a new code" }));
+
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByTestId("recover-sent")));
+    expect(screen.queryByTestId("recover-error")).toBeNull();
+    expect((screen.getByLabelText("Code from the email") as HTMLInputElement).value).toBe("");
+    expect((screen.getByLabelText("Your ID") as HTMLInputElement).value).toBe(ID);
+    expect((screen.getByLabelText("New password") as HTMLInputElement).value).toBe(NEW_PASSWORD);
+  });
+
+  it("keeps the typed code when a new one could not be sent", async () => {
+    const { api, user } = await openEmailWay();
+    await user.type(screen.getByLabelText("Your ID"), ID);
+    await user.click(screen.getByRole("button", { name: "Send a code" }));
+    await user.type(await screen.findByLabelText("Code from the email"), EMAIL_CODE);
+    api.fail.add("sendResetCode");
+
+    await user.click(screen.getByRole("button", { name: "Send a new code" }));
+
+    await screen.findByTestId("recover-error");
+    expect((screen.getByLabelText("Code from the email") as HTMLInputElement).value).toBe(EMAIL_CODE);
+  });
+
+  it("takes a code that came earlier without sending another, which would stop it", async () => {
+    const { api, user } = await openEmailWay();
+    await user.type(screen.getByLabelText("Your ID"), ID);
+
+    await user.click(screen.getByRole("button", { name: "I have a code already" }));
+
+    expect(document.activeElement).toBe(screen.getByLabelText("Code from the email"));
+    await typeCode(user);
+    await screen.findByTestId("recover-done");
+    expect(api.calls.filter((call) => call.startsWith("sendResetCode"))).toEqual([]);
+  });
+
+  it("asks for the ID before it sends, because the answer would be the same without one", async () => {
+    const { api, user } = await openEmailWay();
+
+    await user.click(screen.getByRole("button", { name: "Send a code" }));
+
+    await waitFor(() => expect(screen.getByTestId("recover-id-alert").textContent).toBe("Write your ID first."));
+    expect(document.activeElement).toBe(screen.getByLabelText("Your ID"));
+    expect(api.calls.filter((call) => call.startsWith("sendResetCode"))).toEqual([]);
+    expect(screen.queryByTestId("recover-sent")).toBeNull();
+  });
+
+  it("says what is wrong with a code, and changes nothing", async () => {
+    const { api, user } = await openEmailWay();
+    await user.click(screen.getByRole("button", { name: "I have a code already" }));
+    for (const [code, text] of [
+      ["no-match", "That ID and code don't match, or the code no longer works."],
+      ["code-expired", "That code no longer works. Send a new one."],
+      ["too-many-tries", "Too many tries. Wait a minute, then try again."],
+    ] as const) {
+      api.refuse.set("resetByEmail", [400, code]);
+      await user.click(screen.getByRole("button", { name: "Change password" }));
+      await waitFor(() => expect(screen.getByTestId("recover-error").textContent).toBe(text));
+      expect(screen.queryByTestId("recover-done")).toBeNull();
+    }
+  });
+
+  it("does not say that a code was sent when the service could not be reached", async () => {
+    const { api, user } = await openEmailWay();
+    api.fail.add("sendResetCode");
+    await user.type(screen.getByLabelText("Your ID"), ID);
+
+    await user.click(screen.getByRole("button", { name: "Send a code" }));
+
+    expect((await screen.findByTestId("recover-error")).textContent).toBe("MathKX could not be reached. Try again.");
+    expect(screen.queryByTestId("recover-sent")).toBeNull();
+  });
+});
+
+describe("a forgotten ID", () => {
+  async function openForgotten() {
+    const opened = await openRecover();
+    await opened.user.click(screen.getByLabelText("A confirmed email address, but not my ID"));
+    return opened;
+  }
+
+  it("is sent to the address, and the ID and code in the message make a new password", async () => {
+    const { api, user } = await openForgotten();
+    await user.type(screen.getByLabelText("Email address"), ` ${ADDRESS} `);
+
+    await user.click(screen.getByRole("button", { name: "Send me my ID" }));
+
+    const sent = await screen.findByTestId("recover-sent");
+    expect(sent.textContent).toContain("If this address is on a profile, we have sent it a message."); // whether or not it is (FR-015)
+    expect(document.activeElement).toBe(sent);
+    expect(api.calls).toContain(`sendForgottenIds ${ADDRESS} en`);
+
+    await user.type(screen.getByLabelText("Your ID"), ID);
+    await user.type(screen.getByLabelText("Code from the email"), EMAIL_CODE);
+    await user.type(screen.getByLabelText("New password"), NEW_PASSWORD);
+    await user.click(screen.getByRole("button", { name: "Change password" }));
+
+    await screen.findByTestId("recover-done");
+    expect(api.calls).toContain(`resetByEmail ${ID} en`);
+    expect(kept()).not.toMatch(new RegExp(`${ID}|${EMAIL_CODE}|${ADDRESS}`));
+  });
+
+  it("is sent to every address the service takes, also one with a quoted part", async () => {
+    const { api, user } = await openForgotten();
+    await user.type(screen.getByLabelText("Email address"), '"kari@home"@example.no');
+
+    await user.click(screen.getByRole("button", { name: "Send me my ID" }));
+
+    await screen.findByTestId("recover-sent");
+    expect(api.calls).toContain('sendForgottenIds "kari@home"@example.no en');
+  });
+
+  it("is not asked for with half an address", async () => {
+    const { api, user } = await openForgotten();
+    await user.type(screen.getByLabelText("Email address"), "kari@example");
+
+    await user.click(screen.getByRole("button", { name: "Send me my ID" }));
+
+    await waitFor(() => expect(screen.getByTestId("recover-address-alert").textContent).toBe("Write a whole email address, like name@example.com."));
+    expect(document.activeElement).toBe(screen.getByLabelText("Email address"));
+    expect(api.calls.filter((call) => call.startsWith("sendForgottenIds"))).toEqual([]);
+  });
+});
+
+describe("another way to recover", () => {
+  it("waits until the reset under way has its answer, so it is clear which password is in force", async () => {
+    const { api, user } = await openRecover();
+    api.hold("resetByCode");
+    await send(user);
+    const other = screen.getByLabelText("My ID and a confirmed email address") as HTMLInputElement;
+
+    expect(other.disabled).toBe(true);
+    await user.click(other);
+    expect(screen.getByLabelText("Recovery code")).toBeTruthy();
+
+    api.release("resetByCode");
+    await screen.findByTestId("recover-done");
+    expect(api.calls.filter((call) => call.startsWith("resetBy"))).toHaveLength(1);
+  });
+
+  it("can be chosen again after a refusal", async () => {
+    const { api, user } = await openRecover();
+    api.refuse.set("resetByCode", [400, "no-match"]);
+    await send(user);
+    await screen.findByTestId("recover-error");
+    expect((screen.getByLabelText("My ID and a confirmed email address") as HTMLInputElement).disabled).toBe(false);
+  });
+
+  it("keeps the ID and password that were typed, but not what went wrong", async () => {
+    const { api, user } = await openRecover();
+    api.refuse.set("resetByCode", [400, "no-match"]);
+    await send(user);
+    await screen.findByTestId("recover-error");
+
+    await user.click(screen.getByLabelText("My ID and a confirmed email address"));
+
+    expect(screen.queryByTestId("recover-error")).toBeNull();
+    expect((screen.getByLabelText("Your ID") as HTMLInputElement).value).toBe(ID);
+    await user.click(screen.getByRole("button", { name: "I have a code already" }));
+    expect((screen.getByLabelText("New password") as HTMLInputElement).value).toBe(NEW_PASSWORD);
   });
 });
