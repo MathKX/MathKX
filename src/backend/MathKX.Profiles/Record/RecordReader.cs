@@ -19,6 +19,7 @@ public sealed class RecordReader(ProfilesDbContext db, ContentCatalog catalog)
     {
         // One snapshot, so a write that lands meanwhile is seen whole or not at all.
         await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.RepeatableRead, cancellationToken);
+        var learnerId = await db.Users.Where(p => p.Id == profileId).Select(p => p.UserName).SingleOrDefaultAsync(cancellationToken);
         var deliveries = await db.Deliveries.AsNoTracking()
             .Where(d => d.ProfileId == profileId)
             .OrderBy(d => d.StartedAt).ThenBy(d => d.Ordinal)
@@ -38,6 +39,7 @@ public sealed class RecordReader(ProfilesDbContext db, ContentCatalog catalog)
         var ofPractice = deliveries.Where(d => d.CheckRunId is null).ToList();
 
         var record = PracticeOf(practice, ofPractice);
+        record["learnerId"] = learnerId; // whose it is, as another tab can have changed the session
         record["deliveries"] = ArrayOf(ofPractice.Select(DeliveryOf));
         record["lessonViews"] = ArrayOf(views.Select(ViewOf));
         record["checkRuns"] = ArrayOf(runs.Select(run => RunOf(run, ofRuns[run.Id].OrderBy(d => d.Position).ToList())));

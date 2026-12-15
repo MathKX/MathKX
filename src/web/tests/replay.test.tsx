@@ -170,7 +170,7 @@ describe("repeats on request (specs/005 contracts/repeat.md)", () => {
 describe("a fixed task (test 7)", () => {
   it("resolves without a seed", async () => {
     const { api } = replay([delivery({ id: "f", definitionId: FOUR_PLUS_FOUR, seed: null, a: 4, b: 4, events: [correct(8)] })], "f", createFakeApi({ pairs: { [FOUR_PLUS_FOUR]: [4, 4] } }));
-    await screen.findByTestId("replay-outcome");
+    await screen.findByTestId("prompt"); // the question has been fetched; the outcome is there before it is asked for
     expect(api.calls.filter((c) => c.startsWith("getInstance"))).toEqual(["getInstance numbers.addition.four-plus-four@1 -"]);
     expect((await within(screen.getByTestId("replay-page")).findByTestId("prompt")).getAttribute("aria-label")).toBe("4 plus 4. What is the sum?");
     await waitFor(() => expect(screen.queryByTestId("replay-unavailable")).toBeNull());

@@ -102,11 +102,11 @@ async function send<T>(method: "POST" | "PUT" | "DELETE", input: string, body?: 
  * As `send`, but only in this learner's session. Another tab can have signed in someone else, and a token fetched since
  * then is valid for them: without this, a change to one profile could be made to another.
  */
-async function sendAs<T>(learnerId: string, method: "POST" | "DELETE", input: string, body?: unknown): Promise<T> {
+async function sendAs<T>(learnerId: string, method: "POST" | "PUT" | "DELETE", input: string, body?: unknown, init?: RequestInit): Promise<T> {
   if (csrfToken === null || csrfLearner !== learnerId) await refreshSession();
   if (csrfLearner === null) throw new ApiError(401, "signed-out", "Signed out.");
   if (csrfLearner !== learnerId) throw new ApiError(400, "csrf", "Another learner is signed in.");
-  return send<T>(method, input, body);
+  return send<T>(method, input, body, init);
 }
 
 /** Browsers refuse a `keepalive` body over 64 KiB, counted in bytes. */
@@ -118,8 +118,8 @@ const SAVE_TIMEOUT_MS = 20_000;
 const IMPORT_TIMEOUT_MS = 120_000;
 
 /** A change to the record. `keepalive` lets it outlive the page, so the last one before leaving is saved too. */
-const save = <T>(method: "POST" | "PUT", input: string, body: unknown): Promise<T> =>
-  send<T>(method, input, body, { keepalive: new TextEncoder().encode(JSON.stringify(body)).length < KEEPALIVE_LIMIT, signal: AbortSignal.timeout(SAVE_TIMEOUT_MS) });
+const save = <T>(learnerId: string, method: "POST" | "PUT", input: string, body: unknown): Promise<T> =>
+  sendAs<T>(learnerId, method, input, body, { keepalive: new TextEncoder().encode(JSON.stringify(body)).length < KEEPALIVE_LIMIT, signal: AbortSignal.timeout(SAVE_TIMEOUT_MS) });
 
 const seedSegment = (identity: Identity) => identity.seed ?? NO_SEED;
 
@@ -179,14 +179,18 @@ export const practiceApi: PracticeApi = {
     await sendAs<void>(learnerId, "POST", "/api/profile/sessions/end-all");
     await renewToken();
   },
-  getRecord: () => request<ProfileRecordDto>("/api/profile/record"),
-  importGuest: (writeId, guestRecord) => send<ImportResultDto>("POST", "/api/profile/imports", { writeId, guestRecord }, { signal: AbortSignal.timeout(IMPORT_TIMEOUT_MS) }),
-  async sendWrites(writes) {
-    await save<{ applied: string[] }>("POST", "/api/profile/writes", { writes });
+  async getRecord(learnerId) {
+    const record = await request<ProfileRecordDto>("/api/profile/record");
+    if (record.learnerId !== learnerId) throw new ApiError(401, "signed-out", "Another learner is signed in.");
+    return record;
   },
-  submitAnswer: (deliveryId, submissionId, originalText) => save<ValidationResponse>("POST", "/api/profile/submissions", { deliveryId, submissionId, originalText }),
-  savePracticeState: (baseSeq, state) => save<{ seq: number }>("PUT", "/api/profile/practice-state", { baseSeq, state }),
-  saveCheckResume: (runId, baseSeq, resume) => save<{ seq: number }>("PUT", `/api/profile/check-runs/${encodeURIComponent(runId)}/resume`, { baseSeq, resume }),
+  importGuest: (learnerId, writeId, guestRecord) => sendAs<ImportResultDto>(learnerId, "POST", "/api/profile/imports", { writeId, guestRecord }, { signal: AbortSignal.timeout(IMPORT_TIMEOUT_MS) }),
+  async sendWrites(learnerId, writes) {
+    await save<{ applied: string[] }>(learnerId, "POST", "/api/profile/writes", { writes });
+  },
+  submitAnswer: (learnerId, deliveryId, submissionId, originalText) => save<ValidationResponse>(learnerId, "POST", "/api/profile/submissions", { deliveryId, submissionId, originalText }),
+  savePracticeState: (learnerId, baseSeq, state) => save<{ seq: number }>(learnerId, "PUT", "/api/profile/practice-state", { baseSeq, state }),
+  saveCheckResume: (learnerId, runId, baseSeq, resume) => save<{ seq: number }>(learnerId, "PUT", `/api/profile/check-runs/${encodeURIComponent(runId)}/resume`, { baseSeq, resume }),
 };
 
 /** A fresh seed from the platform's cryptographic source: seed selection, not generation; never a secret. */

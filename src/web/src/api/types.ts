@@ -378,6 +378,8 @@ export interface ProfileRunDto extends Omit<CheckRun, "resume"> {
 
 /** `GET /api/profile/record`: the guest record's shape, with the numbers the next saves are made on. */
 export interface ProfileRecordDto extends PracticeScreenDto<FinishedQuestionDto & { /** How many events the question had at the finish, by the service's count. */ events: number }> {
+  /** Whose record it is. */
+  learnerId: string;
   practiceStateSeq: number;
   ladder: PracticeLadderDto & { entries: LadderEntry[] };
   shownResult: ValidationResponse | null;
@@ -386,7 +388,6 @@ export interface ProfileRecordDto extends PracticeScreenDto<FinishedQuestionDto 
   checkRuns: ProfileRunDto[];
 }
 
-/** The signed-in learner's record (specs/007 contracts/api.md "The record"). Each call rejects with 401 `signed-out`. */
 /** A browser's guest record as an import sends it (specs/007 R12): what the service reads of it. */
 export type GuestRecordDto = Pick<
   PersistedState,
@@ -411,17 +412,21 @@ export interface ImportResultDto {
   leftOut: number;
 }
 
+/**
+ * The signed-in learner's record (specs/007 contracts/api.md "The record"). Each call rejects with 401 `signed-out`, and
+ * names the learner it is for: in another learner's session nothing is sent or given, as for the account calls.
+ */
 export interface RecordApi {
-  getRecord(): Promise<ProfileRecordDto>;
+  getRecord(learnerId: string): Promise<ProfileRecordDto>;
   /** Adds guest work; the same `writeId` again gives the first answer. Rejects with `import-too-large` (413). */
-  importGuest(writeId: string, guestRecord: GuestRecordDto): Promise<ImportResultDto>;
+  importGuest(learnerId: string, writeId: string, guestRecord: GuestRecordDto): Promise<ImportResultDto>;
   /** Rejects with 422 and the refused write's `writeId` in `extensions`; nothing in the batch was then applied. */
-  sendWrites(writes: Write[]): Promise<void>;
+  sendWrites(learnerId: string, writes: Write[]): Promise<void>;
   /** Judges and records an answer in one request; the same `submissionId` again gives the stored result. */
-  submitAnswer(deliveryId: string, submissionId: string, originalText: string): Promise<ValidationResponse>;
+  submitAnswer(learnerId: string, deliveryId: string, submissionId: string, originalText: string): Promise<ValidationResponse>;
   /** Both saves reject with 409 `stale-state`, the stored number in `extensions.seq`, when `baseSeq` is not that number. */
-  savePracticeState(baseSeq: number, state: PracticeStateDto): Promise<{ seq: number }>;
-  saveCheckResume(runId: string, baseSeq: number, resume: CheckResumeDto): Promise<{ seq: number }>;
+  savePracticeState(learnerId: string, baseSeq: number, state: PracticeStateDto): Promise<{ seq: number }>;
+  saveCheckResume(learnerId: string, runId: string, baseSeq: number, resume: CheckResumeDto): Promise<{ seq: number }>;
 }
 
 /** The calls the learner app makes; a test can substitute a fake. */

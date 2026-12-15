@@ -40,8 +40,8 @@ function sessionOf(record: ProfileRecordDto): PracticeSession {
  * The record from the service, with the question in progress resolved again: the record names it, and keeps neither its
  * lessons nor its steps' pictures. One that cannot be fetched now is left to be resumed; one that has changed is closed.
  */
-export async function loadRecord(api: PracticeApi, language: Lang): Promise<{ record: ProfileRecordDto; state: PersistedState }> {
-  const record = await api.getRecord();
+export async function loadRecord(api: PracticeApi, learnerId: string, language: Lang): Promise<{ record: ProfileRecordDto; state: PersistedState }> {
+  const record = await api.getRecord(learnerId);
   const state: PersistedState = {
     language,
     skillId: record.skillId,
@@ -152,6 +152,7 @@ interface Slot {
  * while it still has something its last accepted save did not, so the device being typed on wins.
  */
 export function createSaver(api: PracticeApi, queue: WriteQueue, loaded: { record: ProfileRecordDto; state: PersistedState }): ResumeSaver {
+  const { learnerId } = loaded.record;
   const slots = new Map<string, Slot>();
   const slot = (key: string): Slot => {
     const known = slots.get(key);
@@ -211,12 +212,12 @@ export function createSaver(api: PracticeApi, queue: WriteQueue, loaded: { recor
       // What the service has refused is known only when the save is sent. A finish is saved before anything after it is
       // recorded, because the service counts the finished questions' events then.
       const practice = JSON.stringify(practiceStateOf(state, queue));
-      keep(PRACTICE, practice, (seq) => api.savePracticeState(seq, practiceStateOf(state, queue)), { pause: typed, stays: action.type === "finish" });
+      keep(PRACTICE, practice, (seq) => api.savePracticeState(learnerId, seq, practiceStateOf(state, queue)), { pause: typed, stays: action.type === "finish" });
       for (const run of state.checkRuns) {
         if (!isUnfinished(run) && !slots.has(run.id)) continue;
         const resume = queue.isRefused(run.id) ? null : checkResumeOf(run);
         if (resume) {
-          keep(run.id, JSON.stringify(resume), (seq) => api.saveCheckResume(run.id, seq, resume), { pause: typed });
+          keep(run.id, JSON.stringify(resume), (seq) => api.saveCheckResume(learnerId, run.id, seq, resume), { pause: typed });
         } else {
           const s = slot(run.id);
           cancel(s); // the service clears it when the run moves on, finishes, or ends

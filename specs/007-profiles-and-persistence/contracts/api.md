@@ -73,7 +73,7 @@
 
 | Route | Body | Answer |
 | --- | --- | --- |
-| `GET /api/profile/record` | — | The record in the guest record's shape ([data-model.md](../data-model.md), "The record as the app sees it"), with `practiceStateSeq`, each run's `resumeSeq`, and the validated `shownResult` for practice and for each run's resume |
+| `GET /api/profile/record` | — | The record in the guest record's shape ([data-model.md](../data-model.md), "The record as the app sees it"), with `learnerId`, `practiceStateSeq`, each run's `resumeSeq`, and the validated `shownResult` for practice and for each run's resume |
 | `POST /api/profile/writes` | `{ writes: Write[] }`, at most 50 | 200 `{ applied: writeId[] }`; applied in order, in one transaction; 422 `{ code, writeId }` names the refused write, and nothing in the batch is applied; 400 `invalid-writes` without `writes` or with more than 50 |
 | `POST /api/profile/submissions` | `{ deliveryId, submissionId, originalText }` | 200 `ValidationResponse`, recorded as the delivery's event; a retry with the same `submissionId` returns the stored result; 422 `{ code }` when it is refused |
 | `PUT /api/profile/practice-state` | `{ baseSeq, state }` | 200 `{ seq }` when `baseSeq` is the stored number; otherwise 409 `stale-state` with `{ seq }`, and nothing is kept (R11); 422 `{ code }` when the state is refused |
