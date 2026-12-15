@@ -89,7 +89,7 @@ Each change asks for the password where the spec says so, and confirms before an
 - **New recovery codes**: shows them once, with the download. The file has the warning but not the ID, which is the other half of what it takes.
 - **Password**: the current one and a new one. This device stays signed in.
 - **Sign out everywhere**: as signing out, it first waits for the queue, and it is never claimed unless the service confirms it. "Try again" is still everywhere. If the session ended without that confirmation, the page says that the other devices may still be signed in.
-- **Another learner signed in by another tab**: a change to the account, or a sign-out, is never sent in their session, and their devices are never shown as this learner's.
+- **Another learner signed in by another tab**: work, a change to the account, or a sign-out is never sent in their session, and their record and devices are never shown as this learner's.
 - **Delete my profile**: the confirmation says signing in within 7 days cancels it, that the live data is deleted after 7 days, and that backups that hold it expire within 7 more days (R9).
 - **Devices**: "2 devices" and each last-used date, and nothing more (FR-012).
 

@@ -177,9 +177,10 @@ These are tested without a database:
 - `deliveries`;
 - `lessonViews`;
 - `checkRuns`, each with its deliveries;
-- `session`, and the rest of the practice state.
+- `session`, and the rest of the practice state;
+- `learnerId`, so the app never shows one learner's record as another's.
 
-The export adds `learnerId` and `exportedAt`, and leaves out `language`, which is per browser (R10). Deliveries keep `provenance`, now `own` or `guest-import`. The app's type widens from `"guest"` to `"guest" | "own" | "guest-import"`, and every reader treats them alike (FR-025).
+The export adds `exportedAt`, and leaves out `language`, which is per browser (R10). Deliveries keep `provenance`, now `own` or `guest-import`. The app's type widens from `"guest"` to `"guest" | "own" | "guest-import"`, and every reader treats them alike (FR-025).
 
 ## The guest record (unchanged)
 

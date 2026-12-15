@@ -1,6 +1,8 @@
 // The client's session calls (specs/007 R4; T038): the anti-forgery token, and when it is fetched again.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+const ID = "MKX-7K3P9QXD";
+
 type Answer = { status: number; body?: unknown };
 
 /** Serves each request from `answer`, and logs its method, address, and anti-forgery header. */
@@ -94,21 +96,42 @@ describe("the record's client", () => {
   beforeEach(() => void vi.resetModules());
   afterEach(() => vi.unstubAllGlobals());
 
+  it("saves nothing in another learner's session, also when their token is the newest, and gives nobody their record", async () => {
+    const other = { profiles: "available", signedIn: true, learnerId: "MKX-22222222", csrf: "token-of-22222222" };
+    const calls = serve((call) => ({ status: 200, body: call === "GET /api/session" ? other : call === "GET /api/profile/record" ? { learnerId: "MKX-22222222", deliveries: [] } : {} }));
+    const { practiceApi: api } = await import("../src/api/client");
+    const state = {} as Parameters<typeof api.savePracticeState>[2];
+    await api.getSession(); // as when the tab is hidden again before the answer, so nothing else was done with it
+
+    for (const save of [
+      () => api.sendWrites(ID, []),
+      () => api.submitAnswer(ID, "d", "s", "8"),
+      () => api.savePracticeState(ID, 1, state),
+      () => api.saveCheckResume(ID, "r", 1, { position: 1 } as Parameters<typeof api.saveCheckResume>[3]),
+      () => api.importGuest(ID, "w", {} as Parameters<typeof api.importGuest>[2]),
+    ]) {
+      await expect(save()).rejects.toMatchObject({ status: 400, code: "csrf" });
+    }
+    expect(calls.filter((call) => !call.startsWith("GET"))).toEqual([]);
+    await expect(api.getRecord(ID)).rejects.toMatchObject({ status: 401, code: "signed-out" });
+    await expect(api.getRecord("MKX-22222222")).resolves.toMatchObject({ learnerId: "MKX-22222222" });
+  });
+
   it("lets a save outlive the page, unless its body is larger than a browser allows for that", async () => {
     const saves: [call: string, keepalive: boolean | undefined, signal: boolean, body: unknown][] = [];
     vi.stubGlobal("fetch", async (input: string, init?: RequestInit) => {
-      if (init?.method === undefined) return new Response(JSON.stringify({ profiles: "available", signedIn: true, csrf: "token" }));
+      if (init?.method === undefined) return new Response(JSON.stringify({ profiles: "available", signedIn: true, learnerId: ID, csrf: "token" }));
       saves.push([`${init.method} ${input}`, init.keepalive, init.signal instanceof AbortSignal, JSON.parse(init.body as string)]);
       return new Response(JSON.stringify({ seq: 2, applied: [] }));
     });
     const { practiceApi } = await import("../src/api/client");
-    const resume = (draft: string) => ({ position: 1, draft }) as Parameters<typeof practiceApi.saveCheckResume>[2];
+    const resume = (draft: string) => ({ position: 1, draft }) as Parameters<typeof practiceApi.saveCheckResume>[3];
 
-    await expect(practiceApi.saveCheckResume("a run", 1, resume("7"))).resolves.toMatchObject({ seq: 2 });
-    await practiceApi.saveCheckResume("a run", 2, resume("7".repeat(70_000)));
-    await practiceApi.saveCheckResume("a run", 3, resume("七".repeat(24_000))); // 24,000 characters, but 72,000 bytes
-    await practiceApi.submitAnswer("d", "s", "8");
-    await practiceApi.sendWrites([]);
+    await expect(practiceApi.saveCheckResume(ID, "a run", 1, resume("7"))).resolves.toMatchObject({ seq: 2 });
+    await practiceApi.saveCheckResume(ID, "a run", 2, resume("7".repeat(70_000)));
+    await practiceApi.saveCheckResume(ID, "a run", 3, resume("七".repeat(24_000))); // 24,000 characters, but 72,000 bytes
+    await practiceApi.submitAnswer(ID, "d", "s", "8");
+    await practiceApi.sendWrites(ID, []);
 
     expect(saves.map(([call, keepalive, signal]) => [call, keepalive, signal])).toEqual([
       ["PUT /api/profile/check-runs/a%20run/resume", true, true],

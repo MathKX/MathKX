@@ -43,7 +43,7 @@ export interface FakeRecord {
   practice: { state: StoredPractice; seq: number } | null;
   /** Refuse a write with this code, as the service would; the batch is then not applied. */
   refuse: ((write: Write) => string | undefined) | null;
-  read(): ProfileRecordDto;
+  read(): Omit<ProfileRecordDto, "learnerId">;
   write(writes: Write[]): void;
   /** Adds the record's items, marked as guest work, and takes over its screen. `leaveOut` of them are refused. */
   importGuest(writeId: string, guest: GuestRecordDto): ImportResultDto;

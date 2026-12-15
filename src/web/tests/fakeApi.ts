@@ -453,9 +453,9 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
     if (!signedIn) throw new ApiError(401, "signed-out", "Signed out.");
   };
   /** The calls that name their learner do nothing in anyone else's session, as in the client. */
-  const callAs = async (learnerId: string, method: Method) => {
+  const callAs = async (learnerId: string, method: Method, call: string = method) => {
     if (signedIn && signedIn.learnerId !== learnerId) throw new ApiError(400, "csrf", "Another learner is signed in.");
-    await profileCall(method, method);
+    await profileCall(method, call);
   };
   const api: PracticeApi & FakeControls = {
     calls,
@@ -491,28 +491,29 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
       await callAs(learnerId, "endAllSessions");
       signedIn = null;
     },
-    getRecord: async () => {
+    getRecord: async (learnerId) => {
       await profileCall("getRecord", "getRecord");
-      return record.read();
+      if (signedIn!.learnerId !== learnerId) throw new ApiError(401, "signed-out", "Another learner is signed in.");
+      return { learnerId, ...record.read() };
     },
-    importGuest: async (writeId, guestRecord) => {
-      await profileCall("importGuest", "importGuest");
+    importGuest: async (learnerId, writeId, guestRecord) => {
+      await callAs(learnerId, "importGuest", "importGuest");
       return record.importGuest(writeId, structuredClone(guestRecord));
     },
-    sendWrites: async (writes) => {
-      await profileCall("sendWrites", `sendWrites ${writes.map((w) => (w.kind === "event" ? (w.event.type === "support" ? w.event.kind : w.event.type) : w.kind)).join(",")}`);
+    sendWrites: async (learnerId, writes) => {
+      await callAs(learnerId, "sendWrites", `sendWrites ${writes.map((w) => (w.kind === "event" ? (w.event.type === "support" ? w.event.kind : w.event.type) : w.kind)).join(",")}`);
       record.write(structuredClone(writes));
     },
-    submitAnswer: async (deliveryId, submissionId, originalText) => {
-      await profileCall("submitAnswer", `submitAnswer ${originalText}`);
+    submitAnswer: async (learnerId, deliveryId, submissionId, originalText) => {
+      await callAs(learnerId, "submitAnswer", `submitAnswer ${originalText}`);
       return record.submit(deliveryId, submissionId, originalText, (identity) => judge(identity, originalText, submissionId));
     },
-    savePracticeState: async (baseSeq, state) => {
-      await profileCall("savePracticeState", `savePracticeState ${state.draft}`);
+    savePracticeState: async (learnerId, baseSeq, state) => {
+      await callAs(learnerId, "savePracticeState", `savePracticeState ${state.draft}`);
       return record.savePractice(baseSeq, state);
     },
-    saveCheckResume: async (runId, baseSeq, resume) => {
-      await profileCall("saveCheckResume", `saveCheckResume ${resume.draft}`);
+    saveCheckResume: async (learnerId, runId, baseSeq, resume) => {
+      await callAs(learnerId, "saveCheckResume", `saveCheckResume ${resume.draft}`);
       return record.saveResume(runId, baseSeq, resume);
     },
     hold: (method) => held.add(method),

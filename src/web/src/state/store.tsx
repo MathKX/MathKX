@@ -801,7 +801,7 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
   const newQueue = useCallback(
     (learnerId: string): WriteQueue =>
       createQueue({
-        sendWrites: (writes) => api.sendWrites(writes),
+        sendWrites: (writes) => api.sendWrites(learnerId, writes),
         onRetrying: (retrying) => {
           if (retrying) dispatch({ type: "saving", saving: "retrying" });
           else if (latest.current.saving === "retrying") dispatch({ type: "saving", saving: null });
@@ -834,7 +834,7 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
           // "could not be fetched", and trying again waits for the rest.
           if (unsent > 0) throw (await api.getSession()).learnerId === learnerId ? new Error("unsent work") : new ApiError(401, "signed-out", "Signed out.");
         }
-        const loaded = await loadRecord(api, latest.current.language);
+        const loaded = await loadRecord(api, learnerId, latest.current.language);
         if (token !== accountToken.current) return;
         opened.saver = createSaver(api, opened.queue, loaded);
         dispatch({ type: "signedIn", learnerId, record: loaded.state, guestWork: workOf(store.load().value) });
@@ -1008,7 +1008,7 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
       const pending = pendingAnswers.current;
       pending.add(delivery.id);
       try {
-        const result = await opened.queue.submit(delivery.id, () => api.submitAnswer(delivery.id, submissionId, originalText));
+        const result = await opened.queue.submit(delivery.id, () => api.submitAnswer(opened.learnerId, delivery.id, submissionId, originalText));
         return { result: { ...result, submissionId }, index: delivery.events.length };
       } finally {
         pending.delete(delivery.id);
@@ -1249,7 +1249,7 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
     // `invalid-write`: another tab was first to a question, or moved the run on, unless the stored run is as it is here.
     if (!opened || !run || (!MOVED_ON.has(code) && code !== "invalid-write")) return;
     const here = placeOf({ ...run, deliveries: run.deliveries.filter((d) => !opened.queue.isRefused(d.id)) });
-    void api.getRecord().then(
+    void api.getRecord(opened.learnerId).then(
       (record) => {
         const stored = record.checkRuns.find((r) => r.id === run.id);
         if (account.current !== opened || !stored || (!MOVED_ON.has(code) && placeOf(runOf(stored)) === here)) return;
@@ -1452,7 +1452,7 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
         const { writeId } = importTry.current;
         let result;
         try {
-          result = await api.importGuest(writeId, record);
+          result = await api.importGuest(opened.learnerId, writeId, record);
         } catch (error) {
           if (account.current !== opened) return null; // signed out meanwhile, and the guest work is the guest's again
           if (error instanceof ApiError && error.status === 401) {

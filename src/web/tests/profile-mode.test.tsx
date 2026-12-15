@@ -294,6 +294,21 @@ describe("a signed-in learner's record", () => {
     await user.click(screen.getByTestId("record-failed-retry"));
     await screen.findByTestId("record-summary");
   });
+
+  it("is never another learner's, when another tab signed them in before it was tried again", async () => {
+    const api = signedIn();
+    api.record.deliveries = [delivery({ id: "the-others-work", startedAt: at(1), events: [correct(8)] })];
+    api.fail.add("getRecord");
+    const user = open(api, "/record");
+    await screen.findByTestId("record-failed");
+    api.fail.clear();
+    api.signInAs("MKX-22222222");
+
+    await user.click(screen.getByTestId("record-failed-retry"));
+
+    await screen.findByTestId("session-ended");
+    expect(document.body.innerHTML).not.toContain("the-others-work");
+  });
 });
 
 function textAt(dictionary: object, key: string): string {
@@ -377,12 +392,12 @@ describe("a check in a profile", () => {
     const { definitionId, version, seed } = run.questions[1]!;
     const identity = { definitionId, version, ...(seed === undefined ? {} : { seed }) };
     const real = api.sendWrites;
-    api.sendWrites = async (writes) => {
+    api.sendWrites = async (learnerId, writes) => {
       if (writes.some((w) => w.kind === "delivery")) {
         api.sendWrites = real;
         api.record.write([{ writeId: "other", kind: "delivery", id: "other-tabs", purpose: "check", identity, startedAt: at(1), checkRunId: run.id, position: 2 }]);
       }
-      return real(writes);
+      return real(learnerId, writes);
     };
     await user.type(await answerField(), "10");
     await user.click(screen.getByTestId("check-save"));
@@ -401,7 +416,7 @@ describe("a check in a profile", () => {
     const { api, user } = await startCheck();
     const run = api.record.checkRuns[0]!;
     await waitFor(() => expect(run.deliveries).toHaveLength(1));
-    await api.submitAnswer(run.deliveries[0]!.id, "other-tab", "10");
+    await api.submitAnswer(ID, run.deliveries[0]!.id, "other-tab", "10");
 
     await user.type(await answerField(), "9");
     await user.click(screen.getByTestId("check-save"));
@@ -815,6 +830,21 @@ describe("a session the service has ended", () => {
     await signInAgain(user, "MKX-22222222");
     await screen.findByTestId("lesson-list");
     expect(window.location.pathname).toBe("/");
+  });
+
+  it("is not saved to another learner's record, when another tab signed them in", async () => {
+    const api = signedIn();
+    open(api, PRACTICE);
+    const field = await answerField();
+    await waitFor(() => expect(api.record.practice?.state.currentDeliveryId).toBeTruthy());
+    const before = JSON.stringify([api.record.deliveries, api.record.practice]);
+    api.signInAs("MKX-22222222");
+
+    fireEvent.change(field, { target: { value: "8" } });
+    fireEvent.click(screen.getByTestId("toggle-help"));
+
+    await screen.findByTestId("session-ended");
+    expect(JSON.stringify([api.record.deliveries, api.record.practice])).toBe(before);
   });
 
   it("gives another learner none of it", async () => {

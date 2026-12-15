@@ -54,14 +54,16 @@ public sealed class RecordContractTests(ProfilesApiFactory factory) : IClassFixt
     [Fact]
     public async Task A_new_profiles_record_is_the_apps_empty_one()
     {
-        using var client = await SignedInAsync();
+        using var client = factory.CreateProfileClient();
+        var learnerId = await client.CreateProfileAsync();
 
         using var response = await client.Http.GetAsync("/api/profile/record");
 
         Assert.True(response.Headers.CacheControl!.NoStore);
         AssertJson(
-            """
+            $$"""
             {
+              "learnerId": "{{learnerId}}",
               "practiceStateSeq": 0, "skillId": null, "ladder": { "entries": [], "current": null, "pending": null },
               "currentDeliveryId": null, "draft": "", "helpOpen": false, "helpStep": -1, "explanationOpen": false, "explanationStep": -1,
               "shownResult": null, "resumable": null, "session": { "current": [], "last": null },
