@@ -638,12 +638,23 @@ export interface StoreApi {
   signOut(anyway?: boolean, everywhere?: boolean): Promise<boolean>;
   /** Sets a new password with a recovery code (specs/007 US3). Resolves to null, or to the error code the page shows. */
   resetByCode(learnerId: string, recoveryCode: string, newPassword: string): Promise<string | null>;
-  /** The signed-in devices, or null when they could not be loaded. */
+  /** As `resetByCode`, with a code sent by email. */
+  resetByEmail(learnerId: string, emailCode: string, newPassword: string): Promise<string | null>;
+  /** Asks for a reset code by email. Null says that the service has the request, never that a code was sent (FR-014). */
+  sendResetCode(learnerId: string): Promise<string | null>;
+  /** Asks for the IDs that belong to an address, by email. Null says no more than for `sendResetCode` (FR-015). */
+  sendForgottenIds(address: string): Promise<string | null>;
+  /** The recovery address and the signed-in devices, or null when they could not be loaded. */
   loadSettings(): Promise<ProfileSettingsDto | null>;
   /** Resolves to "changed", to the error code the page shows, or to null when the learner was signed out meanwhile. */
   changePassword(currentPassword: string, newPassword: string): Promise<string | null>;
   /** The new codes, which only the page holds; or as `changePassword`. */
   newRecoveryCodes(password: string): Promise<readonly string[] | string | null>;
+  /** Sends a code to a new recovery address; as `changePassword`, as are the three below. */
+  requestEmail(address: string): Promise<string | null>;
+  verifyEmail(code: string): Promise<string | null>;
+  cancelPendingEmail(): Promise<string | null>;
+  removeEmail(): Promise<string | null>;
   dismissNotice(): void;
   /**
    * "Start the check" (specs/006 contracts/check-run.md): the check's newest version, ending an unfinished run of the
@@ -703,6 +714,13 @@ interface Account {
   /** Null until the record is loaded. */
   saver: ResumeSaver | null;
 }
+
+/** Null when the service took the request, or the error code the page shows. */
+const failureOf = (call: Promise<void>): Promise<string | null> =>
+  call.then(
+    () => null,
+    (error: unknown) => (error instanceof ApiError ? error.code : "unreachable"),
+  );
 
 const persistedOf = (s: State): PersistedState => {
   const { mode: _mode, learnerId: _learnerId, signOut: _signOut, everywhere: _everywhere, unsaved: _unsaved, recordFailed: _recordFailed, cover: _cover, saving: _saving, endedAt: _endedAt, othersUnknown: _othersUnknown, guestWork: _guestWork, leftOut: _leftOut, kept: _kept, checking: _checking, notice: _notice, loadError: _loadError, presenting: _presenting, check: _check, ...persisted } = s;
@@ -970,6 +988,14 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
       }
     },
     [sessionEnded, uncover],
+  );
+  /** An account call that only changes something: "changed", the error code the page shows, or null when signed out meanwhile. */
+  const accountChange = useCallback(
+    async (call: (learnerId: string) => Promise<void>): Promise<string | null> => {
+      const answer = await accountCall(call);
+      return answer === null ? null : "code" in answer ? answer.code : "changed";
+    },
+    [accountCall],
   );
 
   useEffect(() => {
@@ -1483,14 +1509,10 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
       postponeGuestWork: () => dispatch({ type: "guestWorkSeen" }),
       dismissLeftOut: () => dispatch({ type: "leftOut", leftOut: 0 }),
       dismissSaving: () => dispatch({ type: "saving", saving: null }),
-      async resetByCode(learnerId, recoveryCode, newPassword) {
-        try {
-          await api.resetByCode(learnerId, recoveryCode, newPassword, latest.current.language);
-          return null;
-        } catch (error) {
-          return error instanceof ApiError ? error.code : "unreachable";
-        }
-      },
+      resetByCode: (learnerId, recoveryCode, newPassword) => failureOf(api.resetByCode(learnerId, recoveryCode, newPassword, latest.current.language)),
+      resetByEmail: (learnerId, emailCode, newPassword) => failureOf(api.resetByEmail(learnerId, emailCode, newPassword, latest.current.language)),
+      sendResetCode: (learnerId) => failureOf(api.sendResetCode(learnerId, latest.current.language)),
+      sendForgottenIds: (address) => failureOf(api.sendForgottenIds(address, latest.current.language)),
       async loadSettings() {
         const opened = account.current;
         const answer = await accountCall(() => api.getSettings());
@@ -1499,10 +1521,11 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
         await uncover(); // another tab signed in someone else, and these are their devices
         return null;
       },
-      async changePassword(currentPassword, newPassword) {
-        const answer = await accountCall((learnerId) => api.changePassword(learnerId, currentPassword, newPassword));
-        return answer === null ? null : "code" in answer ? answer.code : "changed";
-      },
+      changePassword: (currentPassword, newPassword) => accountChange((learnerId) => api.changePassword(learnerId, currentPassword, newPassword)),
+      requestEmail: (address) => accountChange((learnerId) => api.requestEmail(learnerId, address, latest.current.language)),
+      verifyEmail: (code) => accountChange((learnerId) => api.verifyEmail(learnerId, code)),
+      cancelPendingEmail: () => accountChange((learnerId) => api.cancelPendingEmail(learnerId)),
+      removeEmail: () => accountChange((learnerId) => api.removeEmail(learnerId)),
       async newRecoveryCodes(password) {
         const answer = await accountCall((learnerId) => api.newRecoveryCodes(learnerId, password));
         return answer === null ? null : "code" in answer ? answer.code : answer.value.recoveryCodes;
@@ -1722,7 +1745,7 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
         pendingCheckHelp.current = run ? { runId, position: run.position } : null;
       },
     }),
-    [api, dispatch, load, state, store, startPracticeOnly, consumePendingHelp, openHelp, loadCheckQuestion, shownQuestion, forgetLoads, forgetAccount, openProfile, sessionEnded, uncover, accountCall, judge],
+    [api, dispatch, load, state, store, startPracticeOnly, consumePendingHelp, openHelp, loadCheckQuestion, shownQuestion, forgetLoads, forgetAccount, openProfile, sessionEnded, uncover, accountCall, accountChange, judge],
   );
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;

@@ -284,7 +284,7 @@ The service under `src/backend/` (solution `MathKX.slnx`), with the new projects
   - Sends are limited to 5 an hour per address and per profile.
   - No `email_codes` row holds an address (FR-036).
 - [x] T078 [P] [US3] Add `Api.Tests/EmailRecoveryTests.cs`: `POST /api/recovery/email-code` answers 202 whether or not the profile has an email; a reset by email code works once and sends the notice in the request's language; `POST /api/recovery/forgotten-id` answers 202 always (FR-015) and sends one message listing every active profile verified with the address, each with its own code, and each code works only with its own ID (US3, scenario 4).
-- [ ] T079 [P] [US1] Extend `src/web/tests/setup.test.tsx` with step 3 (contracts/app.md): "Send code", "Send a new code", "Change the address" on the code screen, three wrong codes, and "Continue without email" at every stage (FR-018). Extend `src/web/tests/recover.test.tsx` with the email-code way and "I don't know my ID", and `src/web/tests/settings.test.tsx` with adding, changing, cancelling, and removing the address, with the warning before removing.
+- [ ] T079 [P] [US1] Extend `src/web/tests/setup.test.tsx` with step 3 (contracts/app.md): "Send code", "Send a new code", "Change the address" on the code screen, three wrong codes, and "Continue without email" at every stage (FR-018). It waits for the setup screens (T041). Done: `src/web/tests/recover.test.tsx` with the email-code way and the way without the ID, and `src/web/tests/settings.test.tsx` with adding, changing, cancelling, and removing the address, with the warning before removing.
 
 ### Implementation
 
@@ -293,7 +293,7 @@ The service under `src/backend/` (solution `MathKX.slnx`), with the new projects
 - [x] T082 [US3] Add `Profiles/Mail/ScalewayMailer.cs`, sending through Scaleway Transactional Email's HTTP API with `HttpClient`, configured by `Mail:Scaleway:*`. Profiles stay off unless a mailer is configured outside Development (R6, R8).
 - [x] T083 [US5] Add the email routes to `Api/Endpoints/ProfileSettingsEndpoints.cs`, deleting codes in the same transaction as each address change (R3). Add `email` to `GET /api/profile/settings`.
 - [x] T084 [US3] Add `POST /api/recovery/email-code`, `POST /api/recovery/email`, and `POST /api/recovery/forgotten-id` to `Api/Endpoints/RecoveryEndpoints.cs`, and send the notice after every successful reset.
-- [ ] T085 [US1] Add step 3 to `src/web/src/pages/SetupPage.tsx`; the email ways to `src/web/src/pages/RecoverPage.tsx`; and the email part to `src/web/src/pages/SettingsPage.tsx`, with their texts in `en.ts` and `nb.ts`. The recovery page then also names a verified email in what it takes to get a profile back (`recover.lost`).
+- [ ] T085 [US1] Add step 3 to `src/web/src/pages/SetupPage.tsx`, with its texts in `en.ts` and `nb.ts`. It waits for the setup screens (T041). Done: the email ways in `src/web/src/pages/RecoverPage.tsx`, where `recover.lost` now also names a confirmed email, and the email part of `src/web/src/pages/SettingsPage.tsx`, in `src/web/src/components/EmailSection.tsx`.
 - [x] T086 [P] Update `specs/007-profiles-and-persistence/quickstart.md` if the mail folder or settings changed while building.
 
 ---

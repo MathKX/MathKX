@@ -129,6 +129,13 @@
   .mkx-settings > section > button { justify-self: start; }
   /* A live region with nothing to say is still there, but takes no room in the grid. */
   .mkx-settings > section > :is([role="alert"], [role="status"]):empty { position: absolute; }
+  /* A long address wraps instead of widening the page. */
+  .mkx-address { overflow-wrap: anywhere; }
+  /* Each choice is a whole touch target: the label takes the height, and the circle follows its first line. */
+  .mkx-recover__ways { gap: 0; }
+  .mkx-recover__ways label { padding-block: 0.6rem; min-height: var(--mkx-target); }
+  .mkx-recover__ways input[type="radio"] { margin-block-start: 0.6rem; }
+  .mkx-recover__way { display: grid; gap: 1rem; margin-block: 1.5rem; }
   .mkx-recover__neither { margin-block: 1.5rem; }
   .mkx-codes { display: grid; gap: 1rem; }
   .mkx-codes__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem 1.5rem; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); font-family: ui-monospace, Consolas, monospace; font-size: 1.1rem; }

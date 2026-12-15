@@ -1,9 +1,10 @@
-// A signed-in learner's settings (specs/007 contracts/app.md "Settings"; US5, FR-011 to FR-013): recovery codes, the
-// password, and the signed-in devices. Email comes with slice 6; downloading the work and deleting the profile, which "My
-// work" sends a learner here for, with slice 7.
+// A signed-in learner's settings (specs/007 contracts/app.md "Settings"; US5, FR-011 to FR-013, FR-018): the recovery
+// address, recovery codes, the password, and the signed-in devices. Downloading the work and deleting the profile, which
+// "My work" sends a learner here for, come with slice 7.
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Alert, Button, Heading, Paragraph } from "@digdir/designsystemet-react";
 import type { ProfileSettingsDto } from "../api/types";
+import { EmailSection } from "../components/EmailSection";
 import { PageHeading } from "../components/PageHeading";
 import { PasswordField, isPasswordRule } from "../components/PasswordField";
 import { RecoveryCodes } from "../components/RecoveryCodes";
@@ -20,7 +21,7 @@ export function SettingsPage() {
   const asked = useRef(0); // only the newest answer is shown
   const load = async () => {
     const ask = ++asked.current;
-    setSettings("loading");
+    setSettings((shown) => (shown === "failed" ? "loading" : shown)); // what is known stays while it is loaded again
     const loaded = await loadSettings();
     if (ask === asked.current) setSettings(loaded ?? "failed");
   };
@@ -35,6 +36,7 @@ export function SettingsPage() {
   return (
     <section className="mkx-prose mkx-settings" data-testid="settings-page">
       <PageHeading>{translate(lang, "settings.title")}</PageHeading>
+      <EmailSection lang={lang} email={typeof settings === "string" ? settings : settings.email} onChanged={load} />
       <RecoveryCodesSection lang={lang} />
       <PasswordSection lang={lang} onChanged={load} />
       <DevicesSection lang={lang} settings={settings} onRetry={load} />

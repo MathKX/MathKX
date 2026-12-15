@@ -285,6 +285,8 @@ export interface SignInResultDto {
 /** `GET /api/profile/settings` (specs/007 contracts/api.md "Settings"). */
 export interface ProfileSettingsDto {
   learnerId: string;
+  /** The recovery address, and one that waits for its code; each only when there is one (FR-018). */
+  email: { verified?: string | null; pending?: string | null };
   /** The signed-in devices: how many, and when each was last used, the latest first (FR-012). */
   devices: { count: number; lastUsed: string[] };
 }
@@ -296,6 +298,12 @@ export interface ProfileSettingsDto {
 export interface AccountApi {
   /** Sets a new password with the ID and a recovery code, and ends every session. Also rejects with `too-short` or `too-common`. */
   resetByCode(learnerId: string, recoveryCode: string, newPassword: string, language: string): Promise<void>;
+  /** Sends a reset code to the profile's verified address, if it has one. The answer never says whether it did (FR-014). */
+  sendResetCode(learnerId: string, language: string): Promise<void>;
+  /** As `resetByCode`, with a code sent by email. Also rejects with `code-expired` (400), and then takes a new code. */
+  resetByEmail(learnerId: string, emailCode: string, newPassword: string, language: string): Promise<void>;
+  /** Sends the IDs of the profiles with this address to it, if there are any. The answer never says whether it did (FR-015). */
+  sendForgottenIds(address: string, language: string): Promise<void>;
   getSettings(): Promise<ProfileSettingsDto>;
   // The calls below name the learner they are for. When this browser's session is now another learner's, nothing is sent,
   // and they reject with `csrf` (400), or with `signed-out` (401) when nobody is signed in.
@@ -303,6 +311,17 @@ export interface AccountApi {
   changePassword(learnerId: string, currentPassword: string, newPassword: string): Promise<void>;
   /** Ten new codes, shown once; every earlier one stops working. */
   newRecoveryCodes(learnerId: string, password: string): Promise<{ recoveryCodes: string[] }>;
+  /**
+   * Sends a code to a new recovery address, which waits until the code is typed. Rejects with `invalid-email` (400), or
+   * with `too-many-tries` (429) when too many codes were sent in the last hour.
+   */
+  requestEmail(learnerId: string, address: string, language: string): Promise<void>;
+  /** The waiting address becomes the recovery address. Rejects with `no-match`, or with `code-expired` when it takes a new code. */
+  verifyEmail(learnerId: string, code: string): Promise<void>;
+  /** Forgets the waiting address, and keeps the recovery address. */
+  cancelPendingEmail(learnerId: string): Promise<void>;
+  /** Forgets both addresses. */
+  removeEmail(learnerId: string): Promise<void>;
   /** Ends every session, this one included. */
   endAllSessions(learnerId: string): Promise<void>;
 }

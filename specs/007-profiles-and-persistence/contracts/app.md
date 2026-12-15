@@ -23,8 +23,8 @@
 | Route | Screen | Mode |
 | --- | --- | --- |
 | `/profile/new` | Setup, steps 1 to 4 (US1) | Guest |
-| `/sign-in` | Sign-in, with "Keep me signed in on this device" and "I forgot my password" (US2) | Guest |
-| `/sign-in/recover` | "I forgot my password": by recovery code, by email code, "I don't know my ID", and "I have neither" (US3) | Guest |
+| `/sign-in` | Sign-in, with "Keep me signed in on this device" and "I forgot my password or ID" (US2) | Guest |
+| `/sign-in/recover` | "Forgotten password or ID": by recovery code, by email code, by address without the ID, and "I have none of these" (US3) | Guest |
 | `/settings` | Email, recovery codes, password, devices, sign out everywhere, download, delete (US5) | Profile |
 | `/privacy` | The privacy notice (FR-034) | Both |
 
@@ -77,14 +77,18 @@ Focus moves to each step's heading. Errors are announced in a live region (FR-03
 
 ## Recovery (US3)
 
+The page asks "What do you have?" and shows one way at a time. The ID and the new password stay when the learner changes the way.
+
 - **By recovery code**: the ID, the code, and a new password, then "Sign in with your new password". Without an answer, the app says that the password may have been changed, because only the answer may be lost.
-- **By email code**: the ID, "Send a code", the code, and a new password.
-- **"I don't know my ID"**: an address, then "If this address is on a profile, we have sent it a message."
-- **"I have neither"**: the honest sentence and "Create a new profile". Nothing suggests that support can help (FR-017).
+- **By email code**: the ID, "Send a code", the code, and a new password. "I have a code already" opens the code field without sending, because a new code stops the old one.
+- **A confirmed address, but not the ID**: the address, then "If this address is on a profile, we have sent it a message.", and the fields for the ID and the code in that message, and a new password.
+- **What the service does not tell**: it answers the same to an empty ID and to half an address as to a real one, so the app asks for these before it sends.
+- **"I have none of these"**: the honest sentence and "Create a new profile". Nothing suggests that support can help (FR-017).
 
 ## Settings (US5)
 
 Each change asks for the password where the spec says so, and confirms before anything irreversible:
+- **The email**: the confirmed address, and one that waits for its code with "Confirm", "Send a new code", "Change the address", and "Keep the old address", or "Continue without email" when there is no old one (FR-018). The page shows what the service last said, and loads it again after each change and after one that had no answer.
 - **Removing the email**: says email recovery will be lost, before confirming.
 - **New recovery codes**: shows them once, with the download. The file has the warning but not the ID, which is the other half of what it takes.
 - **Password**: the current one and a new one. This device stays signed in.

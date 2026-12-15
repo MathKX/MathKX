@@ -1,6 +1,6 @@
 // Sign-in (specs/007 contracts/app.md "Routes"; US2, FR-006 to FR-009). The ID in any accepted form and the password,
 // with "Keep me signed in on this device" starting from this browser's last choice. A wrong ID and a wrong password get
-// the same sentence. "I forgot my password" leads to recovery.
+// the same sentence. "I forgot my password or ID" leads to recovery.
 import { useState, type FormEvent } from "react";
 import { Alert, Button, Checkbox, Paragraph, Textfield } from "@digdir/designsystemet-react";
 import { translate } from "../i18n";

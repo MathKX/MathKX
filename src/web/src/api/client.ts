@@ -63,8 +63,8 @@ async function request<T>(input: string, init?: RequestInit, renewOn401 = true):
     if (renewOn401 && response.status === 401 && code !== "no-match") void renewToken();
     throw new ApiError(response.status, code, detail, extensions);
   }
-  if (response.status === 204) return undefined as T;
-  return (await response.json()) as T;
+  const body = await response.text();
+  return (body === "" ? undefined : JSON.parse(body)) as T; // a 202 or a 204 says all there is to say
 }
 
 /** `GET /api/session`, keeping its anti-forgery token for the next state-changing calls. `signal` gives up waiting. */
@@ -172,9 +172,23 @@ export const practiceApi: PracticeApi = {
     await send<void>("POST", "/api/recovery/code", { learnerId, recoveryCode, newPassword, language });
     await renewToken(); // this browser's session may have been one of those that ended
   },
+  async sendResetCode(learnerId, language) {
+    await send<void>("POST", "/api/recovery/email-code", { learnerId, language });
+  },
+  async resetByEmail(learnerId, emailCode, newPassword, language) {
+    await send<void>("POST", "/api/recovery/email", { learnerId, emailCode, newPassword, language });
+    await renewToken(); // as above
+  },
+  async sendForgottenIds(address, language) {
+    await send<void>("POST", "/api/recovery/forgotten-id", { address, language });
+  },
   getSettings: () => request<ProfileSettingsDto>("/api/profile/settings"),
   changePassword: (learnerId, currentPassword, newPassword) => sendAs<void>(learnerId, "POST", "/api/profile/password", { currentPassword, newPassword }),
   newRecoveryCodes: (learnerId, password) => sendAs<{ recoveryCodes: string[] }>(learnerId, "POST", "/api/profile/recovery-codes", { password }),
+  requestEmail: (learnerId, address, language) => sendAs<void>(learnerId, "POST", "/api/profile/email", { address, language }),
+  verifyEmail: (learnerId, code) => sendAs<void>(learnerId, "POST", "/api/profile/email/verify", { code }),
+  cancelPendingEmail: (learnerId) => sendAs<void>(learnerId, "DELETE", "/api/profile/email/pending"),
+  removeEmail: (learnerId) => sendAs<void>(learnerId, "DELETE", "/api/profile/email"),
   async endAllSessions(learnerId) {
     await sendAs<void>(learnerId, "POST", "/api/profile/sessions/end-all");
     await renewToken();
