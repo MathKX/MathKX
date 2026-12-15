@@ -1,0 +1,13 @@
+Subject: Profilene dine i MathKX
+
+Hei!
+
+Noen ba om å få vite hvilke profiler i MathKX som har {address} som e-postadresse. Her er ID-en til hver av dem, med en kode for å lage nytt passord:
+
+{profiles}
+
+Logg inn med ID-en. Har du glemt passordet, kan du lage et nytt med ID-en og koden ved siden av den innen 15 minutter. Hver kode virker bare med sin egen ID.
+
+Var det ikke deg? Da kan du se bort fra denne e-posten. Ingenting blir endret uten en kode.
+
+Hilsen MathKX

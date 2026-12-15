@@ -1,0 +1,13 @@
+Subject: Your password in MathKX has changed
+
+Hello,
+
+The password of the profile {learnerId} in MathKX was changed {time}. Every device that was signed in to the profile has been signed out.
+
+We are sending this to {address} because it is the profile's email address.
+
+Was this you? Then there is nothing to do.
+
+Wasn't this you? Make a new password with the ID and one of your recovery codes. Change the password of your email account too.
+
+MathKX

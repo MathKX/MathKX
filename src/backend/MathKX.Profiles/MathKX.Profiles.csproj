@@ -28,6 +28,7 @@
 
   <ItemGroup>
     <EmbeddedResource Include="Resources\common-passwords.txt" LogicalName="MathKX.Profiles.common-passwords.txt" />
+    <EmbeddedResource Include="Mail\Templates\*.txt" LogicalName="MathKX.Profiles.Mail.Templates.%(Filename)%(Extension)" WithCulture="false" />
   </ItemGroup>
 
 </Project>

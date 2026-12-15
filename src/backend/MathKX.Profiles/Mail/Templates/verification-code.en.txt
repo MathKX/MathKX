@@ -1,0 +1,13 @@
+Subject: Your code to confirm your email address in MathKX
+
+Hello,
+
+Someone asked to use {address} as the email address of a profile in MathKX.
+
+The code is: {code}
+
+Type it in MathKX within 15 minutes.
+
+Wasn't this you? Then you can ignore this email. The address is not added without the code.
+
+MathKX

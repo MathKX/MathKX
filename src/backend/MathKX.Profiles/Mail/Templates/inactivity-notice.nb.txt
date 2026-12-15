@@ -1,0 +1,11 @@
+Subject: Profilen din i MathKX blir snart slettet
+
+Hei!
+
+Profilen {learnerId} i MathKX har ikke vært brukt på nesten tre år. Den blir slettet {date}, med alt som er lagret i den.
+
+Vil du beholde profilen, holder det å logge inn før da.
+
+Vi sender dette til {address}, fordi det er e-postadressen til profilen.
+
+Hilsen MathKX

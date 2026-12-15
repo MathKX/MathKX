@@ -9,6 +9,7 @@ using MathKX.Domain.Generators;
 using MathKX.Domain.Instances;
 using MathKX.Domain.Validators;
 using MathKX.Profiles;
+using MathKX.Profiles.Mail;
 using MathKX.Profiles.Storage;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
@@ -27,13 +28,16 @@ builder.Services.AddSingleton<InstanceResolver>();
 builder.Services.AddSingleton<QuestionPools>();
 builder.Services.AddSingleton(ValidatorRegistry.Default());
 
-// Profiles (specs/007 R6) exist only when the profile database is configured. Without it, the service is the
-// stateless guest service, and GET /api/session says profiles are unavailable.
+// Profiles (specs/007 R6) exist only when the profile database is configured, and a mailer too (R8): outside
+// Development, Mail:Scaleway. Without both, the service is the stateless guest service, and GET /api/session says
+// profiles are unavailable.
 var profilesConnection = builder.Configuration.GetConnectionString("Profiles");
-var profilesAvailable = !string.IsNullOrWhiteSpace(profilesConnection);
+var mailer = ProfileMailSetup.Choose(builder.Configuration, builder.Environment.IsDevelopment());
+var profilesAvailable = !string.IsNullOrWhiteSpace(profilesConnection) && mailer != MailerKind.None;
 if (profilesAvailable)
 {
     builder.Services.AddProfiles(profilesConnection!);
+    builder.Services.AddProfileMail(builder.Configuration, mailer, Path.Combine(builder.Environment.ContentRootPath, ".dev-mail"));
     builder.Services.AddSingleton<SetupOfferLimit>();
 
     // Anti-forgery for the profile routes only; the token follows the identity that fetched it (R4). Its cookie

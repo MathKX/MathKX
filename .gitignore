@@ -41,3 +41,6 @@ src/web/.vite/
 
 # Learner app build copied into the service at build time
 src/backend/MathKX.Api/wwwroot/
+
+# Development mail (specs/007 research R8)
+.dev-mail/

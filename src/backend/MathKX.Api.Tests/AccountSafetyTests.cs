@@ -130,7 +130,8 @@ public sealed class AccountSafetyTests(ProfilesApiFactory factory) : IClassFixtu
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.True(response.Headers.CacheControl?.NoStore);
         var settings = await response.Content.ReadFromJsonAsync<JsonElement>();
-        Assert.Equal(["learnerId", "devices"], settings.EnumerateObject().Select(p => p.Name));
+        Assert.Equal(["learnerId", "email", "devices"], settings.EnumerateObject().Select(p => p.Name));
+        Assert.Empty(settings.GetProperty("email").EnumerateObject()); // no address yet
         Assert.Equal(learnerId, settings.GetProperty("learnerId").GetString());
         var devices = settings.GetProperty("devices");
         Assert.Equal(["count", "lastUsed"], devices.EnumerateObject().Select(p => p.Name));

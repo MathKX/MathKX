@@ -1,0 +1,13 @@
+Subject: Kode for å bekrefte e-postadressen din i MathKX
+
+Hei!
+
+Noen ba om å bruke {address} som e-postadresse for en profil i MathKX.
+
+Koden er: {code}
+
+Skriv den inn i MathKX innen 15 minutter.
+
+Var det ikke deg? Da kan du se bort fra denne e-posten. Adressen blir ikke lagt til uten koden.
+
+Hilsen MathKX

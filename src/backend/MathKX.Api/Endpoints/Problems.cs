@@ -27,6 +27,10 @@ public static class Problems
         ? "The password must have at least 8 characters."
         : "That password is too common.");
 
+    /// <summary>An email code past its 15 minutes or its third wrong try: a new one is needed (research R3).</summary>
+    public static IResult CodeExpired() =>
+        BadRequest("code-expired", "That code has expired. Ask for a new one.");
+
     public static IResult TooManyTries() =>
         Problem(StatusCodes.Status429TooManyRequests, "too-many-tries", "Too many tries. Wait a minute and try again.");
 

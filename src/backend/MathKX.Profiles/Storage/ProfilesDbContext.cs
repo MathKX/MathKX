@@ -19,6 +19,8 @@ public sealed class ProfilesDbContext(DbContextOptions<ProfilesDbContext> option
 
     public DbSet<RecoveryCodeRow> RecoveryCodes => Set<RecoveryCodeRow>();
 
+    public DbSet<EmailCodeRow> EmailCodes => Set<EmailCodeRow>();
+
     public DbSet<AppliedWriteRow> AppliedWrites => Set<AppliedWriteRow>();
 
     public DbSet<DeliveryRow> Deliveries => Set<DeliveryRow>();
@@ -60,6 +62,14 @@ public sealed class ProfilesDbContext(DbContextOptions<ProfilesDbContext> option
         {
             code.ToTable("recovery_codes");
             code.HasKey(c => new { c.ProfileId, c.Slot });
+            code.HasOne<Profile>().WithMany().HasForeignKey(c => c.ProfileId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<EmailCodeRow>(code =>
+        {
+            code.ToTable("email_codes");
+            code.HasKey(c => new { c.ProfileId, c.Purpose });
+            code.Property(c => c.Purpose).HasMaxLength(16);
             code.HasOne<Profile>().WithMany().HasForeignKey(c => c.ProfileId).OnDelete(DeleteBehavior.Cascade);
         });
 

@@ -1,0 +1,11 @@
+Subject: Your profile in MathKX will soon be deleted
+
+Hello,
+
+The profile {learnerId} in MathKX has not been used for almost three years. It will be deleted on {date}, with everything stored in it.
+
+To keep the profile, just sign in before then.
+
+We are sending this to {address} because it is the profile's email address.
+
+MathKX
