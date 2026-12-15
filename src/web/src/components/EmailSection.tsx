@@ -10,13 +10,19 @@ import { EmailCodeField } from "./EmailCodeField";
 import { FormField } from "./FormField";
 import { Said } from "./Said";
 
+type Addresses = ProfileSettingsDto["email"];
+
 interface EmailSectionProps {
   lang: Lang;
-  email: ProfileSettingsDto["email"] | "loading" | "failed";
-  /** Loads the settings again: after a change, and after one that had no answer. */
-  onChanged: () => Promise<void>;
+  email: Addresses | "loading" | "failed";
+  /** Loads the settings again: after a change, and after one that had no answer. Null when they could not be loaded. */
+  onChanged: () => Promise<ProfileSettingsDto | null>;
 }
 
+interface Done {
+  text: string;
+  email?: string;
+}
 type Work = "send" | "verify" | "cancel" | "remove";
 
 export function EmailSection({ lang, email, onChanged }: EmailSectionProps) {
@@ -26,11 +32,12 @@ export function EmailSection({ lang, email, onChanged }: EmailSectionProps) {
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<{ work: Work; code: string } | null>(null);
-  const [said, setSaid] = useState<{ text: string; email?: string } | null>(null);
+  const [said, setSaid] = useState<Done | null>(null);
+  const [lost, setLost] = useState<string | null>(null); // the address of a send that had no answer
   const heading = useRef<HTMLHeadingElement>(null);
 
-  /** Makes one change, shows the address as the service then has it, and says what was done. */
-  const change = async (work: Work, call: () => Promise<string | null>, done: { text: string; email?: string }) => {
+  /** Makes one change, shows the address as the service then has it, and says what was done, given what it then has. */
+  const change = async (work: Work, call: () => Promise<string | null>, done: (now: Addresses | undefined) => Done) => {
     if (busy) return;
     setBusy(true);
     setError(null);
@@ -39,21 +46,38 @@ export function EmailSection({ lang, email, onChanged }: EmailSectionProps) {
     if (answer === null) return; // signed out meanwhile
     if (answer === "changed") {
       setCode("");
-      await onChanged();
+      const now = await onChanged();
+      setLost(null);
       setView("shown");
-      setSaid(done);
+      setSaid(done(now?.email));
     } else {
-      if (!REFUSALS.has(answer)) await onChanged(); // it may have been made, with only the answer lost
+      if (!REFUSALS.has(answer)) {
+        await onChanged(); // it may have been made, with only the answer lost
+        if (work === "remove") setView("shown");
+      }
       setError({ work, code: answer });
     }
     setBusy(false);
   };
-  const send = (to: string, again = false) => change("send", () => requestEmail(to), { text: again ? "settings.emailSentAgain" : "settings.emailSent", email: to });
+  const send = (to: string, again = false) =>
+    change(
+      "send",
+      async () => {
+        const answer = await requestEmail(to);
+        if (answer !== null && answer !== "changed" && !REFUSALS.has(answer)) {
+          setLost(to);
+          setCode(""); // a new code may have stopped the one that was typed
+        }
+        return answer;
+      },
+      () => ({ text: again ? "settings.emailSentAgain" : "settings.emailSent", email: to }),
+    );
 
   const open = (next: "edit" | "remove", from = "") => {
     setAddress(from);
     setError(null);
     setSaid(null);
+    setLost(null);
     setView(next);
   };
   const close = () => {
@@ -71,6 +95,8 @@ export function EmailSection({ lang, email, onChanged }: EmailSectionProps) {
   const failure = error === null || addressError !== undefined || codeError !== undefined ? null : failureText(error.work, error.code);
 
   const { verified, pending } = typeof email === "string" ? { verified: null, pending: null } : email;
+  // A send without an answer that the service did take: its code is on the way, and the next thing to do is to type it.
+  const editing = view === "edit" && (!pending || pending !== lost);
   const addressForm = (
     <form
       onSubmit={(event: FormEvent) => {
@@ -87,7 +113,7 @@ export function EmailSection({ lang, email, onChanged }: EmailSectionProps) {
         onChange={setAddress}
         autoComplete="email"
         autoCapitalize="none"
-        autoFocus={view === "edit"}
+        autoFocus={editing}
         error={addressError}
         data-testid="email-address"
       />
@@ -95,7 +121,7 @@ export function EmailSection({ lang, email, onChanged }: EmailSectionProps) {
         <Action type="submit" variant="secondary" busy={busy} testId="email-send">
           {translate(lang, busy ? "settings.emailSending" : "settings.emailSend")}
         </Action>
-        {view === "edit" ? (
+        {editing ? (
           <Action variant="tertiary" busy={busy} onClick={close} testId="email-edit-cancel">
             {translate(lang, "settings.emailBack")}
           </Action>
@@ -129,7 +155,7 @@ export function EmailSection({ lang, email, onChanged }: EmailSectionProps) {
           </Button>
         </Alert>
       ) : view === "remove" && verified ? (
-        <RemoveAddress lang={lang} busy={busy} onRemove={() => void change("remove", removeEmail, { text: "settings.emailRemoved" })} onKeep={close} />
+        <RemoveAddress lang={lang} busy={busy} onRemove={() => void change("remove", removeEmail, () => ({ text: "settings.emailRemoved" }))} onKeep={close} />
       ) : (
         <>
           {verified ? (
@@ -142,13 +168,13 @@ export function EmailSection({ lang, email, onChanged }: EmailSectionProps) {
               {translate(lang, verified ? "settings.emailPendingKeeps" : "settings.emailPending", { email: pending })}
             </Paragraph>
           ) : null}
-          {view === "edit" || (!verified && !pending) ? (
+          {editing || (!verified && !pending) ? (
             addressForm
           ) : pending ? (
             <form
               onSubmit={(event: FormEvent) => {
                 event.preventDefault();
-                void change("verify", () => verifyEmail(code), { text: "settings.emailConfirmed" });
+                void change("verify", () => verifyEmail(code), () => ({ text: "settings.emailConfirmed" }));
               }}
               className="mkx-sign-in__form"
               noValidate
@@ -164,13 +190,13 @@ export function EmailSection({ lang, email, onChanged }: EmailSectionProps) {
                 <Action variant="tertiary" busy={busy} onClick={() => open("edit", pending)} testId="email-change">
                   {translate(lang, "settings.emailChange")}
                 </Action>
-                <Action variant="tertiary" busy={busy} onClick={() => void change("cancel", cancelPendingEmail, { text: verified ? "settings.emailCancelled" : "settings.emailNotAdded" })} testId="email-cancel">
+                <Action variant="tertiary" busy={busy} onClick={() => void change("cancel", cancelPendingEmail, (now) => ({ text: cancelled(verified, now) }))} testId="email-cancel">
                   {translate(lang, verified ? "settings.emailCancel" : "settings.emailWithout")}
                 </Action>
               </div>
             </form>
           ) : null}
-          {view === "shown" && verified ? (
+          {!editing && verified ? (
             <div className="mkx-controls">
               {pending ? null : (
                 <Action variant="secondary" busy={busy} onClick={() => open("edit")} testId="email-change">
@@ -224,6 +250,10 @@ const Action = ({ type = "button", variant, busy, onClick, testId, children }: A
     {children}
   </Button>
 );
+
+/** Another tab can have confirmed the new address first, and cancelling does not bring the old one back. */
+const cancelled = (before: string | null | undefined, now: Addresses | undefined) =>
+  now === undefined || (now.verified ?? null) !== (before ?? null) ? "settings.emailNoneWaiting" : before ? "settings.emailCancelled" : "settings.emailNotAdded";
 
 const CODE_ERRORS: Record<string, string> = { "no-match": "emailCode.wrong", "code-expired": "emailCode.expired" };
 

@@ -349,6 +349,7 @@ export const nb = {
     emailConfirmed: "E-postadressen er bekreftet.",
     emailCancelled: "Den nye adressen blir ikke brukt. Du beholder den gamle.",
     emailNotAdded: "Ingen e-postadresse ble lagt til.",
+    emailNoneWaiting: "Ingen ny adresse venter på en kode.",
     emailRemove: "Fjern adressen",
     emailRemoveTitle: "Vil du fjerne e-postadressen?",
     emailRemoveWhat: "Da kan du bare komme inn igjen med ID-en og en gjenopprettingskode. Mister du ID-en, kan ikke profilen hentes tilbake. Arbeidet ditt blir ikke borte.",

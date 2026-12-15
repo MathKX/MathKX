@@ -189,6 +189,37 @@ describe("a forgotten password, with a code by email", () => {
     await waitFor(() => expect(document.activeElement).toBe(screen.getByTestId("recover-sent")));
   });
 
+  it("forgets the old code and what was wrong with it when a new one is sent, but not the ID and the password", async () => {
+    const { api, user } = await openEmailWay();
+    await user.type(screen.getByLabelText("Your ID"), ID);
+    await user.click(screen.getByRole("button", { name: "Send a code" }));
+    await screen.findByTestId("recover-sent");
+    api.refuse.set("resetByEmail", [400, "code-expired"]);
+    await typeCode(user, "111111");
+    await screen.findByTestId("recover-error");
+
+    await user.click(screen.getByRole("button", { name: "Send a new code" }));
+
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByTestId("recover-sent")));
+    expect(screen.queryByTestId("recover-error")).toBeNull();
+    expect((screen.getByLabelText("Code from the email") as HTMLInputElement).value).toBe("");
+    expect((screen.getByLabelText("Your ID") as HTMLInputElement).value).toBe(ID);
+    expect((screen.getByLabelText("New password") as HTMLInputElement).value).toBe(NEW_PASSWORD);
+  });
+
+  it("keeps the typed code when a new one could not be sent", async () => {
+    const { api, user } = await openEmailWay();
+    await user.type(screen.getByLabelText("Your ID"), ID);
+    await user.click(screen.getByRole("button", { name: "Send a code" }));
+    await user.type(await screen.findByLabelText("Code from the email"), EMAIL_CODE);
+    api.fail.add("sendResetCode");
+
+    await user.click(screen.getByRole("button", { name: "Send a new code" }));
+
+    await screen.findByTestId("recover-error");
+    expect((screen.getByLabelText("Code from the email") as HTMLInputElement).value).toBe(EMAIL_CODE);
+  });
+
   it("takes a code that came earlier without sending another, which would stop it", async () => {
     const { api, user } = await openEmailWay();
     await user.type(screen.getByLabelText("Your ID"), ID);
@@ -267,6 +298,16 @@ describe("a forgotten ID", () => {
     expect(kept()).not.toMatch(new RegExp(`${ID}|${EMAIL_CODE}|${ADDRESS}`));
   });
 
+  it("is sent to every address the service takes, also one with a quoted part", async () => {
+    const { api, user } = await openForgotten();
+    await user.type(screen.getByLabelText("Email address"), '"kari@home"@example.no');
+
+    await user.click(screen.getByRole("button", { name: "Send me my ID" }));
+
+    await screen.findByTestId("recover-sent");
+    expect(api.calls).toContain('sendForgottenIds "kari@home"@example.no en');
+  });
+
   it("is not asked for with half an address", async () => {
     const { api, user } = await openForgotten();
     await user.type(screen.getByLabelText("Email address"), "kari@example");
@@ -280,6 +321,29 @@ describe("a forgotten ID", () => {
 });
 
 describe("another way to recover", () => {
+  it("waits until the reset under way has its answer, so it is clear which password is in force", async () => {
+    const { api, user } = await openRecover();
+    api.hold("resetByCode");
+    await send(user);
+    const other = screen.getByLabelText("My ID and a confirmed email address") as HTMLInputElement;
+
+    expect(other.disabled).toBe(true);
+    await user.click(other);
+    expect(screen.getByLabelText("Recovery code")).toBeTruthy();
+
+    api.release("resetByCode");
+    await screen.findByTestId("recover-done");
+    expect(api.calls.filter((call) => call.startsWith("resetBy"))).toHaveLength(1);
+  });
+
+  it("can be chosen again after a refusal", async () => {
+    const { api, user } = await openRecover();
+    api.refuse.set("resetByCode", [400, "no-match"]);
+    await send(user);
+    await screen.findByTestId("recover-error");
+    expect((screen.getByLabelText("My ID and a confirmed email address") as HTMLInputElement).disabled).toBe(false);
+  });
+
   it("keeps the ID and password that were typed, but not what went wrong", async () => {
     const { api, user } = await openRecover();
     api.refuse.set("resetByCode", [400, "no-match"]);

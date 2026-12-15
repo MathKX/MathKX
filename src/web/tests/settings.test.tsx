@@ -208,6 +208,55 @@ describe("the recovery address", () => {
     expect(screen.getByTestId("email-verified").textContent).toContain(ADDRESS);
   });
 
+  it("asks for the code, and not for another send, when only the answer to a change was lost", async () => {
+    for (const reload of [false, true]) {
+      const { api, user, unmount } = await openWithEmail({ verified: ADDRESS });
+      const request = api.requestEmail.bind(api);
+      api.requestEmail = async (...call) => {
+        await request(...call);
+        throw new TypeError("no answer");
+      };
+      if (reload) api.fail.add("getSettings"); // and then the settings have none either, until they are asked for again
+      await user.click(screen.getByRole("button", { name: "Change the address" }));
+      await sendCode(user, NEW_ADDRESS);
+      if (reload) {
+        await screen.findByTestId("email-failed");
+        api.fail.clear();
+        await user.click(screen.getByTestId("email-retry"));
+      }
+
+      await screen.findByLabelText("Code from the email");
+      expect(screen.getByTestId("email-error").textContent).toContain("There was no answer");
+      expect(screen.queryByTestId("email-address")).toBeNull();
+      await confirm(user);
+      await expectSaid("The email address is confirmed.");
+      expect(api.calls.filter((call) => call.startsWith("requestEmail"))).toHaveLength(1);
+      unmount();
+    }
+  });
+
+  it("stays in the form when the change was not made", async () => {
+    const { api, user } = await openWithEmail({ verified: ADDRESS });
+    await user.click(screen.getByRole("button", { name: "Change the address" }));
+    api.fail.add("requestEmail");
+
+    await sendCode(user, NEW_ADDRESS);
+
+    await screen.findByTestId("email-error");
+    expect((screen.getByLabelText("New email address") as HTMLInputElement).value).toBe(NEW_ADDRESS);
+  });
+
+  it("does not say that the old one is kept when another tab has confirmed the new one", async () => {
+    const { api, user } = await openWithEmail({ verified: ADDRESS, pending: NEW_ADDRESS });
+    api.email.verified = NEW_ADDRESS;
+    delete api.email.pending;
+
+    await user.click(screen.getByRole("button", { name: "Keep the old address" }));
+
+    await expectSaid("No new address is waiting for a code.");
+    expect(screen.getByTestId("email-verified").textContent).toBe(`Your recovery address is ${NEW_ADDRESS}.`);
+  });
+
   it("claims nothing about the address when neither the change nor the settings had an answer", async () => {
     const { api, user } = await openWithEmail({ verified: ADDRESS });
     await user.click(screen.getByRole("button", { name: "Remove the address" }));

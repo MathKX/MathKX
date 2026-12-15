@@ -348,6 +348,7 @@ export const en = {
     emailConfirmed: "The email address is confirmed.",
     emailCancelled: "The new address is not used. You keep the old one.",
     emailNotAdded: "No email address was added.",
+    emailNoneWaiting: "No new address is waiting for a code.",
     emailRemove: "Remove the address",
     emailRemoveTitle: "Remove the email address?",
     emailRemoveWhat: "You can then only get back in with your ID and a recovery code. If you lose your ID, the profile cannot be recovered. Your work is kept.",

@@ -16,6 +16,8 @@ const WAYS = ["code", "email", "forgotten"] as const;
 type Way = (typeof WAYS)[number];
 const WAY_TEXTS: Record<Way, string> = { code: "recover.wayCode", email: "recover.wayEmail", forgotten: "recover.wayForgotten" };
 
+type Busy = "send" | "reset" | null;
+
 /** What is typed in every way, so it is kept when the learner tries another. */
 interface Typed {
   lang: Lang;
@@ -23,6 +25,9 @@ interface Typed {
   onLearnerId: (learnerId: string) => void;
   password: string;
   onPassword: (password: string) => void;
+  /** What the page waits for, if anything. One thing at a time, in every way: two resets could leave either password in force. */
+  busy: Busy;
+  onBusy: (busy: Busy) => void;
   onDone: () => void;
 }
 
@@ -32,6 +37,7 @@ export function RecoverPage() {
   const [way, setWay] = useState<Way>("code");
   const [learnerId, setLearnerId] = useState("");
   const [password, setPassword] = useState("");
+  const [busy, setBusy] = useState<Busy>(null);
   const [done, setDone] = useState(false);
   const doneText = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -60,6 +66,8 @@ export function RecoverPage() {
     onLearnerId: setLearnerId,
     password,
     onPassword: setPassword,
+    busy,
+    onBusy: setBusy,
     onDone: () => {
       setPassword("");
       setDone(true);
@@ -71,7 +79,7 @@ export function RecoverPage() {
       <Fieldset className="mkx-recover__ways">
         <Fieldset.Legend>{translate(lang, "recover.have")}</Fieldset.Legend>
         {WAYS.map((each) => (
-          <Radio key={each} name="recover-way" value={each} label={translate(lang, WAY_TEXTS[each])} checked={way === each} onChange={() => setWay(each)} data-size="md" data-testid={`recover-way-${each}`} />
+          <Radio key={each} name="recover-way" value={each} label={translate(lang, WAY_TEXTS[each])} checked={way === each} disabled={busy !== null} onChange={() => setWay(each)} data-size="md" data-testid={`recover-way-${each}`} />
         ))}
       </Fieldset>
       <div className="mkx-recover__way">{way === "code" ? <ByRecoveryCode {...typed} /> : way === "email" ? <ByEmail {...typed} /> : <ByAddress {...typed} />}</div>
@@ -118,7 +126,7 @@ function ByEmail(typed: Typed) {
   const { sendResetCode } = useStore();
   const [open, setOpen] = useState(false); // the code can have come before this page did, with the ID or in another tab
   const [missing, setMissing] = useState(false);
-  const sending = useSending(async () => {
+  const sending = useSending(typed, async () => {
     const failed = await sendResetCode(learnerId);
     if (failed === null) setOpen(true);
     return failed;
@@ -136,8 +144,8 @@ function ByEmail(typed: Typed) {
       >
         <IdField {...typed} error={missing && learnerId.trim() === "" ? translate(lang, "recover.idMissing") : undefined} />
         <div className="mkx-controls">
-          <Button type="submit" variant={open ? "secondary" : "primary"} data-size="md" className="mkx-target" disabled={sending.busy} data-testid="recover-send-code">
-            {translate(lang, sending.busy ? "recover.sending" : open ? "emailCode.again" : "recover.sendCode")}
+          <Button type="submit" variant={open ? "secondary" : "primary"} data-size="md" className="mkx-target" disabled={typed.busy !== null} data-testid="recover-send-code">
+            {translate(lang, typed.busy === "send" ? "recover.sending" : open ? "emailCode.again" : "recover.sendCode")}
           </Button>
           {open ? null : (
             <Button type="button" variant="tertiary" data-size="md" className="mkx-target" onClick={() => setOpen(true)} data-testid="recover-have-code">
@@ -148,7 +156,7 @@ function ByEmail(typed: Typed) {
       </form>
       <Failure text={sending.failure} lang={lang} />
       {sending.sent ? <Said data-testid="recover-sent">{translate(lang, "recover.codeSent")}</Said> : null}
-      {open ? <EmailedCode {...typed} autoFocus={!sending.sent} /> : null}
+      {open ? <EmailedCode key={sending.times} {...typed} autoFocus={!sending.sent} /> : null}
     </>
   );
 }
@@ -160,7 +168,7 @@ function ByAddress(typed: Typed) {
   const [address, setAddress] = useState("");
   const [open, setOpen] = useState(false);
   const [invalid, setInvalid] = useState(false);
-  const sending = useSending(async () => {
+  const sending = useSending(typed, async () => {
     const failed = await sendForgottenIds(address.trim());
     if (failed === null) setOpen(true);
     return failed;
@@ -191,8 +199,8 @@ function ByAddress(typed: Typed) {
           data-testid="recover-address"
         />
         <div className="mkx-controls">
-          <Button type="submit" variant={open ? "secondary" : "primary"} data-size="md" className="mkx-target" disabled={sending.busy} data-testid="recover-send-ids">
-            {translate(lang, sending.busy ? "recover.sending" : open ? "recover.sendIdsAgain" : "recover.sendIds")}
+          <Button type="submit" variant={open ? "secondary" : "primary"} data-size="md" className="mkx-target" disabled={typed.busy !== null} data-testid="recover-send-ids">
+            {translate(lang, typed.busy === "send" ? "recover.sending" : open ? "recover.sendIdsAgain" : "recover.sendIds")}
           </Button>
         </div>
       </form>
@@ -203,12 +211,12 @@ function ByAddress(typed: Typed) {
           <Paragraph>{translate(lang, "recover.idsSentNext")}</Paragraph>
         </Said>
       ) : null}
-      {open ? <EmailedCode {...typed} withId /> : null}
+      {open ? <EmailedCode key={sending.times} {...typed} withId /> : null}
     </>
   );
 }
 
-/** The code from a message and the new password; with the ID, too, when the message is where the learner finds it. */
+/** The code from a message and the new password; with the ID, too, when the message is where the learner finds it. Made anew for each message, because the code in the last one no longer works. */
 function EmailedCode({ withId = false, autoFocus = false, ...typed }: Typed & { withId?: boolean; autoFocus?: boolean }) {
   const { resetByEmail } = useStore();
   const [code, setCode] = useState("");
@@ -229,17 +237,16 @@ interface ResetFormProps extends Typed {
   children: ReactNode;
 }
 
-function ResetForm({ lang, password, onPassword, onDone, reset, errors, children }: ResetFormProps) {
-  const [busy, setBusy] = useState(false);
+function ResetForm({ lang, password, onPassword, busy, onBusy, onDone, reset, errors, children }: ResetFormProps) {
   // The error's code, not its text, so a language switch shows it in the new language.
   const [error, setError] = useState<string | null>(null);
   const onSubmit = async (event: FormEvent) => {
     event.preventDefault();
     if (busy) return;
-    setBusy(true);
+    onBusy("reset");
     setError(null);
     const failed = await reset();
-    setBusy(false);
+    onBusy(null);
     if (failed === null) onDone();
     else setError(failed);
   };
@@ -258,8 +265,8 @@ function ResetForm({ lang, password, onPassword, onDone, reset, errors, children
           data-testid="recover-password"
         />
         <div className="mkx-controls">
-          <Button type="submit" variant="primary" data-size="md" className="mkx-target" disabled={busy} data-testid="recover-submit">
-            {translate(lang, busy ? "settings.changing" : "recover.submit")}
+          <Button type="submit" variant="primary" data-size="md" className="mkx-target" disabled={busy !== null} data-testid="recover-submit">
+            {translate(lang, busy === "reset" ? "settings.changing" : "recover.submit")}
           </Button>
         </div>
       </form>
@@ -280,22 +287,23 @@ const IdField = ({ lang, learnerId, onLearnerId, error }: Typed & { error?: stri
   />
 );
 
-/** Asking for a message: whether it is under way, was taken by the service, or failed. */
-function useSending(call: () => Promise<string | null>) {
-  const [busy, setBusy] = useState(false);
+/** Asking for a message: whether the service took the last request, how many it took, or why it failed. */
+function useSending({ busy, onBusy }: Typed, call: () => Promise<string | null>) {
+  const [times, setTimes] = useState(0);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const send = async () => {
     if (busy) return;
-    setBusy(true);
+    onBusy("send");
     setSent(false);
     setError(null);
     const failed = await call();
-    setBusy(false);
+    onBusy(null);
     setSent(failed === null);
+    if (failed === null) setTimes((before) => before + 1);
     setError(failed);
   };
-  return { send, busy, sent, failure: error === null ? null : (SEND_ERRORS[error] ?? "profileErrors.unreachable") };
+  return { send, sent, times, failure: error === null ? null : (SEND_ERRORS[error] ?? "profileErrors.unreachable") };
 }
 
 const Failure = ({ text, lang }: { text: string | null; lang: Lang }) => (
@@ -308,8 +316,11 @@ const Failure = ({ text, lang }: { text: string | null; lang: Lang }) => (
   </div>
 );
 
-/** Only that it has the parts of an address. The service decides the rest, and does not say what it decided. */
-const ADDRESS = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+/**
+ * Only that it has the parts of an address, never stricter than the service, which decides the rest and does not say what it
+ * decided. The part before the last @ can itself have one, in quotes.
+ */
+const ADDRESS = /^\S+@[^\s@]+\.[^\s@]+$/;
 
 const SEND_ERRORS: Record<string, string> = { csrf: "profileErrors.csrf" };
 const SHARED_ERRORS: Record<string, string> = { "too-many-tries": "profileErrors.too-many-tries", csrf: "profileErrors.csrf" };

@@ -107,6 +107,15 @@ describe("the session client", () => {
     ]);
   });
 
+  it("fails when an answer that should say something is empty", async () => {
+    const session = { profiles: "available", signedIn: true, learnerId: "MKX-7K3P9QXD", csrf: "token" };
+    serve((call) => ({ status: 200, ...(call === "GET /api/session" ? { body: session } : {}) }));
+    const api = await client();
+
+    await expect(api.getSettings()).rejects.toThrow();
+    await expect(api.newRecoveryCodes("MKX-7K3P9QXD", "plumtreeriver")).rejects.toThrow();
+  });
+
   it("fetches one new token after a 401, but none after a sign-in that does not match", async () => {
     let code = "no-match";
     const calls = serve((call) => (call.startsWith("GET") ? { status: 200, body: { profiles: "available", signedIn: true, learnerId: "MKX-7K3P9QXD", csrf: "token" } } : { status: 401, body: { code } }));

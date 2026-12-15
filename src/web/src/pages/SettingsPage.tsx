@@ -24,6 +24,7 @@ export function SettingsPage() {
     setSettings((shown) => (shown === "failed" ? "loading" : shown)); // what is known stays while it is loaded again
     const loaded = await loadSettings();
     if (ask === asked.current) setSettings(loaded ?? "failed");
+    return loaded;
   };
   const firstLoad = useRef(load);
   useEffect(() => {
@@ -111,7 +112,7 @@ function RecoveryCodesSection({ lang }: { lang: Lang }) {
   );
 }
 
-function PasswordSection({ lang, onChanged }: { lang: Lang; onChanged: () => Promise<void> }) {
+function PasswordSection({ lang, onChanged }: { lang: Lang; onChanged: () => Promise<unknown> }) {
   const { state, changePassword } = useStore();
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");
@@ -182,7 +183,7 @@ function PasswordSection({ lang, onChanged }: { lang: Lang; onChanged: () => Pro
   );
 }
 
-function DevicesSection({ lang, settings, onRetry }: { lang: Lang; settings: Loaded; onRetry: () => Promise<void> }) {
+function DevicesSection({ lang, settings, onRetry }: { lang: Lang; settings: Loaded; onRetry: () => Promise<unknown> }) {
   const { signOut } = useStore();
   const { navigate } = useRouter();
   const everywhere = async () => {
