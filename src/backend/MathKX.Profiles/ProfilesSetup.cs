@@ -2,6 +2,7 @@ using MathKX.Profiles.Account;
 using MathKX.Profiles.Mail;
 using MathKX.Profiles.Record;
 using MathKX.Profiles.Recovery;
+using MathKX.Profiles.Retention;
 using MathKX.Profiles.Rules;
 using MathKX.Profiles.Sessions;
 using MathKX.Profiles.Setup;
@@ -66,6 +67,8 @@ public static class ProfilesSetup
         services.AddScoped<RecoveryService>();
         services.AddScoped<AccountService>();
         services.AddScoped<EmailService>();
+        services.AddScoped<RetentionSweep>(); // its notices need the mailer that AddProfileMail registers
+        services.AddHostedService<RetentionSweeper>();
 
         // These also need the host's content catalog, resolver, and validators.
         services.AddScoped<RecordWriter>();

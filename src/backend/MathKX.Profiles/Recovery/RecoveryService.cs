@@ -29,6 +29,8 @@ public abstract record ResetOutcome
 /// <summary>
 /// A forgotten password, reset without signing in, by recovery code or email code, and a forgotten ID found by email
 /// (specs/007 FR-013 to FR-016, US3). After every reset, the profile's verified address gets a notice (FR-037).
+/// A profile in its deletion grace can be reset as any other, so that a learner whose password someone else changed can
+/// sign in and cancel the deletion. The reset itself cancels nothing (FR-031).
 /// </summary>
 public sealed class RecoveryService(
     ProfilesDbContext db,
@@ -75,10 +77,7 @@ public sealed class RecoveryService(
         MessageLanguage language,
         CancellationToken cancellationToken)
     {
-        // A profile whose deletion was asked for is hidden from everything but sign-in (data-model.md, "States").
-        var profile = normalized is null
-            ? null
-            : await db.Users.AsNoTracking().SingleOrDefaultAsync(p => p.NormalizedUserName == normalized && p.DeletionRequestedAt == null, cancellationToken);
+        var profile = await FindAsync(normalized, cancellationToken);
         var unused = profile is null
             ? []
             : await db.RecoveryCodes.AsNoTracking().Where(c => c.ProfileId == profile.Id && c.UsedAt == null).ToListAsync(cancellationToken);
@@ -96,8 +95,8 @@ public sealed class RecoveryService(
 
         // The profile's row first: a sign-in or another change of the password now waits for this one, and then finds a
         // new security stamp. So no session made with the old password outlives the reset.
-        var updated = await db.Users
-            .Where(p => p.Id == profile.Id && p.DeletionRequestedAt == null)
+        var updated = await Reachable()
+            .Where(p => p.Id == profile.Id)
             .ExecuteUpdateAsync(set => set.SetPassword(hash), cancellationToken);
 
         // Used by another request, or replaced by a new set, since it was read: then nothing changes.
@@ -126,8 +125,7 @@ public sealed class RecoveryService(
             return;
         }
 
-        var profile = await db.Users.AsNoTracking()
-            .SingleOrDefaultAsync(p => p.NormalizedUserName == id.Normalized && p.DeletionRequestedAt == null, cancellationToken);
+        var profile = await FindAsync(id.Normalized, cancellationToken);
         if (profile is not { VerifiedEmail: { } address, UserName: { } shown } || !sendLimit.TryTake(address, profile.Id))
         {
             return;
@@ -170,7 +168,7 @@ public sealed class RecoveryService(
     }
 
     /// <summary>
-    /// Sends one message to the address, listing every active profile verified with it, each with its own fresh reset code
+    /// Sends one message to the address, listing every profile verified with it, each with its own fresh reset code
     /// (FR-015). The caller answers the same whether or not any profile matched.
     /// </summary>
     public async Task SendForgottenIdsAsync(string? typedAddress, MessageLanguage language, CancellationToken cancellationToken = default)
@@ -181,8 +179,8 @@ public sealed class RecoveryService(
         }
 
         var comparable = EmailAddress.Comparable(typed);
-        var profiles = await db.Users.AsNoTracking()
-            .Where(p => p.DeletionRequestedAt == null && p.VerifiedEmail != null && p.VerifiedEmail.ToLower() == comparable)
+        var profiles = await Reachable().AsNoTracking()
+            .Where(p => p.VerifiedEmail != null && p.VerifiedEmail.ToLower() == comparable)
             .OrderBy(p => p.CreatedAt)
             .ToListAsync(cancellationToken);
 
@@ -219,9 +217,7 @@ public sealed class RecoveryService(
         MessageLanguage language,
         CancellationToken cancellationToken)
     {
-        var profile = normalized is null
-            ? null
-            : await db.Users.AsNoTracking().SingleOrDefaultAsync(p => p.NormalizedUserName == normalized && p.DeletionRequestedAt == null, cancellationToken);
+        var profile = await FindAsync(normalized, cancellationToken);
         var judged = profile is null ? null : await codes.JudgeAsync(profile.Id, EmailCode.Reset, typed, cancellationToken);
         if (profile is null || judged is null || judged.Check == EmailCodeCheck.Wrong)
         {
@@ -238,8 +234,8 @@ public sealed class RecoveryService(
 
         // As for a recovery code: the profile's row first, then the code, which a change of the address since it was read
         // has deleted.
-        var updated = await db.Users
-            .Where(p => p.Id == profile.Id && p.DeletionRequestedAt == null)
+        var updated = await Reachable()
+            .Where(p => p.Id == profile.Id)
             .ExecuteUpdateAsync(set => set.SetPassword(hash), cancellationToken);
         if (updated == 0 || !await codes.UseAsync(profile.Id, EmailCode.Reset, judged.Digest, cancellationToken))
         {
@@ -252,13 +248,19 @@ public sealed class RecoveryService(
         return new ResetOutcome.Done();
     }
 
+    private IQueryable<Profile> Reachable() => db.Users.Where(RetentionRules.Reachable(time.GetUtcNow()));
+
+    private async Task<Profile?> FindAsync(string? normalized, CancellationToken cancellationToken) => normalized is null
+        ? null
+        : await Reachable().AsNoTracking().SingleOrDefaultAsync(p => p.NormalizedUserName == normalized, cancellationToken);
+
     /// <summary>
-    /// Holds the profile's row for this transaction, if it is active and still has this verified address, so codes sent
+    /// Holds the profile's row for this transaction, if it can still be reached and has this verified address, so codes sent
     /// now follow any change of the address rather than outlive it.
     /// </summary>
     private async Task<bool> HoldAsync(Guid profileId, string verifiedAddress, CancellationToken cancellationToken) =>
-        await db.Users
-            .Where(p => p.Id == profileId && p.DeletionRequestedAt == null && p.VerifiedEmail == verifiedAddress)
+        await Reachable()
+            .Where(p => p.Id == profileId && p.VerifiedEmail == verifiedAddress)
             .ExecuteUpdateAsync(set => set.SetProperty(p => p.ConcurrencyStamp, Guid.NewGuid().ToString()), cancellationToken) > 0;
 
     /// <summary>The notice after a reset, to the verified address the profile had when it was read (FR-037).</summary>

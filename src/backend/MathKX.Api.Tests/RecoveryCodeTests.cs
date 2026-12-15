@@ -177,20 +177,6 @@ public sealed class RecoveryCodeTests(ProfilesApiFactory factory) : IClassFixtur
     }
 
     [Fact]
-    public async Task A_profile_whose_deletion_was_asked_for_is_hidden()
-    {
-        var (learnerId, codes) = await NewProfileAsync();
-        var profile = await ProfileAsync(learnerId);
-        await factory.ReadAsync(db => db.Users.Where(p => p.Id == profile.Id)
-            .ExecuteUpdateAsync(set => set.SetProperty(p => p.DeletionRequestedAt, factory.Time.GetUtcNow())));
-        using var client = factory.CreateProfileClient();
-
-        using var response = await ResetAsync(client, learnerId, codes[0]);
-
-        Assert.Equal("no-match", await response.CodeAsync());
-    }
-
-    [Fact]
     public async Task Without_the_header_it_is_refused()
     {
         using var client = factory.CreateProfileClient();

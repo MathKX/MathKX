@@ -98,8 +98,12 @@ Each entry gives the decision, why, and what else was considered. Facts the spec
   - a pending setup older than 24 hours cannot be confirmed;
   - an expired session does not authenticate;
   - an expired code fails;
-  - a profile past its deletion date cannot sign in.
+  - a profile past its deletion date cannot sign in or be reset.
 - **The sweep**: a `RetentionSweeper` hosted service runs every hour and deletes what has expired. It covers pending setups (24 hours), pending email changes (7 days), sessions, expired codes, profiles 7 days after a deletion request, and profiles with no sign-in for 3 years. It sends the inactivity notice 30 days before, in both languages, to a verified address, and records that it was sent so it goes once (FR-032).
+- **How it runs**: at each start and every hour after. Each deletion is one statement that asks again for what makes a row due, so a sign-in at the same moment keeps the profile or finds it gone, and two instances can sweep at once. A step that fails leaves the others their turn and is tried again an hour later.
+- **The notice counts as sent only when the mail service has taken it**, so it does not go through the queue in memory, whose messages a restart loses. One that fails is tried again every hour. One sent late moves the deletion, so it always gives 30 days. If none could be sent by 30 days after the 3 years, which is 60 days of tries, the profile is deleted all the same: otherwise a dead address would keep it for ever.
+- **An expired email code keeps its row for a day**, so a learner who types it late is told that it has expired, whether or not the sweep has run.
+- **In the deletion grace, a reset works** (owner, 2026-12-15): by recovery code, by email code, and through a forgotten ID. The grace protects against someone else's deletion, and someone who knows the password can also have changed it. Without a reset, the learner could not sign in to cancel.
 - **Why both**: correctness never depends on when the sweep runs. The sweep only keeps the store small and the retention promises true.
 - **Confirmed**: Azure Database for PostgreSQL flexible server keeps backups for 7 days by default, with a range of 7 to 35 days (Microsoft Learn, "Backup and restore in Azure Database for PostgreSQL flexible server", read 2026-12-05). The plan keeps 7. The deletion confirmation and the privacy notice therefore say: the profile is hidden at once, its live data is deleted after 7 days, and backups that hold it expire within 7 more days.
 - **Owner's step**: a background service on App Service needs "Always On", which the Basic tier and above offer. The owner confirms the plan's tier when provisioning (slice 9).

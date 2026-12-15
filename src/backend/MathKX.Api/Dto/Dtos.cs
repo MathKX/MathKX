@@ -233,6 +233,9 @@ public sealed record ChangePasswordRequestDto(string? CurrentPassword, string? N
 
 public sealed record NewRecoveryCodesRequestDto(string? Password);
 
+/// <summary><c>POST /api/profile/deletion</c>'s body: the current password.</summary>
+public sealed record DeletionRequestDto(string? Password);
+
 /// <summary>A new set of recovery codes, shown once.</summary>
 public sealed record RecoveryCodesDto(IReadOnlyList<string> RecoveryCodes);
 

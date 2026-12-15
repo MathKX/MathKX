@@ -44,9 +44,6 @@ public sealed class SignInService(
     SessionStore sessions,
     TimeProvider time)
 {
-    /// <summary>A profile whose deletion was asked for can be signed in to, which cancels it, for this long (FR-031).</summary>
-    public static readonly TimeSpan DeletionGrace = TimeSpan.FromDays(7);
-
     private static readonly Meter Meter = new("MathKX.Profiles");
     private static readonly Counter<long> FailedSignIns = Meter.CreateCounter<long>("mathkx.profiles.sign_in.failed");
 
@@ -93,7 +90,9 @@ public sealed class SignInService(
         return outcome;
     }
 
-    /// <summary><c>null</c> when the password was changed, or the profile deleted, after the password was checked.</summary>
+    /// <summary>
+    /// <c>null</c> when, after the password was checked, it was changed, or the profile was deleted or its deletion asked for.
+    /// </summary>
     private async Task<SignInOutcome?> TrySignInAsync(
         string? normalized,
         string? password,
@@ -103,7 +102,7 @@ public sealed class SignInService(
     {
         var now = time.GetUtcNow();
         var profile = normalized is null ? null : await users.FindByNameAsync(normalized);
-        if (profile is not null && profile.DeletionRequestedAt is { } asked && now - asked > DeletionGrace)
+        if (profile is not null && RetentionRules.IsGone(profile, now))
         {
             // Past its grace, the profile is gone to the learner, whenever the sweep deletes it (research R9).
             profile = null;
