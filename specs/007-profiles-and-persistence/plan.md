@@ -62,7 +62,7 @@ Generation, validation, outcome derivation, and the identity rule do not change.
   - the new screens' focus and errors;
   - dictionary parity and literals.
 - **Playwright**: `e2e/profiles.spec.ts` on the desktop and iPad projects, in both languages, against the service with a database.
-- **Not automatable**: SC-009, the three-person observation, recorded as findings. It runs before slice 2 (below).
+- **Not automatable**: SC-009, the three-person observation, recorded as findings ("The setup observation", below).
 
 **Target Platform**: As specs 002 to 006: modern browsers, iPad Safari, and Azure App Service (Linux) in Norway East
 
@@ -178,7 +178,7 @@ Each slice is one pull request with its tests, reviewed and merged on its own. P
 | 8 | **Privacy and polish**: the privacy notice, the log-privacy test, keyboard and screen-reader passes, `e2e/profiles.spec.ts` in both languages | US6; FR-034 to FR-038 | SC-001 and SC-008 by e2e; the log test |
 | 9 | **Production** (the owner's steps): confirm the mail provider's agreement and create its account; deploy `infra/main.bicep`; confirm Always On and the tier; set the Key Vault references; turn profiles on | R8, R9, R15 | Health and a production walkthrough recorded |
 
-**Before slice 2**: the spec leaves Draft only after the three-person observation (SC-009; design §11). It runs on the prototype's setup flow, which already offers the ID reminder, so its findings can change setup's wording before slice 2 builds the screens. The owner arranges it, since it involves people, and the findings are recorded in `docs/reviews/walkthroughs/`.
+**The setup observation**: the spec leaves Draft only after the three-person observation (SC-009; design §11). It was to come before slice 2's screens. On 2026-12-16 the owner approved the prototype's setup, so the screens are built first and the iPad part is held in production; the findings can still change setup's wording. The owner arranges it, since it involves people, and the findings are recorded in `docs/reviews/walkthroughs/`.
 
 The release gates stay as the milestone-two close-out lists them. In particular, the owner's legal check of the privacy notice and of what applies to learners under 13 (DL-042 (8)) comes before release and is not settled by building F9.
 

@@ -134,15 +134,18 @@
   .mkx-settings > section > :is([role="alert"], [role="status"]):empty { position: absolute; }
   /* A long address wraps instead of widening the page. */
   .mkx-address { overflow-wrap: anywhere; }
-  /* Each choice is a whole touch target: the label takes the height, and the circle follows its first line. */
+  /* Each choice is a whole touch target: the label takes the height, and the circle or box follows its first line. */
   .mkx-recover__ways { gap: 0; }
-  .mkx-recover__ways label { padding-block: 0.6rem; min-height: var(--mkx-target); }
-  .mkx-recover__ways input[type="radio"] { margin-block-start: 0.6rem; }
+  .mkx-recover__ways label, .mkx-sign-in__form input[type="checkbox"] ~ label { padding-block: 0.6rem; min-height: var(--mkx-target); }
+  .mkx-recover__ways input[type="radio"], .mkx-sign-in__form input[type="checkbox"] { margin-block-start: 0.6rem; }
   .mkx-recover__way { display: grid; gap: 1rem; margin-block: 1.5rem; }
   .mkx-recover__neither { margin-block: 1.5rem; }
   .mkx-codes { display: grid; gap: 1rem; }
   .mkx-codes__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem 1.5rem; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); font-family: ui-monospace, Consolas, monospace; font-size: 1.1rem; }
   .mkx-points { list-style: disc; margin: 0; padding-inline-start: 1.25rem; display: grid; gap: 0.5rem; }
+  .mkx-setup__count { display: block; font-size: 1rem; font-weight: 600; color: var(--ds-color-neutral-text-subtle); }
+  .mkx-setup__id { display: block; font-family: ui-monospace, Consolas, monospace; font-size: 1.5rem; letter-spacing: 0.05em; user-select: all; }
+  .mkx-setup__next { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; }
   .mkx-sign-in__form { display: grid; gap: 1rem; max-width: 24rem; }
 
   /* Exercise */

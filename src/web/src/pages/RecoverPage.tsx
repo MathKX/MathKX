@@ -90,6 +90,11 @@ export function RecoverPage() {
         <Details.Content>
           <Paragraph>{translate(lang, "recover.lost")}</Paragraph>
           <Paragraph>{translate(lang, "recover.lostNext")}</Paragraph>
+          <Paragraph>
+            <Link to="/profile/new" className="mkx-inline-target" data-testid="recover-new">
+              {translate(lang, "recover.newProfile")}
+            </Link>
+          </Paragraph>
         </Details.Content>
       </Details>
       <Paragraph>

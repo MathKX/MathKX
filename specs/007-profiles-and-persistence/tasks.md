@@ -76,9 +76,11 @@ The service under `src/backend/` (solution `MathKX.slnx`), with the new projects
 
 ---
 
-## Gate before slice 2: the setup observation (SC-009)
+## The setup observation (SC-009)
 
-**Purpose**: the spec leaves Draft only after this, and its findings can change setup's wording before slice 2 builds the screens (plan.md, "Before slice 2").
+**Purpose**: the spec leaves Draft only after this, and its findings can change setup's wording (plan.md, "The setup observation").
+
+**No longer a gate for the screens** (owner, 2026-12-16): the owner went through the prototype's setup and approved it, so the screens are built before the observation. The iPad part is held in production, once profiles are on (T103). None of the three is held yet.
 
 - [ ] T014 [US1] Prepare, then run, the observation:
   - **Prepare**: the prototype's setup in `Prototype/mathkx-designsystemet/src/pages/Profile.jsx` offers the ID reminder (`IdBox`) but no recovery codes. Add a step after it that shows ten mock codes, "Download recovery codes" (a text file), and the warning that the ID and one code are enough to take over the profile (FR-004), in both languages.
@@ -92,7 +94,7 @@ The service under `src/backend/` (solution `MathKX.slnx`), with the new projects
 
 **Independent test**: create a profile, sign out, sign in with the ID in another form, and fail five times to see the wait.
 
-**Incomplete until later slices**: the signed-in record is empty and in memory only until slice 3; confirming setup takes the guest record from slice 4 on, and the app sends it once the setup screens exist (T041); and setup has no step 3 until slice 6.
+**Incomplete until later slices**: the signed-in record is empty and in memory only until slice 3; confirming setup takes the guest record from slice 4 on, and setup has no step 3 until slice 6. The setup screens (T024, T041) came after slice 8, all four steps at once, with T079 and T085.
 
 **Done when**: SC-002 for the ID, password, and session, and SC-006.
 
@@ -119,7 +121,7 @@ The service under `src/backend/` (solution `MathKX.slnx`), with the new projects
 - [x] T021 [P] [US2] Add `Api.Tests/RejectionTests.cs` (SC-002, first part): an ID alone, a wrong password, a pending setup's ID, a deleted session's cookie, and a cookie past its idle limit on the fake clock are all refused.
 - [x] T022 [P] [US2] Add `Api.Tests/ThrottleTests.cs` (SC-006, FR-007): 100 tries on one ID with `X-Forwarded-For` varying, and 100 tries from one address across 100 IDs, are answered 429 `too-many-tries` after the limits. After the wait on the fake clock, the right password signs in. No address appears in any table.
 - [x] T023 [P] [US1] Extend `src/web/tests/fakeApi.ts` with `getSession`, `startSetup`, `setPassword`, `confirmSetup`, `signIn`, and `signOut`, each logged like the other calls, and `FakeOptions` for profiles `"unavailable"`, a signed-in learner, a refused password, `id-taken`, `no-match`, and `too-many-tries`.
-- [ ] T024 [P] [US1] Add `src/web/tests/setup.test.tsx` (contracts/app.md "Setup"):
+- [x] T024 [P] [US1] Add `src/web/tests/setup.test.tsx` (contracts/app.md "Setup"):
   - Step 1 shows the ID, "The ID is not secret…", and the rules before the field. A refused password shows its rule as the field's error and moves focus there. On `id-taken`, the new ID replaces the old, and a live region says so.
   - Step 2: "Download the ID reminder" makes `mathkx-id.txt` with the ID and the sign-in address and no password. "Download recovery codes" makes `mathkx-recovery-codes.txt` with the warning (FR-004). The honest sentence is shown (FR-005). "Continue" needs "I have saved my ID". "Keep me signed in" is unchecked unless `mathkx.device.v1` says otherwise.
   - After confirming, the app fetches `GET /api/session` before sending anything else, and step 4 offers "Go to My work" and "Practise".
@@ -146,9 +148,9 @@ The service under `src/backend/` (solution `MathKX.slnx`), with the new projects
 - [x] T038 [P] [US2] Add the session and setup calls to `src/web/src/api/types.ts` and `src/web/src/api/client.ts`. Every state-changing call sends `X-MathKX-CSRF`, and `refreshSession()` fetches a new token after a sign-in, a confirmation, a sign-out, or a 401.
 - [x] T039 [P] [US2] Change `src/web/src/state/storage.ts`: add `mathkx.language.v1` and `mathkx.device.v1`, and read the guest record's language once as the starting value (R10).
 - [x] T040 [US2] Change `src/web/src/state/store.tsx`: a `mode` of `unavailable`, `guest`, or `profile`, set from `GET /api/session` before the record loads. In profile mode the record is held in memory only and never saved to browser storage; until slice 3 it starts empty. *Built with a fourth mode, `pending`, until the session answers: no page shows and nothing is saved meanwhile, so a signed-in learner's work never reaches the guest record.*
-- [ ] T041 [US1] Add `src/web/src/pages/SetupPage.tsx` with steps 1, 2, and 4 as contracts/app.md shows them; the step is component state, not part of the route. *Also the guest work from T066: step 1 says how much will be added, the confirm sends it, and success removes it from the browser; T024 tests this.* *Also "Create a new profile" on the recovery page, after "I have neither" (T073), and the link to the privacy notice in step 1 (T095).*
-- [x] T042 [US2] Add `src/web/src/pages/SignInPage.tsx`, and `src/web/src/components/AccountBar.tsx` in the app bar of `src/web/src/App.tsx`: "Create a profile" and "Sign in" for a guest, and "Signed in as MKX-…" and "Sign out" for a profile, never on a page whose URL can be shared. Add `/profile/new` and `/sign-in` to `src/web/src/router.tsx`. *Slice 2 adds `/sign-in`; "Create a profile" and `/profile/new` come with the setup screens (T041). "I forgot my password" comes with recovery (slice 5).*
-- [x] T043 [P] [US1] Add the `profile`, `signIn`, and `profileErrors` sections to `src/web/src/i18n/en.ts` and `src/web/src/i18n/nb.ts`, with one error text for each of `too-short`, `too-common`, `no-match`, `too-many-tries`, `setup-expired`, `id-taken`, `csrf`, and `signed-out`. Run `src/web/tests/dictionaries.test.ts` and `src/web/tests/literals.test.ts`. *Setup's step texts come with T041, so the observation can still change them.*
+- [x] T041 [US1] Add `src/web/src/pages/SetupPage.tsx` with steps 1, 2, and 4 as contracts/app.md shows them; the step is component state, not part of the route. *Also the guest work from T066: step 1 says how much will be added, the confirm sends it, and success removes it from the browser; T024 tests this.* *Also "Create a new profile" on the recovery page, after "I have neither" (T073), and the link to the privacy notice in step 1 (T095).*
+- [x] T042 [US2] Add `src/web/src/pages/SignInPage.tsx`, and `src/web/src/components/AccountBar.tsx` in the app bar of `src/web/src/App.tsx`: "Create a profile" and "Sign in" for a guest, and "Signed in as MKX-…" and "Sign out" for a profile, never on a page whose URL can be shared. Add `/profile/new` and `/sign-in` to `src/web/src/router.tsx`. *"I forgot my password" comes with recovery (slice 5).*
+- [x] T043 [P] [US1] Add the `profile`, `signIn`, and `profileErrors` sections to `src/web/src/i18n/en.ts` and `src/web/src/i18n/nb.ts`, with one error text for each of `too-short`, `too-common`, `no-match`, `too-many-tries`, `setup-expired`, `id-taken`, `csrf`, and `signed-out`. Run `src/web/tests/dictionaries.test.ts` and `src/web/tests/literals.test.ts`. *Setup's step texts are the `setup` section, from T041.*
 
 **Checkpoint**: with a local database, a profile can be created and signed in to. With profiles off, the app shows no profile controls.
 
@@ -230,14 +232,14 @@ The service under `src/backend/` (solution `MathKX.slnx`), with the new projects
   - A body over 2 MiB, or over 5,000 deliveries, 5,000 lesson views, or 500 runs, gives 413 `import-too-large`.
   - At setup, a refused import leaves no profile (FR-003).
   - Non-UUID guest IDs import, with `repeatOf` and the session's references intact.
-- [x] T062 [P] [US4] Add `src/web/tests/import-prompt.test.tsx` (contracts/app.md "Guest work on sign-in", FR-028): the dialog says how much work there is, has no default button, and ignores Escape; "Add it to the profile" removes the guest record only after the service confirms, then reloads the record and says how many were left out; "Don't add it" removes the guest record; a refused import keeps it and says so. Setup's step 1 says how much guest work will be added. *Setup's step 1 is tested with its screen (T024).*
+- [x] T062 [P] [US4] Add `src/web/tests/import-prompt.test.tsx` (contracts/app.md "Guest work on sign-in", FR-028): the dialog says how much work there is, has no default button, and ignores Escape; "Add it to the profile" removes the guest record only after the service confirms, then reloads the record and says how many were left out; "Don't add it" removes the guest record; a refused import keeps it and says so. Setup's step 1 says how much guest work will be added. *Setup's step 1 is tested in `setup.test.tsx` (T024).*
 
 ### Implementation
 
 - [x] T063 [US4] Add `Profiles/Rules/ImportMerge.cs`, the pure FR-030 resolution.
 - [x] T064 [US4] Add `Profiles/Record/GuestImporter.cs`: in one transaction, resolve, re-validate, re-derive `reveals`, keep order and timestamps, mark `guest-import`, apply `ImportMerge`, and store `{ added, leftOut }` in `applied_writes.result` (R12).
 - [x] T065 [US4] Add `POST /api/profile/imports` to `Api/Endpoints/RecordEndpoints.cs` with the caps, and run the importer inside `SetupService.Confirm` when the confirm carries a guest record.
-- [x] T066 [US4] Add `src/web/src/components/ImportPrompt.tsx`, show it after a sign-in when the guest record has work, and send the guest record with setup's confirm in `src/web/src/pages/SetupPage.tsx`, removing it from the browser on success. *Sending it from `SetupPage.tsx` comes with that page (T041); the service already takes it.*
+- [x] T066 [US4] Add `src/web/src/components/ImportPrompt.tsx`, show it after a sign-in when the guest record has work, and send the guest record with setup's confirm in `src/web/src/pages/SetupPage.tsx`, removing it from the browser on success.
 
 ---
 
@@ -253,14 +255,14 @@ The service under `src/backend/` (solution `MathKX.slnx`), with the new projects
 
 - [x] T067 [P] [US3] Add `Api.Tests/RecoveryCodeTests.cs`: a reset with an unused code changes the password, marks the code used, changes the security stamp, and deletes every session, including the caller's (FR-016); a used code, another profile's code, and a wrong ID all give the same 400 `no-match`; tries are throttled; the new password is checked against the policy.
 - [x] T068 [P] [US5] Add `Api.Tests/AccountSafetyTests.cs`: new recovery codes need the password, show ten, and stop every earlier code; a password change needs the current password, ends every other session, and keeps this one (FR-011); `GET /api/profile/settings` shows the device count and each last-used date and nothing more (FR-012); "sign out everywhere" ends every session, this one included.
-- [x] T069 [P] [US3] Add `src/web/tests/recover.test.tsx`: by recovery code, then "Sign in with your new password"; "I have neither" shows the honest sentence and "Create a new profile", and no text mentions support (FR-017). *"Create a new profile" comes with the setup screens (T041); until then the page says that one can go on as a guest.*
+- [x] T069 [P] [US3] Add `src/web/tests/recover.test.tsx`: by recovery code, then "Sign in with your new password"; "I have neither" shows the honest sentence and "Create a new profile", and no text mentions support (FR-017).
 - [x] T070 [P] [US5] Add `src/web/tests/settings.test.tsx` for the recovery-code, password, devices, and sign-out-everywhere parts of contracts/app.md "Settings".
 
 ### Implementation
 
 - [x] T071 [US3] Add `Profiles/Recovery/RecoveryService.cs` (reset by code, in one transaction) and `Api/Endpoints/RecoveryEndpoints.cs` with `POST /api/recovery/code`, taking `language` for the notice that slice 6 sends.
 - [x] T072 [US5] Add `Api/Endpoints/ProfileSettingsEndpoints.cs` with `GET /api/profile/settings`, `POST /api/profile/password`, `POST /api/profile/recovery-codes`, and `POST /api/profile/sessions/end-all`.
-- [x] T073 [US3] Add `src/web/src/pages/RecoverPage.tsx` at `/sign-in/recover`, with the recovery-code way and "I have neither", linked from "I forgot my password" on the sign-in page. *As T069: "Create a new profile" comes with T041.*
+- [x] T073 [US3] Add `src/web/src/pages/RecoverPage.tsx` at `/sign-in/recover`, with the recovery-code way and "I have neither", linked from "I forgot my password" on the sign-in page.
 - [x] T074 [US5] Add `src/web/src/pages/SettingsPage.tsx` at `/settings` with recovery codes, password, devices, and "Sign out everywhere".
 - [x] T075 [P] [US3] Add the `recover` and `settings` sections to `src/web/src/i18n/en.ts` and `nb.ts`, and the error texts for the new codes.
 
@@ -284,7 +286,7 @@ The service under `src/backend/` (solution `MathKX.slnx`), with the new projects
   - Sends are limited to 5 an hour per address and per profile.
   - No `email_codes` row holds an address (FR-036).
 - [x] T078 [P] [US3] Add `Api.Tests/EmailRecoveryTests.cs`: `POST /api/recovery/email-code` answers 202 whether or not the profile has an email; a reset by email code works once and sends the notice in the request's language; `POST /api/recovery/forgotten-id` answers 202 always (FR-015) and sends one message listing every active profile verified with the address, each with its own code, and each code works only with its own ID (US3, scenario 4).
-- [ ] T079 [P] [US1] Extend `src/web/tests/setup.test.tsx` with step 3 (contracts/app.md): "Send code", "Send a new code", "Change the address" on the code screen, three wrong codes, and "Continue without email" at every stage (FR-018). It waits for the setup screens (T041). Done: `src/web/tests/recover.test.tsx` with the email-code way and the way without the ID, and `src/web/tests/settings.test.tsx` with adding, changing, cancelling, and removing the address, with the warning before removing.
+- [x] T079 [P] [US1] Extend `src/web/tests/setup.test.tsx` with step 3 (contracts/app.md): "Send code", "Send a new code", "Change the address" on the code screen, three wrong codes, and "Continue without email" at every stage (FR-018). Also `src/web/tests/recover.test.tsx` with the email-code way and the way without the ID, and `src/web/tests/settings.test.tsx` with adding, changing, cancelling, and removing the address, with the warning before removing.
 
 ### Implementation
 
@@ -293,7 +295,7 @@ The service under `src/backend/` (solution `MathKX.slnx`), with the new projects
 - [x] T082 [US3] Add `Profiles/Mail/ScalewayMailer.cs`, sending through Scaleway Transactional Email's HTTP API with `HttpClient`, configured by `Mail:Scaleway:*`. Profiles stay off unless a mailer is configured outside Development (R6, R8).
 - [x] T083 [US5] Add the email routes to `Api/Endpoints/ProfileSettingsEndpoints.cs`, deleting codes in the same transaction as each address change (R3). Add `email` to `GET /api/profile/settings`.
 - [x] T084 [US3] Add `POST /api/recovery/email-code`, `POST /api/recovery/email`, and `POST /api/recovery/forgotten-id` to `Api/Endpoints/RecoveryEndpoints.cs`, and send the notice after every successful reset.
-- [ ] T085 [US1] Add step 3 to `src/web/src/pages/SetupPage.tsx`, with its texts in `en.ts` and `nb.ts`. It waits for the setup screens (T041). Done: the email ways in `src/web/src/pages/RecoverPage.tsx`, where `recover.lost` now also names a confirmed email, and the email part of `src/web/src/pages/SettingsPage.tsx`, in `src/web/src/components/EmailSection.tsx`.
+- [x] T085 [US1] Add step 3 to `src/web/src/pages/SetupPage.tsx`, with its texts in `en.ts` and `nb.ts`. Also the email ways in `src/web/src/pages/RecoverPage.tsx`, where `recover.lost` now also names a confirmed email, and the email part of `src/web/src/pages/SettingsPage.tsx`, in `src/web/src/components/EmailSection.tsx`, which step 3 uses too.
 - [x] T086 [P] Update `specs/007-profiles-and-persistence/quickstart.md` if the mail folder or settings changed while building.
 
 ---
@@ -330,7 +332,7 @@ The service under `src/backend/` (solution `MathKX.slnx`), with the new projects
 **Done when**: SC-001 and SC-008 by end-to-end tests, and the log-privacy test passes.
 
 - [x] T094 [P] [US6] Add `Api.Tests/LogPrivacyTests.cs` (R14, FR-035): capture every log line, in the Development environment too, during setup, sign-in, a failed sign-in, a recovery by code and by email, email verification, a submission, and an import, and assert that none contains the learner ID, the email, a code, the password, or the answer text. Add a `System.Diagnostics.Metrics` counter for failed sign-ins, and assert it counts.
-- [x] T095 [P] [US6] Add `src/web/src/pages/PrivacyPage.tsx` at `/privacy` with the `privacy` dictionary section covering the six points of US6, scenario 4, naming the email provider the owner confirms (R8). Link it from setup's step 1 and the footer in `src/web/src/App.tsx`. Add `src/web/tests/privacy.test.tsx` for the six points in both languages and the two links. *The link from setup's step 1, and its test, come with the setup screens (T041). Until the owner confirms the email provider (T100), the page says only that another company sends the messages, within the EU/EEA.*
+- [x] T095 [P] [US6] Add `src/web/src/pages/PrivacyPage.tsx` at `/privacy` with the `privacy` dictionary section covering the six points of US6, scenario 4, naming the email provider the owner confirms (R8). Link it from setup's step 1 and the footer in `src/web/src/App.tsx`. Add `src/web/tests/privacy.test.tsx` for the six points in both languages and the two links. *Until the owner confirms the email provider (T100), the page says only that another company sends the messages, within the EU/EEA.*
 - [x] T096 [US6] Add the PostgreSQL service to the end-to-end job in `.github/workflows/build-and-test.yml`, with `ConnectionStrings__Profiles` set for the service on port 5080, and check that CI stays under 10 minutes. *Added, and the existing checks pass with profiles on. CI took under 5 minutes on its first run (PR 87).*
 - [ ] T097 [US6] Add `src/web/e2e/profiles.spec.ts` on the desktop and iPad projects, in both languages, reading codes from `.dev-mail/` or the outbox:
   - SC-001 and SC-003: create a profile without email; answer a question, open help, view a lesson, leave a check unfinished, and type a draft; reload and find them all; then sign in on a second browser context and find the same answer, help event, lesson view, unfinished check, and draft.
@@ -345,11 +347,11 @@ The service under `src/backend/` (solution `MathKX.slnx`), with the new projects
 
 **Purpose**: provision production and turn profiles on. Only the owner can do the steps marked as theirs: they create paid resources, accept agreements, or carry legal responsibility.
 
-- [x] T099 [P] Add `infra/main.bicep` (R15): the existing App Service plan and app, with Always On and 30-day HTTP log retention; Azure Database for PostgreSQL flexible server on the smallest burstable tier in Norway East, with 7-day backups and no geo-redundant backup; and Key Vault holding the connection string and the mail key. A parameter `profilesEnabled`, false by default, decides whether the app's settings get `ConnectionStrings__Profiles` and the mail settings as Key Vault references, and `Proxy__TrustForwardedHeaders=true`, without which App Service's http forwarding fails the anti-forgery cookie and every client shares one throttling address. While it is false, the database and the vault exist but the service stays in guest mode (R6). Validate it with `az bicep build`. *The plan is shared with other sites, so the template refers to it and does not manage it. The database is on an existing server or a new one (R15): `infra/existing-server.sql` makes it on an existing one, and a new one is in a private network. The template also sets Application Insights' tables to 30 days, which the web app already reports to and which kept 90. Compared with the live web app by `az deployment group what-if`; not deployed.*
+- [x] T099 [P] Add `infra/main.bicep` (R15): the existing App Service plan and app, with Always On and 30-day HTTP log retention; Azure Database for PostgreSQL flexible server on the smallest burstable tier in Norway East, with 7-day backups and no geo-redundant backup; and Key Vault holding the connection string and the mail key. A parameter `profilesEnabled`, false by default, decides whether the app's settings get `ConnectionStrings__Profiles` and the mail settings as Key Vault references, and `Proxy__TrustForwardedHeaders=true`, without which App Service's http forwarding fails the anti-forgery cookie and every client shares one throttling address. While it is false, the database and the vault exist but the service stays in guest mode (R6). Validate it with `az bicep build`. *The plan is shared with other sites, so the template refers to it and does not manage it. The database is on an existing server or a new one (R15): `infra/existing-server.sql` makes it on an existing one, and a new one is in a private network. The template also sets Application Insights' tables to 30 days, which the web app already reports to and which kept 90. Compared with the live web app by `az deployment group what-if`, then deployed (T101).*
 - [ ] T100 **Owner's step**: read Scaleway Transactional Email's data processing agreement and subprocessor list, confirm it processes within the EU/EEA (ADR 0013), and create the account and its key. Put the confirmed provider's name in the privacy notice.
-- [ ] T101 **Owner's step**: as `infra/README.md` says, run `infra/existing-server.sql` on the PostgreSQL server the owner already has, and deploy `infra/main.bicep` with that server's name and `profilesEnabled` false. It must not create a server (owner, 2026-12-16). The deployment puts the connection string and the mail key in Key Vault. The plan's tier offers Always On (R9), and it is on. Check that `/api/session` still reports `profiles: "unavailable"`.
+- [x] T101 **Owner's step**: as `infra/README.md` says, run `infra/existing-server.sql` on the PostgreSQL server the owner already has, and deploy `infra/main.bicep` with that server's name and `profilesEnabled` false. It must not create a server (owner, 2026-12-16). The deployment puts the connection string and the mail key in Key Vault. The plan's tier offers Always On (R9), and it is on. Check that `/api/session` still reports `profiles: "unavailable"`. *Done 2026-12-16: no server was created, and the vault holds the connection string. The mail key follows when there is one (T100). The app has not used the connection yet, since profiles are off.*
 - [ ] T102 **Owner's step**: the legal check of the privacy notice and of what applies to learners under 13 (DL-042 (8)). This is a release gate, not settled by building F9.
-- [ ] T103 **Owner's step, after T100 to T102**: turn profiles on by deploying `infra/main.bicep` with `profilesEnabled` true. Check `/api/session` reports `profiles: "available"`, run the walkthrough against production, and record it in `docs/reviews/walkthroughs/` as a new dated file.
+- [ ] T103 **Owner's step, after T100 to T102**: turn profiles on by deploying `infra/main.bicep` with `profilesEnabled` true. Check `/api/session` reports `profiles: "available"`, run the walkthrough against production, and record it in `docs/reviews/walkthroughs/` as a new dated file. Then hold the iPad part of the setup observation (T014).
 
 ---
 
@@ -358,7 +360,7 @@ The service under `src/backend/` (solution `MathKX.slnx`), with the new projects
 ### Slice dependencies
 
 - **Slice 1** blocks everything. If the Identity proof fails, stop (R1).
-- **The gate (T014)** comes before slice 2's screens (T041), so its findings can change setup's wording. Slice 2's backend tasks may start before it.
+- **The setup observation (T014)** can still change setup's wording, but the screens no longer wait for it (owner, 2026-12-16). Its iPad part comes after T103.
 - **Slice 2** blocks slices 3 to 8, which all need a signed-in learner.
 - **Slice 3** blocks slices 4 and 7, which write into or read the record.
 - **Slices 5 and 6**: slice 6's reset by email reuses slice 5's reset service and recovery page. Slice 5 needs only slice 2.

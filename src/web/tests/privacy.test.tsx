@@ -1,5 +1,5 @@
-// The privacy notice and the link to it (specs/007 FR-034, US6 scenario 4; T095). The link from setup's first step comes
-// with the setup screens (T041).
+// The privacy notice and the link to it (specs/007 FR-034, US6 scenario 4; T095). The link from setup's first step is
+// tested in setup.test.tsx.
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";

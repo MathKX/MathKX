@@ -17,7 +17,9 @@ The template owns all the web app's settings: one that is added in the portal an
 
 Copy `example.bicepparam` to `production.local.bicepparam` and fill it in. Git ignores `*.local.bicepparam`. The two secrets are never in the file; it reads them from the environment.
 
-Make the database password, and type the mail provider's key. Keep the window open until you have deployed:
+The commands need PowerShell 7 (`pwsh`), not the Windows PowerShell that Windows comes with. If `az account show` names another subscription than the web app's, add `--subscription '<name>'` to each `az` command.
+
+Make the database password, and type the mail provider's key, or press Enter if there is none yet. Keep the window open until you have deployed:
 
 ```powershell
 $env:MATHKX_DATABASE_PASSWORD = -join (1..40 | ForEach-Object { 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'[[Security.Cryptography.RandomNumberGenerator]::GetInt32(62)] }); $env:MATHKX_MAIL_KEY = Read-Host 'Mail key' -MaskInput

@@ -300,4 +300,4 @@ A learner sets up a profile in Norwegian Bokmål with a keyboard and a screen re
 - **Plan decisions**: the size cap on an import; the pause before a draft save (about a second); how the session lifetime and the throttling limits are configured; and whether throttling uses the framework's rate limiting or a limiter in the sign-in handler (ADR 0012).
 - **Language**: stays a per-browser setting and is not stored on the profile. "Keep me signed in" is remembered per device, never per profile.
 - **Dependencies**: specs 001 to 006 merged and deployed; the database and the email provider provisioned in their decided regions (ADR 0009, ADR 0013).
-- **Before this specification leaves Draft**: the three-person observation (SC-009) can run on the prototype's setup flow, which already offers the ID reminder. Its findings may change User Story 1's wording, not its steps.
+- **Before this specification leaves Draft**: the three-person observation (SC-009) is held, on the prototype's setup flow or on the real one; the iPad part is held in production (owner, 2026-12-16). Its findings may change User Story 1's wording, not its steps.

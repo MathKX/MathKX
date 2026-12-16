@@ -23,6 +23,7 @@ import { SessionPage } from "./pages/SessionPage";
 import { CheckStartPage } from "./pages/CheckStartPage";
 import { CheckRunPage } from "./pages/CheckRunPage";
 import { SettingsPage } from "./pages/SettingsPage";
+import { SetupPage } from "./pages/SetupPage";
 import { SignInPage } from "./pages/SignInPage";
 
 function Shell({ api }: { api?: PracticeApi }) {
@@ -35,9 +36,11 @@ function Shell({ api }: { api?: PracticeApi }) {
   }, [lang]);
   const matched = matchRoute(path);
   // Sign-in is a guest's page, as is a forgotten password, and settings a signed-in learner's: to anyone else, their
-  // address shows the lessons. The privacy notice is about profiles, so it comes with them (T102: checked before that).
+  // address shows the lessons. Setup is a guest's too, but its last steps are for the learner it has just signed in. The
+  // privacy notice is about profiles, so it comes with them (T102: checked before that).
   const signingIn = matched.name === "signIn" || matched.name === "recover";
-  const notTheirs = (signingIn && state.mode !== "guest") || (matched.name === "settings" && state.mode !== "profile" && state.endedAt === null) || (matched.name === "privacy" && state.mode === "unavailable");
+  const settingUp = state.mode === "guest" || (state.mode === "profile" && state.created);
+  const notTheirs = (signingIn && state.mode !== "guest") || (matched.name === "setup" && !settingUp) || (matched.name === "settings" && state.mode !== "profile" && state.endedAt === null) || (matched.name === "privacy" && state.mode === "unavailable");
   const route = notTheirs ? ({ name: "unknown" } as const) : matched;
 
   // The record is out of sight, not gone, while the service is asked whose session this is: the page keeps its place and
@@ -109,6 +112,7 @@ function Shell({ api }: { api?: PracticeApi }) {
                   {route.name === "session" ? <SessionPage {...(api ? { api } : {})} /> : null}
                   {route.name === "check" ? <CheckStartPage key={route.checkId} checkId={route.checkId} {...(api ? { api } : {})} /> : null}
                   {route.name === "checkRun" ? <CheckRunPage key={route.runId} checkId={route.checkId} runId={route.runId} {...(api ? { api } : {})} /> : null}
+                  {route.name === "setup" ? <SetupPage /> : null}
                   {route.name === "signIn" ? <SignInPage /> : null}
                   {route.name === "recover" ? <RecoverPage /> : null}
                   {route.name === "settings" ? <SettingsPage key={state.learnerId} /> : null}

@@ -2,7 +2,7 @@
 // the ladder position, and the record. A guest's record is persisted on every change through storage.ts; a signed-in
 // learner's is held in memory only, loaded from the service and changed there through the write queue (specs/007 R10).
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { ApiError, type InstanceDto, type LadderEntry, type PoolDto, type PracticeApi, type ProfileSettingsDto, type StepDto, type StepKind, type ValidationResponse, type WorkExport } from "../api/types";
+import { ApiError, type InstanceDto, type LadderEntry, type PoolDto, type PracticeApi, type ProfileSettingsDto, type SetupAcceptedDto, type SetupOfferDto, type StepDto, type StepKind, type ValidationResponse, type WorkExport } from "../api/types";
 import { newSeed, practiceApi } from "../api/client";
 import type { Lang } from "../i18n";
 import { derive, type Outcome } from "./outcomes";
@@ -15,7 +15,7 @@ import { createSaver, loadRecord, outcomeAt, runOf, type ResumeSaver } from "./p
 import { createQueue, type Refusal, type WriteQueue } from "./queue";
 import { writesFor } from "./writes";
 import { guestRecordOf, workOf, type GuestWork } from "./guestWork";
-import { useRouter } from "../router";
+import { matchRoute, useRouter } from "../router";
 
 export interface DefinitionRef {
   definition: string;
@@ -140,6 +140,8 @@ export interface State extends PersistedState {
   deletion: "requested" | "cancelled" | null;
   /** Signed in, and the browser still has guest work the learner has not been asked about (specs/007 FR-028). */
   guestWork: GuestWork | null;
+  /** Setup has just made this profile, so its last steps go on although the learner is signed in (specs/007 US1). */
+  created: boolean;
   /** How much of the guest work just added could not be. */
   leftOut: number;
   kept: boolean;
@@ -175,7 +177,7 @@ const initialPersisted: PersistedState = {
 };
 
 /** What a change of account leaves behind: nothing on screen, and no word about the last one's saving. */
-const freshAccount = { check: null, checking: false, notice: null, loadError: false, presenting: false, learnerId: null, signOut: null, everywhere: false, unsaved: 0, recordFailed: false, cover: null, saving: null, endedAt: null, unsure: null, deletion: null, guestWork: null, leftOut: 0 } satisfies Partial<State>;
+const freshAccount = { check: null, checking: false, notice: null, loadError: false, presenting: false, learnerId: null, signOut: null, everywhere: false, unsaved: 0, recordFailed: false, cover: null, saving: null, endedAt: null, unsure: null, deletion: null, guestWork: null, created: false, leftOut: 0 } satisfies Partial<State>;
 
 /** Before the session has said whose record this is. */
 export const emptyState: State = { ...initialPersisted, ...freshAccount, mode: "pending", kept: false };
@@ -184,7 +186,8 @@ export type Action =
   | { type: "hydrate"; state: PersistedState; kept: boolean }
   | { type: "mode"; mode: "pending" | "unavailable" | "guest" }
   /** `record`: the learner's, from the service; null when it could not be loaded. */
-  | { type: "signedIn"; learnerId: string; record: PersistedState | null; guestWork: GuestWork | null }
+  | { type: "signedIn"; learnerId: string; record: PersistedState | null; guestWork: GuestWork | null; created: boolean }
+  | { type: "createdSeen" }
   /** The learner has decided about the browser's guest work, or puts it off. */
   | { type: "guestWorkSeen" }
   | { type: "leftOut"; leftOut: number }
@@ -425,7 +428,9 @@ export function reducer(state: State, action: Action): State {
     case "mode":
       return state.mode === "profile" ? state : { ...state, mode: action.mode };
     case "signedIn":
-      return { ...state, ...initialPersisted, ...(action.record ?? {}), language: state.language, ...freshAccount, mode: "profile", learnerId: action.learnerId, recordFailed: action.record === null, guestWork: action.guestWork, leftOut: state.learnerId === action.learnerId ? state.leftOut : 0, deletion: state.learnerId === action.learnerId ? state.deletion : null };
+      return { ...state, ...initialPersisted, ...(action.record ?? {}), language: state.language, ...freshAccount, mode: "profile", learnerId: action.learnerId, recordFailed: action.record === null, guestWork: action.guestWork, created: action.created || (state.learnerId === action.learnerId && state.created), leftOut: state.learnerId === action.learnerId ? state.leftOut : 0, deletion: state.learnerId === action.learnerId ? state.deletion : null };
+    case "createdSeen":
+      return { ...state, created: false };
     case "guestWorkSeen":
       return { ...state, guestWork: null };
     case "leftOut":
@@ -621,6 +626,15 @@ export interface StoreApi {
   clearRecord(): void;
   /** Signs in (specs/007 US2). Resolves to null, or to the error code the page shows. */
   signIn(learnerId: string, password: string, keep: boolean): Promise<string | null>;
+  /** Step 1 of setup (specs/007 US1): the ID the learner will get, or the error code the page shows. Nothing is stored. */
+  startSetup(): Promise<SetupOfferDto | string>;
+  /** Accepts the password, and gives the recovery codes; or the error code, with a new offer when the ID was taken. */
+  choosePassword(offer: string, password: string): Promise<SetupAcceptedDto | { code: string; offer?: SetupOfferDto }>;
+  /**
+   * Makes the profile and signs in to it, with the browser's guest work unless `withWork` is false. The work is removed
+   * from the browser only once the service has it. Resolves to null, or to the error code the page shows.
+   */
+  createProfile(setup: { setupToken: string; learnerId: string; keep: boolean; withWork: boolean }): Promise<string | null>;
   /** Loads the signed-in learner's record again, after it failed. */
   retryRecord(): Promise<void>;
   /** Asks the service again whose session this is, after it did not answer. */
@@ -730,10 +744,17 @@ interface Account {
   queue: WriteQueue;
   /** Null until the record is loaded. */
   saver: ResumeSaver | null;
+  /** Whether guest work in the browser is asked about, also when the record is loaded again. */
+  ask: boolean;
 }
+
+/** The service said no to the confirmation of a setup, so no profile was made. */
+const SETUP_REFUSALS = new Set(["setup-expired", "import-too-large", "invalid-write", "csrf"]);
 
 /** The service said no to the deletion of a profile, so it is not asked for. */
 const DELETION_REFUSALS = new Set(["no-match", "too-many-tries", "csrf"]);
+
+const codeOf = (error: unknown): string => (error instanceof ApiError ? error.code : "unreachable");
 
 /** Null when the service took the request, or the error code the page shows. */
 const failureOf = (call: Promise<void>): Promise<string | null> =>
@@ -743,7 +764,7 @@ const failureOf = (call: Promise<void>): Promise<string | null> =>
   );
 
 const persistedOf = (s: State): PersistedState => {
-  const { mode: _mode, learnerId: _learnerId, signOut: _signOut, everywhere: _everywhere, unsaved: _unsaved, recordFailed: _recordFailed, cover: _cover, saving: _saving, endedAt: _endedAt, unsure: _unsure, deletion: _deletion, guestWork: _guestWork, leftOut: _leftOut, kept: _kept, checking: _checking, notice: _notice, loadError: _loadError, presenting: _presenting, check: _check, ...persisted } = s;
+  const { mode: _mode, learnerId: _learnerId, signOut: _signOut, everywhere: _everywhere, unsaved: _unsaved, recordFailed: _recordFailed, cover: _cover, saving: _saving, endedAt: _endedAt, unsure: _unsure, deletion: _deletion, guestWork: _guestWork, created: _created, leftOut: _leftOut, kept: _kept, checking: _checking, notice: _notice, loadError: _loadError, presenting: _presenting, check: _check, ...persisted } = s;
   return persisted;
 };
 
@@ -856,13 +877,13 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
 
   /** Signed in as this learner: their record is loaded, after anything a session that ended had left unsent. */
   const openProfile = useCallback(
-    async (learnerId: string) => {
+    async (learnerId: string, { created = false, ask = true }: { created?: boolean; ask?: boolean } = {}) => {
       forgetLoads();
       const token = ++accountToken.current;
       const held = account.current?.learnerId === learnerId ? account.current : null;
       if (!held) account.current?.queue.close();
       account.current?.saver?.stop();
-      const opened: Account = { learnerId, queue: held?.queue ?? newQueue(learnerId), saver: null };
+      const opened: Account = { learnerId, queue: held?.queue ?? newQueue(learnerId), saver: null, ask };
       account.current = opened;
       try {
         if (held) {
@@ -876,11 +897,11 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
         const loaded = await loadRecord(api, learnerId, latest.current.language);
         if (token !== accountToken.current) return;
         opened.saver = createSaver(api, opened.queue, loaded);
-        dispatch({ type: "signedIn", learnerId, record: loaded.state, guestWork: workOf(store.load().value) });
+        dispatch({ type: "signedIn", learnerId, record: loaded.state, guestWork: ask ? workOf(store.load().value) : null, created });
       } catch (error) {
         if (token !== accountToken.current) return;
         if (error instanceof ApiError && error.status === 401) sessionEnded();
-        else dispatch({ type: "signedIn", learnerId, record: null, guestWork: null });
+        else dispatch({ type: "signedIn", learnerId, record: null, guestWork: null, created });
       }
     },
     [api, dispatch, forgetLoads, newQueue, sessionEnded, store],
@@ -911,6 +932,11 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
   useEffect(() => {
     if (state.endedAt !== null && address !== state.endedAt && path !== "/sign-in" && path !== "/sign-in/recover") dispatch({ type: "endedSeen" });
   }, [state.endedAt, address, path, dispatch]);
+
+  // Once the learner has left setup, its address is a guest's again.
+  useEffect(() => {
+    if (state.created && matchRoute(path).name !== "setup") dispatch({ type: "createdSeen" });
+  }, [state.created, path, dispatch]);
 
   const settleSession = useRef<() => Promise<void>>(() => Promise.resolve()); // `uncover`, set below
   const channel = useRef<BroadcastChannel | null>(null);
@@ -1487,8 +1513,55 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
           return error instanceof ApiError ? error.code : "unreachable";
         }
       },
+      async startSetup() {
+        try {
+          return await api.startSetup();
+        } catch (error) {
+          return codeOf(error);
+        }
+      },
+      async choosePassword(offer, password) {
+        try {
+          return await api.setPassword(offer, password);
+        } catch (error) {
+          const { offer: next, learnerId } = error instanceof ApiError ? error.extensions : {};
+          return { code: codeOf(error), ...(typeof next === "string" && typeof learnerId === "string" ? { offer: { offer: next, learnerId } } : {}) };
+        }
+      },
+      async createProfile({ setupToken, learnerId, keep, withWork }) {
+        const guest = withWork ? store.load().value : null;
+        const record = guest && workOf(guest) ? guestRecordOf(guest) : undefined;
+        let leftOut = 0;
+        let added = true;
+        try {
+          leftOut = (await api.confirmSetup(setupToken, keep, record)).import.leftOut;
+        } catch (error) {
+          const code = codeOf(error);
+          if (SETUP_REFUSALS.has(code)) return code;
+          // Only the answer may be lost: the profile is made if this browser is signed in to it.
+          const session = await api.getSession().catch(() => null);
+          if (!session?.signedIn || session.learnerId !== learnerId) return code;
+          if (record) {
+            // What became of the work was in the lost answer. Sent again, nothing is added twice, and the answer says it.
+            importTry.current = { writeId: newId(), sent: JSON.stringify(record) };
+            const again = await api.importGuest(learnerId, importTry.current.writeId, record).catch(() => null);
+            added = again !== null; // if not, the work stays in the browser, and the learner is asked about it
+            leftOut = again?.leftOut ?? 0;
+          }
+        }
+        // Another tab can have added to the guest work since; what it added is then asked about.
+        const now = store.load().value;
+        if (record && added && now && JSON.stringify(guestRecordOf(now)) === JSON.stringify(record)) {
+          store.clear();
+          dispatch({ type: "clear" }); // this tab is still the guest's, and would save the work again
+          channel.current?.postMessage(GUEST_WORK_GONE);
+        }
+        await openProfile(learnerId, { created: true, ask: withWork });
+        if (leftOut > 0) dispatch({ type: "leftOut", leftOut });
+        return null;
+      },
       async retryRecord() {
-        if (latest.current.learnerId) await openProfile(latest.current.learnerId);
+        if (latest.current.learnerId) await openProfile(latest.current.learnerId, { ask: account.current?.ask ?? true });
       },
       uncover,
       async addGuestWork() {

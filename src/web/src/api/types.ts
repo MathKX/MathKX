@@ -276,6 +276,12 @@ export interface SetupAcceptedDto {
   recoveryCodes: string[];
 }
 
+/** The profile that a confirmed setup made, and what became of the guest work sent with it. */
+export interface SetupConfirmedDto {
+  learnerId: string;
+  import: ImportResultDto;
+}
+
 export interface SignInResultDto {
   learnerId: string;
   /** The sign-in cancelled a deletion that was asked for (FR-031). */
@@ -345,7 +351,11 @@ export interface SessionApi {
   startSetup(): Promise<SetupOfferDto>;
   /** Rejects with `too-short` or `too-common` (400), `setup-expired` (404), or `id-taken` (409, a new offer in `extensions`). */
   setPassword(offer: string, password: string): Promise<SetupAcceptedDto>;
-  confirmSetup(setupToken: string, keep: boolean): Promise<{ learnerId: string }>;
+  /**
+   * Creates the profile, adds the guest work, and signs in, all together or not at all. Rejects with `setup-expired`
+   * (404), or with `import-too-large` (413) or `invalid-write` (422) for the guest work; it can then be sent again without.
+   */
+  confirmSetup(setupToken: string, keep: boolean, guestRecord?: GuestRecordDto): Promise<SetupConfirmedDto>;
   /** Rejects with `no-match` (401) or `too-many-tries` (429). */
   signIn(learnerId: string, password: string, keep: boolean): Promise<SignInResultDto>;
   /** Signs out this learner and nobody else, as the account calls do. */
