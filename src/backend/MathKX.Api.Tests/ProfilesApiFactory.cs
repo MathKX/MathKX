@@ -35,7 +35,7 @@ public class ProfilesApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     public FakeTimeProvider Time { get; } = new(new DateTimeOffset(2026, 12, 1, 8, 0, 0, TimeSpan.Zero));
 
     /// <summary>Every message the service sent; read it through <see cref="MailAsync"/>.</summary>
-    public OutboxMailer Outbox { get; } = new(NullLogger<OutboxMailer>.Instance);
+    public virtual OutboxMailer Outbox { get; } = new(NullLogger<OutboxMailer>.Instance);
 
     /// <summary>How many times a password was checked against a hash, a dummy one included.</summary>
     public int PasswordChecks => Volatile.Read(ref _passwordChecks);
@@ -98,10 +98,12 @@ public class ProfilesApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     /// <summary>Whether the service trusts <c>X-Forwarded-For</c> and <c>X-Forwarded-Proto</c>, as behind App Service.</summary>
     protected virtual bool TrustsProxy => true;
 
+    /// <summary>As deployed: Production's cookie and anti-forgery settings, and no user secrets.</summary>
+    protected virtual string EnvironmentName => "Production";
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
-        // As deployed: Production's cookie and anti-forgery settings, and no user secrets.
-        builder.UseEnvironment("Production");
+        builder.UseEnvironment(EnvironmentName);
         builder.UseSetting("ConnectionStrings:Profiles", _connectionString);
         builder.UseSetting("Proxy:TrustForwardedHeaders", TrustsProxy ? "true" : "false");
         if (HasMailer)

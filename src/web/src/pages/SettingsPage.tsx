@@ -316,7 +316,7 @@ function DeleteProfile({ lang, onKeep }: { lang: Lang; onKeep: () => void }) {
       <Heading level={3} data-size="xs" id="delete-title">
         {translate(lang, "settings.deleteAsk")}
       </Heading>
-      <ul id="delete-what" className="mkx-delete__what">
+      <ul id="delete-what" className="mkx-points">
         <li>{translate(lang, "settings.deleteNow")}</li>
         <li>{translate(lang, "settings.deleteCancel", { learnerId: state.learnerId ?? "" })}</li>
         <li>{translate(lang, "settings.deleteLater")}</li>

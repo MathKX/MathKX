@@ -11,7 +11,7 @@ React 19 and TypeScript with Designsystemet components and Tailwind for layout (
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm test` | vitest: dictionaries, translate, storage, outcome derivation, exercise shell, ladder, record page, status rendering, lesson rendering, the lesson gate and detour, visuals, and agreement with the validator's parser and grammar (needs `npm ci` at the repository root) |
 | `npm run build` | Production build to `dist/`; the service copies it into `wwwroot/` at build time and serves it |
-| `npm run e2e` | Playwright end-to-end checks against the built app served by the service: build this app, then `dotnet build ../backend/MathKX.Api` (which copies `dist/` into `wwwroot/`), then run them |
+| `npm run e2e` | Playwright end-to-end checks against the built app served by the service: build this app, then `dotnet build ../backend/MathKX.Api` (which copies `dist/` into `wwwroot/`), then run them. Set `ConnectionStrings__Profiles` to a PostgreSQL database to run them with profiles on, as CI does |
 
 Run the service first: `dotnet run --project ../backend/MathKX.Api`.
 

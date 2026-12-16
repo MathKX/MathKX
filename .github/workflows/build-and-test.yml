@@ -73,6 +73,20 @@ jobs:
     name: End to end (Playwright against the service)
     runs-on: ubuntu-latest
     needs: [backend, web]
+    # Profiles are on here (specs/007 R6). The database lives as long as the job, so its password protects nothing.
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: e2e
+          POSTGRES_DB: mathkx
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d mathkx"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 30
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -109,6 +123,7 @@ jobs:
         working-directory: src/web
         env:
           CI: "true"
+          ConnectionStrings__Profiles: Host=localhost;Port=5432;Database=mathkx;Username=postgres;Password=e2e
 
       - name: Upload the Playwright report on failure
         if: failure()

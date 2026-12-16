@@ -62,6 +62,8 @@ public static class ProfilesSetup
         services.AddSingleton<MailQueue>(); // sent by the mailer that AddProfileMail registers
         services.AddScoped<EmailCodeStore>();
         services.AddScoped<SessionStore>();
+        services.AddMetrics();
+        services.AddSingleton<SignInMetrics>();
         services.AddScoped<SignInService>();
         services.AddScoped<SetupService>();
         services.AddScoped<RecoveryService>();

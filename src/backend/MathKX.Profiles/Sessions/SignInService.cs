@@ -1,4 +1,3 @@
-using System.Diagnostics.Metrics;
 using MathKX.Profiles.Rules;
 using MathKX.Profiles.Storage;
 using Microsoft.AspNetCore.Identity;
@@ -42,11 +41,9 @@ public sealed class SignInService(
     DummyPasswordHash dummy,
     ThrottledTries tries,
     SessionStore sessions,
+    SignInMetrics metrics,
     TimeProvider time)
 {
-    private static readonly Meter Meter = new("MathKX.Profiles");
-    private static readonly Counter<long> FailedSignIns = Meter.CreateCounter<long>("mathkx.profiles.sign_in.failed");
-
     /// <param name="address">The client's network address, as a throttling key only. It is never stored.</param>
     /// <param name="currentSessionId">The session this browser already has, if any; it is replaced.</param>
     public async Task<SignInOutcome> SignInAsync(
@@ -84,7 +81,7 @@ public sealed class SignInService(
             ?? new SignInOutcome.NoMatch();
         if (outcome is SignInOutcome.NoMatch)
         {
-            FailedSignIns.Add(1);
+            metrics.Failed();
         }
 
         return outcome;
