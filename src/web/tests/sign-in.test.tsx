@@ -1,5 +1,5 @@
 // Sign-in, the account bar, and the modes (specs/007 contracts/app.md "Modes", "Routes", and "Signed in"; US2;
-// T025). The setup screens come with T041, after the setup observation.
+// T025).
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";

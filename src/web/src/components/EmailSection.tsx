@@ -1,4 +1,5 @@
-// The recovery address in settings (specs/007 contracts/app.md "Settings"; US5 scenarios 1 and 2, FR-018, FR-019; DL-022).
+// The recovery address in settings and in setup's third step (specs/007 contracts/app.md "Settings" and "Setup"; US1, US5
+// scenarios 1 and 2, FR-018, FR-019; DL-022).
 // A new address waits until the code sent to it is typed, and the confirmed one is used until then. What is shown is what
 // the service last said, never what the page expects it to be: another tab may have changed it.
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
@@ -17,6 +18,8 @@ interface EmailSectionProps {
   email: Addresses | "loading" | "failed";
   /** Loads the settings again: after a change, and after one that had no answer. Null when they could not be loaded. */
   onChanged: () => Promise<ProfileSettingsDto | null>;
+  /** In setup: the step's heading, with the ID `setup-step`, and the way on without an address. The page moves on by itself once one is confirmed. */
+  setup?: { heading: ReactNode; onWithout: () => void };
 }
 
 interface Done {
@@ -25,7 +28,7 @@ interface Done {
 }
 type Work = "send" | "verify" | "cancel" | "remove";
 
-export function EmailSection({ lang, email, onChanged }: EmailSectionProps) {
+export function EmailSection({ lang, email, onChanged, setup }: EmailSectionProps) {
   const { requestEmail, verifyEmail, cancelPendingEmail, removeEmail } = useStore();
   const [view, setView] = useState<"shown" | "edit" | "remove">("shown");
   const [address, setAddress] = useState("");
@@ -35,15 +38,20 @@ export function EmailSection({ lang, email, onChanged }: EmailSectionProps) {
   const [said, setSaid] = useState<Done | null>(null);
   const [lost, setLost] = useState<string | null>(null); // the address of a send that had no answer
   const heading = useRef<HTMLHeadingElement>(null);
+  const section = useRef<HTMLElement>(null);
 
   /** Makes one change, shows the address as the service then has it, and says what was done, given what it then has. */
-  const change = async (work: Work, call: () => Promise<string | null>, done: (now: Addresses | undefined) => Done) => {
+  const change = async (work: Work, call: () => Promise<string | null>, done: (now: Addresses | undefined) => Done, next?: () => void) => {
     if (busy) return;
     setBusy(true);
     setError(null);
     setSaid(null);
     const answer = await call();
     if (answer === null) return; // signed out meanwhile
+    if (answer === "changed" && next) {
+      next();
+      return;
+    }
     if (answer === "changed") {
       setCode("");
       const now = await onChanged();
@@ -83,8 +91,9 @@ export function EmailSection({ lang, email, onChanged }: EmailSectionProps) {
   const close = () => {
     setError(null);
     setView("shown");
-    heading.current?.focus(); // the pressed button is gone
+    (heading.current ?? section.current)?.focus(); // the pressed button is gone
   };
+  const cancel = () => void change("cancel", cancelPendingEmail, (now) => ({ text: cancelled(verified, now) }), setup?.onWithout);
 
   const fieldError = (work: Work, codes: Record<string, string>) => {
     const key = error?.work === work ? codes[error.code] : undefined;
@@ -126,15 +135,20 @@ export function EmailSection({ lang, email, onChanged }: EmailSectionProps) {
             {translate(lang, "settings.emailBack")}
           </Action>
         ) : null}
+        {setup ? <Without lang={lang} busy={busy} onClick={pending ? cancel : setup.onWithout} /> : null}
       </div>
     </form>
   );
 
   return (
-    <section aria-labelledby="settings-email">
-      <Heading level={2} data-size="sm" id="settings-email" ref={heading} tabIndex={-1}>
-        {translate(lang, "settings.emailTitle")}
-      </Heading>
+    <section ref={section} tabIndex={-1} aria-labelledby={setup ? "setup-step" : "settings-email"} className={setup ? "mkx-codes" : undefined}>
+      {setup ? (
+        setup.heading
+      ) : (
+        <Heading level={2} data-size="sm" id="settings-email" ref={heading} tabIndex={-1}>
+          {translate(lang, "settings.emailTitle")}
+        </Heading>
+      )}
       <Paragraph>{translate(lang, "settings.emailWhat")}</Paragraph>
       <Paragraph>{translate(lang, "settings.emailWho")}</Paragraph>
       {said ? <Said data-testid="email-said">{translate(lang, said.text, said.email === undefined ? undefined : { email: said.email })}</Said> : null}
@@ -148,12 +162,19 @@ export function EmailSection({ lang, email, onChanged }: EmailSectionProps) {
       {email === "loading" ? (
         <Paragraph>{translate(lang, "lesson.loading")}</Paragraph>
       ) : email === "failed" ? (
-        <Alert data-color="warning" data-size="sm" role="alert" data-testid="email-failed">
-          <Paragraph>{translate(lang, "settings.emailFailed")}</Paragraph>
-          <Button type="button" variant="tertiary" data-size="sm" className="mkx-target" onClick={() => void onChanged()} data-testid="email-retry">
-            {translate(lang, "profile.tryAgain")}
-          </Button>
-        </Alert>
+        <>
+          <Alert data-color="warning" data-size="sm" role="alert" data-testid="email-failed">
+            <Paragraph>{translate(lang, "settings.emailFailed")}</Paragraph>
+            <Button type="button" variant="tertiary" data-size="sm" className="mkx-target" onClick={() => void onChanged()} data-testid="email-retry">
+              {translate(lang, "profile.tryAgain")}
+            </Button>
+          </Alert>
+          {setup ? (
+            <div className="mkx-controls">
+              <Without lang={lang} busy={busy} onClick={setup.onWithout} />
+            </div>
+          ) : null}
+        </>
       ) : view === "remove" && verified ? (
         <RemoveAddress lang={lang} busy={busy} onRemove={() => void change("remove", removeEmail, () => ({ text: "settings.emailRemoved" }))} onKeep={close} />
       ) : (
@@ -190,7 +211,7 @@ export function EmailSection({ lang, email, onChanged }: EmailSectionProps) {
                 <Action variant="tertiary" busy={busy} onClick={() => open("edit", pending)} testId="email-change">
                   {translate(lang, "settings.emailChange")}
                 </Action>
-                <Action variant="tertiary" busy={busy} onClick={() => void change("cancel", cancelPendingEmail, (now) => ({ text: cancelled(verified, now) }))} testId="email-cancel">
+                <Action variant="tertiary" busy={busy} onClick={cancel} testId="email-cancel">
                   {translate(lang, verified ? "settings.emailCancel" : "settings.emailWithout")}
                 </Action>
               </div>
@@ -249,6 +270,12 @@ const Action = ({ type = "button", variant, busy, onClick, testId, children }: A
   <Button type={type} variant={variant} data-size="md" className="mkx-target" disabled={busy} onClick={onClick} data-testid={testId}>
     {children}
   </Button>
+);
+
+const Without = ({ lang, busy, onClick }: { lang: Lang; busy: boolean; onClick: () => void }) => (
+  <Action variant="secondary" busy={busy} onClick={onClick} testId="email-without">
+    {translate(lang, "settings.emailWithout")}
+  </Action>
 );
 
 /** Another tab can have confirmed the new address first, and cancelling does not bring the old one back. */

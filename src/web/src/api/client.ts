@@ -14,6 +14,7 @@ import {
   type ProfileSettingsDto,
   type SessionDto,
   type SetupAcceptedDto,
+  type SetupConfirmedDto,
   type SetupOfferDto,
   type SignInResultDto,
   type SkillDto,
@@ -163,8 +164,8 @@ export const practiceApi: PracticeApi = {
   getSession: () => refreshSession(),
   startSetup: () => send<SetupOfferDto>("POST", "/api/setups"),
   setPassword: (offer, password) => send<SetupAcceptedDto>("POST", "/api/setups/password", { offer, password }),
-  async confirmSetup(setupToken, keep) {
-    const confirmed = await send<{ learnerId: string }>("POST", "/api/setups/confirm", { setupToken, keep });
+  async confirmSetup(setupToken, keep, guestRecord) {
+    const confirmed = await send<SetupConfirmedDto>("POST", "/api/setups/confirm", { setupToken, keep, guestRecord }, { signal: AbortSignal.timeout(IMPORT_TIMEOUT_MS) });
     await renewToken(); // the token belongs to the identity that fetched it (R4)
     return confirmed;
   },

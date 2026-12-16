@@ -6,7 +6,7 @@ import type { GuestWork } from "../state/guestWork";
 import { useStore } from "../state/store";
 
 /** "5 questions, 1 check, and 2 lessons". */
-function amount(lang: Lang, work: GuestWork): string {
+export function amountOfWork(lang: Lang, work: GuestWork): string {
   const parts = (["questions", "checks", "lessons"] as const)
     .filter((kind) => work[kind] > 0)
     .map((kind) => translate(lang, `guestWork.${kind}${work[kind] === 1 ? "One" : "Many"}`, { n: work[kind] }));
@@ -42,7 +42,7 @@ export function ImportPrompt() {
         {translate(lang, "guestWork.title")}
       </Heading>
       <div id="guest-work-text">
-        <Paragraph data-testid="import-work">{translate(lang, "guestWork.what", { work: amount(lang, state.guestWork) })}</Paragraph>
+        <Paragraph data-testid="import-work">{translate(lang, "guestWork.what", { work: amountOfWork(lang, state.guestWork) })}</Paragraph>
         <Paragraph>{translate(lang, "guestWork.shared")}</Paragraph>
         <Paragraph>{translate(lang, "guestWork.choice")}</Paragraph>
       </div>

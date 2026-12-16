@@ -92,6 +92,7 @@ export type Route =
   | { name: "session" }
   | { name: "check"; checkId: string }
   | { name: "checkRun"; checkId: string; runId: string }
+  | { name: "setup" }
   | { name: "signIn" }
   | { name: "recover" }
   | { name: "settings" }
@@ -106,6 +107,7 @@ export function matchRoute(address: string): Route {
   if (parts[0] === "record" && parts[1]) return { name: "replay", deliveryId: parts[1] };
   if (parts[0] === "record") return { name: "record" };
   if (parts[0] === "session" && parts.length === 1) return { name: "session" };
+  if (parts[0] === "profile" && parts[1] === "new" && parts.length === 2) return { name: "setup" };
   if (parts[0] === "sign-in" && parts.length === 1) return { name: "signIn" };
   if (parts[0] === "sign-in" && parts[1] === "recover" && parts.length === 2) return { name: "recover" };
   if (parts[0] === "settings" && parts.length === 1) return { name: "settings" };

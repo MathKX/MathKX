@@ -1,5 +1,5 @@
 // "Add it to the profile" or "Don't add it" (specs/007 US4, FR-028, SC-004; contracts/app.md "Guest work on sign-in"; T062).
-// What the service makes of an import is tested in the backend (ImportTests.cs). Setup's part comes with its screens (T041).
+// What the service makes of an import is tested in the backend (ImportTests.cs). Setup's part is in setup.test.tsx.
 import { act, cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";

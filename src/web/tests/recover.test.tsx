@@ -108,6 +108,8 @@ describe("a forgotten password", () => {
       const page = screen.getByTestId("recover-page").textContent;
       expect(page).toContain(truth);
       expect(page).not.toMatch(/support|contact|kontakt|hjelp deg/i);
+      await userEvent.setup().click(screen.getByTestId("recover-new"));
+      await screen.findByTestId("setup-page");
       unmount();
     }
   });
