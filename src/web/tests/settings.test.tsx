@@ -366,6 +366,8 @@ describe("new recovery codes", () => {
     await makeCodes(user);
 
     expect((await screen.findByTestId("codes-error")).textContent).toBe("There was no answer. The old codes may have stopped working, so make new codes again.");
+    expect(document.activeElement?.contains(screen.getByTestId("codes-error"))).toBe(true);
+    expect(document.activeElement?.getAttribute("role")).toBe("alert");
   });
 });
 
@@ -377,6 +379,7 @@ describe("changing the password", () => {
     await changePassword(user);
 
     await waitFor(() => expect(screen.getByTestId("password-status").textContent).toBe("The password is changed. You are signed out on every other device."));
+    expect(document.activeElement).toBe(screen.getByTestId("password-said"));
     await waitFor(() => expect(screen.getByTestId("devices-count").textContent).toBe("You are signed in on 1 device, the one you are using now."));
     expect((screen.getByLabelText("The password you have now") as HTMLInputElement).value).toBe("");
     expect((screen.getByLabelText("New password") as HTMLInputElement).value).toBe("");
@@ -731,6 +734,7 @@ describe("deleting the profile", () => {
 
     await user.click(screen.getByTestId("deletion-dismiss"));
     expect(status()).toBe("");
+    expect(document.activeElement).toBe(screen.getByRole("heading", { level: 1 })); // the pressed button is gone
   });
 
   it("says nothing about it to another learner who signs in next", async () => {

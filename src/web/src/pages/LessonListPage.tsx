@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
-import { Heading, Paragraph } from "@digdir/designsystemet-react";
+import { Paragraph } from "@digdir/designsystemet-react";
 import type { LessonSummary, PracticeApi } from "../api/types";
 import { practiceApi } from "../api/client";
+import { PageHeading } from "../components/PageHeading";
 import { translate } from "../i18n";
 import { Link } from "../router";
 import { useStore } from "../state/store";
@@ -23,9 +24,7 @@ export function LessonListPage({ api = practiceApi }: { api?: PracticeApi }) {
   }, [api]);
   return (
     <section className="mkx-lesson-list" data-testid="lesson-list">
-      <Heading level={1} data-size="lg">
-        {translate(lang, "lesson.listTitle")}
-      </Heading>
+      <PageHeading waits={state.deletion === "requested"}>{translate(lang, "lesson.listTitle")}</PageHeading>
       {lessons === null ? <Paragraph>{translate(lang, "lesson.loading")}</Paragraph> : null}
       <ul className="mkx-lesson-cards">
         {lessons?.map((lesson) => (

@@ -347,6 +347,7 @@ test.describe("the progress view", () => {
       resumable: null,
     };
     await page.goto("/");
+    await expect(page.getByTestId("lesson-list")).toBeVisible(); // until it knows whose record this is, the app has yet to save its own
     await page.evaluate((value) => {
       window.localStorage.setItem("mathkx.guest.v1", JSON.stringify({ schema: 1, value }));
       window.localStorage.removeItem("mathkx.language.v1"); // newer than such a record, which gives the language (specs/007 R10)

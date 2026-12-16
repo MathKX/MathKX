@@ -59,8 +59,11 @@ describe("sign-in", () => {
     await fillIn(user, "MKX-22222222", "plumtreeriver");
     const first = await screen.findByTestId("sign-in-error");
     expect(first.textContent).toBe("That ID and password don't match.");
+    // The button that was pressed had lost the focus while it was disabled.
+    expect(document.activeElement).toBe(first.closest("[role=alert]"));
 
     await fillIn(user, ID, "not the password");
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByTestId("sign-in-error").closest("[role=alert]")));
     await waitFor(() => expect(screen.getByTestId("sign-in-error").textContent).toBe("That ID and password don't match."));
     expect(screen.queryByTestId("account-bar")?.textContent).not.toContain("Signed in");
   });

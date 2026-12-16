@@ -2,8 +2,9 @@
 // and a recovery code or a code sent by email, the ID itself by email, and the plain truth for a learner who has none of
 // these. What an email way says never tells whether a profile or an address exists.
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { Alert, Button, Details, Fieldset, Paragraph, Radio } from "@digdir/designsystemet-react";
+import { Button, Details, Fieldset, Paragraph, Radio } from "@digdir/designsystemet-react";
 import { EmailCodeField } from "../components/EmailCodeField";
+import { FormFailure } from "../components/FormFailure";
 import { FormField } from "../components/FormField";
 import { PageHeading } from "../components/PageHeading";
 import { PasswordField, isPasswordRule } from "../components/PasswordField";
@@ -311,15 +312,7 @@ function useSending({ busy, onBusy }: Typed, call: () => Promise<string | null>)
   return { send, sent, times, failure: error === null ? null : (SEND_ERRORS[error] ?? "profileErrors.unreachable") };
 }
 
-const Failure = ({ text, lang }: { text: string | null; lang: Lang }) => (
-  <div role="alert">
-    {text ? (
-      <Alert data-color="danger" data-size="sm" data-testid="recover-error">
-        {translate(lang, text)}
-      </Alert>
-    ) : null}
-  </div>
-);
+const Failure = ({ text, lang }: { text: string | null; lang: Lang }) => <FormFailure data-testid="recover-error">{text ? translate(lang, text) : null}</FormFailure>;
 
 /**
  * Only that it has the parts of an address, never stricter than the service, which decides the rest and does not say what it

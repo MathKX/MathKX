@@ -30,12 +30,13 @@ export function SavingStatus() {
 /** The profile is to be deleted, or a sign-in has cancelled that (FR-031), until it is read. Always there, as above. */
 export function DeletionStatus() {
   const { state, dismissDeletion } = useStore();
+  const { path } = useRouter();
   const lang = state.language;
   const notice = useRef<HTMLDivElement>(null);
   const requested = state.deletion === "requested";
   useEffect(() => {
     if (requested) notice.current?.focus(); // the page with the pressed button is gone
-  }, [requested]);
+  }, [requested, path]);
   return (
     <div ref={notice} tabIndex={-1} role="status" data-testid="deletion-status">
       {state.deletion === null ? null : (
