@@ -41,7 +41,7 @@ export function EmailSection({ lang, email, onChanged, setup }: EmailSectionProp
   const section = useRef<HTMLElement>(null);
 
   /** Makes one change, shows the address as the service then has it, and says what was done, given what it then has. */
-  const change = async (work: Work, call: () => Promise<string | null>, done: (now: Addresses | undefined) => Done, next?: () => void) => {
+  const change = async (work: Work, call: () => Promise<string | null>, done: (now: Addresses | undefined) => Done, next?: () => Promise<void>) => {
     if (busy) return;
     setBusy(true);
     setError(null);
@@ -49,7 +49,7 @@ export function EmailSection({ lang, email, onChanged, setup }: EmailSectionProp
     const answer = await call();
     if (answer === null) return; // signed out meanwhile
     if (answer === "changed" && next) {
-      next();
+      await next();
       return;
     }
     if (answer === "changed") {
@@ -93,7 +93,11 @@ export function EmailSection({ lang, email, onChanged, setup }: EmailSectionProp
     setView("shown");
     (heading.current ?? section.current)?.focus(); // the pressed button is gone
   };
-  const cancel = () => void change("cancel", cancelPendingEmail, (now) => ({ text: cancelled(verified, now) }), setup?.onWithout);
+  // On without an address: only once none is left waiting on the service. One confirmed elsewhere meanwhile moves the page on itself.
+  const goOn = setup && (async () => {
+    if (!(await onChanged())?.email.verified) setup.onWithout();
+  });
+  const cancel = () => void change("cancel", cancelPendingEmail, (now) => ({ text: cancelled(verified, now) }), goOn);
 
   const fieldError = (work: Work, codes: Record<string, string>) => {
     const key = error?.work === work ? codes[error.code] : undefined;
@@ -171,7 +175,7 @@ export function EmailSection({ lang, email, onChanged, setup }: EmailSectionProp
           </Alert>
           {setup ? (
             <div className="mkx-controls">
-              <Without lang={lang} busy={busy} onClick={setup.onWithout} />
+              <Without lang={lang} busy={busy} onClick={cancel} />
             </div>
           ) : null}
         </>

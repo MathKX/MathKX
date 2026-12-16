@@ -26,6 +26,25 @@ describe("storage", () => {
     expect(storage.load()).toEqual({ value: { n: 2 }, kept: false, discarded: false });
   });
 
+  it("gives the newest value when the browser is full, unless another tab has changed what it holds", () => {
+    const storage = createStorage<{ n: number }>();
+    storage.save({ n: 1 });
+    const full = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new Error("QuotaExceededError");
+    });
+    expect(storage.save({ n: 2 })).toBe(false);
+    expect(storage.load()).toEqual({ value: { n: 2 }, kept: false, discarded: false });
+
+    full.mockRestore();
+    createStorage<{ n: number }>().save({ n: 3 }); // another tab
+    expect(storage.load()).toEqual({ value: { n: 3 }, kept: true, discarded: false });
+
+    storage.save({ n: 4 });
+    expect(storage.load()).toEqual({ value: { n: 4 }, kept: true, discarded: false });
+    storage.clear();
+    expect(storage.load().value).toBeNull();
+  });
+
   it("discards an unknown schema version with a flag", () => {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ schema: 99, value: { n: 3 } }));
     const storage = createStorage<{ n: number }>();

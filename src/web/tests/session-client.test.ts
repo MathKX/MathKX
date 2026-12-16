@@ -45,6 +45,23 @@ describe("the session client", () => {
     expect(calls).toEqual(["GET /api/session", "POST /api/session token-1", "GET /api/session"]);
   });
 
+  it("sends an address added in setup with the token of the session that the confirmation began (R4)", async () => {
+    let signedIn = false;
+    const calls = serve((call) => {
+      if (call.startsWith("GET")) return { status: 200, body: { profiles: "available", csrf: signedIn ? "theirs" : "guest", ...(signedIn ? { signedIn, learnerId: ID } : { signedIn }) } };
+      if (!call.endsWith("/confirm")) return { status: 202 };
+      signedIn = true;
+      return { status: 200, body: { learnerId: ID, import: { added: 0, leftOut: 0 } } };
+    });
+    const api = await client();
+
+    await api.confirmSetup("setup-token", false);
+    expect(calls.at(-1)).toBe("GET /api/session"); // before setup goes on
+    await api.requestEmail(ID, "kari@example.no", "nb");
+
+    expect(calls).toEqual(["GET /api/session", "POST /api/setups/confirm guest", "GET /api/session", expect.stringMatching(/ theirs$/)]);
+  });
+
   it("fetches a new token after a reset and after signing out everywhere, which end sessions", async () => {
     const calls = serve((call) => (call.startsWith("GET") ? { status: 200, body: { profiles: "available", signedIn: true, learnerId: "MKX-7K3P9QXD", csrf: "token" } } : { status: 204 }));
     const api = await client();

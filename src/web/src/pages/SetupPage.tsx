@@ -311,8 +311,8 @@ function KeepDetails({ setupToken, learnerId, codes, onCreated, onExpired }: Pen
     setBusy(false);
   };
 
-  const made = error === "setup-expired"; // by an earlier try, whose answer was lost
-  const failure = error === null ? null : made ? "setup.made" : WORK_REFUSALS.has(error) ? "setup.workRefused" : error === "csrf" ? "profileErrors.csrf" : "setup.unanswered";
+  const unsure = error === "setup-expired"; // an earlier try may have made the profile, with its answer lost, or never have arrived
+  const failure = error === null ? null : unsure ? "setup.unsure" : WORK_REFUSALS.has(error) ? "setup.workRefused" : error === "csrf" ? "profileErrors.csrf" : "setup.unanswered";
   return (
     <>
       <StepHeading step={2} lang={lang}>
@@ -339,21 +339,24 @@ function KeepDetails({ setupToken, learnerId, codes, onCreated, onExpired }: Pen
           error={unsaved ? translate(lang, "setup.savedFirst") : undefined}
           data-testid="setup-saved"
         />
-        <Checkbox label={translate(lang, "signIn.keep")} checked={keep} onChange={(e) => setKeep(e.currentTarget.checked)} data-testid="setup-keep" />
+        <Checkbox label={translate(lang, "signIn.keep")} checked={keep} disabled={busy} onChange={(e) => setKeep(e.currentTarget.checked)} data-testid="setup-keep" />
         <div role="alert">
           {unsaved ? <span className="mkx-visually-hidden">{translate(lang, "setup.savedFirst")}</span> : null}
           {failure ? (
-            <Alert data-color={made ? "info" : "danger"} data-size="sm" data-testid="setup-error">
+            <Alert data-color={unsure ? "warning" : "danger"} data-size="sm" data-testid="setup-error">
               {translate(lang, failure)}
             </Alert>
           ) : null}
         </div>
-        {made ? (
-          <Paragraph>
+        {unsure ? (
+          <div className="mkx-setup__next">
             <Link to="/sign-in" className="mkx-inline-target" data-testid="setup-sign-in">
               {translate(lang, "signIn.title")}
             </Link>
-          </Paragraph>
+            <Button type="button" variant="secondary" data-size="md" className="mkx-target" onClick={onExpired} data-testid="setup-restart">
+              {translate(lang, "setup.restart")}
+            </Button>
+          </div>
         ) : (
           <div className="mkx-controls">
             <Button type="submit" variant="primary" data-size="md" className="mkx-target" disabled={busy} data-testid="setup-confirm">

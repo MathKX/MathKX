@@ -16,6 +16,7 @@ export interface Storage<T> {
 
 export function createStorage<T>(key = STORAGE_KEY, schema = SCHEMA_VERSION): Storage<T> {
   let memory: T | null = null;
+  let unsavedOver: string | null | undefined; // what the browser held when `memory` could not be saved over it
   const area = (): globalThis.Storage | null => {
     try {
       return typeof window !== "undefined" ? window.localStorage : null;
@@ -29,6 +30,8 @@ export function createStorage<T>(key = STORAGE_KEY, schema = SCHEMA_VERSION): St
       if (!store) return { value: memory, kept: false, discarded: false };
       try {
         const raw = store.getItem(key);
+        // The browser is full: what it holds is older, unless another tab has changed it since.
+        if (unsavedOver !== undefined && raw === unsavedOver) return { value: memory, kept: false, discarded: false };
         if (!raw) return { value: null, kept: true, discarded: false };
         const parsed = JSON.parse(raw) as Partial<Stored<T>>;
         if (parsed.schema !== schema || parsed.value === undefined) {
@@ -46,13 +49,20 @@ export function createStorage<T>(key = STORAGE_KEY, schema = SCHEMA_VERSION): St
       if (!store) return false;
       try {
         store.setItem(key, JSON.stringify({ schema, value } satisfies Stored<T>));
+        unsavedOver = undefined;
         return true;
       } catch {
+        try {
+          unsavedOver = store.getItem(key);
+        } catch {
+          // nothing can be read either, and `load` then gives what is in memory
+        }
         return false;
       }
     },
     clear() {
       memory = null;
+      unsavedOver = undefined;
       try {
         area()?.removeItem(key);
       } catch {

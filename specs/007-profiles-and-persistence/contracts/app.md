@@ -53,14 +53,14 @@
 
    On success, the guest record is removed from the browser, and the app fetches `GET /api/session` for the signed-in anti-forgery token before step 3 sends anything (R4).
 
-   - **The guest work is refused** (413 `import-too-large`, 422 `invalid-write`): no profile is made. The screen says so and offers "Continue without the work", which leaves the work in the browser.
+   - **The guest work is refused** (413 `import-too-large`, 422 `invalid-write`): no profile is made. The screen says so and offers "Continue without the work", which leaves the work in the browser. The learner is not asked about it again before the next sign-in or reload.
    - **Another tab added to the guest work meanwhile**: nothing is removed, and the prompt below asks about it.
-   - **No answer**: the profile may have been made. If `GET /api/session` says this learner is signed in, setup goes on. Otherwise the learner tries again, and a 404 `setup-expired` then means that the profile exists: the screen says so and leads to sign-in.
+   - **No answer**: the profile may have been made. If `GET /api/session` says this learner is signed in, the guest work is sent once more as an import, which adds nothing twice and says what was left out, and setup goes on. If that import fails too, the work stays in the browser and the prompt below asks about it. If nobody is signed in, the learner tries again. A 404 `setup-expired` then does not tell whether the profile was made, so the screen says that it does not know, and offers both sign-in and a new start.
    - **The setup waited too long** (404 `setup-expired` on a first try): it starts again at step 1 and says why.
 3. **Recovery email (optional).** An address field, "Send code", and "Continue without email".
    - After sending: the code field, "Send a new code", and "Change the address", which edits the address on the code screen (FR-018).
    - Three wrong codes: "Send a new code" is the way on.
-   - "Continue without email" is there at every stage, and cancels an address that waits for its code.
+   - "Continue without email" is there at every stage, and goes on only once no address waits for its code on the service, also when it cannot be read whether one does.
 4. **Done.** Signed in, with the confirmed address or where to add one later, "Practise", and "Go to My work".
 
 The ID, the password, and the codes are only in the page's own state, never in the browser's storage or the address. A learner who is signed in already does not get setup: its address shows the lessons.

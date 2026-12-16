@@ -744,6 +744,8 @@ interface Account {
   queue: WriteQueue;
   /** Null until the record is loaded. */
   saver: ResumeSaver | null;
+  /** Whether guest work in the browser is asked about, also when the record is loaded again. */
+  ask: boolean;
 }
 
 /** The service said no to the confirmation of a setup, so no profile was made. */
@@ -881,7 +883,7 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
       const held = account.current?.learnerId === learnerId ? account.current : null;
       if (!held) account.current?.queue.close();
       account.current?.saver?.stop();
-      const opened: Account = { learnerId, queue: held?.queue ?? newQueue(learnerId), saver: null };
+      const opened: Account = { learnerId, queue: held?.queue ?? newQueue(learnerId), saver: null, ask };
       account.current = opened;
       try {
         if (held) {
@@ -1530,6 +1532,7 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
         const guest = withWork ? store.load().value : null;
         const record = guest && workOf(guest) ? guestRecordOf(guest) : undefined;
         let leftOut = 0;
+        let added = true;
         try {
           leftOut = (await api.confirmSetup(setupToken, keep, record)).import.leftOut;
         } catch (error) {
@@ -1538,10 +1541,17 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
           // Only the answer may be lost: the profile is made if this browser is signed in to it.
           const session = await api.getSession().catch(() => null);
           if (!session?.signedIn || session.learnerId !== learnerId) return code;
+          if (record) {
+            // What became of the work was in the lost answer. Sent again, nothing is added twice, and the answer says it.
+            importTry.current = { writeId: newId(), sent: JSON.stringify(record) };
+            const again = await api.importGuest(learnerId, importTry.current.writeId, record).catch(() => null);
+            added = again !== null; // if not, the work stays in the browser, and the learner is asked about it
+            leftOut = again?.leftOut ?? 0;
+          }
         }
         // Another tab can have added to the guest work since; what it added is then asked about.
         const now = store.load().value;
-        if (record && now && JSON.stringify(guestRecordOf(now)) === JSON.stringify(record)) {
+        if (record && added && now && JSON.stringify(guestRecordOf(now)) === JSON.stringify(record)) {
           store.clear();
           dispatch({ type: "clear" }); // this tab is still the guest's, and would save the work again
           channel.current?.postMessage(GUEST_WORK_GONE);
@@ -1551,7 +1561,7 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
         return null;
       },
       async retryRecord() {
-        if (latest.current.learnerId) await openProfile(latest.current.learnerId);
+        if (latest.current.learnerId) await openProfile(latest.current.learnerId, { ask: account.current?.ask ?? true });
       },
       uncover,
       async addGuestWork() {

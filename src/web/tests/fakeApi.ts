@@ -605,7 +605,6 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
       await gate("confirmSetup");
       signedIn = { learnerId: offered, kept: keep };
       const added = guestRecord ? record.importGuest("setup", structuredClone(guestRecord)) : { added: 0, leftOut: 0 };
-      calls.push("getSession"); // the client fetches the new session's token before it answers (R4)
       return { learnerId: offered, import: added };
     },
     signIn: async (learnerId, _password, keep) => {

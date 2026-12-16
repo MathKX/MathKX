@@ -248,6 +248,19 @@ describe("step 2, keeping the sign-in details", () => {
     expect(JSON.parse(window.localStorage.getItem(DEVICE_KEY) ?? "null")).toEqual({ keepSignedIn: true });
   });
 
+  it("does not take another choice while the profile is being made", async () => {
+    const { api, user } = await toStep2();
+    await user.click(screen.getByLabelText("Keep me signed in on this device"));
+    api.hold("confirmSetup");
+    await confirm(user);
+    const box = screen.getByLabelText("Keep me signed in on this device") as HTMLInputElement;
+    await user.click(box);
+    expect([box.disabled, box.checked]).toEqual([true, true]);
+
+    await act(async () => api.release("confirmSetup"));
+    await screen.findByTestId("setup-step-3");
+  });
+
   it("starts with the device's last choice", async () => {
     window.localStorage.setItem(DEVICE_KEY, JSON.stringify({ keepSignedIn: true }));
     await toStep2();
@@ -265,7 +278,7 @@ describe("step 2, keeping the sign-in details", () => {
     await screen.findByTestId("setup-id");
   });
 
-  it("says that the profile is made when only the answer was lost, and leads to sign-in", async () => {
+  it("does not claim that the profile is made when an answer was lost, and leads to sign-in or a new start", async () => {
     const { api, user } = await toStep2();
     api.fail.add("confirmSetup");
     await confirm(user);
@@ -275,11 +288,16 @@ describe("step 2, keeping the sign-in details", () => {
     api.refuse.set("confirmSetup", [404, "setup-expired"]);
     await user.click(screen.getByTestId("setup-confirm"));
 
-    await waitFor(() => expect(screen.getByTestId("setup-error").textContent).toContain("The profile is made"));
+    await waitFor(() => expect(screen.getByTestId("setup-error").textContent).toContain("We don't know whether the profile was made."));
     expect(screen.getByTestId("setup-id").textContent).toContain(ID); // it is needed to sign in
     expect(screen.queryByTestId("setup-confirm")).toBeNull();
-    await user.click(screen.getByTestId("setup-sign-in"));
-    await screen.findByTestId("sign-in-page");
+    expect(screen.getByTestId("setup-sign-in").getAttribute("href")).toBe("/sign-in");
+    await user.click(screen.getByRole("button", { name: "Start again" }));
+    expect(document.activeElement).toBe(await screen.findByTestId("setup-step-1"));
+    await choosePassword(user);
+    await screen.findByTestId("setup-step-2");
+    await confirm(user);
+    await screen.findByTestId("setup-step-3");
   });
 
   it("goes on when the answer was lost and the browser is signed in to the new profile", async () => {
@@ -361,6 +379,74 @@ describe("the work in the browser", () => {
     expect(api.record.deliveries.map((d) => d.id)).toContain("g3");
   });
 
+  it("is not asked about again when the record must be loaded twice", async () => {
+    keep(guest());
+    const { api, user } = await toStep2();
+    api.refuse.set("confirmSetup", [422, "invalid-write"]);
+    await confirm(user);
+    api.fail.add("getRecord");
+    await user.click(await screen.findByRole("button", { name: "Continue without the work" }));
+    for (const still of [true, false]) {
+      const again = await screen.findByRole("button", { name: "Try again" });
+      if (!still) api.fail.delete("getRecord");
+      await user.click(again);
+    }
+
+    await screen.findByTestId("setup-step-3");
+    expect(screen.queryByTestId("import-prompt")).toBeNull();
+    expect(kept()?.deliveries).toHaveLength(2);
+  });
+
+  it("is sent from the screen when the browser is too full to hold the newest of it", async () => {
+    keep(guest());
+    const { api, user } = await open();
+    const older = window.localStorage.getItem(STORAGE_KEY)!;
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new Error("QuotaExceededError");
+    });
+    await user.click(screen.getByRole("link", { name: "Lessons" }));
+    await user.click((await within(await screen.findByTestId("lesson-list")).findAllByRole("link"))[0]!); // a lesson view more
+    await screen.findByTestId("lesson-content");
+    expect(window.localStorage.getItem(STORAGE_KEY)).toBe(older);
+    await user.click(screen.getByRole("link", { name: "Create a profile" }));
+    expect((await screen.findByTestId("setup-work")).textContent).toContain("1 lesson");
+    await choosePassword(user);
+    await screen.findByTestId("setup-step-2");
+    await confirm(user);
+
+    await screen.findByTestId("setup-step-3");
+    expect(api.record.lessonViews).toHaveLength(1);
+    expect(api.record.deliveries).toHaveLength(2);
+  });
+
+  it("is sent again when the answer was lost, so what could not be added is still said", async () => {
+    keep(guest());
+    const { api, user } = await toStep2();
+    api.fail.add("confirmSetup");
+    api.signInAs(ID);
+    api.record.leaveOut = 1;
+    await confirm(user);
+
+    await screen.findByTestId("setup-step-3");
+    expect((await screen.findByTestId("left-out-status")).textContent).toContain("1 thing from this browser could not be added");
+    expect(workOf(kept())).toBeNull();
+  });
+
+  it("stays, and is asked about, when nobody can say what became of it", async () => {
+    keep(guest());
+    const { api, user } = await toStep2();
+    api.fail.add("confirmSetup").add("importGuest");
+    api.signInAs(ID);
+    await confirm(user);
+
+    await screen.findByTestId("import-prompt");
+    expect(kept()?.deliveries).toHaveLength(2);
+    api.fail.clear();
+    await user.click(screen.getByTestId("import-add"));
+    await screen.findByTestId("setup-step-3");
+    expect(workOf(kept())).toBeNull();
+  });
+
   it("says how much of it could not be added", async () => {
     keep(guest());
     const { api, user } = await toStep2();
@@ -384,15 +470,6 @@ describe("step 3, the optional address", () => {
     await user.click(screen.getByRole("button", { name: "Confirm" }));
   }
   const without = () => screen.getByRole("button", { name: "Continue without email" });
-
-  it("has the new session's token before it sends anything", async () => {
-    const { api, user } = await toStep3();
-    await sendTo(user, ADDRESS);
-    await screen.findByTestId("email-pending");
-    const confirmed = api.calls.findIndex((call) => call.startsWith("confirmSetup"));
-    expect(api.calls.indexOf("getSession", confirmed)).toBeGreaterThan(confirmed);
-    expect(api.calls.indexOf("getSession", confirmed)).toBeLessThan(api.calls.findIndex((call) => call.startsWith("requestEmail")));
-  });
 
   it("confirms an address with its code, and says so when done", async () => {
     const { user } = await toStep3();
@@ -453,6 +530,21 @@ describe("step 3, the optional address", () => {
       expect(api.email, stage).toEqual({}); // none is left waiting
       unmount();
     }
+  });
+
+  it("leaves no address waiting when it cannot be read whether one is, and stays until that is so", async () => {
+    const { api, user } = await toStep3();
+    api.fail.add("getSettings").add("cancelPendingEmail");
+    await sendTo(user, ADDRESS);
+    await screen.findByTestId("email-failed");
+    await user.click(without());
+    await screen.findByTestId("email-error");
+    expect(screen.queryByTestId("setup-step-4")).toBeNull();
+
+    api.fail.delete("cancelPendingEmail");
+    await user.click(without());
+    await screen.findByTestId("setup-step-4");
+    expect(api.email).toEqual({});
   });
 
   it("is where setup goes on when the record could not be loaded at first", async () => {
