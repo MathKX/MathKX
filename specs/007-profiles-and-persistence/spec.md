@@ -186,7 +186,8 @@ A learner sets up a profile in Norwegian Bokmål with a keyboard and a screen re
 - **A learner who leaves during step 2**: starts again with a new learner ID, because they had not saved the first.
 - **A pending email change** is discarded after 7 days. The verified address, if any, stays.
 - **Signing in during the deletion grace**: cancels the deletion, and the learner is told so.
-- **A profile with no sign-in for 3 years**: with a verified email, a notice is sent 30 days before deletion; without one, it is deleted as setup said it would be.
+- **Someone else changed the password and asked for the deletion**: the learner resets the password with a recovery code or by email within the 7 days, and signs in.
+- **A profile with no sign-in for 3 years**: with a verified email, a notice is sent 30 days before deletion; without one, it is deleted as setup said it would be. A notice that cannot be sent is tried every hour, and a late one still gives 30 days. If none could be sent by 30 days after the 3 years, the profile is deleted all the same.
 - **A guest record too large to import**: the import is refused with a message, and the guest record stays in the browser.
 - **An imported answer that cannot be placed**: an event whose question cannot be resolved from its identity is dropped. The rest of the import continues, and the learner is told how many were left out.
 - **Records from before this feature**: a guest record loads unchanged, and guests see no change apart from the new "Create a profile" and "Sign in" entries.
@@ -248,7 +249,7 @@ A learner sets up a profile in Norwegian Bokmål with a keyboard and a screen re
 
 **Deletion, retention, and export**
 
-- **FR-031**: "Delete my profile" MUST ask for the password, end every session, and hide the profile at once. Signing in within 7 days MUST cancel the deletion. After 7 days, the profile and everything under it MUST be deleted from the live store; backups expire on their own retention (DL-042 (5)).
+- **FR-031**: "Delete my profile" MUST ask for the password, end every session, and hide the profile at once. Signing in within 7 days MUST cancel the deletion, and the password MUST be resettable in those days as on any profile, so that a learner whose password someone else changed can still sign in (owner, 2026-12-15). The reset alone cancels nothing. After 7 days, the profile and everything under it MUST be deleted from the live store; backups expire on their own retention (DL-042 (5)).
 - **FR-032**: Retention MUST follow design §7: pending setups 24 hours; pending email changes 7 days; sessions as FR-009; deleted profiles 7 days; profiles with no sign-in for 3 years deleted, with a notice 30 days before when an email is verified; platform request logs 30 days (DL-042).
 - **FR-033**: "Download my work" MUST give the signed-in learner's whole record as one JSON file, in the guest record's shape plus the learner ID, and nothing about any other profile (DL-007).
 

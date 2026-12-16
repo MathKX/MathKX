@@ -1,27 +1,36 @@
+using System.Globalization;
+using System.Text.Json;
 using MathKX.Api.Auth;
 using MathKX.Api.Dto;
 using MathKX.Profiles.Account;
 using MathKX.Profiles.Mail;
+using MathKX.Profiles.Record;
 using MathKX.Profiles.Sessions;
 
 namespace MathKX.Api.Endpoints;
 
 /// <summary>
 /// A signed-in learner's settings (specs/007 contracts/api.md, "Settings"; US5): the recovery address, the password, the
-/// recovery codes, and the signed-in devices. Mapped only when profiles are on (R6). Export and deletion come with slice 7.
+/// recovery codes, the signed-in devices, the download of the learner's work, and deletion. Mapped only when profiles are
+/// on (R6).
 /// </summary>
 public static class ProfileSettingsEndpoints
 {
+    /// <summary>The download is a file that a person may open.</summary>
+    private static readonly JsonSerializerOptions ExportJson = new(JsonSerializerOptions.Web) { WriteIndented = true };
+
     public static IEndpointRouteBuilder MapProfileSettings(this IEndpointRouteBuilder app)
     {
         // Signed out is told before the anti-forgery token is checked, as for the record.
         var profile = app.MapGroup("/api/profile").UsesSession().AddEndpointFilter<RequireSession>();
         profile.MapGet("/settings", Settings);
+        profile.MapGet("/export", Export);
 
         var changes = profile.MapGroup(string.Empty).AddEndpointFilter<RequireCsrf>();
         changes.MapPost("/password", ChangePassword);
         changes.MapPost("/recovery-codes", NewCodes);
         changes.MapPost("/sessions/end-all", EndAllSessions);
+        changes.MapPost("/deletion", RequestDeletion);
         changes.MapPost("/email", RequestEmail);
         changes.MapPost("/email/verify", VerifyEmail);
         changes.MapDelete("/email/pending", CancelPendingEmail);
@@ -38,6 +47,39 @@ public static class ProfileSettingsEndpoints
                 new EmailDto(settings.VerifiedEmail, settings.PendingEmail),
                 new DevicesDto(settings.LastUsed.Count, settings.LastUsed)))
             : Problems.SignedOut();
+    }
+
+    /// <summary>
+    /// "Download my work" (FR-033): the record, with the learner ID and the time, as a file. Its name has no learner ID, as
+    /// it can stay behind in a shared computer's downloads.
+    /// </summary>
+    private static async Task<IResult> Export(HttpContext context, RecordReader reader, TimeProvider time, CancellationToken cancellationToken)
+    {
+        var now = time.GetUtcNow();
+        if (await reader.ExportAsync(context.User.ProfileId()!.Value, now, cancellationToken) is not { } record)
+        {
+            return Problems.SignedOut();
+        }
+
+        context.Response.Headers.CacheControl = "no-store"; // as for the record
+        context.Response.Headers.ContentDisposition = $"attachment; filename=\"mathkx-{now.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}.json\"";
+        return Results.Json(record, ExportJson);
+    }
+
+    /// <summary>"Delete my profile": it can be signed in to for 7 days more, which cancels this, and every session ends (FR-031).</summary>
+    private static async Task<IResult> RequestDeletion(
+        DeletionRequestDto request,
+        HttpContext context,
+        AccountService account,
+        CancellationToken cancellationToken)
+    {
+        var outcome = await account.RequestDeletionAsync(context.User.ProfileId()!.Value, request.Password, ClientAddress.Of(context), cancellationToken);
+        if (outcome is AccountOutcome.DeletionRequested)
+        {
+            SessionCookie.Expire(context.Response);
+        }
+
+        return Answer(outcome);
     }
 
     private static async Task<IResult> ChangePassword(
@@ -106,7 +148,7 @@ public static class ProfileSettingsEndpoints
 
     private static IResult Answer(AccountOutcome outcome) => outcome switch
     {
-        AccountOutcome.PasswordChanged => Results.NoContent(),
+        AccountOutcome.PasswordChanged or AccountOutcome.DeletionRequested => Results.NoContent(),
         AccountOutcome.NewCodes codes => Results.Ok(new RecoveryCodesDto(codes.Codes)),
         AccountOutcome.Refused refused => Problems.PasswordRefused(refused.Code),
         AccountOutcome.Throttled => Problems.TooManyTries(),

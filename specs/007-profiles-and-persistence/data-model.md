@@ -24,14 +24,14 @@ Column names are PostgreSQL snake case. Times are `timestamptz`. Server-made IDs
 | `pending_email_since` | timestamptz, null | Discarded 7 days after this (FR-019) |
 | `created_at` | timestamptz | |
 | `last_sign_in_at` | timestamptz | Starts the 3-year inactivity clock (FR-032) |
-| `deletion_requested_at` | timestamptz, null | Hidden while set; deleted 7 days after it (FR-031) |
+| `deletion_requested_at` | timestamptz, null | In its deletion grace while set; deleted 7 days after it (FR-031) |
 | `inactivity_notice_sent_at` | timestamptz, null | The notice is sent once (R9) |
 
 - Identity's other columns (phone, two-factor, lockout, `email`, `normalized_email`, `email_confirmed`) exist and stay empty or false. ADR 0012 accepts them.
 - **States**:
   - **active**: `deletion_requested_at` is null;
-  - **in deletion grace**: set, and less than 7 days ago. Hidden from everything but sign-in, which clears it (FR-031);
-  - **gone**: deleted by the sweep.
+  - **in deletion grace**: set, and less than 7 days ago. No session of it is left. It answers only a sign-in, which clears it, and a password reset, which does not (FR-031);
+  - **gone**: 7 days or more ago. It answers nothing, and the next sweep deletes it.
 
 ### `pending_setups`
 
@@ -167,7 +167,7 @@ These are tested without a database:
 - **`RecoveryCodes`**: generating a set, normalizing input, hashing, and matching (R3).
 - **`EmailCode`**: generation, expiry, and tries.
 - **`SessionLifetime`**: whether a session is alive at a time, and the cookie's `Max-Age` (R4).
-- **`Retention`**: what is due for deletion or notice at a time (R9).
+- **`RetentionRules`**: what is due for deletion or notice at a time (R9).
 - **`ImportMerge`**: the FR-030 resolution of two unfinished checks of a skill, and of two practice questions in progress (R12).
 - **`FailureThrottle`**: the sliding windows (R5).
 

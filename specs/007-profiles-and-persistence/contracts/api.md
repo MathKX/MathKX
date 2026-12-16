@@ -21,7 +21,7 @@
 | `DELETE /api/session` | — | 204; deletes this session's row and expires the cookie (FR-010) |
 | `POST /api/profile/sessions/end-all` | — | 204; deletes every session, this one included (FR-011) |
 
-- A sign-in during the deletion grace clears `deletion_requested_at` and returns `cancelledDeletion: true` (FR-031).
+- A sign-in during the deletion grace clears `deletion_requested_at` and returns `cancelledDeletion: true` (FR-031). After the grace, the profile answers as an unknown ID, whether or not the sweep has run (R9).
 - A sign-in updates `last_sign_in_at`, clears `inactivity_notice_sent_at`, and rehashes the password if needed (R2).
 
 ## Setup (FR-001 to FR-005, DL-027)
@@ -52,8 +52,8 @@
   - sends the notice to a verified address, in the request's `language` (FR-037).
 - **The browser that completed it** is not signed in, and the app signs in again with the new password.
 - **The new password is checked first**: a refused one uses up neither the code nor a try.
-- **A profile in its deletion grace** answers `no-match`: it is hidden from everything but sign-in (data-model.md).
-- **`forgotten-id`** sends one message to the address, listing every active profile verified with it, each with its own fresh `reset` code (FR-015). The answer is the same whether or not any profile matched. Addresses match without regard to case; the message goes to the address as the profiles have it.
+- **A profile in its deletion grace** can be reset as any other, so a learner whose password someone else changed can sign in. The reset does not cancel the deletion; the sign-in does (FR-031). After the 7 days, it answers as an unknown ID.
+- **`forgotten-id`** sends one message to the address, listing every profile verified with it, each with its own fresh `reset` code (FR-015). The answer is the same whether or not any profile matched. Addresses match without regard to case; the message goes to the address as the profiles have it.
 - **Messages leave after the answer**, from a queue in the service, so the time of an answer does not tell whether a message was sent. Past the send limits (R3), these routes still answer 202 and send nothing.
 
 ## Settings (FR-011, FR-012, FR-018, FR-019, FR-031, FR-033)
@@ -67,8 +67,8 @@
 | `DELETE /api/profile/email` | — | 204; removes the verified and any pending address, and deletes every email code of the profile |
 | `POST /api/profile/password` | `{ currentPassword, newPassword }` | 204; ends every other session (FR-011); 400 `no-match`, `too-short`, `too-common`; 429 |
 | `POST /api/profile/recovery-codes` | `{ password }` | 200 `{ recoveryCodes: string[10] }`; every earlier code stops working; 400 `no-match`; 429 |
-| `GET /api/profile/export` | — | 200, `application/json`, `Content-Disposition: attachment`: the record plus `learnerId` (FR-033) |
-| `POST /api/profile/deletion` | `{ password }` | 204; sets `deletion_requested_at`, ends every session (FR-031) |
+| `GET /api/profile/export` | — | 200, `application/json`, `Content-Disposition: attachment` with a file name of the date only, such as `mathkx-2026-12-15.json`: the record plus `exportedAt` (FR-033) |
+| `POST /api/profile/deletion` | `{ password }` | 204; sets `deletion_requested_at`, ends every session, this one included, and expires the cookie (FR-031); 400 `no-match`; 429 |
 
 ## The record (FR-021 to FR-026)
 

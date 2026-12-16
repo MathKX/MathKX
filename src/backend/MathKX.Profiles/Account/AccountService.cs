@@ -20,6 +20,9 @@ public abstract record AccountOutcome
     /// <summary>The new set, to show once; every earlier code has stopped working.</summary>
     public sealed record NewCodes(IReadOnlyList<string> Codes) : AccountOutcome;
 
+    /// <summary>The profile is in its deletion grace, and every session of it has ended (FR-031).</summary>
+    public sealed record DeletionRequested : AccountOutcome;
+
     /// <summary>The new password broke a rule (<see cref="PasswordPolicy"/>); the current one was not looked at.</summary>
     public sealed record Refused(string Code) : AccountOutcome;
 
@@ -31,7 +34,7 @@ public abstract record AccountOutcome
 }
 
 /// <summary>
-/// A signed-in learner's password, recovery codes, and devices (specs/007 FR-011 to FR-013, US5). Someone who finds the
+/// A signed-in learner's password, recovery codes, devices, and deletion (specs/007 FR-011 to FR-013, FR-031, US5). Someone who finds the
 /// page open does not know the password, so a change asks for it, and guesses at it are throttled as sign-ins are.
 /// </summary>
 public sealed class AccountService(
@@ -117,6 +120,34 @@ public sealed class AccountService(
             await db.SaveChangesAsync(cancellationToken);
             await transaction.CommitAsync(cancellationToken);
             return new AccountOutcome.NewCodes(codes.Codes);
+        }, cancellationToken);
+
+    /// <summary>
+    /// Starts the deletion grace and signs out every device, this one included (FR-031). A sign-in within 7 days cancels it.
+    /// </summary>
+    /// <param name="address">The client's network address, as a throttling key only. It is never stored.</param>
+    public Task<AccountOutcome> RequestDeletionAsync(Guid profileId, string? password, string address, CancellationToken cancellationToken = default) =>
+        WithPasswordAsync(profileId, password, address, async profile =>
+        {
+            var now = time.GetUtcNow();
+            await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+
+            // The new security stamp makes a sign-in that is under way look again: it then finds the deletion, and tells the
+            // learner that it cancelled it.
+            var updated = await Unchanged(profile).ExecuteUpdateAsync(
+                set => set
+                    .SetProperty(p => p.DeletionRequestedAt, now)
+                    .SetProperty(p => p.SecurityStamp, Guid.NewGuid().ToString())
+                    .SetProperty(p => p.ConcurrencyStamp, Guid.NewGuid().ToString()),
+                cancellationToken);
+            if (updated == 0)
+            {
+                return new AccountOutcome.NoMatch();
+            }
+
+            await sessions.DeleteAllAsync(profileId, cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+            return new AccountOutcome.DeletionRequested();
         }, cancellationToken);
 
     /// <summary>The profile, unless its password was changed after <paramref name="read"/> was read.</summary>

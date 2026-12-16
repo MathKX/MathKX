@@ -138,13 +138,14 @@ public sealed class EmailRecoveryTests(ProfilesApiFactory factory) : IClassFixtu
     }
 
     [Fact]
-    public async Task A_forgotten_id_message_lists_every_active_profile_verified_with_the_address_each_with_its_own_code()
+    public async Task A_forgotten_id_message_lists_every_profile_verified_with_the_address_each_with_its_own_code()
     {
         var address = EmailSteps.NewAddress();
         var (first, _) = await ProfileWithEmailAsync(address);
         var (second, _) = await ProfileWithEmailAsync(address);
-        var (leaving, _) = await ProfileWithEmailAsync(address);
-        await factory.ReadAsync(db => db.Users.Where(p => p.UserName == leaving).ExecuteUpdateAsync(set => set.SetProperty(p => p.DeletionRequestedAt, factory.Time.GetUtcNow())));
+        var (gone, _) = await ProfileWithEmailAsync(address);
+        await factory.ReadAsync(db => db.Users.Where(p => p.UserName == gone)
+            .ExecuteUpdateAsync(set => set.SetProperty(p => p.DeletionRequestedAt, factory.Time.GetUtcNow() - RetentionRules.DeletionGrace)));
         using var pendingClient = factory.CreateProfileClient();
         await pendingClient.CreateProfileAsync();
         (await pendingClient.RequestEmailAsync(address)).Dispose(); // pending only, so not listed
@@ -194,21 +195,6 @@ public sealed class EmailRecoveryTests(ProfilesApiFactory factory) : IClassFixtu
 
         Assert.Equal(HttpStatusCode.Accepted, response.StatusCode);
         Assert.Equal(sent, (await factory.MailAsync()).Count);
-    }
-
-    [Fact]
-    public async Task A_profile_in_its_deletion_grace_gets_no_reset_code_and_takes_none()
-    {
-        var (learnerId, address) = await ProfileWithEmailAsync();
-        using var stranger = factory.CreateProfileClient();
-        (await stranger.PostAsync("/api/recovery/email-code", new { learnerId })).Dispose();
-        var code = Assert.Single(await factory.MailToAsync<ResetCodeMessage>(address)).Code;
-        await factory.ReadAsync(db => db.Users.Where(p => p.UserName == learnerId).ExecuteUpdateAsync(set => set.SetProperty(p => p.DeletionRequestedAt, factory.Time.GetUtcNow())));
-
-        (await stranger.PostAsync("/api/recovery/email-code", new { learnerId })).Dispose();
-        Assert.Single(await factory.MailToAsync<ResetCodeMessage>(address));
-        using var reset = await stranger.PostAsync("/api/recovery/email", new { learnerId, emailCode = code, newPassword = NewPassword });
-        Assert.Equal("no-match", await reset.CodeAsync());
     }
 
     [Fact]

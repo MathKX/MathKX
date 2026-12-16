@@ -1,6 +1,7 @@
 using DotNet.Testcontainers.Builders;
 using MathKX.Profiles.Mail;
 using MathKX.Profiles.Record;
+using MathKX.Profiles.Retention;
 using MathKX.Profiles.Sessions;
 using MathKX.Profiles.Setup;
 using MathKX.Profiles.Storage;
@@ -10,6 +11,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Time.Testing;
@@ -22,7 +24,8 @@ namespace MathKX.Api.Tests;
 /// The service with profiles on (specs/007 research R7): a fresh database in this assembly's shared PostgreSQL
 /// container, migrated by the service's own start, and a <see cref="FakeTimeProvider"/>. Use one per test class.
 /// It also counts password checks (FR-006) and can make a setup's confirmation fail part-way (FR-003). Mail goes to
-/// <see cref="Outbox"/> in place of Scaleway, whose settings it gives so that profiles are on, as deployed (R8).
+/// <see cref="Outbox"/> in place of Scaleway, whose settings it gives so that profiles are on, as deployed (R8). The
+/// hourly sweep does not run by itself, so a test that moves the clock decides whether there was one.
 /// </summary>
 public class ProfilesApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
@@ -56,6 +59,13 @@ public class ProfilesApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     {
         await using var scope = Services.CreateAsyncScope();
         return await read(scope.ServiceProvider.GetRequiredService<ProfilesDbContext>());
+    }
+
+    /// <summary>What the service does every hour (R9).</summary>
+    public async Task SweepAsync()
+    {
+        await using var scope = Services.CreateAsyncScope();
+        await scope.ServiceProvider.GetRequiredService<RetentionSweep>().RunAsync();
     }
 
     /// <summary>The messages sent so far, once those the service has queued have gone (they leave after the answer).</summary>
@@ -103,6 +113,11 @@ public class ProfilesApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 
         builder.ConfigureTestServices(services =>
         {
+            if (HasMailer)
+            {
+                services.Remove(services.Single(s => s.ServiceType == typeof(IHostedService) && s.ImplementationType == typeof(RetentionSweeper)));
+            }
+
             services.Replace(ServiceDescriptor.Singleton<IProfileMailer>(Outbox));
             services.Replace(ServiceDescriptor.Singleton<TimeProvider>(Time));
             services.Replace(ServiceDescriptor.Scoped<IPasswordHasher<Profile>>(provider =>

@@ -123,11 +123,11 @@ specs/007-profiles-and-persistence/
 src/backend/
 ├── MathKX.Profiles/                                 # NEW: profile rules and storage
 │   ├── Rules/LearnerId.cs, PasswordPolicy.cs, RecoveryCodes.cs, EmailCode.cs,
-│   │   SessionLifetime.cs, Retention.cs, ImportMerge.cs, FailureThrottle.cs     # pure, no I/O
+│   │   SessionLifetime.cs, RetentionRules.cs, ImportMerge.cs, FailureThrottle.cs     # pure, no I/O
 │   ├── Storage/ProfilesDbContext.cs, Profile.cs, *Row.cs, Migrations/
 │   ├── Record/RecordWriter.cs, RecordReader.cs, GuestImporter.cs   # writes, the record, the import (uses MathKX.Domain)
 │   ├── Mail/IProfileMailer.cs, ScalewayMailer.cs, OutboxMailer.cs, Templates/
-│   ├── Retention/RetentionSweeper.cs                # hosted service
+│   ├── Retention/RetentionSweep.cs, RetentionSweeper.cs   # one sweep; the hosted service
 │   └── Resources/common-passwords.txt               # SecLists, MIT, filtered (R13)
 ├── MathKX.Profiles.Tests/                           # NEW: rules, and stores against PostgreSQL
 ├── MathKX.Api/

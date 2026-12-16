@@ -46,6 +46,19 @@ public sealed class RecordReader(ProfilesDbContext db, ContentCatalog catalog)
         return record;
     }
 
+    /// <summary>"Download my work" (FR-033): the record and when it was taken, or <c>null</c> when the profile is gone.</summary>
+    public async Task<JsonObject?> ExportAsync(Guid profileId, DateTimeOffset at, CancellationToken cancellationToken = default)
+    {
+        var record = await ReadAsync(profileId, cancellationToken);
+        if (record["learnerId"] is null)
+        {
+            return null;
+        }
+
+        record["exportedAt"] = RecordRules.Wire(at);
+        return record;
+    }
+
     /// <summary>The practice screen and session. A profile without any has the app's own empty start.</summary>
     private JsonObject PracticeOf(PracticeStateRow? row, List<DeliveryRow> deliveries)
     {
