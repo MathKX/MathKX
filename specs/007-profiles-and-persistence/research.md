@@ -181,9 +181,13 @@ Each entry gives the decision, why, and what else was considered. Facts the spec
 ## R15. Infrastructure as code
 
 - **Decision**: `infra/main.bicep` describes what exists and what is added. ADR 0009 asks for Bicep "once there is more than one resource to manage", and the database makes that true. It covers:
-  - the App Service plan and app, with Always On and 30-day HTTP log retention;
-  - Azure Database for PostgreSQL flexible server, on the smallest burstable tier in Norway East, with 7-day backups and no geo-redundant backup, since that would copy data to another region;
-  - Key Vault, holding the connection string and the mail provider's key, referenced from App Service settings (ADR 0009).
+  - the App Service app, with Always On, its settings, and 30-day log retention. The plan is shared with other sites, so it is named and not managed;
+  - Azure Database for PostgreSQL flexible server: an existing server, where MathKX has its own database and a user that owns nothing else, or a new one, on the smallest burstable tier in Norway East, with 7-day backups and no geo-redundant backup, since that would copy data to another region;
+  - Key Vault, holding the connection string and the mail provider's key, referenced from App Service settings (ADR 0009);
+  - for a new server, a private network, so that the database has no address on the internet and only the web app reaches it. The alternative, the server's "allow Azure services" rule, lets any Azure customer try the password. It must be chosen when the server is created;
+  - Application Insights' tables at 30 days. The web app reports to it, and its tables keep 90 days of their own, whatever the workspace says.
+- **The owner's installation uses the PostgreSQL server the owner already pays for** (owner, 2026-12-16). It is in Norway East, with 7-day backups and no geo-redundant backup, as the privacy notice needs. It runs PostgreSQL 18: the backend tests and the end-to-end checks pass on it as on 17, and its certificate passes the full check that the connection asks for. The template asks which server to use and has no default, so that nobody creates one by accident.
+- **New servers** (read 2026-12-16): Norway East was closed to new PostgreSQL servers in the web app's subscription. Opening it takes a support request.
 - **Owner's step**: deploying the template creates paid Azure resources. It is the owner's action, in slice 9, and nothing in the earlier slices needs it (R6).
 - **Alternatives**: portal clicks (not reproducible), and Terraform (ADR 0009 names Bicep).
 

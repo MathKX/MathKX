@@ -44,3 +44,6 @@ src/backend/MathKX.Api/wwwroot/
 
 # Development mail (specs/007 research R8)
 .dev-mail/
+
+# An installation's own values for infra/main.bicep
+infra/*.local.bicepparam
