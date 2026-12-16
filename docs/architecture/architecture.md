@@ -117,5 +117,5 @@ The [profiles, recovery, and persistence proposal](proposals/profiles-recovery-a
 - Database schema within PostgreSQL (ADR 0008); the retention and deletion periods for profiles are in the profile design proposal (DL-042)
 - Localization storage and delivery
 - Learner/parent/teacher relationships
-- Operational monitoring, infrastructure as code, and service tiers on Azure (ADR 0009)
+- Operational monitoring and service tiers on Azure (ADR 0009); what runs there is described in [`infra/`](../../infra/README.md)
 - Whether content or visualizations ever warrant separate repositories
