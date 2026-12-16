@@ -139,6 +139,7 @@
   .mkx-recover__neither { margin-block: 1.5rem; }
   .mkx-codes { display: grid; gap: 1rem; }
   .mkx-codes__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem 1.5rem; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); font-family: ui-monospace, Consolas, monospace; font-size: 1.1rem; }
+  .mkx-delete__what { list-style: disc; margin: 0; padding-inline-start: 1.25rem; display: grid; gap: 0.5rem; }
   .mkx-sign-in__form { display: grid; gap: 1rem; max-width: 24rem; }
 
   /* Exercise */

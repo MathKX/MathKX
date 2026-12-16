@@ -2,7 +2,7 @@
 // the ladder position, and the record. A guest's record is persisted on every change through storage.ts; a signed-in
 // learner's is held in memory only, loaded from the service and changed there through the write queue (specs/007 R10).
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { ApiError, type InstanceDto, type LadderEntry, type PoolDto, type PracticeApi, type ProfileSettingsDto, type StepDto, type StepKind, type ValidationResponse } from "../api/types";
+import { ApiError, type InstanceDto, type LadderEntry, type PoolDto, type PracticeApi, type ProfileSettingsDto, type StepDto, type StepKind, type ValidationResponse, type WorkExport } from "../api/types";
 import { newSeed, practiceApi } from "../api/client";
 import type { Lang } from "../i18n";
 import { derive, type Outcome } from "./outcomes";
@@ -131,8 +131,13 @@ export interface State extends PersistedState {
   saving: "retrying" | "dropped" | null;
   /** The address where the service said the session had ended, to return to after signing in again. */
   endedAt: string | null;
-  /** The session ended while signing out everywhere, so the other devices may still be signed in. */
-  othersUnknown: boolean;
+  /**
+   * What is not known now that the session has ended: whether the other devices are signed out too (`others`), or whether
+   * the service took the request to delete the profile (`deletion`).
+   */
+  unsure: "others" | "deletion" | null;
+  /** The learner has just asked for the profile to be deleted, or a sign-in has just cancelled that (FR-031). */
+  deletion: "requested" | "cancelled" | null;
   /** Signed in, and the browser still has guest work the learner has not been asked about (specs/007 FR-028). */
   guestWork: GuestWork | null;
   /** How much of the guest work just added could not be. */
@@ -170,7 +175,7 @@ const initialPersisted: PersistedState = {
 };
 
 /** What a change of account leaves behind: nothing on screen, and no word about the last one's saving. */
-const freshAccount = { check: null, checking: false, notice: null, loadError: false, presenting: false, learnerId: null, signOut: null, everywhere: false, unsaved: 0, recordFailed: false, cover: null, saving: null, endedAt: null, othersUnknown: false, guestWork: null, leftOut: 0 } satisfies Partial<State>;
+const freshAccount = { check: null, checking: false, notice: null, loadError: false, presenting: false, learnerId: null, signOut: null, everywhere: false, unsaved: 0, recordFailed: false, cover: null, saving: null, endedAt: null, unsure: null, deletion: null, guestWork: null, leftOut: 0 } satisfies Partial<State>;
 
 /** Before the session has said whose record this is. */
 export const emptyState: State = { ...initialPersisted, ...freshAccount, mode: "pending", kept: false };
@@ -187,7 +192,8 @@ export type Action =
   | { type: "signOut"; signOut: "failed" }
   | { type: "signOut"; signOut: "unsaved"; unsaved: number }
   /** `endedAt`: the address, when the service ended the session rather than the learner. */
-  | { type: "signedOut"; guest: PersistedState | null; kept: boolean; endedAt?: string; othersUnknown?: boolean }
+  | { type: "signedOut"; guest: PersistedState | null; kept: boolean; endedAt?: string; unsure?: State["unsure"] }
+  | { type: "deletion"; deletion: State["deletion"] }
   | { type: "endedSeen" }
   | { type: "cover"; cover: State["cover"] }
   | { type: "saving"; saving: State["saving"] }
@@ -419,7 +425,7 @@ export function reducer(state: State, action: Action): State {
     case "mode":
       return state.mode === "profile" ? state : { ...state, mode: action.mode };
     case "signedIn":
-      return { ...state, ...initialPersisted, ...(action.record ?? {}), language: state.language, ...freshAccount, mode: "profile", learnerId: action.learnerId, recordFailed: action.record === null, guestWork: action.guestWork, leftOut: state.learnerId === action.learnerId ? state.leftOut : 0 };
+      return { ...state, ...initialPersisted, ...(action.record ?? {}), language: state.language, ...freshAccount, mode: "profile", learnerId: action.learnerId, recordFailed: action.record === null, guestWork: action.guestWork, leftOut: state.learnerId === action.learnerId ? state.leftOut : 0, deletion: state.learnerId === action.learnerId ? state.deletion : null };
     case "guestWorkSeen":
       return { ...state, guestWork: null };
     case "leftOut":
@@ -439,8 +445,10 @@ export function reducer(state: State, action: Action): State {
         kept: action.kept,
         mode: "guest",
         endedAt: action.endedAt ?? null,
-        othersUnknown: action.othersUnknown ?? false,
+        unsure: action.unsure ?? null,
       };
+    case "deletion":
+      return { ...state, deletion: action.deletion };
     case "endedSeen":
       return { ...state, endedAt: null };
     case "cover":
@@ -655,6 +663,15 @@ export interface StoreApi {
   verifyEmail(code: string): Promise<string | null>;
   cancelPendingEmail(): Promise<string | null>;
   removeEmail(): Promise<string | null>;
+  /** The learner's whole record as a file; or as `changePassword`, with "unsaved" when some work is not in it yet. */
+  exportWork(): Promise<WorkExport | string | null>;
+  /**
+   * Asks for the profile to be deleted (FR-031). Once the service has confirmed it, the learner is signed out, at the
+   * lessons, and told how to cancel it. Resolves to null then, or to the error code the page shows.
+   */
+  deleteProfile(password: string): Promise<string | null>;
+  /** What was said about the deletion has been read. */
+  dismissDeletion(): void;
   dismissNotice(): void;
   /**
    * "Start the check" (specs/006 contracts/check-run.md): the check's newest version, ending an unfinished run of the
@@ -715,6 +732,9 @@ interface Account {
   saver: ResumeSaver | null;
 }
 
+/** The service said no to the deletion of a profile, so it is not asked for. */
+const DELETION_REFUSALS = new Set(["no-match", "too-many-tries", "csrf"]);
+
 /** Null when the service took the request, or the error code the page shows. */
 const failureOf = (call: Promise<void>): Promise<string | null> =>
   call.then(
@@ -723,7 +743,7 @@ const failureOf = (call: Promise<void>): Promise<string | null> =>
   );
 
 const persistedOf = (s: State): PersistedState => {
-  const { mode: _mode, learnerId: _learnerId, signOut: _signOut, everywhere: _everywhere, unsaved: _unsaved, recordFailed: _recordFailed, cover: _cover, saving: _saving, endedAt: _endedAt, othersUnknown: _othersUnknown, guestWork: _guestWork, leftOut: _leftOut, kept: _kept, checking: _checking, notice: _notice, loadError: _loadError, presenting: _presenting, check: _check, ...persisted } = s;
+  const { mode: _mode, learnerId: _learnerId, signOut: _signOut, everywhere: _everywhere, unsaved: _unsaved, recordFailed: _recordFailed, cover: _cover, saving: _saving, endedAt: _endedAt, unsure: _unsure, deletion: _deletion, guestWork: _guestWork, leftOut: _leftOut, kept: _kept, checking: _checking, notice: _notice, loadError: _loadError, presenting: _presenting, check: _check, ...persisted } = s;
   return persisted;
 };
 
@@ -746,6 +766,7 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
   const latest = useRef(state); // the state after the last action, also before React has rendered it
   const account = useRef<Account | null>(null);
   const accountToken = useRef(0); // a record still on its way belongs to the sign-in that asked for it
+  const deletionTry = useRef<{ of: Account; lost: boolean } | null>(null); // a request to delete the profile: under way, or its answer was lost
   const importTry = useRef<{ writeId: string; sent: string } | null>(null); // an import that may have been stored, though its answer was lost
   const pendingAnswers = useRef(new Set<string>()); // deliveries whose answer the service has not judged yet
   const dispatch = useCallback((action: Action) => {
@@ -791,7 +812,7 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
    * session: what was not sent stays in the queue, for the same learner only.
    */
   const forgetAccount = useCallback(
-    (endedAt?: string, othersUnknown = false) => {
+    (endedAt?: string, unsure: State["unsure"] = null) => {
       forgetLoads();
       accountToken.current++;
       pendingAnswers.current = new Set();
@@ -801,16 +822,16 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
         account.current = null;
       }
       const guest = store.load();
-      dispatch({ type: "signedOut", guest: guest.value, kept: guest.kept, ...(endedAt === undefined ? {} : { endedAt, othersUnknown }) });
+      dispatch({ type: "signedOut", guest: guest.value, kept: guest.kept, ...(endedAt === undefined ? {} : { endedAt, unsure }) });
     },
     [dispatch, forgetLoads, store],
   );
 
   /** The service says nobody is signed in: the learner is told, and what was not sent waits for them (R11). */
-  const sessionEnded = useCallback((othersUnknown = false) => {
+  const sessionEnded = useCallback((unsure: State["unsure"] = deletionTry.current?.lost && deletionTry.current.of === account.current ? "deletion" : null) => {
     account.current?.queue.pause();
     account.current?.saver?.flush(); // a draft still waiting for its pause waits with the rest
-    forgetAccount(latest.current.endedAt ?? router.current.address, othersUnknown); // signing in again may fail the same way
+    forgetAccount(latest.current.endedAt ?? router.current.address, unsure); // signing in again may fail the same way
   }, [forgetAccount]);
 
   // Set below; the queue outlives a render, and reaches the newest one through it.
@@ -950,6 +971,10 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
       dispatch({ type: "cover", cover: null });
       // Asked about in another tab too, and answered there: the record has the work now, or the browser no longer does.
       if (latest.current.guestWork && !workOf(store.load().value)) await openProfile(opened.learnerId);
+      return;
+    }
+    if (!session.signedIn && deletionTry.current?.of === opened) {
+      sessionEnded("deletion"); // that may be what ended it
       return;
     }
     if (!session.signedIn && opened.queue.size() > 0) {
@@ -1455,6 +1480,7 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
           // name a question or a check of theirs, so another learner starts at the lessons.
           const back = account.current?.learnerId === result.learnerId ? latest.current.endedAt : null;
           await openProfile(result.learnerId);
+          if (result.cancelledDeletion) dispatch({ type: "deletion", deletion: "cancelled" });
           router.current.navigate(back ?? "/");
           return null;
         } catch (error) {
@@ -1530,6 +1556,48 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
         const answer = await accountCall((learnerId) => api.newRecoveryCodes(learnerId, password));
         return answer === null ? null : "code" in answer ? answer.code : answer.value.recoveryCodes;
       },
+      async exportWork() {
+        const opened = account.current;
+        if (!opened) return null;
+        opened.saver?.flush();
+        const unsaved = await opened.queue.drain(SIGN_OUT_WAIT_MS);
+        if (account.current !== opened || latest.current.mode !== "profile") return null; // the session ended, and the learner was told
+        if (unsaved > 0) return "unsaved";
+        const answer = await accountCall((learnerId) => api.getExport(learnerId));
+        return answer === null ? null : "code" in answer ? answer.code : answer.value;
+      },
+      async deleteProfile(password) {
+        const opened = account.current;
+        if (!opened) return null;
+        // Saved first, because a sign-in within 7 days brings the record back. What cannot be saved does not stop the
+        // learner from deleting it.
+        opened.saver?.flush();
+        await opened.queue.drain(SIGN_OUT_WAIT_MS);
+        if (account.current !== opened || latest.current.mode !== "profile") return null;
+        opened.queue.pause();
+        const lostBefore = deletionTry.current?.of === opened && deletionTry.current.lost;
+        deletionTry.current = { of: opened, lost: lostBefore };
+        const answer = await accountChange((learnerId) => api.deleteProfile(learnerId, password));
+        if (answer === "changed") {
+          deletionTry.current = null;
+          channel.current?.postMessage(SIGNED_OUT);
+          forgetAccount();
+          dispatch({ type: "deletion", deletion: "requested" });
+          router.current.navigate("/");
+          return null;
+        }
+        if (answer === null) return null; // signed out meanwhile
+        if (DELETION_REFUSALS.has(answer)) deletionTry.current = null; // nothing was done, and this session is alive
+        else {
+          // Only the answer may be lost. A deletion ends every session, so whether this one is alive tells.
+          deletionTry.current = { of: opened, lost: true };
+          await uncover();
+        }
+        if (account.current !== opened || latest.current.mode !== "profile") return null;
+        opened.queue.resume();
+        return answer;
+      },
+      dismissDeletion: () => dispatch({ type: "deletion", deletion: null }),
       async signOut(anyway = false, everywhere = false) {
         const opened = account.current;
         if (!opened || latest.current.signOut === "working") return false;
@@ -1560,7 +1628,7 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
           }
           // This session is over, but nothing says that the request ended the ones on the other devices.
           if (everywhere) {
-            sessionEnded(true);
+            sessionEnded("others");
             return false;
           }
           // Another tab signed in someone else. They are not the one who asked to be signed out.

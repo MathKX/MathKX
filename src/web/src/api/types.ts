@@ -291,6 +291,12 @@ export interface ProfileSettingsDto {
   devices: { count: number; lastUsed: string[] };
 }
 
+/** "Download my work" (`GET /api/profile/export`): the file as the service wrote it, and when. */
+export interface WorkExport {
+  exportedAt: string;
+  text: string;
+}
+
 /**
  * A forgotten password, and a signed-in learner's password, recovery codes, and devices (specs/007 US3, US5). A wrong code
  * or password rejects with `no-match` (400), and too many guesses at either with `too-many-tries` (429).
@@ -324,6 +330,10 @@ export interface AccountApi {
   removeEmail(learnerId: string): Promise<void>;
   /** Ends every session, this one included. */
   endAllSessions(learnerId: string): Promise<void>;
+  /** This learner's whole record as a file. Rejects with `csrf` when the session is another learner's. */
+  getExport(learnerId: string): Promise<WorkExport>;
+  /** Ends every session, and deletes the profile in 7 days unless the learner signs in again (FR-031). */
+  deleteProfile(learnerId: string, password: string): Promise<void>;
 }
 
 /**

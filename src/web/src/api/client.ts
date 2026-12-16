@@ -26,6 +26,7 @@ import {
   type BothSidesExplorerDto,
   type ValidationResponse,
   type VisualStepsDto,
+  type WorkExport,
 } from "./types";
 
 const NO_SEED = "-";
@@ -41,11 +42,13 @@ let csrfLearner: string | null = null;
 /** `empty`: a success has no body, whatever its status. Elsewhere a missing body is a failure, as a 204 is the only answer without one. */
 interface Call extends RequestInit {
   empty?: boolean;
+  /** Gives the body as it was written. */
+  text?: boolean;
 }
 const EMPTY: Call = { empty: true };
 
 /** `renewOn401` is false for the session call itself, which would otherwise ask for itself again without end. */
-async function request<T>(input: string, { empty = false, ...init }: Call = {}, renewOn401 = true): Promise<T> {
+async function request<T>(input: string, { empty = false, text = false, ...init }: Call = {}, renewOn401 = true): Promise<T> {
   let response: Response;
   try {
     response = await fetch(input, { ...init, headers: { accept: "application/json", ...(init.headers ?? {}) } });
@@ -70,7 +73,7 @@ async function request<T>(input: string, { empty = false, ...init }: Call = {}, 
     throw new ApiError(response.status, code, detail, extensions);
   }
   if (empty || response.status === 204) return undefined as T;
-  return (await response.json()) as T;
+  return (await (text ? response.text() : response.json())) as T;
 }
 
 /** `GET /api/session`, keeping its anti-forgery token for the next state-changing calls. `signal` gives up waiting. */
@@ -197,6 +200,16 @@ export const practiceApi: PracticeApi = {
   removeEmail: (learnerId) => sendAs<void>(learnerId, "DELETE", "/api/profile/email"),
   async endAllSessions(learnerId) {
     await sendAs<void>(learnerId, "POST", "/api/profile/sessions/end-all");
+    await renewToken();
+  },
+  async getExport(learnerId) {
+    const text = await request<string>("/api/profile/export", { text: true });
+    const file = JSON.parse(text) as Pick<WorkExport, "exportedAt"> & { learnerId: string };
+    if (file.learnerId !== learnerId) throw new ApiError(400, "csrf", "Another learner is signed in.");
+    return { exportedAt: file.exportedAt, text };
+  },
+  async deleteProfile(learnerId, password) {
+    await sendAs<void>(learnerId, "POST", "/api/profile/deletion", { password });
     await renewToken();
   },
   async getRecord(learnerId) {

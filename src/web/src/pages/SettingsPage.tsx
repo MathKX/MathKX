@@ -1,6 +1,5 @@
 // A signed-in learner's settings (specs/007 contracts/app.md "Settings"; US5, FR-011 to FR-013, FR-018): the recovery
-// address, recovery codes, the password, and the signed-in devices. Downloading the work and deleting the profile, which
-// "My work" sends a learner here for, come with slice 7.
+// address, recovery codes, the password, the signed-in devices, "Download my work" (FR-033), and "Delete my profile" (FR-031).
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Alert, Button, Heading, Paragraph } from "@digdir/designsystemet-react";
 import type { ProfileSettingsDto } from "../api/types";
@@ -10,6 +9,7 @@ import { PasswordField, isPasswordRule } from "../components/PasswordField";
 import { RecoveryCodes } from "../components/RecoveryCodes";
 import { formatDate, translate, type Lang } from "../i18n";
 import { Link, useRouter } from "../router";
+import { saveTextFile } from "../saveTextFile";
 import { useStore } from "../state/store";
 
 type Loaded = ProfileSettingsDto | "loading" | "failed";
@@ -41,7 +41,8 @@ export function SettingsPage() {
       <RecoveryCodesSection lang={lang} />
       <PasswordSection lang={lang} onChanged={load} />
       <DevicesSection lang={lang} settings={settings} onRetry={load} />
-      <Paragraph>{translate(lang, "settings.later")}</Paragraph>
+      <DownloadSection lang={lang} />
+      <DeleteSection lang={lang} />
       <Paragraph>
         <Link to="/record" className="mkx-inline-target">
           {translate(lang, "nav.record")}
@@ -218,6 +219,129 @@ function DevicesSection({ lang, settings, onRetry }: { lang: Lang; settings: Loa
         {translate(lang, "settings.everywhere")}
       </Button>
     </section>
+  );
+}
+
+function DownloadSection({ lang }: { lang: Lang }) {
+  const { exportWork } = useStore();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [saved, setSaved] = useState(false);
+
+  const onDownload = async () => {
+    if (busy) return;
+    setBusy(true);
+    setError(null);
+    setSaved(false);
+    const file = await exportWork();
+    setBusy(false);
+    if (file === null) return; // signed out meanwhile
+    if (typeof file === "string") {
+      setError(file);
+      return;
+    }
+    // The name is the date only, as the service names it: the ID would show on a shared device.
+    saveTextFile(`mathkx-${file.exportedAt.slice(0, 10)}.json`, file.text, "application/json");
+    setSaved(true);
+  };
+
+  return (
+    <section aria-labelledby="settings-download">
+      <Heading level={2} data-size="sm" id="settings-download">
+        {translate(lang, "settings.downloadTitle")}
+      </Heading>
+      <Paragraph>{translate(lang, "settings.downloadWhat")}</Paragraph>
+      <Failure code={error} lang={lang} unanswered={error === "unsaved" ? "settings.downloadUnsaved" : "settings.downloadFailed"} testId="download-error" />
+      <div role="status" data-testid="download-status">
+        {saved ? (
+          <Alert data-color="success" data-size="sm">
+            {translate(lang, "settings.downloaded")}
+          </Alert>
+        ) : null}
+      </div>
+      <Button type="button" variant="secondary" data-size="md" className="mkx-target" aria-disabled={busy} onClick={() => void onDownload()} data-testid="download">
+        {translate(lang, busy ? "settings.downloading" : "settings.download")}
+      </Button>
+    </section>
+  );
+}
+
+function DeleteSection({ lang }: { lang: Lang }) {
+  const [asking, setAsking] = useState(false);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const onKeep = () => {
+    setAsking(false);
+    heading.current?.focus(); // the pressed button is gone
+  };
+  return (
+    <section aria-labelledby="settings-delete">
+      <Heading level={2} data-size="sm" id="settings-delete" ref={heading} tabIndex={-1}>
+        {translate(lang, "settings.deleteTitle")}
+      </Heading>
+      {asking ? (
+        <DeleteProfile lang={lang} onKeep={onKeep} />
+      ) : (
+        <>
+          <Paragraph>{translate(lang, "settings.deleteWhat")}</Paragraph>
+          <Button type="button" variant="secondary" data-color="danger" data-size="md" className="mkx-target" onClick={() => setAsking(true)} data-testid="delete-open">
+            {translate(lang, "settings.deleteOpen")}
+          </Button>
+        </>
+      )}
+    </section>
+  );
+}
+
+/** Says what will happen, and how to cancel it, before the password is asked for (FR-031, research R9). */
+function DeleteProfile({ lang, onKeep }: { lang: Lang; onKeep: () => void }) {
+  const { state, deleteProfile } = useStore();
+  const [password, setPassword] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  useEffect(() => panel.current?.focus(), []);
+
+  const onSubmit = async (event: FormEvent) => {
+    event.preventDefault();
+    if (busy) return;
+    setBusy(true);
+    setError(null);
+    const failed = await deleteProfile(password);
+    setBusy(false);
+    setError(failed); // otherwise the page is gone
+  };
+
+  return (
+    <div ref={panel} role="group" tabIndex={-1} aria-labelledby="delete-title" aria-describedby="delete-what" className="mkx-panel mkx-codes" data-testid="delete-panel">
+      <Heading level={3} data-size="xs" id="delete-title">
+        {translate(lang, "settings.deleteAsk")}
+      </Heading>
+      <ul id="delete-what" className="mkx-delete__what">
+        <li>{translate(lang, "settings.deleteNow")}</li>
+        <li>{translate(lang, "settings.deleteCancel", { learnerId: state.learnerId ?? "" })}</li>
+        <li>{translate(lang, "settings.deleteLater")}</li>
+        <li>{translate(lang, "settings.deleteBackups")}</li>
+      </ul>
+      <Failure code={error} lang={lang} unanswered="settings.deleteUnanswered" testId="delete-error" />
+      <form onSubmit={onSubmit} className="mkx-sign-in__form" noValidate>
+        <PasswordField
+          label={translate(lang, "settings.yourPassword")}
+          value={password}
+          onChange={setPassword}
+          autoComplete="current-password"
+          error={error === "no-match" ? translate(lang, "settings.wrongPassword") : undefined}
+          data-testid="delete-password"
+        />
+        <div className="mkx-controls">
+          <Button type="submit" variant="primary" data-color="danger" data-size="md" className="mkx-target" disabled={busy} data-testid="delete-yes">
+            {translate(lang, busy ? "settings.deleting" : "settings.deleteYes")}
+          </Button>
+          <Button type="button" variant="secondary" data-size="md" className="mkx-target" disabled={busy} onClick={onKeep} data-testid="delete-no">
+            {translate(lang, "settings.deleteNo")}
+          </Button>
+        </div>
+      </form>
+    </div>
   );
 }
 

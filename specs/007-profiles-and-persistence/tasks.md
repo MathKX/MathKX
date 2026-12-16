@@ -311,13 +311,13 @@ The service under `src/backend/` (solution `MathKX.slnx`), with the new projects
 - [x] T087 [P] [US5] Add `Profiles.Tests/Rules/RetentionRulesTests.cs` with a `FakeTimeProvider` (R9, FR-032): what is due at a time for pending setups (24 hours), pending email changes (7 days), sessions, codes, deletion requests (7 days), and profiles with no sign-in for 3 years, with the notice due 30 days before and sent once. A learner who signs in after the notice starts a new period, and gets the notice again before that period ends.
 - [x] T088 [P] [US5] Add `Profiles.Tests/Retention/RetentionSweeperTests.cs` against PostgreSQL: one sweep deletes exactly what is due, and deleting a profile removes every row under it in one statement (FR-036).
 - [x] T089 [P] [US5] Add `Api.Tests/DeletionExportTests.cs` (FR-031): deletion needs the password, ends every session, and hides the profile from everything but sign-in and a reset (owner, 2026-12-15); a sign-in within 7 days returns `cancelledDeletion: true`; a sign-in after 7 days on the fake clock is refused with `no-match` **without** a sweep having run, and the deletion is not cancelled (R9); after a sweep the rows are gone; the export is the record plus `learnerId` and `exportedAt`, as an attachment, with nothing from another profile (FR-033).
-- [ ] T090 [P] [US5] Extend `src/web/tests/settings.test.tsx`: "Download my work" saves the file; the deletion confirmation says that signing in within 7 days cancels it, that live data is deleted after 7 days, and that backups holding it expire within 7 more days; a sign-in after a deletion request says it was cancelled.
+- [x] T090 [P] [US5] Extend `src/web/tests/settings.test.tsx`: "Download my work" saves the file; the deletion confirmation says that signing in within 7 days cancels it, that live data is deleted after 7 days, and that backups holding it expire within 7 more days; a sign-in after a deletion request says it was cancelled.
 
 ### Implementation
 
 - [x] T091 [US5] Add `Profiles/Rules/RetentionRules.cs`, `Profiles/Retention/RetentionSweep.cs`, and `Profiles/Retention/RetentionSweeper.cs`, a hosted service that runs every hour on `TimeProvider` and sends the inactivity notice in both languages.
 - [x] T092 [US5] Add `GET /api/profile/export` and `POST /api/profile/deletion` to `Api/Endpoints/ProfileSettingsEndpoints.cs`. In `Api/Endpoints/SessionEndpoints.cs`, cancel a deletion on sign-in only while `now < deletion_requested_at + 7 days`; past that, sign-in fails as for an unknown ID, whether or not the sweep has run.
-- [ ] T093 [US5] Add "Download my work" and "Delete my profile" to `src/web/src/pages/SettingsPage.tsx`, and the cancelled-deletion message after sign-in.
+- [x] T093 [US5] Add "Download my work" and "Delete my profile" to `src/web/src/pages/SettingsPage.tsx`, and the cancelled-deletion message after sign-in.
 
 ---
 
