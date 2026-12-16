@@ -15,6 +15,7 @@ import { UNKNOWN } from "./components/math/MathExpr";
 import { LessonListPage } from "./pages/LessonListPage";
 import { LessonPage } from "./pages/LessonPage";
 import { PracticePage } from "./pages/PracticePage";
+import { PrivacyPage } from "./pages/PrivacyPage";
 import { RecoverPage } from "./pages/RecoverPage";
 import { RecordPage } from "./pages/RecordPage";
 import { ReplayPage } from "./pages/ReplayPage";
@@ -34,9 +35,9 @@ function Shell({ api }: { api?: PracticeApi }) {
   }, [lang]);
   const matched = matchRoute(path);
   // Sign-in is a guest's page, as is a forgotten password, and settings a signed-in learner's: to anyone else, their
-  // address shows the lessons.
+  // address shows the lessons. The privacy notice is about profiles, so it comes with them (T102: checked before that).
   const signingIn = matched.name === "signIn" || matched.name === "recover";
-  const notTheirs = (signingIn && state.mode !== "guest") || (matched.name === "settings" && state.mode !== "profile" && state.endedAt === null);
+  const notTheirs = (signingIn && state.mode !== "guest") || (matched.name === "settings" && state.mode !== "profile" && state.endedAt === null) || (matched.name === "privacy" && state.mode === "unavailable");
   const route = notTheirs ? ({ name: "unknown" } as const) : matched;
 
   // The record is out of sight, not gone, while the service is asked whose session this is: the page keeps its place and
@@ -111,6 +112,7 @@ function Shell({ api }: { api?: PracticeApi }) {
                   {route.name === "signIn" ? <SignInPage /> : null}
                   {route.name === "recover" ? <RecoverPage /> : null}
                   {route.name === "settings" ? <SettingsPage key={state.learnerId} /> : null}
+                  {route.name === "privacy" ? <PrivacyPage /> : null}
                   {route.name === "unknown" ? <LessonListPage {...(api ? { api } : {})} /> : null}
                 </>
               )}
@@ -118,6 +120,13 @@ function Shell({ api }: { api?: PracticeApi }) {
           </>
         )}
       </main>
+      {state.mode === "guest" || state.mode === "profile" ? (
+        <footer className="mkx-container mkx-footer" data-testid="footer">
+          <Link to="/privacy" aria-current={route.name === "privacy" ? "page" : undefined}>
+            {translate(lang, "privacy.title")}
+          </Link>
+        </footer>
+      ) : null}
     </>
   );
 }

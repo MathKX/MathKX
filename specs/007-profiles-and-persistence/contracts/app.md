@@ -26,7 +26,7 @@
 | `/sign-in` | Sign-in, with "Keep me signed in on this device" and "I forgot my password or ID" (US2) | Guest |
 | `/sign-in/recover` | "Forgotten password or ID": by recovery code, by email code, by address without the ID, and "I have none of these" (US3) | Guest |
 | `/settings` | Email, recovery codes, password, devices, sign out everywhere, download, delete (US5) | Profile |
-| `/privacy` | The privacy notice (FR-034) | Both |
+| `/privacy` | The privacy notice (FR-034) | Guest and profile |
 
 - **Setup's step** is component state, not part of the route. A reload starts setup again, as the spec allows (US1, scenario 3).
 - **A language switch** keeps the step, the ID, the typed password, and the email state, because none of them depends on the language (US6, scenario 1).
@@ -103,7 +103,9 @@ Each change asks for the password where the spec says so, and confirms before an
 
 ## The privacy notice (FR-034)
 
-The notice is a page of dictionary sections in both languages. It covers the six points of US6, scenario 4, and names the email provider the owner confirms (R8). It is linked from setup's step 1 and from the footer on every page.
+The notice is a page of dictionary sections in both languages. It covers the six points of US6, scenario 4, and names the email provider the owner confirms (R8). It is linked from setup's step 1 and from the footer on every page. It also says what the browser itself keeps.
+
+The notice comes with profiles: where they are unavailable, there is no footer, and `/privacy` shows the lessons. The owner's check of the notice (T102) is before profiles are turned on.
 
 ## Texts
 
