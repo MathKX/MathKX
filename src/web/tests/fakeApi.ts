@@ -202,7 +202,7 @@ const isBothSides = (definitionId: string) => definitionId.startsWith("algebra.b
 const isEquation = (definitionId: string) => definitionId.startsWith("algebra.one-step.") && !isProduct(definitionId);
 const isMissingPart = (definitionId: string) => definitionId.startsWith("numbers.number-bonds.");
 
-type Method = "getSkill" | "getInstance" | "getStep" | "validate" | "getLessonContent" | "getVisualSteps" | "getTenFrameExplorer" | "getBalanceExplorer" | "getSharingExplorer" | "getTwoStepExplorer" | "getBothSidesExplorer" | "getAnswer" | "getChecks" | "getSession" | "signOut" | "getRecord" | "sendWrites" | "submitAnswer" | "savePracticeState" | "saveCheckResume" | "importGuest" | "resetByCode" | "getSettings" | "changePassword" | "newRecoveryCodes" | "endAllSessions" | "sendResetCode" | "resetByEmail" | "sendForgottenIds" | "requestEmail" | "verifyEmail" | "cancelPendingEmail" | "removeEmail";
+type Method = "getSkill" | "getInstance" | "getStep" | "validate" | "getLessonContent" | "getVisualSteps" | "getTenFrameExplorer" | "getBalanceExplorer" | "getSharingExplorer" | "getTwoStepExplorer" | "getBothSidesExplorer" | "getAnswer" | "getChecks" | "getSession" | "signOut" | "getRecord" | "sendWrites" | "submitAnswer" | "savePracticeState" | "saveCheckResume" | "importGuest" | "resetByCode" | "getSettings" | "changePassword" | "newRecoveryCodes" | "endAllSessions" | "sendResetCode" | "resetByEmail" | "sendForgottenIds" | "requestEmail" | "verifyEmail" | "cancelPendingEmail" | "removeEmail" | "getExport" | "deleteProfile";
 
 /** Test controls: hold a method's responses until released, or make it fail, to drive timing and failure cases. */
 export interface FakeControls {
@@ -219,6 +219,8 @@ export interface FakeControls {
   email: { verified?: string; pending?: string };
   /** What the service keeps of the signed-in learner's record: the same on every device, and after a reload. */
   record: FakeRecord;
+  /** The learners who asked for their profile to be deleted, and have not signed in since. */
+  deleting: Set<string>;
   /** The session ends on the service, as when it expires or is signed out elsewhere; `signInAs` starts another. */
   expire(): void;
   signInAs(learnerId: string): void;
@@ -243,11 +245,12 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
   const lessonFor = (id: string): LessonDetail =>
     id === lesson.id ? lesson : { ...lesson, id, titles: { nb: id, en: id } };
   const held = new Set<Method>();
-  const waiting: Record<Method, (() => void)[]> = { getSkill: [], getInstance: [], getStep: [], validate: [], getLessonContent: [], getVisualSteps: [], getTenFrameExplorer: [], getBalanceExplorer: [], getSharingExplorer: [], getTwoStepExplorer: [], getBothSidesExplorer: [], getAnswer: [], getChecks: [], getSession: [], signOut: [], getRecord: [], sendWrites: [], submitAnswer: [], savePracticeState: [], saveCheckResume: [], importGuest: [], resetByCode: [], getSettings: [], changePassword: [], newRecoveryCodes: [], endAllSessions: [], sendResetCode: [], resetByEmail: [], sendForgottenIds: [], requestEmail: [], verifyEmail: [], cancelPendingEmail: [], removeEmail: [] };
+  const waiting: Record<Method, (() => void)[]> = { getSkill: [], getInstance: [], getStep: [], validate: [], getLessonContent: [], getVisualSteps: [], getTenFrameExplorer: [], getBalanceExplorer: [], getSharingExplorer: [], getTwoStepExplorer: [], getBothSidesExplorer: [], getAnswer: [], getChecks: [], getSession: [], signOut: [], getRecord: [], sendWrites: [], submitAnswer: [], savePracticeState: [], saveCheckResume: [], importGuest: [], resetByCode: [], getSettings: [], changePassword: [], newRecoveryCodes: [], endAllSessions: [], sendResetCode: [], resetByEmail: [], sendForgottenIds: [], requestEmail: [], verifyEmail: [], cancelPendingEmail: [], removeEmail: [], getExport: [], deleteProfile: [] };
   const fail = new Set<Method>();
   const refuse: FakeControls["refuse"] = new Map();
   const devices = ["2026-12-14T09:00:00Z"];
   const email: FakeControls["email"] = {};
+  const deleting = new Set<string>();
   let wrongCodes = 3; // none was sent yet
   const gate = async (method: Method) => {
     const refusal = refuse.get(method);
@@ -470,6 +473,7 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
     refuse,
     devices,
     email,
+    deleting,
     record,
     expire: () => {
       signedIn = null;
@@ -533,6 +537,16 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
       await callAs(learnerId, "endAllSessions");
       signedIn = null;
     },
+    getExport: async (learnerId) => {
+      await callAs(learnerId, "getExport");
+      const exportedAt = "2026-12-16T09:00:00Z";
+      return { exportedAt, text: JSON.stringify({ learnerId, exportedAt, ...record.read() }) };
+    },
+    deleteProfile: async (learnerId) => {
+      await callAs(learnerId, "deleteProfile");
+      deleting.add(learnerId);
+      signedIn = null;
+    },
     getRecord: async (learnerId) => {
       await profileCall("getRecord", "getRecord");
       if (signedIn!.learnerId !== learnerId) throw new ApiError(401, "signed-out", "Another learner is signed in.");
@@ -594,7 +608,7 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
       if (options.signInFails === "no-match") throw new ApiError(401, "no-match", "No match.");
       if (options.signInFails === "too-many-tries") throw new ApiError(429, "too-many-tries", "Too many tries.");
       signedIn = { learnerId, kept: keep };
-      return { learnerId, cancelledDeletion: false };
+      return { learnerId, cancelledDeletion: deleting.delete(learnerId) };
     },
     signOut: async (learnerId) => {
       if (signedIn && signedIn.learnerId !== learnerId) throw new ApiError(400, "csrf", "Another learner is signed in.");

@@ -9,7 +9,7 @@ import type { PersistedState } from "./state/store";
 import { AccountBar } from "./components/AccountBar";
 import { ImportPrompt, LeftOutStatus } from "./components/ImportPrompt";
 import { SignOutFailed } from "./components/SignOutFailed";
-import { CoverFailed, RecordFailed, SavingStatus, SessionEnded, UnsavedWork } from "./components/ProfileNotices";
+import { CoverFailed, DeletionStatus, RecordFailed, SavingStatus, SessionEnded, UnsavedWork } from "./components/ProfileNotices";
 import { LanguageSwitch } from "./components/LanguageSwitch";
 import { UNKNOWN } from "./components/math/MathExpr";
 import { LessonListPage } from "./pages/LessonListPage";
@@ -93,6 +93,7 @@ function Shell({ api }: { api?: PracticeApi }) {
           <>
             {state.cover === "failed" ? <CoverFailed /> : null}
             <div className={covered ? "mkx-covered" : undefined} aria-busy={covered} data-testid="page">
+              <DeletionStatus />
               {state.guestWork !== null ? (
                 <ImportPrompt />
               ) : (

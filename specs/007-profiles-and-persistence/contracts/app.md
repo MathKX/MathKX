@@ -94,7 +94,11 @@ Each change asks for the password where the spec says so, and confirms before an
 - **Password**: the current one and a new one. This device stays signed in.
 - **Sign out everywhere**: as signing out, it first waits for the queue, and it is never claimed unless the service confirms it. "Try again" is still everywhere. If the session ended without that confirmation, the page says that the other devices may still be signed in.
 - **Another learner signed in by another tab**: work, a change to the account, or a sign-out is never sent in their session, and their record and devices are never shown as this learner's.
-- **Delete my profile**: the confirmation says signing in within 7 days cancels it, that the live data is deleted after 7 days, and that backups that hold it expire within 7 more days (R9).
+- **Delete my profile**: the confirmation says signing in within 7 days cancels it, that the live data is deleted after 7 days, and that backups that hold it expire within 7 more days (R9). It names the ID, which signing in again takes, and asks for the password.
+  - **Work not saved yet** is sent first, for at most 5 seconds, because a sign-in brings the record back. What cannot be saved does not stop the deletion.
+  - **Afterwards**, the learner is signed out, at the lessons, with one notice that says when the profile is deleted and how to cancel it. A sign-in that cancels it says so, and says to change the password if someone else asked for it.
+  - **No answer**: the app asks whether this session is alive, because a deletion ends every session. If it is, the page says that the profile is not being deleted. If not, the app says that it does not know, and that signing in again cancels the deletion.
+- **Download my work**: waits for the queue as signing out does, and gives no file while some work would be missing from it. The file is the service's own, named with the date only, because the ID would show on a shared device.
 - **Devices**: "2 devices" and each last-used date, and nothing more (FR-012).
 
 ## The privacy notice (FR-034)

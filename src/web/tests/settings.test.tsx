@@ -1,5 +1,6 @@
 // A signed-in learner's recovery address, recovery codes, password, and devices (specs/007 contracts/app.md "Settings";
-// US5 scenarios 1 to 5, FR-010 to FR-013, FR-018, FR-019; T070, T079).
+// US5 scenarios 1 to 5, FR-010 to FR-013, FR-018, FR-019; T070, T079), and downloading the work and deleting the profile
+// (scenarios 6 and 7, FR-031, FR-033; T090).
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -579,5 +580,290 @@ describe("signing out, when another tab has signed in someone else", () => {
     expect((await api.getSession()).learnerId).toBe(OTHER);
     await screen.findByRole("button", { name: "Sign out" });
     expect(document.body.innerHTML).not.toContain(ID);
+  });
+});
+
+/** The files the page hands over, in place of the browser's own download. */
+function catchFiles() {
+  const files: { name: string; blob: Blob }[] = [];
+  let latest: Blob;
+  URL.createObjectURL = vi.fn((blob: Blob) => ((latest = blob), "blob:file"));
+  URL.revokeObjectURL = vi.fn();
+  vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) {
+    files.push({ name: this.download, blob: latest });
+  });
+  return files;
+}
+
+describe("downloading the work", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it("saves the service's file, named with the date only", async () => {
+    const { api, user } = await openSettings();
+    const files = catchFiles();
+
+    await user.click(screen.getByRole("button", { name: "Download my work" }));
+
+    await waitFor(() => expect(screen.getByTestId("download-status").textContent).toBe("The file with your work is ready."));
+    expect(files.map((file) => file.name)).toEqual(["mathkx-2026-12-16.json"]);
+    expect(files[0]!.blob.type).toContain("application/json");
+    expect(await files[0]!.blob.text()).toBe((await api.getExport(ID)).text);
+    expect(document.activeElement).toBe(screen.getByTestId("download"));
+  });
+
+  it("waits for work that is not saved yet, and gives no file without it", async () => {
+    const { api, user } = await openSettings();
+    const files = catchFiles();
+    await user.click(screen.getByRole("link", { name: "MathKX" }));
+    api.hold("sendWrites");
+    await user.click(await screen.findByRole("link", { name: "Number bonds to ten" }));
+    await waitFor(() => expect(api.calls.some((call) => call.startsWith("sendWrites"))).toBe(true));
+    await user.click(screen.getByRole("link", { name: "My work" }));
+    await user.click(await screen.findByTestId("record-settings"));
+
+    await user.click(await screen.findByTestId("download"));
+    expect(screen.getByTestId("download").textContent).toBe("Getting your work…");
+    expect(api.calls).not.toContain("getExport");
+
+    api.release("sendWrites");
+    await waitFor(() => expect(files).toHaveLength(1));
+    expect(JSON.parse(await files[0]!.blob.text()).lessonViews).toHaveLength(1);
+  });
+
+  it("says that some work would be missing when it cannot be saved", async () => {
+    const { api, user } = await openSettings();
+    const files = catchFiles();
+    await user.click(screen.getByRole("link", { name: "MathKX" }));
+    api.fail.add("sendWrites");
+    await user.click(await screen.findByRole("link", { name: "Number bonds to ten" }));
+    await waitFor(() => expect(api.calls.some((call) => call.startsWith("sendWrites"))).toBe(true));
+    await user.click(screen.getByRole("link", { name: "My work" }));
+    await user.click(await screen.findByTestId("record-settings"));
+
+    await user.click(await screen.findByTestId("download"));
+
+    expect((await screen.findByTestId("download-error", {}, { timeout: 7000 })).textContent).toBe("Some of your work is not saved yet, so it would be missing from the file. Try again in a moment.");
+    expect(files).toEqual([]);
+
+    // It does not keep the profile from being deleted.
+    await user.click(screen.getByTestId("delete-open"));
+    await user.type(screen.getByTestId("delete-password"), PASSWORD);
+    await user.click(screen.getByTestId("delete-yes"));
+    await waitFor(() => expect(api.deleting.size).toBe(1), { timeout: 7000 });
+    await waitFor(() => expect(screen.getByTestId("deletion-status").textContent).toContain("In 7 days it is deleted."));
+  }, 20_000);
+
+  it("says so when the file could not be fetched, and can be tried again", async () => {
+    const { api, user } = await openSettings();
+    const files = catchFiles();
+    api.fail.add("getExport");
+    await user.click(screen.getByTestId("download"));
+    expect((await screen.findByTestId("download-error")).textContent).toBe("Your work could not be downloaded just now. Try again.");
+    expect(files).toEqual([]);
+
+    api.fail.clear();
+    await user.click(screen.getByTestId("download"));
+    await waitFor(() => expect(files).toHaveLength(1));
+    expect(screen.queryByTestId("download-error")).toBeNull();
+  });
+
+  it("never saves another learner's work, when another tab signed them in", async () => {
+    const { api, user } = await openSettings();
+    const files = catchFiles();
+    api.signInAs(OTHER);
+
+    await user.click(screen.getByTestId("download"));
+
+    await waitFor(() => expect(window.location.pathname).toBe("/"));
+    expect(files).toEqual([]);
+  });
+});
+
+describe("deleting the profile", () => {
+  const ask = async (user: ReturnType<typeof userEvent.setup>) => {
+    await user.click(screen.getByRole("button", { name: "Delete my profile" }));
+    return screen.getByTestId("delete-panel");
+  };
+  const confirmDeletion = async (user: ReturnType<typeof userEvent.setup>) => {
+    const panel = within(screen.getByTestId("delete-panel"));
+    await user.clear(panel.getByLabelText("Your password"));
+    await user.type(panel.getByLabelText("Your password"), PASSWORD);
+    await user.click(panel.getByRole("button", { name: "Delete the profile" }));
+  };
+  const signInAgain = async (user: ReturnType<typeof userEvent.setup>, learnerId = ID) => {
+    await user.type(await screen.findByTestId("sign-in-id"), learnerId);
+    await user.type(screen.getByTestId("sign-in-password"), PASSWORD);
+    await user.click(screen.getByTestId("sign-in-submit"));
+  };
+  const status = () => screen.getByTestId("deletion-status").textContent;
+
+  it("says first what happens, when, and how to cancel it, and can be left", async () => {
+    const { api, user } = await openSettings();
+
+    const panel = await ask(user);
+
+    expect(document.activeElement).toBe(panel);
+    expect(within(panel).getAllByRole("listitem").map((item) => item.textContent)).toEqual([
+      "The profile is hidden at once, and you are signed out on every device.",
+      `If you change your mind, sign in again within 7 days. Then nothing is deleted. You need your ID, ${ID}, and your password.`,
+      "After 7 days, the profile and all your work are deleted.",
+      "The backups that have the profile are gone within 7 more days.",
+    ]);
+
+    await user.click(within(panel).getByRole("button", { name: "Keep the profile" }));
+    expect(screen.queryByTestId("delete-panel")).toBeNull();
+    expect(document.activeElement).toBe(screen.getByRole("heading", { name: "Delete my profile" }));
+    expect(api.calls).not.toContain("deleteProfile");
+  });
+
+  it("signs the learner out, says how to cancel it, and leaves nothing of the profile", async () => {
+    const { api, user } = await openSettings();
+    await ask(user);
+
+    await confirmDeletion(user);
+
+    await waitFor(() => expect(status()).toContain("In 7 days it is deleted. If you change your mind, sign in again before then."));
+    expect(document.activeElement).toBe(screen.getByTestId("deletion-status"));
+    expect(window.location.pathname).toBe("/");
+    expect(screen.getByRole("link", { name: "Sign in" })).toBeTruthy();
+    expect(api.deleting).toEqual(new Set([ID]));
+    expect(document.body.innerHTML + everythingKept()).not.toMatch(new RegExp(`${ID}|${PASSWORD}|requested`));
+
+    await user.click(screen.getByTestId("deletion-dismiss"));
+    expect(status()).toBe("");
+  });
+
+  it("says nothing about it to another learner who signs in next", async () => {
+    const { api, user } = await openSettings();
+    await ask(user);
+    await confirmDeletion(user);
+    await user.click(await screen.findByRole("link", { name: "Sign in" }));
+
+    await signInAgain(user, OTHER);
+
+    await screen.findByRole("button", { name: "Sign out" });
+    expect(status()).toBe("");
+    expect(api.deleting).toEqual(new Set([ID]));
+  });
+
+  it("is cancelled by signing in again, which says so", async () => {
+    const { api, user } = await openSettings();
+    await ask(user);
+    await confirmDeletion(user);
+    await user.click(await screen.findByRole("link", { name: "Sign in" }));
+
+    await signInAgain(user);
+
+    await waitFor(() => expect(status()).toContain("That was cancelled when you signed in, so nothing is deleted."));
+    expect(status()).toContain("change your password");
+    expect(api.deleting.size).toBe(0);
+
+    await user.click(screen.getByRole("button", { name: "Sign out" })); // and says nothing to the next learner
+    await user.click(await screen.findByRole("link", { name: "Sign in" }));
+    await signInAgain(user, OTHER);
+    await screen.findByRole("button", { name: "Sign out" });
+    expect(status()).toBe("");
+  });
+
+  it("says at the field that the password is wrong, and keeps the learner signed in", async () => {
+    const { api, user } = await openSettings();
+    await ask(user);
+    api.refuse.set("deleteProfile", [400, "no-match"]);
+
+    await confirmDeletion(user);
+
+    await waitFor(() => expect(screen.getByTestId("delete-password-alert").textContent).toBe("That is not your password."));
+    expect(document.activeElement).toBe(screen.getByTestId("delete-password"));
+
+    api.refuse.set("deleteProfile", [429, "too-many-tries"]);
+    await confirmDeletion(user);
+    expect((await screen.findByTestId("delete-error")).textContent).toBe("Too many tries. Wait a minute, then try again.");
+    expect(screen.getByRole("button", { name: "Sign out" })).toBeTruthy();
+
+    api.expire(); // refused both times, so this is an ordinary end of the session
+    await confirmDeletion(user);
+    expect((await screen.findByTestId("session-ended")).textContent).toContain("You were signed out.");
+  });
+
+  it("is not claimed, or denied, when the answer was lost and the session is over", async () => {
+    const { api, user } = await openSettings();
+    const remove = api.deleteProfile.bind(api);
+    api.deleteProfile = async (...call) => {
+      await remove(...call);
+      throw new TypeError("no answer");
+    };
+    await ask(user);
+
+    await confirmDeletion(user);
+
+    expect((await screen.findByTestId("session-ended")).textContent).toContain("there was no answer about deleting the profile");
+    await user.click(screen.getByTestId("session-ended-sign-in"));
+    await signInAgain(user);
+
+    await waitFor(() => expect(status()).toContain("nothing is deleted"));
+    expect(window.location.pathname).toBe("/settings"); // where it can be asked for again
+  });
+
+  it("says that it is not done when there was no answer and the session is alive", async () => {
+    const { api, user } = await openSettings();
+    await ask(user);
+    api.fail.add("deleteProfile");
+
+    await confirmDeletion(user);
+
+    expect((await screen.findByTestId("delete-error")).textContent).toBe("There was no answer. You are still signed in, so the profile is not being deleted. Try again.");
+    api.fail.clear();
+    await confirmDeletion(user);
+    await waitFor(() => expect(status()).toContain("In 7 days it is deleted."));
+  });
+
+  it("does not guess when the service does not say whether the session is alive", async () => {
+    const { api, user } = await openSettings();
+    await ask(user);
+    api.fail.add("deleteProfile").add("getSession");
+
+    await confirmDeletion(user);
+
+    await screen.findByTestId("cover-failed");
+    api.fail.clear();
+    api.expire(); // it was taken after all
+    await user.click(screen.getByTestId("cover-failed-retry"));
+    expect((await screen.findByTestId("session-ended")).textContent).toContain("there was no answer about deleting the profile");
+  });
+
+  it("is confirmed also when the tab was hidden and seen again before the answer came", async () => {
+    const { api, user } = await openSettings();
+    await ask(user);
+    const remove = api.deleteProfile.bind(api);
+    let answer = () => undefined as void;
+    api.deleteProfile = async (...call) => {
+      await remove(...call);
+      await new Promise<void>((resolve) => (answer = resolve));
+    };
+    await confirmDeletion(user);
+    await waitFor(() => expect(api.deleting.size).toBe(1));
+    const visibility = vi.spyOn(document, "visibilityState", "get").mockReturnValue("hidden");
+    document.dispatchEvent(new Event("visibilitychange"));
+    visibility.mockReturnValue("visible");
+    document.dispatchEvent(new Event("visibilitychange"));
+    await screen.findByTestId("session-ended");
+
+    answer();
+
+    await waitFor(() => expect(status()).toContain("In 7 days it is deleted."));
+    expect(screen.queryByTestId("session-ended")).toBeNull();
+    visibility.mockRestore();
+  });
+
+  it("never deletes another learner's profile, when another tab signed them in", async () => {
+    const { api, user } = await openSettings();
+    await ask(user);
+    api.signInAs(OTHER);
+
+    await confirmDeletion(user);
+
+    await waitFor(() => expect(window.location.pathname).toBe("/"));
+    expect(api.deleting.size).toBe(0);
+    expect(status()).toBe("");
   });
 });

@@ -27,6 +27,29 @@ export function SavingStatus() {
   );
 }
 
+/** The profile is to be deleted, or a sign-in has cancelled that (FR-031), until it is read. Always there, as above. */
+export function DeletionStatus() {
+  const { state, dismissDeletion } = useStore();
+  const lang = state.language;
+  const notice = useRef<HTMLDivElement>(null);
+  const requested = state.deletion === "requested";
+  useEffect(() => {
+    if (requested) notice.current?.focus(); // the page with the pressed button is gone
+  }, [requested]);
+  return (
+    <div ref={notice} tabIndex={-1} role="status" data-testid="deletion-status">
+      {state.deletion === null ? null : (
+        <Alert data-color="info" data-size="sm" className="mkx-saving">
+          <Paragraph>{translate(lang, requested ? "profile.deletionRequested" : "profile.deletionCancelled")}</Paragraph>
+          <Button type="button" variant="tertiary" data-size="sm" className="mkx-target" onClick={dismissDeletion} data-testid="deletion-dismiss">
+            {translate(lang, "profile.savingDismiss")}
+          </Button>
+        </Alert>
+      )}
+    </div>
+  );
+}
+
 /** Signing out stopped, because work is not saved: nothing is lost without the learner choosing it (FR-021). */
 export function UnsavedWork() {
   const { state, signOut } = useStore();
@@ -94,7 +117,7 @@ export function SessionEnded() {
   const lang = state.language;
   return (
     <Alert data-color="info" role="alert" className="mkx-prose" data-testid="session-ended">
-      <Paragraph>{translate(lang, state.othersUnknown ? "profile.othersUnknown" : "profileErrors.signed-out")}</Paragraph>
+      <Paragraph>{translate(lang, state.unsure === null ? "profileErrors.signed-out" : `profile.${state.unsure}Unknown`)}</Paragraph>
       <div className="mkx-controls">
         <Button type="button" data-size="md" className="mkx-target" onClick={() => navigate("/sign-in")} data-testid="session-ended-sign-in">
           {translate(lang, "profile.signIn")}

@@ -107,6 +107,26 @@ describe("the session client", () => {
     ]);
   });
 
+  it("gives the work as the service wrote it, and another learner's to nobody", async () => {
+    const file = { learnerId: ID, exportedAt: "2026-12-16T09:00:00Z", deliveries: [] };
+    const calls = serve(() => ({ status: 200, body: file }));
+    const api = await client();
+
+    expect(await api.getExport(ID)).toEqual({ exportedAt: file.exportedAt, text: JSON.stringify(file) });
+    await expect(api.getExport("MKX-22222222")).rejects.toMatchObject({ status: 400, code: "csrf" });
+    expect(calls).toEqual(["GET /api/profile/export", "GET /api/profile/export"]);
+  });
+
+  it("asks for a deletion in this learner's session only, and fetches a new token after it", async () => {
+    const calls = serve((call) => (call.startsWith("GET") ? { status: 200, body: { profiles: "available", signedIn: true, learnerId: ID, csrf: "token" } } : { status: 204 }));
+    const api = await client();
+
+    await api.deleteProfile(ID, "plumtreeriver");
+    await expect(api.deleteProfile("MKX-22222222", "plumtreeriver")).rejects.toMatchObject({ status: 400, code: "csrf" });
+
+    expect(calls).toEqual(["GET /api/session", "POST /api/profile/deletion token", "GET /api/session", "GET /api/session"]);
+  });
+
   it("fails when an answer that should say something is empty", async () => {
     const session = { profiles: "available", signedIn: true, learnerId: "MKX-7K3P9QXD", csrf: "token" };
     serve((call) => ({ status: 200, ...(call === "GET /api/session" ? { body: session } : {}) }));
