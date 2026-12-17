@@ -69,4 +69,8 @@ curl -fsS "http://127.0.0.1:$port/api/visuals/balance-both-sides-explorer?a=3&c=
 # specs/014: the package carries the missing-part practice and its ten-frame help.
 curl -fsS "http://127.0.0.1:$port/api/instances/numbers.number-bonds.missing-part/1/15" | grep -q '"form":"missing-part"' || { echo "the missing-part practice did not resolve"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/instances/numbers.number-bonds.missing-part/1/15/steps/help/0" | grep -q '"representation":"ten-frame"' || { echo "the ten-frame help did not resolve"; exit 1; }
+# specs/015: the package carries the negative-number lessons, practice, and number line.
+curl -fsS "http://127.0.0.1:$port/api/lessons/adding-negative-numbers" | grep -q '"id":"adding-negative-numbers"' || { echo "the negative-number lesson did not resolve"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/instances/numbers.negative-numbers.subtract-to-below-zero/1/1" | grep -q '"form":"integer-difference"' || { echo "the negative-number practice did not resolve"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/visuals/number-line-explorer?start=3" | grep -q '"type":"number-line-explorer"' || { echo "the number line did not resolve"; exit 1; }
 echo "published service resolved content outside the checkout: ok"

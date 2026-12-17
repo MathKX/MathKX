@@ -5,6 +5,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { ApiError, type AnswerDto, type CheckDto, type Identity, type InstanceDto, type LadderEntry, type LessonDetail, type LessonSummary, type PracticeApi, type QuestionForm, type SessionDto, type SkillDto, type StepDto, type StepKind, type ValidationResponse } from "../src/api/types";
 
+import { integerAnswer, integerInstance, integerSteps, judgeInteger, numberLine, operationOf } from "./integerFake";
 import { createFakeRecord, type FakeRecord } from "./fakeRecord";
 
 export const LADDER: LadderEntry[] = [
@@ -204,7 +205,7 @@ const isBothSides = (definitionId: string) => definitionId.startsWith("algebra.b
 const isEquation = (definitionId: string) => definitionId.startsWith("algebra.one-step.") && !isProduct(definitionId);
 const isMissingPart = (definitionId: string) => definitionId.startsWith("numbers.number-bonds.");
 
-type Method = "getSkill" | "getInstance" | "getStep" | "validate" | "getLessonContent" | "getVisualSteps" | "getTenFrameExplorer" | "getBalanceExplorer" | "getSharingExplorer" | "getTwoStepExplorer" | "getBothSidesExplorer" | "getAnswer" | "getChecks" | "getSession" | "signOut" | "getRecord" | "sendWrites" | "submitAnswer" | "savePracticeState" | "saveCheckResume" | "importGuest" | "resetByCode" | "getSettings" | "changePassword" | "newRecoveryCodes" | "endAllSessions" | "sendResetCode" | "resetByEmail" | "sendForgottenIds" | "requestEmail" | "verifyEmail" | "cancelPendingEmail" | "removeEmail" | "getExport" | "deleteProfile" | "startSetup" | "setPassword" | "confirmSetup";
+type Method = "getSkill" | "getInstance" | "getStep" | "validate" | "getLessonContent" | "getVisualSteps" | "getTenFrameExplorer" | "getNumberLineExplorer" | "getBalanceExplorer" | "getSharingExplorer" | "getTwoStepExplorer" | "getBothSidesExplorer" | "getAnswer" | "getChecks" | "getSession" | "signOut" | "getRecord" | "sendWrites" | "submitAnswer" | "savePracticeState" | "saveCheckResume" | "importGuest" | "resetByCode" | "getSettings" | "changePassword" | "newRecoveryCodes" | "endAllSessions" | "sendResetCode" | "resetByEmail" | "sendForgottenIds" | "requestEmail" | "verifyEmail" | "cancelPendingEmail" | "removeEmail" | "getExport" | "deleteProfile" | "startSetup" | "setPassword" | "confirmSetup";
 
 /** Test controls: hold a method's responses until released, or make it fail, to drive timing and failure cases. */
 export interface FakeControls {
@@ -247,7 +248,7 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
   const lessonFor = (id: string): LessonDetail =>
     id === lesson.id ? lesson : { ...lesson, id, titles: { nb: id, en: id } };
   const held = new Set<Method>();
-  const waiting: Record<Method, (() => void)[]> = { getSkill: [], getInstance: [], getStep: [], validate: [], getLessonContent: [], getVisualSteps: [], getTenFrameExplorer: [], getBalanceExplorer: [], getSharingExplorer: [], getTwoStepExplorer: [], getBothSidesExplorer: [], getAnswer: [], getChecks: [], getSession: [], signOut: [], getRecord: [], sendWrites: [], submitAnswer: [], savePracticeState: [], saveCheckResume: [], importGuest: [], resetByCode: [], getSettings: [], changePassword: [], newRecoveryCodes: [], endAllSessions: [], sendResetCode: [], resetByEmail: [], sendForgottenIds: [], requestEmail: [], verifyEmail: [], cancelPendingEmail: [], removeEmail: [], getExport: [], deleteProfile: [], startSetup: [], setPassword: [], confirmSetup: [] };
+  const waiting: Record<Method, (() => void)[]> = { getSkill: [], getInstance: [], getStep: [], validate: [], getLessonContent: [], getVisualSteps: [], getTenFrameExplorer: [], getNumberLineExplorer: [], getBalanceExplorer: [], getSharingExplorer: [], getTwoStepExplorer: [], getBothSidesExplorer: [], getAnswer: [], getChecks: [], getSession: [], signOut: [], getRecord: [], sendWrites: [], submitAnswer: [], savePracticeState: [], saveCheckResume: [], importGuest: [], resetByCode: [], getSettings: [], changePassword: [], newRecoveryCodes: [], endAllSessions: [], sendResetCode: [], resetByEmail: [], sendForgottenIds: [], requestEmail: [], verifyEmail: [], cancelPendingEmail: [], removeEmail: [], getExport: [], deleteProfile: [], startSetup: [], setPassword: [], confirmSetup: [] };
   const fail = new Set<Method>();
   const refuse: FakeControls["refuse"] = new Map();
   const devices = ["2026-12-14T09:00:00Z"];
@@ -289,6 +290,8 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
   };
   const instanceOf = (identity: Identity): InstanceDto => {
     const bySeed = identity.seed !== undefined ? options.bySeed?.[identity.seed] : undefined;
+    const integers = integerInstance(identity, options.instanceOperands ?? bySeed ?? pairs[identity.definitionId]); // specs/015
+    if (integers) return integers;
     const equation = isEquation(identity.definitionId);
     const product = isProduct(identity.definitionId);
     const twoStep = isTwoStep(identity.definitionId);
@@ -322,6 +325,8 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
   const steps = (instance: InstanceDto, kind: StepKind): StepDto[] => {
     const { a, b } = instance;
     const representation = instance.representations[kind][0] ?? "groups";
+    const operation = representation === "number-line-sum" ? "sum" : representation === "number-line-difference" ? "difference" : operationOf(instance);
+    if (operation) return integerSteps(operation, a, b, kind);
     if (representation === "ten-frame") {
       // specs/014: the service's ten-frame steps for a + ? = 10; a full frame has no filling step.
       const x = b - a;
@@ -405,7 +410,8 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
     ];
   };
   const judge = async (identity: Identity, originalText: string, submissionId: string): Promise<ValidationResponse> => {
-    const { a, b, c = 0, d = 0 } = instanceOf(identity);
+    const asked = instanceOf(identity);
+    const { a, b, c = 0, d = 0 } = asked;
     const trimmed = originalText.trim();
     const equation = isEquation(identity.definitionId);
     const product = isProduct(identity.definitionId);
@@ -413,10 +419,12 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
     const bothSides = isBothSides(identity.definitionId);
     const missing = isMissingPart(identity.definitionId);
     const base = { validator: { name: missing ? "missing-part-answer" : bothSides ? "both-sides-answer" : twoStep ? "two-step-answer" : product ? "factor-answer" : equation ? "equation-answer" : "integer-answer", version: 1 }, submissionId };
-    if (!/^-?[0-9]+$/.test(trimmed)) {
+    if (!/^[-−–]?[0-9]+$/.test(trimmed)) {
       return { ...base, status: "invalid-response", code: trimmed ? "invalid.notAnInteger" : "invalid.empty", values: { text: originalText } } satisfies ValidationResponse;
     }
-    const v = Number(trimmed);
+    const v = Number(trimmed.replace(/^[−–]/, "-"));
+    const operation = operationOf(asked);
+    if (operation) return judgeInteger(asked, operation, v, submissionId);
     if (missing) {
       // specs/014 FR-001, in its precedence.
       const x = b - a;
@@ -695,6 +703,11 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
       await gate("getTenFrameExplorer");
       return { type: "ten-frame-explorer", states: Array.from({ length: 11 }, (_, filled) => ({ filled, partner: 10 - filled })) };
     },
+    getNumberLineExplorer: async (start) => {
+      calls.push(`getNumberLineExplorer ${start}`);
+      await gate("getNumberLineExplorer");
+      return numberLine(start);
+    },
     getBalanceExplorer: async (a, b) => {
       calls.push(`getBalanceExplorer ${a} ${b}`);
       await gate("getBalanceExplorer");
@@ -769,7 +782,7 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
       const instance = instanceOf(identity);
       const { a, b, c = 0, d = 0 } = instance;
       const form = instance.form ?? "addition";
-      const value = form === "both-sides" ? (b - c) / (a - d) : form === "two-step" ? (b - c) / a : form === "unknown-factor" ? b / a : form === "unknown-addend" || form === "missing-part" ? b - a : a + b;
+      const value = operationOf(instance) ? integerAnswer(instance) : form === "both-sides" ? (b - c) / (a - d) : form === "two-step" ? (b - c) / a : form === "unknown-factor" ? b / a : form === "unknown-addend" || form === "missing-part" ? b - a : a + b;
       const answer: AnswerDto = { identity, a, b, form, answer: { kind: "integer", value } };
       if (instance.c !== undefined) answer.c = instance.c;
       if (instance.d !== undefined) answer.d = instance.d;

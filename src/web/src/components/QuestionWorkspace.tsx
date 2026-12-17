@@ -6,7 +6,7 @@ import { Button, Textfield } from "@digdir/designsystemet-react";
 import { MAX_ANSWER_LENGTH, type InstanceDto, type StepDto, type ValidationResponse } from "../api/types";
 import { translate, type Lang } from "../i18n";
 import { Link, hasNavigatedInApp } from "../router";
-import { QuestionPrompt, formOf } from "./math/MathExpr";
+import { QuestionPrompt, answerInputMode, formOf } from "./math/MathExpr";
 import { Feedback } from "./Feedback";
 import { StepPanel } from "./StepPanel";
 
@@ -92,7 +92,7 @@ export function QuestionWorkspace({ controller: c, controls, testId, takeFocus }
           value={c.draft}
           onChange={(e) => c.setDraft(e.currentTarget.value)}
           maxLength={MAX_ANSWER_LENGTH}
-          inputMode="numeric"
+          inputMode={answerInputMode(formOf(instance))}
           autoComplete="off"
           data-size="lg"
           data-testid="answer"

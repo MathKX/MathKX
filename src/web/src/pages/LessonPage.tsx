@@ -24,6 +24,7 @@ import type { LessonComponents } from "../lesson/render";
 import { LessonGate } from "../components/LessonGate";
 import { ReturnBanner } from "../components/ReturnBanner";
 import { BalanceExplorer } from "../components/math/BalanceExplorer";
+import { NumberLineExplorer } from "../components/math/NumberLineExplorer";
 import { SharingExplorer } from "../components/math/SharingExplorer";
 import { TwoStepExplorer } from "../components/math/TwoStepExplorer";
 import { BothSidesExplorer } from "../components/math/BothSidesExplorer";
@@ -222,6 +223,8 @@ export function LessonPage({ id, api = practiceApi }: { id: string; api?: Practi
       switch (attributes.type) {
         case "ten-frame-explorer":
           return <TenFrameExplorer key={key} start={Number.isNaN(n("start")) ? 0 : n("start")} lang={lang} api={api} />;
+        case "number-line-explorer":
+          return Number.isNaN(n("start")) ? <Placeholder key={key} lang={lang} /> : <NumberLineExplorer key={key} start={n("start")} lang={lang} api={api} />;
         case "balance-explorer":
           return Number.isNaN(n("a")) || Number.isNaN(n("b")) ? <Placeholder key={key} lang={lang} /> : <BalanceExplorer key={key} a={n("a")} b={n("b")} lang={lang} api={api} />;
         case "balance-sharing-explorer":
@@ -232,6 +235,8 @@ export function LessonPage({ id, api = practiceApi }: { id: string; api?: Practi
           return [n("a"), n("c"), n("d"), n("b")].some(Number.isNaN) ? <Placeholder key={key} lang={lang} /> : <BothSidesExplorer key={key} a={n("a")} c={n("c")} d={n("d")} b={n("b")} lang={lang} api={api} />;
         case "make-ten":
         case "groups":
+        case "number-line-sum":
+        case "number-line-difference":
           return Number.isNaN(n("a")) || Number.isNaN(n("b")) ? <Placeholder key={key} lang={lang} /> : <StepVisual key={key} type={attributes.type} a={n("a")} b={n("b")} lang={lang} api={api} />;
         default:
           return <Placeholder key={key} lang={lang} />;

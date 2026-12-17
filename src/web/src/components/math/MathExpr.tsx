@@ -1,7 +1,8 @@
 // Renders a question's prompt as MathML for the eye and as hidden text for a screen reader, by the question form the
 // service names (specs/009 FR-003): "a + b = ?" for addition, "x + a = b" for an unknown addend, "ax = b" for an unknown
 // factor (specs/010), and "ax + c = b" for a two-step equation (specs/011), "ax + c = dx + b" for x on both sides
-// (specs/012), where one box on the right is written x, and "a + ? = b" for the missing part of a number bond (specs/014).
+// (specs/012), where one box on the right is written x, and "a + ? = b" for the missing part of a number bond (specs/014),
+// and "a + b = ?" or "a − b = ?" with numbers that may be negative (specs/015).
 // The numbers come from the service. It can take focus from code, so a new question can receive it (specs/005 FR-016), but
 // is not a Tab stop.
 import type { Ref } from "react";
@@ -13,15 +14,42 @@ export const UNKNOWN = "x";
 
 export { formOf } from "../../state/observations";
 
-const spokenKeys = { addition: "practice.spoken", "unknown-addend": "practice.spokenEquation", "unknown-factor": "practice.spokenTimes", "two-step": "practice.spokenTwoStep", "both-sides": "practice.spokenBothSides", "missing-part": "practice.spokenMissingPart" } as const;
-const writtenKeys = { addition: "record.question", "unknown-addend": "record.equation", "unknown-factor": "record.equationTimes", "two-step": "record.equationTwoStep", "both-sides": "record.equationBothSides", "missing-part": "record.missingPart" } as const;
+const spokenKeys = { addition: "practice.spoken", "unknown-addend": "practice.spokenEquation", "unknown-factor": "practice.spokenTimes", "two-step": "practice.spokenTwoStep", "both-sides": "practice.spokenBothSides", "missing-part": "practice.spokenMissingPart", "integer-sum": "practice.spokenIntegerSum", "integer-difference": "practice.spokenIntegerDifference" } as const;
+const writtenKeys = { addition: "record.question", "unknown-addend": "record.equation", "unknown-factor": "record.equationTimes", "two-step": "record.equationTwoStep", "both-sides": "record.equationBothSides", "missing-part": "record.missingPart", "integer-sum": "record.integerSum", "integer-difference": "record.integerDifference" } as const;
 
 /** One box on the right is read and written as x, not 1x (specs/012 edge cases). */
 const spokenKey = (form: QuestionForm, d?: number) => (form === "both-sides" && d === 1 ? "practice.spokenBothSidesOne" : spokenKeys[form]);
 const writtenKey = (form: QuestionForm, d?: number) => (form === "both-sides" && d === 1 ? "record.equationBothSidesOne" : writtenKeys[form]);
 
 /** c is the third number of ax + c = b (specs/011) and ax + c = dx + b, d the fourth (specs/012); the other forms have neither. */
-export const spokenQuestion = (lang: Lang, form: QuestionForm, a: number, b: number, c?: number, d?: number) => translate(lang, spokenKey(form, d), { a, b, c: c ?? "", d: d ?? "" });
+export const spokenQuestion = (lang: Lang, form: QuestionForm, a: number, b: number, c?: number, d?: number) =>
+  translate(lang, spokenKey(form, d), { a: spokenNumber(lang, a), b: spokenNumber(lang, b), c: c ?? "", d: d ?? "" });
+
+/** A negative number in words, "minus 3" or "negative 3": a speech engine may pass over the sign (specs/015 US4). */
+const spokenNumber = (lang: Lang, n: number) => (n < 0 ? translate(lang, "practice.spokenNegative", { n: -n }) : n);
+
+/** The on-screen keyboard for a form's answers (DL-020): a phone's digit pad may have no minus sign (specs/015 US4). */
+export const answerInputMode = (form: QuestionForm) => (form === "integer-sum" || form === "integer-difference" ? "text" : "numeric");
+
+/** A number in MathML; after an operator, a negative one is in brackets. */
+export function Signed({ n, bracketed = false }: { n: number; bracketed?: boolean }) {
+  if (n >= 0) return <mn>{n}</mn>;
+  // A row of its own, so the sign comes first in it and is set as a sign, not as an operator with space around it.
+  const signed = (
+    <mrow>
+      <mo>−</mo>
+      <mn>{-n}</mn>
+    </mrow>
+  );
+  if (!bracketed) return signed;
+  return (
+    <mrow>
+      <mo>(</mo>
+      {signed}
+      <mo>)</mo>
+    </mrow>
+  );
+}
 
 export const writtenQuestion = (lang: Lang, form: QuestionForm, a: number, b: number, c?: number, d?: number) => translate(lang, writtenKey(form, d), { a, b, c: c ?? "", d: d ?? "" });
 
@@ -64,6 +92,14 @@ export function QuestionRow({ form, a, b, c, d }: { form: QuestionForm; a: numbe
           <mi>?</mi>
           <mo>=</mo>
           <mn>{b}</mn>
+        </mrow>
+      ) : form === "integer-sum" || form === "integer-difference" ? (
+        <mrow>
+          <Signed n={a} />
+          <mo>{form === "integer-sum" ? "+" : "−"}</mo>
+          <Signed n={b} bracketed />
+          <mo>=</mo>
+          <mi>?</mi>
         </mrow>
       ) : form === "unknown-addend" ? (
         <mrow>

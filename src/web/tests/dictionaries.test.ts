@@ -40,8 +40,9 @@ describe("dictionaries", () => {
     const twoStep = ["two.notShared", "two.addedFirst", "two.divideFirst", "two.factorAsAddend", "two.offByOne", "two.generic"]; // specs/011
     const bothSides = ["both.notShared", "both.ignoredRight", "both.addedBoxes", "both.addedWeights", "both.offByOne", "both.generic"]; // specs/012
     const bond = ["bond.total", "bond.added", "bond.part", "bond.offByOne", "bond.generic"]; // specs/014
+    const integers = ["sum", "diff"].flatMap((p) => ["correct", "sign", "direction", "droppedSign", "offByOne", "generic"].map((c) => `${p}.${c}`)); // specs/015
     expect([...codes.feedback].sort()).toEqual(
-      [...registered, ...equation, ...product, ...twoStep, ...bothSides, ...bond, "correct", "eq.correct", "fac.correct", "two.correct", "both.correct", "bond.correct", "invalid.empty", "invalid.notAnInteger"].sort(),
+      [...registered, ...equation, ...product, ...twoStep, ...bothSides, ...bond, ...integers, "correct", "eq.correct", "fac.correct", "two.correct", "both.correct", "bond.correct", "invalid.empty", "invalid.notAnInteger"].sort(),
     );
   });
 });

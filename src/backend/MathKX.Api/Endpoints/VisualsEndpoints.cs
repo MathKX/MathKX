@@ -1,6 +1,8 @@
+using System.Globalization;
 using MathKX.Api.Dto;
 using MathKX.Domain.Content;
 using MathKX.Domain.Explanations;
+using MathKX.Domain.Validators;
 
 namespace MathKX.Api.Endpoints;
 
@@ -8,7 +10,7 @@ namespace MathKX.Api.Endpoints;
 /// Models for the visuals a lesson places with authored values (specs/003 contracts/api.md): the step-through
 /// make-ten and groups from the same step models as practice, the ten-frame explorer's pairs, and the balance
 /// explorer's states (specs/008), the sharing explorer's states (specs/010), the two-step explorer's states
-/// (specs/011), and the both-sides explorer's states (specs/012). Lesson content,
+/// (specs/011), the both-sides explorer's states (specs/012), and the number line's places (specs/015). Lesson content,
 /// not tied to an instance; the learner app requests them only once the lesson is shown.
 /// </summary>
 public static class VisualsEndpoints
@@ -18,6 +20,7 @@ public static class VisualsEndpoints
     public const string Sharing = "balance-sharing-explorer";
     public const string TwoStep = "balance-two-step-explorer";
     public const string BothSides = "balance-both-sides-explorer";
+    public const string NumberLine = "number-line-explorer";
 
     public static IEndpointRouteBuilder MapVisuals(this IEndpointRouteBuilder app)
     {
@@ -25,7 +28,7 @@ public static class VisualsEndpoints
         return app;
     }
 
-    public static IResult Visual(string type, string? a, string? b, string? c, string? d, ContentCatalog catalog)
+    public static IResult Visual(string type, string? a, string? b, string? c, string? d, string? start, ContentCatalog catalog)
     {
         if (!catalog.VisualComponents.TryGetValue(type, out var component))
         {
@@ -84,19 +87,30 @@ public static class VisualsEndpoints
             return Results.Ok(new BothSidesExplorerDto(type, left, addend, right, total, left - right, BothSidesExplorer.Sides(left, addend, right, total), states));
         }
 
+        if (type == NumberLine)
+        {
+            if (!int.TryParse(start, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var from) || !InAttribute(component, "start", from) || !NumberLineExplorer.Supports(from))
+            {
+                return Problems.BadRequest("unsupported-values", $"{type} cannot start at {start ?? "?"}: outside its attributes.");
+            }
+
+            var places = NumberLineExplorer.States(from).Select(s => new NumberLineStateDto(s.Position, s.Steps, s.Steps == 0 ? "none" : s.Left ? "left" : "right")).ToList();
+            return Results.Ok(new NumberLineExplorerDto(type, from, places));
+        }
+
         if (component.Representation is null || !catalog.Representations.TryGetValue(component.Representation, out var representation))
         {
             return Problems.NotFound("unknown-visual", $"{type} has no step model.");
         }
 
-        if (!int.TryParse(a, out var va) || !int.TryParse(b, out var vb) || !Supported(component, representation, va, vb))
+        if (!int.TryParse(a, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var va) || !int.TryParse(b, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var vb) || !Supported(component, representation, va, vb))
         {
             return Problems.BadRequest("unsupported-values", $"{type} cannot show {a ?? "?"} and {b ?? "?"}: outside its attributes or the {representation.Name} representation's supports.");
         }
 
         try
         {
-            var steps = StepModels.ForValues(va, vb, representation.Name, StepKind.Explanation);
+            var steps = StepModels.ForValues(va, vb, representation.Name, StepKind.Explanation, form: component.Form);
             return Results.Ok(new VisualStepsDto(type, va, vb, steps.Select(StepDto.From).ToList()));
         }
         catch (UnsupportedStepsException error)
@@ -121,6 +135,16 @@ public static class VisualsEndpoints
         bool InSupport(string quantity, int value) =>
             !representation.Supports.TryGetValue(quantity, out var bounds) || (value >= bounds.Min && value <= bounds.Max);
 
-        return InAttribute(component, "a", a) && InAttribute(component, "b", b) && InSupport("operand", a) && InSupport("operand", b) && InSupport("sum", a + b);
+        if (!InAttribute(component, "a", a) || !InAttribute(component, "b", b))
+        {
+            return false;
+        }
+
+        if (component.Form is QuestionForms.IntegerSum or QuestionForms.IntegerDifference)
+        {
+            return b != 0 && InSupport("start", a) && InSupport("change", b) && InSupport("end", component.Form == QuestionForms.IntegerSum ? a + b : a - b);
+        }
+
+        return InSupport("operand", a) && InSupport("operand", b) && InSupport("sum", a + b);
     }
 }

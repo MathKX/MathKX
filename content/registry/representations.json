@@ -219,6 +219,35 @@
           "max": 10
         }
       }
+    },
+    {
+      "name": "number-line",
+      "role": [
+        "help",
+        "explanation"
+      ],
+      "forms": [
+        "integer-sum",
+        "integer-difference"
+      ],
+      "reads": [
+        "a",
+        "b"
+      ],
+      "supports": {
+        "start": {
+          "min": -10,
+          "max": 10
+        },
+        "change": {
+          "min": -20,
+          "max": 20
+        },
+        "end": {
+          "min": -10,
+          "max": 10
+        }
+      }
     }
   ]
 }

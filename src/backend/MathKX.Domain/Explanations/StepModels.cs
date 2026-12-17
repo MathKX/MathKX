@@ -1,5 +1,6 @@
 using MathKX.Domain.Generators;
 using MathKX.Domain.Instances;
+using MathKX.Domain.Validators;
 
 namespace MathKX.Domain.Explanations;
 
@@ -75,6 +76,13 @@ public static class StepModels
         "explain.tenFrame.show",
         "explain.tenFrame.fill",
         "explain.tenFrame.solved",
+        "explain.numberLine.show",
+        "explain.numberLine.plus",
+        "explain.numberLine.minus",
+        "explain.numberLine.plusNegative",
+        "explain.numberLine.minusNegative",
+        "explain.numberLine.solvedSum",
+        "explain.numberLine.solvedDifference",
     ];
 
     public static bool TryParseKind(string? text, out StepKind kind)
@@ -108,16 +116,17 @@ public static class StepModels
             throw new UnsupportedStepsException(representation, kind);
         }
 
-        return ForValues(instance.A, instance.B, representation, kind, instance.C, instance.D);
+        return ForValues(instance.A, instance.B, representation, kind, instance.C, instance.D, instance.Form);
     }
 
     /// <summary>
     /// The steps for a question's numbers: the single source for a question's help and explanation and for a lesson's
     /// visual with authored values (specs/003 FR-008), so the two can never disagree. <paramref name="c"/> is the third
     /// number of a two-step or both-sides equation (specs/011), and <paramref name="d"/> the boxes on the right of a
-    /// both-sides equation (specs/012).
+    /// both-sides equation (specs/012). <paramref name="form"/> matters only to a representation that serves more than one
+    /// form: the number line needs to know whether to add or subtract (specs/015).
     /// </summary>
-    public static IReadOnlyList<StepModel> ForValues(int a, int b, string representation, StepKind kind, int? c = null, int? d = null)
+    public static IReadOnlyList<StepModel> ForValues(int a, int b, string representation, StepKind kind, int? c = null, int? d = null, string? form = null)
     {
         // Only the two-step balance reads c alone, and only the both-sides balance reads d; another representation would
         // explain another equation (PR 65 review, specs/012).
@@ -137,6 +146,8 @@ public static class StepModels
             ("balance-both-sides", _) when c is int added && d is int right => BothSides(a, added, right, b),
             // The frame holds ten, so it draws only a + ? = 10 with a part from 0 to 10 (specs/014).
             ("ten-frame", _) when b == MissingPartGenerator.Ten && a >= 0 && a <= b => TenFrame(a, b),
+            ("number-line", _) when form == QuestionForms.IntegerSum && OnLine(a, b, a + b) => NumberLine(a, b, a + b, difference: false),
+            ("number-line", _) when form == QuestionForms.IntegerDifference && OnLine(a, b, a - b) => NumberLine(a, b, a - b, difference: true),
             _ => throw new UnsupportedStepsException(representation, kind),
         };
 
@@ -273,6 +284,33 @@ public static class StepModels
 
         steps.Add(new(true, V(("frame", Frame(missing)), ("x", missing)), new StepText("explain.tenFrame.solved", V(("a", a), ("b", b), ("x", missing)))));
         return steps;
+    }
+
+    private static bool OnLine(int a, int b, int x) => b != 0 && NumberLineExplorer.Supports(a) && NumberLineExplorer.Supports(x);
+
+    /// <summary>
+    /// <c>a + b</c> or <c>a − b</c> on a number line (specs/015 FR-002): the start, then one step at a time in the right
+    /// direction, then the number the steps land on. Only the last step names it; the drawn steps can be counted, as the
+    /// groups can (specs/002). When <c>b</c> is negative, the middle step says which way to go and why.
+    /// </summary>
+    private static List<Raw> NumberLine(int a, int b, int x, bool difference)
+    {
+        var steps = Math.Abs(x - a);
+        var direction = x < a ? "left" : "right";
+        var stops = Enumerable.Range(0, steps + 1).Select(i => x < a ? a - i : a + i).ToArray();
+        var walk = (difference, b < 0) switch
+        {
+            (false, false) => "explain.numberLine.plus",
+            (true, false) => "explain.numberLine.minus",
+            (false, true) => "explain.numberLine.plusNegative",
+            (true, true) => "explain.numberLine.minusNegative",
+        };
+        return
+        [
+            new(false, V(("stops", stops[..1])), new StepText("explain.numberLine.show", V(("a", a)))),
+            new(false, V(("stops", stops), ("direction", direction)), new StepText(walk, V(("b", b), ("n", steps)))),
+            new(true, V(("stops", stops), ("direction", direction), ("x", x)), new StepText(difference ? "explain.numberLine.solvedDifference" : "explain.numberLine.solvedSum", V(("a", a), ("b", b), ("x", x)))),
+        ];
     }
 
     private static List<Raw> MakeTen(int a, int b)

@@ -162,6 +162,58 @@
         "a",
         "b"
       ]
+    },
+    {
+      "name": "integer-sum",
+      "version": 1,
+      "relation": "integer-sum",
+      "parameters": {
+        "first": {
+          "quantity": "start",
+          "min": -20,
+          "max": 20
+        },
+        "second": {
+          "quantity": "change",
+          "min": -20,
+          "max": 20
+        },
+        "result": {
+          "quantity": "end",
+          "min": -40,
+          "max": 40
+        }
+      },
+      "produces": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "name": "integer-difference",
+      "version": 1,
+      "relation": "integer-difference",
+      "parameters": {
+        "first": {
+          "quantity": "start",
+          "min": -20,
+          "max": 20
+        },
+        "second": {
+          "quantity": "change",
+          "min": -20,
+          "max": 20
+        },
+        "result": {
+          "quantity": "end",
+          "min": -40,
+          "max": 40
+        }
+      },
+      "produces": [
+        "a",
+        "b"
+      ]
     }
   ]
 }

@@ -1,7 +1,10 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using MathKX.Content;
+using MathKX.Domain.Content;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace MathKX.Api.Tests;
 
@@ -175,7 +178,7 @@ public sealed class ContractTests : IClassFixture<GuestApiFactory>
         using var skills = JsonDocument.Parse(body);
         var list = skills.RootElement.EnumerateArray().ToList();
 
-        Assert.Equal(12, list.Count);
+        Assert.Equal(_factory.Services.GetRequiredService<ContentCatalog>().Skills.Count, list.Count);
         var ids = list.Select(s => s.GetProperty("id").GetString()!).ToList();
         Assert.Equal(ids.Order(StringComparer.Ordinal), ids);
         Assert.All(list, s =>
@@ -263,7 +266,7 @@ public sealed class ContractTests : IClassFixture<GuestApiFactory>
         """;
 
     [Fact]
-    public async Task The_check_list_is_the_pilot_and_the_equation_checks_with_identities_only()
+    public async Task The_check_list_has_every_check_with_identities_only()
     {
         using var client = _factory.CreateClient();
         var body = await client.GetStringAsync("/api/checks");
@@ -271,10 +274,10 @@ public sealed class ContractTests : IClassFixture<GuestApiFactory>
         using var list = JsonDocument.Parse(body);
         using var pilot = JsonDocument.Parse(PilotCheck);
         var checks = list.RootElement.EnumerateArray().ToList();
-        // The pilot, one check per equation skill (specs/013 FR-004), and the number bonds check (specs/014 FR-005).
+        // Every check in the content, each for a skill of its own.
         Assert.Equal(
-            ["algebra.both-sides-equations", "algebra.one-step-equations", "algebra.two-step-equations", "numbers.addition-within-20", "numbers.number-bonds-to-ten"],
-            checks.Select(c => c.GetProperty("skill").GetString()).Order(StringComparer.Ordinal));
+            _factory.Services.GetRequiredService<ContentCatalog>().LatestChecks().Select(c => c.Skill).Order(StringComparer.Ordinal),
+            checks.Select(c => c.GetProperty("skill").GetString()).Distinct().Order(StringComparer.Ordinal));
         var check = Assert.Single(checks, c => c.GetProperty("id").GetString() == "numbers.addition.check-within-20");
         Assert.True(JsonElement.DeepEquals(pilot.RootElement, check), check.GetRawText());
         Assert.DoesNotContain(PropertyNames(body), name => name is "answer" or "sum" or "a" or "b");
@@ -355,7 +358,7 @@ public sealed class ContractTests : IClassFixture<GuestApiFactory>
     {
         using var client = _factory.CreateClient();
         using var health = JsonDocument.Parse(await client.GetStringAsync("/api/health"));
-        Assert.Equal(5, health.RootElement.GetProperty("checks").GetInt32());
+        Assert.Equal(_factory.Services.GetRequiredService<ContentCatalog>().LatestChecks().Count(), health.RootElement.GetProperty("checks").GetInt32());
     }
 
     private static async Task<JsonDocument> Validate(HttpClient client, string definitionId, int version, string? seed, string text, string? submissionId = null)

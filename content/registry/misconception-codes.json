@@ -134,6 +134,46 @@
     {
       "code": "bond.generic",
       "validator": "missing-part-answer"
+    },
+    {
+      "code": "sum.sign",
+      "validator": "integer-sum-answer"
+    },
+    {
+      "code": "sum.direction",
+      "validator": "integer-sum-answer"
+    },
+    {
+      "code": "sum.droppedSign",
+      "validator": "integer-sum-answer"
+    },
+    {
+      "code": "sum.offByOne",
+      "validator": "integer-sum-answer"
+    },
+    {
+      "code": "sum.generic",
+      "validator": "integer-sum-answer"
+    },
+    {
+      "code": "diff.sign",
+      "validator": "integer-difference-answer"
+    },
+    {
+      "code": "diff.direction",
+      "validator": "integer-difference-answer"
+    },
+    {
+      "code": "diff.droppedSign",
+      "validator": "integer-difference-answer"
+    },
+    {
+      "code": "diff.offByOne",
+      "validator": "integer-difference-answer"
+    },
+    {
+      "code": "diff.generic",
+      "validator": "integer-difference-answer"
     }
   ]
 }

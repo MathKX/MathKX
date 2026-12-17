@@ -49,6 +49,8 @@ public sealed class GeneratorRegistry
         registry.Register(new TwoStepGenerator());
         registry.Register(new BothSidesGenerator());
         registry.Register(new MissingPartGenerator());
+        registry.Register(IntegerPairGenerator.Sum());
+        registry.Register(IntegerPairGenerator.Difference());
         return registry;
     }
 

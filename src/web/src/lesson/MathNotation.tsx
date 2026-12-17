@@ -4,10 +4,14 @@ import { useMemo, type ReactNode } from "react";
 import { translate, type Lang } from "../i18n";
 import { parseNotation, type NotationNode } from "./notation";
 
+/** A minus after another operator, as in 3 − 5 = −2 or 5 + (−3), is a number's sign, set without space around it (specs/015). */
+const isSign = (node: NotationNode, before: NotationNode | undefined) => node.t === "mo" && node.v === "−" && before?.t === "mo" && before.v !== ")" && before.v !== "]";
+const PREFIX = { form: "prefix" };
+
 function render(node: NotationNode, key?: number): ReactNode {
   switch (node.t) {
     case "row":
-      return <mrow key={key}>{node.c.map((child, i) => render(child, i))}</mrow>;
+      return <mrow key={key}>{node.c.map((child, i) => (isSign(child, node.c[i - 1]) ? <mo key={i} {...PREFIX}>−</mo> : render(child, i)))}</mrow>;
     case "mn":
       return <mn key={key}>{node.v}</mn>;
     case "mi":

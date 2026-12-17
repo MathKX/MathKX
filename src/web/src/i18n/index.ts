@@ -36,8 +36,12 @@ function lookup(dictionary: Dictionary, key: string): string | undefined {
 
 const isDevelopment = import.meta.env.MODE !== "production";
 
+/** A number as mathematics writes it: a negative one has a minus sign (U+2212), not a hyphen (specs/015 FR-007). */
+export const formatNumber = (n: number): string => String(n).replace("-", "−");
+
 /**
- * Resolves a dictionary key with `{name}` placeholders. A missing key throws in development and tests
+ * Resolves a dictionary key with `{name}` placeholders. `{(name)}` puts a negative number in brackets, for a number after
+ * an operator: "{a} − {(b)}" gives "4 − (−2)" (specs/015). A missing key throws in development and tests
  * (dictionary parity is a build-time contract) and returns the key with a console error in production.
  */
 export function translate(lang: Lang, key: string, params?: Params): string {
@@ -48,9 +52,11 @@ export function translate(lang: Lang, key: string, params?: Params): string {
     console.error(message);
     return key;
   }
-  return text.replace(/\{(\w+)\}/g, (match, name: string) => {
-    const value = params?.[name];
-    return value === undefined ? match : String(value);
+  return text.replace(/\{(?:(\w+)|\((\w+)\))\}/g, (match, plain?: string, bracketed?: string) => {
+    const value = params?.[plain ?? bracketed ?? ""];
+    if (value === undefined) return match;
+    if (typeof value === "string") return value;
+    return bracketed && value < 0 ? `(${formatNumber(value)})` : formatNumber(value);
   });
 }
 

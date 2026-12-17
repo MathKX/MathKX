@@ -1,0 +1,15 @@
+{
+  "$schema": "../../../schemas/self-check.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.adding-negative-numbers.check",
+  "version": 1,
+  "skill": "numbers.adding-negative-numbers",
+  "title": { "nb": "Pluss og minus med negative tall", "en": "Adding and subtracting negative numbers" },
+  "scope": { "nb": "Legge til og trekke fra et negativt tall, som i 5 + (−3) og 4 − (−2)", "en": "Adding and subtracting a negative number, as in 5 + (−3) and 4 − (−2)" },
+  "questions": [
+    { "definition": "numbers.adding-negative-numbers.add-a-negative", "version": 1, "seed": "1" },
+    { "definition": "numbers.adding-negative-numbers.add-a-negative", "version": 1, "seed": "11" },
+    { "definition": "numbers.adding-negative-numbers.subtract-a-negative", "version": 1, "seed": "5" },
+    { "definition": "numbers.adding-negative-numbers.subtract-a-negative", "version": 1, "seed": "23" }
+  ]
+}

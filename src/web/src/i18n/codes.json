@@ -39,10 +39,28 @@
     "bond.part",
     "bond.offByOne",
     "bond.generic",
+    "sum.correct",
+    "sum.sign",
+    "sum.direction",
+    "sum.droppedSign",
+    "sum.offByOne",
+    "sum.generic",
+    "diff.correct",
+    "diff.sign",
+    "diff.direction",
+    "diff.droppedSign",
+    "diff.offByOne",
+    "diff.generic",
     "invalid.empty",
     "invalid.notAnInteger"
   ],
-  "status": ["correct", "incorrect", "invalid-response", "partially-correct", "review-needed"],
+  "status": [
+    "correct",
+    "incorrect",
+    "invalid-response",
+    "partially-correct",
+    "review-needed"
+  ],
   "outcome": [
     "correctFirst",
     "correctAfterFeedback",
@@ -102,6 +120,13 @@
     "explain.bothSides.solved",
     "explain.tenFrame.show",
     "explain.tenFrame.fill",
-    "explain.tenFrame.solved"
+    "explain.tenFrame.solved",
+    "explain.numberLine.show",
+    "explain.numberLine.plus",
+    "explain.numberLine.minus",
+    "explain.numberLine.plusNegative",
+    "explain.numberLine.minusNegative",
+    "explain.numberLine.solvedSum",
+    "explain.numberLine.solvedDifference"
   ]
 }

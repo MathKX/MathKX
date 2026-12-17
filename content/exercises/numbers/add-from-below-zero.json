@@ -1,0 +1,45 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.negative-numbers.add-from-below-zero",
+  "version": 1,
+  "skill": "numbers.negative-numbers",
+  "source": "generated",
+  "validator": {
+    "name": "integer-sum-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "integer-sum",
+    "version": 1,
+    "parameters": {
+      "first": {
+        "min": -9,
+        "max": -1
+      },
+      "second": {
+        "min": 1,
+        "max": 10
+      },
+      "result": {
+        "min": -8,
+        "max": 9
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "number-line"
+    ],
+    "explanation": [
+      "number-line"
+    ]
+  },
+  "misconceptionCodes": [
+    "sum.sign",
+    "sum.direction",
+    "sum.droppedSign",
+    "sum.offByOne",
+    "sum.generic"
+  ]
+}

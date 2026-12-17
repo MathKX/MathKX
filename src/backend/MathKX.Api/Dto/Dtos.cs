@@ -131,6 +131,12 @@ public sealed record BothSidesStateDto(int LeftBoxes, int RightBoxes, int Left, 
 /// </summary>
 public sealed record BothSidesExplorerDto(string Type, int A, int C, int D, int B, int Groups, int Sides, IReadOnlyList<BothSidesStateDto> States);
 
+/// <summary>One place on the number line (specs/015): how many steps it is from the start, and "left", "right", or "none".</summary>
+public sealed record NumberLineStateDto(int Position, int Steps, string Direction);
+
+/// <summary>The number-line explorer (specs/015 FR-003): the start, and every place from left to right.</summary>
+public sealed record NumberLineExplorerDto(string Type, int Start, IReadOnlyList<NumberLineStateDto> States);
+
 public sealed record LadderEntryDto(string Definition, int Version, LocalizedDto Description);
 
 /// <summary>A skill with its learner-facing name and the keys (<c>id@version</c>) of its definitions (specs/004 contracts/api.md).</summary>

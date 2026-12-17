@@ -215,7 +215,7 @@
   .mkx-math-display { overflow-x: auto; }
   .mkx-math-display math { font-size: 1.15em; }
   .mkx-lesson { max-width: 48rem; padding: clamp(1.25rem, 4vw, 2.5rem); }
-  .mkx-lesson .mkx-explorer, .mkx-lesson .mkx-balance { padding: 1rem; border-radius: 0.75rem; background: var(--ds-color-accent-background-tinted); }
+  .mkx-lesson .mkx-explorer, .mkx-lesson .mkx-balance { margin-block: 1rem; padding: 1rem; border-radius: 0.75rem; background: var(--ds-color-accent-background-tinted); }
   .mkx-example { padding: 1rem; border: 1px solid var(--ds-color-accent-border-subtle); border-inline-start: 0.4rem solid var(--ds-color-accent-base-default); border-radius: 0.75rem; background: var(--ds-color-accent-background-tinted); }
   .mkx-example > * + * { margin-top: 0.75rem; }
   .mkx-table-scroll { overflow-x: auto; max-width: 100%; }
@@ -252,6 +252,21 @@
   .mkx-balance__solved { font-weight: 700; color: var(--ds-color-success-text-default, #06893a); }
   .mkx-balance__controls { display: flex; flex-wrap: wrap; gap: 0.5rem; }
   .mkx-balance figcaption p { margin: 0; }
+  .mkx-line-step { max-width: 32rem; }
+  .mkx-line { display: block; width: 100%; height: auto; overflow: visible; }
+  .mkx-line__axis, .mkx-line__tick { stroke: var(--ds-color-neutral-text-subtle, #555); stroke-width: 2; stroke-linecap: round; }
+  .mkx-line__leader { stroke: var(--ds-color-neutral-border-default, #999); stroke-width: 1.5; stroke-dasharray: 3 3; }
+  .mkx-line__number { font-size: 19px; fill: var(--ds-color-neutral-text-subtle, #555); }
+  .mkx-line__mark { font-size: 22px; font-weight: 700; fill: var(--ds-color-accent-text-default); }
+  .mkx-line__mark--end { fill: var(--ds-color-success-text-default, #06893a); }
+  .mkx-line__hop { fill: none; stroke: var(--ds-color-accent-border-strong); stroke-width: 2; }
+  .mkx-line__start, .mkx-line__arrow { fill: var(--ds-color-accent-base-default); }
+  .mkx-line__end { fill: var(--ds-color-neutral-background-default, #fff); stroke: var(--ds-color-accent-border-strong); stroke-width: 2.5; }
+  @media (forced-colors: active) {
+    .mkx-line__axis, .mkx-line__tick, .mkx-line__leader, .mkx-line__hop, .mkx-line__end { stroke: CanvasText; }
+    .mkx-line__number, .mkx-line__mark, .mkx-line__start, .mkx-line__arrow { fill: CanvasText; }
+    .mkx-line__end { fill: Canvas; }
+  }
   .mkx-explorer .mkx-ten-frame { justify-self: start; }
   .mkx-lesson-footer a { display: inline-flex; align-items: center; min-height: var(--mkx-target); }
   .mkx-lesson-footer { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--ds-color-neutral-border-subtle); font-size: 0.9rem; }

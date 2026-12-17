@@ -1,0 +1,15 @@
+{
+  "$schema": "../../../schemas/self-check.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.negative-numbers.check",
+  "version": 1,
+  "skill": "numbers.negative-numbers",
+  "title": { "nb": "Negative tall", "en": "Negative numbers" },
+  "scope": { "nb": "Regne under null, som i 3 − 5 og −4 + 6", "en": "Calculating below zero, as in 3 − 5 and −4 + 6" },
+  "questions": [
+    { "definition": "numbers.negative-numbers.subtract-to-below-zero", "version": 1, "seed": "1" },
+    { "definition": "numbers.negative-numbers.add-from-below-zero", "version": 1, "seed": "10" },
+    { "definition": "numbers.negative-numbers.add-from-below-zero", "version": 1, "seed": "6" },
+    { "definition": "numbers.negative-numbers.subtract-from-below-zero", "version": 1, "seed": "15" }
+  ]
+}

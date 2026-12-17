@@ -24,6 +24,8 @@ public sealed class IntegerAnswerTests
     [InlineData(" 8 ", 8)]
     [InlineData("08", 8)]
     [InlineData("-3", -3)]
+    [InlineData("−3", -3)] // a minus sign, U+2212 (specs/015 FR-005)
+    [InlineData("–3", -3)] // an en dash, which some keyboards offer
     [InlineData("0", 0)]
     public void Reads_integers_with_whitespace_and_leading_zeros(string text, int expected)
     {
@@ -38,6 +40,9 @@ public sealed class IntegerAnswerTests
     [InlineData("7.5", FeedbackCodes.InvalidNotAnInteger)]
     [InlineData("1 3", FeedbackCodes.InvalidNotAnInteger)]
     [InlineData("+8", FeedbackCodes.InvalidNotAnInteger)]
+    [InlineData("−−3", FeedbackCodes.InvalidNotAnInteger)]
+    [InlineData("− 3", FeedbackCodes.InvalidNotAnInteger)]
+    [InlineData("−", FeedbackCodes.InvalidNotAnInteger)]
     [InlineData("2147483648", FeedbackCodes.InvalidNotAnInteger)] // beyond Int32
     [InlineData("-2147483649", FeedbackCodes.InvalidNotAnInteger)]
     public void Unreadable_input_is_input_guidance_not_a_retry(string text, string code)
