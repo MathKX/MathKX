@@ -564,13 +564,13 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
       await callAs(learnerId, "submitAnswer", `submitAnswer ${originalText}`);
       return record.submit(deliveryId, submissionId, originalText, (identity) => judge(identity, originalText, submissionId));
     },
-    savePracticeState: async (learnerId, baseSeq, state) => {
+    savePracticeState: async (learnerId, baseSeq, state, upToSeq) => {
       await callAs(learnerId, "savePracticeState", `savePracticeState ${state.draft}`);
-      return record.savePractice(baseSeq, state);
+      return record.savePractice(baseSeq, state, upToSeq);
     },
-    saveCheckResume: async (learnerId, runId, baseSeq, resume) => {
+    saveCheckResume: async (learnerId, runId, baseSeq, resume, upToSeq) => {
       await callAs(learnerId, "saveCheckResume", `saveCheckResume ${resume.draft}`);
-      return record.saveResume(runId, baseSeq, resume);
+      return record.saveResume(runId, baseSeq, resume, upToSeq);
     },
     hold: (method) => held.add(method),
     release(method) {

@@ -49,8 +49,8 @@ export interface FakeRecord {
   importGuest(writeId: string, guest: GuestRecordDto): ImportResultDto;
   leaveOut: number;
   submit(deliveryId: string, submissionId: string, originalText: string, judge: (identity: Identity) => Promise<ValidationResponse>): Promise<ValidationResponse>;
-  savePractice(baseSeq: number, state: PracticeStateDto): { seq: number };
-  saveResume(runId: string, baseSeq: number, resume: CheckResumeDto): { seq: number };
+  savePractice(baseSeq: number, state: PracticeStateDto, upToSeq?: number): { seq: number };
+  saveResume(runId: string, baseSeq: number, resume: CheckResumeDto, upToSeq?: number): { seq: number };
 }
 
 export function createFakeRecord(resolve: (identity: Identity) => InstanceDto, ladderOf: (skillId: string) => LadderEntry[]): FakeRecord {
@@ -241,9 +241,9 @@ export function createFakeRecord(resolve: (identity: Identity) => InstanceDto, l
       if (run && event.type === "submission" && (run.switchAt === null || run.position < run.switchAt)) moveOn(run);
       return response;
     },
-    savePractice(baseSeq, state) {
+    savePractice(baseSeq, state, upToSeq = baseSeq) {
       const seq = record.practice?.seq ?? 0;
-      if (baseSeq !== seq) throw new ApiError(409, "stale-state", "Stale.", { seq });
+      if (seq < baseSeq || seq > upToSeq) throw new ApiError(409, "stale-state", "Stale.", { seq });
       const finished = state.session.last?.questions ?? [];
       const named = [...state.session.current, state.currentDeliveryId, state.resumable?.deliveryId, ...finished.map((q) => q.id)].filter((id): id is string => typeof id === "string");
       if (named.some((id) => !record.deliveries.some((d) => d.id === id))) throw refused("unknown-delivery");
@@ -257,12 +257,12 @@ export function createFakeRecord(resolve: (identity: Identity) => InstanceDto, l
       record.practice = { state: structuredClone({ ...state, session: { ...state.session, last: last && { ...last, questions: last.questions.map(counted) } } }), seq: seq + 1 };
       return { seq: seq + 1 };
     },
-    saveResume(runId, baseSeq, resume) {
+    saveResume(runId, baseSeq, resume, upToSeq = baseSeq) {
       const run = record.checkRuns.find((r) => r.id === runId);
       if (!run) throw refused("unknown-run");
       if (isOver(run)) throw refused("run-over");
       if (resume.position !== run.position) throw refused("not-current");
-      if (baseSeq !== run.resumeSeq) throw new ApiError(409, "stale-state", "Stale.", { seq: run.resumeSeq });
+      if (run.resumeSeq < baseSeq || run.resumeSeq > upToSeq) throw new ApiError(409, "stale-state", "Stale.", { seq: run.resumeSeq });
       run.resume = structuredClone(resume);
       return { seq: ++run.resumeSeq };
     },

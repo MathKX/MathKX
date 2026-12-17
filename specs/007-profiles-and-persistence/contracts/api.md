@@ -77,8 +77,8 @@
 | `GET /api/profile/record` | — | The record in the guest record's shape ([data-model.md](../data-model.md), "The record as the app sees it"), with `learnerId`, `practiceStateSeq`, each run's `resumeSeq`, and the validated `shownResult` for practice and for each run's resume |
 | `POST /api/profile/writes` | `{ writes: Write[] }`, at most 50 | 200 `{ applied: writeId[] }`; applied in order, in one transaction; 422 `{ code, writeId }` names the refused write, and nothing in the batch is applied; 400 `invalid-writes` without `writes` or with more than 50 |
 | `POST /api/profile/submissions` | `{ deliveryId, submissionId, originalText }` | 200 `ValidationResponse`, recorded as the delivery's event; a retry with the same `submissionId` returns the stored result; 422 `{ code }` when it is refused |
-| `PUT /api/profile/practice-state` | `{ baseSeq, state }` | 200 `{ seq }` when `baseSeq` is the stored number; otherwise 409 `stale-state` with `{ seq }`, and nothing is kept (R11); 422 `{ code }` when the state is refused |
-| `PUT /api/profile/check-runs/{runId}/resume` | `{ baseSeq, resume }` | As above |
+| `PUT /api/profile/practice-state` | `{ baseSeq, upToSeq?, state }` | 200 `{ seq }` when `baseSeq` is the stored number, or when the stored number is from `baseSeq` to `upToSeq`; otherwise 409 `stale-state` with `{ seq }`, and nothing is kept (R11); 422 `{ code }` when the state is refused |
+| `PUT /api/profile/check-runs/{runId}/resume` | `{ baseSeq, upToSeq?, resume }` | As above |
 | `POST /api/profile/imports` | `{ writeId, guestRecord }` | 200 `{ added, leftOut }`; a retry with the same `writeId` returns the stored answer (R12); 413 `import-too-large`; 400 `invalid-request` for a body that is not JSON; 422 `invalid-write` for a record that is not a guest record, such as one without `deliveries` |
 
 - **What an import counts**: `added` and `leftOut` count practice questions, self-checks, and lesson views. A check counts once, with its questions. An item that an earlier import already added is in neither number, unless the guest has gone on with it since: then it counts as added, or as left out when the profile has gone on with it too.
@@ -128,6 +128,7 @@ A refused request fails again if it is sent again, so the app does not retry it 
 - **`state`** (practice): `{ skillId, ladder: { current, pending }, currentDeliveryId, draft, helpOpen, helpStep, explanationOpen, explanationStep, shownSubmissionId, resumable, session: { current: deliveryId[], last: { finishedAt, questions: { id, repeat, events }[] } } }`. The ladder's entries are content, so the record adds them and the app does not send them.
 - **`resume`** (a check run): `{ position, draft, helpOpen, helpStep, explanationOpen, explanationStep, shownSubmissionId }`. It belongs to the question at `position`, which must be the run's current one. The app never clears it: moving on, finishing, and ending do.
 - **Every delivery a state names** must already be stored, so the app saves a state after the writes it depends on.
+- **`upToSeq`** is sent only by a page that is closing. Its writes and its last save leave at once, on requests of their own, so such a save also waits up to about 3 seconds for a delivery, a run, or a position that has not arrived (R11).
 - **`shownResult`** for a check run is returned in the supported part only, as an answer in the independent part shows no result before the summary (spec 006).
 
 ## Messages (FR-020, FR-037)

@@ -226,8 +226,8 @@ export const practiceApi: PracticeApi = {
     await save<{ applied: string[] }>(learnerId, "POST", "/api/profile/writes", { writes });
   },
   submitAnswer: (learnerId, deliveryId, submissionId, originalText) => save<ValidationResponse>(learnerId, "POST", "/api/profile/submissions", { deliveryId, submissionId, originalText }),
-  savePracticeState: (learnerId, baseSeq, state) => save<{ seq: number }>(learnerId, "PUT", "/api/profile/practice-state", { baseSeq, state }),
-  saveCheckResume: (learnerId, runId, baseSeq, resume) => save<{ seq: number }>(learnerId, "PUT", `/api/profile/check-runs/${encodeURIComponent(runId)}/resume`, { baseSeq, resume }),
+  savePracticeState: (learnerId, baseSeq, state, upToSeq) => save<{ seq: number }>(learnerId, "PUT", "/api/profile/practice-state", { baseSeq, upToSeq, state }),
+  saveCheckResume: (learnerId, runId, baseSeq, resume, upToSeq) => save<{ seq: number }>(learnerId, "PUT", `/api/profile/check-runs/${encodeURIComponent(runId)}/resume`, { baseSeq, upToSeq, resume }),
 };
 
 /** A fresh seed from the platform's cryptographic source: seed selection, not generation; never a secret. */

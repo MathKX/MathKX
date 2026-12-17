@@ -162,10 +162,7 @@ test.describe("a profile on two devices", () => {
     return record.ariaSnapshot();
   }
 
-  /**
-   * The service has the screen as it is here. A page opened before that shows what was saved before it (US2, scenario 5),
-   * and one left while an earlier save is under way can lose the last one, so without this the test would be a race.
-   */
+  /** The service has the screen as it is here: a page opened before that shows what was saved before it (US2, scenario 5). */
   const expectSaved = (page: Page, screen: { draft?: string; helpStep?: number }) =>
     expect.poll(async () => (await (await page.request.get("/api/profile/record")).json()) as object).toMatchObject(screen);
 
@@ -225,11 +222,11 @@ test.describe("a profile on two devices", () => {
       await expect(page.getByTestId("help-panel")).toContainText(/(Steg|Step) 1 /);
       await page.getByTestId("help-next").click();
       await expect(page.getByTestId("help-panel")).toContainText(/(Steg|Step) 2 /);
-      await expectSaved(page, { helpStep: 1 });
-      await page.getByTestId("answer").fill("17"); // saved a second after the last key, so only leaving saves it here
+      // Saved a second after the last key, so only leaving saves it here, with the help's own save perhaps still on its way.
+      await page.getByTestId("answer").fill("17");
       const address = page.url();
       await page.goto("about:blank");
-      await expectSaved(page, { draft: "17" });
+      await expectSaved(page, { helpStep: 1, draft: "17" });
       await page.goto(address);
       await expect(page.getByTestId("answer")).toHaveValue("17");
       const here = await workOf(page, lang);
