@@ -203,7 +203,7 @@ A learner sets up a profile in Norwegian Bokmål with a keyboard and a screen re
 
 - **FR-001**: A profile MUST NOT require or ask for a real name, age, school, email address, or outside account. Its learner ID MUST be generated as `MKX-` and 8 characters from a 31-symbol alphabet without look-alikes (ADR 0006, ADR 0012).
 - **FR-002**: A password MUST be at least 8 characters, of any characters, with no composition rules, and MUST NOT be on the repository's list of common passwords. The rules MUST be shown before the field in both languages. An outside breach service MUST NOT be called (design §1).
-- **FR-003**: Setup MUST have the four steps of User Story 1. Step 1 MUST create only a pending setup, which cannot be signed in to and expires after 24 hours. Confirming step 2 MUST create the profile, attach any guest work, and sign in, all together or not at all (DL-027).
+- **FR-003**: Setup MUST have the four steps of User Story 1, or three without step 3 where no email is offered (FR-039). Step 1 MUST create only a pending setup, which cannot be signed in to and expires after 24 hours. Confirming step 2 MUST create the profile, attach any guest work, and sign in, all together or not at all (DL-027).
 - **FR-004**: The ID reminder MUST hold the learner ID and the sign-in address and never the password. Recovery codes MUST be offered as a separate download, with the warning that the ID and one code are enough to take over the profile (design §2, §4).
 - **FR-005**: Setup MUST state that a profile without its ID and without a recovery code or a verified email cannot be recovered, and that a profile with no sign-in for 3 years is deleted (ADR 0006; DL-042).
 
@@ -230,6 +230,7 @@ A learner sets up a profile in Norwegian Bokmål with a keyboard and a screen re
 - **FR-018**: Adding or changing an email MUST keep a verified address in use until the new address's code succeeds. A pending change MUST be cancellable, a mistyped address MUST be editable on the code screen, and "Continue without email" MUST be offered at every stage (DL-022).
 - **FR-019**: Email codes for verification MUST follow FR-014's rules. A pending change MUST be discarded after 7 days. Removing the address MUST always be allowed, after the learner is told they will lose email recovery (DL-022; design §7).
 - **FR-020**: Profile messages MUST be only verification, recovery, the notice after a reset, and the notice before an inactive profile is deleted. Each MUST carry only the address and, where it needs them, the learner ID and a code. They MUST be sent through a provider that processes them within the EU/EEA (ADR 0013).
+- **FR-039**: A service with no email provider MUST still offer profiles, with everything that does not need email. It MUST NOT ask for or take an address, and setup, recovery, settings, and the privacy notice MUST NOT mention one as possible (owner, 2026-12-17).
 
 **The signed-in record**
 

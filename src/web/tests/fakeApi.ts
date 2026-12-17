@@ -173,6 +173,8 @@ export interface FakeOptions {
    * or signed in as this learner.
    */
   profiles?: "unavailable" | "guest" | { learnerId: string; kept?: boolean };
+  /** The service has no mailer, so there are profiles but no email routes. */
+  noEmail?: boolean;
   /** `setPassword` refuses every password with this rule. */
   passwordRefused?: "too-short" | "too-common";
   /** The first `setPassword` answers `id-taken` with this new ID. */
@@ -235,8 +237,8 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
     profiles === "unavailable"
       ? { profiles: "unavailable", signedIn: false }
       : signedIn
-        ? { profiles: "available", signedIn: true, learnerId: signedIn.learnerId, kept: signedIn.kept, csrf: "token" }
-        : { profiles: "available", signedIn: false, csrf: "token" };
+        ? { profiles: "available", signedIn: true, learnerId: signedIn.learnerId, kept: signedIn.kept, csrf: "token", emailOffered: !options.noEmail }
+        : { profiles: "available", signedIn: false, csrf: "token", emailOffered: !options.noEmail };
   const pairs: Record<string, [number, number]> = { "numbers.addition.within-10": [4, 4], "numbers.addition.crossing-ten": [8, 5], ...options.pairs };
   const calls: string[] = [];
   const skills = options.skills ?? [SKILL, BONDS_SKILL];

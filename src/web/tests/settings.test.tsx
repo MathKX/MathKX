@@ -873,3 +873,11 @@ describe("deleting the profile", () => {
     expect(status()).toBe("");
   });
 });
+
+it("has nothing about an address where the service sends no email (research R8)", async () => {
+  window.localStorage.setItem(LANGUAGE_KEY, "en");
+  render(<App api={createFakeApi({ profiles: { learnerId: ID }, noEmail: true })} initialPath="/settings" />);
+  await screen.findByTestId("devices-count");
+  expect(screen.getByRole("heading", { level: 2, name: "Recovery codes" })).toBeTruthy();
+  expect(screen.getByTestId("settings-page").textContent).not.toMatch(/email/i);
+});

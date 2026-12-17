@@ -112,6 +112,8 @@ export type Mode = "pending" | "unavailable" | "guest" | "profile";
 
 export interface State extends PersistedState {
   mode: Mode;
+  /** Whether the service sends email, so a profile can have a recovery address (specs/007 research R8). */
+  emailOffered: boolean;
   /** The signed-in learner's ID; only in profile mode, and never stored. */
   learnerId: string | null;
   /**
@@ -180,11 +182,12 @@ const initialPersisted: PersistedState = {
 const freshAccount = { check: null, checking: false, notice: null, loadError: false, presenting: false, learnerId: null, signOut: null, everywhere: false, unsaved: 0, recordFailed: false, cover: null, saving: null, endedAt: null, unsure: null, deletion: null, guestWork: null, created: false, leftOut: 0 } satisfies Partial<State>;
 
 /** Before the session has said whose record this is. */
-export const emptyState: State = { ...initialPersisted, ...freshAccount, mode: "pending", kept: false };
+export const emptyState: State = { ...initialPersisted, ...freshAccount, mode: "pending", emailOffered: false, kept: false };
 
 export type Action =
   | { type: "hydrate"; state: PersistedState; kept: boolean }
   | { type: "mode"; mode: "pending" | "unavailable" | "guest" }
+  | { type: "emailOffered"; emailOffered: boolean }
   /** `record`: the learner's, from the service; null when it could not be loaded. */
   | { type: "signedIn"; learnerId: string; record: PersistedState | null; guestWork: GuestWork | null; created: boolean }
   | { type: "createdSeen" }
@@ -427,6 +430,8 @@ export function reducer(state: State, action: Action): State {
       return { ...state, language: action.language };
     case "mode":
       return state.mode === "profile" ? state : { ...state, mode: action.mode };
+    case "emailOffered":
+      return { ...state, emailOffered: action.emailOffered };
     case "signedIn":
       return { ...state, ...initialPersisted, ...(action.record ?? {}), language: state.language, ...freshAccount, mode: "profile", learnerId: action.learnerId, recordFailed: action.record === null, guestWork: action.guestWork, created: action.created || (state.learnerId === action.learnerId && state.created), leftOut: state.learnerId === action.learnerId ? state.leftOut : 0, deletion: state.learnerId === action.learnerId ? state.deletion : null };
     case "createdSeen":
@@ -764,7 +769,7 @@ const failureOf = (call: Promise<void>): Promise<string | null> =>
   );
 
 const persistedOf = (s: State): PersistedState => {
-  const { mode: _mode, learnerId: _learnerId, signOut: _signOut, everywhere: _everywhere, unsaved: _unsaved, recordFailed: _recordFailed, cover: _cover, saving: _saving, endedAt: _endedAt, unsure: _unsure, deletion: _deletion, guestWork: _guestWork, created: _created, leftOut: _leftOut, kept: _kept, checking: _checking, notice: _notice, loadError: _loadError, presenting: _presenting, check: _check, ...persisted } = s;
+  const { mode: _mode, emailOffered: _emailOffered, learnerId: _learnerId, signOut: _signOut, everywhere: _everywhere, unsaved: _unsaved, recordFailed: _recordFailed, cover: _cover, saving: _saving, endedAt: _endedAt, unsure: _unsure, deletion: _deletion, guestWork: _guestWork, created: _created, leftOut: _leftOut, kept: _kept, checking: _checking, notice: _notice, loadError: _loadError, presenting: _presenting, check: _check, ...persisted } = s;
   return persisted;
 };
 
@@ -913,6 +918,7 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
     api.getSession().then(
       (session) => {
         if (!current) return;
+        dispatch({ type: "emailOffered", emailOffered: session.emailOffered === true });
         if (session.profiles === "unavailable") dispatch({ type: "mode", mode: "unavailable" });
         else if (session.signedIn && session.learnerId) void openProfile(session.learnerId);
         else dispatch({ type: "mode", mode: "guest" });
@@ -959,6 +965,7 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
         void api.getSession().then(
           (session) => {
             if (latest.current.mode === "profile") return;
+            dispatch({ type: "emailOffered", emailOffered: session.emailOffered === true });
             if (session.profiles === "available" && session.signedIn && session.learnerId) void openProfile(session.learnerId);
             else dispatch({ type: "mode", mode: session.profiles === "available" ? "guest" : "unavailable" });
           },

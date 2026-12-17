@@ -8,7 +8,7 @@
   - **An existing PostgreSQL server**: MathKX gets its own database and user there. The template creates no server and no network, and does not change the server.
   - **A new server** (`databaseHost = ''`): the smallest tier, in a private network that only the web app reaches. It costs money every month. That it is private cannot be changed later.
 - **Key Vault** holds the database connection and the mail provider's key.
-- **The web app** gets its settings. `profilesEnabled` decides whether they include the database and the mail provider; without them, the service runs in guest mode.
+- **The web app** gets its settings. `profilesEnabled` decides whether they include the database; without it, the service runs in guest mode. The mail provider is optional: without it, profiles have no email.
 - **Logs** are kept 30 days.
 
 The template owns all the web app's settings: one that is added in the portal and not here is removed at the next deployment. It does not manage the App Service plan, the custom domain and its certificate, or the identity that GitHub deploys with.
@@ -71,9 +71,12 @@ az deployment group create -g '<the web app''s resource group>' -p infra/product
 
 `/api/session` must still say `"profiles":"unavailable"`.
 
-Turn profiles on only after the checks in [tasks T100 to T103](../specs/007-profiles-and-persistence/tasks.md): set `profilesEnabled` to true with the mail provider's project and address, and deploy again. The secrets are in the vault now, so the environment variables can be empty. The service migrates the database before it answers. If it does not start, deploy with `profilesEnabled` false: that takes it back to guest mode and keeps the database.
+Turn profiles on only after the checks in [tasks T102 and T103](../specs/007-profiles-and-persistence/tasks.md): set `profilesEnabled` to true, and deploy again. The secrets are in the vault now, so the environment variables can be empty. The service migrates the database before it answers. If it does not start, deploy with `profilesEnabled` false: that takes it back to guest mode and keeps the database.
+
+`/api/session` then says `"profiles":"available"`, and `"emailOffered"` says whether profiles have email.
 
 ## Later
 
+- **Adding email**: put the mail provider's key in the environment, set its project and address, and deploy. `/api/session` must then say `"emailOffered":true`. Do not take email away again: the learners who have added an address would lose that way back in, and could not see or remove the address.
 - **A new password or mail key**: deploy with the new value in the environment, and restart the web app. It otherwise reads a changed secret only within a day. With an existing server, change the password there too.
 - **What-if shows more than will change**: it lists `plan` and `schema` of the log tables as deleted, and some of the web app's settings as created, because the template does not repeat what Azure fills in.

@@ -7,7 +7,7 @@ namespace MathKX.Profiles.Mail;
 /// <summary>Which mailer the service has.</summary>
 public enum MailerKind
 {
-    /// <summary>None: profiles stay off (specs/007 research R6, R8).</summary>
+    /// <summary>None: profiles work without email, and the app offers none (specs/007 research R8).</summary>
     None,
 
     /// <summary>Scaleway Transactional Email, configured under <see cref="ScalewayMailOptions.Section"/>.</summary>
@@ -18,13 +18,19 @@ public enum MailerKind
 }
 
 /// <summary>
-/// Chooses and registers the mailer (specs/007 research R8). Outside Development, profiles stay off unless Scaleway is
-/// configured, so a deployment can never take an address and then send nothing to it.
+/// Chooses and registers the mailer (specs/007 research R8). Without one, the service has no route that takes an address,
+/// so a deployment can never take one and then send nothing to it.
 /// </summary>
 public static class ProfileMailSetup
 {
+    /// <summary>Scaleway when it is configured, and otherwise the outbox in Development and none elsewhere. <c>Mail:Enabled</c> set to false means none everywhere.</summary>
     public static MailerKind Choose(IConfiguration configuration, bool development)
     {
+        if (!configuration.GetValue("Mail:Enabled", true))
+        {
+            return MailerKind.None;
+        }
+
         if (ScalewayOptions(configuration).IsComplete)
         {
             return MailerKind.Scaleway;
@@ -57,8 +63,11 @@ public static class ProfileMailSetup
                 services.AddSingleton(provider => new OutboxMailer(provider.GetRequiredService<ILogger<OutboxMailer>>(), developmentFolder));
                 services.AddSingleton<IProfileMailer>(provider => provider.GetRequiredService<OutboxMailer>());
                 break;
+            case MailerKind.None:
+                services.AddSingleton<IProfileMailer, NoMailer>();
+                break;
             default:
-                throw new ArgumentOutOfRangeException(nameof(kind), kind, "Profiles need a mailer.");
+                throw new ArgumentOutOfRangeException(nameof(kind), kind, "Not a mailer.");
         }
 
         return services;

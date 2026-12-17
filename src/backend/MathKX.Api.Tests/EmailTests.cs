@@ -327,21 +327,58 @@ public sealed class EmailTests(ProfilesApiFactory factory) : IClassFixture<Profi
 }
 
 /// <summary>
-/// Outside Development, profiles stay off until a mailer is configured, so the service never takes an address it cannot
-/// write to (specs/007 research R6, R8).
+/// Outside Development, a service without a mailer has profiles but no email (specs/007 research R8): it says so, has no
+/// route that takes an address, and everything else works.
 /// </summary>
 public sealed class ProfilesWithoutMailerTests(ProfilesWithoutMailerTests.Factory factory) : IClassFixture<ProfilesWithoutMailerTests.Factory>
 {
     [Fact]
-    public async Task A_database_without_a_mailer_leaves_profiles_off()
+    public async Task The_session_says_whether_email_is_offered()
     {
         using var client = factory.CreateProfileClient();
 
-        var session = await client.Http.GetAsync("/api/session");
-        var body = await session.Content.ReadAsStringAsync();
-        Assert.Contains("\"profiles\":\"unavailable\"", body, StringComparison.Ordinal);
-        using var setup = await client.Http.PostAsync("/api/setups", null);
-        Assert.Equal(HttpStatusCode.NotFound, setup.StatusCode);
+        var guest = await client.GetSessionAsync();
+        Assert.Equal("available", guest.GetProperty("profiles").GetString());
+        Assert.False(guest.GetProperty("emailOffered").GetBoolean());
+
+        await client.CreateProfileAsync();
+        Assert.False((await client.GetSessionAsync()).GetProperty("emailOffered").GetBoolean());
+    }
+
+    [Theory]
+    [InlineData("POST", "/api/recovery/email-code")]
+    [InlineData("POST", "/api/recovery/email")]
+    [InlineData("POST", "/api/recovery/forgotten-id")]
+    [InlineData("POST", "/api/profile/email")]
+    [InlineData("POST", "/api/profile/email/verify")]
+    [InlineData("DELETE", "/api/profile/email/pending")]
+    [InlineData("DELETE", "/api/profile/email")]
+    public async Task Every_email_route_answers_404(string method, string path)
+    {
+        using var client = factory.CreateProfileClient();
+        await client.CreateProfileAsync();
+
+        using var response = await client.SendAsync(new HttpMethod(method), path, new { address = EmailSteps.NewAddress(), language = "en" });
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task A_recovery_code_resets_the_password_and_settings_have_no_address()
+    {
+        using var client = factory.CreateProfileClient();
+        var (learnerId, codes) = await client.CreateProfileWithCodesAsync();
+        using var signedOut = await client.SignOutAsync();
+        await client.GetSessionAsync();
+
+        using var reset = await client.PostAsync("/api/recovery/code", new { learnerId, recoveryCode = codes[0], newPassword = "seven quiet lakes", language = "en" });
+        Assert.Equal(HttpStatusCode.NoContent, reset.StatusCode);
+        using var signedIn = await client.SignInAsync(learnerId, "seven quiet lakes");
+        Assert.Equal(HttpStatusCode.OK, signedIn.StatusCode);
+
+        using var settings = await client.SendAsync(HttpMethod.Get, "/api/profile/settings");
+        Assert.Equal(HttpStatusCode.OK, settings.StatusCode);
+        Assert.DoesNotContain("@", await settings.Content.ReadAsStringAsync(), StringComparison.Ordinal);
     }
 
     public sealed class Factory : ProfilesApiFactory

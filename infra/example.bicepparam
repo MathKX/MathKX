@@ -10,6 +10,7 @@ param logWorkspaceName = 'my-workspace'
 param databaseHost = 'my-server.postgres.database.azure.com'
 
 param profilesEnabled = false
+// Both empty: profiles without email. Fill them in only when the mail provider's key is in the vault.
 param mailProjectId = ''
 param mailFromAddress = ''
 

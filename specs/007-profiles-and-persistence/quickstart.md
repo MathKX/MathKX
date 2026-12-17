@@ -20,7 +20,8 @@ How to run the feature locally and prove it works. Contracts: [api.md](contracts
   ```
 
 - **Mail**: development uses the in-memory `OutboxMailer` (R8). In the Development environment only, each message is also written as a file to `src/backend/MathKX.Api/.dev-mail/`, which git ignores, so you can read a code there. The console says only that a message was written: no code or address appears in it or in a log.
-- **Outside Development**, profiles stay off until Scaleway Transactional Email is configured too: `Mail:Scaleway:SecretKey`, `Mail:Scaleway:ProjectId`, and `Mail:Scaleway:FromAddress` (and optionally `Region`, `fr-par` by default, and `FromName`). Messages leave after the answer, so a slow mail service never holds up a request.
+- **Without email**: start the service with `--Mail:Enabled=false` to see the app as it is where there is no mail provider (R8).
+- **Outside Development**, profiles have no email until Scaleway Transactional Email is configured: `Mail:Scaleway:SecretKey`, `Mail:Scaleway:ProjectId`, and `Mail:Scaleway:FromAddress` (and optionally `Region`, `fr-par` by default, and `FromName`). Messages leave after the answer, so a slow mail service never holds up a request.
 
 ## Run
 

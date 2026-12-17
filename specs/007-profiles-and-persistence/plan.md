@@ -24,7 +24,7 @@ F9 adds a profile that keeps a learner's work on the server, with no personal de
   - **Expiry** is enforced when read, and an hourly sweep deletes what has expired (R9).
   - **Email** goes through an EU provider behind an interface (R8).
   - **Bicep** describes the database and Key Vault (R15).
-  - **Profiles stay off** until a database and a mailer are configured, so each slice can merge and deploy safely (R6).
+  - **Profiles stay off** until a database is configured, so each slice can merge and deploy safely (R6).
 
 Generation, validation, outcome derivation, and the identity rule do not change. The guest experience does not change, apart from the new "Create a profile" and "Sign in".
 
@@ -126,7 +126,7 @@ src/backend/
 │   │   SessionLifetime.cs, RetentionRules.cs, ImportMerge.cs, FailureThrottle.cs     # pure, no I/O
 │   ├── Storage/ProfilesDbContext.cs, Profile.cs, *Row.cs, Migrations/
 │   ├── Record/RecordWriter.cs, RecordReader.cs, GuestImporter.cs   # writes, the record, the import (uses MathKX.Domain)
-│   ├── Mail/IProfileMailer.cs, ScalewayMailer.cs, OutboxMailer.cs, Templates/
+│   ├── Mail/IProfileMailer.cs, ScalewayMailer.cs, OutboxMailer.cs, NoMailer.cs, Templates/
 │   ├── Retention/RetentionSweep.cs, RetentionSweeper.cs   # one sweep; the hosted service
 │   └── Resources/common-passwords.txt               # SecLists, MIT, filtered (R13)
 ├── MathKX.Profiles.Tests/                           # NEW: rules, and stores against PostgreSQL
@@ -176,7 +176,7 @@ Each slice is one pull request with its tests, reviewed and merged on its own. P
 | 6 | **Email**: the mailer, verification, change and removal, reset by email code, forgotten ID, the reset notice; setup's step 3 | US1 scenario 6; US3 scenarios 2 to 4; US5 scenarios 1, 2; FR-014, FR-015, FR-018 to FR-020 | SC-002 for email codes |
 | 7 | **Deletion, export, retention**: delete with grace, export, the hourly sweep, the inactivity notice | US5 scenarios 6, 7; FR-031 to FR-033 | Retention tests with a fake clock; cascade test |
 | 8 | **Privacy and polish**: the privacy notice, the log-privacy test, keyboard and screen-reader passes, `e2e/profiles.spec.ts` in both languages | US6; FR-034 to FR-038 | SC-001 and SC-008 by e2e; the log test |
-| 9 | **Production** (the owner's steps): confirm the mail provider's agreement and create its account; deploy `infra/main.bicep`; confirm Always On and the tier; set the Key Vault references; turn profiles on | R8, R9, R15 | Health and a production walkthrough recorded |
+| 9 | **Production** (the owner's steps): deploy `infra/main.bicep`; confirm Always On and the tier; set the Key Vault references; turn profiles on | R8, R9, R15 | Health and a production walkthrough recorded |
 
 **The setup observation**: the spec leaves Draft only after the three-person observation (SC-009; design §11). It was to come before slice 2's screens. On 2026-12-16 the owner approved the prototype's setup, so the screens are built first and the iPad part is held in production; the findings can still change setup's wording. The owner arranges it, since it involves people, and the findings are recorded in `docs/reviews/walkthroughs/`.
 
@@ -187,7 +187,7 @@ The release gates stay as the milestone-two close-out lists them. In particular,
 Complete; see [research.md](research.md). No `NEEDS CLARIFICATION` remains. The spec's three facts to confirm are confirmed or handed to the owner:
 - **The iteration count**: confirmed at 220,000 (R2).
 - **Backup retention**: confirmed at 7 days by default (R9).
-- **The email provider**: Scaleway recommended; the owner confirms its agreement before use (R8).
+- **The email provider**: Scaleway recommended; the owner confirms its agreement before use. Profiles can open without one (R8).
 
 ## Phase 1: Design
 

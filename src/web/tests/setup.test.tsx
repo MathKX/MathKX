@@ -636,3 +636,21 @@ describe("throughout setup", () => {
     }
   });
 });
+
+describe("setup where the service sends no email (research R8)", () => {
+  it("has three steps, and none of them mentions an address that could be added", async () => {
+    const { api, user } = await open({ noEmail: true });
+    expect(screen.getByRole("heading", { level: 1, name: "Step 1 of 3 Choose a password" })).toBeTruthy();
+    await choosePassword(user);
+
+    await screen.findByTestId("setup-step-2");
+    expect(screen.getByTestId("setup-honest").textContent).toBe("The profile cannot be recovered if you lose the ID, or if you lose both the password and the codes. Keep them safe.");
+    expect(screen.getByTestId("setup-page").textContent).not.toMatch(/email/i);
+    await confirm(user);
+
+    const done = await screen.findByRole("heading", { level: 1, name: "Step 3 of 3 Your profile is ready" });
+    expect(document.activeElement).toBe(done);
+    expect(screen.getByTestId("setup-page").textContent).not.toMatch(/email/i);
+    expect(api.calls.filter((call) => /email|settings/i.test(call))).toEqual([]);
+  });
+});
