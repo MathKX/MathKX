@@ -2,8 +2,10 @@
 import { useEffect, useRef, useState } from "react";
 import { Alert, Button, Heading, Paragraph } from "@digdir/designsystemet-react";
 import { translate, type Lang } from "../i18n";
+import { movedOnInApp } from "../router";
 import type { GuestWork } from "../state/guestWork";
 import { useStore } from "../state/store";
+import { focusPage } from "./focusPage";
 
 /** "5 questions, 1 check, and 2 lessons". */
 export function amountOfWork(lang: Lang, work: GuestWork): string {
@@ -23,7 +25,10 @@ export function ImportPrompt() {
   const panel = useRef<HTMLDivElement>(null);
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<"too-large" | "failed" | null>(null);
-  useEffect(() => panel.current?.focus(), []);
+  useEffect(() => {
+    panel.current?.focus();
+    return movedOnInApp; // the page comes after the answer, also when the app was opened with the question
+  }, []);
   if (!state.guestWork) return null;
 
   const add = async () => {
@@ -82,7 +87,7 @@ export function LeftOutStatus() {
       {state.leftOut === 0 ? null : (
         <Alert data-color="info" data-size="sm" className="mkx-saving">
           <Paragraph>{translate(lang, state.leftOut === 1 ? "guestWork.leftOutOne" : "guestWork.leftOutMany", { n: state.leftOut })}</Paragraph>
-          <Button type="button" variant="tertiary" data-size="sm" className="mkx-target" onClick={dismissLeftOut} data-testid="left-out-dismiss">
+          <Button type="button" variant="tertiary" data-size="sm" className="mkx-target" onClick={() => (focusPage(), dismissLeftOut())} data-testid="left-out-dismiss">
             {translate(lang, "guestWork.close")}
           </Button>
         </Alert>

@@ -270,6 +270,7 @@ export const en = {
     add: "Add it to the profile",
     adding: "Adding…",
     dontAdd: "Don't add it",
+    tag: "Guest work",
     later: "Decide later",
     questionsOne: "1 question",
     questionsMany: "{n} questions",

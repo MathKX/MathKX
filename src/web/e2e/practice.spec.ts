@@ -50,7 +50,10 @@ test.describe("practice flow", () => {
     await page.getByTestId("toggle-help").click();
     const before = await page.getByTestId("exercise-shell").ariaSnapshot();
     expect(before).not.toMatch(new RegExp(`(^|\\D)${sum}(\\D|$)`));
-    for (let i = 0; i < 4; i++) await page.getByTestId("help-next").click();
+    for (const step of [1, 2, 3, 4]) {
+      await page.getByTestId("help-next").click(); // ignored while the step before is on its way
+      await expect(page.getByTestId("help-panel")).toContainText(new RegExp(`(Steg|Step) ${step} `));
+    }
     await expect(page.getByTestId("help-revealed")).toBeVisible();
     const after = await page.getByTestId("exercise-shell").ariaSnapshot();
     expect(after).toMatch(new RegExp(`(^|\\D)${sum}(\\D|$)`));

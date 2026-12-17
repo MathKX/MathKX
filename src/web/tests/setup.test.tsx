@@ -78,8 +78,8 @@ describe("step 1, choosing a password", () => {
     const id = await screen.findByTestId("setup-id");
     expect(id.textContent).toContain(ID);
     expect(id.textContent).toContain("The ID is not secret");
-    const rules = screen.getByTestId("setup-rules");
-    expect(rules.textContent).toContain("at least 8 characters");
+    const rules = screen.getByText(/at least 8 characters/);
+    expect(screen.getByLabelText("Password").getAttribute("aria-describedby")?.split(" ")).toContain(rules.id); // read with the field
     expect(isBefore(id, rules)).toBe(true);
     expect(isBefore(rules, screen.getByLabelText("Password"))).toBe(true);
     expect(document.activeElement).toBe(screen.getByRole("heading", { level: 1, name: "Step 1 of 4 Choose a password" }));
@@ -173,6 +173,7 @@ describe("step 1, choosing a password", () => {
     await user.click(screen.getByTestId("setup-ask-again"));
     expect((await screen.findByTestId("setup-id")).textContent).toContain(ID);
     expect(screen.queryByTestId("setup-not-offered")).toBeNull();
+    expect(document.activeElement).toBe(screen.getByTestId("setup-step-1")); // the pressed button is gone
   });
 
   it("keeps what is typed when the service does not answer", async () => {

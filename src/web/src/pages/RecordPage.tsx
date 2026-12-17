@@ -168,7 +168,7 @@ export function RecordPage({ api = practiceApi }: { api?: PracticeApi }) {
                             {formatDate(lang, q.delivery.startedAt)}
                             {q.derived.submissions.length > 0 ? <> · {translate(lang, "record.answers", { answers: q.derived.submissions.map((s) => s.value).join(", ") })}</> : null}
                           </span>
-                          {q.tags.length > 0 || q.repeat ? (
+                          {q.tags.length > 0 || q.repeat || q.delivery.provenance === "guest-import" ? (
                             <ul className="mkx-tags">
                               {q.tags.map((tag) => (
                                 <li key={tag} className="mkx-tag" data-testid="record-tag">
@@ -178,6 +178,11 @@ export function RecordPage({ api = practiceApi }: { api?: PracticeApi }) {
                               {q.repeat ? (
                                 <li className="mkx-tag" data-testid="record-tag">
                                   {translate(lang, q.repeat === "requested" ? "progress.repeatRequestedTag" : "progress.repeatTag")}
+                                </li>
+                              ) : null}
+                              {q.delivery.provenance === "guest-import" ? (
+                                <li className="mkx-tag" data-testid="record-tag">
+                                  {translate(lang, "guestWork.tag")}
                                 </li>
                               ) : null}
                             </ul>

@@ -290,9 +290,18 @@ describe("a signed-in learner's record", () => {
     const user = open(api, "/record");
     await screen.findByTestId("record-failed");
     expect(screen.queryByTestId("record-empty")).toBeNull(); // not as if there were no work
+    const notice = screen.getByRole("alert");
+    expect(document.activeElement).toBe(notice);
+
+    const asked = api.calls.filter((call) => call === "getRecord").length;
+    await user.click(screen.getByTestId("record-failed-retry"));
+    await waitFor(() => expect(api.calls.filter((call) => call === "getRecord").length).toBeGreaterThan(asked));
+    await waitFor(() => expect(document.activeElement).toBe(notice)); // it did not help, and the button had lost the focus
+
     api.fail.clear();
     await user.click(screen.getByTestId("record-failed-retry"));
     await screen.findByTestId("record-summary");
+    expect(document.activeElement).toBe(screen.getByRole("heading", { level: 1 }));
   });
 
   it("is never another learner's, when another tab signed them in before it was tried again", async () => {
@@ -425,6 +434,7 @@ describe("a check in a profile", () => {
     await atPosition(2);
     expect((await answerField()).value).toBe("");
     await user.click(screen.getByTestId("saving-dismiss"));
+    expect(document.activeElement?.tagName).toBe("H1"); // the pressed button is gone
     expect(screen.getByTestId("saving-status").textContent).toBe("");
     await user.type(await answerField(), "9");
     await user.click(screen.getByTestId("check-save"));

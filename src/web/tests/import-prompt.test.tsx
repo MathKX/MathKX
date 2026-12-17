@@ -119,6 +119,7 @@ describe("signing in with guest work in the browser", () => {
     await user.click(screen.getByText("My work"));
     expect(await screen.findAllByTestId("record-item")).toHaveLength(2);
     expect(api.record.deliveries.map((d) => d.provenance)).toEqual(["guest-import", "guest-import"]);
+    for (const item of screen.getAllByTestId("record-item")) expect(within(item).getByText("Guest work")).toBeTruthy();
   });
 
   it("says how many could not be added, until that is read", async () => {
@@ -132,6 +133,7 @@ describe("signing in with guest work in the browser", () => {
     expect((await screen.findByTestId("left-out-status")).textContent).toContain("1 thing from this browser could not be added to the profile.");
     await user.click(screen.getByTestId("left-out-dismiss"));
     expect(screen.getByTestId("left-out-status").textContent).toBe("");
+    expect(document.activeElement).toBe(screen.getByRole("heading", { level: 1 })); // the pressed button is gone
   });
 
   it("removes it from the browser when the learner does not add it", async () => {

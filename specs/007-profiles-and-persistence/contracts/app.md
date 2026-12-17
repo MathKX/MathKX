@@ -36,8 +36,7 @@
 1. **Choose a password.** The screen opens with `POST /api/setups`, which stores nothing (R13). In this order, it shows:
    - the learner ID, copyable;
    - "The ID is not secret…";
-   - the password rules;
-   - the password field, and the password once more, with "Show the password". Two that differ are the second field's error, and nothing is sent.
+   - the password field, with the password rules as its description, and the password once more, with "Show the password". Two that differ are the second field's error, and nothing is sent.
 
    It links to the privacy notice and to sign-in.
 
@@ -65,7 +64,7 @@
 
 The ID, the password, and the codes are only in the page's own state, never in the browser's storage or the address. A learner who is signed in already does not get setup: its address shows the lessons.
 
-Focus moves to each step's heading. Errors are announced in a live region, and take the focus: at the field when one is to blame, and otherwise at the message above the form (FR-038). The same holds for sign-in, recovery, and settings.
+Focus moves to each step's heading. Errors are announced in a live region, and take the focus: at the field when one is to blame, and otherwise at the message above the form (FR-038). The same holds for sign-in, recovery, and settings. A notice that stands in place of a page takes the focus too, and takes it again when trying again did not help. When a notice above the page is closed, the page's heading takes the focus.
 
 ## Signed in (US2)
 
@@ -78,6 +77,7 @@ Focus moves to each step's heading. Errors are announced in a live region, and t
 ## Guest work on sign-in (US4)
 
 - **The prompt**: after a sign-in, if the guest record has work, a dialog says how much and offers "Add it to the profile" or "Don't add it". It has no default button, and Escape does nothing (FR-028). It stands in place of the page, so no practice starts behind it, and it says that the work may be someone else's on a shared device.
+- **The mark**: in "My work", each question that came from guest work has the tag "Guest work".
 - **Add**: `POST /api/profile/imports`, then remove the guest record, then reload the record. If anything was left out, one sentence says how many.
 - **Don't add**: remove the guest record.
 - **Too large**: the guest record stays, and the dialog says so. "Add it to the profile" is then gone.
