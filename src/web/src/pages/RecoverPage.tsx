@@ -139,6 +139,7 @@ function ByEmail(typed: Typed) {
   });
   return (
     <>
+      <Failure text={sending.failure} lang={lang} />
       <form
         onSubmit={(event) => {
           event.preventDefault();
@@ -160,7 +161,6 @@ function ByEmail(typed: Typed) {
           )}
         </div>
       </form>
-      <Failure text={sending.failure} lang={lang} />
       {sending.sent ? <Said data-testid="recover-sent">{translate(lang, "recover.codeSent")}</Said> : null}
       {open ? <EmailedCode key={sending.times} {...typed} autoFocus={!sending.sent} /> : null}
     </>
@@ -181,6 +181,7 @@ function ByAddress(typed: Typed) {
   });
   return (
     <>
+      <Failure text={sending.failure} lang={lang} />
       <form
         onSubmit={(event) => {
           event.preventDefault();
@@ -210,7 +211,6 @@ function ByAddress(typed: Typed) {
           </Button>
         </div>
       </form>
-      <Failure text={sending.failure} lang={lang} />
       {sending.sent ? (
         <Said data-testid="recover-sent">
           <Paragraph>{translate(lang, "recover.idsSent")}</Paragraph>

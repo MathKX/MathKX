@@ -222,6 +222,26 @@ describe("a forgotten password, with a code by email", () => {
     expect((screen.getByLabelText("Code from the email") as HTMLInputElement).value).toBe(EMAIL_CODE);
   });
 
+  it.each([
+    ["recover-way-email", "recover-id", ID, "sendResetCode", "recover-send-code"],
+    ["recover-way-forgotten", "recover-address", ADDRESS, "sendForgottenIds", "recover-send-ids"],
+  ] as const)("says before the form that nothing was sent, so the next Tab is at its field (%s)", async (way, field, value, call, button) => {
+    const { api, user } = await openRecover();
+    await user.click(screen.getByTestId(way));
+    await user.type(screen.getByTestId(field), value);
+    api.fail.add(call);
+
+    await user.click(screen.getByTestId(button));
+
+    const error = await screen.findByTestId("recover-error");
+    expect(document.activeElement?.contains(error)).toBe(true);
+    expect(document.activeElement?.getAttribute("role")).toBe("alert");
+    await user.tab();
+    expect(document.activeElement).toBe(screen.getByTestId(field));
+    await user.tab();
+    expect(document.activeElement).toBe(screen.getByTestId(button));
+  });
+
   it("takes a code that came earlier without sending another, which would stop it", async () => {
     const { api, user } = await openEmailWay();
     await user.type(screen.getByLabelText("Your ID"), ID);

@@ -2,6 +2,7 @@
 // a second device (SC-001, SC-003), everything by keyboard (SC-008), nothing left after signing out (SC-005), and the
 // touch targets (FR-038). They need profiles on; see README.md.
 import { readdir, readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { tabToControl } from "./focus";
@@ -49,7 +50,15 @@ const TEXT = {
   },
 } as const;
 
+/**
+ * The folder where the service writes its messages in Development (R8). These tests make profiles and ask for messages, so
+ * at another service (MATHKX_E2E_URL) they run only when its folder is named too.
+ */
+const MAIL = process.env.MATHKX_E2E_MAIL ?? (process.env.MATHKX_E2E_URL ? undefined : fileURLToPath(new URL("../../backend/MathKX.Api/.dev-mail/", import.meta.url)));
+
 test.beforeEach(async ({ request }) => {
+  test.skip(!process.env.CI && !MAIL, "set MATHKX_E2E_MAIL to the .dev-mail folder of the service at MATHKX_E2E_URL");
+  expect(MAIL, "MATHKX_E2E_MAIL").toBeTruthy();
   const session = (await (await request.get("/api/session")).json()) as { profiles: string };
   // On a contributor's machine these wait for a database. In CI there is one, so there they never pass by not running.
   test.skip(!process.env.CI && session.profiles !== "available", "profiles are off: set ConnectionStrings__Profiles");
@@ -102,17 +111,15 @@ async function operands(page: Page) {
   return { a: Number(match[1]), b: Number(match[2]) };
 }
 
-const MAIL = fileURLToPath(new URL("../../backend/MathKX.Api/.dev-mail/", import.meta.url));
-
-/** The code in the message to this address, from the folder where the service in Development writes its messages (R8). */
+/** The code in the message to this address. */
 async function codeSentTo(address: string): Promise<string> {
   let code: string | undefined;
   await expect
     .poll(
       async () => {
-        const names = (await readdir(MAIL).catch((): string[] => [])).sort().reverse();
+        const names = (await readdir(MAIL!).catch((): string[] => [])).sort().reverse();
         for (const name of names) {
-          const message = await readFile(MAIL + name, "utf8");
+          const message = await readFile(join(MAIL!, name), "utf8");
           if (message.startsWith(`To: ${address}\n`)) return (code = /: (\d{6})\s/.exec(message)?.[1]);
         }
         return undefined;
@@ -144,6 +151,12 @@ test.describe("a profile on two devices", () => {
     await expect(record.getByTestId("record-item").nth(1)).toHaveAttribute("data-outcome", "correctWithVisualHelp");
     await expect(record.getByTestId("lesson-viewed").first()).toContainText(TEXT[lang].lessonViewed);
     await expect(record.getByTestId("check-run-text")).toHaveText(TEXT[lang].unfinished);
+    // The links to a skill's checks load on their own, so one device could have them in the snapshot and the other not.
+    const checks = (await (await page.request.get("/api/checks")).json()) as { skill: string }[];
+    for (const group of await record.getByTestId("skill-group").all()) {
+      const skill = await group.getAttribute("data-skill");
+      await expect(group.getByTestId(/^check-entry-/)).toHaveCount(checks.filter((check) => check.skill === skill).length);
+    }
     return record.ariaSnapshot();
   }
 
@@ -326,7 +339,10 @@ test.describe("by keyboard only", () => {
 });
 
 test.describe("signing out", () => {
-  /** Where any of these can still be read, in the page or in what the browser keeps for the site. */
+  /**
+   * Where any of these can still be read, in the page or in what the browser keeps for the site. The app has no database or
+   * cache there, so one that turns up is named as well: what it holds is not looked at here.
+   */
   const leftIn = (page: Page, secrets: readonly string[]) =>
     page.evaluate(async (values) => {
       const places: Record<string, string> = {
@@ -337,10 +353,10 @@ test.describe("signing out", () => {
         localStorage: JSON.stringify({ ...window.localStorage }),
         sessionStorage: JSON.stringify({ ...window.sessionStorage }),
         cookies: document.cookie,
-        databases: JSON.stringify(await indexedDB.databases()),
-        caches: JSON.stringify(await caches.keys()),
       };
-      return Object.entries(places).flatMap(([place, text]) => values.filter((value) => text.toUpperCase().includes(value.toUpperCase())).map((value) => `${value} in ${place}`));
+      const stores = [...(await indexedDB.databases()).map(({ name }) => `database ${name}`), ...(await caches.keys()).map((name) => `cache ${name}`)];
+      const found = Object.entries(places).flatMap(([place, text]) => values.filter((value) => text.toUpperCase().includes(value.toUpperCase())).map((value) => `${value} in ${place}`));
+      return [...found, ...stores];
     }, secrets);
 
   for (const lang of LANGS) {
@@ -409,31 +425,38 @@ test.describe("touch targets", () => {
       }),
     );
 
-  test("4. every control on the profile's screens is at least 44 by 44", async ({ page }) => {
-    const expectTargets = async (where: string, shown: string) => {
+  /** In both languages on the same page, since either can have the shorter text. It ends in Norwegian. */
+  const expectTargets = async (page: Page, where: string, shown: string) => {
+    await expect(page.getByTestId(shown)).toBeVisible();
+    for (const lang of ["en", "nb"] as const) {
+      await page.getByTestId(`lang-${lang}`).click();
+      await expect(page.locator("html")).toHaveAttribute("lang", lang);
       await expect(page.getByTestId(shown)).toBeVisible();
-      expect(await tooSmall(page), where).toEqual([]);
-    };
-    const lang = "nb"; // the longer texts
+      expect(await tooSmall(page), `${where} (${lang})`).toEqual([]);
+    }
+  };
 
-    await page.goto("/privacy");
-    await expectTargets("the privacy notice", "account-bar");
+  test("4. every control on the profile's screens is at least 44 by 44", async ({ page }) => {
+    const lang = "nb";
+
+    await openIn(page, lang, "/privacy");
+    await expectTargets(page, "the privacy notice", "account-bar");
     await account(page).getByRole("link", { name: TEXT[lang].create }).click();
-    await expectTargets("setup, step 1", "setup-next");
+    await expectTargets(page, "setup, step 1", "setup-next");
     const { learnerId } = await createProfile(page, lang);
-    await expectTargets("setup, step 3", "email-without");
+    await expectTargets(page, "setup, step 3", "email-without");
     const email = uniqueAddress();
     await page.getByTestId("email-address").fill(email);
     await page.getByTestId("email-send").click();
-    await expectTargets("a code to type", "email-cancel");
+    await expectTargets(page, "a code to type", "email-cancel");
     await page.getByTestId("email-code").fill(await codeSentTo(email));
     await page.getByTestId("email-verify").click();
-    await expectTargets("setup, step 4", "setup-practise");
+    await expectTargets(page, "setup, step 4", "setup-practise");
 
     await page.goto("/settings");
-    await expectTargets("settings", "email-remove");
+    await expectTargets(page, "settings", "email-remove");
     await page.getByTestId("email-change").click();
-    await expectTargets("a new address", "email-edit-cancel");
+    await expectTargets(page, "a new address", "email-edit-cancel");
     await page.getByTestId("email-edit-cancel").click();
     await page.getByTestId("email-remove").click();
     await page.getByTestId("delete-open").click();
@@ -441,24 +464,24 @@ test.describe("touch targets", () => {
     await page.getByTestId("codes-submit").click();
     await expect(page.getByTestId("email-remove-panel")).toBeVisible();
     await expect(page.getByTestId("delete-panel")).toBeVisible();
-    await expectTargets("what settings asks before it changes something", "recovery-codes-done");
+    await expectTargets(page, "what settings asks before it changes something", "recovery-codes-done");
 
     // As a guest again, with work to take into the profile.
     await page.getByTestId("sign-out").click();
     await account(page).getByRole("link", { name: TEXT[lang].signIn }).click();
-    await expectTargets("sign-in", "sign-in-forgot");
+    await expectTargets(page, "sign-in", "sign-in-forgot");
     await page.getByTestId("sign-in-forgot").click();
     await page.getByTestId("recover-neither").click();
-    await expectTargets("recovery with a code", "recover-new");
+    await expectTargets(page, "recovery with a code", "recover-new");
     await page.getByTestId("recover-way-email").check();
     await page.getByTestId("recover-have-code").click();
-    await expectTargets("recovery by email", "recover-email-code");
+    await expectTargets(page, "recovery by email", "recover-email-code");
     await page.getByTestId("recover-way-forgotten").check();
-    await expectTargets("a forgotten ID", "recover-send-ids");
+    await expectTargets(page, "a forgotten ID", "recover-send-ids");
     await page.goto(LESSON);
     await expect(page.getByTestId("lesson-content")).toBeVisible();
     await signIn(page, lang, learnerId, PASSWORD);
-    await expectTargets("guest work to add", "import-discard");
+    await expectTargets(page, "guest work to add", "import-discard");
   });
 
   test("5. setup's second step too", async ({ page }) => {
@@ -467,7 +490,6 @@ test.describe("touch targets", () => {
     await page.getByTestId("setup-password-again").fill(PASSWORD);
     await page.getByTestId("setup-next").click();
     await expect(step(page, 2)).toBeFocused(); // also when the app was opened at this address, where no link was followed
-    await expect(page.getByTestId("setup-confirm")).toBeVisible();
-    expect(await tooSmall(page)).toEqual([]);
+    await expectTargets(page, "setup, step 2", "setup-confirm");
   });
 });
