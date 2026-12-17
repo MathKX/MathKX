@@ -153,6 +153,7 @@ async function checkTranslation(file, parsed, { folder, data, practiceKeys, regi
       }
       if (!d.attributes.id) error("example directive needs an id attribute", { ...at, field: "directive example" });
       else if (exampleIds.has(d.attributes.id)) error(`example id ${d.attributes.id} is used twice`, { ...at, field });
+      else if (anchors.has(d.attributes.id)) error(`example id ${d.attributes.id} is already a heading's anchor`, { ...at, field });
       else exampleIds.add(d.attributes.id);
       if (!d.attributes.title || d.attributes.title.trim() === "") error("example directive needs a non-empty title", { ...at, field });
     }

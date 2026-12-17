@@ -208,6 +208,8 @@ RELATIONS["integer-difference"] = integerRelation("−", (a, b) => a - b);
 
 /** The fraction figures draw 2 to 12 parts (specs/016 FR-005), and so do the generators. */
 const PARTS = [2, 12];
+/** The figures draw these many parts, also for a question that lists no representation. */
+const undrawable = (parts) => (parts >= PARTS[0] && parts <= PARTS[1] ? undefined : `a fraction needs ${range(...PARTS)} parts, but has ${parts}`);
 const integers = (form, values) => {
   for (const [name, value] of Object.entries(values)) if (!Number.isInteger(value)) return `${form} needs ${name} as an integer`;
   return undefined;
@@ -226,7 +228,7 @@ RELATIONS["fraction-part"] = {
     return `no number of coloured parts within ${range(...box.coloured)} is at least 1 and less than a number of parts within ${range(...box.parts)}`;
   },
   unsolvable({ a, b }) {
-    return integers("a fraction picture", { a, b }) ?? (a >= 1 && a < b ? undefined : `a fraction picture needs a from 1 to b − 1, but a is ${a} and b is ${b}`);
+    return integers("a fraction picture", { a, b }) ?? (a >= 1 && a < b ? undefined : `a fraction picture needs a from 1 to b − 1, but a is ${a} and b is ${b}`) ?? undrawable(b);
   },
 };
 
@@ -256,7 +258,7 @@ RELATIONS["equal-fraction"] = {
     if (!(a >= 1 && a < b)) return `a/b = ?/c needs a from 1 to b − 1, but a is ${a} and b is ${b}`;
     if (!(c >= 2) || b === c || (b % c !== 0 && c % b !== 0)) return `a/b = ?/c needs two different denominators where one is a multiple of the other, but b is ${b} and c is ${c}`;
     if ((a * c) % b !== 0) return `a/b = ?/c needs a whole number above the line, but ${a}/${b} = ?/${c} gives ${a * c}/${b}`;
-    return undefined;
+    return undrawable(b) ?? undrawable(c);
   },
 };
 
@@ -273,7 +275,7 @@ function fractionRelation(form, allowed, needs) {
       return `no number of parts within ${range(...box.parts)} is at least ${PARTS[0]}`;
     },
     unsolvable({ a, b, c }) {
-      return integers(form, { a, b, c }) ?? (allowed(a, b, c) ? undefined : `${form} needs ${needs}, but a is ${a}, b is ${b}, and c is ${c}`);
+      return integers(form, { a, b, c }) ?? (allowed(a, b, c) ? undefined : `${form} needs ${needs}, but a is ${a}, b is ${b}, and c is ${c}`) ?? undrawable(c);
     },
   };
 }

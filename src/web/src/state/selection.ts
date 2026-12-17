@@ -1,7 +1,7 @@
 // Choosing a question the learner did not choose (specs/005 contracts/selection.md): avoid the variation's last
 // eight questions, in either order, using the variation's pool. Pure functions; the store calls them from load().
-import type { PoolDto } from "../api/types";
-import type { Delivery } from "./observations";
+import type { PoolDto, QuestionForm } from "../api/types";
+import type { Delivery, ShownQuestion } from "./observations";
 
 /** How many recent deliveries of a variation a new question avoids (addendum §D). */
 export const WINDOW = 8;
@@ -9,10 +9,14 @@ export const WINDOW = 8;
 /**
  * A question's two numbers regardless of order: `3 + 7` and `7 + 3` are the same question to a learner. A third number
  * (specs/011) tells `2x + 3 = 11` from `2x + 1 = 11`, and a fourth (specs/012) tells `4x + 1 = 2x + 9` from
- * `3x + 1 = x + 9`, so each is part of the key when present.
+ * `3x + 1 = x + 9`, so each is part of the key when present. `1/5 + 2/5` and `2/5 + 1/5` are one question again
+ * (specs/016), while `5/8 − 2/8` has only one order.
  */
-export const pairKey = (a: number, b: number, c?: number, d?: number) =>
-  d !== undefined ? `${a}x+${c ?? 0}=${d}x+${b}` : c !== undefined ? `${a}x+${c}=${b}` : a <= b ? `${a}+${b}` : `${b}+${a}`;
+export const pairKey = (a: number, b: number, c?: number, d?: number, form?: QuestionForm) =>
+  form === "fraction-sum" ? `${Math.min(a, b)}/${c}+${Math.max(a, b)}/${c}` : d !== undefined ? `${a}x+${c ?? 0}=${d}x+${b}` : c !== undefined ? `${a}x+${c}=${b}` : a <= b ? `${a}+${b}` : `${b}+${a}`;
+
+/** The key of a question as shown or recorded. */
+export const questionKey = (q: ShownQuestion) => pairKey(q.a, q.b, q.c, q.d, q.form);
 
 /** The last eight deliveries of one variation, oldest first, by start time and then record order, whatever their outcome. */
 export function recentWindow(deliveries: Delivery[], definitionId: string, version: number): Delivery[] {
@@ -33,9 +37,9 @@ export type Choice =
  * Keeps the first draw when it is not recent; otherwise picks, at `seed mod n`, one of the `n` pool questions outside
  * the window (in pool order); when there are none, the pool is exhausted for now and the first draw repeats.
  */
-export function choose(firstDraw: { seed: string | null; a: number; b: number; c?: number | undefined; d?: number | undefined }, window: Set<string>, pool: PoolDto["questions"]): Choice {
-  if (!window.has(pairKey(firstDraw.a, firstDraw.b, firstDraw.c, firstDraw.d))) return { kind: "fresh" };
-  const outside = pool.filter((q) => !window.has(pairKey(q.a, q.b, q.c, q.d)));
+export function choose(firstDraw: ShownQuestion & { seed: string | null }, window: Set<string>, pool: PoolDto["questions"]): Choice {
+  if (!window.has(questionKey(firstDraw))) return { kind: "fresh" };
+  const outside = pool.filter((q) => !window.has(questionKey({ ...q, form: firstDraw.form })));
   if (outside.length === 0) return { kind: "exhausted" };
   const index = Number(BigInt(firstDraw.seed ?? "0") % BigInt(outside.length));
   const chosen = outside[index]!;

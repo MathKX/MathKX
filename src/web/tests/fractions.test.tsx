@@ -52,6 +52,10 @@ describe("a fraction in a text", () => {
     render(<p data-testid="text"><FractionText text="Riktig. 1/2 = 3/6, ikke 5/77 eller -3/4." lang="nb" /></p>);
     expect(seen(screen.getByTestId("text"))).toBe("Riktig. 1/2 = 3/6, ikke 5/77 eller −3/4.");
     expect(heard(screen.getByTestId("text"))).toBe("Riktig. 1 halv = 3 seksdeler, ikke 5 delt på 77 eller minus 3 firedeler.");
+    cleanup();
+    render(<p data-testid="text"><FractionText text="Ditt svar: 3 / 4, 3⁄4, –1 ⁄ 4, 7" lang="nb" /></p>);
+    expect(seen(screen.getByTestId("text"))).toBe("Ditt svar: 3 / 4, 3⁄4, –1 ⁄ 4, 7");
+    expect(heard(screen.getByTestId("text"))).toBe("Ditt svar: 3 firedeler, 3 firedeler, minus 1 firedel, 7");
     expect([fractionWords("en", 1, 4), fractionWords("en", 3, 4), fractionWords("en", "?", 6), fractionWords("en", 2, 2)]).toEqual(["1 quarter", "3 quarters", "how many sixths", "2 halves"]);
   });
 });
@@ -119,6 +123,7 @@ describe("practice", () => {
     const user = await practise(ADD);
     expect(screen.getByTestId("prompt-spoken").textContent).toBe("2 sjudeler pluss 3 sjudeler. Hva blir det?");
     expect((await answer(user, "5/14")).textContent).toContain("Delene blir ikke mindre");
+    expect(seen(await answer(user, "5"))).toContain("Uten nevner teller 5 hele, ikke deler. Hver del er 1/7 av en hel.");
     expect(seen(await answer(user, "5/7"))).toContain("Riktig. 2/7 + 3/7 = 5/7.");
     await user.click(screen.getByTestId("toggle-help"));
     const panel = await screen.findByTestId("help-panel");

@@ -3,7 +3,8 @@
 // "3/4" may be read as a date or as "3 slash 4".
 import { translate, type Lang } from "../../i18n";
 
-const FRACTION = /([-−]?\d+|\?)\/(\d+)/g;
+/** With the signs, spaces, and fraction slash the service accepts too, because a check's summary repeats the learner's own text. */
+const FRACTION = /([-−–]?\d+|\?)\s*[/⁄]\s*(\d+)/g;
 /** A number the learner wrote with a hyphen gets a minus sign, as every other number has (specs/015 FR-007). */
 const HYPHEN = /(^|\s)-(?=\d)/g;
 const NAMED = { from: 2, to: 12 };
@@ -16,7 +17,7 @@ export function fractionWords(lang: Lang, top: string | number, bottom: string |
   const n = Number(bottom);
   if (n < NAMED.from || n > NAMED.to) return translate(lang, "fraction.over", { top, bottom });
   if (top === "?") return translate(lang, "fraction.howMany", { parts: partsName(lang, n, false) });
-  const negative = /^[-−]/.test(String(top));
+  const negative = /^[-−–]/.test(String(top));
   const size = negative ? String(top).slice(1) : String(top);
   return `${negative ? translate(lang, "practice.spokenNegative", { n: size }) : size} ${partsName(lang, n, Number(size) === 1)}`;
 }

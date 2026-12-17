@@ -44,7 +44,8 @@ public sealed class FractionAnswerValidator : IAnswerValidator
     public static FractionAnswerValidator Sum() => new("fraction-sum-answer", QuestionForms.FractionSum, "fsum", q => ((long)q.A + q.B, Parts(q)), (q, p, d) =>
         d is null ? "count"
         : p == (long)q.A + q.B && d == 2L * Parts(q) ? "denominators"
-        : d == Parts(q) && p == Math.Abs((long)q.A - q.B) ? "operation"
+        // Subtracted in the order shown, or the smaller from the larger.
+        : d == Parts(q) && (p == (long)q.A - q.B || p == Math.Abs((long)q.A - q.B)) ? "operation"
         : d == Parts(q) && Math.Abs(p - q.A - q.B) == 1 ? "offByOne"
         : "generic");
 

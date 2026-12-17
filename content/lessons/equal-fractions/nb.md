@@ -18,7 +18,7 @@ $$\frac{1}{2} = \frac{2}{4}$$
 
 Når du deler hver del i 2, får du dobbelt så mange deler, og dobbelt så mange av dem er farget. Derfor kan du **gange telleren og nevneren med det samme tallet**. Det kalles å **utvide** brøken.
 
-:::example{title="Eksempel: to tredeler som tolvdeler" id="more"}
+:::example{title="Eksempel: to tredeler som tolvdeler" id="twelfths"}
 1. Nevneren skal bli 12. Da må 3 ganges med 4.
 2. Telleren må ganges med det samme tallet, så 2 ganges også med 4.
 

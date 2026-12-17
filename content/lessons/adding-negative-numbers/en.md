@@ -45,7 +45,7 @@ $$4 − (−2) = 4 + 2 = 6$$
 
 You use the same two rules when you start below zero.
 
-:::example{title="Worked example: −2 − (−5)" id="both"}
+:::example{title="Worked example: −2 − (−5)" id="two-negatives"}
 1. You are subtracting a negative number. That is the same as adding 5.
 2. Start at $−2$ and move 5 steps right. You land on 3.
 

@@ -154,7 +154,7 @@ function checkValidationArtifact(file, validation, validator, validatorKey, diag
     if (key !== "answer") diagnostics.error(file, `unexpected key ${key} for validator ${validatorKey}`, { field: "instance.validation", expected: "answer only" });
   }
   const answer = validation.answer;
-  if (artifact.type === "fraction" && !/^\d+(?:\/0*[1-9]\d*)?$/.test(answer)) {
+  if (artifact.type === "fraction" && !(typeof answer === "string" && /^\d+(?:\/0*[1-9]\d*)?$/.test(answer))) {
     diagnostics.error(file, `expected a fraction for validator ${validatorKey}`, { field: "instance.validation.answer", expected: 'text such as "3/4"' });
   }
   if (artifact.type === "integer") {

@@ -71,7 +71,7 @@ Interactive elements are container directives: an opening line `:::name{attr="va
 | Directive | Attributes | Body | Translated? |
 | --- | --- | --- | --- |
 | `:::visual{type="…" …}` | `type`: a registered component; then the component's own attributes (section 5) | empty | no attribute is translated; all must be identical in both languages |
-| `:::example{title="…" id="…"}` | `title`: non-empty, written in that language; `id`: unique in the file, shared by both languages | Markdown, may contain mathematics and lists | `title` only |
+| `:::example{title="…" id="…"}` | `title`: non-empty, written in that language; `id`: unique in the file, heading anchors included, shared by both languages | Markdown, may contain mathematics and lists | `title` only |
 | `:::practice{definition="…" version="…"}` | `definition` and `version` of an exercise definition that is listed in `lesson.json` `practice` | empty | no |
 
 Unknown directive names and unknown or out-of-range attributes are reported with the registered set.
@@ -133,7 +133,7 @@ Fractions (specs/016) have five forms, each with a validator named after it, suc
 | `fraction-sum` | $\frac{a}{c} + \frac{b}{c}$, at most 1 | `fraction-sum@1`: `parts` for $c$ | `fraction-parts` | `fsum.`: `count`, `denominators`, `operation`, `offByOne`, `generic` |
 | `fraction-difference` | $\frac{a}{c} − \frac{b}{c}$, above 0 | `fraction-difference@1`: `parts` for $c$ | `fraction-parts` | `fdiff.`: `count`, `operation`, `offByOne`, `generic` |
 
-Every denominator is from 2 to 12. `equal-fraction` asks for a whole number; the others ask for a fraction, which the learner writes as `3/4`, and every equivalent fraction is correct. A fixed task gives `a`, `b`, and `c` where the form has one, and writes its answer as text: `"validation": { "answer": "3/4" }`. `content/exercises/numbers/read-a-bar.json` is the reference.
+Every denominator is from 2 to 12, also in a fixed task. `equal-fraction` asks for a whole number; the others ask for a fraction, which the learner writes as `3/4`, and every equivalent fraction is correct. A fixed task gives `a`, `b`, and `c` where the form has one, and writes its answer as text: `"validation": { "answer": "3/4" }`. `content/exercises/numbers/read-a-bar.json` is the reference.
 
 `fraction-explorer` (`parts` 2–12) lets the learner choose the number of parts and colour them, with the same number on a line from 0 to 1. `equal-fractions-explorer` (`a`, `b`, with $\frac{a}{b}$ between 0 and 1 and $b$ at most 6) cuts every part into more pieces. `equal-fraction`, `fraction-sum`, and `fraction-difference` (`a`, `b`, `c`) step through one question. A practice question passes through the lesson gate when the lesson has a fraction explorer and the question is a picture, or when the lesson writes the question with its result or passes both fractions in a visual. Write fractions in lessons as `\frac{3}{4}`.
 

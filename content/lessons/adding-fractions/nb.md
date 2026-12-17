@@ -37,7 +37,7 @@ $$\frac{5}{8} − \frac{2}{8} = \frac{3}{8}$$
 
 Noen ganger kan svaret skrives med færre deler. Begge skrivemåtene er riktige, for de er samme tall.
 
-:::example{title="Eksempel: en firedel pluss en firedel" id="simplify"}
+:::example{title="Eksempel: en firedel pluss en firedel" id="quarters"}
 1. Legg sammen tellerne og behold nevneren. Det blir 2 firedeler.
 2. Både 2 og 4 kan deles på 2, så 2 firedeler er det samme som en halv.
 

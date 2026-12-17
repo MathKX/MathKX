@@ -18,7 +18,7 @@ $$\frac{1}{2} = \frac{2}{4}$$
 
 When you cut each part into 2, you get twice as many parts, and twice as many of them are coloured. That is why you can **multiply the numerator and the denominator by the same number**.
 
-:::example{title="Worked example: two thirds as twelfths" id="more"}
+:::example{title="Worked example: two thirds as twelfths" id="twelfths"}
 1. The denominator must become 12. So 3 must be multiplied by 4.
 2. The numerator must be multiplied by the same number, so 2 is also multiplied by 4.
 

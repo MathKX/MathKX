@@ -732,6 +732,14 @@ test("checks front matter keys", async (t) => {
   expectFailure(f.run(), /en\.md front matter: missing objective \(a non-empty string\)/, /en\.md front matter: unexpected key author \(title and objective only\)/);
 });
 
+test("rejects an example id that is a heading's anchor", async (t) => {
+  const f = await fixture(t);
+  await f.pilot();
+  const example = '\n:::example{title="X" id="why"}\nText.\n:::\n';
+  await f.lesson("my-lesson", { en: EN + example, nb: NB + example });
+  expectFailure(f.run(), /en\.md:\d+ directive example\{id="why"\}: example id why is already a heading's anchor/);
+});
+
 test("requires anchors on section headings and rejects duplicates", async (t) => {
   const f = await fixture(t);
   await f.pilot();
@@ -1250,6 +1258,9 @@ test("accepts a fixed fraction question with its answer written as a fraction", 
   expectPass(f.run());
   const g = await fixture(t);
   await addFractions(g, "bar", fixedAs({ a: 3, b: 4 }, "3/0"));
+  const h = await fixture(t);
+  await addFractions(h, "bar", fixedAs({ a: 3, b: 4 }, ["3/4"]));
+  expectFailure(h.run(), /instance\.validation\.answer: expected a fraction for validator/);
   expectFailure(g.run(), /instance\.validation\.answer: expected a fraction for validator fraction-part-answer@1 \(text such as "3\/4"\)/);
 });
 
@@ -1272,6 +1283,9 @@ test("rejects a fixed fraction question without an answer of its kind", async (t
     ["equal", { a: 1, b: 2 }, 3, /a\/b = \?\/c needs c as an integer/],
     ["equal", { a: 1, b: 4, c: 6 }, 3, /needs two different denominators where one is a multiple of the other, but b is 4 and c is 6/],
     ["equal", { a: 1, b: 4, c: 2 }, 3, /needs a whole number above the line, but 1\/4 = \?\/2 gives 2\/4/],
+    ["bar", { a: 1, b: 13 }, "1/13", /a fraction needs 2–12 parts, but has 13/],
+    ["equal", { a: 1, b: 2, c: 14 }, 7, /a fraction needs 2–12 parts, but has 14/],
+    ["subtract", { a: 5, b: 2, c: 13 }, "3/13", /a fraction needs 2–12 parts, but has 13/],
     ["add", { a: 3, b: 3, c: 5 }, "6/5", /needs a and b of at least 1 with a \+ b at most c, but a is 3, b is 3, and c is 5/],
     ["subtract", { a: 2, b: 2, c: 5 }, "0", /needs b of at least 1, a greater than b, and a at most c, but a is 2, b is 2, and c is 5/],
   ];

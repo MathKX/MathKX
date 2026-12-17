@@ -37,7 +37,7 @@ $$\frac{5}{8} − \frac{2}{8} = \frac{3}{8}$$
 
 Sometimes the answer can be written with fewer parts. Both ways of writing it are correct, because they are the same number.
 
-:::example{title="Worked example: one quarter plus one quarter" id="simplify"}
+:::example{title="Worked example: one quarter plus one quarter" id="quarters"}
 1. Add the numerators and keep the denominator. That makes 2 quarters.
 2. Both 2 and 4 can be divided by 2, so 2 quarters is the same as one half.
 
