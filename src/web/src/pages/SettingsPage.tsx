@@ -1,5 +1,5 @@
 // A signed-in learner's settings (specs/007 contracts/app.md "Settings"; US5, FR-011 to FR-013, FR-018): the recovery
-// address, recovery codes, the password, the signed-in devices, "Download my work" (FR-033), and "Delete my profile" (FR-031).
+// address where the service sends email (research R8), recovery codes, the password, the signed-in devices, "Download my work" (FR-033), and "Delete my profile" (FR-031).
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Alert, Button, Heading, Paragraph } from "@digdir/designsystemet-react";
 import type { ProfileSettingsDto } from "../api/types";
@@ -39,7 +39,7 @@ export function SettingsPage() {
   return (
     <section className="mkx-prose mkx-settings" data-testid="settings-page">
       <PageHeading>{translate(lang, "settings.title")}</PageHeading>
-      <EmailSection lang={lang} email={typeof settings === "string" ? settings : settings.email} onChanged={load} />
+      {state.emailOffered ? <EmailSection lang={lang} email={typeof settings === "string" ? settings : settings.email} onChanged={load} /> : null}
       <RecoveryCodesSection lang={lang} />
       <PasswordSection lang={lang} onChanged={load} />
       <DevicesSection lang={lang} settings={settings} onRetry={load} />

@@ -22,7 +22,7 @@ param appInsightsName string
 @description('The existing Log Analytics workspace behind it.')
 param logWorkspaceName string
 
-@description('Whether the service gets the database and the mail provider. While false, both exist but the service runs in guest mode (research R6).')
+@description('Whether the service gets the database, and the mail provider if there is one. While false, the service runs in guest mode (research R6).')
 param profilesEnabled bool = false
 
 @description('The host name of an existing PostgreSQL flexible server to use, with the database that existing-server.sql makes. The server is not managed here. Empty means that a new server is created, which costs money every month.')
@@ -36,7 +36,7 @@ param databasePassword string = ''
 @secure()
 param mailSecretKey string = ''
 
-@description('The mail provider\'s project.')
+@description('The mail provider\'s project. Without it or the address below, profiles have no email (research R8).')
 param mailProjectId string = ''
 
 @description('The address messages are sent from, on a domain checked with the mail provider.')
@@ -49,6 +49,7 @@ var databaseName = 'mathkx'
 var connectionSecretName = 'profiles-connection'
 var mailSecretName = 'mail-secret-key'
 var logDays = 30
+var sendsMail = profilesEnabled && !empty(mailProjectId) && !empty(mailFromAddress)
 
 // ---- For a new server only. The network: the server has no address on the internet, and the web app reaches it from its
 // own subnet.
@@ -208,12 +209,16 @@ resource settings 'Microsoft.Web/sites/config@2024-04-01' = {
     profilesEnabled
       ? {
           ConnectionStrings__Profiles: '@Microsoft.KeyVault(VaultName=${vault.name};SecretName=${connectionSecretName})'
-          Mail__Scaleway__SecretKey: '@Microsoft.KeyVault(VaultName=${vault.name};SecretName=${mailSecretName})'
-          Mail__Scaleway__ProjectId: mailProjectId
-          Mail__Scaleway__FromAddress: mailFromAddress
           // App Service ends TLS and forwards over http: without this, the anti-forgery cookie fails, and every client
           // shares one address in the throttling (research R5).
           Proxy__TrustForwardedHeaders: 'true'
+        }
+      : {},
+    sendsMail
+      ? {
+          Mail__Scaleway__SecretKey: '@Microsoft.KeyVault(VaultName=${vault.name};SecretName=${mailSecretName})'
+          Mail__Scaleway__ProjectId: mailProjectId
+          Mail__Scaleway__FromAddress: mailFromAddress
         }
       : {}
   )

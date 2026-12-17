@@ -190,7 +190,8 @@ public sealed record PoolQuestionDto(
 // Profiles (specs/007 contracts/api.md). Learner IDs, passwords, and codes travel in JSON bodies only (FR-035).
 
 /// <summary>The answer of <c>GET /api/session</c>.</summary>
-public sealed record SessionDto(string Profiles, bool SignedIn, string? LearnerId = null, bool? Kept = null, string? Csrf = null);
+/// <param name="EmailOffered">Whether a profile can have an email address here; absent when there are no profiles.</param>
+public sealed record SessionDto(string Profiles, bool SignedIn, string? LearnerId = null, bool? Kept = null, string? Csrf = null, bool? EmailOffered = null);
 
 public sealed record SignInRequestDto(string? LearnerId, string? Password, bool Keep);
 

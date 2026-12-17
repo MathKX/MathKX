@@ -22,6 +22,7 @@ public sealed class ProfilesOnTests(ProfilesApiFactory factory) : IClassFixture<
         Assert.Contains(response.Headers.GetValues("Set-Cookie"), cookie => cookie.StartsWith("__Host-mkx-csrf=", StringComparison.Ordinal));
         using var body = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
         Assert.Equal("available", body.RootElement.GetProperty("profiles").GetString());
+        Assert.True(body.RootElement.GetProperty("emailOffered").GetBoolean());
         Assert.False(body.RootElement.GetProperty("signedIn").GetBoolean());
 
         Assert.Empty(await factory.ReadAsync(db => db.Database.GetPendingMigrationsAsync()));

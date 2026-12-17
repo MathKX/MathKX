@@ -262,6 +262,8 @@ export interface SessionDto {
   kept?: boolean;
   /** The anti-forgery token for this identity; absent when profiles are unavailable. */
   csrf?: string;
+  /** Whether a profile can have a recovery address here; absent when profiles are unavailable. Without it, the service has no email route. */
+  emailOffered?: boolean;
 }
 
 /** Step 1 of setup: the ID the learner will get, and the offer that holds it. */

@@ -9,6 +9,7 @@
 - **Anti-forgery**: every state-changing request below needs `X-MathKX-CSRF` with the token from `GET /api/session`. Without it, the answer is 400 `csrf` (R4). The token belongs to the identity that fetched it, so the app fetches `GET /api/session` again after every sign-in, setup confirmation, sign-out, and 401, before it sends anything else.
 - **Signed-in routes** (`/api/profile/*`): without a live session, the answer is 401 `signed-out`.
 - **Profiles off**: without a database, every route here except `GET /api/session` answers 404 (R6).
+- **No email**: without a mailer, every route under `/api/profile/email`, and `/api/recovery/email-code`, `/email`, and `/forgotten-id`, answers 404 (R8).
 - **Throttled routes** answer 429 `too-many-tries` (R5).
 - **Guest routes are unchanged**: `/api/validations`, instances, steps, and the others. They set no cookie and store nothing (FR-027).
 
@@ -16,7 +17,7 @@
 
 | Route | Body | Answer |
 | --- | --- | --- |
-| `GET /api/session` | — | `{ profiles: "available" \| "unavailable", signedIn, learnerId?, kept?, csrf }` |
+| `GET /api/session` | — | `{ profiles: "available" \| "unavailable", signedIn, learnerId?, kept?, csrf, emailOffered }`; `emailOffered` is whether a profile can have an email address (R8), and with profiles off there is neither that nor `csrf` |
 | `POST /api/session` | `{ learnerId, password, keep }` | 200 with the session cookie and `{ learnerId, cancelledDeletion }`; 401 `no-match` for a wrong ID or password alike (FR-006); 429 |
 | `DELETE /api/session` | — | 204; deletes this session's row and expires the cookie (FR-010) |
 | `POST /api/profile/sessions/end-all` | — | 204; deletes every session, this one included (FR-011) |

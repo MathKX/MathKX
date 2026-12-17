@@ -8,17 +8,21 @@ namespace MathKX.Api.Endpoints;
 /// <summary>
 /// A forgotten password or ID (specs/007 contracts/api.md, "Recovery"; FR-013 to FR-017). Mapped only when profiles are
 /// on (R6). The routes that send a message answer 202 whatever happened, so they never tell whether a profile or an
-/// address exists (FR-014, FR-015).
+/// address exists (FR-014, FR-015). Without a mailer (R8), only a recovery code can reset a password.
 /// </summary>
 public static class RecoveryEndpoints
 {
-    public static IEndpointRouteBuilder MapRecovery(this IEndpointRouteBuilder app)
+    public static IEndpointRouteBuilder MapRecovery(this IEndpointRouteBuilder app, bool emailOffered)
     {
         var recovery = app.MapGroup("/api/recovery").UsesSession().AddEndpointFilter<RequireCsrf>();
         recovery.MapPost("/code", ResetByCode);
-        recovery.MapPost("/email-code", SendResetCode);
-        recovery.MapPost("/email", ResetByEmail);
-        recovery.MapPost("/forgotten-id", SendForgottenIds);
+        if (emailOffered)
+        {
+            recovery.MapPost("/email-code", SendResetCode);
+            recovery.MapPost("/email", ResetByEmail);
+            recovery.MapPost("/forgotten-id", SendForgottenIds);
+        }
+
         return app;
     }
 

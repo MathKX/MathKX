@@ -380,3 +380,18 @@ describe("another way to recover", () => {
     expect((screen.getByLabelText("New password") as HTMLInputElement).value).toBe(NEW_PASSWORD);
   });
 });
+
+describe("where the service sends no email (research R8)", () => {
+  it("offers the recovery code alone, and the plain truth without one", async () => {
+    const { user } = await openRecover(createFakeApi({ profiles: "guest", noEmail: true }));
+    expect(screen.queryAllByRole("radio")).toEqual([]);
+    expect(screen.getByText("With your ID and a recovery code, you can make a new password.")).toBeTruthy();
+
+    await user.click(screen.getByText("I don't have the ID or the code"));
+    expect(screen.getByText(/It takes both the ID and a recovery code/)).toBeTruthy();
+    expect(screen.getByTestId("recover-page").textContent).not.toMatch(/email/i);
+
+    await send(user);
+    await screen.findByTestId("recover-done");
+  });
+});

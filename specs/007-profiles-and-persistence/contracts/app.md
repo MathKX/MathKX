@@ -12,6 +12,7 @@
 | `profiles: "available"`, not signed in | Guest | As above, with "Create a profile" and "Sign in" in the app bar |
 | Signed in | Profile | `GET /api/profile/record`, in memory only; changes through the write queue (R11) |
 
+- **`emailOffered: false`** (R8): setup has three steps, without the one for the address, and everything marked "with email" below is left out.
 - **Profile mode** writes nothing about the profile to `localStorage`, `sessionStorage`, IndexedDB, or the page's URL (FR-010, SC-005).
 - **Signing out** first waits for the queue (R11): up to 5 seconds for it to empty, then, if writes remain, a dialog says how many changes are not saved and offers "Try again" and "Sign out anyway". Then it ends the session, dispatches `clear`, empties the queue, and navigates to `/`.
 - **A sign-out the service does not confirm** is never shown as one. The record is hidden, and the app says the learner is still signed in and offers "Try again". On a shared device, the cookie would otherwise sign the next learner in.
@@ -56,11 +57,11 @@
    - **Another tab added to the guest work meanwhile**: nothing is removed, and the prompt below asks about it.
    - **No answer**: the profile may have been made. If `GET /api/session` says this learner is signed in, the guest work is sent once more as an import, which adds nothing twice and says what was left out, and setup goes on. If that import fails too, the work stays in the browser and the prompt below asks about it. If nobody is signed in, the learner tries again. A 404 `setup-expired` then does not tell whether the profile was made, so the screen says that it does not know, and offers both sign-in and a new start.
    - **The setup waited too long** (404 `setup-expired` on a first try): it starts again at step 1 and says why.
-3. **Recovery email (optional).** An address field, "Send code", and "Continue without email".
+3. **Recovery email (optional, with email).** An address field, "Send code", and "Continue without email".
    - After sending: the code field, "Send a new code", and "Change the address", which edits the address on the code screen (FR-018).
    - Three wrong codes: "Send a new code" is the way on.
    - "Continue without email" is there at every stage, and goes on only once no address waits for its code on the service, also when it cannot be read whether one does.
-4. **Done.** Signed in, with the confirmed address or where to add one later, "Practise", and "Go to My work".
+4. **Done.** Signed in, with the confirmed address or where to add one later (with email), "Practise", and "Go to My work".
 
 The ID, the password, and the codes are only in the page's own state, never in the browser's storage or the address. A learner who is signed in already does not get setup: its address shows the lessons.
 
@@ -88,18 +89,18 @@ Focus moves to each step's heading. Errors are announced in a live region, and t
 
 ## Recovery (US3)
 
-The page asks "What do you have?" and shows one way at a time. The ID and the new password stay when the learner changes the way.
+With email, the page asks "What do you have?" and shows one way at a time. The ID and the new password stay when the learner changes the way. Without it, the recovery code is the only way, and the last choice below is "I don't have the ID or the code".
 
 - **By recovery code**: the ID, the code, and a new password, then "Sign in with your new password". Without an answer, the app says that the password may have been changed, because only the answer may be lost.
-- **By email code**: the ID, "Send a code", the code, and a new password. "I have a code already" opens the code field without sending, because a new code stops the old one.
-- **A confirmed address, but not the ID**: the address, then "If this address is on a profile, we have sent it a message.", and the fields for the ID and the code in that message, and a new password.
+- **By email code** (with email): the ID, "Send a code", the code, and a new password. "I have a code already" opens the code field without sending, because a new code stops the old one.
+- **A confirmed address, but not the ID** (with email): the address, then "If this address is on a profile, we have sent it a message.", and the fields for the ID and the code in that message, and a new password.
 - **What the service does not tell**: it answers the same to an empty ID and to half an address as to a real one, so the app asks for these before it sends.
 - **"I have none of these"**: the honest sentence and "Create a new profile". Nothing suggests that support can help (FR-017).
 
 ## Settings (US5)
 
 Each change asks for the password where the spec says so, and confirms before anything irreversible:
-- **The email**: the confirmed address, and one that waits for its code with "Confirm", "Send a new code", "Change the address", and "Keep the old address", or "Continue without email" when there is no old one (FR-018). The page shows what the service last said, and loads it again after each change and after one that had no answer.
+- **The email** (with email): the confirmed address, and one that waits for its code with "Confirm", "Send a new code", "Change the address", and "Keep the old address", or "Continue without email" when there is no old one (FR-018). The page shows what the service last said, and loads it again after each change and after one that had no answer.
 - **Removing the email**: says email recovery will be lost, before confirming.
 - **New recovery codes**: shows them once, with the download. The file has the warning but not the ID, which is the other half of what it takes.
 - **Password**: the current one and a new one. This device stays signed in.
@@ -114,7 +115,7 @@ Each change asks for the password where the spec says so, and confirms before an
 
 ## The privacy notice (FR-034)
 
-The notice is a page of dictionary sections in both languages. It covers the six points of US6, scenario 4, and names the email provider the owner confirms (R8). It is linked from setup's step 1 and from the footer on every page. It also says what the browser itself keeps.
+The notice is a page of dictionary sections in both languages. It covers the six points of US6, scenario 4, and names the email provider the owner confirms (R8). It is linked from setup's step 1 and from the footer on every page. It also says what the browser itself keeps. Without email, it says nothing about addresses, codes sent by email, or a provider.
 
 The notice comes with profiles: where they are unavailable, there is no footer, and `/privacy` shows the lessons. The owner's check of the notice (T102) is before profiles are turned on.
 

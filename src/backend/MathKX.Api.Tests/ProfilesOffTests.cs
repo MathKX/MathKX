@@ -25,6 +25,7 @@ public abstract class ProfilesOffTests(GuestApiFactory factory)
         Assert.Equal("unavailable", body.RootElement.GetProperty("profiles").GetString());
         Assert.False(body.RootElement.GetProperty("signedIn").GetBoolean());
         Assert.False(body.RootElement.TryGetProperty("learnerId", out _));
+        Assert.False(body.RootElement.TryGetProperty("emailOffered", out _));
     }
 
     [Theory]

@@ -8,9 +8,9 @@ import { en } from "../src/i18n/en";
 import { LANGUAGE_KEY } from "../src/state/storage";
 import { createFakeApi, type FakeOptions } from "./fakeApi";
 
-async function open(path: string, profiles: FakeOptions["profiles"] = "guest", language = "en") {
+async function open(path: string, profiles: FakeOptions["profiles"] = "guest", language = "en", noEmail = false) {
   window.localStorage.setItem(LANGUAGE_KEY, language);
-  render(<App api={createFakeApi({ profiles })} initialPath={path} />);
+  render(<App api={createFakeApi({ profiles, noEmail })} initialPath={path} />);
   return userEvent.setup();
 }
 
@@ -43,10 +43,22 @@ describe("the privacy notice", () => {
     for (const [section, says] of POINTS[language]!) expect(screen.getByTestId(`privacy-${section}`).textContent).toMatch(says);
   });
 
-  it("shows every text it has", async () => {
+  it("shows every text it has, those for a service without email only there", async () => {
     await open("/privacy");
     const page = await screen.findByTestId("privacy-page");
-    for (const [key, text] of Object.entries(en.privacy)) expect(page.textContent, key).toContain(text);
+    for (const [key, text] of Object.entries(en.privacy)) if (!key.endsWith("NoEmail")) expect(page.textContent, key).toContain(text);
+    expect(page.textContent).not.toContain(en.privacy.keptLogsNoEmail);
+  });
+
+  it.each([
+    ["en", /email|15 minutes/i, /logs are deleted after 30 days/, /3 years, your profile is deleted/],
+    ["nb", /e-post|15 minutter/i, /logger blir slettet etter 30 dager/, /3 år, blir profilen slettet/],
+  ])("says nothing about email where the service sends none, in %s", async (language, email, logs, inactive) => {
+    await open("/privacy", "guest", language, true);
+    const page = await screen.findByTestId("privacy-page");
+    expect(page.textContent).not.toMatch(email);
+    expect(page.textContent).toMatch(logs);
+    expect(page.textContent).toMatch(inactive);
   });
 
   it("is reached from the footer, for a guest and for a signed-in learner, with the focus at its heading", async () => {

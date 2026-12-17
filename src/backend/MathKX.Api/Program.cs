@@ -28,12 +28,12 @@ builder.Services.AddSingleton<InstanceResolver>();
 builder.Services.AddSingleton<QuestionPools>();
 builder.Services.AddSingleton(ValidatorRegistry.Default());
 
-// Profiles (specs/007 R6) exist only when the profile database is configured, and a mailer too (R8): outside
-// Development, Mail:Scaleway. Without both, the service is the stateless guest service, and GET /api/session says
-// profiles are unavailable.
+// Profiles (specs/007 R6) exist only when the profile database is configured. Without it, the service is the stateless
+// guest service, and GET /api/session says profiles are unavailable. Email is offered only with a mailer too (R8).
 var profilesConnection = builder.Configuration.GetConnectionString("Profiles");
 var mailer = ProfileMailSetup.Choose(builder.Configuration, builder.Environment.IsDevelopment());
-var profilesAvailable = !string.IsNullOrWhiteSpace(profilesConnection) && mailer != MailerKind.None;
+var profilesAvailable = !string.IsNullOrWhiteSpace(profilesConnection);
+var emailOffered = mailer != MailerKind.None;
 if (profilesAvailable)
 {
     builder.Services.AddProfiles(profilesConnection!);
@@ -107,13 +107,13 @@ app.MapSteps();
 app.MapVisuals();
 app.MapDefinitions();
 app.MapChecks();
-app.MapSession(profilesAvailable);
+app.MapSession(profilesAvailable, emailOffered);
 if (profilesAvailable)
 {
     app.MapSetups();
     app.MapRecord();
-    app.MapRecovery();
-    app.MapProfileSettings();
+    app.MapRecovery(emailOffered);
+    app.MapProfileSettings(emailOffered);
 }
 
 // The built learner app, when present in wwwroot: static files plus a history-API fallback that never

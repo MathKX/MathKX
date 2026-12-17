@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text.Json;
 using MathKX.Profiles.Mail;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 
@@ -174,6 +175,29 @@ public sealed class MailTests
         await outbox.SendAsync(new VerificationCodeMessage(Address, "123456", MessageLanguage.En), CancellationToken.None);
 
         Assert.Equal("123456", Assert.IsType<VerificationCodeMessage>(Assert.Single(outbox.Entries).Message).Code);
+    }
+
+    /// <summary>Half a configuration is none: an address would be taken, and then nothing sent to it.</summary>
+    [Theory]
+    [InlineData(false, "key", "project", "noreply@mathkx.example", null, MailerKind.Scaleway)]
+    [InlineData(false, null, null, null, null, MailerKind.None)]
+    [InlineData(false, "key", "", "", null, MailerKind.None)]
+    [InlineData(true, null, null, null, null, MailerKind.DevelopmentOutbox)]
+    [InlineData(true, null, null, null, "false", MailerKind.None)]
+    [InlineData(false, "key", "project", "noreply@mathkx.example", "false", MailerKind.None)]
+    public void The_mailer_follows_the_configuration(bool development, string? key, string? project, string? from, string? enabled, MailerKind expected)
+    {
+        var configuration = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["Mail:Scaleway:SecretKey"] = key,
+                ["Mail:Scaleway:ProjectId"] = project,
+                ["Mail:Scaleway:FromAddress"] = from,
+                ["Mail:Enabled"] = enabled,
+            })
+            .Build();
+
+        Assert.Equal(expected, ProfileMailSetup.Choose(configuration, development));
     }
 
     private sealed class RecordingHandler(HttpStatusCode status) : HttpMessageHandler

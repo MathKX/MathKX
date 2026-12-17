@@ -12,14 +12,14 @@ namespace MathKX.Api.Endpoints;
 /// <summary>
 /// A signed-in learner's settings (specs/007 contracts/api.md, "Settings"; US5): the recovery address, the password, the
 /// recovery codes, the signed-in devices, the download of the learner's work, and deletion. Mapped only when profiles are
-/// on (R6).
+/// on (R6), and the address's routes only with a mailer (R8).
 /// </summary>
 public static class ProfileSettingsEndpoints
 {
     /// <summary>The download is a file that a person may open.</summary>
     private static readonly JsonSerializerOptions ExportJson = new(JsonSerializerOptions.Web) { WriteIndented = true };
 
-    public static IEndpointRouteBuilder MapProfileSettings(this IEndpointRouteBuilder app)
+    public static IEndpointRouteBuilder MapProfileSettings(this IEndpointRouteBuilder app, bool emailOffered)
     {
         // Signed out is told before the anti-forgery token is checked, as for the record.
         var profile = app.MapGroup("/api/profile").UsesSession().AddEndpointFilter<RequireSession>();
@@ -31,10 +31,14 @@ public static class ProfileSettingsEndpoints
         changes.MapPost("/recovery-codes", NewCodes);
         changes.MapPost("/sessions/end-all", EndAllSessions);
         changes.MapPost("/deletion", RequestDeletion);
-        changes.MapPost("/email", RequestEmail);
-        changes.MapPost("/email/verify", VerifyEmail);
-        changes.MapDelete("/email/pending", CancelPendingEmail);
-        changes.MapDelete("/email", RemoveEmail);
+        if (emailOffered)
+        {
+            changes.MapPost("/email", RequestEmail);
+            changes.MapPost("/email/verify", VerifyEmail);
+            changes.MapDelete("/email/pending", CancelPendingEmail);
+            changes.MapDelete("/email", RemoveEmail);
+        }
+
         return app;
     }
 

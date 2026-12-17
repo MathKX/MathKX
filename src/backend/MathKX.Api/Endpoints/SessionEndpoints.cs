@@ -9,11 +9,11 @@ namespace MathKX.Api.Endpoints;
 
 /// <summary>
 /// The session (specs/007 contracts/api.md, "Session"). <c>GET /api/session</c> always answers, so the app knows
-/// whether profiles exist (R6). Without a database it is the only profile route, and every other answers 404.
+/// whether profiles exist (R6), and whether they can have an email address (R8). Without a database it is the only profile route, and every other answers 404.
 /// </summary>
 public static class SessionEndpoints
 {
-    public static IEndpointRouteBuilder MapSession(this IEndpointRouteBuilder app, bool profilesAvailable)
+    public static IEndpointRouteBuilder MapSession(this IEndpointRouteBuilder app, bool profilesAvailable, bool emailOffered)
     {
         if (!profilesAvailable)
         {
@@ -25,7 +25,8 @@ public static class SessionEndpoints
             return app;
         }
 
-        app.MapGet("/api/session", GetSession).UsesSession();
+        app.MapGet("/api/session", (HttpContext context, IAntiforgery antiforgery, UserManager<Profile> users) =>
+            GetSession(context, antiforgery, users, emailOffered)).UsesSession();
         var session = app.MapGroup("/api/session").UsesSession().AddEndpointFilter<RequireCsrf>();
         session.MapPost("/", SignIn);
         session.MapDelete("/", SignOut);
@@ -33,15 +34,15 @@ public static class SessionEndpoints
     }
 
     /// <summary>The mode, the learner when signed in, and a fresh anti-forgery token for this identity (R4).</summary>
-    private static async Task<IResult> GetSession(HttpContext context, IAntiforgery antiforgery, UserManager<Profile> users)
+    private static async Task<IResult> GetSession(HttpContext context, IAntiforgery antiforgery, UserManager<Profile> users, bool emailOffered)
     {
         var tokens = antiforgery.GetAndStoreTokens(context);
         context.Response.Headers.CacheControl = "no-store";
 
         var profile = context.User.ProfileId() is { } id ? await users.FindByIdAsync(id.ToString()) : null;
         return profile is null
-            ? Results.Ok(new SessionDto("available", SignedIn: false, Csrf: tokens.RequestToken))
-            : Results.Ok(new SessionDto("available", SignedIn: true, profile.UserName, context.User.Kept(), tokens.RequestToken));
+            ? Results.Ok(new SessionDto("available", SignedIn: false, Csrf: tokens.RequestToken, EmailOffered: emailOffered))
+            : Results.Ok(new SessionDto("available", SignedIn: true, profile.UserName, context.User.Kept(), tokens.RequestToken, emailOffered));
     }
 
     private static async Task<IResult> SignIn(

@@ -1,6 +1,7 @@
 // "I forgot my password or ID" (specs/007 contracts/app.md "Recovery"; US3, FR-013 to FR-017): a new password with the ID
 // and a recovery code or a code sent by email, the ID itself by email, and the plain truth for a learner who has none of
-// these. What an email way says never tells whether a profile or an address exists.
+// these. What an email way says never tells whether a profile or an address exists. Where the service sends no email
+// (research R8), the recovery code is the one way.
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Button, Details, Fieldset, Paragraph, Radio } from "@digdir/designsystemet-react";
 import { EmailCodeField } from "../components/EmailCodeField";
@@ -77,19 +78,23 @@ export function RecoverPage() {
   return (
     <section className="mkx-prose" data-testid="recover-page">
       <PageHeading>{translate(lang, "recover.title")}</PageHeading>
-      <Fieldset className="mkx-recover__ways">
-        <Fieldset.Legend>{translate(lang, "recover.have")}</Fieldset.Legend>
-        {WAYS.map((each) => (
-          <Radio key={each} name="recover-way" value={each} label={translate(lang, WAY_TEXTS[each])} checked={way === each} disabled={busy !== null} onChange={() => setWay(each)} data-size="md" data-testid={`recover-way-${each}`} />
-        ))}
-      </Fieldset>
+      {state.emailOffered ? (
+        <Fieldset className="mkx-recover__ways">
+          <Fieldset.Legend>{translate(lang, "recover.have")}</Fieldset.Legend>
+          {WAYS.map((each) => (
+            <Radio key={each} name="recover-way" value={each} label={translate(lang, WAY_TEXTS[each])} checked={way === each} disabled={busy !== null} onChange={() => setWay(each)} data-size="md" data-testid={`recover-way-${each}`} />
+          ))}
+        </Fieldset>
+      ) : (
+        <Paragraph>{translate(lang, "recover.codeOnly")}</Paragraph>
+      )}
       <div className="mkx-recover__way">{way === "code" ? <ByRecoveryCode {...typed} /> : way === "email" ? <ByEmail {...typed} /> : <ByAddress {...typed} />}</div>
       <Details className="mkx-recover__neither">
         <Details.Summary className="mkx-target" data-testid="recover-neither">
-          {translate(lang, "recover.neither")}
+          {translate(lang, state.emailOffered ? "recover.neither" : "recover.neitherNoEmail")}
         </Details.Summary>
         <Details.Content>
-          <Paragraph>{translate(lang, "recover.lost")}</Paragraph>
+          <Paragraph>{translate(lang, state.emailOffered ? "recover.lost" : "recover.lostNoEmail")}</Paragraph>
           <Paragraph>{translate(lang, "recover.lostNext")}</Paragraph>
           <Paragraph>
             <Link to="/profile/new" className="mkx-inline-target" data-testid="recover-new">

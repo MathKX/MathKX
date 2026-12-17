@@ -1,7 +1,8 @@
 // "Create a profile" (specs/007 contracts/app.md "Setup"; US1, FR-001 to FR-005, FR-018): the ID and a password, the
 // details to keep, an optional recovery address, and done. The step, the password, and the codes are this page's own
 // state: never in the store, the browser's storage, or the address. Until the second step is confirmed there is no
-// profile, so a reload starts again. After that the learner is signed in, and only the last two steps are left.
+// profile, so a reload starts again. After that the learner is signed in, and only the last two steps are left. Where the
+// service sends no email (research R8), there is no step for the address, and the last step is the third.
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Alert, Button, Checkbox, Paragraph } from "@digdir/designsystemet-react";
 import type { ProfileSettingsDto, SetupOfferDto } from "../api/types";
@@ -39,7 +40,8 @@ export function SetupPage() {
   const { state } = useStore();
   const lang = state.language;
   // A signed-in learner is here again after something else took the page's place, such as a record that could not be loaded.
-  const [step, setStep] = useState<Step>(state.mode === "profile" ? 3 : 1);
+  const afterCreated: Step = state.emailOffered ? 3 : 4;
+  const [step, setStep] = useState<Step>(state.mode === "profile" ? afterCreated : 1);
   const [resumed] = useState(step === 3);
   const [pending, setPending] = useState<Pending | null>(null);
   const [password, setPassword] = useState("");
@@ -68,7 +70,7 @@ export function SetupPage() {
             setPassword("");
             setAgain("");
             setPending(null);
-            setStep(3);
+            setStep(afterCreated);
           }}
           onExpired={() => {
             setPending(null);
@@ -92,10 +94,11 @@ export function SetupPage() {
 }
 
 function StepHeading({ step, lang, focus = step > 1, children }: { step: Step; lang: Lang; focus?: boolean; children: ReactNode }) {
+  const steps = useStore().state.emailOffered ? 4 : 3;
   return (
     <PageHeading id="setup-step" focus={focus} data-testid={`setup-step-${step}`}>
       <span className="mkx-setup__count">
-        {translate(lang, "setup.step", { n: step })}
+        {translate(lang, "setup.step", { n: Math.min(step, steps), steps })}
         {/* The count is on a line of its own by style only, and NVDA read "Step 1 of 4Choose a password" (T098). */}
         <br />
       </span>{" "}
@@ -324,7 +327,7 @@ function KeepDetails({ setupToken, learnerId, codes, onCreated, onExpired }: Pen
         </Button>
       </LearnerId>
       <RecoveryCodes codes={codes} lang={lang} />
-      <Paragraph data-testid="setup-honest">{translate(lang, "setup.honest")}</Paragraph>
+      <Paragraph data-testid="setup-honest">{translate(lang, state.emailOffered ? "setup.honest" : "setup.honestNoEmail")}</Paragraph>
       <Paragraph>{translate(lang, "setup.inactive")}</Paragraph>
       <form onSubmit={onSubmit} className="mkx-sign-in__form" noValidate>
         <Checkbox
@@ -412,9 +415,11 @@ function Done({ verified }: { verified: string | null }) {
         {translate(lang, "setup.doneTitle")}
       </StepHeading>
       <Paragraph>{translate(lang, "setup.done")}</Paragraph>
-      <Paragraph className="mkx-address" data-testid="setup-email">
-        {verified ? translate(lang, "settings.emailVerified", { email: verified }) : translate(lang, "setup.emailLater")}
-      </Paragraph>
+      {state.emailOffered ? (
+        <Paragraph className="mkx-address" data-testid="setup-email">
+          {verified ? translate(lang, "settings.emailVerified", { email: verified }) : translate(lang, "setup.emailLater")}
+        </Paragraph>
+      ) : null}
       <div className="mkx-setup__next">
         <Link to={state.skillId ? `/practice/${encodeURIComponent(state.skillId)}` : "/"} className="mkx-inline-target" data-testid="setup-practise">
           {translate(lang, "setup.practise")}

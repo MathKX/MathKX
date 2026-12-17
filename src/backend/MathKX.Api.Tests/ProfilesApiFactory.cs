@@ -24,7 +24,7 @@ namespace MathKX.Api.Tests;
 /// The service with profiles on (specs/007 research R7): a fresh database in this assembly's shared PostgreSQL
 /// container, migrated by the service's own start, and a <see cref="FakeTimeProvider"/>. Use one per test class.
 /// It also counts password checks (FR-006) and can make a setup's confirmation fail part-way (FR-003). Mail goes to
-/// <see cref="Outbox"/> in place of Scaleway, whose settings it gives so that profiles are on, as deployed (R8). The
+/// <see cref="Outbox"/> in place of Scaleway, whose settings it gives so that email is offered (R8). The
 /// hourly sweep does not run by itself, so a test that moves the clock decides whether there was one.
 /// </summary>
 public class ProfilesApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
@@ -92,7 +92,7 @@ public class ProfilesApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 
     Task IAsyncLifetime.DisposeAsync() => DisposeAsync().AsTask();
 
-    /// <summary>Whether a mailer is configured; without one, profiles stay off outside Development (R8).</summary>
+    /// <summary>Whether a mailer is configured; without one, there is no email outside Development (R8).</summary>
     protected virtual bool HasMailer => true;
 
     /// <summary>Whether the service trusts <c>X-Forwarded-For</c> and <c>X-Forwarded-Proto</c>, as behind App Service.</summary>
@@ -115,12 +115,12 @@ public class ProfilesApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 
         builder.ConfigureTestServices(services =>
         {
+            services.Remove(services.Single(s => s.ServiceType == typeof(IHostedService) && s.ImplementationType == typeof(RetentionSweeper)));
             if (HasMailer)
             {
-                services.Remove(services.Single(s => s.ServiceType == typeof(IHostedService) && s.ImplementationType == typeof(RetentionSweeper)));
+                services.Replace(ServiceDescriptor.Singleton<IProfileMailer>(Outbox));
             }
 
-            services.Replace(ServiceDescriptor.Singleton<IProfileMailer>(Outbox));
             services.Replace(ServiceDescriptor.Singleton<TimeProvider>(Time));
             services.Replace(ServiceDescriptor.Scoped<IPasswordHasher<Profile>>(provider =>
                 new CountingPasswordHasher(new PasswordHasher<Profile>(provider.GetRequiredService<IOptions<PasswordHasherOptions>>()), this)));
