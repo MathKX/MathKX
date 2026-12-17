@@ -3,8 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Alert, Button, Paragraph } from "@digdir/designsystemet-react";
 import { translate } from "../i18n";
-import { useRouter } from "../router";
+import { movedOnInApp, useRouter } from "../router";
 import { useStore } from "../state/store";
+import { focusPage } from "./focusPage";
 
 /** "Could not be saved", while it is tried again, or once when some work is lost. Always there, so it is announced. */
 export function SavingStatus() {
@@ -17,7 +18,7 @@ export function SavingStatus() {
         <Alert data-color="warning" data-size="sm" className="mkx-saving">
           <Paragraph>{translate(lang, state.saving === "retrying" ? "profile.savingRetrying" : "profile.savingDropped")}</Paragraph>
           {state.saving === "dropped" ? (
-            <Button type="button" variant="tertiary" data-size="sm" className="mkx-target" onClick={dismissSaving} data-testid="saving-dismiss">
+            <Button type="button" variant="tertiary" data-size="sm" className="mkx-target" onClick={() => (focusPage(), dismissSaving())} data-testid="saving-dismiss">
               {translate(lang, "profile.savingDismiss")}
             </Button>
           ) : null}
@@ -42,7 +43,7 @@ export function DeletionStatus() {
       {state.deletion === null ? null : (
         <Alert data-color="info" data-size="sm" className="mkx-saving">
           <Paragraph>{translate(lang, requested ? "profile.deletionRequested" : "profile.deletionCancelled")}</Paragraph>
-          <Button type="button" variant="tertiary" data-size="sm" className="mkx-target" onClick={dismissDeletion} data-testid="deletion-dismiss">
+          <Button type="button" variant="tertiary" data-size="sm" className="mkx-target" onClick={() => (focusPage(), dismissDeletion())} data-testid="deletion-dismiss">
             {translate(lang, "profile.savingDismiss")}
           </Button>
         </Alert>
@@ -79,24 +80,49 @@ export function UnsavedWork() {
   );
 }
 
-function TryAgain({ text, testId, onRetry }: { text: string; testId: string; onRetry: () => Promise<void> }) {
-  const { state } = useStore();
+interface InPlaceOfPageProps {
+  color: "danger" | "info" | "warning";
+  text: string;
+  /** What the learner can do about it. While it is under way the button is disabled. */
+  action: string;
+  onAction: () => void | Promise<void>;
+  testId: string;
+  actionTestId: string;
+}
+
+/**
+ * Stands where the page was, so it takes the focus: whatever had it is gone (FR-038). It takes it again when the action did
+ * not help, because the button that was pressed had lost it meanwhile.
+ */
+export function InPlaceOfPage({ color, text, action, onAction, testId, actionTestId }: InPlaceOfPageProps) {
+  const notice = useRef<HTMLDivElement>(null);
   const [busy, setBusy] = useState(false);
-  const retry = async () => {
+  useEffect(() => {
+    if (!busy) notice.current?.focus();
+  }, [busy]);
+  const act = async () => {
+    movedOnInApp();
     setBusy(true);
-    await onRetry();
+    await onAction();
     setBusy(false);
   };
   return (
-    <Alert data-color="warning" role="alert" className="mkx-prose" data-testid={testId}>
-      <Paragraph>{text}</Paragraph>
-      <div className="mkx-controls">
-        <Button type="button" data-size="md" className="mkx-target" disabled={busy} onClick={() => void retry()} data-testid={`${testId}-retry`}>
-          {translate(state.language, "profile.tryAgain")}
-        </Button>
-      </div>
-    </Alert>
+    <div ref={notice} role="alert" tabIndex={-1} data-testid={testId}>
+      <Alert data-color={color} className="mkx-prose">
+        <Paragraph>{text}</Paragraph>
+        <div className="mkx-controls">
+          <Button type="button" data-size="md" className="mkx-target" disabled={busy} onClick={() => void act()} data-testid={actionTestId}>
+            {action}
+          </Button>
+        </div>
+      </Alert>
+    </div>
   );
+}
+
+function TryAgain({ text, testId, onRetry }: { text: string; testId: string; onRetry: () => Promise<void> }) {
+  const { state } = useStore();
+  return <InPlaceOfPage color="warning" text={text} action={translate(state.language, "profile.tryAgain")} onAction={onRetry} testId={testId} actionTestId={`${testId}-retry`} />;
 }
 
 /** Signed in, but the record did not load. */
@@ -117,13 +143,13 @@ export function SessionEnded() {
   const { navigate } = useRouter();
   const lang = state.language;
   return (
-    <Alert data-color="info" role="alert" className="mkx-prose" data-testid="session-ended">
-      <Paragraph>{translate(lang, state.unsure === null ? "profileErrors.signed-out" : `profile.${state.unsure}Unknown`)}</Paragraph>
-      <div className="mkx-controls">
-        <Button type="button" data-size="md" className="mkx-target" onClick={() => navigate("/sign-in")} data-testid="session-ended-sign-in">
-          {translate(lang, "profile.signIn")}
-        </Button>
-      </div>
-    </Alert>
+    <InPlaceOfPage
+      color="info"
+      text={translate(lang, state.unsure === null ? "profileErrors.signed-out" : `profile.${state.unsure}Unknown`)}
+      action={translate(lang, "profile.signIn")}
+      onAction={() => navigate("/sign-in")}
+      testId="session-ended"
+      actionTestId="session-ended-sign-in"
+    />
   );
 }

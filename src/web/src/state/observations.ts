@@ -45,7 +45,7 @@ export interface Delivery {
   instance: DeliveryInstance;
   /** A check delivery lives only inside its run (specs/006), never in the record's `deliveries`. */
   purpose: "practice" | "check";
-  /** Where the work was done (specs/007): as a guest, signed in, or as a guest before it was added to a profile. Every reader treats them alike. */
+  /** Where the work was done (specs/007): as a guest, signed in, or as a guest before it was added to a profile. Every reader counts them alike; "My work" marks the last one. */
   provenance: "guest" | "own" | "guest-import";
   startedAt: string;
   events: Event[];

@@ -8,6 +8,7 @@ import type { ProfileSettingsDto, SetupOfferDto } from "../api/types";
 import { EmailSection } from "../components/EmailSection";
 import { amountOfWork } from "../components/ImportPrompt";
 import { FormFailure } from "../components/FormFailure";
+import { focusPage } from "../components/focusPage";
 import { PageHeading } from "../components/PageHeading";
 import { PasswordField, isPasswordRule } from "../components/PasswordField";
 import { RecoveryCodes } from "../components/RecoveryCodes";
@@ -180,7 +181,7 @@ function ChoosePassword({ password, onPassword, again, onAgain, expired, onAccep
       {notOffered !== null ? (
         <Alert data-color="warning" data-size="sm" role="alert" data-testid="setup-not-offered">
           <Paragraph>{translate(lang, START_ERRORS[notOffered] ?? "profileErrors.unreachable")}</Paragraph>
-          <Button type="button" variant="tertiary" data-size="sm" className="mkx-target" onClick={() => void ask()} data-testid="setup-ask-again">
+          <Button type="button" variant="tertiary" data-size="sm" className="mkx-target" onClick={() => (focusPage(), void ask())} data-testid="setup-ask-again">
             {translate(lang, "profile.tryAgain")}
           </Button>
         </Alert>
@@ -195,11 +196,11 @@ function ChoosePassword({ password, onPassword, again, onAgain, expired, onAccep
           </FormFailure>
           <FormFailure data-testid="setup-error">{failure ? translate(lang, failure) : null}</FormFailure>
           <form onSubmit={onSubmit} className="mkx-sign-in__form" noValidate>
-            <Paragraph data-testid="setup-rules">{translate(lang, "setup.passwordRules")}</Paragraph>
             {/* So a password manager knows whose password this is. */}
             <input type="text" name="username" autoComplete="username" value={offer.learnerId} readOnly hidden />
             <PasswordField
               label={translate(lang, "setup.password")}
+              description={translate(lang, "setup.passwordRules")}
               value={password}
               onChange={onPassword}
               autoComplete="new-password"

@@ -20,6 +20,7 @@ const TEXT = {
     create: "Opprett en profil",
     signIn: "Logg inn",
     record: "Mitt arbeid",
+    lessons: "Leksjoner",
     steps: ["Steg 1 av 4 Velg et passord", "Steg 2 av 4 Ta vare på innloggingen din", "Steg 3 av 4 Vil du legge til en e-postadresse?", "Steg 4 av 4 Profilen er klar"],
     tooShort: "Passordet må ha minst 8 tegn.",
     mismatch: "De to passordene er ikke like.",
@@ -36,6 +37,7 @@ const TEXT = {
     create: "Create a profile",
     signIn: "Sign in",
     record: "My work",
+    lessons: "Lessons",
     steps: ["Step 1 of 4 Choose a password", "Step 2 of 4 Keep your sign-in details", "Step 3 of 4 Do you want to add an email address?", "Step 4 of 4 Your profile is ready"],
     tooShort: "The password must have at least 8 characters.",
     mismatch: "The two passwords are not the same.",
@@ -333,6 +335,29 @@ test.describe("by keyboard only", () => {
       await type("sign-in-password", NEW_PASSWORD);
       await press(page.getByTestId("sign-in-submit"));
       await expect(page.getByTestId("sign-out")).toBeVisible();
+      await expect(heading).toBeFocused();
+
+      // What stands in place of a page has the focus, again when trying did not help, and then the page has it.
+      const RECORD = "**/api/profile/record";
+      await page.route(RECORD, (route) => route.abort());
+      await page.reload();
+      await expect(page.getByTestId("record-failed")).toBeFocused();
+      const refused = page.waitForEvent("requestfailed", (request) => request.url().endsWith("/api/profile/record"));
+      await press(page.getByTestId("record-failed-retry"));
+      await refused;
+      await expect(page.getByTestId("record-failed")).toBeFocused();
+      await page.unroute(RECORD);
+      await press(page.getByTestId("record-failed-retry"));
+      await expect(heading).toBeFocused();
+      await expect(heading).toHaveText(t.lessons);
+
+      const SESSION = /\/api\/session/;
+      await page.route(SESSION, (route) => route.abort());
+      await press(page.getByTestId("sign-out"));
+      await expect(page.getByTestId("sign-out-failed")).toBeFocused();
+      await page.unroute(SESSION);
+      await press(page.getByTestId("sign-out-retry"));
+      await expect(account(page).getByRole("link", { name: t.signIn })).toBeVisible();
       await expect(heading).toBeFocused();
     });
   }

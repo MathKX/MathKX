@@ -194,6 +194,7 @@ describe("a sign-out the service does not confirm", () => {
   it("says so, hides the record, and signs out when tried again", async () => {
     const { api, user, alert } = await signOutWhileUnreachable();
     expect(alert.textContent).toContain("You are still signed in");
+    expect(document.activeElement).toBe(alert); // the page with the pressed button is gone
     expect(screen.queryByTestId("record-page")).toBeNull();
     expect(screen.queryByRole("link", { name: "Sign in" })).toBeNull();
 

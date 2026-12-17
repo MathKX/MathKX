@@ -26,6 +26,10 @@ export function splitAddress(address: string): { path: string; search: string } 
 /** Whether the app has navigated since it loaded (a link, or back and forward); a page heading takes focus then. */
 let navigatedInApp = false;
 export const hasNavigatedInApp = () => navigatedInApp;
+/** The learner moved on at the same address, from a notice that stood in place of the page: its heading takes focus too. */
+export const movedOnInApp = () => {
+  navigatedInApp = true;
+};
 
 const currentAddress = () => (typeof window !== "undefined" ? window.location.pathname + window.location.search : "/");
 

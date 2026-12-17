@@ -271,6 +271,7 @@ export const nb = {
     add: "Legg det til i profilen",
     adding: "Legger til …",
     dontAdd: "Ikke legg det til",
+    tag: "Gjort uten å være innlogget",
     later: "Bestem senere",
     questionsOne: "1 oppgave",
     questionsMany: "{n} oppgaver",
