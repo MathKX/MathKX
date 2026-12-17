@@ -1,0 +1,15 @@
+{
+  "$schema": "../../../schemas/self-check.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.fractions.check",
+  "version": 1,
+  "skill": "numbers.fractions",
+  "title": { "nb": "Hva en brøk er", "en": "What a fraction is" },
+  "scope": { "nb": "Lese av en brøk på en stripe og på tallinja", "en": "Reading a fraction on a bar and on the number line" },
+  "questions": [
+    { "definition": "numbers.fractions.read-a-bar", "version": 1, "seed": "14" },
+    { "definition": "numbers.fractions.read-a-bar", "version": 1, "seed": "26" },
+    { "definition": "numbers.fractions.read-a-point", "version": 1, "seed": "1" },
+    { "definition": "numbers.fractions.read-a-point", "version": 1, "seed": "14" }
+  ]
+}

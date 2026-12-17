@@ -3,6 +3,7 @@
 import { Alert, Paragraph } from "@digdir/designsystemet-react";
 import type { ValidationResponse, ValidationStatus } from "../api/types";
 import { translate, translateCode, type Lang } from "../i18n";
+import { FractionText } from "./math/Fraction";
 
 const colour: Record<ValidationStatus, "success" | "warning" | "info" | "neutral"> = {
   correct: "success",
@@ -33,7 +34,12 @@ export function Feedback({ result, lang }: { result: ValidationResponse; lang: L
     <Alert data-color={colour[result.status]} role="status" aria-label={translate(lang, "a11y.result")} data-testid="result" data-status={result.status}>
       <Paragraph data-size="md">
         <strong>{statusHeading(lang, result.status)}</strong>
-        {text ? ` ${text}` : null}
+        {text ? (
+          <>
+            {" "}
+            <FractionText text={text} lang={lang} />
+          </>
+        ) : null}
       </Paragraph>
       {result.status === "incorrect" ? <Paragraph data-size="sm">{translate(lang, "practice.changeAnswer")}</Paragraph> : null}
     </Alert>

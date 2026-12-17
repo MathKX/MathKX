@@ -1,0 +1,36 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.adding-fractions.subtract",
+  "version": 1,
+  "skill": "numbers.adding-fractions",
+  "source": "generated",
+  "validator": {
+    "name": "fraction-difference-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "fraction-difference",
+    "version": 1,
+    "parameters": {
+      "parts": {
+        "min": 3,
+        "max": 8
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "fraction-parts"
+    ],
+    "explanation": [
+      "fraction-parts"
+    ]
+  },
+  "misconceptionCodes": [
+    "fdiff.count",
+    "fdiff.operation",
+    "fdiff.offByOne",
+    "fdiff.generic"
+  ]
+}

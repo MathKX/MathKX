@@ -74,4 +74,8 @@ curl -fsS "http://127.0.0.1:$port/api/instances/numbers.number-bonds.missing-par
 curl -fsS "http://127.0.0.1:$port/api/lessons/adding-negative-numbers" | grep -q '"id":"adding-negative-numbers"' || { echo "the negative-number lesson did not resolve"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/instances/numbers.negative-numbers.subtract-to-below-zero/1/1" | grep -q '"form":"integer-difference"' || { echo "the negative-number practice did not resolve"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/visuals/number-line-explorer?start=3" | grep -q '"type":"number-line-explorer"' || { echo "the number line did not resolve"; exit 1; }
+# specs/016: the package carries the fraction lessons, practice, and explorers.
+curl -fsS "http://127.0.0.1:$port/api/lessons/adding-fractions" | grep -q '"id":"adding-fractions"' || { echo "the fraction lesson did not resolve"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/instances/numbers.adding-fractions.add/1/9/answer" | grep -q '"answer":{"kind":"fraction","value":5,"denominator":7}' || { echo "the fraction practice did not answer 5/7"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/visuals/equal-fractions-explorer?a=1&b=2" | grep -q '"type":"equal-fractions-explorer"' || { echo "the fraction explorer did not resolve"; exit 1; }
 echo "published service resolved content outside the checkout: ok"

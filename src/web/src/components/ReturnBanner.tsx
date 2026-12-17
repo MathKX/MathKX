@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Button } from "@digdir/designsystemet-react";
 import type { QuestionForm } from "../api/types";
 import { translate, type Lang } from "../i18n";
-import { QuestionRow, spokenQuestion } from "./math/MathExpr";
+import { QuestionRow, isPicture, spokenQuestion } from "./math/MathExpr";
 import { Link } from "../router";
 
 export function ReturnBanner({ form = "addition", a, b, c, d, href, lang }: { form?: QuestionForm; a: number; b: number; c?: number | undefined; d?: number | undefined; href: string; lang: Lang }) {
@@ -20,7 +20,7 @@ export function ReturnBanner({ form = "addition", a, b, c, d, href, lang }: { fo
         </span>
         <span aria-hidden="true">
           {translate(lang, "detour.back")}{" "}
-          <QuestionRow form={form} a={a} b={b} c={c} d={d} />
+          {isPicture(form) ? null : <QuestionRow form={form} a={a} b={b} c={c} d={d} />}
         </span>
       </Link>
       <Button variant="tertiary" data-size="sm" className="mkx-target" onClick={() => setDismissed(true)} data-testid="return-dismiss">

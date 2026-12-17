@@ -17,8 +17,12 @@ export interface Identity {
 }
 
 /** How a question asks for its answer (specs/009 FR-003, specs/010): a + b = ?, x + a = b, or ax = b. The integer
- * forms ask a + b and a − b with numbers that may be negative (specs/015). */
-export type QuestionForm = "addition" | "unknown-addend" | "unknown-factor" | "two-step" | "both-sides" | "missing-part" | "integer-sum" | "integer-difference";
+ * forms ask a + b and a − b with numbers that may be negative (specs/015). The fraction forms ask which fraction a picture
+ * shows, a/b = ?/c, and a/c + b/c or a/c − b/c (specs/016). */
+export type QuestionForm = "addition" | "unknown-addend" | "unknown-factor" | "two-step" | "both-sides" | "missing-part" | "integer-sum" | "integer-difference" | "fraction-part" | "fraction-point" | "equal-fraction" | "fraction-sum" | "fraction-difference";
+
+/** How an answer is written: a whole number, or a fraction such as 3/4 (specs/016 FR-002). */
+export type AnswerKind = "integer" | "fraction";
 
 export interface InstanceDto {
   identity: Identity;
@@ -106,7 +110,25 @@ export interface VisualStepsDto {
   type: string;
   a: number;
   b: number;
+  /** Only for the stepped fraction visuals (specs/016). */
+  c?: number;
   steps: StepDto[];
+}
+
+/** The fraction explorer (specs/016): how many equal parts it starts with, and the fewest and most it can have. */
+export interface FractionExplorerDto {
+  type: "fraction-explorer";
+  parts: number;
+  min: number;
+  max: number;
+}
+
+/** The equal-fractions explorer (specs/016): every fraction that a/b gives when each part is cut into more pieces. */
+export interface EqualFractionsExplorerDto {
+  type: "equal-fractions-explorer";
+  a: number;
+  b: number;
+  states: { pieces: number; numerator: number; denominator: number }[];
 }
 
 export interface TenFrameExplorerDto {
@@ -246,7 +268,7 @@ export interface AnswerDto {
   d?: number;
   /** The question's form, so a check's summary can write a question its run never reached (specs/013 FR-002). */
   form?: QuestionForm;
-  answer: { kind: "integer"; value: number };
+  answer: { kind: AnswerKind; value: number; /** Only for a fraction. */ denominator?: number };
 }
 
 export class ApiError extends Error {
@@ -490,9 +512,11 @@ export interface PracticeApi extends SessionApi, AccountApi, RecordApi {
   getInstance(definitionId: string, version: number, seed: string | null): Promise<InstanceDto>;
   getPool(definitionId: string, version: number): Promise<PoolDto>;
   getStep(identity: Identity, kind: StepKind, index: number): Promise<StepDto>;
-  validate(identity: Identity, originalText: string, submissionId: string): Promise<ValidationResponse>;
+  validate(identity: Identity, originalText: string, submissionId: string, kind: AnswerKind): Promise<ValidationResponse>;
   getLessonContent(id: string, lang: string): Promise<LessonContentDto>;
-  getVisualSteps(type: string, a: number, b: number): Promise<VisualStepsDto>;
+  getVisualSteps(type: string, a: number, b: number, c?: number): Promise<VisualStepsDto>;
+  getFractionExplorer(parts: number): Promise<FractionExplorerDto>;
+  getEqualFractionsExplorer(a: number, b: number): Promise<EqualFractionsExplorerDto>;
   getTenFrameExplorer(): Promise<TenFrameExplorerDto>;
   getNumberLineExplorer(start: number): Promise<NumberLineExplorerDto>;
   getBalanceExplorer(a: number, b: number): Promise<BalanceExplorerDto>;

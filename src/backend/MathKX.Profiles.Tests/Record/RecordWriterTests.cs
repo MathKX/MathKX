@@ -223,6 +223,21 @@ public sealed class RecordWriterTests(ProfilesDatabase database) : IClassFixture
         AssertSame(recorded.Response, stored.GetProperty("response"));
     }
 
+    [Theory]
+    [InlineData(" 6 / 8", "correct", "6/8")]
+    [InlineData("3", "incorrect", "3")]
+    public async Task A_fraction_is_stored_as_the_learner_wrote_it(string text, string status, string value)
+    {
+        var profile = await database.NewProfileAsync();
+        await AppliedAsync(profile, new DeliveryWrite("w-d1", "d1", "practice", "numbers.fractions.read-a-bar", 1, "1", Start)); // 3/4
+
+        Assert.IsType<SubmissionOutcome.Recorded>(await SubmitAsync(profile, "d1", "s1", text));
+
+        var stored = Assert.Single(await EventsAsync(profile, "d1"));
+        Assert.Equal((status, value), (stored.GetProperty("status").GetString(), stored.GetProperty("value").GetString()));
+        Assert.Equal(value, stored.GetProperty("response").GetProperty("values").GetProperty("v").GetString()); // the two agree
+    }
+
     [Fact]
     public async Task An_answer_that_cannot_be_read_is_stored_as_guidance_without_a_status()
     {

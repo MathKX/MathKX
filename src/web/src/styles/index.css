@@ -267,6 +267,28 @@
     .mkx-line__number, .mkx-line__mark, .mkx-line__start, .mkx-line__arrow { fill: CanvasText; }
     .mkx-line__end { fill: Canvas; }
   }
+  /* Fractions (specs/016). A coloured part is filled, an added one has a plus, and a removed one a cross. */
+  .mkx-picture { display: grid; gap: 0.75rem; max-width: 32rem; }
+  .mkx-picture__question { font-size: 1.35rem; font-weight: 600; }
+  .mkx-expr math, .mkx-fraction-step__name math { math-style: normal; }
+  .mkx-fraction-step { display: grid; gap: 0.5rem; max-width: 32rem; }
+  .mkx-fraction-step__name { margin: 0; font-size: 1.75rem; font-weight: 600; }
+  .mkx-fraction { display: block; width: 100%; height: auto; }
+  .mkx-fraction__part { stroke: var(--ds-color-neutral-text-default, #222); stroke-width: 2; }
+  .mkx-fraction__part--plain, .mkx-fraction__part--removed { fill: var(--ds-color-neutral-background-default, #fff); }
+  .mkx-fraction__part--coloured { fill: var(--ds-color-accent-base-default); }
+  .mkx-fraction__part--added { fill: var(--ds-color-ochre-surface-active); }
+  .mkx-fraction__sign { fill: none; stroke: var(--ds-color-neutral-text-default, #222); stroke-width: 3; stroke-linecap: round; }
+  .mkx-fraction__mark { fill: var(--ds-color-neutral-text-default, #222); }
+  .mkx-fraction__name text { font-size: 22px; font-weight: 700; fill: var(--ds-color-accent-text-default); }
+  .mkx-fraction__name line { stroke: var(--ds-color-accent-text-default); stroke-width: 2; }
+  @media (forced-colors: active) {
+    .mkx-fraction__part { stroke: CanvasText; }
+    .mkx-fraction__part--plain, .mkx-fraction__part--removed, .mkx-fraction__part--added { fill: Canvas; }
+    .mkx-fraction__part--coloured { fill: Highlight; }
+    .mkx-fraction__sign, .mkx-fraction__name line { stroke: CanvasText; }
+    .mkx-fraction__mark, .mkx-fraction__name text { fill: CanvasText; }
+  }
   .mkx-explorer .mkx-ten-frame { justify-self: start; }
   .mkx-lesson-footer a { display: inline-flex; align-items: center; min-height: var(--mkx-target); }
   .mkx-lesson-footer { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--ds-color-neutral-border-subtle); font-size: 0.9rem; }

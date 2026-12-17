@@ -1,5 +1,5 @@
 // Guest observations (specs/002 contracts/observations.md): one delivery per resolved instance, ordered events.
-import type { Identity, QuestionForm, ValidationStatus } from "../api/types";
+import type { AnswerKind, Identity, QuestionForm, ValidationResponse, ValidationStatus } from "../api/types";
 
 export type SupportKind =
   | "visual-help-opened"
@@ -15,8 +15,11 @@ export type SupportKind =
 export type ChallengeRequest = "easier" | "harder" | "another" | "same";
 export type ChallengeOutcome = "requested" | "applied" | "cleared" | "unavailable";
 
+/** An answer as the service read it: a whole number, or a fraction as the learner wrote it, "6/8" (specs/016). */
+export type AnswerValue = number | string;
+
 export type Event =
-  | { type: "submission"; submissionId: string; originalText: string; value: number; status: Exclude<ValidationStatus, "invalid-response">; code: string }
+  | { type: "submission"; submissionId: string; originalText: string; value: AnswerValue; status: Exclude<ValidationStatus, "invalid-response">; code: string }
   | { type: "input-guidance"; submissionId: string; originalText: string; code: string }
   | { type: "support"; kind: SupportKind; step?: number; reveals?: boolean }
   | { type: "challenge-request"; request: ChallengeRequest; outcome: ChallengeOutcome }
@@ -58,6 +61,14 @@ export interface Delivery {
 
 /** Instances stored before spec 009 carry no form; they are all addition. */
 export const formOf = (instance: { form?: QuestionForm | undefined }): QuestionForm => instance.form ?? "addition";
+
+const FRACTION_ANSWERS: ReadonlySet<QuestionForm> = new Set<QuestionForm>(["fraction-part", "fraction-point", "fraction-sum", "fraction-difference"]);
+
+/** What a form asks the learner to write; a/b = ?/c asks for the whole number above the line. */
+export const answerKindOf = (form: QuestionForm): AnswerKind => (FRACTION_ANSWERS.has(form) ? "fraction" : "integer");
+
+/** The value a judged answer is recorded with. */
+export const answerValueOf = (result: ValidationResponse): AnswerValue => (typeof result.values.v === "string" ? result.values.v : Number(result.values.v));
 
 /** A question as shown: its form and every number (specs/011, 012). */
 export interface ShownQuestion {

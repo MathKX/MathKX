@@ -1,0 +1,30 @@
+{
+  "$schema": "../../schemas/skill.schema.json",
+  "schemaVersion": "0.1",
+  "id": "numbers.adding-fractions",
+  "name": {
+    "nb": "Pluss og minus med samme nevner",
+    "en": "Adding and subtracting with the same denominator"
+  },
+  "prerequisites": [
+    "numbers.fractions"
+  ],
+  "ladder": [
+    {
+      "definition": "numbers.adding-fractions.add",
+      "version": 1,
+      "description": {
+        "nb": "Legg sammen brøker med samme nevner, som i 2/5 + 1/5.",
+        "en": "Add fractions with the same denominator, as in 2/5 + 1/5."
+      }
+    },
+    {
+      "definition": "numbers.adding-fractions.subtract",
+      "version": 1,
+      "description": {
+        "nb": "Trekk fra brøker med samme nevner, som i 5/8 − 2/8.",
+        "en": "Subtract fractions with the same denominator, as in 5/8 − 2/8."
+      }
+    }
+  ]
+}

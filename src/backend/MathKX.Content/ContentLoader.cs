@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using MathKX.Domain.Content;
+using MathKX.Domain.Explanations;
 using MathKX.Domain.Validators;
 
 namespace MathKX.Content;
@@ -308,6 +309,27 @@ public static class ContentLoader
         }
     }
 
+    /// <summary>What a fixed fraction prompt lacks, or null: for another form too.</summary>
+    private static string? FractionProblem(string form, IReadOnlyDictionary<string, int> prompt)
+    {
+        // The question is a figure, or has one as its help, whether or not the definition lists a representation.
+        bool Drawn(int? parts) => parts is int n && FractionFigure.Supports(n);
+        int? Of(string name) => prompt.TryGetValue(name, out var value) ? value : null;
+        var (a, b, c) = (Of("a"), Of("b"), Of("c"));
+        return form switch
+        {
+            QuestionForms.FractionPart or QuestionForms.FractionPoint when !(a >= 1 && b > a && Drawn(b)) =>
+                "a fixed fraction picture needs integers a and b with a at least 1, and b greater than a and from 2 to 12",
+            QuestionForms.EqualFraction when !(a >= 1 && b > a && Drawn(b) && Drawn(c) && c != b && (b % c == 0 || c % b == 0) && a * c % b == 0) =>
+                "a fixed a/b = ?/c needs integers a, b, and c with a at least 1, b greater than a, b and c from 2 to 12 with one a multiple of the other, and a · c a multiple of b",
+            QuestionForms.FractionSum when !(a >= 1 && b >= 1 && (long?)a + b <= c && Drawn(c)) =>
+                "a fixed a/c + b/c needs integers a, b, and c with a and b at least 1, a + b at most c, and c from 2 to 12",
+            QuestionForms.FractionDifference when !(b >= 1 && a > b && c >= a && Drawn(c)) =>
+                "a fixed a/c − b/c needs integers a, b, and c with b at least 1, a greater than b, and c at least a and from 2 to 12",
+            _ => null,
+        };
+    }
+
     private static void CheckReferences(
         Dictionary<string, ExerciseDefinition> definitions,
         Dictionary<string, string> definitionFiles,
@@ -376,6 +398,12 @@ public static class ContentLoader
                 && (!integers.ContainsKey("a") || !integers.TryGetValue("b", out var ib) || ib == 0))
             {
                 throw new ContentLoadException(path, "a fixed a + b or a − b needs integers a and b with b not 0");
+            }
+
+            // A fixed fraction question needs its numbers, and an answer the question can have (specs/016 FR-001).
+            if (definition.IsFixed && definition.Instance?.Prompt is { } fraction && FractionProblem(validator.Form, fraction) is { } wrong)
+            {
+                throw new ContentLoadException(path, wrong);
             }
 
             if (definition.Generator is not null && !generators.ContainsKey(definition.Generator.Key))

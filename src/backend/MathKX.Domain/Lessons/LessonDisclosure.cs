@@ -59,7 +59,82 @@ public static partial class LessonDisclosure
             return ForIntegers(facts, instance.A, instance.B, instance.Form == QuestionForms.IntegerDifference);
         }
 
+        // With a fraction explorer the learner can make every picture of this kind, and read its fraction (specs/016 FR-007).
+        if (instance.Form is QuestionForms.FractionPart or QuestionForms.FractionPoint)
+        {
+            return facts.Visuals.Any(v => v.Type == "fraction-explorer") && FractionFigure.Supports(instance.B)
+                ? new DisclosureDecision(true, DisclosureSource.Visual)
+                : DisclosureDecision.No;
+        }
+
+        if (instance.Form == QuestionForms.EqualFraction && instance.C is int parts)
+        {
+            return ForEqualFraction(facts, instance.A, instance.B, parts);
+        }
+
+        if (instance.Form is QuestionForms.FractionSum or QuestionForms.FractionDifference && instance.C is int denominator)
+        {
+            return ForFractions(facts, instance.A, instance.B, denominator, instance.Form == QuestionForms.FractionDifference);
+        }
+
         return ForSum(facts, instance.A, instance.B);
+    }
+
+    /// <summary>
+    /// <c>a/b = ?/c</c> (specs/016 FR-007): one equality that writes both fractions, in either order and perhaps with
+    /// steps between; a visual that steps from one to the other; or an explorer that passes both.
+    /// </summary>
+    private static DisclosureDecision ForEqualFraction(LessonFacts facts, int a, int b, int c)
+    {
+        static string Written(long top, long bottom) => string.Create(CultureInfo.InvariantCulture, $"{top}/{bottom}");
+
+        var (given, sought) = (Written(a, b), Written((long)a * c / b, c));
+        bool Both(IReadOnlyCollection<string> shown) => shown.Contains(given, StringComparer.Ordinal) && shown.Contains(sought, StringComparer.Ordinal);
+
+        if (facts.Expressions.Any(e => Both(e.Normalized.Split('='))))
+        {
+            return new DisclosureDecision(true, DisclosureSource.Expression);
+        }
+
+        var visible = facts.Visuals.Any(v => v.Attributes.TryGetValue("a", out var va) && v.Attributes.TryGetValue("b", out var vb) && vb > 0 && v.Type switch
+        {
+            "equal-fraction" => v.Attributes.TryGetValue("c", out var vc) && Both([Written(va, vb), Written((long)va * vc / vb, vc)]),
+            "equal-fractions-explorer" => EqualFractionsExplorer.Supports(va, vb) && Both(EqualFractionsExplorer.States(va, vb).Select(s => Written(s.Numerator, s.Denominator)).ToList()),
+            _ => false,
+        });
+        return visible ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No;
+    }
+
+    /// <summary>
+    /// <c>a/c + b/c</c> or <c>a/c − b/c</c> (specs/016 FR-007): the calculation as written and then a fraction equal to
+    /// its result, perhaps with steps between, as in <c>1/4 + 1/4 = 2/4 = 1/2</c>; or a visual for the same numbers. A sum
+    /// counts in either order.
+    /// </summary>
+    private static DisclosureDecision ForFractions(LessonFacts facts, int a, int b, int c, bool difference)
+    {
+        static string Written(int first, char operation, int second, int parts) =>
+            string.Create(CultureInfo.InvariantCulture, $"{first}/{parts}{operation}{second}/{parts}");
+
+        var answer = difference ? (long)a - b : (long)a + b;
+        string[] calculations = difference ? [Written(a, '-', b, c)] : [Written(a, '+', b, c), Written(b, '+', a, c)];
+        bool Result(string part) => FractionPattern().Match(part) is { Success: true } match
+            && Number(match.Groups[1].Value) * (long)c == answer * (match.Groups[2].Success ? Number(match.Groups[2].Value) : 1);
+
+        foreach (var expression in facts.Expressions)
+        {
+            var written = expression.Normalized.Split('=');
+            var start = Array.FindIndex(written, p => calculations.Contains(p, StringComparer.Ordinal));
+            if (start >= 0 && written.Skip(start + 1).Any(Result))
+            {
+                return new DisclosureDecision(true, DisclosureSource.Expression);
+            }
+        }
+
+        var shown = facts.Visuals.Any(v => v.Type == (difference ? "fraction-difference" : "fraction-sum")
+            && v.Attributes.TryGetValue("c", out var vc) && vc == c
+            && v.Attributes.TryGetValue("a", out var va) && v.Attributes.TryGetValue("b", out var vb)
+            && ((va, vb) == (a, b) || (!difference && (va, vb) == (b, a))));
+        return shown ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No;
     }
 
     /// <summary>
@@ -461,6 +536,10 @@ public static partial class LessonDisclosure
 
     [GeneratedRegex(@"^x\+([0-9]{1,9})=([0-9]{1,9})$", RegexOptions.CultureInvariant)]
     private static partial Regex EquationPattern();
+
+    /// <summary>A whole number or a fraction alone, as the result of a calculation.</summary>
+    [GeneratedRegex("^([0-9]{1,9})(?:/([0-9]{1,9}))?$", RegexOptions.CultureInvariant)]
+    private static partial Regex FractionPattern();
 
     [GeneratedRegex("^([0-9]{1,9})x=([0-9]{1,9})$", RegexOptions.CultureInvariant)]
     private static partial Regex ProductPattern();

@@ -1,5 +1,5 @@
 // Outcome derivation per specs/002 contracts/observations.md and DL-029. A pure function of a delivery's events.
-import type { Delivery, Event } from "./observations";
+import type { AnswerValue, Delivery, Event } from "./observations";
 
 export type Outcome =
   | "correctFirst"
@@ -53,7 +53,7 @@ export interface Derived {
   outcome: Outcome;
   tags: Tag[];
   /** Mathematical submissions in order, for the record view. */
-  submissions: { value: number; status: string; code: string }[];
+  submissions: { value: AnswerValue; status: string; code: string }[];
 }
 
 export function derive(delivery: Delivery, options: { resumable?: boolean } = {}): Derived {

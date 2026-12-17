@@ -1,0 +1,35 @@
+{
+  "$schema": "../../../schemas/lesson.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "equal-fractions",
+  "version": 1,
+  "status": "draft",
+  "skills": [
+    "numbers.equal-fractions"
+  ],
+  "prerequisites": [
+    "numbers.fractions"
+  ],
+  "relatedLessons": [
+    "fractions",
+    "adding-fractions"
+  ],
+  "practice": [
+    {
+      "definition": "numbers.equal-fractions.more-parts",
+      "version": 1
+    },
+    {
+      "definition": "numbers.equal-fractions.fewer-parts",
+      "version": 1
+    }
+  ],
+  "visuals": [
+    "equal-fractions-explorer",
+    "equal-fraction"
+  ],
+  "translations": {
+    "nb": "nb.md",
+    "en": "en.md"
+  }
+}

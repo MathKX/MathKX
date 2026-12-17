@@ -14,7 +14,7 @@
 
 It asks for findings, not scores.
 
-**Added since, and not yet worked into the parts below (2026-12-17)**: negative numbers ([spec 015](../../../specs/015-negative-numbers/spec.md)), with the lessons [Negative numbers on the number line](https://mathkx.net/lessons/negative-numbers) and [Adding and subtracting negative numbers](https://mathkx.net/lessons/adding-negative-numbers), their practice, and their self-checks. DL-044 covers them, so the review does too.
+**Added since, and not yet worked into the parts below (2026-12-17)**: negative numbers ([spec 015](../../../specs/015-negative-numbers/spec.md)), with the lessons [Negative numbers on the number line](https://mathkx.net/lessons/negative-numbers) and [Adding and subtracting negative numbers](https://mathkx.net/lessons/adding-negative-numbers), their practice, and their self-checks; and fractions ([spec 016](../../../specs/016-fractions/spec.md)), with the lessons [What is a fraction?](https://mathkx.net/lessons/fractions), [Equivalent fractions](https://mathkx.net/lessons/equal-fractions), and [Adding and subtracting with the same denominator](https://mathkx.net/lessons/adding-fractions), their practice, and their self-checks. DL-044 covers them, so the review does too.
 
 ## How to take part
 

@@ -10,7 +10,7 @@ namespace MathKX.Api.Endpoints;
 /// Models for the visuals a lesson places with authored values (specs/003 contracts/api.md): the step-through
 /// make-ten and groups from the same step models as practice, the ten-frame explorer's pairs, and the balance
 /// explorer's states (specs/008), the sharing explorer's states (specs/010), the two-step explorer's states
-/// (specs/011), the both-sides explorer's states (specs/012), and the number line's places (specs/015). Lesson content,
+/// (specs/011), the both-sides explorer's states (specs/012), the number line's places (specs/015), and the fraction explorers (specs/016). Lesson content,
 /// not tied to an instance; the learner app requests them only once the lesson is shown.
 /// </summary>
 public static class VisualsEndpoints
@@ -21,6 +21,8 @@ public static class VisualsEndpoints
     public const string TwoStep = "balance-two-step-explorer";
     public const string BothSides = "balance-both-sides-explorer";
     public const string NumberLine = "number-line-explorer";
+    public const string Fraction = "fraction-explorer";
+    public const string EqualFractions = "equal-fractions-explorer";
 
     public static IEndpointRouteBuilder MapVisuals(this IEndpointRouteBuilder app)
     {
@@ -28,7 +30,7 @@ public static class VisualsEndpoints
         return app;
     }
 
-    public static IResult Visual(string type, string? a, string? b, string? c, string? d, string? start, ContentCatalog catalog)
+    public static IResult Visual(string type, string? a, string? b, string? c, string? d, string? start, string? parts, ContentCatalog catalog)
     {
         if (!catalog.VisualComponents.TryGetValue(type, out var component))
         {
@@ -98,9 +100,35 @@ public static class VisualsEndpoints
             return Results.Ok(new NumberLineExplorerDto(type, from, places));
         }
 
+        if (type == Fraction)
+        {
+            if (!int.TryParse(parts, out var count) || !InAttribute(component, "parts", count) || !FractionFigure.Supports(count))
+            {
+                return Problems.BadRequest("unsupported-values", $"{type} cannot show {parts ?? "?"} parts: outside its attributes.");
+            }
+
+            return Results.Ok(new FractionExplorerDto(type, count, FractionFigure.MinParts, FractionFigure.MaxParts));
+        }
+
+        if (type == EqualFractions)
+        {
+            if (!int.TryParse(a, out var top) || !int.TryParse(b, out var bottom) || !InAttribute(component, "a", top) || !InAttribute(component, "b", bottom) || !EqualFractionsExplorer.Supports(top, bottom))
+            {
+                return Problems.BadRequest("unsupported-values", $"{type} cannot show {a ?? "?"}/{b ?? "?"}: outside its attributes or not between 0 and 1.");
+            }
+
+            var cuts = EqualFractionsExplorer.States(top, bottom).Select(s => new EqualFractionStateDto(s.Pieces, s.Numerator, s.Denominator)).ToList();
+            return Results.Ok(new EqualFractionsExplorerDto(type, top, bottom, cuts));
+        }
+
         if (component.Representation is null || !catalog.Representations.TryGetValue(component.Representation, out var representation))
         {
             return Problems.NotFound("unknown-visual", $"{type} has no step model.");
+        }
+
+        if (component.Form is QuestionForms.EqualFraction or QuestionForms.FractionSum or QuestionForms.FractionDifference)
+        {
+            return FractionSteps(type, a, b, c, component, representation);
         }
 
         if (!int.TryParse(a, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var va) || !int.TryParse(b, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var vb) || !Supported(component, representation, va, vb))
@@ -117,6 +145,26 @@ public static class VisualsEndpoints
         {
             return Problems.NotFound("unknown-visual", error.Message);
         }
+    }
+
+    /// <summary>The steps for <c>a/b = ?/c</c>, <c>a/c + b/c</c>, or <c>a/c − b/c</c> (specs/016 FR-006); the step model refuses numbers that make no such question.</summary>
+    private static IResult FractionSteps(string type, string? a, string? b, string? c, VisualComponentEntry component, RepresentationEntry representation)
+    {
+        if (int.TryParse(a, out var va) && int.TryParse(b, out var vb) && int.TryParse(c, out var vc)
+            && InAttribute(component, "a", va) && InAttribute(component, "b", vb) && InAttribute(component, "c", vc))
+        {
+            try
+            {
+                var steps = StepModels.ForValues(va, vb, representation.Name, StepKind.Explanation, vc, form: component.Form);
+                return Results.Ok(new VisualStepsDto(type, va, vb, steps.Select(StepDto.From).ToList(), vc));
+            }
+            catch (UnsupportedStepsException)
+            {
+                // Reported below as any other unsupported values.
+            }
+        }
+
+        return Problems.BadRequest("unsupported-values", $"{type} cannot show a = {a ?? "?"}, b = {b ?? "?"}, and c = {c ?? "?"}: outside its attributes or not such a question.");
     }
 
     private static string Tilt(BalanceTilt tilt) => tilt switch

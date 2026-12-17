@@ -1,3 +1,5 @@
+using System.Text.RegularExpressions;
+
 namespace MathKX.Domain.Lessons;
 
 /// <summary>A mathematics expression as authored in a lesson translation, with its comparison form.</summary>
@@ -14,10 +16,14 @@ public sealed record LessonVisual(string Type, IReadOnlyDictionary<string, int> 
 /// What the disclosure rule needs from one lesson translation (specs/003 contracts/disclosure.md): every
 /// mathematics expression in document order and every visual, never anything inside code.
 /// </summary>
-public sealed record LessonFacts(IReadOnlyList<LessonExpression> Expressions, IReadOnlyList<LessonVisual> Visuals)
+public sealed partial record LessonFacts(IReadOnlyList<LessonExpression> Expressions, IReadOnlyList<LessonVisual> Visuals)
 {
     public static LessonFacts Empty { get; } = new([], []);
 
+    /// <summary>Whitespace removed, every dash a hyphen, and a fraction of two numbers written with a slash (specs/016).</summary>
     public static string Normalize(string source) =>
-        string.Concat(source.Where(c => !char.IsWhiteSpace(c))).Replace('−', '-').Replace('–', '-');
+        NumberFraction().Replace(string.Concat(source.Where(c => !char.IsWhiteSpace(c))).Replace('−', '-').Replace('–', '-'), "$1/$2");
+
+    [GeneratedRegex(@"\\frac\{([0-9]+)\}\{([0-9]+)\}", RegexOptions.CultureInvariant)]
+    private static partial Regex NumberFraction();
 }

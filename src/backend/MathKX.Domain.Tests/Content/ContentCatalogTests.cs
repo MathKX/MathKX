@@ -270,6 +270,33 @@ public sealed class ContentCatalogTests
         Assert.Contains("name", error.Message, StringComparison.Ordinal);
     }
 
+    /// <summary>A question the figures cannot draw is refused, also when it lists no help (specs/016).</summary>
+    [Theory]
+    [InlineData("more-parts", """{ "a": 2, "b": 4, "c": 6 }""", "3", "one a multiple of the other")]
+    [InlineData("more-parts", """{ "a": 1, "b": 2, "c": 14 }""", "7", "from 2 to 12")]
+    [InlineData("read-a-bar", """{ "a": 1, "b": 1000 }""", "\"1/1000\"", "from 2 to 12")]
+    [InlineData("add-fractions", """{ "a": 1, "b": 2, "c": 13 }""", "\"3/13\"", "from 2 to 12")]
+    [InlineData("subtract-fractions", """{ "a": 3, "b": 2, "c": 13 }""", "\"1/13\"", "from 2 to 12")]
+    public void Fails_fast_on_a_fixed_fraction_no_figure_can_draw(string file, string prompt, string answer, string reason)
+    {
+        using var temp = new TempContent();
+        temp.CopyRepositoryContent();
+        temp.Rewrite($"exercises/numbers/{file}.json", text =>
+        {
+            var definition = System.Text.Json.Nodes.JsonNode.Parse(text)!.AsObject();
+            definition.Remove("generator");
+            definition["source"] = "fixed";
+            definition["instance"] = System.Text.Json.Nodes.JsonNode.Parse($$"""{ "prompt": {{prompt}}, "validation": { "answer": {{answer}} } }""");
+            definition["representations"] = System.Text.Json.Nodes.JsonNode.Parse("""{ "help": [], "explanation": [] }""");
+            return definition.ToJsonString();
+        });
+
+        var error = Assert.Throws<ContentLoadException>(() => ContentLoader.Load(temp.Root));
+
+        Assert.Contains($"{file}.json", error.Path, StringComparison.Ordinal);
+        Assert.Contains(reason, error.Message, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void Ignores_dotfiles_in_assets()
     {

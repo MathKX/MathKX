@@ -7,9 +7,9 @@ import { newSeed, practiceApi } from "../api/client";
 import type { Lang } from "../i18n";
 import { derive, type Outcome } from "./outcomes";
 import { createStorage, initialLanguage, saveLanguage, type Storage } from "./storage";
-import { hasCorrect, hasSubmission, identityOf, newId, recordEvent, sameQuestion, type ChallengeRequest, type Delivery, type Event } from "./observations";
+import { answerKindOf, answerValueOf, formOf, hasCorrect, hasSubmission, identityOf, newId, recordEvent, sameQuestion, type ChallengeRequest, type Delivery, type Event } from "./observations";
 import { repeatKind, repeats, type RepeatKind } from "./progress";
-import { choose, pairKey, recentWindow } from "./selection";
+import { choose, questionKey, recentWindow } from "./selection";
 import { isUnfinished, partOf, type CheckResume, type CheckRun } from "./checks";
 import { createSaver, loadRecord, outcomeAt, runOf, type ResumeSaver } from "./profileRecord";
 import { createQueue, type Refusal, type WriteQueue } from "./queue";
@@ -1088,7 +1088,7 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
   const judge = useCallback(
     async (delivery: Delivery, originalText: string, submissionId: string): Promise<{ result: ValidationResponse; index: number | undefined }> => {
       const opened = latest.current.mode === "profile" ? account.current : null;
-      if (!opened) return { result: await api.validate(identityOf(delivery), originalText, submissionId), index: undefined };
+      if (!opened) return { result: await api.validate(identityOf(delivery), originalText, submissionId, answerKindOf(formOf(delivery.instance))), index: undefined };
       const pending = pendingAnswers.current;
       pending.add(delivery.id);
       try {
@@ -1164,7 +1164,7 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
         if (stale()) return null;
         // specs/005: a question the learner did not choose avoids the variation's last eight, in either order.
         const window = recentWindow(latest.current.deliveries, ref.definition, ref.version);
-        const recent = new Set(window.map((d) => pairKey(d.instance.a, d.instance.b, d.instance.c, d.instance.d)));
+        const recent = new Set(window.map((d) => questionKey(d.instance)));
         let repeat: Pick<Delivery, "repeatOf" | "repeatReason"> | undefined;
         if (requested) {
           repeat = { repeatOf: requested.of, repeatReason: "requested" };
@@ -1176,16 +1176,16 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
             dispatch({ type: "ladder", skillId: skill.id, entries: skill.ladder, current: ref });
             questionCommit.clearPending = true; // a pending change belonged to the practice that was left
           }
-        } else if (recent.has(pairKey(instance.a, instance.b, instance.c, instance.d))) {
+        } else if (recent.has(questionKey(instance))) {
           const pool = await poolFor(ref);
           if (stale()) return null;
-          const choice = pool ? choose({ seed: instance.identity.seed ?? null, a: instance.a, b: instance.b, c: instance.c, d: instance.d }, recent, pool.questions) : { kind: "fresh" as const };
+          const choice = pool ? choose({ seed: instance.identity.seed ?? null, form: instance.form, a: instance.a, b: instance.b, c: instance.c, d: instance.d }, recent, pool.questions) : { kind: "fresh" as const };
           if (choice.kind === "chosen") {
             instance = await api.getInstance(ref.definition, ref.version, choice.seed); // the first draw is never shown or recorded
             if (stale()) return null;
           } else if (choice.kind === "exhausted") {
-            const key = pairKey(instance.a, instance.b, instance.c, instance.d);
-            repeat = { repeatReason: "exhausted", repeatOf: [...window].reverse().find((d) => pairKey(d.instance.a, d.instance.b, d.instance.c, d.instance.d) === key)!.id };
+            const key = questionKey(instance);
+            repeat = { repeatReason: "exhausted", repeatOf: [...window].reverse().find((d) => questionKey(d.instance) === key)!.id };
           }
         }
         dispatch({ type: "question", instance, delivery: toDelivery(instance, origin, repeat), ...questionCommit });
@@ -1398,7 +1398,7 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
           const event: Event =
             result.status === "invalid-response"
               ? { type: "input-guidance", submissionId, originalText: current.draft, code: result.code }
-              : { type: "submission", submissionId, originalText: current.draft, value: Number(result.values.v), status: result.status, code: result.code };
+              : { type: "submission", submissionId, originalText: current.draft, value: answerValueOf(result), status: result.status, code: result.code };
           dispatch({ type: "result", result, event, deliveryId, index });
         } catch {
           dispatch({ type: "checking", checking: false, deliveryId });
@@ -1799,7 +1799,7 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
           return;
         }
         // The question's only submission; the response itself never reaches the screen.
-        const event: Event = { type: "submission", submissionId, originalText: draft, value: Number(result.values.v), status: result.status, code: result.code };
+        const event: Event = { type: "submission", submissionId, originalText: draft, value: answerValueOf(result), status: result.status, code: result.code };
         dispatch({ type: "checkEvent", runId: run.id, position, event, advance: true, at, index });
         if (position < run.questions.length && latest.current.check?.runId === run.id) await loadCheckQuestion(run.id, position + 1);
       },
@@ -1847,7 +1847,7 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
         const event: Event =
           result.status === "invalid-response"
             ? { type: "input-guidance", submissionId, originalText: draft, code: result.code }
-            : { type: "submission", submissionId, originalText: draft, value: Number(result.values.v), status: result.status, code: result.code };
+            : { type: "submission", submissionId, originalText: draft, value: answerValueOf(result), status: result.status, code: result.code };
         dispatch({ type: "checkResult", runId: run.id, position, event, result, index });
       },
       toggleCheckPanel(kind) {

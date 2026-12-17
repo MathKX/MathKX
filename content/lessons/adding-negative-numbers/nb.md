@@ -45,7 +45,7 @@ $$4 − (−2) = 4 + 2 = 6$$
 
 Du bruker de samme to reglene når du starter under null.
 
-:::example{title="Eksempel: −2 − (−5)" id="both"}
+:::example{title="Eksempel: −2 − (−5)" id="two-negatives"}
 1. Du trekker fra et negativt tall. Det er det samme som å legge til 5.
 2. Start på $−2$ og gå 5 steg mot høyre. Da havner du på 3.
 

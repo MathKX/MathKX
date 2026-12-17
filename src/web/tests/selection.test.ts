@@ -31,6 +31,15 @@ describe("recentWindow", () => {
 });
 
 describe("pairKey", () => {
+  it("is the same for a fraction sum in either order, and not for another number of parts or a difference (specs/016)", () => {
+    expect(pairKey(1, 2, 5, undefined, "fraction-sum")).toBe(pairKey(2, 1, 5, undefined, "fraction-sum"));
+    expect(pairKey(1, 2, 5, undefined, "fraction-sum")).not.toBe(pairKey(1, 2, 7, undefined, "fraction-sum"));
+    expect(pairKey(3, 1, 5, undefined, "fraction-difference")).not.toBe(pairKey(1, 3, 5, undefined, "fraction-difference"));
+    const sums = [{ seed: "0", a: 1, b: 2, c: 5 }, { seed: "1", a: 2, b: 1, c: 5 }, { seed: "2", a: 2, b: 2, c: 5 }];
+    const recent = new Set([pairKey(1, 2, 5, undefined, "fraction-sum")]);
+    expect(choose({ seed: "1", form: "fraction-sum", a: 2, b: 1, c: 5 }, recent, sums)).toEqual({ kind: "chosen", seed: "2", a: 2, b: 2 });
+  });
+
   it("ignores the order of the two numbers", () => {
     expect(pairKey(3, 7)).toBe(pairKey(7, 3));
     expect(pairKey(3, 7)).not.toBe(pairKey(3, 6));

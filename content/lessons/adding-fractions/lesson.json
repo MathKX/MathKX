@@ -1,0 +1,35 @@
+{
+  "$schema": "../../../schemas/lesson.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "adding-fractions",
+  "version": 1,
+  "status": "draft",
+  "skills": [
+    "numbers.adding-fractions"
+  ],
+  "prerequisites": [
+    "numbers.fractions"
+  ],
+  "relatedLessons": [
+    "fractions",
+    "equal-fractions"
+  ],
+  "practice": [
+    {
+      "definition": "numbers.adding-fractions.add",
+      "version": 1
+    },
+    {
+      "definition": "numbers.adding-fractions.subtract",
+      "version": 1
+    }
+  ],
+  "visuals": [
+    "fraction-sum",
+    "fraction-difference"
+  ],
+  "translations": {
+    "nb": "nb.md",
+    "en": "en.md"
+  }
+}

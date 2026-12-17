@@ -6,13 +6,14 @@
 // percentage, streak, time, or mastery word.
 import { useEffect, useRef, useState } from "react";
 import { Button, Heading, Paragraph } from "@digdir/designsystemet-react";
-import type { Identity, InstanceDto, PracticeApi, StepDto } from "../api/types";
+import type { AnswerDto, Identity, InstanceDto, PracticeApi, StepDto } from "../api/types";
 import { StepPanel } from "../components/StepPanel";
+import { FractionText } from "../components/math/Fraction";
 import { formOf, writtenQuestion } from "../components/math/MathExpr";
 import { formatDate, translate, translateCode, type Lang } from "../i18n";
 import { Link, hasNavigatedInApp } from "../router";
 import { summarizeRun, type CheckQuestionRef, type CheckRun } from "../state/checks";
-import { identityOf, sameQuestion, type Delivery, type ShownQuestion } from "../state/observations";
+import { identityOf, sameQuestion, type AnswerValue, type Delivery, type ShownQuestion } from "../state/observations";
 import { derive } from "../state/outcomes";
 
 type Group = "correct" | "revisit" | "skipped";
@@ -25,9 +26,12 @@ const GROUPS: { group: Group; key: string }[] = [
 /** A fetched value: still loading, the confirmed value, or unavailable (failed, or for other operands). */
 type Fetched<T> = { kind: "loading" } | { kind: "matched"; value: T } | { kind: "unavailable" };
 
+/** The service's answer, as a learner's answer is recorded: a fraction is "3/4" (specs/016). */
+const answerOf = ({ answer }: AnswerDto): AnswerValue => (answer.denominator === undefined ? answer.value : `${answer.value}/${answer.denominator}`);
+
 /** The question as My work writes it, in its own form (specs/013 FR-001). */
 function Expression({ question, lang }: { question: ShownQuestion; lang: Lang }) {
-  return <strong data-testid="check-expression">{writtenQuestion(lang, formOf(question), question.a, question.b, question.c, question.d)}</strong>;
+  return <strong data-testid="check-expression"><FractionText text={writtenQuestion(lang, formOf(question), question.a, question.b, question.c, question.d)} lang={lang} /></strong>;
 }
 
 /**
@@ -91,13 +95,13 @@ function Explanation({ identity, question, lang, api }: { identity: Identity; qu
 function CorrectAnswer({ delivery, lang, api }: { delivery: Delivery; lang: Lang; api: PracticeApi }) {
   const correct = delivery.events.find((e) => e.type === "submission" && e.status === "correct");
   const known = correct?.type === "submission" ? correct.value : null;
-  const [answer, setAnswer] = useState<Fetched<number>>(known === null ? { kind: "loading" } : { kind: "matched", value: known });
+  const [answer, setAnswer] = useState<Fetched<AnswerValue>>(known === null ? { kind: "loading" } : { kind: "matched", value: known });
 
   useEffect(() => {
     if (known !== null) return;
     let live = true;
     api.getAnswer(identityOf(delivery)).then(
-      (response) => live && setAnswer(sameQuestion(response, delivery.instance) ? { kind: "matched", value: response.answer.value } : { kind: "unavailable" }),
+      (response) => live && setAnswer(sameQuestion(response, delivery.instance) ? { kind: "matched", value: answerOf(response) } : { kind: "unavailable" }),
       () => live && setAnswer({ kind: "unavailable" }),
     );
     return () => {
@@ -107,7 +111,7 @@ function CorrectAnswer({ delivery, lang, api }: { delivery: Delivery; lang: Lang
 
   if (answer.kind === "loading") return null;
   if (answer.kind === "unavailable") return <Paragraph data-testid="check-answer-unavailable">{translate(lang, "check.answerUnavailable")}</Paragraph>;
-  return <Paragraph data-testid="check-correct-answer">{translate(lang, "check.correctAnswer", { a: answer.value })}</Paragraph>;
+  return <Paragraph data-testid="check-correct-answer"><FractionText text={translate(lang, "check.correctAnswer", { a: answer.value })} lang={lang} /></Paragraph>;
 }
 
 /** The learner's answers: every submission in order (a supported question can have several), the skip, or none. */
@@ -134,7 +138,9 @@ function SummaryQuestion({ delivery, position, group, lang, api }: { delivery: D
       </Paragraph>
       {/* A supported question is practice: spec 002's outcome, derived from its events. */}
       {group === "supported" ? <Paragraph data-testid="check-outcome">{translateCode(lang, "outcome", derive(delivery).outcome)}</Paragraph> : null}
-      <Paragraph data-testid="check-your-answer">{yourAnswer(delivery, lang)}</Paragraph>
+      <Paragraph data-testid="check-your-answer">
+        <FractionText text={yourAnswer(delivery, lang)} lang={lang} />
+      </Paragraph>
       <CorrectAnswer delivery={delivery} lang={lang} api={api} />
       <Explanation identity={identityOf(delivery)} question={instance} lang={lang} api={api} />
     </li>
@@ -147,7 +153,7 @@ function SummaryQuestion({ delivery, position, group, lang, api }: { delivery: D
  * by its position only. While it loads nothing is shown.
  */
 function UnreachedQuestion({ question, position, lang, api }: { question: CheckQuestionRef; position: number; lang: Lang; api: PracticeApi }) {
-  const [answer, setAnswer] = useState<Fetched<{ question: ShownQuestion; value: number }>>({ kind: "loading" });
+  const [answer, setAnswer] = useState<Fetched<{ question: ShownQuestion; value: AnswerValue }>>({ kind: "loading" });
   const { definitionId, version, seed } = question;
 
   useEffect(() => {
@@ -156,7 +162,7 @@ function UnreachedQuestion({ question, position, lang, api }: { question: CheckQ
     if (seed !== undefined) identity.seed = seed;
     api.getAnswer(identity).then(
       (response) =>
-        live && setAnswer({ kind: "matched", value: { question: { form: formOf(response), a: response.a, b: response.b, c: response.c, d: response.d }, value: response.answer.value } }),
+        live && setAnswer({ kind: "matched", value: { question: { form: formOf(response), a: response.a, b: response.b, c: response.c, d: response.d }, value: answerOf(response) } }),
       () => live && setAnswer({ kind: "unavailable" }),
     );
     return () => {
@@ -179,7 +185,7 @@ function UnreachedQuestion({ question, position, lang, api }: { question: CheckQ
         <Expression question={shown} lang={lang} />
       </Paragraph>
       <Paragraph data-testid="check-your-answer">{translate(lang, "check.noAnswer")}</Paragraph>
-      <Paragraph data-testid="check-correct-answer">{translate(lang, "check.correctAnswer", { a: value })}</Paragraph>
+      <Paragraph data-testid="check-correct-answer"><FractionText text={translate(lang, "check.correctAnswer", { a: value })} lang={lang} /></Paragraph>
       <Explanation identity={question} question={shown} lang={lang} api={api} />
     </li>
   );

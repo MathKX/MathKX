@@ -34,13 +34,28 @@ public static class QuestionForms
     /// <summary><c>a − b = ?</c> where either number may be negative (specs/015).</summary>
     public const string IntegerDifference = "integer-difference";
 
+    /// <summary>A bar with <c>b</c> equal parts, <c>a</c> of them coloured: the answer is the fraction <c>a/b</c> (specs/016).</summary>
+    public const string FractionPart = "fraction-part";
+
+    /// <summary>A number line from 0 to 1 in <c>b</c> equal parts with a point after <c>a</c> of them: the answer is <c>a/b</c> (specs/016).</summary>
+    public const string FractionPoint = "fraction-point";
+
+    /// <summary><c>a/b = ?/c</c>: the answer is the whole number above the line, <c>a · c / b</c> (specs/016).</summary>
+    public const string EqualFraction = "equal-fraction";
+
+    /// <summary><c>a/c + b/c</c>: the answer is the fraction <c>(a + b)/c</c> (specs/016).</summary>
+    public const string FractionSum = "fraction-sum";
+
+    /// <summary><c>a/c − b/c</c>: the answer is the fraction <c>(a − b)/c</c> (specs/016).</summary>
+    public const string FractionDifference = "fraction-difference";
+
     /// <summary>
-    /// The third number of a fixed prompt: <c>c</c> for a two-step or a both-sides equation, and none for another form,
+    /// The third number of a fixed prompt: <c>c</c> for the forms that have one, and none for another form,
     /// whatever the prompt carries, so a stray <c>c</c> never turns a question into one the help cannot explain (PR 65
     /// review).
     /// </summary>
     public static int? ThirdNumber(string form, IReadOnlyDictionary<string, int> prompt) =>
-        (form == TwoStep || form == BothSides) && prompt.TryGetValue("c", out var c) ? c : null;
+        form is TwoStep or BothSides or EqualFraction or FractionSum or FractionDifference && prompt.TryGetValue("c", out var c) ? c : null;
 
     /// <summary>The fourth number of a fixed prompt: <c>d</c> for a both-sides equation only, as for <see cref="ThirdNumber"/> (specs/012 FR-001).</summary>
     public static int? FourthNumber(string form, IReadOnlyDictionary<string, int> prompt) =>
@@ -57,6 +72,15 @@ public interface IAnswerValidator
 
     /// <summary>The answer this validator accepts for the instance; served only to the check summary (specs/006 research R5).</summary>
     int ExpectedAnswer(Instance instance);
+
+    /// <summary>The kind of answer this validator reads: a whole number unless it says otherwise (specs/016 FR-002).</summary>
+    string AnswerKind => ResponseArtifact.Integer;
+
+    /// <summary>For a fraction, the denominator under <see cref="ExpectedAnswer"/>; null for a whole number (specs/016).</summary>
+    int? ExpectedDenominator(Instance instance) => null;
+
+    /// <summary>Reads what the learner wrote as this validator's kind of answer.</summary>
+    ResponseArtifact Read(string? text) => ResponseArtifact.ReadInteger(text);
 
     ValidationResult Validate(Instance instance, ResponseArtifact artifact);
 }
@@ -77,6 +101,11 @@ public sealed class ValidatorRegistry
         registry.Register(new MissingPartAnswerValidator());
         registry.Register(IntegerPairAnswerValidator.Sum());
         registry.Register(IntegerPairAnswerValidator.Difference());
+        registry.Register(FractionAnswerValidator.Part());
+        registry.Register(FractionAnswerValidator.Point());
+        registry.Register(new EqualFractionAnswerValidator());
+        registry.Register(FractionAnswerValidator.Sum());
+        registry.Register(FractionAnswerValidator.Difference());
         return registry;
     }
 

@@ -73,6 +73,8 @@ public static class FeedbackCodes
     public const string DifferenceCorrect = "diff.correct";
     public const string InvalidEmpty = "invalid.empty";
     public const string InvalidNotAnInteger = "invalid.notAnInteger";
+    public const string InvalidNotAFraction = "invalid.notAFraction";
+    public const string InvalidZeroDenominator = "invalid.zeroDenominator";
 
     /// <summary>The codes <c>integer-answer@1</c> emits for a wrong answer.</summary>
     public static readonly IReadOnlyList<string> Misconceptions = [OneGroup, Concat, OffByOne, Subtracted, Generic];
@@ -97,26 +99,74 @@ public static class FeedbackCodes
 
     /// <summary>The codes <c>integer-difference-answer@1</c> emits for a wrong answer (specs/015).</summary>
     public static readonly IReadOnlyList<string> DifferenceMisconceptions = ["diff.sign", "diff.direction", "diff.droppedSign", "diff.offByOne", "diff.generic"];
+
+    /// <summary>The codes <c>fraction-part-answer@1</c> emits for a wrong answer (specs/016).</summary>
+    public static readonly IReadOnlyList<string> PartMisconceptions = ["part.count", "part.flipped", "part.rest", "part.toRest", "part.generic"];
+
+    /// <summary>The codes <c>fraction-point-answer@1</c> emits for a wrong answer (specs/016).</summary>
+    public static readonly IReadOnlyList<string> PointMisconceptions = ["point.count", "point.flipped", "point.fromEnd", "point.marks", "point.generic"];
+
+    /// <summary>The codes <c>equal-fraction-answer@1</c> emits for a wrong answer (specs/016).</summary>
+    public static readonly IReadOnlyList<string> EqualFractionMisconceptions = ["same.kept", "same.added", "same.factor", "same.offByOne", "same.generic"];
+
+    /// <summary>The codes <c>fraction-sum-answer@1</c> emits for a wrong answer (specs/016).</summary>
+    public static readonly IReadOnlyList<string> FractionSumMisconceptions = ["fsum.count", "fsum.denominators", "fsum.operation", "fsum.offByOne", "fsum.generic"];
+
+    /// <summary>The codes <c>fraction-difference-answer@1</c> emits for a wrong answer (specs/016).</summary>
+    public static readonly IReadOnlyList<string> FractionDifferenceMisconceptions = ["fdiff.count", "fdiff.operation", "fdiff.offByOne", "fdiff.generic"];
 }
 
-/// <summary>What the learner submitted. Reading is input guidance, not a mathematical judgement.</summary>
-public sealed partial record ResponseArtifact(string Kind, string OriginalText, int? Value)
+/// <summary>
+/// What the learner submitted. Reading is input guidance, not a mathematical judgement. A fraction has its numerator as
+/// <see cref="Value"/> and its denominator as <see cref="Denominator"/>, which is null when the learner wrote a whole
+/// number; a denominator of 0 is no number, so it leaves <see cref="Value"/> null (specs/016 FR-002).
+/// </summary>
+public sealed partial record ResponseArtifact(string Kind, string OriginalText, int? Value, int? Denominator = null)
 {
+    public const string Integer = "integer";
+    public const string Fraction = "fraction";
+
     /// <summary>A hyphen, a minus sign (U+2212), or an en dash may stand before the digits (specs/015 FR-005).</summary>
     [GeneratedRegex("^[-−–]?[0-9]+$")]
-    private static partial Regex Integer();
+    private static partial Regex IntegerPattern();
+
+    /// <summary>A whole number, or two with a slash or a fraction slash (U+2044) between, perhaps with spaces around it.</summary>
+    [GeneratedRegex(@"^(?<top>[-−–]?[0-9]+)(?:\s*[/⁄]\s*(?<bottom>[0-9]+))?$")]
+    private static partial Regex FractionPattern();
 
     public static ResponseArtifact ReadInteger(string? text)
     {
         var original = text ?? string.Empty;
         var trimmed = original.Trim();
-        if (trimmed.Length > 0 && Integer().IsMatch(trimmed) && int.TryParse(trimmed.Replace('−', '-').Replace('–', '-'), NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var value))
+        if (trimmed.Length > 0 && IntegerPattern().IsMatch(trimmed) && TryNumber(trimmed, out var value))
         {
-            return new ResponseArtifact("integer", original, value);
+            return new ResponseArtifact(Integer, original, value);
         }
 
-        return new ResponseArtifact("integer", original, null);
+        return new ResponseArtifact(Integer, original, null);
     }
+
+    public static ResponseArtifact ReadFraction(string? text)
+    {
+        var original = text ?? string.Empty;
+        var match = FractionPattern().Match(original.Trim());
+        if (!match.Success || !TryNumber(match.Groups["top"].Value, out var top))
+        {
+            return new ResponseArtifact(Fraction, original, null);
+        }
+
+        if (!match.Groups["bottom"].Success)
+        {
+            return new ResponseArtifact(Fraction, original, top);
+        }
+
+        return TryNumber(match.Groups["bottom"].Value, out var bottom)
+            ? new ResponseArtifact(Fraction, original, bottom == 0 ? null : top, bottom)
+            : new ResponseArtifact(Fraction, original, null);
+    }
+
+    private static bool TryNumber(string digits, out int value) =>
+        int.TryParse(digits.Replace('−', '-').Replace('–', '-'), NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out value);
 
     /// <summary>Whether the text is a number only because a minus sign or an en dash is accepted, which it was not before specs/015.</summary>
     public bool IsReadByItsSign => Value is not null && OriginalText.Trim()[0] is '−' or '–';

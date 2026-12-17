@@ -4,6 +4,7 @@
 import { useEffect, useId, useRef } from "react";
 import { Button, Heading, Paragraph } from "@digdir/designsystemet-react";
 import { translate, type Lang } from "../i18n";
+import { FractionText } from "./math/Fraction";
 
 export function LessonGate({
   prompt,
@@ -13,7 +14,8 @@ export function LessonGate({
   onHelp,
   onCancel,
 }: {
-  prompt: string;
+  /** The question, never its result; null for a picture, which has no short name. */
+  prompt: string | null;
   hasHelp: boolean;
   lang: Lang;
   onOpen(): void;
@@ -28,7 +30,7 @@ export function LessonGate({
   return (
     <section className="mkx-panel-accent mkx-gate" aria-labelledby={headingId} data-testid="lesson-gate">
       <Heading level={2} data-size="sm" id={headingId} ref={headingRef} tabIndex={-1}>
-        {translate(lang, "detour.noticeTitle", { prompt })}
+        {prompt === null ? translate(lang, "detour.noticeTitlePicture") : <FractionText text={translate(lang, "detour.noticeTitle", { prompt })} lang={lang} />}
       </Heading>
       <Paragraph>{translate(lang, "detour.noticeBody")}</Paragraph>
       <div className="mkx-controls">

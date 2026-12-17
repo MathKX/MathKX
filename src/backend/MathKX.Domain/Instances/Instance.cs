@@ -16,8 +16,10 @@ public sealed record InstanceIdentity(string DefinitionId, int Version, Seed? Se
 /// and B are asked (specs/009 FR-003): <c>A + B = ?</c> for addition, <c>x + A = B</c> for an unknown addend,
 /// <c>Ax = B</c> for an unknown factor (specs/010), <c>Ax + C = B</c> for a two-step equation (specs/011), and
 /// <c>Ax + C = Dx + B</c> for an equation with x on both sides (specs/012), and <c>A + ? = B</c> for the missing part
-/// of a number bond (specs/014), and <c>A + B</c> or <c>A − B</c> with numbers that may be negative (specs/015). Only the two-step and both-sides forms have a third number
-/// <see cref="C"/>, and only the last a fourth <see cref="D"/>, the boxes on the right.
+/// of a number bond (specs/014), and <c>A + B</c> or <c>A − B</c> with numbers that may be negative (specs/015). The fraction forms (specs/016) ask for <c>A/B</c> in
+/// a picture, for <c>A/B = ?/C</c>, and for <c>A/C + B/C</c> or <c>A/C − B/C</c>. Other forms than the two-step, both-sides,
+/// and the last three have no third number <see cref="C"/>, and only both-sides has a fourth <see cref="D"/>, the boxes
+/// on the right.
 /// </summary>
 public sealed record Instance(
     InstanceIdentity Identity,
@@ -41,6 +43,11 @@ public sealed record Instance(
         QuestionForms.MissingPart => string.Create(CultureInfo.InvariantCulture, $"{A} + ? = {B}"),
         QuestionForms.IntegerSum => $"{Signed(A)} + {Bracketed(B)}",
         QuestionForms.IntegerDifference => $"{Signed(A)} − {Bracketed(B)}",
+        // The picture is the question, and its numbers would be the answer; the app describes it in the learner's language.
+        QuestionForms.FractionPart or QuestionForms.FractionPoint => "?/?",
+        QuestionForms.EqualFraction => string.Create(CultureInfo.InvariantCulture, $"{A}/{B} = ?/{C}"),
+        QuestionForms.FractionSum => string.Create(CultureInfo.InvariantCulture, $"{A}/{C} + {B}/{C}"),
+        QuestionForms.FractionDifference => string.Create(CultureInfo.InvariantCulture, $"{A}/{C} − {B}/{C}"),
         _ => string.Create(CultureInfo.InvariantCulture, $"{A} + {B}"),
     };
 

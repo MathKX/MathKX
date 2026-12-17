@@ -108,6 +108,20 @@ public sealed class CheckQuestionsTests
         Assert.Equal(prompts, Instances(Catalog, Catalog.Checks[key]).Select(i => i.Prompt)); // specs/015 FR-006
     }
 
+    [Theory]
+    [InlineData("numbers.equal-fractions.check@1", "2/3 = ?/6", "3/4 = ?/12", "6/9 = ?/3", "9/12 = ?/4")]
+    [InlineData("numbers.adding-fractions.check@1", "2/7 + 3/7", "1/4 + 3/4", "6/8 − 3/8", "5/6 − 1/6")]
+    public void The_fraction_checks_resolve_to_the_reviewed_questions(string key, params string[] prompts)
+    {
+        Assert.Equal(prompts, Instances(Catalog, Catalog.Checks[key]).Select(i => i.Prompt)); // specs/016 FR-008
+    }
+
+    [Fact]
+    public void The_fraction_pictures_of_the_first_check_are_the_reviewed_ones()
+    {
+        Assert.Equal([(3, 8), (5, 7), (4, 5), (6, 8)], Instances(Catalog, Catalog.Checks["numbers.fractions.check@1"]).Select(i => (i.A, i.B)));
+    }
+
     [Fact]
     public void Two_seeds_that_give_the_same_question_are_caught()
     {

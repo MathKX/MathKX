@@ -1,4 +1,4 @@
-// A lesson's step-through make-ten, groups, or number-line (specs/015) visual for authored values (specs/003 FR-008). The steps come from the
+// A lesson's step-through make-ten, groups, number-line (specs/015), or fraction (specs/016) visual for authored values (specs/003 FR-008). The steps come from the
 // service's step models, the same as a question's explanation; picture, step count, and sentence change together,
 // backwards and forwards. The total appears only on the step that shows it.
 import { useEffect, useState } from "react";
@@ -6,12 +6,14 @@ import { Button, Paragraph } from "@digdir/designsystemet-react";
 import type { PracticeApi, VisualStepsDto } from "../../api/types";
 import { translate, translateCode, type Lang } from "../../i18n";
 import { Groups, type GroupsState } from "./Counters";
+import { FractionText } from "./Fraction";
+import { FractionStep, type FractionState } from "./FractionFigures";
 import { NumberLineStep, type NumberLineState } from "./NumberLine";
 import { MakeTen, type MakeTenState } from "./MakeTen";
 
-export type StepVisualType = "make-ten" | "groups" | "number-line-sum" | "number-line-difference";
+export type StepVisualType = "make-ten" | "groups" | "number-line-sum" | "number-line-difference" | "equal-fraction" | "fraction-sum" | "fraction-difference";
 
-export function StepVisual({ type, a, b, lang, api }: { type: StepVisualType; a: number; b: number; lang: Lang; api: PracticeApi }) {
+export function StepVisual({ type, a, b, c, lang, api }: { type: StepVisualType; a: number; b: number; c?: number; lang: Lang; api: PracticeApi }) {
   const [model, setModel] = useState<VisualStepsDto | null>(null);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -21,13 +23,13 @@ export function StepVisual({ type, a, b, lang, api }: { type: StepVisualType; a:
     let cancelled = false;
     setFailed(false);
     api
-      .getVisualSteps(type, a, b)
+      .getVisualSteps(type, a, b, c)
       .then((m) => !cancelled && setModel(m))
       .catch(() => !cancelled && setFailed(true));
     return () => {
       cancelled = true;
     };
-  }, [api, type, a, b, attempt]);
+  }, [api, type, a, b, c, attempt]);
 
   if (failed) {
     return (
@@ -49,12 +51,14 @@ export function StepVisual({ type, a, b, lang, api }: { type: StepVisualType; a:
         <MakeTen a={a} b={b} state={visual as MakeTenState} lang={lang} />
       ) : type === "groups" ? (
         <Groups a={a} b={b} state={visual as GroupsState} lang={lang} />
+      ) : step.representation.startsWith("fraction-") ? (
+        <FractionStep representation={step.representation} a={a} b={b} c={c} state={visual as FractionState} lang={lang} />
       ) : (
         <NumberLineStep a={a} state={visual as NumberLineState} lang={lang} />
       )}
       <Paragraph aria-live="polite" data-testid="step-visual-text">
         <span className="mkx-step-count">{translate(lang, "practice.stepOf", { n: step.index + 1, count: step.count })}</span>{" "}
-        {translateCode(lang, "explain", step.text.code, step.text.values)}
+        <FractionText text={translateCode(lang, "explain", step.text.code, step.text.values)} lang={lang} />
       </Paragraph>
       <div className="mkx-controls">
         <Button variant="secondary" data-size="md" className="mkx-target" disabled={index === 0} onClick={() => setIndex((i) => Math.max(0, i - 1))} data-testid="step-visual-previous">
