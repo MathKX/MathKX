@@ -97,7 +97,7 @@ public static class RecordEndpoints
         ResumeStates states,
         CancellationToken cancellationToken) =>
         request.BaseSeq is { } baseSeq
-            ? Saved(await states.SavePracticeAsync(context.User.ProfileId()!.Value, baseSeq, request.State, cancellationToken))
+            ? Saved(await states.SavePracticeAsync(context.User.ProfileId()!.Value, baseSeq, request.State, request.UpToSeq, cancellationToken))
             : Saved(new SaveOutcome.Refused(RecordRefusals.InvalidState));
 
     private static async Task<IResult> SaveCheck(
@@ -107,7 +107,7 @@ public static class RecordEndpoints
         ResumeStates states,
         CancellationToken cancellationToken) =>
         request.BaseSeq is { } baseSeq
-            ? Saved(await states.SaveCheckAsync(context.User.ProfileId()!.Value, runId, baseSeq, request.Resume, cancellationToken))
+            ? Saved(await states.SaveCheckAsync(context.User.ProfileId()!.Value, runId, baseSeq, request.Resume, request.UpToSeq, cancellationToken))
             : Saved(new SaveOutcome.Refused(RecordRefusals.InvalidState));
 
     private static IResult Saved(SaveOutcome outcome) => outcome switch

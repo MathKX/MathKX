@@ -255,13 +255,15 @@ export function createQueue(options: QueueOptions): WriteQueue {
     size: () => items.length,
     leave() {
       if (paused) return;
+      const before = underWay;
       stopTimer();
       void pump();
       for (let at = 0; at < items.length; ) {
         const next = together(at);
         at += next.length;
         const [first] = next;
-        if (next.every((i) => underWay.includes(i))) continue;
+        // A save tried again only now is left too: the service may have kept the one whose answer was lost.
+        if (next.every((i) => (i.type === "save" ? before : underWay).includes(i))) continue;
         // Writes go with those under way before them, which may not have arrived.
         if (first?.type === "write") void options.sendWrites(next.flatMap((i) => (i.type === "write" ? [i.write] : []))).catch(() => undefined);
         else if (first?.type === "submission") void first.send().catch(() => undefined);

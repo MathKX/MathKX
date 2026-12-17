@@ -463,9 +463,12 @@ export interface RecordApi {
   sendWrites(learnerId: string, writes: Write[]): Promise<void>;
   /** Judges and records an answer in one request; the same `submissionId` again gives the stored result. */
   submitAnswer(learnerId: string, deliveryId: string, submissionId: string, originalText: string): Promise<ValidationResponse>;
-  /** Both saves reject with 409 `stale-state`, the stored number in `extensions.seq`, when `baseSeq` is not that number. */
-  savePracticeState(learnerId: string, baseSeq: number, state: PracticeStateDto): Promise<{ seq: number }>;
-  saveCheckResume(learnerId: string, runId: string, baseSeq: number, resume: CheckResumeDto): Promise<{ seq: number }>;
+  /**
+   * Both saves reject with 409 `stale-state`, the stored number in `extensions.seq`, when `baseSeq` is not that number.
+   * With `upToSeq`, any number from `baseSeq` to it will do: the last save of a page that closes before it knows which.
+   */
+  savePracticeState(learnerId: string, baseSeq: number, state: PracticeStateDto, upToSeq?: number): Promise<{ seq: number }>;
+  saveCheckResume(learnerId: string, runId: string, baseSeq: number, resume: CheckResumeDto, upToSeq?: number): Promise<{ seq: number }>;
 }
 
 /** The calls the learner app makes; a test can substitute a fake. */

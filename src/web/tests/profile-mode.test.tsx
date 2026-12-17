@@ -527,6 +527,76 @@ describe("the resume state's saves", () => {
     }
   });
 
+  /** Opens practice, then keeps every save on its way until `arrive` lets it reach the service. */
+  const withSavesOnTheirWay = async () => {
+    const api = signedIn();
+    open(api, PRACTICE);
+    const field = await answerField();
+    await waitFor(() => expect(api.record.practice?.state.currentDeliveryId).toBeTruthy());
+    const real = api.savePracticeState;
+    const onTheirWay: (() => Promise<unknown>)[] = [];
+    api.savePracticeState = (...args) => {
+      onTheirWay.push(() => real(...args).catch(() => undefined)); // the page is gone: nobody reads the answer
+      return new Promise(() => undefined);
+    };
+    const leave = () => act(() => void window.dispatchEvent(new Event("pagehide")));
+    const type = (value: string) => fireEvent.change(field, { target: { value } });
+    return { api, onTheirWay, leave, type };
+  };
+
+  it("keep the last draft in whatever order they arrive, when the page closes while one is on its way", async () => {
+    const ordersOf = (items: number[]): number[][] => (items.length === 0 ? [[]] : items.flatMap((item) => ordersOf(items.filter((i) => i !== item)).map((rest) => [item, ...rest])));
+    for (let at = 0, orders = 1; at < orders; at++) {
+      const { api, onTheirWay, leave, type } = await withSavesOnTheirWay();
+      fireEvent.click(screen.getByTestId("toggle-help"));
+      await act(async () => undefined);
+      type("12");
+      leave();
+      cleanup();
+
+      const all = ordersOf(onTheirWay.map((_, i) => i));
+      expect(onTheirWay.length).toBeGreaterThan(1);
+      orders = all.length;
+      for (const i of all[at]!) await onTheirWay[i]!();
+      expect(api.record.practice!.state.draft, `in the order ${all[at]!.join()}`).toBe("12");
+    }
+  });
+
+  it("keep the last draft when the page is hidden, seen again, and closed while one is on its way", async () => {
+    const { api, onTheirWay, leave, type } = await withSavesOnTheirWay();
+    fireEvent.click(screen.getByTestId("toggle-help"));
+    await act(async () => undefined);
+    type("1");
+    leave();
+    type("12");
+    leave();
+    cleanup();
+
+    for (const arrive of onTheirWay) await arrive();
+    expect(api.record.practice!.state.draft).toBe("12");
+  });
+
+  it("keep the last draft when the page closes after the answer to an earlier one was lost", async () => {
+    const api = signedIn();
+    open(api, PRACTICE);
+    const field = await answerField();
+    await waitFor(() => expect(api.record.practice?.state.currentDeliveryId).toBeTruthy());
+    const real = api.savePracticeState;
+    api.savePracticeState = async (...args) => {
+      api.savePracticeState = real;
+      await real(...args);
+      throw new ApiError(0, "unreachable", "");
+    };
+    fireEvent.click(screen.getByTestId("toggle-help"));
+    await waitFor(() => expect(screen.getByTestId("saving-status").textContent).not.toBe(""));
+    fireEvent.change(field, { target: { value: "12" } });
+    act(() => void window.dispatchEvent(new Event("pagehide")));
+    cleanup();
+
+    await act(async () => void (await new Promise((resolve) => setTimeout(resolve, 20))));
+    expect(api.record.practice!.state.draft).toBe("12");
+  });
+
   it("are sent again when the answer to an earlier one was lost, also when the draft is back to what it was", async () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"], shouldAdvanceTime: true });
     const api = signedIn();

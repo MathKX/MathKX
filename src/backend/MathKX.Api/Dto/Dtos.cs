@@ -286,9 +286,9 @@ public sealed record WritesResponseDto(IReadOnlyList<string> Applied);
 
 public sealed record SubmissionRequestDto(string? DeliveryId, string? SubmissionId, string? OriginalText);
 
-public sealed record PracticeStateRequestDto(long? BaseSeq, PracticeState? State);
+public sealed record PracticeStateRequestDto(long? BaseSeq, long? UpToSeq, PracticeState? State);
 
-public sealed record CheckResumeRequestDto(long? BaseSeq, CheckResumeState? Resume);
+public sealed record CheckResumeRequestDto(long? BaseSeq, long? UpToSeq, CheckResumeState? Resume);
 
 public sealed record SeqDto(long Seq);
 

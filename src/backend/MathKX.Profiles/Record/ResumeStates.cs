@@ -7,43 +7,97 @@ namespace MathKX.Profiles.Record;
 
 /// <summary>
 /// Saves the resume documents (specs/007 FR-024, research R11). A save names the number it was made on. It is kept only
-/// while that is still the stored number, so a delayed save never replaces a newer draft.
+/// while that is still the stored number, so a delayed save never replaces a newer draft. The last save of a page that
+/// closes may name a range: with earlier saves still on their way, the page cannot know which number will be stored.
 /// </summary>
 public sealed class ResumeStates(ProfilesDbContext db, ContentCatalog catalog)
 {
     /// <summary>More than any question's steps.</summary>
     internal const int MaxStep = 100;
 
+    /// <summary>
+    /// How long a closing page's save waits for what it names. The page sent those writes just before it, on requests of
+    /// their own, and cannot send the save again.
+    /// </summary>
+    private static readonly int[] WaitsMs = [50, 100, 200, 400, 800, 1600];
+
     private sealed record DeliverySize(string Id, int Events);
 
-    public async Task<SaveOutcome> SavePracticeAsync(
+    public Task<SaveOutcome> SavePracticeAsync(
         Guid profileId,
         long baseSeq,
         PracticeState? state,
-        CancellationToken cancellationToken = default)
+        long? upToSeq = null,
+        CancellationToken cancellationToken = default) =>
+        SaveAsync(
+            () => TrySavePracticeAsync(profileId, baseSeq, state, upToSeq, cancellationToken),
+            upToSeq is not null,
+            cancellationToken);
+
+    /// <summary>Saves the screen state of the run's current question. Moving on clears it, so the app never does.</summary>
+    public Task<SaveOutcome> SaveCheckAsync(
+        Guid profileId,
+        string runId,
+        long baseSeq,
+        CheckResumeState? resume,
+        long? upToSeq = null,
+        CancellationToken cancellationToken = default) =>
+        SaveAsync(
+            () => TrySaveCheckAsync(profileId, runId, baseSeq, resume, upToSeq, cancellationToken),
+            upToSeq is not null,
+            cancellationToken);
+
+    /// <summary>Between the tries nothing is locked, so the writes it waits for can be applied.</summary>
+    private static async Task<SaveOutcome> SaveAsync(
+        Func<Task<(SaveOutcome Outcome, bool MayPass)>> trySave,
+        bool isClosing,
+        CancellationToken cancellationToken)
+    {
+        var (outcome, mayPass) = await trySave();
+        foreach (var wait in isClosing ? WaitsMs : [])
+        {
+            if (!mayPass)
+            {
+                break;
+            }
+
+            await Task.Delay(wait, cancellationToken);
+            (outcome, mayPass) = await trySave();
+        }
+
+        return outcome;
+    }
+
+    /// <summary><c>MayPass</c> when what the state names may still be on its way.</summary>
+    private async Task<(SaveOutcome Outcome, bool MayPass)> TrySavePracticeAsync(
+        Guid profileId,
+        long baseSeq,
+        PracticeState? state,
+        long? upToSeq,
+        CancellationToken cancellationToken)
     {
         if (state is null || !IsWellFormed(state))
         {
-            return new SaveOutcome.Refused(RecordRefusals.InvalidState);
+            return (new SaveOutcome.Refused(RecordRefusals.InvalidState), false);
         }
 
         db.ChangeTracker.Clear();
         await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
         if (!await db.LockAsync(profileId, cancellationToken))
         {
-            return new SaveOutcome.ProfileGone();
+            return (new SaveOutcome.ProfileGone(), false);
         }
 
         var row = await db.PracticeStates.FindAsync([profileId], cancellationToken);
         var stored = row?.Seq ?? 0;
-        if (baseSeq != stored)
+        if (!IsMadeOn(stored, baseSeq, upToSeq))
         {
-            return new SaveOutcome.Stale(stored);
+            return (new SaveOutcome.Stale(stored), false);
         }
 
         if (await SizesAsync(profileId, state, cancellationToken) is not { } sizes)
         {
-            return new SaveOutcome.Refused(RecordRefusals.UnknownDelivery);
+            return (new SaveOutcome.Refused(RecordRefusals.UnknownDelivery), true);
         }
 
         var before = row is null ? null : JsonSerializer.Deserialize<PracticeState>(row.State, JsonSerializerOptions.Web);
@@ -60,60 +114,63 @@ public sealed class ResumeStates(ProfilesDbContext db, ContentCatalog catalog)
 
         await db.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
-        return new SaveOutcome.Saved(stored + 1);
+        return (new SaveOutcome.Saved(stored + 1), false);
     }
 
-    /// <summary>Saves the screen state of the run's current question. Moving on clears it, so the app never does.</summary>
-    public async Task<SaveOutcome> SaveCheckAsync(
+    private async Task<(SaveOutcome Outcome, bool MayPass)> TrySaveCheckAsync(
         Guid profileId,
         string runId,
         long baseSeq,
         CheckResumeState? resume,
-        CancellationToken cancellationToken = default)
+        long? upToSeq,
+        CancellationToken cancellationToken)
     {
         if (resume is null
             || resume.Position < 1
             || !IsScreen(resume.Draft, resume.HelpStep, resume.ExplanationStep)
             || !IsOptionalId(resume.ShownSubmissionId))
         {
-            return new SaveOutcome.Refused(RecordRefusals.InvalidState);
+            return (new SaveOutcome.Refused(RecordRefusals.InvalidState), false);
         }
 
         db.ChangeTracker.Clear();
         await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
         if (!await db.LockAsync(profileId, cancellationToken))
         {
-            return new SaveOutcome.ProfileGone();
+            return (new SaveOutcome.ProfileGone(), false);
         }
 
         var run = RecordRules.IsId(runId) ? await db.CheckRuns.FindAsync([profileId, runId], cancellationToken) : null;
         if (run is null)
         {
-            return new SaveOutcome.Refused(RecordRefusals.UnknownRun);
+            return (new SaveOutcome.Refused(RecordRefusals.UnknownRun), RecordRules.IsId(runId));
         }
 
         if (run.IsOver)
         {
-            return new SaveOutcome.Refused(RecordRefusals.RunOver);
+            return (new SaveOutcome.Refused(RecordRefusals.RunOver), false);
         }
 
         // Before the number: a tab left on an earlier question must not take the stored number and save on that.
         if (resume.Position != run.Position)
         {
-            return new SaveOutcome.Refused(RecordRefusals.NotCurrent);
+            return (new SaveOutcome.Refused(RecordRefusals.NotCurrent), resume.Position > run.Position);
         }
 
-        if (baseSeq != run.ResumeSeq)
+        if (!IsMadeOn(run.ResumeSeq, baseSeq, upToSeq))
         {
-            return new SaveOutcome.Stale(run.ResumeSeq);
+            return (new SaveOutcome.Stale(run.ResumeSeq), false);
         }
 
         run.Resume = JsonSerializer.Serialize(resume, JsonSerializerOptions.Web);
         run.ResumeSeq++;
         await db.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
-        return new SaveOutcome.Saved(run.ResumeSeq);
+        return (new SaveOutcome.Saved(run.ResumeSeq), false);
     }
+
+    private static bool IsMadeOn(long stored, long baseSeq, long? upToSeq) =>
+        stored >= baseSeq && stored <= (upToSeq ?? baseSeq);
 
     private static bool IsOptionalId(string? id) => id is null || RecordRules.IsId(id);
 

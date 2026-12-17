@@ -255,6 +255,10 @@ public sealed class RecordContractTests(ProfilesApiFactory factory) : IClassFixt
         using var unchanged = await SaveAsync(2);
         Assert.Equal(3, await SeqAsync(unchanged));
 
+        // The last save of a page that closes names every number the stored one can be.
+        using var last = await client.SendAsync(HttpMethod.Put, $"/api/profile/{path}", new Dictionary<string, object> { ["baseSeq"] = 2, ["upToSeq"] = 3, [field] = state });
+        Assert.Equal((HttpStatusCode.OK, 4), (last.StatusCode, await SeqAsync(last)));
+
         Task<HttpResponseMessage> SaveAsync(int baseSeq) =>
             client.SendAsync(HttpMethod.Put, $"/api/profile/{path}", new Dictionary<string, object> { ["baseSeq"] = baseSeq, [field] = state });
     }

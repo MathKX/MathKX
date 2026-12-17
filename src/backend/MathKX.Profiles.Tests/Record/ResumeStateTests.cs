@@ -31,6 +31,70 @@ public sealed class ResumeStateTests(ProfilesDatabase database) : IClassFixture<
         Assert.Equal(2, (long?)record["practiceStateSeq"]);
     }
 
+    /// <summary>
+    /// A page that closes while a save is on its way sends its last draft too, without knowing which arrives first. The
+    /// draft is kept either way, and never over a number beyond what the page knew of.
+    /// </summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task The_last_save_of_a_page_is_kept_whether_or_not_the_one_before_it_has_arrived(bool earlierFirst)
+    {
+        var profile = await ProfileWithRunAsync();
+        await SaveAsync(profile, 0, State("first"));
+        await SaveRunAsync(profile, 0, Resume(1, "first"));
+
+        if (earlierFirst)
+        {
+            Assert.Equal(new SaveOutcome.Saved(2), await SaveAsync(profile, 1, State("earlier")));
+            Assert.Equal(new SaveOutcome.Saved(2), await SaveRunAsync(profile, 1, Resume(1, "earlier")));
+        }
+
+        var last = new SaveOutcome.Saved(earlierFirst ? 3 : 2);
+        Assert.Equal(last, await SaveAsync(profile, 1, State("last"), upToSeq: 2));
+        Assert.Equal(last, await SaveRunAsync(profile, 1, Resume(1, "last"), upToSeq: 2));
+
+        var stale = new SaveOutcome.Stale(last.Seq);
+        Assert.Equal(stale, await SaveAsync(profile, 1, State("earlier")));
+        Assert.Equal(stale, await SaveRunAsync(profile, 1, Resume(1, "earlier")));
+        Assert.Equal(stale, await SaveAsync(profile, 0, State("older"), upToSeq: 1));
+        Assert.Equal(stale, await SaveAsync(profile, last.Seq + 1, State("ahead"), upToSeq: last.Seq + 2));
+        Assert.Equal(stale, await SaveAsync(profile, last.Seq, State("backwards"), upToSeq: last.Seq - 1));
+
+        var record = await RecordAsync(profile);
+        Assert.Equal("last", (string?)record["draft"]);
+        Assert.Equal("last", (string?)record["checkRuns"]![0]!["resume"]!["draft"]);
+    }
+
+    /// <summary>The page sent the question and then its draft, each on a request of its own, and the draft came first.</summary>
+    [Fact]
+    public async Task The_last_save_of_a_page_waits_for_the_question_it_is_about()
+    {
+        var profile = await ProfileWithRunAsync();
+
+        var draft = SaveAsync(profile, 0, State("12") with { CurrentDeliveryId = "d1" }, upToSeq: 0);
+        var checkDraft = SaveRunAsync(profile, 0, Resume(2, "7"), upToSeq: 0);
+        await Task.Delay(120);
+        Assert.False(draft.IsCompleted);
+        Assert.False(checkDraft.IsCompleted);
+        await ApplyAsync(
+            profile,
+            new DeliveryWrite("late-1", "d1", "practice", "numbers.addition.within-10", 1, "22", Start),
+            new EventWrite("late-2", "q1", "skipped"));
+
+        Assert.Equal(new SaveOutcome.Saved(1), await draft);
+        Assert.Equal(new SaveOutcome.Saved(1), await checkDraft);
+        var record = await RecordAsync(profile);
+        Assert.Equal("12", (string?)record["draft"]);
+        Assert.Equal("7", (string?)record["checkRuns"]![0]!["resume"]!["draft"]);
+
+        // What has been passed cannot come, and what never comes is refused in the end.
+        var passed = SaveRunAsync(profile, 1, Resume(1, "4"), upToSeq: 1);
+        Assert.Equal(passed, await Task.WhenAny(passed, Task.Delay(TimeSpan.FromSeconds(2))));
+        Assert.Equal(new SaveOutcome.Refused("not-current"), await passed);
+        Assert.Equal(new SaveOutcome.Refused("unknown-delivery"), await SaveAsync(profile, 1, State("") with { CurrentDeliveryId = "d9" }, upToSeq: 1));
+    }
+
     [Fact]
     public async Task Of_saves_made_at_once_on_the_same_number_one_is_kept()
     {
@@ -245,16 +309,16 @@ public sealed class ResumeStateTests(ProfilesDatabase database) : IClassFixture<
         return await scope.ServiceProvider.GetRequiredService<RecordWriter>().SubmitAsync(profile, deliveryId, submissionId, text);
     }
 
-    private async Task<SaveOutcome> SaveAsync(Guid profile, long baseSeq, PracticeState? state)
+    private async Task<SaveOutcome> SaveAsync(Guid profile, long baseSeq, PracticeState? state, long? upToSeq = null)
     {
         await using var scope = database.Services.CreateAsyncScope();
-        return await scope.ServiceProvider.GetRequiredService<ResumeStates>().SavePracticeAsync(profile, baseSeq, state);
+        return await scope.ServiceProvider.GetRequiredService<ResumeStates>().SavePracticeAsync(profile, baseSeq, state, upToSeq);
     }
 
-    private async Task<SaveOutcome> SaveRunAsync(Guid profile, long baseSeq, CheckResumeState? resume, string runId = "r1")
+    private async Task<SaveOutcome> SaveRunAsync(Guid profile, long baseSeq, CheckResumeState? resume, string runId = "r1", long? upToSeq = null)
     {
         await using var scope = database.Services.CreateAsyncScope();
-        return await scope.ServiceProvider.GetRequiredService<ResumeStates>().SaveCheckAsync(profile, runId, baseSeq, resume);
+        return await scope.ServiceProvider.GetRequiredService<ResumeStates>().SaveCheckAsync(profile, runId, baseSeq, resume, upToSeq);
     }
 
     private async Task<JsonObject> RecordAsync(Guid profile)
