@@ -52,8 +52,8 @@ describe("practice of one-step equations", () => {
     await renderPractice();
     const prompt = screen.getByTestId("prompt");
     expect(prompt.dataset.form).toBe("unknown-addend");
-    expect(prompt.textContent?.replace(/\s+/g, "")).toBe("x+3=7");
-    expect(prompt.getAttribute("aria-label")).toBe("x pluss 3 er lik 7. Hva er x?");
+    expect(prompt.querySelector("math")?.textContent?.replace(/\s+/g, "")).toBe("x+3=7");
+    expect(within(prompt).getByTestId("prompt-spoken").textContent).toBe("x pluss 3 er lik 7. Hva er x?");
     expect(screen.getByTestId("exercise-shell").textContent).not.toMatch(/\b4\b/);
   });
 

@@ -5,7 +5,7 @@ const LESSON = "/lessons/number-bonds-to-ten";
 const PRACTICE = "/practice/numbers.addition-within-20";
 
 async function operands(page: Page): Promise<{ a: number; b: number }> {
-  const label = (await page.getByTestId("prompt").getAttribute("aria-label")) ?? "";
+  const label = (await page.getByTestId("prompt-spoken").textContent()) ?? "";
   const match = /(\d+)\D+(\d+)/.exec(label);
   if (!match) throw new Error(`no operands in "${label}"`);
   return { a: Number(match[1]), b: Number(match[2]) };
@@ -65,7 +65,7 @@ test.describe("practice flow", () => {
     await page.getByTestId("answer").fill("7");
     await page.getByTestId("toggle-help").click();
     await page.getByTestId("lang-en").click();
-    await expect(page.getByTestId("prompt")).toHaveAttribute("aria-label", `${a} plus ${b}. What is the sum?`);
+    await expect(page.getByTestId("prompt-spoken")).toHaveText(`${a} plus ${b}. What is the sum?`);
     await expect(page.getByTestId("answer")).toHaveValue("7");
     await expect(page.getByTestId("toggle-help")).toHaveAttribute("aria-expanded", "true");
     await expect(page.getByTestId("toggle-help")).toHaveText("Hide visual help");

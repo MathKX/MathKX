@@ -53,7 +53,7 @@ async function answerAndOpenRecord(page: Page, value: string) {
 test.describe("the detour from a question to its lesson", () => {
   test("1. 6 + 5: the lesson opens without a notice and the way back keeps the draft and help step", async ({ page }) => {
     await startOn(page, "numbers.addition.crossing-ten", "1234567890123456789");
-    await expect(page.getByTestId("prompt")).toHaveAttribute("aria-label", "6 plus 5. What is the sum?");
+    await expect(page.getByTestId("prompt-spoken")).toHaveText("6 plus 5. What is the sum?");
     await page.getByTestId("answer").fill("1");
     await page.getByTestId("toggle-help").click();
     await page.getByTestId("help-next").click();
@@ -77,7 +77,7 @@ test.describe("the detour from a question to its lesson", () => {
   test("2. 5 + 8: the notice comes first, nothing is requested until the learner chooses, and the reveal is recorded", async ({ page }) => {
     await startOn(page, "numbers.addition.crossing-ten", "100");
     const requests = contentRequests(page); // from here on: the lesson was read before this question existed
-    await expect(page.getByTestId("prompt")).toHaveAttribute("aria-label", "5 plus 8. What is the sum?");
+    await expect(page.getByTestId("prompt-spoken")).toHaveText("5 plus 8. What is the sum?");
 
     await page.getByTestId("to-lesson").click();
     const gate = page.getByTestId("lesson-gate");
@@ -99,7 +99,7 @@ test.describe("the detour from a question to its lesson", () => {
   test("3. 9 + 1 reached through the lesson list gets the same notice, with nothing requested", async ({ page }) => {
     await startOn(page, "numbers.addition.within-10", "100");
     const requests = contentRequests(page);
-    await expect(page.getByTestId("prompt")).toHaveAttribute("aria-label", "9 plus 1. What is the sum?");
+    await expect(page.getByTestId("prompt-spoken")).toHaveText("9 plus 1. What is the sum?");
     await page.getByRole("link", { name: "Lessons" }).click();
     await page.getByRole("link", { name: "Number bonds to ten" }).click();
     await expect(page.getByTestId("lesson-gate")).toBeVisible();
@@ -112,7 +112,7 @@ test.describe("the detour from a question to its lesson", () => {
     await page.getByTestId("to-lesson").click();
     await expect(page.getByTestId("lesson-content")).toBeVisible();
     await page.goBack();
-    await expect(page.getByTestId("prompt")).toHaveAttribute("aria-label", "6 plus 5. What is the sum?");
+    await expect(page.getByTestId("prompt-spoken")).toHaveText("6 plus 5. What is the sum?");
     await expect(page.getByTestId("answer")).toHaveValue("2");
   });
 

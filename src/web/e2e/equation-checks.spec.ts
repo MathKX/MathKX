@@ -35,9 +35,9 @@ for (const { skill, check, forms } of [
       await expect(page.getByTestId("check-position")).toHaveText(`Question ${i + 1} of 4`);
       const prompt = page.getByTestId("prompt");
       await expect(prompt).toHaveAttribute("data-form", forms[i]!);
-      written.push(((await prompt.textContent()) ?? "").replace(/\s+/g, " ").trim());
+      written.push(((await prompt.locator("math").textContent()) ?? "").replace(/\s+/g, " ").trim());
       // The first is answered wrong, so the summary has a question worth revisiting.
-      const x = solve((await prompt.getAttribute("aria-label")) ?? "");
+      const x = solve((await prompt.getByTestId("prompt-spoken").textContent()) ?? "");
       await page.getByTestId("answer").fill(String(i === 0 ? x + 2 : x));
       await page.getByTestId("check-save").click();
     }

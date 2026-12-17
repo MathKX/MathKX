@@ -20,8 +20,8 @@ test("1. the lesson lists the practice, which asks a + ? = 10 and judges the ans
 
   const prompt = page.getByTestId("prompt");
   await expect(prompt).toHaveAttribute("data-form", "missing-part");
-  await expect(prompt).toHaveText(/^\s*\d+\s*\+\s*\?\s*=\s*10\s*$/);
-  const a = partOf((await prompt.getAttribute("aria-label")) ?? "");
+  await expect(prompt.locator("math")).toHaveText(/^\s*\d+\s*\+\s*\?\s*=\s*10\s*$/);
+  const a = partOf((await prompt.getByTestId("prompt-spoken").textContent()) ?? "");
 
   // The given part is named as a likely mistake, unless it is also the answer (5 + ? = 10). On a full frame
   // (10 + ? = 10) it is also the whole, which comes first in the codes' precedence (PR 69 review).
@@ -40,7 +40,7 @@ test("2. visual help fills the ten-frame and names the partner on its last step 
   await page.goto("/practice/numbers.number-bonds-to-ten");
   const prompt = page.getByTestId("prompt");
   await expect(prompt).toHaveAttribute("data-form", "missing-part");
-  const a = partOf((await prompt.getAttribute("aria-label")) ?? "");
+  const a = partOf((await prompt.getByTestId("prompt-spoken").textContent()) ?? "");
 
   await page.getByTestId("toggle-help").click();
   const panel = page.getByTestId("help-panel");
@@ -68,7 +68,7 @@ test("3. the number bonds check asks four bonds and writes them in the summary",
     await expect(page.getByTestId("check-position")).toHaveText(`Question ${i + 1} of 4`);
     const prompt = page.getByTestId("prompt");
     await expect(prompt).toHaveAttribute("data-form", "missing-part");
-    const a = partOf((await prompt.getAttribute("aria-label")) ?? "");
+    const a = partOf((await prompt.getByTestId("prompt-spoken").textContent()) ?? "");
     // The first is answered with the whole, so the summary has a question worth revisiting.
     await page.getByTestId("answer").fill(String(i === 0 ? 10 : 10 - a));
     await page.getByTestId("check-save").click();

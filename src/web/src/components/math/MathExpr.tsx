@@ -1,8 +1,9 @@
-// Renders a question's prompt as MathML with a spoken label, by the question form the service names (specs/009
-// FR-003): "a + b = ?" for addition, "x + a = b" for an unknown addend, "ax = b" for an unknown factor (specs/010), and
-// "ax + c = b" for a two-step equation (specs/011), "ax + c = dx + b" for x on both sides (specs/012), where one
-// box on the right is written x, and "a + ? = b" for the missing part of a number bond (specs/014). The numbers come from the service. It can
-// take focus from code, so a new question can receive it (specs/005 FR-016), but is not a Tab stop.
+// Renders a question's prompt as MathML for the eye and as hidden text for a screen reader, by the question form the
+// service names (specs/009 FR-003): "a + b = ?" for addition, "x + a = b" for an unknown addend, "ax = b" for an unknown
+// factor (specs/010), and "ax + c = b" for a two-step equation (specs/011), "ax + c = dx + b" for x on both sides
+// (specs/012), where one box on the right is written x, and "a + ? = b" for the missing part of a number bond (specs/014).
+// The numbers come from the service. It can take focus from code, so a new question can receive it (specs/005 FR-016), but
+// is not a Tab stop.
 import type { Ref } from "react";
 import type { QuestionForm } from "../../api/types";
 import { translate, type Lang } from "../../i18n";
@@ -24,7 +25,7 @@ export const spokenQuestion = (lang: Lang, form: QuestionForm, a: number, b: num
 
 export const writtenQuestion = (lang: Lang, form: QuestionForm, a: number, b: number, c?: number, d?: number) => translate(lang, writtenKey(form, d), { a, b, c: c ?? "", d: d ?? "" });
 
-/** The prompt's MathML row, without a label: for the prompt itself and for the "Back to your question" link. */
+/** The prompt's MathML row, for the eye only: for the prompt itself and for the "Back to your question" link. */
 export function QuestionRow({ form, a, b, c, d }: { form: QuestionForm; a: number; b: number; c?: number | undefined; d?: number | undefined }) {
   return (
     <math display="inline" aria-hidden="true">
@@ -85,9 +86,25 @@ export function QuestionRow({ form, a, b, c, d }: { form: QuestionForm; a: numbe
   );
 }
 
-export function QuestionPrompt({ form, a, b, c, d, lang, ref }: { form: QuestionForm; a: number; b: number; c?: number | undefined; d?: number | undefined; lang: Lang; ref?: Ref<HTMLParagraphElement> }) {
+interface QuestionPromptProps {
+  form: QuestionForm;
+  a: number;
+  b: number;
+  c?: number | undefined;
+  d?: number | undefined;
+  lang: Lang;
+  /** A change of question is announced, where the focus stays on the control that asked for it. */
+  announced?: boolean;
+  ref?: Ref<HTMLParagraphElement>;
+}
+
+/** The words are text, not an `aria-label`: a paragraph may not have one, and NVDA read the question as "blank" (T098). */
+export function QuestionPrompt({ form, a, b, c, d, lang, announced = false, ref }: QuestionPromptProps) {
   return (
-    <p ref={ref} tabIndex={-1} className="mkx-expr" aria-label={spokenQuestion(lang, form, a, b, c, d)} data-testid="prompt" data-form={form}>
+    <p ref={ref} tabIndex={-1} className="mkx-expr" aria-live={announced ? "polite" : undefined} data-testid="prompt" data-form={form}>
+      <span className="mkx-visually-hidden" data-testid="prompt-spoken">
+        {spokenQuestion(lang, form, a, b, c, d)}
+      </span>
       <QuestionRow form={form} a={a} b={b} c={c} d={d} />
     </p>
   );

@@ -294,8 +294,10 @@ function DeleteProfile({ lang, onKeep }: { lang: Lang; onKeep: () => void }) {
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const panel = useRef<HTMLDivElement>(null);
-  useEffect(() => panel.current?.focus(), []);
+  // What will happen takes the focus, without the form. As the group's description it was read again each time the focus
+  // came back to the password, ahead of why the password was refused (T098).
+  const what = useRef<HTMLDivElement>(null);
+  useEffect(() => what.current?.focus(), []);
 
   const onSubmit = async (event: FormEvent) => {
     event.preventDefault();
@@ -308,16 +310,18 @@ function DeleteProfile({ lang, onKeep }: { lang: Lang; onKeep: () => void }) {
   };
 
   return (
-    <div ref={panel} role="group" tabIndex={-1} aria-labelledby="delete-title" aria-describedby="delete-what" className="mkx-panel mkx-codes" data-testid="delete-panel">
-      <Heading level={3} data-size="xs" id="delete-title">
-        {translate(lang, "settings.deleteAsk")}
-      </Heading>
-      <ul id="delete-what" className="mkx-points">
-        <li>{translate(lang, "settings.deleteNow")}</li>
-        <li>{translate(lang, "settings.deleteCancel", { learnerId: state.learnerId ?? "" })}</li>
-        <li>{translate(lang, "settings.deleteLater")}</li>
-        <li>{translate(lang, "settings.deleteBackups")}</li>
-      </ul>
+    <div role="group" aria-labelledby="delete-title" className="mkx-panel mkx-codes" data-testid="delete-panel">
+      <div ref={what} tabIndex={-1} className="mkx-codes" data-testid="delete-what">
+        <Heading level={3} data-size="xs" id="delete-title">
+          {translate(lang, "settings.deleteAsk")}
+        </Heading>
+        <ul className="mkx-points">
+          <li>{translate(lang, "settings.deleteNow")}</li>
+          <li>{translate(lang, "settings.deleteCancel", { learnerId: state.learnerId ?? "" })}</li>
+          <li>{translate(lang, "settings.deleteLater")}</li>
+          <li>{translate(lang, "settings.deleteBackups")}</li>
+        </ul>
+      </div>
       <Failure code={error} lang={lang} unanswered="settings.deleteUnanswered" testId="delete-error" />
       <form onSubmit={onSubmit} className="mkx-sign-in__form" noValidate>
         <PasswordField

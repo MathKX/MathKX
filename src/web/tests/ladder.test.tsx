@@ -24,7 +24,7 @@ describe("the challenge ladder", () => {
     await user.click(screen.getByTestId("toggle-help"));
     await user.click(screen.getByTestId("harder"));
     expect(screen.getByTestId("ladder-pending").textContent).toBe("Neste oppgave: Over tieren, som 8 + 5.");
-    expect(screen.getByTestId("prompt").getAttribute("aria-label")).toBe("4 pluss 4. Hva er summen?");
+    expect(screen.getByTestId("prompt-spoken").textContent).toBe("4 pluss 4. Hva er summen?");
     expect((screen.getByTestId("answer") as HTMLInputElement).value).toBe("7");
     expect(screen.getByTestId("toggle-help").getAttribute("aria-expanded")).toBe("true");
     expect(api.calls.filter((c) => c.startsWith("getInstance"))).toHaveLength(1);
@@ -34,7 +34,7 @@ describe("the challenge ladder", () => {
     const { user, api } = await renderPractice();
     await user.click(screen.getByTestId("harder"));
     await user.click(screen.getByTestId("another"));
-    await waitFor(() => expect(screen.getByTestId("prompt").getAttribute("aria-label")).toBe("8 pluss 5. Hva er summen?"));
+    await waitFor(() => expect(screen.getByTestId("prompt-spoken").textContent).toBe("8 pluss 5. Hva er summen?"));
     expect(api.calls.at(-1)).toMatch(/^getInstance numbers\.addition\.crossing-ten@1 \d+$/);
     expect(screen.queryByTestId("ladder-pending")).toBeNull();
     expect(screen.getByTestId("ladder-current").textContent).toBe("Nå: Over tieren, som 8 + 5.");

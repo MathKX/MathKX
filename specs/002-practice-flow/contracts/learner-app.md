@@ -18,7 +18,7 @@ The language switch is in the header on every route and never changes the curren
 Anatomy (exercise-experience "Possible anatomy" and "Addition example"):
 
 1. The ladder sentence for the current definition (from the skill's ladder) and, when a change is pending, the notice "Next question: …".
-2. The expression (`4 + 4 = ?`) rendered by `MathExpr` with an accessible spoken form ("4 plus 4. What is the sum?").
+2. The expression (`4 + 4 = ?`) rendered by `MathExpr` with an accessible spoken form ("4 plus 4. What is the sum?"). The spoken form is hidden text, not an `aria-label`, because NVDA does not read a label on a paragraph. A new question is announced when the pressed control keeps the focus, as "Another question" does.
 3. The answer field (numeric keyboard hint on touch devices), the submit action, and "Show visual help" (toggle; announces expanded state).
 4. The help panel when open: `Counters` (groups) for `within-10`, `MakeTen` for `crossing-ten`. Opening it shows the operands only (recorded as `visual-help-opened`); each "Next step" fetches one help step from the service and records `help-step` with its `reveals` flag. The last step of every help sequence reveals the total: for groups it is `counting-complete`, for make-ten a `help-step` with `reveals: true`; both show "The answer has been shown" and classify a later correct answer as "Answered after the answer was shown".
 5. The result area after a submission: the status wording and the feedback text for the code; for `incorrect`, the field stays editable with "Change your answer and check again"; for `correct`, the completed equation. After either result the "Show explanation" action is available (FR-013): it records `explanation-open`, then each step fetched from the service records `explanation-step` with its `reveals` flag; a revealing step before the next correct submission makes that submission "Answered after the answer was shown"; after a correct submission the explanation is a tag only.
@@ -32,7 +32,7 @@ The store holds: current delivery and instance, draft text, help open and step, 
 ## Accessibility (FR-024, DL-035)
 
 - Keyboard: every control focusable in reading order; the help toggle uses `aria-expanded`; focus moves to the result area after a submission and is never lost.
-- Screen reader: group labels "First group, 4 counters" and "Second group, 4 counters"; counters are a navigable list; no name, description, or live region states the total before the counting step reveals it; the result area is a live region in the active language.
+- Screen reader: group labels "First group, 4 counters" and "Second group, 4 counters"; counters are a navigable list, each with its name as hidden text; each help and explanation step is announced, because the focus stays on "Next step"; no name, description, or live region states the total before the counting step reveals it; the result area is a live region in the active language.
 - Touch: interactive controls at least 44 by 44 CSS pixels at the iPad viewport (1024 by 768 and 768 by 1024).
 - Motion: steps animate only when `prefers-reduced-motion` is not set; a static or stepped equivalent is always available.
 - Zoom: the practice screen is usable at 200 percent without horizontal scrolling at 1024 pixels.

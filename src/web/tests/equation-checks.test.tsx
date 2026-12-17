@@ -51,12 +51,12 @@ describe("an equation check (specs/013)", () => {
     // One box on the right is written and read as x (specs/012 edge cases).
     const prompt = await screen.findByTestId("prompt");
     expect(prompt.getAttribute("data-form")).toBe("both-sides");
-    expect(prompt.getAttribute("aria-label")).toBe("3 times x plus 1 equals x plus 7. What is x?");
-    expect(prompt.textContent?.replace(/\s+/g, "")).toBe("3x+1=x+7");
+    expect(within(prompt).getByTestId("prompt-spoken").textContent).toBe("3 times x plus 1 equals x plus 7. What is x?");
+    expect(prompt.querySelector("math")?.textContent?.replace(/\s+/g, "")).toBe("3x+1=x+7");
 
     let before = await answer(user, "3");
     await waitFor(() => expect(screen.getByTestId("check-position").textContent).not.toBe(before));
-    expect(screen.getByTestId("prompt").getAttribute("aria-label")).toBe("4 times x plus 1 equals x plus 13. What is x?");
+    expect(screen.getByTestId("prompt-spoken").textContent).toBe("4 times x plus 1 equals x plus 13. What is x?");
     before = await answer(user, "9");
     await waitFor(() => expect(screen.getByTestId("check-position").textContent).not.toBe(before));
     before = screen.getByTestId("check-position").textContent;
@@ -140,7 +140,7 @@ describe("an equation check (specs/013)", () => {
 
     const back = await screen.findByTestId("return-to-question");
     expect(back.textContent?.replace(/\s+/g, "")).toContain("3x+1=x+7");
-    expect(back.querySelector("[aria-label]")?.getAttribute("aria-label")).toContain("3 times x plus 1 equals x plus 7");
+    expect(within(back).getByTestId("return-spoken").textContent).toContain("3 times x plus 1 equals x plus 7");
   });
 });
 

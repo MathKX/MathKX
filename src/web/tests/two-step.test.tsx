@@ -108,8 +108,8 @@ describe("practice of ax + c = b", () => {
   it("asks 2x + 3 = 11, reads it aloud, and names the likely mistake", async () => {
     const { user } = await renderTwoStep();
     const prompt = screen.getByTestId("prompt");
-    expect(prompt.textContent?.replace(/\s+/g, "")).toBe("2x+3=11");
-    expect(prompt.getAttribute("aria-label")).toBe("2 ganger x pluss 3 er lik 11. Hva er x?");
+    expect(prompt.querySelector("math")?.textContent?.replace(/\s+/g, "")).toBe("2x+3=11");
+    expect(within(prompt).getByTestId("prompt-spoken").textContent).toBe("2 ganger x pluss 3 er lik 11. Hva er x?");
     expect((await answer(user, "8")).textContent).toContain("8 er 11 − 3: Det var riktig å ta bort 3.");
     expect((await answer(user, "7")).textContent).toContain("Det ser ut som du la til 3.");
     expect((await answer(user, "6")).textContent).toContain("2x betyr 2 ganger x, ikke 2 + x.");

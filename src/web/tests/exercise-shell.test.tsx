@@ -20,7 +20,7 @@ afterEach(() => {
 describe("the practice screen", () => {
   it("shows the expression, field, submit, and help toggle, and no total anywhere", async () => {
     await renderPractice();
-    expect(screen.getByTestId("prompt").getAttribute("aria-label")).toBe("4 pluss 4. Hva er summen?");
+    expect(screen.getByTestId("prompt-spoken").textContent).toBe("4 pluss 4. Hva er summen?");
     expect(screen.getByTestId("answer")).toBeTruthy();
     expect(screen.getByTestId("check")).toBeTruthy();
     expect(screen.getByTestId("toggle-help").getAttribute("aria-expanded")).toBe("false");
@@ -92,6 +92,21 @@ describe("the practice screen", () => {
     expect(kinds).toEqual(["visual-help-opened", "help-step", "help-step", "help-step", "help-step", "counting-complete"]);
   });
 
+  it("says each help step, and the new question, while the focus stays on the pressed button (specs/007 T098)", async () => {
+    const { user } = await renderPractice();
+    const live = (id: string) => screen.getByTestId(id).closest("[aria-live=polite]");
+    await user.click(screen.getByTestId("toggle-help"));
+    const region = within(screen.getByTestId("help-panel")).getByTestId("help-next").parentElement!.querySelector("[aria-live=polite]");
+    expect(region?.textContent).toBe(""); // there before the step, so the step is a change in it
+    await user.click(screen.getByTestId("help-next"));
+    await screen.findByTestId("help-step-text");
+    expect(live("help-step-text")).toBe(region);
+
+    await user.click(screen.getByTestId("another"));
+    await waitFor(() => expect(live("prompt")).not.toBeNull());
+    expect(document.activeElement).toBe(screen.getByTestId("another"));
+  });
+
   it("offers the explanation after a correct and after an incorrect result and records its steps", async () => {
     const api = createFakeApi({ pairs: { "numbers.addition.within-10": [3, 5] } });
     const { user } = await renderPractice(api);
@@ -120,7 +135,7 @@ describe("the practice screen", () => {
     await user.type(screen.getByTestId("answer"), "6");
     await user.click(screen.getByTestId("toggle-help"));
     await user.click(screen.getByTestId("lang-en"));
-    expect(screen.getByTestId("prompt").getAttribute("aria-label")).toBe("4 plus 4. What is the sum?");
+    expect(screen.getByTestId("prompt-spoken").textContent).toBe("4 plus 4. What is the sum?");
     expect((screen.getByTestId("answer") as HTMLInputElement).value).toBe("6");
     expect(screen.getByTestId("toggle-help").getAttribute("aria-expanded")).toBe("true");
     expect(screen.getByTestId("toggle-help").textContent).toBe("Hide visual help");

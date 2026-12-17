@@ -340,8 +340,8 @@ The service under `src/backend/` (solution `MathKX.slnx`), with the new projects
   - SC-005: with settings (showing a distinctive email) open in one tab, sign out in another. No storage area or DOM in either tab holds the learner ID, the email, a recovery code, or a delivery ID.
   - Every new control is at least 44 by 44 pixels.
   - *Done 2026-12-16. The keyboard test found that a refused sign-in or recovery left the focus nowhere, as did signing in and out: such an error now takes the focus, and so does the heading of the lesson list. Not covered here, and left for T098: the "Try again" notices that stand in place of a page.*
-- [ ] T098 [US6] Walk through quickstart.md "Walk through by hand" with a keyboard and a screen reader in both languages, fix what it finds, and record findings in `docs/reviews/walkthroughs/` as a new dated file.
-  - *The keyboard part was done 2026-12-17, in both languages, with what the browser gives a screen reader at each stop: [the record](../../docs/reviews/walkthroughs/2026-12-17-profiles-keyboard.md). Still open: the same steps with a screen reader.*
+- [X] T098 [US6] Walk through quickstart.md "Walk through by hand" with a keyboard and a screen reader in both languages, fix what it finds, and record findings in `docs/reviews/walkthroughs/` as a new dated file.
+  - *The keyboard part was done 2026-12-17, in both languages, with what the browser gives a screen reader at each stop: [the record](../../docs/reviews/walkthroughs/2026-12-17-profiles-keyboard.md). The same steps with NVDA were done the same day: [the record](../../docs/reviews/walkthroughs/2026-12-17-profiles-screen-reader.md). It found that no question was read, in all of the app, and that is fixed. VoiceOver is left for the iPad test.*
 
 ---
 

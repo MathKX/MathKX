@@ -84,11 +84,11 @@ test.describe("the balance explorer (specs/008)", () => {
     await page.getByTestId("practice-algebra.one-step.within-10").click();
     const prompt = page.getByTestId("prompt");
     await expect(prompt).toHaveAttribute("data-form", "unknown-addend");
-    const spoken = (await prompt.getAttribute("aria-label")) ?? "";
+    const spoken = (await prompt.getByTestId("prompt-spoken").textContent()) ?? "";
     const match = /^x plus (\d+) equals (\d+)\. What is x\?$/.exec(spoken);
     expect(match, spoken).not.toBeNull();
     const [a, b] = [Number(match![1]), Number(match![2])];
-    await expect(prompt).toHaveText(new RegExp(`x\\s*\\+\\s*${a}\\s*=\\s*${b}`));
+    await expect(prompt.locator("math")).toHaveText(new RegExp(`x\\s*\\+\\s*${a}\\s*=\\s*${b}`));
 
     await page.getByTestId("answer").fill(String(a + b));
     await page.getByTestId("check").click();
@@ -147,7 +147,7 @@ test.describe("the balance explorer (specs/008)", () => {
     await page.getByTestId("practice-algebra.one-step.times").click();
     const prompt = page.getByTestId("prompt");
     await expect(prompt).toHaveAttribute("data-form", "unknown-factor");
-    const match = /^(\d+) times x equals (\d+)\. What is x\?$/.exec((await prompt.getAttribute("aria-label")) ?? "");
+    const match = /^(\d+) times x equals (\d+)\. What is x\?$/.exec((await prompt.getByTestId("prompt-spoken").textContent()) ?? "");
     expect(match).not.toBeNull();
     const [a, b] = [Number(match![1]), Number(match![2])];
 

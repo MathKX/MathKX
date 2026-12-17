@@ -131,7 +131,7 @@
   .mkx-settings > section { display: grid; gap: 1rem; margin-block: 2rem; }
   .mkx-settings > section > button { justify-self: start; }
   /* A live region with nothing to say is still there, but takes no room in the grid. */
-  .mkx-settings > section > :is([role="alert"], [role="status"]):empty { position: absolute; }
+  .mkx-settings > section > :is([role="alert"], [role="status"]):empty, .mkx-step-panel > [aria-live]:empty { position: absolute; }
   /* A long address wraps instead of widening the page. */
   .mkx-address { overflow-wrap: anywhere; }
   /* Each choice is a whole touch target: the label takes the height, and the circle or box follows its first line. */

@@ -301,7 +301,7 @@ describe("a signed-in learner's record", () => {
     api.fail.clear();
     await user.click(screen.getByTestId("record-failed-retry"));
     await screen.findByTestId("record-summary");
-    expect(document.activeElement).toBe(screen.getByRole("heading", { level: 1 }));
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("heading", { level: 1 })));
   });
 
   it("is never another learner's, when another tab signed them in before it was tried again", async () => {

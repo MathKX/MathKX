@@ -5,7 +5,7 @@ import { tabTo } from "./focus";
 const LESSON = "/lessons/number-bonds-to-ten";
 
 async function operands(page: Page): Promise<{ a: number; b: number }> {
-  const label = (await page.getByTestId("prompt").getAttribute("aria-label")) ?? "";
+  const label = (await page.getByTestId("prompt-spoken").textContent()) ?? "";
   const match = /(\d+)\D+(\d+)/.exec(label);
   if (!match) throw new Error(`no operands in "${label}"`);
   return { a: Number(match[1]), b: Number(match[2]) };
@@ -32,9 +32,9 @@ test.describe("repeat avoidance", () => {
     await expect(page.getByTestId("prompt")).toBeVisible();
     const seen = [await operands(page)];
     for (let i = 0; i < 20; i++) {
-      const before = await page.getByTestId("prompt").getAttribute("aria-label");
+      const before = await page.getByTestId("prompt-spoken").textContent();
       await page.getByTestId("another").click();
-      await expect(page.getByTestId("prompt")).not.toHaveAttribute("aria-label", before ?? "");
+      await expect(page.getByTestId("prompt-spoken")).not.toHaveText(before ?? "");
       seen.push(await operands(page));
     }
 
@@ -63,7 +63,7 @@ test.describe("Repeat this question", () => {
     await page.getByTestId("practice-numbers.addition.within-10").click();
     await expect(page.getByTestId("prompt")).toBeVisible();
     const first = await operands(page);
-    const prompt = await page.getByTestId("prompt").getAttribute("aria-label");
+    const prompt = await page.getByTestId("prompt-spoken").textContent();
     await expect(page.getByTestId("repeat-question")).toHaveCount(0);
 
     // Wrong, then visual help, then right.
@@ -75,7 +75,7 @@ test.describe("Repeat this question", () => {
     // The same question again, answered at once.
     await page.getByTestId("repeat-question").click();
     await expect(page.getByTestId("result")).toHaveCount(0);
-    await expect(page.getByTestId("prompt")).toHaveAttribute("aria-label", prompt ?? "");
+    await expect(page.getByTestId("prompt-spoken")).toHaveText(prompt ?? "");
     await expect(page.getByTestId("answer")).toHaveValue("");
     await answer(page, first.a + first.b);
 
@@ -92,7 +92,7 @@ test.describe("Repeat this question", () => {
     await expect(page.getByTestId("replay-outcome")).toBeVisible();
     await page.getByTestId("replay-repeat").click();
     await expect(page.getByTestId("practice-page")).toBeVisible();
-    await expect(page.getByTestId("prompt")).toHaveAttribute("aria-label", prompt ?? "");
+    await expect(page.getByTestId("prompt-spoken")).toHaveText(prompt ?? "");
     await expect(page.getByTestId("answer")).toHaveValue("");
   });
 });
@@ -130,14 +130,14 @@ test.describe("Finish practice", () => {
     await page.getByTestId("session-again").click();
     await expect(page.getByTestId("answer")).toHaveValue("7");
     await answer(page, fourth.a + fourth.b);
-    const finished = await page.getByTestId("prompt").getAttribute("aria-label");
+    const finished = await page.getByTestId("prompt-spoken").textContent();
     await page.getByTestId("finish-practice").click();
     await expect(page.getByTestId("session-summary")).toHaveText(/^1 question: 1 correct/);
 
     // After a finish on an answered question, practice goes on with a new one.
     await page.getByTestId("session-again").click();
     await expect(page.getByTestId("prompt")).toBeVisible();
-    await expect(page.getByTestId("prompt")).not.toHaveAttribute("aria-label", finished ?? "");
+    await expect(page.getByTestId("prompt-spoken")).not.toHaveText(finished ?? "");
     await expect(page.getByTestId("answer")).toHaveValue("");
     await expect(page.getByTestId("result")).toHaveCount(0);
   });
