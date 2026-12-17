@@ -75,6 +75,16 @@ Turn profiles on only after the checks in [tasks T102 and T103](../specs/007-pro
 
 `/api/session` then says `"profiles":"available"`, and `"emailOffered"` says whether profiles have email.
 
+Azure does not keep what the service writes when it fails to start. To see why, turn the log on while profiles are on, restart the web app, wait a minute, and download the log; the error is in `LogFiles/*_default_docker.log`. The next deployment turns the log off again:
+
+```powershell
+az webapp log config -g '<the web app''s resource group>' -n '<the web app>' --docker-container-logging filesystem; az webapp restart -g '<the web app''s resource group>' -n '<the web app>'
+```
+
+```powershell
+az webapp log download -g '<the web app''s resource group>' -n '<the web app>' --log-file startup-log.zip
+```
+
 ## Later
 
 - **Adding email**: put the mail provider's key in the environment, set its project and address, and deploy. `/api/session` must then say `"emailOffered":true`. Do not take email away again: the learners who have added an address would lose that way back in, and could not see or remove the address.
