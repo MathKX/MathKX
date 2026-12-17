@@ -296,6 +296,9 @@ public sealed class PercentTests
     [InlineData("25 % · 80 = 20", QuestionForms.PercentOf, 25, 80, null, true)]
     [InlineData("25 % · 80 = 20", QuestionForms.PercentOf, 20, 80, null, false)]
     [InlineData("80 : 4 = 20", QuestionForms.PercentOf, 75, 80, null, false)]
+    [InlineData(@"30 : 10 = 3; 6 \cdot 3 = 18", QuestionForms.PercentOf, 60, 30, null, true)] // six tenths, not three fifths (PR 98 review)
+    [InlineData(@"30 : 10 = 3; 6 \cdot 3 = 18", QuestionForms.FractionOf, 3, 5, 30, true)]
+    [InlineData(@"100 % : 10 = 10 %; 5 \cdot 10 % = 50 %", QuestionForms.FractionPercent, 1, 2, null, true)]
     [InlineData(@"\frac{3}{4} = 75 %", QuestionForms.FractionPercent, 3, 4, null, true)]
     [InlineData(@"75 % = \frac{3}{4}", QuestionForms.FractionPercent, 3, 4, null, true)]
     [InlineData(@"\frac{3}{4} = \frac{75}{100}", QuestionForms.FractionPercent, 3, 4, null, true)]
@@ -312,15 +315,21 @@ public sealed class PercentTests
 
     [Theory]
     [InlineData("fraction-of", "a=3,b=4,c=12", QuestionForms.FractionOf, 3, 4, 12, true)]
-    [InlineData("fraction-of", "a=3,b=4,c=12", QuestionForms.FractionOf, 1, 4, 12, false)]
+    [InlineData("fraction-of", "a=3,b=4,c=12", QuestionForms.FractionOf, 1, 4, 12, true)] // one part, named on the way (PR 98 review)
+    [InlineData("fraction-of", "a=3,b=4,c=12", QuestionForms.FractionOf, 6, 8, 12, true)]
+    [InlineData("fraction-of", "a=3,b=4,c=12", QuestionForms.FractionOf, 1, 2, 12, false)]
     [InlineData("percent-of", "a=75,b=80", QuestionForms.PercentOf, 75, 80, null, true)]
     [InlineData("percent-of", "a=75,b=80", QuestionForms.FractionOf, 3, 4, 80, true)] // the same parts of the same number
-    [InlineData("percent-of", "a=75,b=80", QuestionForms.PercentOf, 25, 80, null, false)]
+    [InlineData("percent-of", "a=75,b=80", QuestionForms.PercentOf, 25, 80, null, true)] // one part, named on the way
+    [InlineData("percent-of", "a=75,b=80", QuestionForms.FractionPercent, 1, 4, null, true)]
+    [InlineData("percent-of", "a=75,b=80", QuestionForms.PercentOf, 50, 80, null, false)]
     [InlineData("percent-bar-explorer", "whole=40", QuestionForms.PercentOf, 30, 40, null, true)]
     [InlineData("percent-bar-explorer", "whole=40", QuestionForms.PercentOf, 25, 40, null, false)] // between two stops
     [InlineData("percent-bar-explorer", "whole=40", QuestionForms.PercentOf, 30, 50, null, false)]
     [InlineData("fraction-percent", "a=3,b=4", QuestionForms.FractionPercent, 3, 4, null, true)]
-    [InlineData("fraction-percent", "a=3,b=4", QuestionForms.FractionPercent, 1, 4, null, false)]
+    [InlineData("fraction-percent", "a=3,b=4", QuestionForms.FractionPercent, 1, 4, null, true)] // one part, named on the way
+    [InlineData("fraction-percent", "a=3,b=4", QuestionForms.FractionPercent, 2, 4, null, false)]
+    [InlineData("percent-bar-explorer", "whole=40", QuestionForms.FractionPercent, 3, 10, null, true)]
     [InlineData("percent-explorer", "coloured=25", QuestionForms.HundredGrid, 62, 100, null, true)]
     [InlineData("percent-explorer", "coloured=25", QuestionForms.FractionPercent, 1, 4, null, false)]
     public void A_visual_shows_the_questions_it_can_show(string type, string attributes, string form, int a, int b, int? c, bool discloses)

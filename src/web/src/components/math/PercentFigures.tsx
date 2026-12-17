@@ -9,6 +9,10 @@ const range = (n: number) => Array.from({ length: n }, (_, i) => i);
 /** A percentage as the language writes it: 25 % in Norwegian, 25% in English. */
 export const percent = (lang: Lang, n: number | string) => `${n}${translate(lang, "practice.percentSign")}`;
 
+const divisor = (m: number, n: number): number => (n === 0 ? m : divisor(n, m % n));
+/** One part of a % of a number, in percent: 25 for 75 % (PercentParts.Of in the service). */
+export const onePartPercent = (a: number) => (a > 0 ? divisor(a, 100) : 0);
+
 const SQUARE = 24;
 const ROW = 10;
 

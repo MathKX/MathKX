@@ -73,7 +73,7 @@ test("4. help for a percentage of a number names the answer on its last step onl
   for (let i = 0; i < 4; i++) {
     await expect(panel.getByTestId("span-coloured-number")).toHaveCount(0);
     await panel.getByTestId("help-next").click();
-    await expect(panel.getByTestId("help-step-text")).toHaveCount(1);
+    await expect(panel.getByTestId("help-step-text")).toContainText(`Steg ${i + 1} av 4`); // the step asked for has arrived
   }
   await expect(panel.getByTestId("span-coloured-number").locator("text")).toHaveText(String(answer));
   await expect(panel.getByTestId("help-revealed")).toBeVisible();

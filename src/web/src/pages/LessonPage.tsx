@@ -45,7 +45,7 @@ interface Visit {
   discloses: boolean;
   fromQuestion: boolean;
   gateOpen: boolean;
-  question: { form: QuestionForm; a: number; b: number; c?: number | undefined; d?: number | undefined; prompt: string | null; hasHelp: boolean } | null;
+  question: { form: QuestionForm; a: number; b: number; c?: number | undefined; d?: number | undefined; hasHelp: boolean } | null;
   /** Where "Back to your question" and the notice's other choices lead; null without a question to return to. */
   back: string | null;
   /** The check run of a supported check question, for "Show visual help instead"; null for practice. */
@@ -142,7 +142,7 @@ export function LessonPage({ id, api = practiceApi }: { id: string; api?: Practi
         fromQuestion: from === "check", // the link itself; a reload or a history visit is not
         gateOpen: !discloses,
         // The recorded question in its own form, with every number (PR 68 review).
-        question: detour ? { form, a, b, c, d, prompt: isPicture(form) ? null : writtenQuestion(lang, form, a, b, c, d), hasHelp: (instance?.representations.help.length ?? 0) > 0 } : null,
+        question: detour ? { form, a, b, c, d, hasHelp: (instance?.representations.help.length ?? 0) > 0 } : null,
         back: `/checks/${encodeURIComponent(run.checkId)}/${encodeURIComponent(run.id)}`,
         checkRunId: run.id,
       });
@@ -167,7 +167,7 @@ export function LessonPage({ id, api = practiceApi }: { id: string; api?: Practi
       discloses,
       fromQuestion,
       gateOpen: !discloses,
-      question: listed && instance ? { form: formOf(instance), a: instance.a, b: instance.b, c: instance.c, d: instance.d, prompt: isPicture(formOf(instance)) ? null : writtenQuestion(lang, formOf(instance), instance.a, instance.b, instance.c, instance.d), hasHelp: instance.representations.help.length > 0 } : null,
+      question: listed && instance ? { form: formOf(instance), a: instance.a, b: instance.b, c: instance.c, d: instance.d, hasHelp: instance.representations.help.length > 0 } : null,
       back: state.skillId ? `/practice/${encodeURIComponent(state.skillId)}` : null,
       checkRunId: null,
     });
@@ -277,7 +277,7 @@ export function LessonPage({ id, api = practiceApi }: { id: string; api?: Practi
       <Paragraph data-size="lg">{lesson.objectives[lang]}</Paragraph>
       {!visit.gateOpen && visit.question ? (
         <LessonGate
-          prompt={visit.question.prompt}
+          prompt={isPicture(visit.question.form) ? null : writtenQuestion(lang, visit.question.form, visit.question.a, visit.question.b, visit.question.c, visit.question.d)}
           hasHelp={visit.question.hasHelp}
           lang={lang}
           onOpen={() => setVisit({ ...visit, gateOpen: true })}

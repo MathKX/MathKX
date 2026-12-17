@@ -155,12 +155,16 @@ describe("practice", () => {
 
   it("keeps the question and the answer in My work", async () => {
     const user = await practise(PERCENT);
+    await answer(user, "7");
     await answer(user, "21");
     await user.click(screen.getByRole("link", { name: "Mitt arbeid" }));
     await user.click(await screen.findByTestId("progress-questions"));
     const item = await screen.findByTestId("record-item");
     expect(within(item).getByTestId("record-question").textContent).toBe(nb("75 % av 28"));
     expect(item.textContent).toContain("21");
+    await user.click(within(item).getByTestId("record-question"));
+    const replayed = await screen.findAllByTestId("replay-submission");
+    expect(replayed[0]?.textContent).toContain(nb("7 er 25 % av 28. Hvor mye er 75 %?")); // worked out again, not "{part}" (PR 98 review)
   });
 });
 

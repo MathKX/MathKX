@@ -90,8 +90,7 @@ public static partial class LessonDisclosure
 
         if (instance.Form == QuestionForms.PercentOf)
         {
-            var (coloured, among) = PercentParts.Of(instance.A);
-            return ForShare(facts, coloured, among, instance.B, instance.A);
+            return ForShare(facts, instance.A, PercentParts.Whole, instance.B, instance.A);
         }
 
         if (instance.Form == QuestionForms.FractionPercent)
@@ -103,27 +102,71 @@ public static partial class LessonDisclosure
     }
 
     /// <summary>
-    /// <c>a/b</c> of <c>c</c>, or the same part as a percentage (specs/017 FR-008): the calculations that find it, with
-    /// their results; a visual that steps through the same parts of the same number; or a percent-bar explorer of that
-    /// number that passes the percentage.
+    /// <c>a/b</c> of <c>c</c>, or <c>a %</c> of <c>c</c> with <c>b</c> = 100 (specs/017 FR-008): the calculations that
+    /// find it with the whole cut into any number of equal parts, with their results; or a visual that names this share of
+    /// the same number on any of its steps.
     /// </summary>
     private static DisclosureDecision ForShare(LessonFacts facts, int a, int b, int c, int? percent = null)
     {
         var part = percent is int p ? Text($"{p}%") : Text($"{a}/{b}");
-        if (Calculated(facts, a, b, c) || Written(facts, [$"{part}·{c}", $"{c}·{part}"], (long)a * c / b))
+        if (Partitioned(facts, a, b, c) || Written(facts, [$"{part}·{c}", $"{c}·{part}"], (long)a * c / b))
         {
             return new DisclosureDecision(true, DisclosureSource.Expression);
         }
 
-        var shown = facts.Visuals.Any(v => v.Type switch
-        {
-            "fraction-of" => v.Attributes.TryGetValue("a", out var va) && v.Attributes.TryGetValue("b", out var vb) && v.Attributes.TryGetValue("c", out var vc) && (va, vb, vc) == (a, b, c),
-            "percent-of" => v.Attributes.TryGetValue("a", out var given) && v.Attributes.TryGetValue("b", out var of) && of == c && PercentParts.Of(given) == (a, b),
-            "percent-bar-explorer" => v.Attributes.TryGetValue("whole", out var whole) && whole == c && PercentBarExplorer.Supports(whole) && a * (PercentParts.Whole / PercentBarExplorer.Step) % b == 0,
-            _ => false,
-        });
-        return shown ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No;
+        return Shares(facts).Any(s => s.Whole == c && s.Parts * a == s.Taken * b) ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No;
     }
+
+    /// <summary>A share a visual names on one of its steps: <c>Taken/Parts</c> of <c>Whole</c>, or as a percentage when there is no whole.</summary>
+    private readonly record struct Share(long Taken, long Parts, int? Whole);
+
+    /// <summary>
+    /// Every share the lesson's visuals name: the parts a stepped bar takes and the one part it names before them, in the
+    /// number and, on a percent bar, in percent; and each stop of a percent-bar explorer.
+    /// </summary>
+    private static IEnumerable<Share> Shares(LessonFacts facts)
+    {
+        foreach (var v in facts.Visuals)
+        {
+            int Value(string name) => v.Attributes.TryGetValue(name, out var value) ? value : 0;
+            switch (v.Type)
+            {
+                case "fraction-of" when Value("b") > 0:
+                    yield return new Share(Value("a"), Value("b"), Value("c"));
+                    yield return new Share(1, Value("b"), Value("c"));
+                    break;
+                case "percent-of" when Value("a") > 0:
+                    var (coloured, parts) = PercentParts.Of(Value("a"));
+                    foreach (var taken in new[] { coloured, 1 })
+                    {
+                        yield return new Share(taken, parts, Value("b"));
+                        yield return new Share(taken, parts, null);
+                    }
+
+                    break;
+                case "fraction-percent" when Value("b") > 0:
+                    yield return new Share(Value("a"), Value("b"), null);
+                    yield return new Share(1, Value("b"), null);
+                    break;
+                case "percent-bar-explorer" when PercentBarExplorer.Supports(Value("whole")):
+                    var stops = PercentParts.Whole / PercentBarExplorer.Step;
+                    for (var stop = 1; stop <= stops; stop++)
+                    {
+                        yield return new Share(stop, stops, Value("whole"));
+                        yield return new Share(stop, stops, null);
+                    }
+
+                    break;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Whether the lesson finds <c>a/b</c> of <c>c</c> through any number of equal parts that takes whole parts: 60 % of 30
+    /// as three fifths, 30 : 5 = 6 and 3 · 6 = 18, or as six tenths, 30 : 10 = 3 and 6 · 3 = 18.
+    /// </summary>
+    private static bool Partitioned(LessonFacts facts, int a, int b, int c) =>
+        Enumerable.Range(2, Math.Max(c - 1, 0)).Any(parts => c % parts == 0 && (long)a * parts % b == 0 && Calculated(facts, (int)((long)a * parts / b), parts, c));
 
     /// <summary>
     /// <c>a/b = ? %</c> (specs/017 FR-008): one equality that writes the fraction and its percentage, or the fraction with
@@ -134,13 +177,12 @@ public static partial class LessonDisclosure
         var (given, percentage) = (Text($"{a}/{b}"), (long)a * PercentParts.Whole / b);
         string[] sought = [Text($"{percentage}%"), Text($"{percentage}/100")];
         if (facts.Expressions.Any(e => e.Normalized.Split('=') is var parts && parts.Contains(given, StringComparer.Ordinal) && parts.Intersect(sought, StringComparer.Ordinal).Any())
-            || Calculated(facts, a, b, PercentParts.Whole))
+            || Partitioned(facts, a, b, PercentParts.Whole))
         {
             return new DisclosureDecision(true, DisclosureSource.Expression);
         }
 
-        var shown = facts.Visuals.Any(v => v.Type == "fraction-percent" && v.Attributes.TryGetValue("a", out var va) && v.Attributes.TryGetValue("b", out var vb) && (va, vb) == (a, b));
-        return shown ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No;
+        return Shares(facts).Any(s => s.Whole is null && s.Parts * a == s.Taken * b) ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No;
     }
 
     /// <summary>Whether the lesson writes <c>c ÷ b</c> with its result and, when <c>a</c> is more than 1, <c>a</c> times that with its result.</summary>
