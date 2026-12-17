@@ -32,13 +32,14 @@ internal static class StoredEvents
     /// </summary>
     public static JudgedAnswer Judge(ValidatorRegistry validators, Instance instance, string submissionId, string originalText, string writeId, bool hadGuidance = false)
     {
-        var artifact = ResponseArtifact.ReadInteger(originalText);
+        var validator = validators.Get(instance.Validator);
+        var artifact = validator.Read(originalText);
         if (hadGuidance && artifact.IsReadByItsSign)
         {
             artifact = artifact with { Value = null };
         }
 
-        var result = validators.Get(instance.Validator).Validate(instance, artifact);
+        var result = validator.Validate(instance, artifact);
         var response = ResponseOf(result, submissionId);
         var guidance = result.Status == ValidationStatus.InvalidResponse;
         var answer = new JsonObject
@@ -49,7 +50,8 @@ internal static class StoredEvents
         };
         if (!guidance)
         {
-            answer["value"] = artifact.Value;
+            // A fraction is stored as text, "6/8", which is how the validator's values write it (specs/016).
+            answer["value"] = artifact is { Kind: ResponseArtifact.Fraction, Value: int top } ? FractionAnswerValidator.Written(top, artifact.Denominator) : artifact.Value;
             answer["status"] = result.Status.ToWire();
         }
 

@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { Button, Paragraph } from "@digdir/designsystemet-react";
 import { practiceApi } from "../api/client";
 import type { PracticeApi } from "../api/types";
+import { FractionText } from "../components/math/Fraction";
 import { QuestionPrompt, formOf } from "../components/math/MathExpr";
 import { PageHeading } from "../components/PageHeading";
 import { formatDate, translate, translateCode } from "../i18n";
@@ -112,7 +113,9 @@ export function ReplayPage({ deliveryId, api = practiceApi }: { deliveryId: stri
             return (
               <li key={e.submissionId} data-testid="replay-submission" data-status={status}>
                 <span className="mkx-record__question">{e.originalText}</span> <strong>{translateCode(lang, "status", status)}</strong>
-                <span className="mkx-record__meta">{feedback}</span>
+                <span className="mkx-record__meta">
+                  <FractionText text={feedback} lang={lang} />
+                </span>
               </li>
             );
           })}

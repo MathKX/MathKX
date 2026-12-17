@@ -1,0 +1,15 @@
+{
+  "$schema": "../../../schemas/self-check.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.adding-fractions.check",
+  "version": 1,
+  "skill": "numbers.adding-fractions",
+  "title": { "nb": "Pluss og minus med samme nevner", "en": "Adding and subtracting with the same denominator" },
+  "scope": { "nb": "Legge sammen og trekke fra brøker med samme nevner, som i 2/5 + 1/5 og 5/8 − 2/8", "en": "Adding and subtracting fractions with the same denominator, as in 2/5 + 1/5 and 5/8 − 2/8" },
+  "questions": [
+    { "definition": "numbers.adding-fractions.add", "version": 1, "seed": "9" },
+    { "definition": "numbers.adding-fractions.add", "version": 1, "seed": "11" },
+    { "definition": "numbers.adding-fractions.subtract", "version": 1, "seed": "14" },
+    { "definition": "numbers.adding-fractions.subtract", "version": 1, "seed": "22" }
+  ]
+}

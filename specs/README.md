@@ -23,6 +23,7 @@ Specifications follow the backlog order recorded in the decision log (feature ve
 | [013-equation-checks](013-equation-checks/spec.md) | F8; DL-006 milestone two; DL-044 | Self-checks for equations: the check screens and the summary write every question form, the service's answer names its form, and one four-question check per equation skill |
 | [014-missing-part-to-ten](014-missing-part-to-ten/spec.md) | O2; DL-006 milestone two; DL-044 | The missing part that makes ten: practice of `a + ? = 10` with the ten-frame as help, and a self-check for "Number bonds to ten" |
 | [015-negative-numbers](015-negative-numbers/spec.md) | Owner, 2026-12-17; DL-044 | Negative numbers: adding and subtracting with numbers that may be negative, on a number line, with two skills, two lessons, five exercise families, and two self-checks |
+| [016-fractions](016-fractions/spec.md) | Owner, 2026-12-17 | Fractions: what a fraction is on a bar and a number line, equivalent fractions, and adding and subtracting with the same denominator, with three skills, three lessons, six exercise families, and three self-checks |
 
 ## Working on a checked-in specification
 

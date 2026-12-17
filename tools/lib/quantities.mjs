@@ -206,6 +206,80 @@ function integerRelation(sign, calculate) {
 RELATIONS["integer-sum"] = integerRelation("+", (a, b) => a + b);
 RELATIONS["integer-difference"] = integerRelation("−", (a, b) => a - b);
 
+/** The fraction figures draw 2 to 12 parts (specs/016 FR-005), and so do the generators. */
+const PARTS = [2, 12];
+const integers = (form, values) => {
+  for (const [name, value] of Object.entries(values)) if (!Number.isInteger(value)) return `${form} needs ${name} as an integer`;
+  return undefined;
+};
+
+RELATIONS["fraction-part"] = {
+  // specs/016: a of b equal parts, at least one and never all of them.
+  derive({ a, b }) {
+    return { coloured: [a, a], parts: [b, b] };
+  },
+  feasible({ coloured, parts }) {
+    if (!coloured || !parts) return true;
+    return parts[0] <= parts[1] && Math.max(1, coloured[0]) <= Math.min(coloured[1], parts[1] - 1);
+  },
+  infeasible(box) {
+    return `no number of coloured parts within ${range(...box.coloured)} is at least 1 and less than a number of parts within ${range(...box.parts)}`;
+  },
+  unsolvable({ a, b }) {
+    return integers("a fraction picture", { a, b }) ?? (a >= 1 && a < b ? undefined : `a fraction picture needs a from 1 to b − 1, but a is ${a} and b is ${b}`);
+  },
+};
+
+RELATIONS["equal-fraction"] = {
+  // specs/016: a/b = ?/c, where one denominator is a multiple of the other.
+  derive({ b, c }) {
+    const box = { from: [b, b] };
+    if (Number.isInteger(c)) box.to = [c, c];
+    return box;
+  },
+  feasible({ from, to }) {
+    if (!from || !to) return true;
+    // Multiples leave gaps, so look for one pair; only 2 to 12 parts can be drawn, so the search is always short.
+    for (let b = Math.max(PARTS[0], from[0]); b <= Math.min(PARTS[1], from[1]); b++) {
+      for (let c = Math.max(PARTS[0], to[0]); c <= Math.min(PARTS[1], to[1]); c++) {
+        if (b !== c && (b % c === 0 || c % b === 0)) return true;
+      }
+    }
+    return false;
+  },
+  infeasible(box) {
+    return `no denominator within ${range(...box.from)} is a multiple or a divisor of another denominator within ${range(...box.to)}`;
+  },
+  unsolvable({ a, b, c }) {
+    const missing = integers("a/b = ?/c", { a, b, c });
+    if (missing) return missing;
+    if (!(a >= 1 && a < b)) return `a/b = ?/c needs a from 1 to b − 1, but a is ${a} and b is ${b}`;
+    if (!(c >= 2) || b === c || (b % c !== 0 && c % b !== 0)) return `a/b = ?/c needs two different denominators where one is a multiple of the other, but b is ${b} and c is ${c}`;
+    if ((a * c) % b !== 0) return `a/b = ?/c needs a whole number above the line, but ${a}/${b} = ?/${c} gives ${a * c}/${b}`;
+    return undefined;
+  },
+};
+
+/** specs/016: a/c + b/c, at most one whole, or a/c − b/c with something left. Any number of parts from 2 makes one. */
+function fractionRelation(form, allowed, needs) {
+  return {
+    derive({ c }) {
+      return Number.isInteger(c) ? { parts: [c, c] } : {};
+    },
+    feasible({ parts }) {
+      return !parts || (parts[0] <= parts[1] && parts[1] >= PARTS[0]);
+    },
+    infeasible(box) {
+      return `no number of parts within ${range(...box.parts)} is at least ${PARTS[0]}`;
+    },
+    unsolvable({ a, b, c }) {
+      return integers(form, { a, b, c }) ?? (allowed(a, b, c) ? undefined : `${form} needs ${needs}, but a is ${a}, b is ${b}, and c is ${c}`);
+    },
+  };
+}
+RELATIONS["fraction-sum"] = fractionRelation("a/c + b/c", (a, b, c) => a >= 1 && b >= 1 && a + b <= c, "a and b of at least 1 with a + b at most c");
+RELATIONS["fraction-difference"] = fractionRelation("a/c − b/c", (a, b, c) => b >= 1 && a > b && a <= c, "b of at least 1, a greater than b, and a at most c");
+
 export const PILOT_RELATION = "sum-of-two-operands";
 
 
@@ -219,6 +293,11 @@ export const FORM_RELATIONS = {
   "missing-part": "missing-part-to-ten",
   "integer-sum": "integer-sum",
   "integer-difference": "integer-difference",
+  "fraction-part": "fraction-part",
+  "fraction-point": "fraction-part",
+  "equal-fraction": "equal-fraction",
+  "fraction-sum": "fraction-sum",
+  "fraction-difference": "fraction-difference",
 };
 
 const isInteger = (v) => Number.isInteger(v);

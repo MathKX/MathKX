@@ -1,0 +1,41 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.fractions.read-a-point",
+  "version": 1,
+  "skill": "numbers.fractions",
+  "source": "generated",
+  "validator": {
+    "name": "fraction-point-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "fraction-part",
+    "version": 1,
+    "parameters": {
+      "coloured": {
+        "min": 1,
+        "max": 7
+      },
+      "parts": {
+        "min": 2,
+        "max": 8
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "fraction-line"
+    ],
+    "explanation": [
+      "fraction-line"
+    ]
+  },
+  "misconceptionCodes": [
+    "point.count",
+    "point.flipped",
+    "point.fromEnd",
+    "point.marks",
+    "point.generic"
+  ]
+}

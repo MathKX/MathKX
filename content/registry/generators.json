@@ -214,6 +214,83 @@
         "a",
         "b"
       ]
+    },
+    {
+      "name": "fraction-part",
+      "version": 1,
+      "relation": "fraction-part",
+      "parameters": {
+        "coloured": {
+          "quantity": "coloured",
+          "min": 1,
+          "max": 11
+        },
+        "parts": {
+          "quantity": "parts",
+          "min": 2,
+          "max": 12
+        }
+      },
+      "produces": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "name": "equal-fraction",
+      "version": 1,
+      "relation": "equal-fraction",
+      "parameters": {
+        "from": {
+          "quantity": "from",
+          "min": 2,
+          "max": 12
+        },
+        "to": {
+          "quantity": "to",
+          "min": 2,
+          "max": 12
+        }
+      },
+      "produces": [
+        "a",
+        "b",
+        "c"
+      ]
+    },
+    {
+      "name": "fraction-sum",
+      "version": 1,
+      "relation": "fraction-sum",
+      "parameters": {
+        "parts": {
+          "quantity": "parts",
+          "min": 2,
+          "max": 12
+        }
+      },
+      "produces": [
+        "a",
+        "b",
+        "c"
+      ]
+    },
+    {
+      "name": "fraction-difference",
+      "version": 1,
+      "relation": "fraction-difference",
+      "parameters": {
+        "parts": {
+          "quantity": "parts",
+          "min": 2,
+          "max": 12
+        }
+      },
+      "produces": [
+        "a",
+        "b",
+        "c"
+      ]
     }
   ]
 }

@@ -99,10 +99,10 @@ A divergence names the file, the line, the element, and the value in the other l
 
 | File | Entries | Used by |
 | --- | --- | --- |
-| `generators.json` | `name`, `version`, optional `relation` (a named quantity relation the tooling implements: `sum-of-two-operands`, `unknown-addend` for $x + a = b$, `unknown-factor` for $ax = b$, `two-step` for $ax + c = b$, `both-sides` for $ax + c = dx + b$, `missing-part-to-ten` for $a + ? = 10$, and `integer-sum` and `integer-difference` for $a + b$ and $a − b$ with numbers that may be negative), optional `constraints` (names), `parameters` (parameter → `{ quantity, min, max }` domain), `produces` | generated definitions |
-| `validators.json` | `name`, `version`, `form` (the question form it judges: `addition`, `unknown-addend`, `unknown-factor`, `two-step`, `both-sides`, `missing-part`, `integer-sum`, or `integer-difference`; a generated definition's generator must make that form), `artifact` (the response shape; pilot: `{ "type": "integer", "min", "max" }`), `emits` (misconception codes) | every definition |
+| `generators.json` | `name`, `version`, optional `relation` (a named quantity relation the tooling implements: `sum-of-two-operands`, `unknown-addend` for $x + a = b$, `unknown-factor` for $ax = b$, `two-step` for $ax + c = b$, `both-sides` for $ax + c = dx + b$, `missing-part-to-ten` for $a + ? = 10$, `integer-sum` and `integer-difference` for $a + b$ and $a − b$ with numbers that may be negative, and `fraction-part`, `equal-fraction`, `fraction-sum`, and `fraction-difference` for fractions), optional `constraints` (names), `parameters` (parameter → `{ quantity, min, max }` domain), `produces` | generated definitions |
+| `validators.json` | `name`, `version`, `form` (the question form it judges: `addition`, `unknown-addend`, `unknown-factor`, `two-step`, `both-sides`, `missing-part`, `integer-sum`, `integer-difference`, `fraction-part`, `fraction-point`, `equal-fraction`, `fraction-sum`, or `fraction-difference`; a generated definition's generator must make that form), `artifact` (the response shape; `{ "type": "integer", "min", "max" }` or `{ "type": "fraction" }`), `emits` (misconception codes) | every definition |
 | `representations.json` | `name`, `role` (`help`, `explanation`), `forms` (question forms whose steps it draws), `reads` (quantities it needs), `supports` (quantity → `{ min, max }` it can show) | definitions, visual components |
-| `visual-components.json` | `type`, `attributes` (name → `{ type: integer or string, min, max, required }`), optional `representation` link, optional `form` (the question form `a` and `b` make; absent means addition) | `:::visual` directives and `lesson.json` `visuals` |
+| `visual-components.json` | `type`, `attributes` (name → `{ type: integer or string, min, max, required }`), optional `representation` link, optional `form` (the question form its numbers make; absent means addition) | `:::visual` directives and `lesson.json` `visuals` |
 | `misconception-codes.json` | `code`, `validator` | definitions |
 
 Pilot components: `ten-frame-explorer` (`start` 0–10), `groups` (`a`, `b` 1–9, sum 2–10), `make-ten` (`a`, `b` 1–9, sum 11–18). For `groups` and `make-ten`, `a` and `b` are checked together against the linked representation's bounds, so `groups` with `a="9" b="9"` is rejected.
@@ -122,6 +122,20 @@ The missing part that makes ten, $a + ? = 10$ (specs/014): the generator `missin
 Adding and subtracting with numbers that may be negative, $a + b$ and $a − b$ (specs/015): the generators `integer-sum@1` and `integer-difference@1` (parameters `first` for $a$ and `second` for $b$, both −20 to 20, and `result`, −40 to 40; $b = 0$ is never asked), the validators `integer-sum-answer@1` and `integer-difference-answer@1` (forms `integer-sum` and `integer-difference`; codes `sum.` or `diff.` followed by `sign`, `direction`, `droppedSign`, `offByOne`, and `generic`), and the representation `number-line` (start and end −10 to 10) for help and explanation of both. `content/exercises/numbers/add-a-negative.json` is the reference. A new family with whole numbers on the line needs content files only: choose the bounds. A fixed task gives `a` and `b` with $b$ other than 0.
 
 `number-line-explorer` (`start` −10 to 10) lets the learner move one step at a time and writes the calculation so far. `number-line-sum` and `number-line-difference` (`a`, `b`) step through one calculation; the result must stay within −10 to 10. An explorer shows every $a + n$ and $a − n$ from its `start`, so a practice question that starts there passes through the lesson gate, and so does one that the lesson writes with its result, also with steps between, as in $5 + (−3) = 5 − 3 = 2$. Write a negative number after an operator in brackets.
+
+Fractions (specs/016) have five forms, each with a validator named after it, such as `fraction-sum-answer@1`:
+
+| Form | Question | Generator and parameters | Representation | Codes |
+| --- | --- | --- | --- | --- |
+| `fraction-part` | a bar with $b$ equal parts, $a$ coloured | `fraction-part@1`: `coloured`, `parts` | `fraction-bar` | `part.`: `count`, `flipped`, `rest`, `toRest`, `generic` |
+| `fraction-point` | a number line from 0 to 1 in $b$ equal parts, a point after $a$ | `fraction-part@1` | `fraction-line` | `point.`: `count`, `flipped`, `fromEnd`, `marks`, `generic` |
+| `equal-fraction` | $\frac{a}{b} = \frac{?}{c}$ | `equal-fraction@1`: `from` for $b$, `to` for $c$ | `fraction-cut` | `same.`: `kept`, `added`, `factor`, `offByOne`, `generic` |
+| `fraction-sum` | $\frac{a}{c} + \frac{b}{c}$, at most 1 | `fraction-sum@1`: `parts` for $c$ | `fraction-parts` | `fsum.`: `count`, `denominators`, `operation`, `offByOne`, `generic` |
+| `fraction-difference` | $\frac{a}{c} − \frac{b}{c}$, above 0 | `fraction-difference@1`: `parts` for $c$ | `fraction-parts` | `fdiff.`: `count`, `operation`, `offByOne`, `generic` |
+
+Every denominator is from 2 to 12. `equal-fraction` asks for a whole number; the others ask for a fraction, which the learner writes as `3/4`, and every equivalent fraction is correct. A fixed task gives `a`, `b`, and `c` where the form has one, and writes its answer as text: `"validation": { "answer": "3/4" }`. `content/exercises/numbers/read-a-bar.json` is the reference.
+
+`fraction-explorer` (`parts` 2–12) lets the learner choose the number of parts and colour them, with the same number on a line from 0 to 1. `equal-fractions-explorer` (`a`, `b`, with $\frac{a}{b}$ between 0 and 1 and $b$ at most 6) cuts every part into more pieces. `equal-fraction`, `fraction-sum`, and `fraction-difference` (`a`, `b`, `c`) step through one question. A practice question passes through the lesson gate when the lesson has a fraction explorer and the question is a picture, or when the lesson writes the question with its result or passes both fractions in a visual. Write fractions in lessons as `\frac{3}{4}`.
 
 ## 6. Notation grammar
 

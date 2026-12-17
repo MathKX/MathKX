@@ -33,7 +33,7 @@ describe("dictionaries", () => {
     expect(Object.keys(nb.explain).sort()).toEqual([...codes.stepText].sort());
   });
 
-  it("list exactly the registered misconception codes plus each validator's correct code and the two input codes", () => {
+  it("list exactly the registered misconception codes plus each validator's correct code and the input codes", () => {
     const registered = ["add.oneGroup", "add.concat", "add.offByOne", "add.subtracted", "add.generic"];
     const equation = ["eq.added", "eq.total", "eq.addend", "eq.offByOne", "eq.generic"]; // specs/009
     const product = ["fac.multiplied", "fac.total", "fac.subtracted", "fac.factor", "fac.offByOne", "fac.generic"]; // specs/010
@@ -41,8 +41,10 @@ describe("dictionaries", () => {
     const bothSides = ["both.notShared", "both.ignoredRight", "both.addedBoxes", "both.addedWeights", "both.offByOne", "both.generic"]; // specs/012
     const bond = ["bond.total", "bond.added", "bond.part", "bond.offByOne", "bond.generic"]; // specs/014
     const integers = ["sum", "diff"].flatMap((p) => ["correct", "sign", "direction", "droppedSign", "offByOne", "generic"].map((c) => `${p}.${c}`)); // specs/015
+    const fractions = { part: ["count", "flipped", "rest", "toRest"], point: ["count", "flipped", "fromEnd", "marks"], same: ["kept", "added", "factor", "offByOne"], fsum: ["count", "denominators", "operation", "offByOne"], fdiff: ["count", "operation", "offByOne"] }; // specs/016
+    const fractionCodes = Object.entries(fractions).flatMap(([p, slips]) => ["correct", ...slips, "generic"].map((c) => `${p}.${c}`));
     expect([...codes.feedback].sort()).toEqual(
-      [...registered, ...equation, ...product, ...twoStep, ...bothSides, ...bond, ...integers, "correct", "eq.correct", "fac.correct", "two.correct", "both.correct", "bond.correct", "invalid.empty", "invalid.notAnInteger"].sort(),
+      [...registered, ...equation, ...product, ...twoStep, ...bothSides, ...bond, ...integers, ...fractionCodes, "correct", "eq.correct", "fac.correct", "two.correct", "both.correct", "bond.correct", "invalid.empty", "invalid.notAnInteger", "invalid.notAFraction", "invalid.zeroDenominator"].sort(),
     );
   });
 });

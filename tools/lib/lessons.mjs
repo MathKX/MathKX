@@ -242,11 +242,16 @@ function checkVisual(d, { error, data, registries }) {
     }
   }
 
+  // Every part must be cut at least once and still be drawn, as the service's EqualFractionsExplorer.Supports requires (specs/016).
+  if (type === "equal-fractions-explorer" && Number.isInteger(values.a) && Number.isInteger(values.b) && (values.a >= values.b || 2 * values.b > 12)) {
+    error(`equal-fractions-explorer needs a fraction between 0 and 1 with at most 6 parts, but a/b is ${values.a}/${values.b}`, { ...at, field });
+  }
+
   if (component.representation) {
     const representation = registries.representations.get(component.representation)?.entry;
-    const keys = Object.keys(values).sort().join(",");
     if (!representation) return; // reported by the registry check
-    if (keys !== "a,b") { error(`no quantity mapping for component ${type} in the pilot`, { ...at, field, expected: "attributes a and b (per-component derivation is a deferred extension)" }); return; }
+    const reads = [...representation.reads].sort().join(" and ");
+    if (Object.keys(values).sort().join(" and ") !== reads) { error(`no quantity mapping for component ${type} in the pilot`, { ...at, field, expected: `attributes ${reads} (per-component derivation is a deferred extension)` }); return; }
     const relation = FORM_RELATIONS[component.form ?? "addition"];
     const unsolvable = RELATIONS[relation].unsolvable?.(values);
     if (unsolvable) { error(unsolvable, { ...at, field }); return; }

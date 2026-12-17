@@ -1,0 +1,41 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.fractions.read-a-bar",
+  "version": 1,
+  "skill": "numbers.fractions",
+  "source": "generated",
+  "validator": {
+    "name": "fraction-part-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "fraction-part",
+    "version": 1,
+    "parameters": {
+      "coloured": {
+        "min": 1,
+        "max": 9
+      },
+      "parts": {
+        "min": 2,
+        "max": 10
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "fraction-bar"
+    ],
+    "explanation": [
+      "fraction-bar"
+    ]
+  },
+  "misconceptionCodes": [
+    "part.count",
+    "part.flipped",
+    "part.rest",
+    "part.toRest",
+    "part.generic"
+  ]
+}

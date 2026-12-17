@@ -9,6 +9,7 @@ import type { LessonSummary, PracticeApi, SkillDto } from "../api/types";
 import { CheckEntry } from "../components/CheckEntry";
 import { PageHeading } from "../components/PageHeading";
 import { formatDate, formatNumber, translate, translateCode, type Lang } from "../i18n";
+import { FractionText } from "../components/math/Fraction";
 import { formOf, writtenQuestion } from "../components/math/MathExpr";
 import { Link } from "../router";
 import { isUnfinished, summarizeRun, type CheckRun } from "../state/checks";
@@ -166,7 +167,7 @@ export function RecordPage({ api = practiceApi }: { api?: PracticeApi }) {
                           <strong>{translateCode(lang, "outcome", q.derived.outcome)}</strong>
                           <span className="mkx-record__meta">
                             {formatDate(lang, q.delivery.startedAt)}
-                            {q.derived.submissions.length > 0 ? <> · {translate(lang, "record.answers", { answers: q.derived.submissions.map((s) => formatNumber(s.value)).join(", ") })}</> : null}
+                            {q.derived.submissions.length > 0 ? <> · {<FractionText text={translate(lang, "record.answers", { answers: q.derived.submissions.map((s) => (typeof s.value === "string" ? s.value : formatNumber(s.value))).join(", ") })} lang={lang} />}</> : null}
                           </span>
                           {q.tags.length > 0 || q.repeat || q.delivery.provenance === "guest-import" ? (
                             <ul className="mkx-tags">

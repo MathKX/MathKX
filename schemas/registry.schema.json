@@ -38,7 +38,7 @@
     "nameList": { "type": "array", "items": { "$ref": "#/$defs/name" }, "uniqueItems": true },
     "quantity": { "type": "string", "pattern": "^[a-z][a-zA-Z0-9]*$" },
     "artifact": {
-      "description": "Response-artifact shape a validator accepts: one oneOf branch per kind, discriminated by type. The pilot has integer only; later kinds (rational, decimal with scale, point, ordered-partition, mapping…) add a branch and never change an existing one.",
+      "description": "Response-artifact shape a validator accepts: one oneOf branch per kind, discriminated by type. The pilot has integer, and fraction (specs/016: a whole number, or two with a slash between, compared as an exact number); later kinds (decimal with scale, point, ordered-partition, mapping…) add a branch and never change an existing one.",
       "oneOf": [
         {
           "type": "object",
@@ -47,6 +47,14 @@
             "type": { "const": "integer" },
             "min": { "type": "integer" },
             "max": { "type": "integer" }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["type"],
+          "properties": {
+            "type": { "const": "fraction" }
           },
           "additionalProperties": false
         }
@@ -69,7 +77,7 @@
         "name": { "$ref": "#/$defs/name" },
         "version": { "type": "integer", "minimum": 1 },
         "relation": {
-          "enum": ["sum-of-two-operands", "unknown-addend", "unknown-factor", "two-step", "both-sides", "missing-part-to-ten", "integer-sum", "integer-difference"],
+          "enum": ["sum-of-two-operands", "unknown-addend", "unknown-factor", "two-step", "both-sides", "missing-part-to-ten", "integer-sum", "integer-difference", "fraction-part", "equal-fraction", "fraction-sum", "fraction-difference"],
           "description": "Optional named quantity relation. The enum lists exactly the relations tools/lib/quantities.mjs implements, so an unimplemented name is a schema violation; adding a relation adds a value here and its implementation in the same change. When present it drives the feasibility check and the mapping from a, b to operand and sum; generators that pick from reviewed tables declare none."
         },
         "constraints": {
@@ -102,8 +110,8 @@
         "name": { "$ref": "#/$defs/name" },
         "version": { "type": "integer", "minimum": 1 },
         "form": {
-          "enum": ["addition", "unknown-addend", "unknown-factor", "two-step", "both-sides", "missing-part", "integer-sum", "integer-difference"],
-          "description": "The question form the validator judges (specs/009): addition asks a + b = ?, unknown-addend asks x + a = b, unknown-factor asks ax = b (specs/010), two-step asks ax + c = b (specs/011), both-sides asks ax + c = dx + b (specs/012), missing-part asks a + ? = b (specs/014), integer-sum asks a + b = ? and integer-difference a − b = ? with numbers that may be negative (specs/015). A generated definition's generator relation must produce that form; tools/lib/quantities.mjs maps each form to its relation."
+          "enum": ["addition", "unknown-addend", "unknown-factor", "two-step", "both-sides", "missing-part", "integer-sum", "integer-difference", "fraction-part", "fraction-point", "equal-fraction", "fraction-sum", "fraction-difference"],
+          "description": "The question form the validator judges (specs/009): addition asks a + b = ?, unknown-addend asks x + a = b, unknown-factor asks ax = b (specs/010), two-step asks ax + c = b (specs/011), both-sides asks ax + c = dx + b (specs/012), missing-part asks a + ? = b (specs/014), integer-sum asks a + b = ? and integer-difference a − b = ? with numbers that may be negative (specs/015), fraction-part and fraction-point ask which fraction a picture shows, equal-fraction asks a/b = ?/c, and fraction-sum and fraction-difference ask a/c + b/c = ? and a/c − b/c = ? (specs/016). A generated definition's generator relation must produce that form; tools/lib/quantities.mjs maps each form to its relation."
         },
         "artifact": { "$ref": "#/$defs/artifact" },
         "emits": { "type": "array", "items": { "type": "string", "pattern": "^[a-z]+\\.[A-Za-z]+$" }, "uniqueItems": true }
@@ -118,7 +126,7 @@
         "role": { "type": "array", "items": { "enum": ["help", "explanation"] }, "minItems": 1, "uniqueItems": true },
         "forms": {
           "type": "array",
-          "items": { "enum": ["addition", "unknown-addend", "unknown-factor", "two-step", "both-sides", "missing-part", "integer-sum", "integer-difference"] },
+          "items": { "enum": ["addition", "unknown-addend", "unknown-factor", "two-step", "both-sides", "missing-part", "integer-sum", "integer-difference", "fraction-part", "fraction-point", "equal-fraction", "fraction-sum", "fraction-difference"] },
           "minItems": 1,
           "uniqueItems": true,
           "description": "The question forms whose steps the representation draws (PR 65 review): a definition may list it only when its validator judges one of these forms, so balance help never explains ax + c = b as x + a = b."
@@ -149,8 +157,8 @@
         },
         "representation": { "$ref": "#/$defs/name" },
         "form": {
-          "enum": ["integer-sum", "integer-difference"],
-          "description": "The question form the component's a and b make (specs/015), for a representation that serves more than one form. Absent means addition."
+          "enum": ["integer-sum", "integer-difference", "equal-fraction", "fraction-sum", "fraction-difference"],
+          "description": "The question form the component's a and b, and c where the form has one, make (specs/015, specs/016), for a representation that serves more than one form. Absent means addition."
         }
       },
       "additionalProperties": false

@@ -1,0 +1,15 @@
+{
+  "$schema": "../../../schemas/self-check.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.equal-fractions.check",
+  "version": 1,
+  "skill": "numbers.equal-fractions",
+  "title": { "nb": "Likeverdige brøker", "en": "Equivalent fractions" },
+  "scope": { "nb": "Finne en likeverdig brøk med flere eller færre deler", "en": "Finding an equivalent fraction with more or fewer parts" },
+  "questions": [
+    { "definition": "numbers.equal-fractions.more-parts", "version": 1, "seed": "17" },
+    { "definition": "numbers.equal-fractions.more-parts", "version": 1, "seed": "0" },
+    { "definition": "numbers.equal-fractions.fewer-parts", "version": 1, "seed": "0" },
+    { "definition": "numbers.equal-fractions.fewer-parts", "version": 1, "seed": "4" }
+  ]
+}

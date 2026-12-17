@@ -78,7 +78,7 @@ public sealed class EquationAnswerTests
     {
         // PR 63 review: the content check refuses a mismatch; this holds the shipped content to the same rule.
         var catalog = ContentLoader.Load(RepositoryContent.Root);
-        var relations = new Dictionary<string, string> { [QuestionForms.Addition] = "sum-of-two-operands", [QuestionForms.UnknownAddend] = "unknown-addend", [QuestionForms.UnknownFactor] = "unknown-factor", [QuestionForms.TwoStep] = "two-step", [QuestionForms.BothSides] = "both-sides", [QuestionForms.MissingPart] = "missing-part-to-ten", [QuestionForms.IntegerSum] = "integer-sum", [QuestionForms.IntegerDifference] = "integer-difference" };
+        var relations = new Dictionary<string, string> { [QuestionForms.Addition] = "sum-of-two-operands", [QuestionForms.UnknownAddend] = "unknown-addend", [QuestionForms.UnknownFactor] = "unknown-factor", [QuestionForms.TwoStep] = "two-step", [QuestionForms.BothSides] = "both-sides", [QuestionForms.MissingPart] = "missing-part-to-ten", [QuestionForms.IntegerSum] = "integer-sum", [QuestionForms.IntegerDifference] = "integer-difference", [QuestionForms.FractionPart] = "fraction-part", [QuestionForms.FractionPoint] = "fraction-part", [QuestionForms.EqualFraction] = "equal-fraction", [QuestionForms.FractionSum] = "fraction-sum", [QuestionForms.FractionDifference] = "fraction-difference" };
         foreach (var definition in catalog.Definitions.Values.Where(d => d.Generator is not null))
         {
             var form = catalog.Validators[definition.Validator.Key].Form;

@@ -2,6 +2,8 @@ import {
   ApiError,
   type AnswerDto,
   type CheckDto,
+  type EqualFractionsExplorerDto,
+  type FractionExplorerDto,
   type Identity,
   type ImportResultDto,
   type InstanceDto,
@@ -145,14 +147,16 @@ export const practiceApi: PracticeApi = {
   getPool: (definitionId, version) => request<PoolDto>(`/api/definitions/${encodeURIComponent(definitionId)}/${version}/pool`),
   getStep: (identity, kind: StepKind, index) =>
     request<StepDto>(`/api/instances/${encodeURIComponent(identity.definitionId)}/${identity.version}/${seedSegment(identity)}/steps/${kind}/${index}`),
-  validate: (identity, originalText, submissionId) =>
+  validate: (identity, originalText, submissionId, kind) =>
     request<ValidationResponse>("/api/validations", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ identity, artifact: { kind: "integer", originalText }, submissionId }),
+      body: JSON.stringify({ identity, artifact: { kind, originalText }, submissionId }),
     }),
   getLessonContent: (id, lang) => request<LessonContentDto>(`/api/lessons/${encodeURIComponent(id)}/content/${encodeURIComponent(lang)}`),
-  getVisualSteps: (type, a, b) => request<VisualStepsDto>(`/api/visuals/${encodeURIComponent(type)}?a=${a}&b=${b}`),
+  getVisualSteps: (type, a, b, c) => request<VisualStepsDto>(`/api/visuals/${encodeURIComponent(type)}?a=${a}&b=${b}${c === undefined ? "" : `&c=${c}`}`),
+  getFractionExplorer: (parts) => request<FractionExplorerDto>(`/api/visuals/fraction-explorer?parts=${parts}`),
+  getEqualFractionsExplorer: (a, b) => request<EqualFractionsExplorerDto>(`/api/visuals/equal-fractions-explorer?a=${a}&b=${b}`),
   getTenFrameExplorer: () => request<TenFrameExplorerDto>("/api/visuals/ten-frame-explorer"),
   getNumberLineExplorer: (start) => request<NumberLineExplorerDto>(`/api/visuals/number-line-explorer?start=${start}`),
   getBalanceExplorer: (a, b) => request<BalanceExplorerDto>(`/api/visuals/balance-explorer?a=${a}&b=${b}`),

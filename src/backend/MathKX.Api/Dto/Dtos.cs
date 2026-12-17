@@ -98,7 +98,7 @@ public sealed record LessonDto(
 
 public sealed record LessonContentDto(string Id, int Version, string Language, string Markdown);
 
-public sealed record VisualStepsDto(string Type, int A, int B, IReadOnlyList<StepDto> Steps);
+public sealed record VisualStepsDto(string Type, int A, int B, IReadOnlyList<StepDto> Steps, int? C = null);
 
 public sealed record TenFrameExplorerStateDto(int Filled, int Partner);
 
@@ -136,6 +136,15 @@ public sealed record NumberLineStateDto(int Position, int Steps, string Directio
 
 /// <summary>The number-line explorer (specs/015 FR-003): the start, and every place from left to right.</summary>
 public sealed record NumberLineExplorerDto(string Type, int Start, IReadOnlyList<NumberLineStateDto> States);
+
+/// <summary>The fraction explorer (specs/016 FR-006): how many parts the bar starts with, and the fewest and most it can have.</summary>
+public sealed record FractionExplorerDto(string Type, int Parts, int Min, int Max);
+
+/// <summary>One state of the equal-fractions explorer: the pieces each part is cut into, and the fraction that gives.</summary>
+public sealed record EqualFractionStateDto(int Pieces, int Numerator, int Denominator);
+
+/// <summary>The equal-fractions explorer for <c>a/b</c> (specs/016 FR-006): every cut it can draw, from none.</summary>
+public sealed record EqualFractionsExplorerDto(string Type, int A, int B, IReadOnlyList<EqualFractionStateDto> States);
 
 public sealed record LadderEntryDto(string Definition, int Version, LocalizedDto Description);
 
@@ -176,7 +185,8 @@ public sealed record CheckQuestionDto(string Definition, int Version, string? Se
 /// never reached (specs/013 FR-002).</summary>
 public sealed record AnswerDto(IdentityDto Identity, int A, int B, AnswerValueDto Answer, int? C = null, int? D = null, string Form = QuestionForms.Addition);
 
-public sealed record AnswerValueDto(string Kind, int Value);
+/// <summary>A whole number, or a fraction with its denominator, which is absent for a whole number (specs/016).</summary>
+public sealed record AnswerValueDto(string Kind, int Value, int? Denominator = null);
 
 /// <summary>A variation's pool (specs/005 contracts/pool.md): operands and seeds only, never a sum.</summary>
 public sealed record PoolDto(string Definition, int Version, IReadOnlyList<PoolQuestionDto> Questions)

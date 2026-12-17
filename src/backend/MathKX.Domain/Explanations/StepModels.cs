@@ -1,3 +1,4 @@
+using System.Globalization;
 using MathKX.Domain.Generators;
 using MathKX.Domain.Instances;
 using MathKX.Domain.Validators;
@@ -83,7 +84,26 @@ public static class StepModels
         "explain.numberLine.minusNegative",
         "explain.numberLine.solvedSum",
         "explain.numberLine.solvedDifference",
+        "explain.fractionBar.parts",
+        "explain.fractionBar.coloured",
+        "explain.fractionBar.solved",
+        "explain.fractionLine.parts",
+        "explain.fractionLine.point",
+        "explain.fractionLine.solved",
+        "explain.fractionCut.show",
+        "explain.fractionCut.cut",
+        "explain.fractionCut.join",
+        "explain.fractionCut.solvedCut",
+        "explain.fractionCut.solvedJoin",
+        "explain.fractionParts.show",
+        "explain.fractionParts.add",
+        "explain.fractionParts.remove",
+        "explain.fractionParts.solvedSum",
+        "explain.fractionParts.solvedDifference",
     ];
+
+    /// <summary>The representations that read a third number without a fourth: one of them alone would explain another question.</summary>
+    private static readonly HashSet<string> ReadThird = new(StringComparer.Ordinal) { "balance-two-step", "fraction-cut", "fraction-parts" };
 
     public static bool TryParseKind(string? text, out StepKind kind)
     {
@@ -128,9 +148,9 @@ public static class StepModels
     /// </summary>
     public static IReadOnlyList<StepModel> ForValues(int a, int b, string representation, StepKind kind, int? c = null, int? d = null, string? form = null)
     {
-        // Only the two-step balance reads c alone, and only the both-sides balance reads d; another representation would
+        // Only some representations read c alone, and only the both-sides balance reads d; another representation would
         // explain another equation (PR 65 review, specs/012).
-        if ((c is not null && d is null && representation != "balance-two-step") || (d is not null && representation != "balance-both-sides"))
+        if ((c is not null && d is null && !ReadThird.Contains(representation)) || (d is not null && representation != "balance-both-sides"))
         {
             throw new UnsupportedStepsException(representation, kind);
         }
@@ -148,6 +168,11 @@ public static class StepModels
             ("ten-frame", _) when b == MissingPartGenerator.Ten && a >= 0 && a <= b => TenFrame(a, b),
             ("number-line", _) when form == QuestionForms.IntegerSum && OnLine(a, b, a + b) => NumberLine(a, b, a + b, difference: false),
             ("number-line", _) when form == QuestionForms.IntegerDifference && OnLine(a, b, a - b) => NumberLine(a, b, a - b, difference: true),
+            ("fraction-bar", _) when Proper(a, b) => FractionBar(a, b),
+            ("fraction-line", _) when Proper(a, b) => FractionLine(a, b),
+            ("fraction-cut", _) when c is int parts && Proper(a, b) && FractionFigure.Supports(parts) && b != parts && (b % parts == 0 || parts % b == 0) && a * parts % b == 0 => FractionCut(a, b, parts),
+            ("fraction-parts", _) when form == QuestionForms.FractionSum && c is int parts && FractionFigure.Supports(parts) && a >= 1 && b >= 1 && a <= parts - b => FractionParts(a, b, parts, difference: false),
+            ("fraction-parts", _) when form == QuestionForms.FractionDifference && c is int parts && FractionFigure.Supports(parts) && b >= 1 && a > b && a <= parts => FractionParts(a, b, parts, difference: true),
             _ => throw new UnsupportedStepsException(representation, kind),
         };
 
@@ -310,6 +335,70 @@ public static class StepModels
             new(false, V(("stops", stops[..1])), new StepText("explain.numberLine.show", V(("a", a)))),
             new(false, V(("stops", stops), ("direction", direction)), new StepText(walk, V(("b", b), ("n", steps)))),
             new(true, V(("stops", stops), ("direction", direction), ("x", x)), new StepText(difference ? "explain.numberLine.solvedDifference" : "explain.numberLine.solvedSum", V(("a", a), ("b", b), ("x", x)))),
+        ];
+    }
+
+    private static bool Proper(int a, int b) => FractionFigure.Supports(b) && a >= 1 && a < b;
+
+    private static string Fraction(int top, int bottom) => string.Create(CultureInfo.InvariantCulture, $"{top}/{bottom}");
+
+    /// <summary>
+    /// A bar with <c>b</c> equal parts, <c>a</c> coloured (specs/016 FR-005): what goes under the line, what goes above
+    /// it, then the fraction. <c>mark</c> says what to count in the figure. Only the last step names the fraction, and no
+    /// earlier one says how many parts are coloured, because together with the number of parts that is the answer.
+    /// </summary>
+    private static List<Raw> FractionBar(int a, int b) =>
+    [
+        new(false, V(("parts", b), ("coloured", a), ("mark", "all")), new StepText("explain.fractionBar.parts", V(("b", b)))),
+        new(false, V(("parts", b), ("coloured", a), ("mark", "coloured")), new StepText("explain.fractionBar.coloured", V())),
+        new(true, V(("parts", b), ("coloured", a), ("mark", "none"), ("x", Fraction(a, b))), new StepText("explain.fractionBar.solved", V(("a", a), ("b", b), ("x", Fraction(a, b))))),
+    ];
+
+    /// <summary>A point on a line from 0 to 1 in <c>b</c> equal spaces, step by step as for <see cref="FractionBar"/>.</summary>
+    private static List<Raw> FractionLine(int a, int b) =>
+    [
+        new(false, V(("parts", b), ("point", a), ("mark", "all")), new StepText("explain.fractionLine.parts", V(("b", b)))),
+        new(false, V(("parts", b), ("point", a), ("mark", "toPoint")), new StepText("explain.fractionLine.point", V())),
+        new(true, V(("parts", b), ("point", a), ("mark", "toPoint"), ("x", Fraction(a, b))), new StepText("explain.fractionLine.solved", V(("a", a), ("b", b), ("x", Fraction(a, b))))),
+    ];
+
+    /// <summary>
+    /// <c>a/b = ?/c</c> (specs/016 FR-005): the bar for <c>a/b</c>, then each part cut into <c>c / b</c> pieces, or each
+    /// <c>b / c</c> parts joined into one, then the fraction. The coloured pieces can be counted, as the groups can
+    /// (specs/002); only the last step names their number.
+    /// </summary>
+    private static List<Raw> FractionCut(int a, int b, int c)
+    {
+        var cutting = c > b;
+        var factor = cutting ? c / b : b / c;
+        var x = a * c / b;
+        Dictionary<string, object> Bar(bool changed) => V(("parts", b), ("coloured", a), ("cut", changed && cutting ? factor : 1), ("join", changed && !cutting ? factor : 1));
+        var solved = Bar(changed: true);
+        solved["x"] = Fraction(x, c);
+        return
+        [
+            new(false, Bar(changed: false), new StepText("explain.fractionCut.show", V(("a", a), ("b", b)))),
+            new(false, Bar(changed: true), new StepText(cutting ? "explain.fractionCut.cut" : "explain.fractionCut.join", V(("factor", factor), ("c", c)))),
+            new(true, solved, new StepText(cutting ? "explain.fractionCut.solvedCut" : "explain.fractionCut.solvedJoin", V(("a", a), ("b", b), ("c", c), ("factor", factor), ("x", x)))),
+        ];
+    }
+
+    /// <summary>
+    /// <c>a/c + b/c</c> or <c>a/c − b/c</c> on one bar (specs/016 FR-005): the first fraction, then the parts added in the
+    /// second colour or crossed out, then the result. Only the last step names it; the drawn parts can be counted.
+    /// </summary>
+    private static List<Raw> FractionParts(int a, int b, int c, bool difference)
+    {
+        var x = Fraction(difference ? a - b : a + b, c);
+        Dictionary<string, object> Bar(int added, int removed) => V(("parts", c), ("coloured", a), ("added", added), ("removed", removed));
+        var changed = difference ? Bar(0, b) : Bar(b, 0);
+        var solved = difference ? Bar(0, b) : Bar(b, 0);
+        solved["x"] = x;
+        return
+        [
+            new(false, Bar(0, 0), new StepText("explain.fractionParts.show", V(("a", a), ("c", c)))),
+            new(false, changed, new StepText(difference ? "explain.fractionParts.remove" : "explain.fractionParts.add", V(("b", b), ("c", c)))),
+            new(true, solved, new StepText(difference ? "explain.fractionParts.solvedDifference" : "explain.fractionParts.solvedSum", V(("a", a), ("b", b), ("c", c), ("x", x)))),
         ];
     }
 

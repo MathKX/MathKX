@@ -20,9 +20,9 @@ public static class ValidationsEndpoints
             return Problems.BadRequest("invalid-artifact", "The request needs identity { definitionId, version, seed } and artifact { kind, originalText }.");
         }
 
-        if (request.Artifact.Kind != "integer")
+        if (request.Artifact.Kind is not (ResponseArtifact.Integer or ResponseArtifact.Fraction))
         {
-            return Problems.BadRequest("invalid-artifact", $"Artifact kind '{request.Artifact.Kind}' is not supported; the pilot accepts 'integer'.");
+            return Problems.BadRequest("invalid-artifact", $"Artifact kind '{request.Artifact.Kind}' is not supported; the pilot accepts 'integer' and 'fraction'.");
         }
 
         if (!InstancesEndpoints.TryParseSeed(request.Identity.Seed, out var seed, out var problem))
@@ -34,7 +34,13 @@ public static class ValidationsEndpoints
         {
             // The instance is always re-resolved from the identity; operands from the client are never trusted.
             var instance = resolver.Resolve(new InstanceIdentity(request.Identity.DefinitionId, request.Identity.Version, seed));
-            var result = validators.Get(instance.Validator).Validate(instance, ResponseArtifact.ReadInteger(request.Artifact.OriginalText));
+            var validator = validators.Get(instance.Validator);
+            if (request.Artifact.Kind != validator.AnswerKind)
+            {
+                return Problems.BadRequest("invalid-artifact", $"The question asks for an answer of kind '{validator.AnswerKind}', not '{request.Artifact.Kind}'.");
+            }
+
+            var result = validator.Validate(instance, validator.Read(request.Artifact.OriginalText));
             return Results.Ok(ValidationResponseDto.From(result, request.SubmissionId));
         }
         catch (UnknownDefinitionException error)

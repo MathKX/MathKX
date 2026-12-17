@@ -1,0 +1,30 @@
+{
+  "$schema": "../../schemas/skill.schema.json",
+  "schemaVersion": "0.1",
+  "id": "numbers.fractions",
+  "name": {
+    "nb": "Hva en brøk er",
+    "en": "What a fraction is"
+  },
+  "prerequisites": [
+    "numbers.addition-within-20"
+  ],
+  "ladder": [
+    {
+      "definition": "numbers.fractions.read-a-bar",
+      "version": 1,
+      "description": {
+        "nb": "Les av hvor stor del av en stripe som er farget.",
+        "en": "Read how much of a bar is coloured."
+      }
+    },
+    {
+      "definition": "numbers.fractions.read-a-point",
+      "version": 1,
+      "description": {
+        "nb": "Les av en brøk på tallinja fra 0 til 1.",
+        "en": "Read a fraction on the number line from 0 to 1."
+      }
+    }
+  ]
+}

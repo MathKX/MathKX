@@ -6,6 +6,8 @@ import { translate, translateCode, type Lang } from "../i18n";
 import { Groups, type GroupsState } from "./math/Counters";
 import { MakeTen, type MakeTenState } from "./math/MakeTen";
 import { TenFrame, type Cell } from "./math/TenFrame";
+import { FractionText } from "./math/Fraction";
+import { FractionStep, type FractionState } from "./math/FractionFigures";
 import { NumberLineStep, type NumberLineState } from "./math/NumberLine";
 import { BalanceScale, SharingScale } from "./math/BalanceScale";
 import { describeSharing } from "./math/SharingExplorer";
@@ -34,7 +36,9 @@ export function StepPanel({ kind, instance, steps, currentIndex, lang, onNext }:
       aria-label={translate(lang, kind === "help" ? "a11y.helpRegion" : "a11y.explanationRegion")}
       data-testid={`${kind}-panel`}
     >
-      {representation === "number-line" ? (
+      {representation?.startsWith("fraction-") ? (
+        <FractionStep representation={representation} a={instance.a} b={instance.b} c={instance.c} state={visual as FractionState} lang={lang} />
+      ) : representation === "number-line" ? (
         <NumberLineStep a={instance.a} state={visual as NumberLineState} lang={lang} />
       ) : representation === "balance-both-sides" ? (
         <BothSidesStep a={instance.a} b={instance.b} c={instance.c ?? 0} d={instance.d ?? 0} state={visual as BothSidesStepState} lang={lang} />
@@ -56,7 +60,7 @@ export function StepPanel({ kind, instance, steps, currentIndex, lang, onNext }:
         {step ? (
           <Paragraph data-testid={`${kind}-step-text`}>
             <span className="mkx-step-count">{translate(lang, "practice.stepOf", { n: step.index + 1, count: step.count })}</span>{" "}
-            {translateCode(lang, "explain", step.text.code, step.text.values)}
+            <FractionText text={translateCode(lang, "explain", step.text.code, step.text.values)} lang={lang} />
           </Paragraph>
         ) : null}
       </div>

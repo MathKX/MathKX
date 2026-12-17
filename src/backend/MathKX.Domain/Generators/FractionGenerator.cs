@@ -1,0 +1,107 @@
+using MathKX.Domain.Content;
+using MathKX.Domain.Random;
+
+namespace MathKX.Domain.Generators;
+
+/// <summary>
+/// The fraction generators (specs/016 FR-003). Each enumerates by denominator and then by the other numbers, all
+/// ascending, and draws one index with <see cref="BoundedSampler.NextBelow"/> on a fresh stream seeded with the seed:
+/// <list type="bullet">
+/// <item><c>fraction-part@1</c>: <c>a</c> of <c>b</c> equal parts, at least one and never all, for a bar or a number line;</item>
+/// <item><c>equal-fraction@1</c>: <c>a/b = ?/c</c>, where one denominator is a multiple of the other and the answer is whole;</item>
+/// <item><c>fraction-sum@1</c>: <c>a/c + b/c</c>, at most one whole;</item>
+/// <item><c>fraction-difference@1</c>: <c>a/c − b/c</c>, from at most one whole and with something left.</item>
+/// </list>
+/// </summary>
+public sealed class FractionGenerator : IGenerator
+{
+    private readonly string[] _parameters;
+    private readonly Func<IReadOnlyDictionary<string, Bounds>, IEnumerable<Operands>> _questions;
+
+    private FractionGenerator(string name, string[] parameters, Func<IReadOnlyDictionary<string, Bounds>, IEnumerable<Operands>> questions)
+    {
+        Name = name;
+        _parameters = parameters;
+        _questions = questions;
+    }
+
+    public static FractionGenerator Part() => new("fraction-part", ["coloured", "parts"], given =>
+        from b in Range(given["parts"])
+        from a in Range(given["coloured"])
+        where a >= 1 && a < b
+        select new Operands(a, b));
+
+    public static FractionGenerator Equal() => new("equal-fraction", ["from", "to"], given =>
+        from b in Range(given["from"])
+        from c in Range(given["to"])
+        where b != c && (b % c == 0 || c % b == 0)
+        from a in Enumerable.Range(1, b - 1)
+        where a * c % b == 0
+        select new Operands(a, b, c));
+
+    public static FractionGenerator Sum() => new("fraction-sum", ["parts"], given =>
+        from c in Range(given["parts"])
+        from a in Enumerable.Range(1, c - 1)
+        from b in Enumerable.Range(1, c - a)
+        select new Operands(a, b, c));
+
+    public static FractionGenerator Difference() => new("fraction-difference", ["parts"], given =>
+        from c in Range(given["parts"])
+        from a in Enumerable.Range(2, c - 1)
+        from b in Enumerable.Range(1, a - 1)
+        select new Operands(a, b, c));
+
+    public string Name { get; }
+
+    public int Version => 1;
+
+    /// <summary>The first two numbers only; practice uses <see cref="GenerateOperands"/>, which carries <c>c</c>.</summary>
+    public (int A, int B) Generate(ExerciseDefinition definition, Seed seed)
+    {
+        var drawn = GenerateOperands(definition, seed);
+        return (drawn.A, drawn.B);
+    }
+
+    public Operands GenerateOperands(ExerciseDefinition definition, Seed seed)
+    {
+        var pool = EnumerateOperands(definition);
+        if (pool.Count == 0)
+        {
+            throw new InvalidOperationException($"{definition.Key} admits no question; the content check should have refused it.");
+        }
+
+        return pool[(int)BoundedSampler.NextBelow(new SplitMix64(seed), (ulong)pool.Count)];
+    }
+
+    public int PoolSize(ExerciseDefinition definition) => EnumerateOperands(definition).Count;
+
+    /// <summary>The first two numbers only; pools use <see cref="EnumerateOperands"/>, which carries <c>c</c>.</summary>
+    public IReadOnlyList<(int A, int B)> Enumerate(ExerciseDefinition definition) => EnumerateOperands(definition).Select(q => (q.A, q.B)).ToList();
+
+    /// <summary>The canonical enumeration: part of the contract; changing it is a new generator version.</summary>
+    public IReadOnlyList<Operands> EnumerateOperands(ExerciseDefinition definition)
+    {
+        var key = ((IGenerator)this).Key;
+        if (definition.Generator is null || definition.Generator.Key != key)
+        {
+            throw new ArgumentException($"{definition.Key} does not use {key}.", nameof(definition));
+        }
+
+        foreach (var name in _parameters)
+        {
+            if (!definition.Generator.Parameters.TryGetValue(name, out var bounds))
+            {
+                throw new ArgumentException($"{definition.Key} must give {name} bounds.", nameof(definition));
+            }
+
+            if (name != "coloured" && bounds.Min < 2)
+            {
+                throw new ArgumentException($"{definition.Key}: {name} starts at {bounds.Min}, but a fraction here has at least 2 parts.", nameof(definition));
+            }
+        }
+
+        return _questions(definition.Generator.Parameters).ToList();
+    }
+
+    private static IEnumerable<int> Range(Bounds bounds) => Enumerable.Range(bounds.Min, Math.Max(0, bounds.Max - bounds.Min + 1));
+}

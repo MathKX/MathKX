@@ -248,6 +248,93 @@
           "max": 10
         }
       }
+    },
+    {
+      "name": "fraction-bar",
+      "role": [
+        "help",
+        "explanation"
+      ],
+      "forms": [
+        "fraction-part"
+      ],
+      "reads": [
+        "a",
+        "b"
+      ],
+      "supports": {
+        "parts": {
+          "min": 2,
+          "max": 12
+        }
+      }
+    },
+    {
+      "name": "fraction-line",
+      "role": [
+        "help",
+        "explanation"
+      ],
+      "forms": [
+        "fraction-point"
+      ],
+      "reads": [
+        "a",
+        "b"
+      ],
+      "supports": {
+        "parts": {
+          "min": 2,
+          "max": 12
+        }
+      }
+    },
+    {
+      "name": "fraction-cut",
+      "role": [
+        "help",
+        "explanation"
+      ],
+      "forms": [
+        "equal-fraction"
+      ],
+      "reads": [
+        "a",
+        "b",
+        "c"
+      ],
+      "supports": {
+        "from": {
+          "min": 2,
+          "max": 12
+        },
+        "to": {
+          "min": 2,
+          "max": 12
+        }
+      }
+    },
+    {
+      "name": "fraction-parts",
+      "role": [
+        "help",
+        "explanation"
+      ],
+      "forms": [
+        "fraction-sum",
+        "fraction-difference"
+      ],
+      "reads": [
+        "a",
+        "b",
+        "c"
+      ],
+      "supports": {
+        "parts": {
+          "min": 2,
+          "max": 12
+        }
+      }
     }
   ]
 }

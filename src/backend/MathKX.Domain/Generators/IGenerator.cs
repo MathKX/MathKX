@@ -51,6 +51,10 @@ public sealed class GeneratorRegistry
         registry.Register(new MissingPartGenerator());
         registry.Register(IntegerPairGenerator.Sum());
         registry.Register(IntegerPairGenerator.Difference());
+        registry.Register(FractionGenerator.Part());
+        registry.Register(FractionGenerator.Equal());
+        registry.Register(FractionGenerator.Sum());
+        registry.Register(FractionGenerator.Difference());
         return registry;
     }
 

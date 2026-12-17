@@ -184,6 +184,109 @@
       },
       "representation": "number-line",
       "form": "integer-difference"
+    },
+    {
+      "type": "fraction-explorer",
+      "attributes": {
+        "parts": {
+          "type": "integer",
+          "min": 2,
+          "max": 12,
+          "required": true
+        }
+      }
+    },
+    {
+      "type": "equal-fractions-explorer",
+      "attributes": {
+        "a": {
+          "type": "integer",
+          "min": 1,
+          "max": 5,
+          "required": true
+        },
+        "b": {
+          "type": "integer",
+          "min": 2,
+          "max": 6,
+          "required": true
+        }
+      }
+    },
+    {
+      "type": "equal-fraction",
+      "attributes": {
+        "a": {
+          "type": "integer",
+          "min": 1,
+          "max": 11,
+          "required": true
+        },
+        "b": {
+          "type": "integer",
+          "min": 2,
+          "max": 12,
+          "required": true
+        },
+        "c": {
+          "type": "integer",
+          "min": 2,
+          "max": 12,
+          "required": true
+        }
+      },
+      "representation": "fraction-cut",
+      "form": "equal-fraction"
+    },
+    {
+      "type": "fraction-sum",
+      "attributes": {
+        "a": {
+          "type": "integer",
+          "min": 1,
+          "max": 11,
+          "required": true
+        },
+        "b": {
+          "type": "integer",
+          "min": 1,
+          "max": 11,
+          "required": true
+        },
+        "c": {
+          "type": "integer",
+          "min": 2,
+          "max": 12,
+          "required": true
+        }
+      },
+      "representation": "fraction-parts",
+      "form": "fraction-sum"
+    },
+    {
+      "type": "fraction-difference",
+      "attributes": {
+        "a": {
+          "type": "integer",
+          "min": 2,
+          "max": 12,
+          "required": true
+        },
+        "b": {
+          "type": "integer",
+          "min": 1,
+          "max": 11,
+          "required": true
+        },
+        "c": {
+          "type": "integer",
+          "min": 2,
+          "max": 12,
+          "required": true
+        }
+      },
+      "representation": "fraction-parts",
+      "form": "fraction-difference"
     }
   ]
 }

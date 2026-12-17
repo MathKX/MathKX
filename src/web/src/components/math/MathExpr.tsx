@@ -3,33 +3,47 @@
 // factor (specs/010), and "ax + c = b" for a two-step equation (specs/011), "ax + c = dx + b" for x on both sides
 // (specs/012), where one box on the right is written x, and "a + ? = b" for the missing part of a number bond (specs/014),
 // and "a + b = ?" or "a − b = ?" with numbers that may be negative (specs/015).
+// The fraction forms (specs/016) are a picture, or fractions set with the line between the numbers.
 // The numbers come from the service. It can take focus from code, so a new question can receive it (specs/005 FR-016), but
 // is not a Tab stop.
 import type { Ref } from "react";
 import type { QuestionForm } from "../../api/types";
 import { translate, type Lang } from "../../i18n";
+import { answerKindOf, formOf } from "../../state/observations";
+import { Stacked, fractionWords } from "./Fraction";
+import { FractionBar, FractionLine } from "./FractionFigures";
 
 /** The unknown's symbol: notation, the same in every language, as in the lesson's $x + 3 = 7$. */
 export const UNKNOWN = "x";
 
-export { formOf } from "../../state/observations";
+export { formOf };
 
-const spokenKeys = { addition: "practice.spoken", "unknown-addend": "practice.spokenEquation", "unknown-factor": "practice.spokenTimes", "two-step": "practice.spokenTwoStep", "both-sides": "practice.spokenBothSides", "missing-part": "practice.spokenMissingPart", "integer-sum": "practice.spokenIntegerSum", "integer-difference": "practice.spokenIntegerDifference" } as const;
-const writtenKeys = { addition: "record.question", "unknown-addend": "record.equation", "unknown-factor": "record.equationTimes", "two-step": "record.equationTwoStep", "both-sides": "record.equationBothSides", "missing-part": "record.missingPart", "integer-sum": "record.integerSum", "integer-difference": "record.integerDifference" } as const;
+const spokenKeys = { addition: "practice.spoken", "unknown-addend": "practice.spokenEquation", "unknown-factor": "practice.spokenTimes", "two-step": "practice.spokenTwoStep", "both-sides": "practice.spokenBothSides", "missing-part": "practice.spokenMissingPart", "integer-sum": "practice.spokenIntegerSum", "integer-difference": "practice.spokenIntegerDifference", "fraction-part": "practice.spokenPart", "fraction-point": "practice.spokenPoint", "equal-fraction": "practice.spokenEqual", "fraction-sum": "practice.spokenIntegerSum", "fraction-difference": "practice.spokenIntegerDifference" } as const;
+const writtenKeys = { addition: "record.question", "unknown-addend": "record.equation", "unknown-factor": "record.equationTimes", "two-step": "record.equationTwoStep", "both-sides": "record.equationBothSides", "missing-part": "record.missingPart", "integer-sum": "record.integerSum", "integer-difference": "record.integerDifference", "fraction-part": "record.fractionPart", "fraction-point": "record.fractionPoint", "equal-fraction": "record.equalFraction", "fraction-sum": "record.fractionSum", "fraction-difference": "record.fractionDifference" } as const;
 
 /** One box on the right is read and written as x, not 1x (specs/012 edge cases). */
 const spokenKey = (form: QuestionForm, d?: number) => (form === "both-sides" && d === 1 ? "practice.spokenBothSidesOne" : spokenKeys[form]);
 const writtenKey = (form: QuestionForm, d?: number) => (form === "both-sides" && d === 1 ? "record.equationBothSidesOne" : writtenKeys[form]);
 
 /** c is the third number of ax + c = b (specs/011) and ax + c = dx + b, d the fourth (specs/012); the other forms have neither. */
-export const spokenQuestion = (lang: Lang, form: QuestionForm, a: number, b: number, c?: number, d?: number) =>
-  translate(lang, spokenKey(form, d), { a: spokenNumber(lang, a), b: spokenNumber(lang, b), c: c ?? "", d: d ?? "" });
+export function spokenQuestion(lang: Lang, form: QuestionForm, a: number, b: number, c?: number, d?: number): string {
+  const parts = c ?? b;
+  if (form === "equal-fraction") return translate(lang, spokenKey(form), { a: fractionWords(lang, a, b), b: fractionWords(lang, "?", parts) });
+  if (form === "fraction-sum" || form === "fraction-difference") return translate(lang, spokenKey(form), { a: fractionWords(lang, a, parts), b: fractionWords(lang, b, parts) });
+  return translate(lang, spokenKey(form, d), { a: spokenNumber(lang, a), b: spokenNumber(lang, b), c: c ?? "", d: d ?? "" });
+}
+
+/** A question that is a picture: it has no mathematics to write, so a text names the picture instead (specs/016 FR-001). */
+export const isPicture = (form: QuestionForm) => form === "fraction-part" || form === "fraction-point";
 
 /** A negative number in words, "minus 3" or "negative 3": a speech engine may pass over the sign (specs/015 US4). */
 export const spokenNumber = (lang: Lang, n: number) => (n < 0 ? translate(lang, "practice.spokenNegative", { n: -n }) : n);
 
-/** The on-screen keyboard for a form's answers (DL-020): a phone's digit pad may have no minus sign (specs/015 US4). */
-export const answerInputMode = (form: QuestionForm) => (form === "integer-sum" || form === "integer-difference" ? "text" : "numeric");
+/** The on-screen keyboard for a form's answers (DL-020): a phone's digit pad may have no minus sign (specs/015 US4) and no slash. */
+export const answerInputMode = (form: QuestionForm) => (form === "integer-sum" || form === "integer-difference" || answerKindOf(form) === "fraction" ? "text" : "numeric");
+
+/** How to write the answer, under the field's label, when digits alone are not enough (specs/016 FR-002). */
+export const answerHint = (lang: Lang, form: QuestionForm) => (answerKindOf(form) === "fraction" ? translate(lang, "practice.fractionHint") : undefined);
 
 /** A number in MathML; after an operator, a negative one is in brackets. */
 export function Signed({ n, bracketed = false }: { n: number; bracketed?: boolean }) {
@@ -57,7 +71,21 @@ export const writtenQuestion = (lang: Lang, form: QuestionForm, a: number, b: nu
 export function QuestionRow({ form, a, b, c, d }: { form: QuestionForm; a: number; b: number; c?: number | undefined; d?: number | undefined }) {
   return (
     <math display="inline" aria-hidden="true">
-      {form === "both-sides" ? (
+      {form === "equal-fraction" ? (
+        <mrow>
+          <Stacked top={a} bottom={b} />
+          <mo>=</mo>
+          <Stacked top="?" bottom={c ?? b} />
+        </mrow>
+      ) : form === "fraction-sum" || form === "fraction-difference" ? (
+        <mrow>
+          <Stacked top={a} bottom={c ?? b} />
+          <mo>{form === "fraction-sum" ? "+" : "−"}</mo>
+          <Stacked top={b} bottom={c ?? b} />
+          <mo>=</mo>
+          <mi>?</mi>
+        </mrow>
+      ) : form === "both-sides" ? (
         <mrow>
           <mn>{a}</mn>
           <mi>{UNKNOWN}</mi>
@@ -136,12 +164,22 @@ interface QuestionPromptProps {
 
 /** The words are text, not an `aria-label`: a paragraph may not have one, and NVDA read the question as "blank" (T098). */
 export function QuestionPrompt({ form, a, b, c, d, lang, announced = false, ref }: QuestionPromptProps) {
+  const picture = isPicture(form);
   return (
-    <p ref={ref} tabIndex={-1} className="mkx-expr" aria-live={announced ? "polite" : undefined} data-testid="prompt" data-form={form}>
+    <p ref={ref} tabIndex={-1} className={picture ? "mkx-picture" : "mkx-expr"} aria-live={announced ? "polite" : undefined} data-testid="prompt" data-form={form}>
       <span className="mkx-visually-hidden" data-testid="prompt-spoken">
         {spokenQuestion(lang, form, a, b, c, d)}
       </span>
-      <QuestionRow form={form} a={a} b={b} c={c} d={d} />
+      {picture ? (
+        <>
+          {form === "fraction-part" ? <FractionBar parts={b} coloured={a} /> : <FractionLine parts={b} point={a} />}
+          <span className="mkx-picture__question" aria-hidden="true">
+            {translate(lang, form === "fraction-part" ? "practice.questionPart" : "practice.questionPoint")}
+          </span>
+        </>
+      ) : (
+        <QuestionRow form={form} a={a} b={b} c={c} d={d} />
+      )}
     </p>
   );
 }

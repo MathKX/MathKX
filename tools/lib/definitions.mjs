@@ -150,12 +150,14 @@ function checkPilotDefinition(file, data, registries, diagnostics) {
 
 function checkValidationArtifact(file, validation, validator, validatorKey, diagnostics) {
   const artifact = validator.artifact;
+  for (const key of Object.keys(validation)) {
+    if (key !== "answer") diagnostics.error(file, `unexpected key ${key} for validator ${validatorKey}`, { field: "instance.validation", expected: "answer only" });
+  }
+  const answer = validation.answer;
+  if (artifact.type === "fraction" && !/^\d+(?:\/0*[1-9]\d*)?$/.test(answer)) {
+    diagnostics.error(file, `expected a fraction for validator ${validatorKey}`, { field: "instance.validation.answer", expected: 'text such as "3/4"' });
+  }
   if (artifact.type === "integer") {
-    const keys = Object.keys(validation);
-    for (const key of keys) {
-      if (key !== "answer") diagnostics.error(file, `unexpected key ${key} for validator ${validatorKey}`, { field: "instance.validation", expected: "answer only" });
-    }
-    const answer = validation.answer;
     if (!isInteger(answer)) {
       diagnostics.error(file, `expected integer for validator ${validatorKey}`, { field: "instance.validation.answer" });
     } else if ((artifact.min != null && answer < artifact.min) || (artifact.max != null && answer > artifact.max)) {

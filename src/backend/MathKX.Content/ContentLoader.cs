@@ -308,6 +308,25 @@ public static class ContentLoader
         }
     }
 
+    /// <summary>What a fixed fraction prompt lacks, or null: for another form too.</summary>
+    private static string? FractionProblem(string form, IReadOnlyDictionary<string, int> prompt)
+    {
+        int? Of(string name) => prompt.TryGetValue(name, out var value) ? value : null;
+        var (a, b, c) = (Of("a"), Of("b"), Of("c"));
+        return form switch
+        {
+            QuestionForms.FractionPart or QuestionForms.FractionPoint when !(a >= 1 && b > a) =>
+                "a fixed fraction picture needs integers a and b with a at least 1 and b greater than a",
+            QuestionForms.EqualFraction when !(a >= 1 && b > a && c >= 2 && c != b && (long)a * c % b == 0) =>
+                "a fixed a/b = ?/c needs integers a, b, and c with a at least 1, b greater than a, c at least 2 and not b, and a · c a multiple of b",
+            QuestionForms.FractionSum when !(a >= 1 && b >= 1 && (long?)a + b <= c) =>
+                "a fixed a/c + b/c needs integers a, b, and c with a and b at least 1 and a + b at most c",
+            QuestionForms.FractionDifference when !(b >= 1 && a > b && c >= a) =>
+                "a fixed a/c − b/c needs integers a, b, and c with b at least 1, a greater than b, and c at least a",
+            _ => null,
+        };
+    }
+
     private static void CheckReferences(
         Dictionary<string, ExerciseDefinition> definitions,
         Dictionary<string, string> definitionFiles,
@@ -376,6 +395,12 @@ public static class ContentLoader
                 && (!integers.ContainsKey("a") || !integers.TryGetValue("b", out var ib) || ib == 0))
             {
                 throw new ContentLoadException(path, "a fixed a + b or a − b needs integers a and b with b not 0");
+            }
+
+            // A fixed fraction question needs its numbers, and an answer the question can have (specs/016 FR-001).
+            if (definition.IsFixed && definition.Instance?.Prompt is { } fraction && FractionProblem(validator.Form, fraction) is { } wrong)
+            {
+                throw new ContentLoadException(path, wrong);
             }
 
             if (definition.Generator is not null && !generators.ContainsKey(definition.Generator.Key))

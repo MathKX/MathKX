@@ -141,6 +141,82 @@
         "diff.offByOne",
         "diff.generic"
       ]
+    },
+    {
+      "name": "fraction-part-answer",
+      "version": 1,
+      "form": "fraction-part",
+      "artifact": {
+        "type": "fraction"
+      },
+      "emits": [
+        "part.count",
+        "part.flipped",
+        "part.rest",
+        "part.toRest",
+        "part.generic"
+      ]
+    },
+    {
+      "name": "fraction-point-answer",
+      "version": 1,
+      "form": "fraction-point",
+      "artifact": {
+        "type": "fraction"
+      },
+      "emits": [
+        "point.count",
+        "point.flipped",
+        "point.fromEnd",
+        "point.marks",
+        "point.generic"
+      ]
+    },
+    {
+      "name": "equal-fraction-answer",
+      "version": 1,
+      "form": "equal-fraction",
+      "artifact": {
+        "type": "integer",
+        "min": 0,
+        "max": 12
+      },
+      "emits": [
+        "same.kept",
+        "same.added",
+        "same.factor",
+        "same.offByOne",
+        "same.generic"
+      ]
+    },
+    {
+      "name": "fraction-sum-answer",
+      "version": 1,
+      "form": "fraction-sum",
+      "artifact": {
+        "type": "fraction"
+      },
+      "emits": [
+        "fsum.count",
+        "fsum.denominators",
+        "fsum.operation",
+        "fsum.offByOne",
+        "fsum.generic"
+      ]
+    },
+    {
+      "name": "fraction-difference-answer",
+      "version": 1,
+      "form": "fraction-difference",
+      "artifact": {
+        "type": "fraction"
+      },
+      "emits": [
+        "fdiff.count",
+        "fdiff.operation",
+        "fdiff.offByOne",
+        "fdiff.generic"
+      ]
     }
   ]
 }

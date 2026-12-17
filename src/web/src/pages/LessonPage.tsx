@@ -11,7 +11,7 @@ import type { InstanceDto, LessonDetail, PracticeApi, SkillDto } from "../api/ty
 import { practiceApi } from "../api/client";
 import { translate, type Lang } from "../i18n";
 import type { QuestionForm } from "../api/types";
-import { formOf, writtenQuestion } from "../components/math/MathExpr";
+import { formOf, isPicture, writtenQuestion } from "../components/math/MathExpr";
 import { useRouter } from "../router";
 import { useStore } from "../state/store";
 import { currentQuestion, hasCorrect, identityOf, sameQuestion } from "../state/observations";
@@ -24,6 +24,7 @@ import type { LessonComponents } from "../lesson/render";
 import { LessonGate } from "../components/LessonGate";
 import { ReturnBanner } from "../components/ReturnBanner";
 import { BalanceExplorer } from "../components/math/BalanceExplorer";
+import { EqualFractionsExplorer, FractionExplorer } from "../components/math/FractionExplorers";
 import { NumberLineExplorer } from "../components/math/NumberLineExplorer";
 import { SharingExplorer } from "../components/math/SharingExplorer";
 import { TwoStepExplorer } from "../components/math/TwoStepExplorer";
@@ -43,7 +44,7 @@ interface Visit {
   discloses: boolean;
   fromQuestion: boolean;
   gateOpen: boolean;
-  question: { form: QuestionForm; a: number; b: number; c?: number | undefined; d?: number | undefined; prompt: string; hasHelp: boolean } | null;
+  question: { form: QuestionForm; a: number; b: number; c?: number | undefined; d?: number | undefined; prompt: string | null; hasHelp: boolean } | null;
   /** Where "Back to your question" and the notice's other choices lead; null without a question to return to. */
   back: string | null;
   /** The check run of a supported check question, for "Show visual help instead"; null for practice. */
@@ -140,7 +141,7 @@ export function LessonPage({ id, api = practiceApi }: { id: string; api?: Practi
         fromQuestion: from === "check", // the link itself; a reload or a history visit is not
         gateOpen: !discloses,
         // The recorded question in its own form, with every number (PR 68 review).
-        question: detour ? { form, a, b, c, d, prompt: instance?.prompt ?? writtenQuestion(lang, form, a, b, c, d), hasHelp: (instance?.representations.help.length ?? 0) > 0 } : null,
+        question: detour ? { form, a, b, c, d, prompt: isPicture(form) ? null : instance?.prompt ?? writtenQuestion(lang, form, a, b, c, d), hasHelp: (instance?.representations.help.length ?? 0) > 0 } : null,
         back: `/checks/${encodeURIComponent(run.checkId)}/${encodeURIComponent(run.id)}`,
         checkRunId: run.id,
       });
@@ -165,7 +166,7 @@ export function LessonPage({ id, api = practiceApi }: { id: string; api?: Practi
       discloses,
       fromQuestion,
       gateOpen: !discloses,
-      question: listed && instance ? { form: formOf(instance), a: instance.a, b: instance.b, c: instance.c, d: instance.d, prompt: instance.prompt, hasHelp: instance.representations.help.length > 0 } : null,
+      question: listed && instance ? { form: formOf(instance), a: instance.a, b: instance.b, c: instance.c, d: instance.d, prompt: isPicture(formOf(instance)) ? null : instance.prompt, hasHelp: instance.representations.help.length > 0 } : null,
       back: state.skillId ? `/practice/${encodeURIComponent(state.skillId)}` : null,
       checkRunId: null,
     });
@@ -233,6 +234,14 @@ export function LessonPage({ id, api = practiceApi }: { id: string; api?: Practi
           return [n("a"), n("c"), n("b")].some(Number.isNaN) ? <Placeholder key={key} lang={lang} /> : <TwoStepExplorer key={key} a={n("a")} c={n("c")} b={n("b")} lang={lang} api={api} />;
         case "balance-both-sides-explorer":
           return [n("a"), n("c"), n("d"), n("b")].some(Number.isNaN) ? <Placeholder key={key} lang={lang} /> : <BothSidesExplorer key={key} a={n("a")} c={n("c")} d={n("d")} b={n("b")} lang={lang} api={api} />;
+        case "fraction-explorer":
+          return Number.isNaN(n("parts")) ? <Placeholder key={key} lang={lang} /> : <FractionExplorer key={key} parts={n("parts")} lang={lang} api={api} />;
+        case "equal-fractions-explorer":
+          return Number.isNaN(n("a")) || Number.isNaN(n("b")) ? <Placeholder key={key} lang={lang} /> : <EqualFractionsExplorer key={key} a={n("a")} b={n("b")} lang={lang} api={api} />;
+        case "equal-fraction":
+        case "fraction-sum":
+        case "fraction-difference":
+          return [n("a"), n("b"), n("c")].some(Number.isNaN) ? <Placeholder key={key} lang={lang} /> : <StepVisual key={key} type={attributes.type} a={n("a")} b={n("b")} c={n("c")} lang={lang} api={api} />;
         case "make-ten":
         case "groups":
         case "number-line-sum":

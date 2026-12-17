@@ -1,0 +1,41 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.equal-fractions.fewer-parts",
+  "version": 1,
+  "skill": "numbers.equal-fractions",
+  "source": "generated",
+  "validator": {
+    "name": "equal-fraction-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "equal-fraction",
+    "version": 1,
+    "parameters": {
+      "from": {
+        "min": 4,
+        "max": 12
+      },
+      "to": {
+        "min": 2,
+        "max": 6
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "fraction-cut"
+    ],
+    "explanation": [
+      "fraction-cut"
+    ]
+  },
+  "misconceptionCodes": [
+    "same.kept",
+    "same.added",
+    "same.factor",
+    "same.offByOne",
+    "same.generic"
+  ]
+}

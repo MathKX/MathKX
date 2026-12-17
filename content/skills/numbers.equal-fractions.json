@@ -1,0 +1,30 @@
+{
+  "$schema": "../../schemas/skill.schema.json",
+  "schemaVersion": "0.1",
+  "id": "numbers.equal-fractions",
+  "name": {
+    "nb": "Likeverdige brøker",
+    "en": "Equivalent fractions"
+  },
+  "prerequisites": [
+    "numbers.fractions"
+  ],
+  "ladder": [
+    {
+      "definition": "numbers.equal-fractions.more-parts",
+      "version": 1,
+      "description": {
+        "nb": "Del i flere deler, som i 1/2 = ?/6.",
+        "en": "Cut into more parts, as in 1/2 = ?/6."
+      }
+    },
+    {
+      "definition": "numbers.equal-fractions.fewer-parts",
+      "version": 1,
+      "description": {
+        "nb": "Slå sammen til færre deler, som i 6/8 = ?/4.",
+        "en": "Join into fewer parts, as in 6/8 = ?/4."
+      }
+    }
+  ]
+}

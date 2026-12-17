@@ -7,7 +7,7 @@ import { Button, Heading, Paragraph, Textfield } from "@digdir/designsystemet-re
 import { translate, translateCode, type Lang } from "../i18n";
 import type { CheckScreen } from "../state/store";
 import { MAX_ANSWER_LENGTH, type QuestionForm } from "../api/types";
-import { answerInputMode, QuestionPrompt } from "./math/MathExpr";
+import { answerHint, answerInputMode, QuestionPrompt } from "./math/MathExpr";
 
 export interface IndependentQuestionProps {
   lang: Lang;
@@ -92,6 +92,7 @@ export function IndependentQuestion(props: IndependentQuestionProps) {
         <Textfield
           id={fieldId}
           label={translate(lang, "practice.answerLabel")}
+          description={answerHint(lang, props.form)}
           value={props.draft}
           onChange={(e) => props.onDraft(e.currentTarget.value)}
           maxLength={MAX_ANSWER_LENGTH}

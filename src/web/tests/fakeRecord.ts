@@ -14,7 +14,7 @@ import {
   type ValidationResponse,
 } from "../src/api/types";
 import type { CheckQuestionRef } from "../src/state/checks";
-import type { Delivery, Event } from "../src/state/observations";
+import { answerValueOf, type Delivery, type Event } from "../src/state/observations";
 import type { Write } from "../src/state/writes";
 
 interface StoredRun {
@@ -235,7 +235,7 @@ export function createFakeRecord(resolve: (identity: Identity) => InstanceDto, l
       const event: Event =
         response.status === "invalid-response"
           ? { type: "input-guidance", submissionId, originalText, code: response.code }
-          : { type: "submission", submissionId, originalText, value: Number(response.values.v), status: response.status, code: response.code };
+          : { type: "submission", submissionId, originalText, value: answerValueOf(response), status: response.status, code: response.code };
       delivery.events = [...delivery.events, event];
       const run = runOfDelivery(deliveryId);
       if (run && event.type === "submission" && (run.switchAt === null || run.position < run.switchAt)) moveOn(run);

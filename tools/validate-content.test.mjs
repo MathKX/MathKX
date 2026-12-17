@@ -1220,6 +1220,87 @@ test("rejects a validator of the other operation", async (t) => {
   expectFailure(f.run(), /integer-difference-answer@1 judges integer-difference questions, but integer-sum@1 generates integer-sum/);
 });
 
+// ---------------------------------------------------------------------------------------------
+// Fractions (specs/016)
+
+const FRACTIONS = {
+  bar: ["numbers.fractions", "read-a-bar", "read-a-bar"],
+  equal: ["numbers.equal-fractions", "more-parts", "more-parts"],
+  add: ["numbers.adding-fractions", "add", "add-fractions"],
+  subtract: ["numbers.adding-fractions", "subtract", "subtract-fractions"],
+};
+
+async function addFractions(f, family, mutate = (d) => d) {
+  const [skill, name, file] = FRACTIONS[family];
+  await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${name}`, version: 1, description: { nb: "Brøk.", en: "Fractions." } }] });
+  await f.definition(file, mutate(await json(`content/exercises/numbers/${file}.json`)));
+}
+
+test("accepts each kind of fraction question", async (t) => {
+  for (const family of Object.keys(FRACTIONS)) {
+    const f = await fixture(t);
+    await addFractions(f, family);
+    expectPass(f.run());
+  }
+});
+
+test("accepts a fixed fraction question with its answer written as a fraction", async (t) => {
+  const f = await fixture(t);
+  await addFractions(f, "bar", fixedAs({ a: 3, b: 4 }, "3/4"));
+  expectPass(f.run());
+  const g = await fixture(t);
+  await addFractions(g, "bar", fixedAs({ a: 3, b: 4 }, "3/0"));
+  expectFailure(g.run(), /instance\.validation\.answer: expected a fraction for validator fraction-part-answer@1 \(text such as "3\/4"\)/);
+});
+
+test("rejects fraction bounds that admit no question, also enormous ones", { timeout: 20_000 }, async (t) => {
+  const cases = [
+    ["bar", { coloured: { min: 4, max: 9 }, parts: { min: 2, max: 4 } }, /no number of coloured parts within 4–9 is at least 1 and less than a number of parts within 2–4/],
+    ["equal", { from: { min: 5, max: 5 }, to: { min: 6, max: 9 } }, /no denominator within 5–5 is a multiple or a divisor of another denominator within 6–9/],
+    ["equal", { from: { min: 13, max: 2_000_000_000 }, to: { min: 13, max: 2_000_000_000 } }, /outside the generator's domain 2–12/],
+  ];
+  for (const [family, parameters, pattern] of cases) {
+    const f = await fixture(t);
+    await addFractions(f, family, withParameters(parameters));
+    expectFailure(f.run(), pattern);
+  }
+});
+
+test("rejects a fixed fraction question without an answer of its kind", async (t) => {
+  const cases = [
+    ["bar", { a: 4, b: 4 }, "1", /a fraction picture needs a from 1 to b − 1, but a is 4 and b is 4/],
+    ["equal", { a: 1, b: 2 }, 3, /a\/b = \?\/c needs c as an integer/],
+    ["equal", { a: 1, b: 4, c: 6 }, 3, /needs two different denominators where one is a multiple of the other, but b is 4 and c is 6/],
+    ["equal", { a: 1, b: 4, c: 2 }, 3, /needs a whole number above the line, but 1\/4 = \?\/2 gives 2\/4/],
+    ["add", { a: 3, b: 3, c: 5 }, "6/5", /needs a and b of at least 1 with a \+ b at most c, but a is 3, b is 3, and c is 5/],
+    ["subtract", { a: 2, b: 2, c: 5 }, "0", /needs b of at least 1, a greater than b, and a at most c, but a is 2, b is 2, and c is 5/],
+  ];
+  for (const [family, prompt, answer, pattern] of cases) {
+    const f = await fixture(t);
+    await addFractions(f, family, fixedAs(prompt, answer));
+    expectFailure(f.run(), pattern);
+  }
+});
+
+test("checks a fraction visual with all its numbers (specs/016)", async (t) => {
+  const f = await fixture(t);
+  await f.pilot();
+  const lines = ['equal-fraction" a="1" b="4" c="6', 'fraction-sum" a="3" b="3" c="5', 'fraction-difference" a="5" b="2" c="8', 'equal-fractions-explorer" a="2" b="2'].map((v) => `\n:::visual{type="${v}"}\n:::\n`).join("");
+  await f.lesson("my-lesson", {
+    json: { visuals: ["ten-frame-explorer", "make-ten", "equal-fraction", "fraction-sum", "fraction-difference", "equal-fractions-explorer"] },
+    en: EN + lines,
+    nb: NB + lines,
+  });
+  const result = f.run();
+  expectFailure(
+    result,
+    /directive visual\{type="equal-fraction"\}: a\/b = \?\/c needs two different denominators/,
+    /directive visual\{type="fraction-sum"\}: a\/c \+ b\/c needs a and b of at least 1/,
+    /equal-fractions-explorer needs a fraction between 0 and 1 with at most 6 parts, but a\/b is 2\/2/,
+  );
+  assert.doesNotMatch(result.output, /type="fraction-difference"/);
+});
+
 test("dispatches a check file to the self-check schema and reports its violations with the path", async (t) => {
   const cases = [
     ["a missing title.en", (c) => ({ ...c, title: { nb: c.title.nb } }), /must have required property 'en'/],

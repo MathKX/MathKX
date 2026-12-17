@@ -7,7 +7,7 @@ import { newSeed, practiceApi } from "../api/client";
 import type { Lang } from "../i18n";
 import { derive, type Outcome } from "./outcomes";
 import { createStorage, initialLanguage, saveLanguage, type Storage } from "./storage";
-import { hasCorrect, hasSubmission, identityOf, newId, recordEvent, sameQuestion, type ChallengeRequest, type Delivery, type Event } from "./observations";
+import { answerKindOf, answerValueOf, formOf, hasCorrect, hasSubmission, identityOf, newId, recordEvent, sameQuestion, type ChallengeRequest, type Delivery, type Event } from "./observations";
 import { repeatKind, repeats, type RepeatKind } from "./progress";
 import { choose, pairKey, recentWindow } from "./selection";
 import { isUnfinished, partOf, type CheckResume, type CheckRun } from "./checks";
@@ -1088,7 +1088,7 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
   const judge = useCallback(
     async (delivery: Delivery, originalText: string, submissionId: string): Promise<{ result: ValidationResponse; index: number | undefined }> => {
       const opened = latest.current.mode === "profile" ? account.current : null;
-      if (!opened) return { result: await api.validate(identityOf(delivery), originalText, submissionId), index: undefined };
+      if (!opened) return { result: await api.validate(identityOf(delivery), originalText, submissionId, answerKindOf(formOf(delivery.instance))), index: undefined };
       const pending = pendingAnswers.current;
       pending.add(delivery.id);
       try {
@@ -1398,7 +1398,7 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
           const event: Event =
             result.status === "invalid-response"
               ? { type: "input-guidance", submissionId, originalText: current.draft, code: result.code }
-              : { type: "submission", submissionId, originalText: current.draft, value: Number(result.values.v), status: result.status, code: result.code };
+              : { type: "submission", submissionId, originalText: current.draft, value: answerValueOf(result), status: result.status, code: result.code };
           dispatch({ type: "result", result, event, deliveryId, index });
         } catch {
           dispatch({ type: "checking", checking: false, deliveryId });
@@ -1799,7 +1799,7 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
           return;
         }
         // The question's only submission; the response itself never reaches the screen.
-        const event: Event = { type: "submission", submissionId, originalText: draft, value: Number(result.values.v), status: result.status, code: result.code };
+        const event: Event = { type: "submission", submissionId, originalText: draft, value: answerValueOf(result), status: result.status, code: result.code };
         dispatch({ type: "checkEvent", runId: run.id, position, event, advance: true, at, index });
         if (position < run.questions.length && latest.current.check?.runId === run.id) await loadCheckQuestion(run.id, position + 1);
       },
@@ -1847,7 +1847,7 @@ export function StoreProvider({ children, api = practiceApi, storage }: StorePro
         const event: Event =
           result.status === "invalid-response"
             ? { type: "input-guidance", submissionId, originalText: draft, code: result.code }
-            : { type: "submission", submissionId, originalText: draft, value: Number(result.values.v), status: result.status, code: result.code };
+            : { type: "submission", submissionId, originalText: draft, value: answerValueOf(result), status: result.status, code: result.code };
         dispatch({ type: "checkResult", runId: run.id, position, event, result, index });
       },
       toggleCheckPanel(kind) {
