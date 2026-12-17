@@ -1,5 +1,5 @@
 // A stepped help or explanation panel: renders the representation with the delivered step state and offers
-// "Next step". The step text is a code resolved by the dictionaries; a revealing step is announced.
+// "Next step". The step text is a code resolved by the dictionaries; it is announced, and so is that a step reveals.
 import { Button, Paragraph } from "@digdir/designsystemet-react";
 import type { InstanceDto, StepDto, StepKind } from "../api/types";
 import { translate, translateCode, type Lang } from "../i18n";
@@ -48,12 +48,15 @@ export function StepPanel({ kind, instance, steps, currentIndex, lang, onNext }:
       ) : (
         <Groups a={instance.a} b={instance.b} state={visual as GroupsState} lang={lang} />
       )}
-      {step ? (
-        <Paragraph data-testid={`${kind}-step-text`}>
-          <span className="mkx-step-count">{translate(lang, "practice.stepOf", { n: step.index + 1, count: step.count })}</span>{" "}
-          {translateCode(lang, "explain", step.text.code, step.text.values)}
-        </Paragraph>
-      ) : null}
+      {/* Always there, so each step is announced: the focus stays on "Next step" (T098). */}
+      <div aria-live="polite">
+        {step ? (
+          <Paragraph data-testid={`${kind}-step-text`}>
+            <span className="mkx-step-count">{translate(lang, "practice.stepOf", { n: step.index + 1, count: step.count })}</span>{" "}
+            {translateCode(lang, "explain", step.text.code, step.text.values)}
+          </Paragraph>
+        ) : null}
+      </div>
       {revealed ? (
         <Paragraph role="status" data-testid={`${kind}-revealed`}>
           {translate(lang, "practice.answerShown")}

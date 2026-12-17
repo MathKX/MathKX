@@ -15,7 +15,10 @@ export function ReturnBanner({ form = "addition", a, b, c, d, href, lang }: { fo
   return (
     <section className="mkx-panel-accent mkx-return" aria-label={translate(lang, "detour.bannerRegion")} data-testid="return-banner">
       <Link to={href} className="mkx-return__link mkx-target" data-testid="return-to-question">
-        <span aria-label={translate(lang, "detour.backLabel", { spoken })}>
+        <span className="mkx-visually-hidden" data-testid="return-spoken">
+          {translate(lang, "detour.backLabel", { spoken })}
+        </span>
+        <span aria-hidden="true">
           {translate(lang, "detour.back")}{" "}
           <QuestionRow form={form} a={a} b={b} c={c} d={d} />
         </span>

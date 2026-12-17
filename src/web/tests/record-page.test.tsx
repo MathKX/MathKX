@@ -160,7 +160,7 @@ describe("the record page", () => {
     expect(item.getAttribute("data-outcome")).toBe("unfinished");
     await user.click(within(item).getByTestId("record-continue"));
     expect((await screen.findByTestId("answer")).getAttribute("value") ?? (screen.getByTestId("answer") as HTMLInputElement).value).toBe("7");
-    expect(screen.getByTestId("prompt").getAttribute("aria-label")).toContain("3");
+    expect(screen.getByTestId("prompt-spoken").textContent).toContain("3");
   });
 
   it("lists a viewed lesson under every skill it teaches, with its title, count, and last date, and the note once", async () => {

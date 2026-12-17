@@ -5,7 +5,7 @@ import { focusShows, recordUnfocused, tabTo } from "./focus";
 const LESSON = "/lessons/number-bonds-to-ten";
 
 async function operands(page: Page): Promise<{ a: number; b: number }> {
-  const label = (await page.getByTestId("prompt").getAttribute("aria-label")) ?? "";
+  const label = (await page.getByTestId("prompt-spoken").textContent()) ?? "";
   const match = /(\d+)\D+(\d+)/.exec(label);
   if (!match) throw new Error(`no operands in "${label}"`);
   return { a: Number(match[1]), b: Number(match[2]) };
@@ -97,13 +97,13 @@ test.describe("the progress view", () => {
     await expect(page.getByTestId("lesson-content")).toBeVisible();
 
     await page.getByTestId("practice-numbers.addition.crossing-ten").click();
-    await expect(page.getByTestId("prompt")).toHaveAttribute("aria-label", "6 plus 5. What is the sum?");
+    await expect(page.getByTestId("prompt-spoken")).toHaveText("6 plus 5. What is the sum?");
     await page.getByTestId("to-lesson").click(); // view 2: a detour to a lesson that does not show 11
     await expect(page.getByTestId("lesson-content")).toBeVisible();
     await page.getByTestId("return-to-question").click();
     await answer(page, 11, "correct");
     await next(page);
-    await expect(page.getByTestId("prompt")).toHaveAttribute("aria-label", "5 plus 8. What is the sum?");
+    await expect(page.getByTestId("prompt-spoken")).toHaveText("5 plus 8. What is the sum?");
     await page.getByTestId("to-lesson").click(); // the notice: cancelled, so no view
     await expect(page.getByTestId("lesson-gate")).toBeVisible();
     await page.getByTestId("gate-cancel").click();
@@ -154,7 +154,7 @@ test.describe("the progress view", () => {
     // The answered question (the older one, so the second in the list).
     await page.getByTestId("record-question").nth(1).click();
     await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
-    await expect(page.getByTestId("prompt")).toHaveAttribute("aria-label", `${done.a} plus ${done.b}. What is the sum?`);
+    await expect(page.getByTestId("prompt-spoken")).toHaveText(`${done.a} plus ${done.b}. What is the sum?`);
     await expect(page.getByTestId("replay-outcome")).toHaveText("Correct on first response, no help");
     await expect(page.getByTestId("replay-submission")).toContainText(`Correct. ${done.a} + ${done.b} = ${done.a + done.b}.`);
     expect(requests.filter((p) => p.startsWith("/api/instances/"))).toHaveLength(1);
@@ -163,7 +163,7 @@ test.describe("the progress view", () => {
     // The unanswered question: Continue, no answer field, and its sum nowhere on the page or in its accessibility tree.
     await page.getByTestId("progress-questions").click();
     await page.getByTestId("record-question").first().click();
-    await expect(page.getByTestId("prompt")).toHaveAttribute("aria-label", `${open.a} plus ${open.b}. What is the sum?`);
+    await expect(page.getByTestId("prompt-spoken")).toHaveText(`${open.a} plus ${open.b}. What is the sum?`);
     await expect(page.getByTestId("replay-continue")).toBeVisible();
     await expect(page.getByRole("textbox")).toHaveCount(0);
     const sum = new RegExp(`\\b${open.a + open.b}\\b`);
@@ -272,7 +272,7 @@ test.describe("the progress view", () => {
       page.evaluate(() => ({
         page: Math.max(0, document.documentElement.scrollWidth - document.documentElement.clientWidth),
         clipped: [...document.querySelectorAll("main *")]
-          .filter((el) => el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).overflowX !== "visible")
+          .filter((el) => el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).overflowX !== "visible" && !el.matches(".mkx-visually-hidden")) // that text is for a screen reader
           .map((el) => (el as HTMLElement).dataset.testid ?? el.tagName.toLowerCase()),
       }));
     expect(await overflow(), "My work").toEqual({ page: 0, clipped: [] });
@@ -373,7 +373,7 @@ test.describe("the progress view", () => {
     await page.getByTestId("progress-questions").click();
     await page.getByTestId("record-question").first().click();
     await expect(page.getByTestId("replay-unavailable")).toBeVisible();
-    await expect(page.getByTestId("prompt")).toHaveAttribute("aria-label", "8 plus 5. What is the sum?");
+    await expect(page.getByTestId("prompt-spoken")).toHaveText("8 plus 5. What is the sum?");
     await expect(page.getByTestId("replay-submission")).toContainText("Correct. 8 + 5 = 13.");
   });
 });

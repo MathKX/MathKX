@@ -31,7 +31,7 @@ const eightPlusFive = (events: Event[], id = "q") => delivery({ id, definitionId
 describe("a recorded question, replayed (tests 1 and 2)", () => {
   it("shows the question, each answer with its status and feedback, the outcome, tags, and date; the sum only from the correct answer", async () => {
     const { api, user } = replay([eightPlusFive([incorrect(12, "add.offByOne"), correct(13)])], "q");
-    expect((await screen.findByTestId("prompt")).getAttribute("aria-label")).toBe("8 plus 5. What is the sum?");
+    expect((await screen.findByTestId("prompt-spoken")).textContent).toBe("8 plus 5. What is the sum?");
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(`Question from ${formatDate("en", at(3))}`);
     const answers = screen.getAllByTestId("replay-submission");
     expect(answers.map((a) => a.getAttribute("data-status"))).toEqual(["incorrect", "correct"]);
@@ -45,7 +45,7 @@ describe("a recorded question, replayed (tests 1 and 2)", () => {
 
     // The same question and work in Norwegian.
     await user.click(screen.getByTestId("lang-nb"));
-    expect(screen.getByTestId("prompt").getAttribute("aria-label")).toBe("8 pluss 5. Hva er summen?");
+    expect(screen.getByTestId("prompt-spoken").textContent).toBe("8 pluss 5. Hva er summen?");
     expect(screen.getByTestId("replay-outcome").textContent).toBe("Riktig etter tilbakemelding");
     expect(screen.getAllByTestId("replay-submission")[1]!.textContent).toContain("Riktig. 8 + 5 = 13.");
     expect(api.calls.filter((c) => c.startsWith("getInstance"))).toHaveLength(1);
@@ -53,7 +53,7 @@ describe("a recorded question, replayed (tests 1 and 2)", () => {
 
   it("never shows the sum of a question that was never answered correctly, anywhere in the page", async () => {
     const { api } = replay([delivery({ id: "q", definitionId: CROSSING, a: 6, b: 5, events: [incorrect(10)] })], "q", createFakeApi({ pairs: { [CROSSING]: [6, 5] } }));
-    expect((await screen.findByTestId("prompt")).getAttribute("aria-label")).toBe("6 plus 5. What is the sum?");
+    expect((await screen.findByTestId("prompt-spoken")).textContent).toBe("6 plus 5. What is the sum?");
     expect(screen.getByTestId("replay-outcome").textContent).toBe("Not correct yet");
     expect(document.body.innerHTML).not.toMatch(/\b11\b/);
     expect(api.calls.filter((c) => c !== "getSession")).toEqual(["getInstance numbers.addition.crossing-ten@1 1"]);
@@ -121,7 +121,7 @@ describe("when the question cannot be shown (test 5)", () => {
   ])("%s: shows the recorded expression and work, and says so", async (_case, api) => {
     replay([eightPlusFive([incorrect(12), correct(13)])], "q", api);
     expect((await screen.findByTestId("replay-unavailable")).textContent).toBe("This question can no longer be shown as it was asked. Here is what was recorded.");
-    expect(screen.getByTestId("prompt").getAttribute("aria-label")).toBe("8 plus 5. What is the sum?");
+    expect(screen.getByTestId("prompt-spoken").textContent).toBe("8 plus 5. What is the sum?");
     expect(screen.getAllByTestId("replay-submission")).toHaveLength(2);
     expect(document.body.textContent).not.toMatch(/7 \+ 6|7 plus 6/);
   });
@@ -172,7 +172,7 @@ describe("a fixed task (test 7)", () => {
     const { api } = replay([delivery({ id: "f", definitionId: FOUR_PLUS_FOUR, seed: null, a: 4, b: 4, events: [correct(8)] })], "f", createFakeApi({ pairs: { [FOUR_PLUS_FOUR]: [4, 4] } }));
     await screen.findByTestId("prompt"); // the question has been fetched; the outcome is there before it is asked for
     expect(api.calls.filter((c) => c.startsWith("getInstance"))).toEqual(["getInstance numbers.addition.four-plus-four@1 -"]);
-    expect((await within(screen.getByTestId("replay-page")).findByTestId("prompt")).getAttribute("aria-label")).toBe("4 plus 4. What is the sum?");
+    expect((await within(screen.getByTestId("replay-page")).findByTestId("prompt-spoken")).textContent).toBe("4 plus 4. What is the sum?");
     await waitFor(() => expect(screen.queryByTestId("replay-unavailable")).toBeNull());
   });
 });
@@ -183,7 +183,7 @@ describe("an equation ax + c = b (specs/011)", () => {
     const base = delivery({ id: "q", definitionId: TWO, a: 2, b: 11, events: [incorrect(8, "two.notShared"), incorrect(5, "two.offByOne"), { type: "submission", submissionId: "s-two", originalText: "4", value: 4, status: "correct", code: "two.correct" }] });
     const recorded: Delivery = { ...base, instance: { ...base.instance, validatorName: "two-step-answer", form: "two-step", c: 3 } };
     replay([recorded], "q", createFakeApi({ pairs: { [TWO]: [2, 11] }, instanceC: 3 }));
-    expect((await screen.findByTestId("prompt")).getAttribute("aria-label")).toBe("2 times x plus 3 equals 11. What is x?");
+    expect((await screen.findByTestId("prompt-spoken")).textContent).toBe("2 times x plus 3 equals 11. What is x?");
     const answers = screen.getAllByTestId("replay-submission");
     expect(answers[0]!.textContent).toContain("8 is 11 − 3: taking away 3 was right.");
     expect(answers[1]!.textContent).toContain("what is 2 × 5 + 3? It should be 11.");

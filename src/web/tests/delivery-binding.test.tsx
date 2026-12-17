@@ -16,7 +16,7 @@ const challengesOf = (index: number): string[] =>
   stored()
     .deliveries[index].events.filter((e: StoredEvent) => e.type === "challenge-request")
     .map((e: StoredEvent) => `${e.request}:${e.outcome}`);
-const prompt = () => screen.getByTestId("prompt").getAttribute("aria-label");
+const prompt = () => screen.getByTestId("prompt-spoken").textContent;
 
 async function renderAt(path: string, api = createFakeApi()) {
   window.localStorage.clear();

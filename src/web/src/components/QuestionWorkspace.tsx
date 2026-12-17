@@ -1,7 +1,7 @@
 // The question workspace (specs/002 contracts/learner-app.md "Practice screen"; specs/006 research R8): expression,
 // answer field, help before answering, feedback by code, explanation after either result, and the lesson link.
 // Practice and a check's supported part each drive it with their own controller and put their controls in the slot.
-import { useEffect, useId, useRef, type FormEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Button, Textfield } from "@digdir/designsystemet-react";
 import { MAX_ANSWER_LENGTH, type InstanceDto, type StepDto, type ValidationResponse } from "../api/types";
 import { translate, type Lang } from "../i18n";
@@ -54,13 +54,16 @@ export function QuestionWorkspace({ controller: c, controls, testId, takeFocus }
 
   // A new question takes focus when focus would otherwise fall to the page: "Repeat this question" goes away once its
   // question is replaced, and a replay's repeat or "Practise again" arrive by navigation (specs/005 FR-016). A control
-  // that stays, such as "Another question", keeps it; a page loaded directly keeps the browser's own start.
+  // that stays, such as "Another question", keeps it, and the new question is announced instead (T098); a page loaded
+  // directly keeps the browser's own start.
   const promptRef = useRef<HTMLParagraphElement>(null);
   const firstQuestion = useRef(true);
+  const [announced, setAnnounced] = useState(false); // once the first question is there, which is read with its page
   useEffect(() => {
     if (!c.questionKey) return;
     const first = firstQuestion.current;
     firstQuestion.current = false;
+    setAnnounced(true);
     if (first && !(takeFocus ?? hasNavigatedInApp())) return;
     const active = document.activeElement;
     if (!active || active === document.body) promptRef.current?.focus();
@@ -80,7 +83,7 @@ export function QuestionWorkspace({ controller: c, controls, testId, takeFocus }
 
   return (
     <div className="mkx-exercise" data-testid={testId}>
-      <QuestionPrompt ref={promptRef} form={formOf(instance)} a={instance.a} b={instance.b} c={instance.c} d={instance.d} lang={lang} />
+      <QuestionPrompt ref={promptRef} form={formOf(instance)} a={instance.a} b={instance.b} c={instance.c} d={instance.d} lang={lang} announced={announced} />
 
       <form onSubmit={onSubmit} className="mkx-answer-form" noValidate>
         <Textfield

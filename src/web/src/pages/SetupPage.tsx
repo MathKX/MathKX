@@ -94,7 +94,12 @@ export function SetupPage() {
 function StepHeading({ step, lang, focus = step > 1, children }: { step: Step; lang: Lang; focus?: boolean; children: ReactNode }) {
   return (
     <PageHeading id="setup-step" focus={focus} data-testid={`setup-step-${step}`}>
-      <span className="mkx-setup__count">{translate(lang, "setup.step", { n: step })}</span> {children}
+      <span className="mkx-setup__count">
+        {translate(lang, "setup.step", { n: step })}
+        {/* The count is on a line of its own by style only, and NVDA read "Step 1 of 4Choose a password" (T098). */}
+        <br />
+      </span>{" "}
+      {children}
     </PageHeading>
   );
 }

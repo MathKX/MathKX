@@ -108,7 +108,7 @@ async function signIn(page: Page, lang: Lang, learnerId: string, password: strin
 }
 
 async function operands(page: Page) {
-  const match = /(\d+)\D+(\d+)/.exec((await page.getByTestId("prompt").getAttribute("aria-label")) ?? "");
+  const match = /(\d+)\D+(\d+)/.exec((await page.getByTestId("prompt-spoken").textContent()) ?? "");
   if (!match) throw new Error("no operands in the prompt");
   return { a: Number(match[1]), b: Number(match[2]) };
 }

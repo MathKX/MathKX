@@ -37,14 +37,14 @@ describe("practice of a + ? = 10", () => {
     await practise();
     const prompt = screen.getByTestId("prompt");
     expect(prompt.dataset.form).toBe("missing-part");
-    expect(prompt.textContent?.replace(/\s+/g, "")).toBe("7+?=10");
-    expect(prompt.getAttribute("aria-label")).toBe("7 pluss hva blir 10?");
+    expect(prompt.querySelector("math")?.textContent?.replace(/\s+/g, "")).toBe("7+?=10");
+    expect(within(prompt).getByTestId("prompt-spoken").textContent).toBe("7 pluss hva blir 10?");
     expect(screen.getByTestId("ladder-current").textContent).toBe("Nå: Hva mangler til 10? Finn tiervennen.");
   });
 
   it("reads it aloud in English too", async () => {
     await practise("en");
-    await waitFor(() => expect(screen.getByTestId("prompt").getAttribute("aria-label")).toBe("7 plus what makes 10?"));
+    await waitFor(() => expect(screen.getByTestId("prompt-spoken").textContent).toBe("7 plus what makes 10?"));
   });
 
   it("names the likely mistake, then confirms the partner", async () => {
@@ -76,7 +76,7 @@ describe("practice of a + ? = 10", () => {
     expect(within(panel).getByTestId("help-step-text").textContent).toContain("Fyll hver tomme rute med en ny brikke");
     expect(within(panel).getByTestId("ten-frame").getAttribute("aria-label")).toBe("Tierramme med 7 fylte ruter, og de tomme rutene fylt med nye brikker");
     // Each cell tells the new counters from the part, so a screen reader can count them as the eye does (PR 69 review).
-    const spoken = [...within(panel).getByTestId("ten-frame").querySelectorAll("li")].map((li) => li.getAttribute("aria-label"));
+    const spoken = [...within(panel).getByTestId("ten-frame").querySelectorAll("li")].map((li) => li.textContent);
     expect(spoken.slice(6)).toEqual(["7: fylt", "8: ny brikke", "9: ny brikke", "10: ny brikke"]);
     expect(within(panel).queryByTestId("help-revealed")).toBeNull();
     expect(panel.textContent).not.toMatch(/7 \+ 3/);
@@ -130,7 +130,7 @@ describe("the number bonds check (specs/014 FR-005)", () => {
       const prompt = await screen.findByTestId("prompt");
       await waitFor(() => expect(screen.getByTestId("check-position").textContent).toBe(`Question ${i + 1} of 4`));
       expect(prompt.dataset.form).toBe("missing-part");
-      spoken.push(screen.getByTestId("prompt").getAttribute("aria-label") ?? "");
+      spoken.push(screen.getByTestId("prompt-spoken").textContent ?? "");
       const field = screen.getByTestId("answer");
       await user.clear(field);
       await user.type(field, text);

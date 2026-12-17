@@ -54,7 +54,7 @@ async function scenarioOne(page: Page, lang: "en" | "nb") {
   await page.getByTestId("check-start").click();
   await expect(page).toHaveURL(new RegExp(`/checks/${CHECK.replace(/\./g, "\\.")}/[^/]+$`));
   await expect(page.getByTestId("check-position")).toHaveText(t.q(1));
-  await expect(page.getByTestId("prompt")).toHaveAttribute("aria-label", /7\D+3/);
+  await expect(page.getByTestId("prompt-spoken")).toHaveText(/7\D+3/);
   await expect(page.getByTestId("check-save")).toBeVisible();
   await expect(page.getByTestId("check-skip")).toBeVisible();
   await expectNoResult(page);
@@ -287,7 +287,7 @@ test.describe("resuming a check and checks in My work", () => {
 
     // 1. Three practice questions answered, the fourth left with a draft.
     for (let i = 0; i < 3; i++) {
-      const label = (await page.getByTestId("prompt").getAttribute("aria-label")) ?? "";
+      const label = (await page.getByTestId("prompt-spoken").textContent()) ?? "";
       const [, a, b] = /(\d+)\D+(\d+)/.exec(label) ?? [];
       await page.getByTestId("answer").fill(String(Number(a) + Number(b)));
       await page.getByTestId("check").click();
@@ -295,7 +295,7 @@ test.describe("resuming a check and checks in My work", () => {
       await page.getByTestId("another").click();
       await expect(page.getByTestId("result")).toHaveCount(0);
     }
-    const fourth = await page.getByTestId("prompt").getAttribute("aria-label");
+    const fourth = await page.getByTestId("prompt-spoken").textContent();
     await page.getByTestId("answer").fill("1");
 
     await toRecord(page);
@@ -327,7 +327,7 @@ test.describe("resuming a check and checks in My work", () => {
     // "Practise more" resumes the fourth practice question with its draft; "Finish practice" sums up practice only.
     await group.getByTestId("check-run-link").click();
     await page.getByTestId("check-practise-more").click();
-    await expect(page.getByTestId("prompt")).toHaveAttribute("aria-label", fourth ?? "");
+    await expect(page.getByTestId("prompt-spoken")).toHaveText(fourth ?? "");
     await expect(page.getByTestId("answer")).toHaveValue("1");
     await page.getByTestId("finish-practice").click();
     await expect(page.getByTestId("session-summary")).toHaveText(/^4 questions: .*, 1 unfinished$/);

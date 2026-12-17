@@ -13,7 +13,7 @@
 
 The notices were brought on by stopping the app's requests, removing the session's cookie, and telling the page that its tab was hidden.
 
-**Not done**: no screen reader was listened to. None is installed on the machine, and what the browser gives one does not show how it is spoken, in which order, or whether something is said twice. Also not done: a physical iPad, VoiceOver, or a learner session. T098 therefore stays open for the screen reader part.
+**Not done**: no screen reader was listened to. None is installed on the machine, and what the browser gives one does not show how it is spoken, in which order, or whether something is said twice. Also not done: a physical iPad, VoiceOver, or a learner session. T098 therefore stays open for the screen reader part. (Done later the same day: [the record](2026-12-17-profiles-screen-reader.md).)
 
 ## The steps
 

@@ -156,7 +156,7 @@ describe("from a replay (test 4)", () => {
 
     await user.click(button);
     await screen.findByTestId("practice-page");
-    expect((await screen.findByTestId("prompt")).getAttribute("aria-label")).toBe("8 plus 5. What is the sum?");
+    expect((await screen.findByTestId("prompt-spoken")).textContent).toBe("8 plus 5. What is the sum?");
     expect(window.location.pathname).toBe(practicePath);
     expect(instanceCalls(api)).toEqual(["getInstance numbers.addition.crossing-ten@1 77", "getInstance numbers.addition.crossing-ten@1 77"]);
     await waitFor(() => expect(deliveries()).toHaveLength(2));
@@ -188,7 +188,7 @@ describe("from a replay (test 4)", () => {
     await user.click((await screen.findAllByTestId("progress-questions"))[0]!);
     await user.click(screen.getAllByTestId("record-question").find((l) => l.getAttribute("href") === "/record/old")!);
     await user.click(await screen.findByTestId("replay-repeat"));
-    expect((await screen.findByTestId("prompt")).getAttribute("aria-label")).toBe("8 plus 5. What is the sum?");
+    expect((await screen.findByTestId("prompt-spoken")).textContent).toBe("8 plus 5. What is the sum?");
     await waitFor(() => expect(deliveries()).toHaveLength(3));
     const closed = deliveries().find((d) => d.id === inProgress)!;
     expect(closed.events.map((e) => e.type)).toEqual(["ended", "skipped"]);
@@ -307,7 +307,7 @@ describe("replay of a repeat (test 8)", () => {
       const calls = instanceCalls(api).length;
       await user.click(screen.getAllByTestId("record-question").find((l) => l.getAttribute("href") === `/record/${d.id}`)!);
       await screen.findByTestId("replay-outcome");
-      expect(within(screen.getByTestId("replay-page")).getByTestId("prompt").getAttribute("aria-label")).toBe(`${d.instance.a} plus ${d.instance.b}. What is the sum?`);
+      expect(within(screen.getByTestId("replay-page")).getByTestId("prompt-spoken").textContent).toBe(`${d.instance.a} plus ${d.instance.b}. What is the sum?`);
       expect(screen.queryByTestId("replay-unavailable")).toBeNull();
       expect(instanceCalls(api).slice(calls)).toEqual([`getInstance ${d.instance.definitionId}@1 ${d.instance.seed}`]);
     }

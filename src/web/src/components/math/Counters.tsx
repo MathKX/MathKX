@@ -7,11 +7,9 @@ function CounterGroup({ n, counted, label, lang }: { n: number; counted: number;
   return (
     <ul className="mkx-counter-group" aria-label={label} style={{ gridTemplateColumns: `repeat(${columns}, 1.75rem)` }}>
       {Array.from({ length: n }, (_, i) => (
-        <li
-          key={i}
-          className={`mkx-counter${i < counted ? " mkx-counter--counted" : ""}`}
-          aria-label={`${translate(lang, "a11y.counter", { n: i + 1 })}${i < counted ? `, ${translate(lang, "a11y.counted")}` : ""}`}
-        >
+        <li key={i} className={`mkx-counter${i < counted ? " mkx-counter--counted" : ""}`}>
+          {/* Text, not a label: NVDA does not read an `aria-label` on a list item (T098). */}
+          <span className="mkx-visually-hidden">{`${translate(lang, "a11y.counter", { n: i + 1 })}${i < counted ? `, ${translate(lang, "a11y.counted")}` : ""}`}</span>
           {i < counted ? <span aria-hidden="true">{i + 1}</span> : null}
         </li>
       ))}

@@ -107,8 +107,8 @@ describe("practice of ax = b", () => {
   it("asks 3x = 12, reads it aloud, and names the likely mistake", async () => {
     const { user } = await renderTimes();
     const prompt = screen.getByTestId("prompt");
-    expect(prompt.textContent?.replace(/\s+/g, "")).toBe("3x=12");
-    expect(prompt.getAttribute("aria-label")).toBe("3 ganger x er lik 12. Hva er x?");
+    expect(prompt.querySelector("math")?.textContent?.replace(/\s+/g, "")).toBe("3x=12");
+    expect(within(prompt).getByTestId("prompt-spoken").textContent).toBe("3 ganger x er lik 12. Hva er x?");
     expect(screen.getByTestId("ladder-current").textContent).toBe("Nå: Likninger som 3x = 12: del likt i grupper.");
     expect((await answer(user, "36")).textContent).toContain("36 er 3 × 12.");
     expect((await answer(user, "9")).textContent).toContain("9 er 12 − 3.");

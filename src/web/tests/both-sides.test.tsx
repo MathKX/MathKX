@@ -114,12 +114,12 @@ describe("the both-sides explorer", () => {
 describe("the prompt of ax + c = dx + b", () => {
   it("writes and reads one box on the right as x, and more as dx", () => {
     const { unmount } = render(<QuestionPrompt form="both-sides" a={3} b={8} c={2} d={1} lang="en" />);
-    expect(screen.getByTestId("prompt").textContent?.replace(/\s+/g, "")).toBe("3x+2=x+8");
-    expect(screen.getByTestId("prompt").getAttribute("aria-label")).toBe("3 times x plus 2 equals x plus 8. What is x?");
+    expect(screen.getByTestId("prompt").querySelector("math")?.textContent?.replace(/\s+/g, "")).toBe("3x+2=x+8");
+    expect(screen.getByTestId("prompt-spoken").textContent).toBe("3 times x plus 2 equals x plus 8. What is x?");
     unmount();
     render(<QuestionPrompt form="both-sides" a={4} b={9} c={1} d={2} lang="nb" />);
-    expect(screen.getByTestId("prompt").textContent?.replace(/\s+/g, "")).toBe("4x+1=2x+9");
-    expect(screen.getByTestId("prompt").getAttribute("aria-label")).toBe("4 ganger x pluss 1 er lik 2 ganger x pluss 9. Hva er x?");
+    expect(screen.getByTestId("prompt").querySelector("math")?.textContent?.replace(/\s+/g, "")).toBe("4x+1=2x+9");
+    expect(screen.getByTestId("prompt-spoken").textContent).toBe("4 ganger x pluss 1 er lik 2 ganger x pluss 9. Hva er x?");
     expect(writtenQuestion("en", "both-sides", 3, 8, 2, 1)).toBe("3x + 2 = x + 8");
     expect(writtenQuestion("en", "both-sides", 4, 9, 1, 2)).toBe("4x + 1 = 2x + 9");
   });
@@ -145,8 +145,8 @@ describe("practice of ax + c = dx + b", () => {
   it("asks 4x + 1 = 2x + 9, reads it aloud, and names the likely mistake", async () => {
     const { user } = await renderBothSides();
     const prompt = screen.getByTestId("prompt");
-    expect(prompt.textContent?.replace(/\s+/g, "")).toBe("4x+1=2x+9");
-    expect(prompt.getAttribute("aria-label")).toBe("4 ganger x pluss 1 er lik 2 ganger x pluss 9. Hva er x?");
+    expect(prompt.querySelector("math")?.textContent?.replace(/\s+/g, "")).toBe("4x+1=2x+9");
+    expect(within(prompt).getByTestId("prompt-spoken").textContent).toBe("4 ganger x pluss 1 er lik 2 ganger x pluss 9. Hva er x?");
     expect((await answer(user, "8")).textContent).toContain("8 er 9 − 1: Det var riktig å ta bort boksene og loddene.");
     expect((await answer(user, "2")).textContent).toContain("Husk boksene til høyre.");
     expect((await answer(user, "5")).textContent).toContain("Det ser ut som du la til 1.");

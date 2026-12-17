@@ -705,7 +705,9 @@ describe("deleting the profile", () => {
 
     const panel = await ask(user);
 
-    expect(document.activeElement).toBe(panel);
+    expect(document.activeElement).toBe(within(panel).getByTestId("delete-what"));
+    expect(document.activeElement?.contains(within(panel).getByLabelText("Your password"))).toBe(false);
+    expect(panel.getAttribute("aria-describedby")).toBeNull(); // it would be read again with a refused password (T098)
     expect(within(panel).getAllByRole("listitem").map((item) => item.textContent)).toEqual([
       "The profile is hidden at once, and you are signed out on every device.",
       `If you change your mind, sign in again within 7 days. Then nothing is deleted. You need your ID, ${ID}, and your password.`,

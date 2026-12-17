@@ -59,11 +59,11 @@ test.describe("two-step equations (specs/011)", () => {
     await page.getByTestId("practice-algebra.two-step.within-20").click();
     const prompt = page.getByTestId("prompt");
     await expect(prompt).toHaveAttribute("data-form", "two-step");
-    const match = /^(\d+) times x plus (\d+) equals (\d+)\. What is x\?$/.exec((await prompt.getAttribute("aria-label")) ?? "");
+    const match = /^(\d+) times x plus (\d+) equals (\d+)\. What is x\?$/.exec((await prompt.getByTestId("prompt-spoken").textContent()) ?? "");
     expect(match).not.toBeNull();
     const [a, c, b] = [Number(match![1]), Number(match![2]), Number(match![3])];
     const x = (b - c) / a;
-    await expect(prompt).toHaveText(new RegExp(`${a}\\s*x\\s*\\+\\s*${c}\\s*=\\s*${b}`));
+    await expect(prompt.locator("math")).toHaveText(new RegExp(`${a}\\s*x\\s*\\+\\s*${c}\\s*=\\s*${b}`));
 
     await page.getByTestId("answer").fill(String(b - c));
     await page.getByTestId("check").click();

@@ -153,7 +153,7 @@ describe("starting", () => {
     expect(window.location.pathname).toBe(`${CHECK_PATH}/${run.id}`);
     expect(position()).toBe("Question 1 of 4");
     expect(screen.getByTestId("check-mode").textContent).toBe("On your own");
-    expect(screen.getByTestId("prompt").getAttribute("aria-label")).toBe("7 plus 3. What is the sum?");
+    expect(screen.getByTestId("prompt-spoken").textContent).toBe("7 plus 3. What is the sum?");
     await waitFor(() => expect(document.activeElement).toBe(screen.getByTestId("prompt")));
     // The question is reached: its delivery belongs to the run, never to practice.
     expect(run.deliveries).toHaveLength(1);
@@ -226,7 +226,7 @@ describe("the independent part", () => {
     await moveOn(user, () => user.click(screen.getByTestId("check-skip")));
     expect(onlyRun().deliveries[0]!.events).toEqual([{ type: "skipped" }]);
     expect(position()).toBe("Question 2 of 4");
-    expect(screen.getByTestId("prompt").getAttribute("aria-label")).toBe("5 plus 4. What is the sum?");
+    expect(screen.getByTestId("prompt-spoken").textContent).toBe("5 plus 4. What is the sum?");
   });
 });
 
@@ -507,7 +507,7 @@ describe("a resumed question whose identity now resolves to other operands", () 
     seed(checkRun({ id: "run-ok", positions: ["wrong", "reached", null, null], position: 2, resume: { ...resume, helpOpen: false, helpStep: -1 } }));
     render(<App api={createFakeApi()} initialPath={`${CHECK_PATH}/run-ok`} />);
     await screen.findByTestId("independent-question");
-    expect(screen.getByTestId("prompt").getAttribute("aria-label")).toBe("5 plus 4. What is the sum?");
+    expect(screen.getByTestId("prompt-spoken").textContent).toBe("5 plus 4. What is the sum?");
     expect((screen.getByTestId("answer") as HTMLInputElement).value).toBe("9");
     expect(screen.queryByTestId("check-load-error")).toBeNull();
   });
@@ -557,7 +557,7 @@ describe("responses that arrive after the learner has moved on", () => {
     act(() => api.release("validate"));
     act(() => api.release("getInstance"));
     await waitFor(() => expect(position()).toBe("Question 3 of 4"));
-    expect(screen.getByTestId("prompt").getAttribute("aria-label")).toBe("8 plus 5. What is the sum?");
+    expect(screen.getByTestId("prompt-spoken").textContent).toBe("8 plus 5. What is the sum?");
     const run = onlyRun();
     expect(run.position).toBe(3);
     expect(run.deliveries.map((d) => d.events)).toEqual([[{ type: "skipped" }], [{ type: "skipped" }], []]);
@@ -584,7 +584,7 @@ describe("resuming", () => {
     await screen.findByTestId("independent-question");
     expect(position()).toBe("Question 3 of 4");
     expect(screen.getByTestId("check-mode").textContent).toBe("On your own");
-    expect(screen.getByTestId("prompt").getAttribute("aria-label")).toBe("8 plus 5. What is the sum?");
+    expect(screen.getByTestId("prompt-spoken").textContent).toBe("8 plus 5. What is the sum?");
     expect((screen.getByTestId("answer") as HTMLInputElement).value).toBe("5");
     expect(onlyRun().deliveries).toEqual(before.deliveries);
   });

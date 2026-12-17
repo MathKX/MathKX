@@ -19,7 +19,9 @@ export function MakeTen({ a, b, state, lang }: { a: number; b: number; state: Ma
       <TenFrame cells={frame} lang={lang} />
       <ul className="mkx-loose" aria-label={translate(lang, "a11y.loose", { n: loose })}>
         {Array.from({ length: loose }, (_, i) => (
-          <li key={i} className="mkx-counter mkx-counter--b" aria-label={translate(lang, "a11y.counter", { n: i + 1 })} />
+          <li key={i} className="mkx-counter mkx-counter--b">
+            <span className="mkx-visually-hidden">{translate(lang, "a11y.counter", { n: i + 1 })}</span>
+          </li>
         ))}
       </ul>
     </div>
