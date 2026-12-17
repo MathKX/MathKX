@@ -277,6 +277,12 @@ public sealed class ContentCatalogTests
     [InlineData("read-a-bar", """{ "a": 1, "b": 1000 }""", "\"1/1000\"", "from 2 to 12")]
     [InlineData("add-fractions", """{ "a": 1, "b": 2, "c": 13 }""", "\"3/13\"", "from 2 to 12")]
     [InlineData("subtract-fractions", """{ "a": 3, "b": 2, "c": 13 }""", "\"1/13\"", "from 2 to 12")]
+    [InlineData("one-part-of-a-number", """{ "a": 1, "b": 4, "c": 13 }""", "3", "c equal to b parts of 2 to 20")]
+    [InlineData("one-part-of-a-number", """{ "a": 1, "b": 4 }""", "3", "c equal to b parts of 2 to 20")]
+    [InlineData("read-a-grid", """{ "a": 5, "b": 10 }""", "5", "b 100")]
+    [InlineData("fraction-as-percent", """{ "a": 1, "b": 3 }""", "33", "one of 2, 4, 5, and 10")]
+    [InlineData("one-part-percent", """{ "a": 15, "b": 80 }""", "12", "a one of 10, 20, 25")]
+    [InlineData("one-part-percent", """{ "a": 25, "b": 30 }""", "7", "parts of 2 to 20")]
     public void Fails_fast_on_a_fixed_fraction_no_figure_can_draw(string file, string prompt, string answer, string reason)
     {
         using var temp = new TempContent();

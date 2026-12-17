@@ -8,6 +8,8 @@ const FRACTION = /([-−–]?\d+|\?)\s*[/⁄]\s*(\d+)/g;
 /** A number the learner wrote with a hyphen gets a minus sign, as every other number has (specs/015 FR-007). */
 const HYPHEN = /(^|\s)-(?=\d)/g;
 const NAMED = { from: 2, to: 12 };
+/** Hundredths have a name too: percent means hundredths (specs/017). */
+const HUNDREDTHS = 100;
 
 /** What follows the number in words: "firedel" or "firedeler". The figures have 2 to 12 parts, and so have the names. */
 const partsName = (lang: Lang, bottom: number, one: boolean) => translate(lang, `fraction.${one ? "one" : "many"}.${bottom}`);
@@ -15,7 +17,7 @@ const partsName = (lang: Lang, bottom: number, one: boolean) => translate(lang, 
 /** A fraction in words. With "?" above the line it asks: "hvor mange seksdeler". */
 export function fractionWords(lang: Lang, top: string | number, bottom: string | number): string {
   const n = Number(bottom);
-  if (n < NAMED.from || n > NAMED.to) return translate(lang, "fraction.over", { top, bottom });
+  if (n !== HUNDREDTHS && (n < NAMED.from || n > NAMED.to)) return translate(lang, "fraction.over", { top, bottom });
   if (top === "?") return translate(lang, "fraction.howMany", { parts: partsName(lang, n, false) });
   const negative = /^[-−–]/.test(String(top));
   const size = negative ? String(top).slice(1) : String(top);

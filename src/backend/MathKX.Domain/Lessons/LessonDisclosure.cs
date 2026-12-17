@@ -77,8 +77,94 @@ public static partial class LessonDisclosure
             return ForFractions(facts, instance.A, instance.B, denominator, instance.Form == QuestionForms.FractionDifference);
         }
 
+        // With a percent explorer the learner can make every grid, and read its percentage (specs/017 FR-008).
+        if (instance.Form == QuestionForms.HundredGrid)
+        {
+            return facts.Visuals.Any(v => v.Type == "percent-explorer") ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No;
+        }
+
+        if (instance.Form == QuestionForms.FractionOf && instance.C is int whole)
+        {
+            return ForShare(facts, instance.A, instance.B, whole);
+        }
+
+        if (instance.Form == QuestionForms.PercentOf)
+        {
+            var (coloured, among) = PercentParts.Of(instance.A);
+            return ForShare(facts, coloured, among, instance.B, instance.A);
+        }
+
+        if (instance.Form == QuestionForms.FractionPercent)
+        {
+            return ForPercentage(facts, instance.A, instance.B);
+        }
+
         return ForSum(facts, instance.A, instance.B);
     }
+
+    /// <summary>
+    /// <c>a/b</c> of <c>c</c>, or the same part as a percentage (specs/017 FR-008): the calculations that find it, with
+    /// their results; a visual that steps through the same parts of the same number; or a percent-bar explorer of that
+    /// number that passes the percentage.
+    /// </summary>
+    private static DisclosureDecision ForShare(LessonFacts facts, int a, int b, int c, int? percent = null)
+    {
+        var part = percent is int p ? Text($"{p}%") : Text($"{a}/{b}");
+        if (Calculated(facts, a, b, c) || Written(facts, [$"{part}·{c}", $"{c}·{part}"], (long)a * c / b))
+        {
+            return new DisclosureDecision(true, DisclosureSource.Expression);
+        }
+
+        var shown = facts.Visuals.Any(v => v.Type switch
+        {
+            "fraction-of" => v.Attributes.TryGetValue("a", out var va) && v.Attributes.TryGetValue("b", out var vb) && v.Attributes.TryGetValue("c", out var vc) && (va, vb, vc) == (a, b, c),
+            "percent-of" => v.Attributes.TryGetValue("a", out var given) && v.Attributes.TryGetValue("b", out var of) && of == c && PercentParts.Of(given) == (a, b),
+            "percent-bar-explorer" => v.Attributes.TryGetValue("whole", out var whole) && whole == c && PercentBarExplorer.Supports(whole) && a * (PercentParts.Whole / PercentBarExplorer.Step) % b == 0,
+            _ => false,
+        });
+        return shown ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No;
+    }
+
+    /// <summary>
+    /// <c>a/b = ? %</c> (specs/017 FR-008): one equality that writes the fraction and its percentage, or the fraction with
+    /// 100 below the line; the calculations of <see cref="Calculated"/> with a whole of 100; or a visual for it.
+    /// </summary>
+    private static DisclosureDecision ForPercentage(LessonFacts facts, int a, int b)
+    {
+        var (given, percentage) = (Text($"{a}/{b}"), (long)a * PercentParts.Whole / b);
+        string[] sought = [Text($"{percentage}%"), Text($"{percentage}/100")];
+        if (facts.Expressions.Any(e => e.Normalized.Split('=') is var parts && parts.Contains(given, StringComparer.Ordinal) && parts.Intersect(sought, StringComparer.Ordinal).Any())
+            || Calculated(facts, a, b, PercentParts.Whole))
+        {
+            return new DisclosureDecision(true, DisclosureSource.Expression);
+        }
+
+        var shown = facts.Visuals.Any(v => v.Type == "fraction-percent" && v.Attributes.TryGetValue("a", out var va) && v.Attributes.TryGetValue("b", out var vb) && (va, vb) == (a, b));
+        return shown ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No;
+    }
+
+    /// <summary>Whether the lesson writes <c>c ÷ b</c> with its result and, when <c>a</c> is more than 1, <c>a</c> times that with its result.</summary>
+    private static bool Calculated(LessonFacts facts, int a, int b, int c)
+    {
+        if (b < 1 || c % b != 0)
+        {
+            return false;
+        }
+
+        long each = c / b;
+        return Written(facts, [Text($"{c}÷{b}")], each) && (a == 1 || Written(facts, [Text($"{a}·{each}"), Text($"{each}·{a}")], a * each));
+    }
+
+    /// <summary>One of the calculations and then its result, perhaps with steps between. The result may have a percent sign, and so may the numbers of a calculation given without one.</summary>
+    private static bool Written(LessonFacts facts, string[] calculations, long result) => facts.Expressions.Any(e =>
+    {
+        static string Bare(string part) => part.Replace("%", string.Empty, StringComparison.Ordinal);
+        var parts = e.Normalized.Split('=');
+        var start = Array.FindIndex(parts, p => calculations.Contains(p, StringComparer.Ordinal) || calculations.Contains(Bare(p), StringComparer.Ordinal));
+        return start >= 0 && parts.Skip(start + 1).Any(p => Bare(p) == Text($"{result}"));
+    });
+
+    private static string Text(FormattableString value) => value.ToString(CultureInfo.InvariantCulture);
 
     /// <summary>
     /// <c>a/b = ?/c</c> (specs/016 FR-007): one equality that writes both fractions, in either order and perhaps with

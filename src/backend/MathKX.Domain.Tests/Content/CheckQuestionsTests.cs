@@ -122,6 +122,21 @@ public sealed class CheckQuestionsTests
         Assert.Equal([(3, 8), (5, 7), (4, 5), (6, 8)], Instances(Catalog, Catalog.Checks["numbers.fractions.check@1"]).Select(i => (i.A, i.B)));
     }
 
+    [Theory]
+    [InlineData("numbers.fraction-of-a-number.check@1", "1/3 · 24", "1/6 · 42", "2/3 · 9", "5/8 · 24")]
+    [InlineData("numbers.percent.check@1", "? %", "? %", "2/5 = ? %", "7/10 = ? %")]
+    [InlineData("numbers.percent-of-a-number.check@1", "25 % · 12", "20 % · 45", "30 % · 20", "75 % · 28")]
+    public void The_percent_checks_resolve_to_the_reviewed_questions(string key, params string[] prompts)
+    {
+        Assert.Equal(prompts, Instances(Catalog, Catalog.Checks[key]).Select(i => i.Prompt)); // specs/017 FR-010
+    }
+
+    [Fact]
+    public void The_grids_of_the_percent_check_are_the_reviewed_ones()
+    {
+        Assert.Equal([24, 90], Instances(Catalog, Catalog.Checks["numbers.percent.check@1"]).Take(2).Select(i => i.A));
+    }
+
     [Fact]
     public void Two_seeds_that_give_the_same_question_are_caught()
     {

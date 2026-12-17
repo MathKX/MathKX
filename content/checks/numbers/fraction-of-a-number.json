@@ -1,0 +1,15 @@
+{
+  "$schema": "../../../schemas/self-check.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.fraction-of-a-number.check",
+  "version": 1,
+  "skill": "numbers.fraction-of-a-number",
+  "title": { "nb": "Brøkdel av et tall", "en": "A fraction of a number" },
+  "scope": { "nb": "Finne én eller flere like store deler av et tall", "en": "Finding one or more equal parts of a number" },
+  "questions": [
+    { "definition": "numbers.fraction-of-a-number.one-part", "version": 1, "seed": "4" },
+    { "definition": "numbers.fraction-of-a-number.one-part", "version": 1, "seed": "14" },
+    { "definition": "numbers.fraction-of-a-number.several-parts", "version": 1, "seed": "10" },
+    { "definition": "numbers.fraction-of-a-number.several-parts", "version": 1, "seed": "23" }
+  ]
+}

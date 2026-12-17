@@ -282,6 +282,92 @@ function fractionRelation(form, allowed, needs) {
 RELATIONS["fraction-sum"] = fractionRelation("a/c + b/c", (a, b, c) => a >= 1 && b >= 1 && a + b <= c, "a and b of at least 1 with a + b at most c");
 RELATIONS["fraction-difference"] = fractionRelation("a/c − b/c", (a, b, c) => b >= 1 && a > b && a <= c, "b of at least 1, a greater than b, and a at most c");
 
+/** specs/017: one part of a number is 2 to 20, as the service's PartSize has it. */
+const EACH = [2, 20];
+const badPart = (whole, parts) => {
+  const each = whole / parts;
+  return Number.isInteger(each) && each >= EACH[0] && each <= EACH[1] ? undefined : `one part must be a whole number within ${range(...EACH)}, but ${whole} in ${parts} equal parts gives ${whole}/${parts}`;
+};
+/** Bars where one part is a whole number of percent (specs/017 FR-002). */
+const PERCENT_PARTS = [2, 4, 5, 10];
+const divisor = (a, b) => (b === 0 ? a : divisor(b, a % b));
+const within = (value, [min, max]) => value >= min && value <= max;
+
+RELATIONS["fraction-of"] = {
+  // specs/017: a/b of c, where c is b parts of the same size.
+  derive({ a, b, c }) {
+    return { coloured: [a, a], parts: [b, b], ...(Number.isInteger(c / b) ? { each: [c / b, c / b] } : {}) };
+  },
+  feasible({ coloured, parts, each }) {
+    return RELATIONS["fraction-part"].feasible({ coloured, parts }) && (!each || each[0] <= each[1]);
+  },
+  infeasible(box) {
+    return RELATIONS["fraction-part"].infeasible(box);
+  },
+  unsolvable({ a, b, c }) {
+    return integers("a/b of c", { a, b, c }) ?? (a >= 1 && a < b ? undefined : `a/b of c needs a from 1 to b − 1, but a is ${a} and b is ${b}`) ?? undrawable(b) ?? badPart(c, b);
+  },
+};
+
+RELATIONS["hundred-grid"] = {
+  // specs/017: a of 100 squares. The grid always has b = 100.
+  derive({ a }) {
+    return { coloured: [a, a] };
+  },
+  feasible({ coloured }) {
+    return !coloured || Math.max(1, coloured[0]) <= Math.min(99, coloured[1]);
+  },
+  infeasible(box) {
+    return `no number of coloured squares within ${range(...box.coloured)} lies within 1 to 99`;
+  },
+  unsolvable({ a, b }) {
+    return integers("a grid", { a, b }) ?? (a >= 1 && a <= 99 && b === 100 ? undefined : `a grid needs a from 1 to 99 and b 100, but a is ${a} and b is ${b}`);
+  },
+};
+
+RELATIONS["fraction-percent"] = {
+  // specs/017: a/b = ? %.
+  derive({ a, b }) {
+    return { coloured: [a, a], parts: [b, b] };
+  },
+  feasible({ coloured, parts }) {
+    return !coloured || !parts || PERCENT_PARTS.some((b) => within(b, parts) && Math.max(1, coloured[0]) <= Math.min(b - 1, coloured[1]));
+  },
+  infeasible(box) {
+    return `no number of coloured parts within ${range(...box.coloured)} is at least 1 and less than 2, 4, 5, or 10 parts within ${range(...box.parts)}`;
+  },
+  unsolvable({ a, b }) {
+    const missing = integers("a/b = ? %", { a, b });
+    if (missing) return missing;
+    if (!PERCENT_PARTS.includes(b)) return `a/b = ? % needs b to be 2, 4, 5, or 10, but b is ${b}`;
+    return a >= 1 && a < b ? undefined : `a/b = ? % needs a from 1 to b − 1, but a is ${a} and b is ${b}`;
+  },
+};
+
+RELATIONS["percent-of"] = {
+  // specs/017: a % of b. The bar has the fewest parts that show a %, so 75 % is 3 of 4 parts.
+  derive({ a, b }) {
+    const shared = divisor(a, 100);
+    const parts = 100 / shared;
+    return { coloured: [a / shared, a / shared], parts: [parts, parts], ...(Number.isInteger(b / parts) ? { each: [b / parts, b / parts] } : {}) };
+  },
+  feasible({ coloured, parts, each }) {
+    if (each && each[0] > each[1]) return false;
+    // Ten parts at most, so every fraction in lowest terms can be tried.
+    return !coloured || !parts || PERCENT_PARTS.some((b) => within(b, parts) && Array.from({ length: b - 1 }, (_, i) => i + 1).some((a) => within(a, coloured) && divisor(a, b) === 1));
+  },
+  infeasible(box) {
+    return `no number of coloured parts within ${range(...box.coloured)} makes a fraction in lowest terms with 2, 4, 5, or 10 parts within ${range(...box.parts)}`;
+  },
+  unsolvable({ a, b }) {
+    const missing = integers("a % of b", { a, b });
+    if (missing) return missing;
+    const parts = 100 / divisor(a, 100);
+    if (!(a >= 1 && a <= 99) || !PERCENT_PARTS.includes(parts)) return `a % of b needs a to be 10, 20, 25, 30, 40, 50, 60, 70, 75, 80, or 90, but a is ${a}`;
+    return badPart(b, parts);
+  },
+};
+
 export const PILOT_RELATION = "sum-of-two-operands";
 
 
@@ -300,6 +386,10 @@ export const FORM_RELATIONS = {
   "equal-fraction": "equal-fraction",
   "fraction-sum": "fraction-sum",
   "fraction-difference": "fraction-difference",
+  "fraction-of": "fraction-of",
+  "hundred-grid": "hundred-grid",
+  "fraction-percent": "fraction-percent",
+  "percent-of": "percent-of",
 };
 
 const isInteger = (v) => Number.isInteger(v);

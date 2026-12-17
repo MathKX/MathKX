@@ -1,0 +1,36 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.percent.read-a-grid",
+  "version": 1,
+  "skill": "numbers.percent",
+  "source": "generated",
+  "validator": {
+    "name": "hundred-grid-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "hundred-grid",
+    "version": 1,
+    "parameters": {
+      "coloured": {
+        "min": 1,
+        "max": 99
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "hundred-grid"
+    ],
+    "explanation": [
+      "hundred-grid"
+    ]
+  },
+  "misconceptionCodes": [
+    "grid.rest",
+    "grid.rows",
+    "grid.offByOne",
+    "grid.generic"
+  ]
+}

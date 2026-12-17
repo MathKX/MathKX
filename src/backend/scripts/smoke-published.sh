@@ -78,4 +78,8 @@ curl -fsS "http://127.0.0.1:$port/api/visuals/number-line-explorer?start=3" | gr
 curl -fsS "http://127.0.0.1:$port/api/lessons/adding-fractions" | grep -q '"id":"adding-fractions"' || { echo "the fraction lesson did not resolve"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/instances/numbers.adding-fractions.add/1/9/answer" | grep -q '"answer":{"kind":"fraction","value":5,"denominator":7}' || { echo "the fraction practice did not answer 5/7"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/visuals/equal-fractions-explorer?a=1&b=2" | grep -q '"type":"equal-fractions-explorer"' || { echo "the fraction explorer did not resolve"; exit 1; }
+# specs/017: the package carries the percent lessons, practice, and explorers.
+curl -fsS "http://127.0.0.1:$port/api/lessons/percent-of-a-number" | grep -q '"id":"percent-of-a-number"' || { echo "the percent lesson did not resolve"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/instances/numbers.percent-of-a-number.several-parts/1/14/answer" | grep -q '"answer":{"kind":"integer","value":21}' || { echo "the percent practice did not answer 21"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/visuals/percent-bar-explorer?whole=40" | grep -q '"percent":30,"value":12' || { echo "the percent explorer did not resolve"; exit 1; }
 echo "published service resolved content outside the checkout: ok"

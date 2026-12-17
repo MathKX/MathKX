@@ -114,6 +114,18 @@ public static class FeedbackCodes
 
     /// <summary>The codes <c>fraction-difference-answer@1</c> emits for a wrong answer (specs/016).</summary>
     public static readonly IReadOnlyList<string> FractionDifferenceMisconceptions = ["fdiff.count", "fdiff.operation", "fdiff.offByOne", "fdiff.generic"];
+
+    /// <summary>The codes <c>fraction-of-answer@1</c> emits for a wrong answer (specs/017).</summary>
+    public static readonly IReadOnlyList<string> ShareMisconceptions = ["share.onePart", "share.rest", "share.notShared", "share.subtracted", "share.offByOne", "share.generic"];
+
+    /// <summary>The codes <c>hundred-grid-answer@1</c> emits for a wrong answer (specs/017).</summary>
+    public static readonly IReadOnlyList<string> GridMisconceptions = ["grid.rest", "grid.rows", "grid.offByOne", "grid.generic"];
+
+    /// <summary>The codes <c>fraction-percent-answer@1</c> emits for a wrong answer (specs/017).</summary>
+    public static readonly IReadOnlyList<string> ConvertMisconceptions = ["convert.onePart", "convert.rest", "convert.number", "convert.tenths", "convert.generic"];
+
+    /// <summary>The codes <c>percent-of-answer@1</c> emits for a wrong answer (specs/017).</summary>
+    public static readonly IReadOnlyList<string> PercentMisconceptions = ["percent.percentage", "percent.onePart", "percent.rest", "percent.divided", "percent.subtracted", "percent.offByOne", "percent.generic"];
 }
 
 /// <summary>
@@ -144,6 +156,14 @@ public sealed partial record ResponseArtifact(string Kind, string OriginalText, 
         }
 
         return new ResponseArtifact(Integer, original, null);
+    }
+
+    /// <summary>A whole number, perhaps with a percent sign after it (specs/017 FR-003).</summary>
+    public static ResponseArtifact ReadPercent(string? text)
+    {
+        var original = text ?? string.Empty;
+        var trimmed = original.TrimEnd();
+        return ReadInteger(trimmed.EndsWith('%') ? trimmed[..^1] : trimmed) with { OriginalText = original };
     }
 
     public static ResponseArtifact ReadFraction(string? text)

@@ -51,7 +51,7 @@ Inline `$…$` and display `$$…$$`. The pilot grammar is the prototype's docum
 | --- | --- |
 | Numbers | Digits with an optional decimal part using `.` or `,` (`3`, `2,5`, `0.5`) |
 | Identifiers | Single Latin letters and `Δ`; function application `f(x)` |
-| Operators | `+ − - = × · * < > ≤ ≥ ≠ ? □ ( ) [ ] , →` |
+| Operators | `+ − - = × · * : ÷ % < > ≤ ≥ ≠ ? □ ( ) [ ] , →` |
 | Powers and indices | `x^2`, `x^{n-1}`, `x²`, `x³`, `a_1` |
 | Fractions | `\frac{a}{b}`, and `a/b` between atoms |
 | Primes and commands | `f'(x)`, `\Delta`, `\cdot`, `\le`, `\ge`, `\neq`, `\to`, `\lim` |
@@ -60,7 +60,7 @@ Anything else (for example `\sqrt`, matrices, alignment) is reported as `unsuppo
 
 ### Normalization for cross-language comparison
 
-Expressions are compared per section as a multiset of normalized strings. Normalization: parse with the grammar; emit numbers with `.` as the decimal mark and no grouping; map `*` to `·` and `-` to `−`; map `²` and `³` to `^2` and `^3`; drop whitespace; serialize the parse tree in a fixed order of operands. `2,5 + 1` in Norwegian and `2.5 + 1` in English normalize to the same string; `3 + 7` and `7 + 3` do not, because operand order is mathematics the author chose.
+Expressions are compared per section as a multiset of normalized strings. Normalization: parse with the grammar; emit numbers with `.` as the decimal mark and no grouping; map `*` to `·`, `-` to `−`, and `:` to `÷` (specs/017); map `²` and `³` to `^2` and `^3`; drop whitespace; serialize the parse tree in a fixed order of operands. `2,5 + 1` in Norwegian and `2.5 + 1` in English normalize to the same string; `3 + 7` and `7 + 3` do not, because operand order is mathematics the author chose.
 
 ## Diagnostics for this contract
 

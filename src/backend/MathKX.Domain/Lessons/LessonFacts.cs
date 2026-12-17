@@ -20,9 +20,15 @@ public sealed partial record LessonFacts(IReadOnlyList<LessonExpression> Express
 {
     public static LessonFacts Empty { get; } = new([], []);
 
-    /// <summary>Whitespace removed, every dash a hyphen, and a fraction of two numbers written with a slash (specs/016).</summary>
+    /// <summary>
+    /// Whitespace removed, every dash a hyphen, and a fraction of two numbers written with a slash (specs/016). Both
+    /// division signs are ÷, since Norwegian writes 12 : 4, and every multiplication sign is · (specs/017 FR-009).
+    /// </summary>
     public static string Normalize(string source) =>
-        NumberFraction().Replace(string.Concat(source.Where(c => !char.IsWhiteSpace(c))).Replace('−', '-').Replace('–', '-'), "$1/$2");
+        NumberFraction().Replace(
+            string.Concat(source.Where(c => !char.IsWhiteSpace(c))).Replace('−', '-').Replace('–', '-')
+                .Replace(':', '÷').Replace("\\cdot", "·", StringComparison.Ordinal).Replace('×', '·').Replace('*', '·'),
+            "$1/$2");
 
     [GeneratedRegex(@"\\frac\{([0-9]+)\}\{([0-9]+)\}", RegexOptions.CultureInvariant)]
     private static partial Regex NumberFraction();

@@ -18,8 +18,9 @@ export interface Identity {
 
 /** How a question asks for its answer (specs/009 FR-003, specs/010): a + b = ?, x + a = b, or ax = b. The integer
  * forms ask a + b and a − b with numbers that may be negative (specs/015). The fraction forms ask which fraction a picture
- * shows, a/b = ?/c, and a/c + b/c or a/c − b/c (specs/016). */
-export type QuestionForm = "addition" | "unknown-addend" | "unknown-factor" | "two-step" | "both-sides" | "missing-part" | "integer-sum" | "integer-difference" | "fraction-part" | "fraction-point" | "equal-fraction" | "fraction-sum" | "fraction-difference";
+ * shows, a/b = ?/c, and a/c + b/c or a/c − b/c (specs/016). The last four ask for a/b of c, the percentage a grid shows,
+ * a/b = ? %, and a % of b (specs/017). */
+export type QuestionForm = "addition" | "unknown-addend" | "unknown-factor" | "two-step" | "both-sides" | "missing-part" | "integer-sum" | "integer-difference" | "fraction-part" | "fraction-point" | "equal-fraction" | "fraction-sum" | "fraction-difference" | "fraction-of" | "hundred-grid" | "fraction-percent" | "percent-of";
 
 /** How an answer is written: a whole number, or a fraction such as 3/4 (specs/016 FR-002). */
 export type AnswerKind = "integer" | "fraction";
@@ -110,7 +111,7 @@ export interface VisualStepsDto {
   type: string;
   a: number;
   b: number;
-  /** Only for the stepped fraction visuals (specs/016). */
+  /** Only for the stepped fraction visuals (specs/016), and a fraction of a number (specs/017). */
   c?: number;
   steps: StepDto[];
 }
@@ -129,6 +130,20 @@ export interface EqualFractionsExplorerDto {
   a: number;
   b: number;
   states: { pieces: number; numerator: number; denominator: number }[];
+}
+
+/** The percent explorer (specs/017): how many of the squares are coloured at the start. */
+export interface PercentExplorerDto {
+  type: "percent-explorer";
+  coloured: number;
+  squares: number;
+}
+
+/** The percent-bar explorer (specs/017): the whole number, and how much every 10 % of it is. */
+export interface PercentBarExplorerDto {
+  type: "percent-bar-explorer";
+  whole: number;
+  states: { percent: number; value: number }[];
 }
 
 export interface TenFrameExplorerDto {
@@ -517,6 +532,8 @@ export interface PracticeApi extends SessionApi, AccountApi, RecordApi {
   getVisualSteps(type: string, a: number, b: number, c?: number): Promise<VisualStepsDto>;
   getFractionExplorer(parts: number): Promise<FractionExplorerDto>;
   getEqualFractionsExplorer(a: number, b: number): Promise<EqualFractionsExplorerDto>;
+  getPercentExplorer(coloured: number): Promise<PercentExplorerDto>;
+  getPercentBarExplorer(whole: number): Promise<PercentBarExplorerDto>;
   getTenFrameExplorer(): Promise<TenFrameExplorerDto>;
   getNumberLineExplorer(start: number): Promise<NumberLineExplorerDto>;
   getBalanceExplorer(a: number, b: number): Promise<BalanceExplorerDto>;

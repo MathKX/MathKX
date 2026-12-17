@@ -14,6 +14,7 @@ declare module "react" {
       msup: React.DetailedHTMLProps<React.HTMLAttributes<HTMLElement>, HTMLElement>;
       msub: React.DetailedHTMLProps<React.HTMLAttributes<HTMLElement>, HTMLElement>;
       mfrac: React.DetailedHTMLProps<React.HTMLAttributes<HTMLElement>, HTMLElement>;
+      mtext: React.DetailedHTMLProps<React.HTMLAttributes<HTMLElement>, HTMLElement>;
     }
   }
 }

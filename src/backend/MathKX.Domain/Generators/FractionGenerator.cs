@@ -1,16 +1,18 @@
 using MathKX.Domain.Content;
+using MathKX.Domain.Explanations;
 using MathKX.Domain.Random;
 
 namespace MathKX.Domain.Generators;
 
 /// <summary>
-/// The fraction generators (specs/016 FR-003). Each enumerates by denominator and then by the other numbers, all
-/// ascending, and draws one index with <see cref="BoundedSampler.NextBelow"/> on a fresh stream seeded with the seed:
+/// The fraction generators (specs/016 FR-003) and those for a part of a whole (specs/017 FR-004). Each enumerates by
+/// denominator and then by the other numbers, all ascending, and draws one index with <see cref="BoundedSampler.NextBelow"/> on a fresh stream seeded with the seed:
 /// <list type="bullet">
 /// <item><c>fraction-part@1</c>: <c>a</c> of <c>b</c> equal parts, at least one and never all, for a bar or a number line;</item>
 /// <item><c>equal-fraction@1</c>: <c>a/b = ?/c</c>, where one denominator is a multiple of the other and the answer is whole;</item>
 /// <item><c>fraction-sum@1</c>: <c>a/c + b/c</c>, at most one whole;</item>
-/// <item><c>fraction-difference@1</c>: <c>a/c − b/c</c>, from at most one whole and with something left.</item>
+/// <item><c>fraction-difference@1</c>: <c>a/c − b/c</c>, from at most one whole and with something left;</item>
+/// <item><c>fraction-of@1</c>, <c>hundred-grid@1</c>, <c>fraction-percent@1</c>, and <c>percent-of@1</c>: described at each.</item>
 /// </list>
 /// </summary>
 public sealed class FractionGenerator : IGenerator
@@ -50,6 +52,40 @@ public sealed class FractionGenerator : IGenerator
         from a in Enumerable.Range(2, c - 1)
         from b in Enumerable.Range(1, a - 1)
         select new Operands(a, b, c));
+
+    /// <summary><c>a/b</c> of <c>c</c>, where <c>c</c> is <c>b</c> parts of the same size (specs/017).</summary>
+    public static FractionGenerator Of() => new("fraction-of", ["coloured", "parts", "each"], given =>
+        from b in Range(given["parts"])
+        from a in Range(given["coloured"])
+        where a >= 1 && a < b
+        from each in Range(given["each"])
+        select new Operands(a, b, b * each));
+
+    /// <summary><c>a</c> of 100 squares (specs/017).</summary>
+    public static FractionGenerator HundredGrid() => new("hundred-grid", ["coloured"], given =>
+        from a in Range(given["coloured"])
+        where a is >= 1 and < PercentParts.Whole
+        select new Operands(a, PercentParts.Whole));
+
+    /// <summary><c>a/b = ? %</c>, where one part is a whole number of percent (specs/017).</summary>
+    public static FractionGenerator Percent() => new("fraction-percent", ["coloured", "parts"], given =>
+        from b in Range(given["parts"])
+        where PercentParts.Supports(b)
+        from a in Range(given["coloured"])
+        where a >= 1 && a < b
+        select new Operands(a, b));
+
+    /// <summary>
+    /// <c>a %</c> of <c>b</c> (specs/017). The percentage is drawn as parts of a bar in lowest terms, so that no percentage is
+    /// drawn more often because more numbers can be cut that way.
+    /// </summary>
+    public static FractionGenerator PercentOf() => new("percent-of", ["coloured", "parts", "each"], given =>
+        from b in Range(given["parts"])
+        where PercentParts.Supports(b)
+        from a in Range(given["coloured"])
+        where a >= 1 && a < b && PercentParts.Divisor(a, b) == 1
+        from each in Range(given["each"])
+        select new Operands(a * PercentParts.Whole / b, b * each));
 
     public string Name { get; }
 
@@ -96,7 +132,7 @@ public sealed class FractionGenerator : IGenerator
 
             if (name != "coloured" && bounds.Min < 2)
             {
-                throw new ArgumentException($"{definition.Key}: {name} starts at {bounds.Min}, but a fraction here has at least 2 parts.", nameof(definition));
+                throw new ArgumentException($"{definition.Key}: {name} starts at {bounds.Min}, but it must be at least 2.", nameof(definition));
             }
         }
 

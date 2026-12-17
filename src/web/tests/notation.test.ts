@@ -10,6 +10,7 @@ const CONTRACT_EXAMPLES = [
   "3", "2,5", "0.5", "x", "Δ", "f(x)", "a + b − c - d = e", "3 × 4 · 5 * 6", "a < b > c ≤ d ≥ e ≠ f", "? + □ = 7",
   "(1 + 2) [3]", "f(x, y)", "x → y", "x^2", "x^{n-1}", "x²", "x³", "a_1", "\\frac{a}{b}", "a/b", "f'(x)", "f′(x)",
   "\\Delta x", "a \\cdot b", "a \\le b", "a \\ge b", "a \\neq b", "x \\to 0", "\\lim f(x)",
+  "12 : 4 = 3", "12 ÷ 4 = 3", "25 % = \\frac{1}{4}", "100% − 30%",
 ];
 
 const lessonExpressions = ["nb", "en"].flatMap((lang) => parseLessonMarkdown(lessonMarkdown(lang)).math.map((m) => m.value));

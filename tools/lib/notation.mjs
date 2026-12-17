@@ -1,12 +1,14 @@
 // The pilot notation grammar (specs/001 contracts/directives-and-notation.md), ported from the
 // prototype. Supported: numbers (3, 2,5, 0.5), single-letter identifiers and Δ, f(x),
-// + − - = × · * < > ≤ ≥ ≠ ? □ ( ) [ ] , →, powers x^2 x^{n-1} x² x³, subscripts a_1,
+// + − - = × · * : ÷ % < > ≤ ≥ ≠ ? □ ( ) [ ] , →, powers x^2 x^{n-1} x² x³, subscripts a_1,
 // fractions \frac{a}{b} and a/b, primes, and \Delta \cdot \le \ge \neq \to \lim.
 // Anything else is reported as unsupported; nothing is dropped silently.
 
 const OPS = {
   "+": "+", "-": "−", "−": "−", "=": "=", "×": "×", "*": "·", "·": "·", "<": "<", ">": ">",
   "≤": "≤", "≥": "≥", "≠": "≠", "?": "?", "□": "□", "(": "(", ")": ")", "[": "[", "]": "]", ",": ",", "→": "→",
+  // Norwegian writes 12 : 4 and English 12 ÷ 4 (specs/017 FR-009); normalize takes them for the same sign.
+  ":": ":", "÷": "÷", "%": "%",
 };
 const COMMANDS = {
   Delta: { t: "mi", v: "Δ" }, cdot: { t: "mo", v: "·" }, le: { t: "mo", v: "≤" }, ge: { t: "mo", v: "≥" },
@@ -112,7 +114,7 @@ export function normalize(src) {
       case "sub": return `${txt(n.b)}_${grp(n.e)}`;
       case "frac": return `\\frac{${txt(n.n)}}{${txt(n.d)}}`;
       case "prime": return `${txt(n.b)}′`;
-      default: return n.v;
+      default: return n.v === ":" ? "÷" : n.v;
     }
   };
   return { ok: true, value: txt(r.tree) };

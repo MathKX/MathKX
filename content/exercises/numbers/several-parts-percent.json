@@ -1,0 +1,47 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.percent-of-a-number.several-parts",
+  "version": 1,
+  "skill": "numbers.percent-of-a-number",
+  "source": "generated",
+  "validator": {
+    "name": "percent-of-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "percent-of",
+    "version": 1,
+    "parameters": {
+      "coloured": {
+        "min": 2,
+        "max": 9
+      },
+      "parts": {
+        "min": 4,
+        "max": 10
+      },
+      "each": {
+        "min": 2,
+        "max": 10
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "percent-bar"
+    ],
+    "explanation": [
+      "percent-bar"
+    ]
+  },
+  "misconceptionCodes": [
+    "percent.percentage",
+    "percent.onePart",
+    "percent.rest",
+    "percent.divided",
+    "percent.subtracted",
+    "percent.offByOne",
+    "percent.generic"
+  ]
+}

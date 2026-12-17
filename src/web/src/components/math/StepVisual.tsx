@@ -1,4 +1,4 @@
-// A lesson's step-through make-ten, groups, number-line (specs/015), or fraction (specs/016) visual for authored values (specs/003 FR-008). The steps come from the
+// A lesson's step-through make-ten, groups, number-line (specs/015), fraction (specs/016), or percent (specs/017) visual for authored values (specs/003 FR-008). The steps come from the
 // service's step models, the same as a question's explanation; picture, step count, and sentence change together,
 // backwards and forwards. The total appears only on the step that shows it.
 import { useEffect, useState } from "react";
@@ -8,10 +8,11 @@ import { translate, translateCode, type Lang } from "../../i18n";
 import { Groups, type GroupsState } from "./Counters";
 import { FractionText } from "./Fraction";
 import { FractionStep, type FractionState } from "./FractionFigures";
+import { ShareStep, isShareFigure, type ShareState } from "./PercentFigures";
 import { NumberLineStep, type NumberLineState } from "./NumberLine";
 import { MakeTen, type MakeTenState } from "./MakeTen";
 
-export type StepVisualType = "make-ten" | "groups" | "number-line-sum" | "number-line-difference" | "equal-fraction" | "fraction-sum" | "fraction-difference";
+export type StepVisualType = "make-ten" | "groups" | "number-line-sum" | "number-line-difference" | "equal-fraction" | "fraction-sum" | "fraction-difference" | "fraction-of" | "fraction-percent" | "percent-of";
 
 export function StepVisual({ type, a, b, c, lang, api }: { type: StepVisualType; a: number; b: number; c?: number; lang: Lang; api: PracticeApi }) {
   const [model, setModel] = useState<VisualStepsDto | null>(null);
@@ -53,6 +54,8 @@ export function StepVisual({ type, a, b, c, lang, api }: { type: StepVisualType;
         <Groups a={a} b={b} state={visual as GroupsState} lang={lang} />
       ) : step.representation.startsWith("fraction-") ? (
         <FractionStep representation={step.representation} a={a} b={b} c={c} state={visual as FractionState} lang={lang} />
+      ) : isShareFigure(step.representation) ? (
+        <ShareStep representation={step.representation} a={a} b={b} c={c} state={visual as ShareState} lang={lang} />
       ) : (
         <NumberLineStep a={a} state={visual as NumberLineState} lang={lang} />
       )}

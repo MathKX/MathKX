@@ -1,0 +1,15 @@
+{
+  "$schema": "../../../schemas/self-check.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.percent-of-a-number.check",
+  "version": 1,
+  "skill": "numbers.percent-of-a-number",
+  "title": { "nb": "Prosent av et tall", "en": "Percent of a number" },
+  "scope": { "nb": "Regne ut prosent av et tall når prosenten er like store deler av hele", "en": "Working out a percentage of a number when it is equal parts of the whole" },
+  "questions": [
+    { "definition": "numbers.percent-of-a-number.one-part", "version": 1, "seed": "6" },
+    { "definition": "numbers.percent-of-a-number.one-part", "version": 1, "seed": "15" },
+    { "definition": "numbers.percent-of-a-number.several-parts", "version": 1, "seed": "12" },
+    { "definition": "numbers.percent-of-a-number.several-parts", "version": 1, "seed": "14" }
+  ]
+}

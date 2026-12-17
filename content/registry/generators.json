@@ -291,6 +291,96 @@
         "b",
         "c"
       ]
+    },
+    {
+      "name": "fraction-of",
+      "version": 1,
+      "relation": "fraction-of",
+      "parameters": {
+        "coloured": {
+          "quantity": "coloured",
+          "min": 1,
+          "max": 11
+        },
+        "parts": {
+          "quantity": "parts",
+          "min": 2,
+          "max": 12
+        },
+        "each": {
+          "quantity": "each",
+          "min": 2,
+          "max": 20
+        }
+      },
+      "produces": [
+        "a",
+        "b",
+        "c"
+      ]
+    },
+    {
+      "name": "hundred-grid",
+      "version": 1,
+      "relation": "hundred-grid",
+      "parameters": {
+        "coloured": {
+          "quantity": "coloured",
+          "min": 1,
+          "max": 99
+        }
+      },
+      "produces": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "name": "fraction-percent",
+      "version": 1,
+      "relation": "fraction-percent",
+      "parameters": {
+        "coloured": {
+          "quantity": "coloured",
+          "min": 1,
+          "max": 9
+        },
+        "parts": {
+          "quantity": "parts",
+          "min": 2,
+          "max": 10
+        }
+      },
+      "produces": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "name": "percent-of",
+      "version": 1,
+      "relation": "percent-of",
+      "parameters": {
+        "coloured": {
+          "quantity": "coloured",
+          "min": 1,
+          "max": 9
+        },
+        "parts": {
+          "quantity": "parts",
+          "min": 2,
+          "max": 10
+        },
+        "each": {
+          "quantity": "each",
+          "min": 2,
+          "max": 20
+        }
+      },
+      "produces": [
+        "a",
+        "b"
+      ]
     }
   ]
 }

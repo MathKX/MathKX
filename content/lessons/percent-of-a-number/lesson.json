@@ -1,0 +1,36 @@
+{
+  "$schema": "../../../schemas/lesson.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "percent-of-a-number",
+  "version": 1,
+  "status": "draft",
+  "skills": [
+    "numbers.percent-of-a-number"
+  ],
+  "prerequisites": [
+    "numbers.fraction-of-a-number",
+    "numbers.percent"
+  ],
+  "relatedLessons": [
+    "percent",
+    "fraction-of-a-number"
+  ],
+  "practice": [
+    {
+      "definition": "numbers.percent-of-a-number.one-part",
+      "version": 1
+    },
+    {
+      "definition": "numbers.percent-of-a-number.several-parts",
+      "version": 1
+    }
+  ],
+  "visuals": [
+    "percent-bar-explorer",
+    "percent-of"
+  ],
+  "translations": {
+    "nb": "nb.md",
+    "en": "en.md"
+  }
+}

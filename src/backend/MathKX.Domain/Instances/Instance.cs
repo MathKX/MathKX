@@ -48,6 +48,11 @@ public sealed record Instance(
         QuestionForms.EqualFraction => string.Create(CultureInfo.InvariantCulture, $"{A}/{B} = ?/{C}"),
         QuestionForms.FractionSum => string.Create(CultureInfo.InvariantCulture, $"{A}/{C} + {B}/{C}"),
         QuestionForms.FractionDifference => string.Create(CultureInfo.InvariantCulture, $"{A}/{C} − {B}/{C}"),
+        // "Of" is a word, which the app writes in the learner's language; here it is the multiplication it stands for.
+        QuestionForms.FractionOf => string.Create(CultureInfo.InvariantCulture, $"{A}/{B} · {C}"),
+        QuestionForms.HundredGrid => "? %",
+        QuestionForms.FractionPercent => string.Create(CultureInfo.InvariantCulture, $"{A}/{B} = ? %"),
+        QuestionForms.PercentOf => string.Create(CultureInfo.InvariantCulture, $"{A} % · {B}"),
         _ => string.Create(CultureInfo.InvariantCulture, $"{A} + {B}"),
     };
 

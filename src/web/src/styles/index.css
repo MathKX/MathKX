@@ -282,6 +282,28 @@
   .mkx-fraction__mark { fill: var(--ds-color-neutral-text-default, #222); }
   .mkx-fraction__name text { font-size: 22px; font-weight: 700; fill: var(--ds-color-accent-text-default); }
   .mkx-fraction__name line { stroke: var(--ds-color-accent-text-default); stroke-width: 2; }
+  /* Percent (specs/017): a grid of 100 squares, and a bar with percentages above and numbers below. */
+  .mkx-grid { display: block; width: 100%; max-width: 18rem; height: auto; }
+  .mkx-grid__square { stroke: var(--ds-color-neutral-border-strong, #666); stroke-width: 1; }
+  .mkx-grid__edge { fill: none; stroke: var(--ds-color-neutral-text-default, #222); stroke-width: 2; }
+  .mkx-share { overflow: visible; }
+  .mkx-share__value { font-size: 22px; font-weight: 600; fill: var(--ds-color-neutral-text-default, #222); }
+  .mkx-share__value--small { font-size: 18px; }
+  .mkx-share__value--coloured { fill: var(--ds-color-accent-base-contrast-default, #fff); }
+  .mkx-span path { fill: none; stroke: var(--ds-color-neutral-text-subtle, #555); stroke-width: 2; }
+  .mkx-span text { font-size: 20px; font-weight: 600; fill: var(--ds-color-neutral-text-default, #222); }
+  .mkx-span--coloured path { stroke: var(--ds-color-accent-border-strong); }
+  .mkx-span--coloured text { font-weight: 700; fill: var(--ds-color-accent-text-default); }
+  /* The bar shrinks with the column; its numbers must not shrink as much. */
+  @media (max-width: 30rem) {
+    .mkx-share__value:not(.mkx-share__value--small), .mkx-span text { font-size: 28px; }
+    .mkx-share__value--small { font-size: 20px; }
+  }
+  @media (forced-colors: active) {
+    .mkx-grid__square, .mkx-grid__edge, .mkx-span path { stroke: CanvasText; }
+    .mkx-share__value, .mkx-span text { fill: CanvasText; }
+    .mkx-share__value--coloured { fill: HighlightText; }
+  }
   @media (forced-colors: active) {
     .mkx-fraction__part { stroke: CanvasText; }
     .mkx-fraction__part--plain, .mkx-fraction__part--removed, .mkx-fraction__part--added { fill: Canvas; }

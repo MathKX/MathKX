@@ -217,6 +217,76 @@
         "fdiff.offByOne",
         "fdiff.generic"
       ]
+    },
+    {
+      "name": "fraction-of-answer",
+      "version": 1,
+      "form": "fraction-of",
+      "artifact": {
+        "type": "integer",
+        "min": 2,
+        "max": 220
+      },
+      "emits": [
+        "share.onePart",
+        "share.rest",
+        "share.notShared",
+        "share.subtracted",
+        "share.offByOne",
+        "share.generic"
+      ]
+    },
+    {
+      "name": "hundred-grid-answer",
+      "version": 1,
+      "form": "hundred-grid",
+      "artifact": {
+        "type": "integer",
+        "min": 1,
+        "max": 99
+      },
+      "emits": [
+        "grid.rest",
+        "grid.rows",
+        "grid.offByOne",
+        "grid.generic"
+      ]
+    },
+    {
+      "name": "fraction-percent-answer",
+      "version": 1,
+      "form": "fraction-percent",
+      "artifact": {
+        "type": "integer",
+        "min": 1,
+        "max": 99
+      },
+      "emits": [
+        "convert.onePart",
+        "convert.rest",
+        "convert.number",
+        "convert.tenths",
+        "convert.generic"
+      ]
+    },
+    {
+      "name": "percent-of-answer",
+      "version": 1,
+      "form": "percent-of",
+      "artifact": {
+        "type": "integer",
+        "min": 2,
+        "max": 180
+      },
+      "emits": [
+        "percent.percentage",
+        "percent.onePart",
+        "percent.rest",
+        "percent.divided",
+        "percent.subtracted",
+        "percent.offByOne",
+        "percent.generic"
+      ]
     }
   ]
 }

@@ -24,6 +24,7 @@ Specifications follow the backlog order recorded in the decision log (feature ve
 | [014-missing-part-to-ten](014-missing-part-to-ten/spec.md) | O2; DL-006 milestone two; DL-044 | The missing part that makes ten: practice of `a + ? = 10` with the ten-frame as help, and a self-check for "Number bonds to ten" |
 | [015-negative-numbers](015-negative-numbers/spec.md) | Owner, 2026-12-17; DL-044 | Negative numbers: adding and subtracting with numbers that may be negative, on a number line, with two skills, two lessons, five exercise families, and two self-checks |
 | [016-fractions](016-fractions/spec.md) | Owner, 2026-12-17 | Fractions: what a fraction is on a bar and a number line, equivalent fractions, and adding and subtracting with the same denominator, with three skills, three lessons, six exercise families, and three self-checks |
+| [017-percent](017-percent/spec.md) | Owner, 2026-12-17 | A part of a number, and percent: a fraction of a number, percent as parts of 100, and percent of a number, with three skills, three lessons, six exercise families, and three self-checks |
 
 ## Working on a checked-in specification
 
