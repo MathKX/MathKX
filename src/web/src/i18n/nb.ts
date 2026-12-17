@@ -653,7 +653,7 @@ export const nb = {
     "explain.balance.solved": "x står alene og vekta er i balanse, så x = {x}. Sjekk: {x} + {a} = {b}.",
   },
   a11y: {
-    line: "Tallinje fra −10 til 10. Start på {start}.",
+    line: "Tallinje fra minus 10 til 10. Start på {start}.",
     lineLeft: "{n} steg mot venstre.",
     lineRight: "{n} steg mot høyre.",
     lineLanded: "Du havner på {x}.",

@@ -26,7 +26,8 @@ for _ in $(seq 1 60); do
   sleep 0.5
 done
 
-curl -fsS "http://127.0.0.1:$port/api/health" | grep -q '"lessons":4' || { echo "health did not report all four lessons"; cat "$out/service.log"; exit 1; }
+lessons="$(ls "$here"/../../../content/lessons/*/lesson.json | wc -l | tr -d ' ')"   # as many as the checkout has
+curl -fsS "http://127.0.0.1:$port/api/health" | grep -qE "\"lessons\":$lessons[,}]" || { echo "health did not report all $lessons lessons"; cat "$out/service.log"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/lessons/number-bonds-to-ten" | grep -q '"id":"number-bonds-to-ten"' || { echo "lesson did not resolve"; exit 1; }
 body="$(curl -fsS "http://127.0.0.1:$port/api/instances/numbers.addition.within-10/1/42")"
 echo "$body" | grep -q '"definitionId":"numbers.addition.within-10"' || { echo "instance did not resolve"; exit 1; }

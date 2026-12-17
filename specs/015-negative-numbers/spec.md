@@ -63,13 +63,13 @@ As in spec 002:
 - **FR-001**: The content contract MUST register the question forms `integer-sum` ($a + b$) and `integer-difference` ($a − b$), whose numbers may be negative, and for each:
   - A generator, `integer-sum@1` and `integer-difference@1`, with the parameters `first`, `second`, and `result`. It lists `a` ascending, then `b` ascending, leaves out $b = 0$, and keeps the result within its bounds.
   - A validator, `integer-sum-answer@1` and `integer-difference-answer@1`. It emits one code, in this precedence: correct, `sign` (the answer with the opposite sign), `direction` (subtracted instead of added, or the other way round), `droppedSign` (worked out without the minus signs of the numbers), `offByOne`, `generic`. The codes start with `sum.` and `diff.`.
-- **FR-002**: The representation `number-line` MUST serve both forms, for a start, a change, and a result from −10 to 10. The service MUST supply every stop, and the learner app MUST only draw them.
+- **FR-002**: The representation `number-line` MUST serve both forms, for a start, a change, and a result from −10 to 10. The service MUST supply every stop, and the learner app MUST only draw them. Until the step that names the answer, the line MUST leave out the number at the place the steps have reached.
 - **FR-003**: The visual components MUST be `number-line-explorer` with `start`, and `number-line-sum` and `number-line-difference` with `a` and `b`.
 - **FR-004**: A lesson MUST be taken to show the answer in any of these cases:
   - it writes the question's calculation and then its result, also with steps between, as in $5 + (−3) = 5 − 3 = 2$; a sum counts in either order;
   - it has a number-line visual for the same question;
   - it has an explorer that starts at `a`, and the question adds or subtracts a positive number.
-- **FR-005**: An answer MUST be read the same with a hyphen, a minus sign (U+2212), or an en dash before the digits.
+- **FR-005**: An answer MUST be read the same with a hyphen, a minus sign (U+2212), or an en dash before the digits. Input guidance that an earlier version gave for such a number MUST stay input guidance when guest work is imported.
 - **FR-006**: There MUST be two skills, each with a lesson and a four-question self-check:
   - `numbers.negative-numbers`, after `numbers.addition-within-20`;
   - `numbers.adding-negative-numbers`, after `numbers.negative-numbers`, and before `numbers.integer-operations`.

@@ -13,7 +13,7 @@ På tallinja ligger de negative tallene til venstre for null. Jo lenger til vens
 
 ## Gå på tallinja {#walk}
 
-Start på 3. Når du trekker fra, går du mot venstre. Når du legger til, går du mot høyre. Prøv å gå forbi null.
+Start på 3. Når du trekker fra et positivt tall, går du mot venstre. Når du legger til et positivt tall, går du mot høyre. Prøv å gå forbi null.
 
 :::visual{type="number-line-explorer" start="3"}
 :::
@@ -29,11 +29,11 @@ $$3 − 5 = −2$$
 
 ## Start under null {#start}
 
-Det går på samme måte når du starter på et negativt tall. Pluss er fortsatt mot høyre, og minus er fortsatt mot venstre.
+Det går på samme måte når du starter på et negativt tall. Legger du til et positivt tall, går du fortsatt mot høyre. Trekker du fra et positivt tall, går du fortsatt mot venstre.
 
 :::example{title="Eksempel: −4 + 6" id="plus"}
 1. Start på $−4$.
-2. Du legger til, så gå mot høyre. Etter 4 steg er du på null.
+2. Du legger til 6, så gå mot høyre. Etter 4 steg er du på null.
 3. Du har 2 steg igjen, og de tar deg til 2.
 
 $$−4 + 6 = 2$$
@@ -42,7 +42,7 @@ $$−4 + 6 = 2$$
 :::visual{type="number-line-sum" a="-4" b="6"}
 :::
 
-Når du trekker fra og allerede er under null, kommer du enda lenger ned. Det blir bare kaldere.
+Når du trekker fra et positivt tall og allerede er under null, kommer du enda lenger ned. Det blir bare kaldere.
 
 :::visual{type="number-line-difference" a="-3" b="2"}
 :::

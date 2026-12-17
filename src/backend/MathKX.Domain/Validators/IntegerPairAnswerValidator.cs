@@ -50,13 +50,16 @@ public sealed class IntegerPairAnswerValidator : IAnswerValidator
             return new ValidationResult(ValidationStatus.Correct, $"{_codes}.correct", values, Identity);
         }
 
-        var slip = v == -expected ? "sign"
-            : v == Calculate(a, -b) ? "direction"
-            : v == Calculate(Math.Abs(a), Math.Abs(b)) ? "droppedSign"
-            : Math.Abs((long)v - expected) == 1 ? "offByOne" // widened: v spans the whole Int32 range
+        // Widened: the answer, and a fixed task's numbers, span the whole Int32 range.
+        var slip = v == -(long)expected ? "sign"
+            : v == Wide(a, -(long)b) ? "direction"
+            : v == Wide(Math.Abs((long)a), Math.Abs((long)b)) ? "droppedSign"
+            : Math.Abs((long)v - expected) == 1 ? "offByOne"
             : "generic";
         return new ValidationResult(ValidationStatus.Incorrect, $"{_codes}.{slip}", values, Identity);
     }
 
     private int Calculate(int a, int b) => _difference ? a - b : a + b;
+
+    private long Wide(long a, long b) => _difference ? a - b : a + b;
 }

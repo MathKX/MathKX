@@ -13,7 +13,7 @@ On the number line, the negative numbers are to the left of zero. The further le
 
 ## Move along the number line {#walk}
 
-Start at 3. When you subtract, you move left. When you add, you move right. Try going past zero.
+Start at 3. When you subtract a positive number, you move left. When you add a positive number, you move right. Try going past zero.
 
 :::visual{type="number-line-explorer" start="3"}
 :::
@@ -29,11 +29,11 @@ $$3 − 5 = −2$$
 
 ## Start below zero {#start}
 
-It works the same way when you start at a negative number. Plus still means right, and minus still means left.
+It works the same way when you start at a negative number. If you add a positive number, you still move right. If you subtract a positive number, you still move left.
 
 :::example{title="Worked example: −4 + 6" id="plus"}
 1. Start at $−4$.
-2. You are adding, so move right. After 4 steps you are at zero.
+2. You are adding 6, so move right. After 4 steps you are at zero.
 3. You have 2 steps left, and they take you to 2.
 
 $$−4 + 6 = 2$$
@@ -42,7 +42,7 @@ $$−4 + 6 = 2$$
 :::visual{type="number-line-sum" a="-4" b="6"}
 :::
 
-If you subtract when you are already below zero, you go even further down. It just gets colder.
+If you subtract a positive number when you are already below zero, you go even further down. It just gets colder.
 
 :::visual{type="number-line-difference" a="-3" b="2"}
 :::

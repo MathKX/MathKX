@@ -9,7 +9,7 @@
   "questions": [
     { "definition": "numbers.adding-negative-numbers.add-a-negative", "version": 1, "seed": "1" },
     { "definition": "numbers.adding-negative-numbers.add-a-negative", "version": 1, "seed": "11" },
-    { "definition": "numbers.adding-negative-numbers.subtract-a-negative", "version": 1, "seed": "5" },
+    { "definition": "numbers.adding-negative-numbers.subtract-a-negative", "version": 1, "seed": "4" },
     { "definition": "numbers.adding-negative-numbers.subtract-a-negative", "version": 1, "seed": "23" }
   ]
 }

@@ -65,7 +65,7 @@ test("3. the self-check asks four questions and writes them with minus signs", a
     await page.getByTestId("check-save").click();
   }
   await expect(page.getByTestId("check-summary")).toBeVisible();
-  expect((await page.getByTestId("check-expression").allTextContents()).sort()).toEqual(["4 − (−1)", "7 + (−4)", "−3 + (−4)", "−4 − (−2)"].sort());
+  expect((await page.getByTestId("check-expression").allTextContents()).sort()).toEqual(["1 − (−5)", "7 + (−4)", "−3 + (−4)", "−4 − (−2)"].sort());
   await expect(page.getByTestId("check-group-revisit").getByTestId("check-question")).toHaveCount(0);
 });
 

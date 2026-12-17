@@ -243,18 +243,41 @@ public sealed class NegativeNumbersTests
             Assert.True(LessonDisclosure.For(walk, Question(-4, '+', 6)).Discloses);
             Assert.True(LessonDisclosure.For(walk, Question(-3, '-', 2)).Discloses, "the visual's a is negative and must not be dropped");
             Assert.False(LessonDisclosure.For(walk, Question(1, '-', 4)).Discloses, "the lesson asks this one");
-            foreach (var (a, operation, b) in new[] { (2, '-', 4), (-5, '+', 7), (-6, '+', 3), (-5, '-', 2) })
-            {
-                Assert.False(LessonDisclosure.For(walk, Question(a, operation, b)).Discloses);
-            }
 
             var signs = Catalog.Translation("adding-negative-numbers", lang).Facts;
             Assert.True(LessonDisclosure.For(signs, Question(-2, '-', -5)).Discloses);
             Assert.False(LessonDisclosure.For(signs, Question(6, '+', -2)).Discloses, "the lesson asks this one");
-            foreach (var (a, operation, b) in new[] { (7, '+', -4), (-3, '+', -4), (-4, '-', -2) })
-            {
-                Assert.False(LessonDisclosure.For(signs, Question(a, operation, b)).Discloses);
-            }
+        }
+    }
+
+    [Theory]
+    [InlineData("numbers.negative-numbers.check@1", "negative-numbers")]
+    [InlineData("numbers.adding-negative-numbers.check@1", "adding-negative-numbers")]
+    public void A_check_asks_nothing_its_lesson_has_answered(string check, string lesson)
+    {
+        var resolver = new InstanceResolver(Catalog, GeneratorRegistry.Default(), ValidatorRegistry.Default());
+        foreach (var lang in new[] { "nb", "en" })
+        {
+            var facts = Catalog.Translation(lesson, lang).Facts;
+            Assert.Empty(Catalog.Checks[check].Questions
+                .Select(q => resolver.Resolve(new InstanceIdentity(q.Definition, q.Version, Seed.Parse(q.Seed!))))
+                .Where(question => LessonDisclosure.For(facts, question).Discloses)
+                .Select(question => question.Prompt));
+        }
+    }
+
+    [Theory]
+    [InlineData(int.MinValue, '-', int.MinValue, 0)]
+    [InlineData(int.MinValue, '+', int.MaxValue, -1)]
+    [InlineData(0, '+', int.MinValue, int.MinValue)]
+    [InlineData(-1, '-', int.MaxValue, int.MinValue)]
+    public void Judges_every_answer_also_at_the_ends_of_the_integers(int a, char operation, int b, int expected)
+    {
+        var family = operation == '+' ? "sum" : "diff";
+        Assert.Equal($"{family}.correct", Judge(a, operation, b, $"{expected}").Code);
+        foreach (var wrong in new[] { int.MinValue, -7, 1, int.MaxValue }.Where(v => v != expected))
+        {
+            Assert.Equal(ValidationStatus.Incorrect, Judge(a, operation, b, $"{wrong}").Status);
         }
     }
 }

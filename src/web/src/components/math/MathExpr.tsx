@@ -26,7 +26,7 @@ export const spokenQuestion = (lang: Lang, form: QuestionForm, a: number, b: num
   translate(lang, spokenKey(form, d), { a: spokenNumber(lang, a), b: spokenNumber(lang, b), c: c ?? "", d: d ?? "" });
 
 /** A negative number in words, "minus 3" or "negative 3": a speech engine may pass over the sign (specs/015 US4). */
-const spokenNumber = (lang: Lang, n: number) => (n < 0 ? translate(lang, "practice.spokenNegative", { n: -n }) : n);
+export const spokenNumber = (lang: Lang, n: number) => (n < 0 ? translate(lang, "practice.spokenNegative", { n: -n }) : n);
 
 /** The on-screen keyboard for a form's answers (DL-020): a phone's digit pad may have no minus sign (specs/015 US4). */
 export const answerInputMode = (form: QuestionForm) => (form === "integer-sum" || form === "integer-difference" ? "text" : "numeric");

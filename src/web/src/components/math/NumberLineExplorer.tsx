@@ -6,7 +6,7 @@ import { Button, Paragraph } from "@digdir/designsystemet-react";
 import type { NumberLineExplorerDto, PracticeApi } from "../../api/types";
 import { translate, type Lang } from "../../i18n";
 import { describeLine, NumberLine, type NumberLineState } from "./NumberLine";
-import { Signed } from "./MathExpr";
+import { Signed, spokenNumber } from "./MathExpr";
 
 export function NumberLineExplorer({ start, lang, api }: { start: number; lang: Lang; api: PracticeApi }) {
   const [model, setModel] = useState<NumberLineExplorerDto | null>(null);
@@ -50,7 +50,8 @@ export function NumberLineExplorer({ start, lang, api }: { start: number; lang: 
   // The places passed on the way, in walking order.
   const passed = model.states.slice(Math.min(origin, index), Math.max(origin, index) + 1).map((s) => s.position);
   const line: NumberLineState = { stops: left ? passed.reverse() : passed, ...(moved ? { direction: left ? ("left" as const) : ("right" as const), x: state.position } : {}) };
-  const sentence = translate(lang, moved ? (left ? "lesson.lineLeft" : "lesson.lineRight") : "lesson.lineStart", { start: model.start, steps: state.steps, position: state.position });
+  const sentence = (number: (n: number) => string | number) =>
+    translate(lang, moved ? (left ? "lesson.lineLeft" : "lesson.lineRight") : "lesson.lineStart", { start: number(model.start), steps: state.steps, position: number(state.position) });
   const go = (next: number) => {
     setIndex(next);
     setAnnounced(true);
@@ -75,7 +76,7 @@ export function NumberLineExplorer({ start, lang, api }: { start: number; lang: 
       </p>
       <figcaption>
         <Paragraph data-testid="line-sentence" aria-hidden="true">
-          {sentence}
+          {sentence((n) => n)}
         </Paragraph>
       </figcaption>
       <div className="mkx-balance__controls" role="group" aria-label={translate(lang, "lesson.lineControls")}>
@@ -90,7 +91,7 @@ export function NumberLineExplorer({ start, lang, api }: { start: number; lang: 
         </Button>
       </div>
       <p className="mkx-visually-hidden" aria-live="polite" data-testid="line-live">
-        {announced ? sentence : ""}
+        {announced ? sentence((n) => spokenNumber(lang, n)) : ""}
       </p>
     </figure>
   );

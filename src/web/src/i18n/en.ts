@@ -652,7 +652,7 @@ export const en = {
     "explain.balance.solved": "x is on its own and the scale is level, so x = {x}. Check: {x} + {a} = {b}.",
   },
   a11y: {
-    line: "Number line from −10 to 10. Start at {start}.",
+    line: "Number line from negative 10 to 10. Start at {start}.",
     lineLeft: "Move left {n}.",
     lineRight: "Move right {n}.",
     lineLanded: "You land on {x}.",

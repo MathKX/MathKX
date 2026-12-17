@@ -183,13 +183,13 @@ function integerRelation(sign, calculate) {
     feasible(box) {
       const { start, change, end } = box;
       if (!start || !change || !end) return true;
-      for (let a = start[0]; a <= start[1]; a++) {
-        for (let b = change[0]; b <= change[1]; b++) {
-          const value = calculate(a, b);
-          if (b !== 0 && value >= end[0] && value <= end[1]) return true;
-        }
-      }
-      return false;
+      // By intervals, never by listing pairs: the bounds may be any size, also after another rule has rejected them.
+      // The change is below zero or above it, and the results of each part are every integer between its extremes.
+      const parts = [[change[0], Math.min(change[1], -1)], [Math.max(change[0], 1), change[1]]].filter(([min, max]) => min <= max);
+      return start[0] <= start[1] && parts.some((part) => {
+        const results = part.flatMap((b) => [calculate(start[0], b), calculate(start[1], b)]);
+        return Math.max(Math.min(...results), end[0]) <= Math.min(Math.max(...results), end[1]);
+      });
     },
     infeasible(box) {
       return `no first number within ${range(...box.start)} and second number within ${range(...box.change)}, other than 0, give a result within ${range(...box.end)}`;

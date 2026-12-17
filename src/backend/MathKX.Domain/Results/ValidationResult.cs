@@ -118,6 +118,9 @@ public sealed partial record ResponseArtifact(string Kind, string OriginalText, 
         return new ResponseArtifact("integer", original, null);
     }
 
+    /// <summary>Whether the text is a number only because a minus sign or an en dash is accepted, which it was not before specs/015.</summary>
+    public bool IsReadByItsSign => Value is not null && OriginalText.Trim()[0] is '−' or '–';
+
     public bool IsEmpty => OriginalText.Trim().Length == 0;
 }
 

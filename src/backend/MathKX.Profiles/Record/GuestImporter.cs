@@ -244,7 +244,7 @@ public sealed class GuestImporter(
                 && !text.Contains('\0', StringComparison.Ordinal)
                 && answered.Add(happened.SubmissionId!))
             {
-                events.Add(StoredEvents.Judge(validators, instance, happened.SubmissionId!, text, import.WriteId).Event);
+                events.Add(StoredEvents.Judge(validators, instance, happened.SubmissionId!, text, import.WriteId, hadGuidance: type == "input-guidance").Event);
             }
         }
 

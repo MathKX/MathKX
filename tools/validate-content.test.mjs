@@ -5,6 +5,7 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
+import { feasible } from "./lib/quantities.mjs";
 
 const repoRoot = fileURLToPath(new URL("../", import.meta.url));
 const validator = path.join(repoRoot, "tools/validate-content.mjs");
@@ -1178,6 +1179,24 @@ test("rejects negative-number bounds that admit no question", async (t) => {
   const f = await fixture(t);
   await addNegative(f, withParameters({ second: { min: 0, max: 0 } }));
   expectFailure(f.run(), /generator\.parameters: no first number within -6–9 and second number within 0–0, other than 0, give a result within -10–8/);
+});
+
+test("rejects enormous negative-number bounds without listing the pairs", { timeout: 20_000 }, async (t) => {
+  const f = await fixture(t);
+  await addNegative(f, withParameters({ first: { min: 0, max: 2_000_000_000 }, second: { min: 1, max: 2_000_000_000 }, result: { min: -5, max: -1 } }));
+  expectFailure(f.run(), /generator\.parameters: no first number within 0–2000000000 and second number within 1–2000000000, other than 0, give a result within -5–-1/);
+});
+
+test("finds the same questions by intervals as by listing every pair", () => {
+  const bounds = [];
+  for (let min = -3; min <= 3; min++) for (let max = min; max <= 3; max++) bounds.push([min, max]);
+  for (const [relation, sign] of [["integer-sum", 1], ["integer-difference", -1]]) {
+    for (const start of bounds) for (const change of bounds) for (const end of [[-9, -5], [-4, -4], [-1, 0], [0, 0], [2, 3], [6, 9]]) {
+      let listed = false;
+      for (let a = start[0]; a <= start[1]; a++) for (let b = change[0]; b <= change[1]; b++) listed ||= b !== 0 && a + sign * b >= end[0] && a + sign * b <= end[1];
+      assert.equal(feasible(relation, { start, change, end }), listed, JSON.stringify({ relation, start, change, end }));
+    }
+  }
 });
 
 test("rejects a result the number line cannot show", async (t) => {

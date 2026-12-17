@@ -2,6 +2,7 @@
 // says so, the number the steps land on. The service supplies every stop; this only draws them. The start is a filled
 // dot and the landing place a ring under an arrow, so neither shape nor direction depends on colour.
 import { formatNumber, translate, type Lang } from "../../i18n";
+import { spokenNumber } from "./MathExpr";
 
 const MIN = -10;
 const MAX = 10;
@@ -24,7 +25,8 @@ export function NumberLine({ stops, landing, label }: NumberLineProps) {
   const start = stops[0] ?? 0;
   const end = stops.at(-1) ?? start;
   const moved = stops.length > 1;
-  // The start and the named landing place have labels of their own, so the line leaves those two out.
+  // The start has a label of its own. So has the place the steps reach once it may be named; until then its number is
+  // left out of the line too, so a −5 or 0 under the ring does not give the answer away.
   // One step apart, the two labels would touch: each leans away from the other.
   const beside = moved && stops.length === 2;
   const lean = (left: boolean) => (beside ? { textAnchor: left ? ("end" as const) : ("start" as const), dx: left ? 7 : -7 } : { textAnchor: "middle" as const });
@@ -34,7 +36,7 @@ export function NumberLine({ stops, landing, label }: NumberLineProps) {
       {NUMBERS.map((n) => (
         <line key={n} className="mkx-line__tick" x1={at(n)} x2={at(n)} y1={AXIS - (n % 5 === 0 ? 8 : 5)} y2={AXIS + (n % 5 === 0 ? 8 : 5)} />
       ))}
-      {NUMBERS.filter((n) => n % 5 === 0 && n !== start && n !== landing).map((n) => (
+      {NUMBERS.filter((n) => n % 5 === 0 && n !== start && n !== end).map((n) => (
         <text key={n} className="mkx-line__number" x={at(n)} y={AXIS + 28} textAnchor="middle">
           {formatNumber(n)}
         </text>
@@ -74,12 +76,15 @@ export interface NumberLineState {
   x?: number;
 }
 
-/** The description names the start, the direction, and the number of steps, and the landing place only when `x` is given. */
+/**
+ * The description names the start, the direction, and the number of steps, and the landing place only when `x` is given.
+ * It is only heard, so negative numbers are in words.
+ */
 export function describeLine(start: number, state: NumberLineState, lang: Lang): string {
   const steps = (state.stops?.length ?? 1) - 1;
-  const parts = [translate(lang, "a11y.line", { start })];
+  const parts = [translate(lang, "a11y.line", { start: spokenNumber(lang, start) })];
   if (steps > 0) parts.push(translate(lang, state.direction === "left" ? "a11y.lineLeft" : "a11y.lineRight", { n: steps }));
-  if (state.x !== undefined) parts.push(translate(lang, "a11y.lineLanded", { x: state.x }));
+  if (state.x !== undefined) parts.push(translate(lang, "a11y.lineLanded", { x: spokenNumber(lang, state.x) }));
   return parts.join(" ");
 }
 

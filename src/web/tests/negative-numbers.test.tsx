@@ -8,6 +8,7 @@ import { App } from "../src/App";
 import { NumberLineExplorer } from "../src/components/math/NumberLineExplorer";
 import { StepVisual } from "../src/components/math/StepVisual";
 import { translate } from "../src/i18n";
+import { NumberLineStep } from "../src/components/math/NumberLine";
 import { Notation } from "../src/lesson/MathNotation";
 import { createFakeApi } from "./fakeApi";
 import { NEGATIVE_SKILL, SIGNS_SKILL } from "./integerFake";
@@ -42,6 +43,20 @@ describe("numbers in texts", () => {
   it("have a minus sign, and brackets where the text asks for them", () => {
     expect(translate("nb", "record.integerSum", { a: -4, b: 6 })).toBe("−4 + 6");
     expect(translate("nb", "record.integerDifference", { a: 4, b: -2 })).toBe("4 − (−2)");
+  });
+});
+
+describe("the number line", () => {
+  const numbers = (container: HTMLElement) => [...container.querySelectorAll(".mkx-line__number")].map((t) => t.textContent);
+
+  it("leaves out the number under the ring until the step that names it", () => {
+    const walk = render(<NumberLineStep a={-3} state={{ stops: [-3, -4, -5], direction: "left" }} lang="en" />);
+    expect(numbers(walk.container)).toEqual(["−10", "0", "5", "10"]);
+    expect(walk.container.textContent).not.toContain("−5");
+    expect(walk.container.querySelector("svg")?.getAttribute("aria-label")).toBe("Number line from negative 10 to 10. Start at negative 3. Move left 2.");
+    walk.rerender(<NumberLineStep a={-3} state={{ stops: [-3, -4, -5], direction: "left", x: -5 }} lang="en" />);
+    expect(screen.getByTestId("number-line-landing").textContent).toBe("−5");
+    expect(walk.container.querySelector("svg")?.getAttribute("aria-label")).toContain("You land on negative 5.");
   });
 });
 
@@ -89,11 +104,11 @@ describe("practice of a + b and a − b", () => {
 
     await next("Start på 5.");
     expect(within(panel).queryAllByTestId("number-line-hop")).toHaveLength(0);
-    expect(lineLabel(panel)).toBe("Tallinje fra −10 til 10. Start på 5.");
+    expect(lineLabel(panel)).toBe("Tallinje fra minus 10 til 10. Start på 5.");
 
     await next("Å legge til −3 er det samme som å trekke fra 3, så gå 3 steg mot venstre.");
     expect(within(panel).getAllByTestId("number-line-hop")).toHaveLength(3);
-    expect(lineLabel(panel)).toBe("Tallinje fra −10 til 10. Start på 5. 3 steg mot venstre.");
+    expect(lineLabel(panel)).toBe("Tallinje fra minus 10 til 10. Start på 5. 3 steg mot venstre.");
     expect(within(panel).queryByTestId("number-line-landing")).toBeNull();
     expect(within(panel).queryByTestId("help-revealed")).toBeNull();
 
@@ -116,7 +131,8 @@ describe("the lesson's number line", () => {
     await user.click(screen.getByTestId("line-left"));
     await user.click(screen.getByTestId("line-left"));
     expect(equation()).toBe("1−2=−1");
-    expect(screen.getByTestId("line-live").textContent).toBe("Du har gått 2 steg mot venstre fra 1. Nå står du på −1.");
+    expect(screen.getByTestId("line-live").textContent).toBe("Du har gått 2 steg mot venstre fra 1. Nå står du på minus 1.");
+    expect(screen.getByTestId("line-sentence").textContent).toBe("Du har gått 2 steg mot venstre fra 1. Nå står du på −1.");
     expect(screen.getAllByTestId("number-line-hop")).toHaveLength(2);
 
     for (let i = 0; i < 3; i++) await user.click(screen.getByTestId("line-right"));
