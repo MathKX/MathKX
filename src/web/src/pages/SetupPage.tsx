@@ -7,6 +7,7 @@ import { Alert, Button, Checkbox, Paragraph } from "@digdir/designsystemet-react
 import type { ProfileSettingsDto, SetupOfferDto } from "../api/types";
 import { EmailSection } from "../components/EmailSection";
 import { amountOfWork } from "../components/ImportPrompt";
+import { FormFailure } from "../components/FormFailure";
 import { PageHeading } from "../components/PageHeading";
 import { PasswordField, isPasswordRule } from "../components/PasswordField";
 import { RecoveryCodes } from "../components/RecoveryCodes";
@@ -189,18 +190,10 @@ function ChoosePassword({ password, onPassword, again, onAgain, expired, onAccep
       {offer === null ? null : (
         <>
           <LearnerId lang={lang} learnerId={offer.learnerId} />
-          <div role="alert">
-            {newId ? (
-              <Alert data-color="warning" data-size="sm" data-testid="setup-new-id">
-                {translate(lang, newId === "id-taken" ? "profileErrors.id-taken" : "setup.offerExpired")}
-              </Alert>
-            ) : null}
-            {failure ? (
-              <Alert data-color="danger" data-size="sm" data-testid="setup-error">
-                {translate(lang, failure)}
-              </Alert>
-            ) : null}
-          </div>
+          <FormFailure color="warning" data-testid="setup-new-id">
+            {newId ? translate(lang, newId === "id-taken" ? "profileErrors.id-taken" : "setup.offerExpired") : null}
+          </FormFailure>
+          <FormFailure data-testid="setup-error">{failure ? translate(lang, failure) : null}</FormFailure>
           <form onSubmit={onSubmit} className="mkx-sign-in__form" noValidate>
             <Paragraph data-testid="setup-rules">{translate(lang, "setup.passwordRules")}</Paragraph>
             {/* So a password manager knows whose password this is. */}
@@ -340,14 +333,12 @@ function KeepDetails({ setupToken, learnerId, codes, onCreated, onExpired }: Pen
           data-testid="setup-saved"
         />
         <Checkbox label={translate(lang, "signIn.keep")} checked={keep} disabled={busy} onChange={(e) => setKeep(e.currentTarget.checked)} data-testid="setup-keep" />
-        <div role="alert">
-          {unsaved ? <span className="mkx-visually-hidden">{translate(lang, "setup.savedFirst")}</span> : null}
-          {failure ? (
-            <Alert data-color={unsure ? "warning" : "danger"} data-size="sm" data-testid="setup-error">
-              {translate(lang, failure)}
-            </Alert>
-          ) : null}
+        <div role="alert" className="mkx-visually-hidden">
+          {unsaved ? translate(lang, "setup.savedFirst") : null}
         </div>
+        <FormFailure color={unsure ? "warning" : "danger"} data-testid="setup-error">
+          {failure ? translate(lang, failure) : null}
+        </FormFailure>
         {unsure ? (
           <div className="mkx-setup__next">
             <Link to="/sign-in" className="mkx-inline-target" data-testid="setup-sign-in">

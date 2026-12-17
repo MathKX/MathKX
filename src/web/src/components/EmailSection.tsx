@@ -8,6 +8,7 @@ import type { ProfileSettingsDto } from "../api/types";
 import { translate, type Lang } from "../i18n";
 import { useStore } from "../state/store";
 import { EmailCodeField } from "./EmailCodeField";
+import { FormFailure } from "./FormFailure";
 import { FormField } from "./FormField";
 import { Said } from "./Said";
 
@@ -156,13 +157,7 @@ export function EmailSection({ lang, email, onChanged, setup }: EmailSectionProp
       <Paragraph>{translate(lang, "settings.emailWhat")}</Paragraph>
       <Paragraph>{translate(lang, "settings.emailWho")}</Paragraph>
       {said ? <Said data-testid="email-said">{translate(lang, said.text, said.email === undefined ? undefined : { email: said.email })}</Said> : null}
-      <div role="alert">
-        {failure ? (
-          <Alert data-color="danger" data-size="sm" data-testid="email-error">
-            {translate(lang, failure)}
-          </Alert>
-        ) : null}
-      </div>
+      <FormFailure data-testid="email-error">{failure ? translate(lang, failure) : null}</FormFailure>
       {email === "loading" ? (
         <Paragraph>{translate(lang, "lesson.loading")}</Paragraph>
       ) : email === "failed" ? (

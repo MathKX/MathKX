@@ -65,7 +65,7 @@
 
 The ID, the password, and the codes are only in the page's own state, never in the browser's storage or the address. A learner who is signed in already does not get setup: its address shows the lessons.
 
-Focus moves to each step's heading. Errors are announced in a live region (FR-038).
+Focus moves to each step's heading. Errors are announced in a live region, and take the focus: at the field when one is to blame, and otherwise at the message above the form (FR-038). The same holds for sign-in, recovery, and settings.
 
 ## Signed in (US2)
 

@@ -2,8 +2,9 @@
 // with "Keep me signed in on this device" starting from this browser's last choice. A wrong ID and a wrong password get
 // the same sentence. "I forgot my password or ID" leads to recovery.
 import { useState, type FormEvent } from "react";
-import { Alert, Button, Checkbox, Paragraph, Textfield } from "@digdir/designsystemet-react";
+import { Button, Checkbox, Paragraph, Textfield } from "@digdir/designsystemet-react";
 import { translate } from "../i18n";
+import { FormFailure } from "../components/FormFailure";
 import { PageHeading } from "../components/PageHeading";
 import { Link } from "../router";
 import { loadDevice, saveDevice } from "../state/storage";
@@ -23,6 +24,7 @@ export function SignInPage() {
     event.preventDefault();
     if (busy) return;
     setBusy(true);
+    setError(null);
     saveDevice({ keepSignedIn: keep });
     const failed = await signIn(learnerId, password, keep);
     setBusy(false);
@@ -34,12 +36,8 @@ export function SignInPage() {
   return (
     <section className="mkx-prose mkx-sign-in" data-testid="sign-in-page">
       <PageHeading>{translate(lang, "signIn.title")}</PageHeading>
-      <div role="alert" className="mkx-sign-in__error">
-        {errorText ? (
-          <Alert data-color="danger" data-size="sm" data-testid="sign-in-error">
-            {errorText}
-          </Alert>
-        ) : null}
+      <div className="mkx-sign-in__error">
+        <FormFailure data-testid="sign-in-error">{errorText}</FormFailure>
       </div>
       <form onSubmit={onSubmit} className="mkx-sign-in__form" noValidate>
         <Textfield

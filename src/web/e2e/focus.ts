@@ -1,5 +1,5 @@
 // Keyboard focus checks shared by the end-to-end specs (specs/004, moved here by specs/005 T032).
-import { expect, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 
 /**
  * Records each control's unfocused outline and shadow, so a focus indicator is told apart from a permanent
@@ -59,4 +59,19 @@ export async function tabTo(page: Page, testId: string, { backward = false }: { 
     }
   }
   throw new Error(`Tab never reached ${testId}`);
+}
+
+/** As `tabTo`, for a control without a test ID. */
+export async function tabToControl(page: Page, control: Locator) {
+  await expect(control).toBeVisible();
+  await expect(control).toBeEnabled();
+  await recordUnfocused(page);
+  for (let i = 0; i < 60; i++) {
+    await page.keyboard.press("Tab");
+    if (await control.evaluate((el) => el === document.activeElement)) {
+      expect((await focusShows(page)).visible, `${control.toString()} shows focus`).toBe(true);
+      return;
+    }
+  }
+  throw new Error(`Tab never reached ${control.toString()}`);
 }

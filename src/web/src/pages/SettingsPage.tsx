@@ -4,9 +4,11 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Alert, Button, Heading, Paragraph } from "@digdir/designsystemet-react";
 import type { ProfileSettingsDto } from "../api/types";
 import { EmailSection } from "../components/EmailSection";
+import { FormFailure } from "../components/FormFailure";
 import { PageHeading } from "../components/PageHeading";
 import { PasswordField, isPasswordRule } from "../components/PasswordField";
 import { RecoveryCodes } from "../components/RecoveryCodes";
+import { Said } from "../components/Said";
 import { formatDate, translate, type Lang } from "../i18n";
 import { Link, useRouter } from "../router";
 import { saveTextFile } from "../saveTextFile";
@@ -147,13 +149,7 @@ function PasswordSection({ lang, onChanged }: { lang: Lang; onChanged: () => Pro
       </Heading>
       <Paragraph>{translate(lang, "settings.passwordWhat")}</Paragraph>
       <Failure code={error} lang={lang} unanswered="settings.passwordUnanswered" testId="password-error" />
-      <div role="status" data-testid="password-status">
-        {changed ? (
-          <Alert data-color="success" data-size="sm">
-            {translate(lang, "settings.passwordChanged")}
-          </Alert>
-        ) : null}
-      </div>
+      <div data-testid="password-status">{changed ? <Said data-testid="password-said">{translate(lang, "settings.passwordChanged")}</Said> : null}</div>
       <form onSubmit={onSubmit} className="mkx-sign-in__form" noValidate>
         {/* So a password manager knows whose password this is, and changes the one it has. */}
         <input type="text" name="username" autoComplete="username" value={state.learnerId ?? ""} readOnly hidden />
@@ -348,13 +344,5 @@ function DeleteProfile({ lang, onKeep }: { lang: Lang; onKeep: () => void }) {
 /** What went wrong, unless it is said at a field. Without an answer, the change may have been made. */
 function Failure({ code, lang, unanswered, testId }: { code: string | null; lang: Lang; unanswered: string; testId: string }) {
   const text = code === null || code === "no-match" || isPasswordRule(code) ? null : code === "too-many-tries" || code === "csrf" ? `profileErrors.${code}` : unanswered;
-  return (
-    <div role="alert">
-      {text ? (
-        <Alert data-color="danger" data-size="sm" data-testid={testId}>
-          {translate(lang, text)}
-        </Alert>
-      ) : null}
-    </div>
-  );
+  return <FormFailure data-testid={testId}>{text ? translate(lang, text) : null}</FormFailure>;
 }
