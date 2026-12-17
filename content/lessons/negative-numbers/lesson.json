@@ -1,0 +1,39 @@
+{
+  "$schema": "../../../schemas/lesson.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "negative-numbers",
+  "version": 1,
+  "status": "draft",
+  "skills": [
+    "numbers.negative-numbers"
+  ],
+  "prerequisites": [
+    "numbers.addition-within-20"
+  ],
+  "relatedLessons": [
+    "adding-negative-numbers"
+  ],
+  "practice": [
+    {
+      "definition": "numbers.negative-numbers.subtract-to-below-zero",
+      "version": 1
+    },
+    {
+      "definition": "numbers.negative-numbers.add-from-below-zero",
+      "version": 1
+    },
+    {
+      "definition": "numbers.negative-numbers.subtract-from-below-zero",
+      "version": 1
+    }
+  ],
+  "visuals": [
+    "number-line-explorer",
+    "number-line-sum",
+    "number-line-difference"
+  ],
+  "translations": {
+    "nb": "nb.md",
+    "en": "en.md"
+  }
+}

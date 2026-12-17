@@ -369,6 +369,15 @@ public static class ContentLoader
                 throw new ContentLoadException(path, "a fixed a + ? = b needs integers a and b with a at least 0 and b at least a");
             }
 
+            // A fixed a + b or a − b with numbers that may be negative needs both numbers (specs/015).
+            if (definition.IsFixed
+                && validator.Form is QuestionForms.IntegerSum or QuestionForms.IntegerDifference
+                && definition.Instance?.Prompt is { } integers
+                && (!integers.ContainsKey("a") || !integers.TryGetValue("b", out var ib) || ib == 0))
+            {
+                throw new ContentLoadException(path, "a fixed a + b or a − b needs integers a and b with b not 0");
+            }
+
             if (definition.Generator is not null && !generators.ContainsKey(definition.Generator.Key))
             {
                 throw new ContentLoadException(path, $"generator {definition.Generator.Key} is not registered");

@@ -16,8 +16,9 @@ export interface Identity {
   seed?: string;
 }
 
-/** How a question asks for its answer (specs/009 FR-003, specs/010): a + b = ?, x + a = b, or ax = b. */
-export type QuestionForm = "addition" | "unknown-addend" | "unknown-factor" | "two-step" | "both-sides" | "missing-part";
+/** How a question asks for its answer (specs/009 FR-003, specs/010): a + b = ?, x + a = b, or ax = b. The integer
+ * forms ask a + b and a − b with numbers that may be negative (specs/015). */
+export type QuestionForm = "addition" | "unknown-addend" | "unknown-factor" | "two-step" | "both-sides" | "missing-part" | "integer-sum" | "integer-difference";
 
 export interface InstanceDto {
   identity: Identity;
@@ -111,6 +112,13 @@ export interface VisualStepsDto {
 export interface TenFrameExplorerDto {
   type: "ten-frame-explorer";
   states: { filled: number; partner: number }[];
+}
+
+/** The number-line explorer (specs/015): every place from left to right, and how far it is from the start. */
+export interface NumberLineExplorerDto {
+  type: "number-line-explorer";
+  start: number;
+  states: { position: number; steps: number; direction: "left" | "right" | "none" }[];
 }
 
 export type BalanceTilt = "balanced" | "left-down" | "right-down";
@@ -486,6 +494,7 @@ export interface PracticeApi extends SessionApi, AccountApi, RecordApi {
   getLessonContent(id: string, lang: string): Promise<LessonContentDto>;
   getVisualSteps(type: string, a: number, b: number): Promise<VisualStepsDto>;
   getTenFrameExplorer(): Promise<TenFrameExplorerDto>;
+  getNumberLineExplorer(start: number): Promise<NumberLineExplorerDto>;
   getBalanceExplorer(a: number, b: number): Promise<BalanceExplorerDto>;
   getSharingExplorer(a: number, b: number): Promise<SharingExplorerDto>;
   getTwoStepExplorer(a: number, c: number, b: number): Promise<TwoStepExplorerDto>;

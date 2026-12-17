@@ -1,0 +1,45 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.negative-numbers.subtract-to-below-zero",
+  "version": 1,
+  "skill": "numbers.negative-numbers",
+  "source": "generated",
+  "validator": {
+    "name": "integer-difference-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "integer-difference",
+    "version": 1,
+    "parameters": {
+      "first": {
+        "min": 0,
+        "max": 9
+      },
+      "second": {
+        "min": 1,
+        "max": 10
+      },
+      "result": {
+        "min": -10,
+        "max": -1
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "number-line"
+    ],
+    "explanation": [
+      "number-line"
+    ]
+  },
+  "misconceptionCodes": [
+    "diff.sign",
+    "diff.direction",
+    "diff.droppedSign",
+    "diff.offByOne",
+    "diff.generic"
+  ]
+}

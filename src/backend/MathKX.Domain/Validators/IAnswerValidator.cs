@@ -28,6 +28,12 @@ public static class QuestionForms
     /// <summary><c>a + ? = b</c>: the answer is the missing part, <c>b − a</c>; for a number bond to ten, b is 10 (specs/014).</summary>
     public const string MissingPart = "missing-part";
 
+    /// <summary><c>a + b = ?</c> where either number may be negative (specs/015); practice of positive sums keeps <see cref="Addition"/>.</summary>
+    public const string IntegerSum = "integer-sum";
+
+    /// <summary><c>a − b = ?</c> where either number may be negative (specs/015).</summary>
+    public const string IntegerDifference = "integer-difference";
+
     /// <summary>
     /// The third number of a fixed prompt: <c>c</c> for a two-step or a both-sides equation, and none for another form,
     /// whatever the prompt carries, so a stray <c>c</c> never turns a question into one the help cannot explain (PR 65
@@ -69,6 +75,8 @@ public sealed class ValidatorRegistry
         registry.Register(new TwoStepAnswerValidator());
         registry.Register(new BothSidesAnswerValidator());
         registry.Register(new MissingPartAnswerValidator());
+        registry.Register(IntegerPairAnswerValidator.Sum());
+        registry.Register(IntegerPairAnswerValidator.Difference());
         return registry;
     }
 

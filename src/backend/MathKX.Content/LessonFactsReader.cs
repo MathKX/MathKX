@@ -66,7 +66,7 @@ public static class LessonFactsReader
             {
                 type = value;
             }
-            else if (int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out var number))
+            else if (int.TryParse(value, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var number))
             {
                 values[name] = number;
             }

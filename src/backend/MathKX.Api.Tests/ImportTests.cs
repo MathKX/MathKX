@@ -36,6 +36,22 @@ public sealed class ImportTests(ProfilesApiFactory factory) : IClassFixture<Prof
     }
 
     [Fact]
+    public async Task A_number_with_a_minus_sign_keeps_the_guidance_it_got_at_the_time()
+    {
+        using var client = await SignedInAsync();
+        var (question, sum) = await client.QuestionAsync("d1", "22", 0);
+        JsonObject Guided(string id, string text) => new() { ["type"] = "input-guidance", ["submissionId"] = id, ["originalText"] = text, ["code"] = "invalid.notAnInteger" };
+        question["events"] = new JsonArray(Guided("s1", "−2"), Guided("s2", "–2"), Answer("s3", "−2", "incorrect"), Answer("s4", $"{sum}", "correct"));
+
+        Assert.Equal((1, 0), await ImportAsync(client, Guest(deliveries: [question])));
+
+        var events = Assert.Single(Items(await RecordAsync(client), "deliveries"))["events"]!.AsArray();
+        Assert.Equal(["input-guidance", "input-guidance", "submission", "submission"], events.Select(e => (string?)e!["type"]));
+        Assert.Equal(["invalid.notAnInteger", "invalid.notAnInteger"], events.Take(2).Select(e => (string?)e!["code"]));
+        Assert.Equal([null, null, "incorrect", "correct"], events.Select(e => (string?)e!["status"]));
+    }
+
+    [Fact]
     public async Task Whether_a_step_reveals_the_answer_is_the_services_own()
     {
         using var client = await SignedInAsync();

@@ -1,0 +1,27 @@
+{
+  "$schema": "../../schemas/skill.schema.json",
+  "schemaVersion": "0.1",
+  "id": "numbers.adding-negative-numbers",
+  "name": { "nb": "Pluss og minus med negative tall", "en": "Adding and subtracting negative numbers" },
+  "prerequisites": [
+    "numbers.negative-numbers"
+  ],
+  "ladder": [
+    {
+      "definition": "numbers.adding-negative-numbers.add-a-negative",
+      "version": 1,
+      "description": {
+        "nb": "Legg til et negativt tall, som i 5 + (−3).",
+        "en": "Add a negative number, as in 5 + (−3)."
+      }
+    },
+    {
+      "definition": "numbers.adding-negative-numbers.subtract-a-negative",
+      "version": 1,
+      "description": {
+        "nb": "Trekk fra et negativt tall, som i 4 − (−2).",
+        "en": "Subtract a negative number, as in 4 − (−2)."
+      }
+    }
+  ]
+}

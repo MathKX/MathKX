@@ -11,7 +11,8 @@ public sealed class ContentCatalogTests
     {
         var catalog = ContentLoader.Load(RepositoryContent.Root);
 
-        Assert.Equal(12, catalog.Skills.Count);
+        // Sizes come from the files themselves, so a new topic changes content only (specs/015).
+        Assert.Equal(Files("skills"), catalog.Skills.Count);
         Assert.True(catalog.Skills.ContainsKey("numbers.number-bonds-to-ten"));
         var addition = catalog.Skills["numbers.addition-within-20"];
         Assert.Equal(["numbers.number-bonds-to-ten"], addition.Prerequisites);
@@ -19,7 +20,7 @@ public sealed class ContentCatalogTests
         Assert.Equal(2, addition.Ladder!.Count);
         Assert.Equal("numbers.addition.within-10", addition.Ladder[0].Definition);
 
-        Assert.Equal(9, catalog.Definitions.Count);
+        Assert.Equal(Files("exercises/numbers") + Files("exercises/algebra"), catalog.Definitions.Count);
         Assert.True(catalog.Definitions.ContainsKey("numbers.addition.within-10@1"));
         Assert.True(catalog.Definitions.ContainsKey("algebra.one-step.within-10@1"));
         Assert.True(catalog.Definitions.ContainsKey("algebra.one-step.to-15@1"));
@@ -32,13 +33,13 @@ public sealed class ContentCatalogTests
 
         Assert.True(catalog.Definitions.ContainsKey("numbers.number-bonds.missing-part@1"));
 
-        Assert.Equal(6, catalog.Generators.Count);
-        Assert.Equal(6, catalog.Validators.Count);
-        Assert.Equal(8, catalog.Representations.Count);
-        Assert.Equal(7, catalog.VisualComponents.Count);
-        Assert.Equal(33, catalog.MisconceptionCodes.Count);
+        Assert.Equal(Entries("generators"), catalog.Generators.Count);
+        Assert.Equal(Entries("validators"), catalog.Validators.Count);
+        Assert.Equal(Entries("representations"), catalog.Representations.Count);
+        Assert.Equal(Entries("visual-components"), catalog.VisualComponents.Count);
+        Assert.Equal(Entries("misconception-codes"), catalog.MisconceptionCodes.Count);
 
-        Assert.Equal(["both-sides-equations", "number-bonds-to-ten", "one-step-equations", "two-step-equations"], catalog.Lessons.Keys.Order(StringComparer.Ordinal));
+        Assert.Equal(Directory.GetDirectories(Path.Combine(RepositoryContent.Root, "lessons")).Select(Path.GetFileName).Order(StringComparer.Ordinal), catalog.Lessons.Keys.Order(StringComparer.Ordinal));
         var lesson = catalog.Lessons["number-bonds-to-ten"];
         Assert.Equal(3, lesson.Practice.Count);
         Assert.Equal("Tiervenner – tall som blir 10", catalog.FrontMatter(lesson.Id, "nb").Title);
@@ -46,15 +47,17 @@ public sealed class ContentCatalogTests
         Assert.StartsWith("You will learn", catalog.FrontMatter(lesson.Id, "en").Objective, StringComparison.Ordinal);
     }
 
+    private static int Files(string folder) => Directory.GetFiles(Path.Combine(RepositoryContent.Root, folder), "*.json", SearchOption.AllDirectories).Length;
+
+    private static int Entries(string registry) =>
+        System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(Path.Combine(RepositoryContent.Root, "registry", $"{registry}.json")))!["entries"]!.AsArray().Count;
+
     [Fact]
     public void Loads_the_pilot_check()
     {
         var catalog = ContentLoader.Load(RepositoryContent.Root);
 
-        // The pilot addition check, one check per equation skill (specs/013), and the number bonds check (specs/014).
-        Assert.Equal(
-            ["algebra.both-sides.check@1", "algebra.one-step.check@1", "algebra.two-step.check@1", "numbers.addition.check-within-20@1", "numbers.number-bonds.check@1"],
-            catalog.Checks.Keys.Order(StringComparer.Ordinal));
+        Assert.Equal(Files("checks"), catalog.Checks.Count);
         var check = catalog.Checks["numbers.addition.check-within-20@1"];
         Assert.Equal("numbers.addition.check-within-20@1", check.Key);
         Assert.Equal("numbers.addition-within-20", check.Skill);
@@ -83,12 +86,10 @@ public sealed class ContentCatalogTests
 
         var catalog = ContentLoader.Load(temp.Root);
 
-        Assert.Equal(6, catalog.Checks.Count);
+        Assert.Equal(Files("checks") + 1, catalog.Checks.Count);
         var latest = Assert.Single(catalog.LatestChecks(), c => c.Id == "numbers.addition.check-within-20");
         Assert.Equal("numbers.addition.check-within-20@2", latest.Key);
-        Assert.Equal(
-            ["algebra.both-sides.check@1", "algebra.one-step.check@1", "algebra.two-step.check@1", "numbers.addition.check-within-20@1", "numbers.number-bonds.check@1"],
-            ContentLoader.Load(RepositoryContent.Root).LatestChecks().Select(c => c.Key).Order(StringComparer.Ordinal));
+        Assert.Equal(Files("checks"), catalog.LatestChecks().Count());
     }
 
     [Fact]
@@ -178,7 +179,7 @@ public sealed class ContentCatalogTests
         var catalogs = new ContentCatalog[32];
         Parallel.For(0, catalogs.Length, new ParallelOptions { MaxDegreeOfParallelism = Math.Max(4, Environment.ProcessorCount * 2) }, i => catalogs[i] = ContentLoader.Load(RepositoryContent.Root));
 
-        Assert.All(catalogs, catalog => Assert.Equal(9, catalog.Definitions.Count));
+        Assert.All(catalogs, catalog => Assert.Equal(Files("exercises/numbers") + Files("exercises/algebra"), catalog.Definitions.Count));
     }
 
     [Theory]

@@ -1,0 +1,35 @@
+{
+  "$schema": "../../schemas/skill.schema.json",
+  "schemaVersion": "0.1",
+  "id": "numbers.negative-numbers",
+  "name": { "nb": "Negative tall", "en": "Negative numbers" },
+  "prerequisites": [
+    "numbers.addition-within-20"
+  ],
+  "ladder": [
+    {
+      "definition": "numbers.negative-numbers.subtract-to-below-zero",
+      "version": 1,
+      "description": {
+        "nb": "Trekk fra og havne under null, som i 3 − 5.",
+        "en": "Subtract to below zero, as in 3 − 5."
+      }
+    },
+    {
+      "definition": "numbers.negative-numbers.add-from-below-zero",
+      "version": 1,
+      "description": {
+        "nb": "Start under null og legg til, som i −4 + 6.",
+        "en": "Start below zero and add, as in −4 + 6."
+      }
+    },
+    {
+      "definition": "numbers.negative-numbers.subtract-from-below-zero",
+      "version": 1,
+      "description": {
+        "nb": "Start under null og trekk fra, som i −3 − 2.",
+        "en": "Start below zero and subtract, as in −3 − 2."
+      }
+    }
+  ]
+}

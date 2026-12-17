@@ -14,6 +14,8 @@
 
 It asks for findings, not scores.
 
+**Added since, and not yet worked into the parts below (2026-12-17)**: negative numbers ([spec 015](../../../specs/015-negative-numbers/spec.md)), with the lessons [Negative numbers on the number line](https://mathkx.net/lessons/negative-numbers) and [Adding and subtracting negative numbers](https://mathkx.net/lessons/adding-negative-numbers), their practice, and their self-checks. DL-044 covers them, so the review does too.
+
 ## How to take part
 
 - **Time**: about two to three hours. Parts 1 and 4 matter most if time is short.

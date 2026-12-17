@@ -69,6 +69,8 @@ public static class FeedbackCodes
     public const string BondPart = "bond.part";
     public const string BondOffByOne = "bond.offByOne";
     public const string BondGeneric = "bond.generic";
+    public const string SumCorrect = "sum.correct";
+    public const string DifferenceCorrect = "diff.correct";
     public const string InvalidEmpty = "invalid.empty";
     public const string InvalidNotAnInteger = "invalid.notAnInteger";
 
@@ -89,25 +91,35 @@ public static class FeedbackCodes
 
     /// <summary>The codes <c>missing-part-answer@1</c> emits for a wrong answer (specs/014).</summary>
     public static readonly IReadOnlyList<string> BondMisconceptions = [BondTotal, BondAdded, BondPart, BondOffByOne, BondGeneric];
+
+    /// <summary>The codes <c>integer-sum-answer@1</c> emits for a wrong answer (specs/015).</summary>
+    public static readonly IReadOnlyList<string> SumMisconceptions = ["sum.sign", "sum.direction", "sum.droppedSign", "sum.offByOne", "sum.generic"];
+
+    /// <summary>The codes <c>integer-difference-answer@1</c> emits for a wrong answer (specs/015).</summary>
+    public static readonly IReadOnlyList<string> DifferenceMisconceptions = ["diff.sign", "diff.direction", "diff.droppedSign", "diff.offByOne", "diff.generic"];
 }
 
 /// <summary>What the learner submitted. Reading is input guidance, not a mathematical judgement.</summary>
 public sealed partial record ResponseArtifact(string Kind, string OriginalText, int? Value)
 {
-    [GeneratedRegex("^-?[0-9]+$")]
+    /// <summary>A hyphen, a minus sign (U+2212), or an en dash may stand before the digits (specs/015 FR-005).</summary>
+    [GeneratedRegex("^[-−–]?[0-9]+$")]
     private static partial Regex Integer();
 
     public static ResponseArtifact ReadInteger(string? text)
     {
         var original = text ?? string.Empty;
         var trimmed = original.Trim();
-        if (trimmed.Length > 0 && Integer().IsMatch(trimmed) && int.TryParse(trimmed, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var value))
+        if (trimmed.Length > 0 && Integer().IsMatch(trimmed) && int.TryParse(trimmed.Replace('−', '-').Replace('–', '-'), NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var value))
         {
             return new ResponseArtifact("integer", original, value);
         }
 
         return new ResponseArtifact("integer", original, null);
     }
+
+    /// <summary>Whether the text is a number only because a minus sign or an en dash is accepted, which it was not before specs/015.</summary>
+    public bool IsReadByItsSign => Value is not null && OriginalText.Trim()[0] is '−' or '–';
 
     public bool IsEmpty => OriginalText.Trim().Length == 0;
 }

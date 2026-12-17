@@ -16,7 +16,7 @@ public sealed record InstanceIdentity(string DefinitionId, int Version, Seed? Se
 /// and B are asked (specs/009 FR-003): <c>A + B = ?</c> for addition, <c>x + A = B</c> for an unknown addend,
 /// <c>Ax = B</c> for an unknown factor (specs/010), <c>Ax + C = B</c> for a two-step equation (specs/011), and
 /// <c>Ax + C = Dx + B</c> for an equation with x on both sides (specs/012), and <c>A + ? = B</c> for the missing part
-/// of a number bond (specs/014). Only the two-step and both-sides forms have a third number
+/// of a number bond (specs/014), and <c>A + B</c> or <c>A − B</c> with numbers that may be negative (specs/015). Only the two-step and both-sides forms have a third number
 /// <see cref="C"/>, and only the last a fourth <see cref="D"/>, the boxes on the right.
 /// </summary>
 public sealed record Instance(
@@ -39,8 +39,16 @@ public sealed record Instance(
         // One box on the right is written x, not 1x (specs/012 edge cases).
         QuestionForms.BothSides => string.Create(CultureInfo.InvariantCulture, $"{A}x + {C} = {(D == 1 ? "" : D)}x + {B}"),
         QuestionForms.MissingPart => string.Create(CultureInfo.InvariantCulture, $"{A} + ? = {B}"),
+        QuestionForms.IntegerSum => $"{Signed(A)} + {Bracketed(B)}",
+        QuestionForms.IntegerDifference => $"{Signed(A)} − {Bracketed(B)}",
         _ => string.Create(CultureInfo.InvariantCulture, $"{A} + {B}"),
     };
+
+    /// <summary>A number with a minus sign (U+2212) rather than a hyphen, as mathematics writes it.</summary>
+    public static string Signed(int n) => n.ToString(CultureInfo.InvariantCulture).Replace('-', '−');
+
+    /// <summary>A number after an operator: a negative one is in brackets, as in 4 − (−2).</summary>
+    public static string Bracketed(int n) => n < 0 ? $"({Signed(n)})" : Signed(n);
 }
 
 public sealed class UnknownDefinitionException(string key) : Exception($"Definition {key} is not defined.")

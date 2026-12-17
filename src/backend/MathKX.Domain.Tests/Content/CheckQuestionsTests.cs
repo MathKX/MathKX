@@ -100,6 +100,14 @@ public sealed class CheckQuestionsTests
         Assert.Equal(["7 + ? = 10", "4 + ? = 10", "9 + ? = 10", "2 + ? = 10"], Instances(Catalog, Catalog.Checks["numbers.number-bonds.check@1"]).Select(i => i.Prompt));
     }
 
+    [Theory]
+    [InlineData("numbers.negative-numbers.check@1", "2 − 4", "−5 + 7", "−6 + 3", "−5 − 2")]
+    [InlineData("numbers.adding-negative-numbers.check@1", "7 + (−4)", "−3 + (−4)", "1 − (−5)", "−4 − (−2)")]
+    public void The_negative_number_checks_resolve_to_the_reviewed_questions(string key, params string[] prompts)
+    {
+        Assert.Equal(prompts, Instances(Catalog, Catalog.Checks[key]).Select(i => i.Prompt)); // specs/015 FR-006
+    }
+
     [Fact]
     public void Two_seeds_that_give_the_same_question_are_caught()
     {

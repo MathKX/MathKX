@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
+using MathKX.Domain.Explanations;
 using MathKX.Domain.Instances;
 using MathKX.Domain.Validators;
 
@@ -53,7 +54,51 @@ public static partial class LessonDisclosure
             return ForMissingPart(facts, instance.A, instance.B);
         }
 
+        if (instance.Form is QuestionForms.IntegerSum or QuestionForms.IntegerDifference)
+        {
+            return ForIntegers(facts, instance.A, instance.B, instance.Form == QuestionForms.IntegerDifference);
+        }
+
         return ForSum(facts, instance.A, instance.B);
+    }
+
+    /// <summary>
+    /// <c>a + b</c> or <c>a − b</c> with numbers that may be negative (specs/015 FR-004): the calculation as written and
+    /// then its result, perhaps with steps between, as in <c>5 + (−3) = 5 − 3 = 2</c>, which shows the answer to both
+    /// calculations; a number-line visual for the same numbers; or an explorer that starts at <c>a</c>, which writes every
+    /// <c>a + n</c> and <c>a − n</c> with a positive n. A sum counts in either order, except on an explorer, which walks
+    /// from its start only.
+    /// </summary>
+    private static DisclosureDecision ForIntegers(LessonFacts facts, int a, int b, bool difference)
+    {
+        static string Written(int first, char operation, int second) =>
+            LessonFacts.Normalize($"{Instance.Signed(first)}{operation}{Instance.Bracketed(second)}");
+
+        var answer = difference ? a - b : a + b;
+        string[] calculations = difference ? [Written(a, '-', b)] : [Written(a, '+', b), Written(b, '+', a)];
+        var result = LessonFacts.Normalize(Instance.Signed(answer));
+        foreach (var expression in facts.Expressions)
+        {
+            var parts = expression.Normalized.Split('=');
+            var start = Array.FindIndex(parts, p => calculations.Contains(p, StringComparer.Ordinal));
+            if (start >= 0 && parts.Skip(start + 1).Contains(result, StringComparer.Ordinal))
+            {
+                return new DisclosureDecision(true, DisclosureSource.Expression);
+            }
+        }
+
+        foreach (var visual in facts.Visuals)
+        {
+            var shown = visual.Type == (difference ? "number-line-difference" : "number-line-sum")
+                ? visual.Attributes.TryGetValue("a", out var va) && visual.Attributes.TryGetValue("b", out var vb) && ((va, vb) == (a, b) || (!difference && (va, vb) == (b, a)))
+                : visual.Type == "number-line-explorer" && b > 0 && visual.Attributes.TryGetValue("start", out var from) && from == a && NumberLineExplorer.Supports(answer);
+            if (shown)
+            {
+                return new DisclosureDecision(true, DisclosureSource.Visual);
+            }
+        }
+
+        return DisclosureDecision.No;
     }
 
     /// <summary>

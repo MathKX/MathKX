@@ -107,6 +107,40 @@
         "bond.offByOne",
         "bond.generic"
       ]
+    },
+    {
+      "name": "integer-sum-answer",
+      "version": 1,
+      "form": "integer-sum",
+      "artifact": {
+        "type": "integer",
+        "min": -40,
+        "max": 40
+      },
+      "emits": [
+        "sum.sign",
+        "sum.direction",
+        "sum.droppedSign",
+        "sum.offByOne",
+        "sum.generic"
+      ]
+    },
+    {
+      "name": "integer-difference-answer",
+      "version": 1,
+      "form": "integer-difference",
+      "artifact": {
+        "type": "integer",
+        "min": -40,
+        "max": 40
+      },
+      "emits": [
+        "diff.sign",
+        "diff.direction",
+        "diff.droppedSign",
+        "diff.offByOne",
+        "diff.generic"
+      ]
     }
   ]
 }

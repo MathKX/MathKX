@@ -171,6 +171,41 @@ RELATIONS["missing-part-to-ten"] = {
   },
 };
 
+/**
+ * specs/015: a + b or a − b, where either number may be negative. a is the start, b the change, and the result the end.
+ * Adding or subtracting 0 moves nothing, so it is never a question.
+ */
+function integerRelation(sign, calculate) {
+  return {
+    derive({ a, b }) {
+      return { start: [a, a], change: [b, b], end: [calculate(a, b), calculate(a, b)] };
+    },
+    feasible(box) {
+      const { start, change, end } = box;
+      if (!start || !change || !end) return true;
+      // By intervals, never by listing pairs: the bounds may be any size, also after another rule has rejected them.
+      // The change is below zero or above it, and the results of each part are every integer between its extremes.
+      const parts = [[change[0], Math.min(change[1], -1)], [Math.max(change[0], 1), change[1]]].filter(([min, max]) => min <= max);
+      return start[0] <= start[1] && parts.some((part) => {
+        const results = part.flatMap((b) => [calculate(start[0], b), calculate(start[1], b)]);
+        return Math.max(Math.min(...results), end[0]) <= Math.min(Math.max(...results), end[1]);
+      });
+    },
+    infeasible(box) {
+      return `no first number within ${range(...box.start)} and second number within ${range(...box.change)}, other than 0, give a result within ${range(...box.end)}`;
+    },
+    unsolvable({ a, b }) {
+      for (const [name, value] of [["a", a], ["b", b]]) {
+        if (!Number.isInteger(value)) return `a ${sign} b needs ${name} as an integer`;
+      }
+      if (b === 0) return `a ${sign} b needs b other than 0, because ${a} ${sign} 0 moves nothing`;
+      return undefined;
+    },
+  };
+}
+RELATIONS["integer-sum"] = integerRelation("+", (a, b) => a + b);
+RELATIONS["integer-difference"] = integerRelation("−", (a, b) => a - b);
+
 export const PILOT_RELATION = "sum-of-two-operands";
 
 
@@ -182,6 +217,8 @@ export const FORM_RELATIONS = {
   "two-step": "two-step",
   "both-sides": "both-sides",
   "missing-part": "missing-part-to-ten",
+  "integer-sum": "integer-sum",
+  "integer-difference": "integer-difference",
 };
 
 const isInteger = (v) => Number.isInteger(v);

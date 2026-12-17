@@ -5,6 +5,7 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
+import { feasible } from "./lib/quantities.mjs";
 
 const repoRoot = fileURLToPath(new URL("../", import.meta.url));
 const validator = path.join(repoRoot, "tools/validate-content.mjs");
@@ -290,13 +291,13 @@ test("skips the lesson template folder", async (t) => {
 test("rejects a duplicate registry name", async (t) => {
   const f = await fixture(t);
   await f.registry("generators", (r) => r.entries.push(structuredClone(r.entries[0])));
-  expectFailure(f.run(), /content\/registry\/generators\.json entries\[6\]: duplicate name addition-pair@1/);
+  expectFailure(f.run(), /content\/registry\/generators\.json entries\[\d+\]: duplicate name addition-pair@1/);
 });
 
 test("rejects a misconception code naming an unknown validator", async (t) => {
   const f = await fixture(t);
   await f.registry("misconception-codes", (r) => { r.entries[0].validator = "nope"; });
-  expectFailure(f.run(), /misconception-codes\.json entries\[0\]\.validator: nope is not a registered validator \(one of: integer-answer, equation-answer, factor-answer, two-step-answer, both-sides-answer, missing-part-answer\)/);
+  expectFailure(f.run(), /misconception-codes\.json entries\[0\]\.validator: nope is not a registered validator \(one of: integer-answer, equation-answer, .+\)/);
 });
 
 test("rejects a visual component naming an unknown representation", async (t) => {
@@ -329,7 +330,7 @@ test("rejects an unregistered generator version", async (t) => {
   const f = await fixture(t);
   await f.pilot();
   await f.definition("addition-within-10", generated({ generator: { version: 2 } }));
-  expectFailure(f.run(), /addition-within-10\.json generator: addition-pair@2 is not registered \(one of: addition-pair@1, unknown-addend@1, unknown-factor@1, two-step@1, both-sides@1, missing-part-to-ten@1\)/);
+  expectFailure(f.run(), /addition-within-10\.json generator: addition-pair@2 is not registered \(one of: addition-pair@1, unknown-addend@1, .+\)/);
 });
 
 test("rejects a parameter outside the generator's domain", async (t) => {
@@ -634,8 +635,8 @@ test("rejects unregistered representations and validators", async (t) => {
   await f.pilot();
   await f.definition("addition-within-10", { ...baseWithin10, representations: { help: ["nope"], explanation: ["groups"] }, validator: { name: "nonexistent", version: 1 } });
   expectFailure(f.run(),
-    /representations\.help\[0\]: nope is not a registered representation \(one of: groups, make-ten, ten-frame-explorer, balance, balance-sharing, balance-two-step, balance-both-sides, ten-frame\)/,
-    /validator: nonexistent@1 is not registered \(one of: integer-answer@1, equation-answer@1, factor-answer@1, two-step-answer@1, both-sides-answer@1, missing-part-answer@1\)/);
+    /representations\.help\[0\]: nope is not a registered representation \(one of: groups, make-ten, .+\)/,
+    /validator: nonexistent@1 is not registered \(one of: integer-answer@1, equation-answer@1, .+\)/);
 });
 
 test("rejects fixed validation data that does not fit the validator's artifact", async (t) => {
@@ -773,7 +774,7 @@ test("rejects unknown directives, unregistered components, and unlisted visual t
   });
   expectFailure(f.run(),
     /en\.md:\d+ directive: unknown directive note \(one of: visual, example, practice\)/,
-    /en\.md:\d+ directive visual\{type="nope"\}: unregistered visual component nope \(one of: ten-frame-explorer, groups, make-ten, balance-explorer, balance-sharing-explorer, balance-two-step-explorer, balance-both-sides-explorer\)/,
+    /en\.md:\d+ directive visual\{type="nope"\}: unregistered visual component nope \(one of: ten-frame-explorer, groups, make-ten, .+\)/,
     /en\.md:\d+ directive visual\{type="make-ten"\}: type make-ten is not listed in lesson\.json visuals/);
 });
 
@@ -821,6 +822,24 @@ test("checks that a two-step explorer's equation has a whole solution from 1 to 
     /balance-two-step-explorer needs b − c to be a times a whole number from 1 to 5, but 2x \+ 1 = 13 gives x = 12\/2/,
   );
   assert.doesNotMatch(result.output, /2x \+ 3 = 11/);
+});
+
+test("checks a number-line visual against its own operation (specs/015)", async (t) => {
+  const f = await fixture(t);
+  await f.pilot();
+  const lines = '\n:::visual{type="number-line-sum" a="8" b="5"}\n:::\n\n:::visual{type="number-line-difference" a="8" b="5"}\n:::\n\n:::visual{type="number-line-difference" a="4" b="0"}\n:::\n';
+  await f.lesson("my-lesson", {
+    json: { visuals: ["ten-frame-explorer", "make-ten", "number-line-sum", "number-line-difference"] },
+    en: EN + lines,
+    nb: NB + lines,
+  });
+  const result = f.run();
+  expectFailure(
+    result,
+    /directive visual\{type="number-line-sum"\}: number-line supports end -10–10 but a=8 b=5 gives end 13/,
+    /directive visual\{type="number-line-difference"\}: a − b needs b other than 0, because 4 − 0 moves nothing/,
+  );
+  assert.doesNotMatch(result.output, /gives end 3/);
 });
 
 test("checks that a both-sides explorer leaves 2 or 3 boxes and has a whole solution from 1 to 5 (specs/012)", async (t) => {
@@ -1091,7 +1110,7 @@ test("accepts a directive inside a list item and a longer closing fence", async 
 test("passes the repository's own content and counts its checks", () => {
   const result = spawnSync(process.execPath, [validator], { encoding: "utf8", timeout: 30000 });
   assert.ifError(result.error);
-  expectPass({ status: result.status, output: result.stdout + result.stderr }, /Content validation passed: .*\d+ definition\(s\), 5 check\(s\), /);
+  expectPass({ status: result.status, output: result.stdout + result.stderr }, /Content validation passed: .*\d+ definition\(s\), \d+ check\(s\), /);
 });
 
 // ---------------------------------------------------------------------------------------------
@@ -1133,6 +1152,72 @@ test("rejects the ten-frame as help for an addition question", async (t) => {
   await f.pilot();
   await f.definition("addition-within-10", { ...baseWithin10, representations: { help: ["ten-frame"], explanation: ["groups"] } });
   expectFailure(f.run(), /representations\.help\[0\]: ten-frame draws missing-part questions, but integer-answer@1 judges addition questions/);
+});
+
+// ---------------------------------------------------------------------------------------------
+// Adding and subtracting with negative numbers (specs/015)
+
+const baseAddNegative = await json("content/exercises/numbers/add-a-negative.json");
+
+async function addNegative(f, mutate = (d) => d) {
+  await f.skill("numbers.adding-negative-numbers", [], "numbers.adding-negative-numbers.json", {
+    ladder: [{ definition: "numbers.adding-negative-numbers.add-a-negative", version: 1, description: { nb: "Legg til et negativt tall.", en: "Add a negative number." } }],
+  });
+  await f.definition("add-a-negative", mutate(structuredClone(baseAddNegative)));
+}
+
+const withParameters = (parameters) => (d) => ({ ...d, generator: { ...d.generator, parameters: { ...d.generator.parameters, ...parameters } } });
+const fixedAs = (prompt, answer) => (d) => ({ ...d, source: "fixed", generator: undefined, instance: { prompt, validation: { answer } } });
+
+test("accepts a sum with negative numbers and the number line as help", async (t) => {
+  const f = await fixture(t);
+  await addNegative(f);
+  expectPass(f.run());
+});
+
+test("rejects negative-number bounds that admit no question", async (t) => {
+  const f = await fixture(t);
+  await addNegative(f, withParameters({ second: { min: 0, max: 0 } }));
+  expectFailure(f.run(), /generator\.parameters: no first number within -6–9 and second number within 0–0, other than 0, give a result within -10–8/);
+});
+
+test("rejects enormous negative-number bounds without listing the pairs", { timeout: 20_000 }, async (t) => {
+  const f = await fixture(t);
+  await addNegative(f, withParameters({ first: { min: 0, max: 2_000_000_000 }, second: { min: 1, max: 2_000_000_000 }, result: { min: -5, max: -1 } }));
+  expectFailure(f.run(), /generator\.parameters: no first number within 0–2000000000 and second number within 1–2000000000, other than 0, give a result within -5–-1/);
+});
+
+test("finds the same questions by intervals as by listing every pair", () => {
+  const bounds = [];
+  for (let min = -3; min <= 3; min++) for (let max = min; max <= 3; max++) bounds.push([min, max]);
+  for (const [relation, sign] of [["integer-sum", 1], ["integer-difference", -1]]) {
+    for (const start of bounds) for (const change of bounds) for (const end of [[-9, -5], [-4, -4], [-1, 0], [0, 0], [2, 3], [6, 9]]) {
+      let listed = false;
+      for (let a = start[0]; a <= start[1]; a++) for (let b = change[0]; b <= change[1]; b++) listed ||= b !== 0 && a + sign * b >= end[0] && a + sign * b <= end[1];
+      assert.equal(feasible(relation, { start, change, end }), listed, JSON.stringify({ relation, start, change, end }));
+    }
+  }
+});
+
+test("rejects a result the number line cannot show", async (t) => {
+  const f = await fixture(t);
+  await addNegative(f, withParameters({ result: { min: -12, max: 8 } }));
+  expectFailure(f.run(), /number-line supports end -10–10 but the definition allows end -12–8/);
+});
+
+test("rejects a fixed sum that adds nothing or leaves the number line", async (t) => {
+  const f = await fixture(t);
+  await addNegative(f, fixedAs({ a: 5, b: 0 }, 5));
+  expectFailure(f.run(), /a \+ b needs b other than 0, because 5 \+ 0 moves nothing/);
+  const g = await fixture(t);
+  await addNegative(g, fixedAs({ a: -5, b: -6 }, -11));
+  expectFailure(g.run(), /number-line supports end -10–10 but the task has end -11/);
+});
+
+test("rejects a validator of the other operation", async (t) => {
+  const f = await fixture(t);
+  await addNegative(f, (d) => ({ ...d, validator: { name: "integer-difference-answer", version: 1 }, misconceptionCodes: ["diff.sign"] }));
+  expectFailure(f.run(), /integer-difference-answer@1 judges integer-difference questions, but integer-sum@1 generates integer-sum/);
 });
 
 test("dispatches a check file to the self-check schema and reports its violations with the path", async (t) => {

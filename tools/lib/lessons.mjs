@@ -6,7 +6,7 @@ import { range } from "./diagnostics.mjs";
 import { parseLessonMarkdown, BEFORE_FIRST_HEADING } from "./markdown.mjs";
 import { normalize } from "./notation.mjs";
 import { comparePair } from "./pairing.mjs";
-import { containment, pointBox } from "./quantities.mjs";
+import { FORM_RELATIONS, RELATIONS, containment, pointBox } from "./quantities.mjs";
 import { listKeys, versioned } from "./registry.mjs";
 import { missingSkillOptions } from "./skills.mjs";
 
@@ -247,7 +247,10 @@ function checkVisual(d, { error, data, registries }) {
     const keys = Object.keys(values).sort().join(",");
     if (!representation) return; // reported by the registry check
     if (keys !== "a,b") { error(`no quantity mapping for component ${type} in the pilot`, { ...at, field, expected: "attributes a and b (per-component derivation is a deferred extension)" }); return; }
-    for (const v of containment(representation.supports, pointBox(values))) {
+    const relation = FORM_RELATIONS[component.form ?? "addition"];
+    const unsolvable = RELATIONS[relation].unsolvable?.(values);
+    if (unsolvable) { error(unsolvable, { ...at, field }); return; }
+    for (const v of containment(representation.supports, pointBox(values, relation))) {
       if (!v.actual) error(`${component.representation} needs quantity ${v.quantity}, which a and b do not determine`, { ...at, field });
       else error(`${component.representation} supports ${v.quantity} ${range(...v.supports)} but a=${values.a} b=${values.b} gives ${v.quantity} ${v.actual[0]}`, { ...at, field });
     }

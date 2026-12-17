@@ -68,7 +68,8 @@ public sealed record RepresentationEntry(
 
 public sealed record AttributeSpec(string Type, int? Min, int? Max, bool? Required);
 
-public sealed record VisualComponentEntry(string Type, IReadOnlyDictionary<string, AttributeSpec> Attributes, string? Representation);
+/// <summary>A registered visual component; <see cref="Form"/> is the question form its <c>a</c> and <c>b</c> make, addition when absent (specs/015).</summary>
+public sealed record VisualComponentEntry(string Type, IReadOnlyDictionary<string, AttributeSpec> Attributes, string? Representation, string? Form = null);
 
 public sealed record MisconceptionCodeEntry(string Code, string Validator);
 

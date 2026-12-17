@@ -6,6 +6,7 @@ import { translate, translateCode, type Lang } from "../i18n";
 import { Groups, type GroupsState } from "./math/Counters";
 import { MakeTen, type MakeTenState } from "./math/MakeTen";
 import { TenFrame, type Cell } from "./math/TenFrame";
+import { NumberLineStep, type NumberLineState } from "./math/NumberLine";
 import { BalanceScale, SharingScale } from "./math/BalanceScale";
 import { describeSharing } from "./math/SharingExplorer";
 import { describeTwoStep } from "./math/TwoStepExplorer";
@@ -33,7 +34,9 @@ export function StepPanel({ kind, instance, steps, currentIndex, lang, onNext }:
       aria-label={translate(lang, kind === "help" ? "a11y.helpRegion" : "a11y.explanationRegion")}
       data-testid={`${kind}-panel`}
     >
-      {representation === "balance-both-sides" ? (
+      {representation === "number-line" ? (
+        <NumberLineStep a={instance.a} state={visual as NumberLineState} lang={lang} />
+      ) : representation === "balance-both-sides" ? (
         <BothSidesStep a={instance.a} b={instance.b} c={instance.c ?? 0} d={instance.d ?? 0} state={visual as BothSidesStepState} lang={lang} />
       ) : representation === "balance-two-step" ? (
         <TwoStepStep a={instance.a} b={instance.b} c={instance.c ?? 0} state={visual as TwoStepStepState} lang={lang} />

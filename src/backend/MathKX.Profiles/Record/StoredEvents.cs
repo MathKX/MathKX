@@ -25,10 +25,19 @@ internal static class StoredEvents
 
     private static readonly HashSet<string> ChallengeOutcomes = new(StringComparer.Ordinal) { "requested", "applied", "cleared", "unavailable" };
 
-    /// <summary>A submission, or input guidance when the text is no number.</summary>
-    public static JudgedAnswer Judge(ValidatorRegistry validators, Instance instance, string submissionId, string originalText, string writeId)
+    /// <summary>
+    /// A submission, or input guidance when the text is no number. <paramref name="hadGuidance"/>: the learner got input
+    /// guidance for this text at the time. A number with a minus sign or an en dash, which was no number before specs/015,
+    /// then stays guidance, so an earlier record does not gain a wrong answer.
+    /// </summary>
+    public static JudgedAnswer Judge(ValidatorRegistry validators, Instance instance, string submissionId, string originalText, string writeId, bool hadGuidance = false)
     {
         var artifact = ResponseArtifact.ReadInteger(originalText);
+        if (hadGuidance && artifact.IsReadByItsSign)
+        {
+            artifact = artifact with { Value = null };
+        }
+
         var result = validators.Get(instance.Validator).Validate(instance, artifact);
         var response = ResponseOf(result, submissionId);
         var guidance = result.Status == ValidationStatus.InvalidResponse;
