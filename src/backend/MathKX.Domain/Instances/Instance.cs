@@ -84,6 +84,8 @@ public sealed record Instance(
         QuestionForms.Round => string.Create(CultureInfo.InvariantCulture, $"round({A}, {B})"),
         // specs/027: the digit C of A, standing in the place B.
         // specs/028: the length A in the unit B, written in the unit C.
+        // specs/029: the time A in the unit B, written in the unit C.
+        QuestionForms.TimeUnit => string.Create(CultureInfo.InvariantCulture, $"time({A}, {B}, {C})"),
         QuestionForms.LengthUnit => string.Create(CultureInfo.InvariantCulture, $"length({A}, {B}, {C})"),
         QuestionForms.PlaceValue => string.Create(CultureInfo.InvariantCulture, $"place({C}, {A}, {B})"),
         _ => string.Create(CultureInfo.InvariantCulture, $"{A} + {B}"),

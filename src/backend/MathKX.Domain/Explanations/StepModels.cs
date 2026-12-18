@@ -204,6 +204,11 @@ public static class StepModels
         "explain.unitLadder.up",
         "explain.unitLadder.times",
         "explain.unitLadder.divided",
+        "explain.timeLadder.find",
+        "explain.timeLadder.down",
+        "explain.timeLadder.up",
+        "explain.timeLadder.times",
+        "explain.timeLadder.divided",
         "explain.roundingLine.between",
         "explain.roundingLine.half",
         "explain.roundingLine.down",
@@ -212,7 +217,7 @@ public static class StepModels
     ];
 
     /// <summary>The representations that read a third number without a fourth: one of them alone would explain another question.</summary>
-    private static readonly HashSet<string> ReadThird = new(StringComparer.Ordinal) { "balance-two-step", "fraction-cut", "fraction-parts", "part-bar", "inverse-steps", "order-steps", "place-table", "unit-ladder" };
+    private static readonly HashSet<string> ReadThird = new(StringComparer.Ordinal) { "balance-two-step", "fraction-cut", "fraction-parts", "part-bar", "inverse-steps", "order-steps", "place-table", "unit-ladder", "time-ladder" };
 
     public static bool TryParseKind(string? text, out StepKind kind)
     {
@@ -303,6 +308,7 @@ public static class StepModels
             ("sign-pattern", _) when c is null && form == QuestionForms.SignedProduct && SignedArithmetic.ProductSupports(a, b) => SignPattern(a, b),
             ("sign-rule", _) when c is null && form == QuestionForms.SignedQuotient && SignedArithmetic.QuotientSupports(a, b) => SignRule(a, b),
             ("inverse-steps", _) when form == QuestionForms.SignedEquation && c is int added && SignedEquation.Supports(a, added, b) => InverseSteps(a, added, b),
+            ("time-ladder", _) when form == QuestionForms.TimeUnit && c is int timeUnit && TimeUnits.Supports(a, b, timeUnit) => TimeLadder(a, b, timeUnit),
             ("unit-ladder", _) when form == QuestionForms.LengthUnit && c is int unit && LengthUnits.Supports(a, b, unit) => UnitLadder(a, b, unit),
             ("place-table", _) when form == QuestionForms.PlaceValue && PlaceValue.Supports(a, b) && (c is null || c == PlaceValue.Digit(a, b)) => PlaceTable(a, b),
             ("rounding-line", _) when c is null && form == QuestionForms.Round && Rounding.Supports(a, b) => RoundingLine(a, b),
@@ -338,6 +344,29 @@ public static class StepModels
             _ => new StepText("explain.orderSteps.solvedTimes", V(("c", c), ("p", first), ("x", x))),
         };
         return [new(false, V(("first", first)), opening), new(true, V(("first", first), ("x", x)), closing)];
+    }
+
+    /// <summary>
+    /// Units of time (specs/029 FR-003): the ladder day, hour, minute, second with the unit asked from (<c>from</c>,
+    /// <c>b</c>) and the one asked for (<c>to</c>, <c>c</c>), then the factor between them and which way, then, on the last
+    /// step only, the time in the new unit, <c>x</c>. The texts name the units by language-neutral names, <c>s</c>,
+    /// <c>min</c>, <c>h</c>, and <c>d</c>, which the app writes as words in the learner's language.
+    /// </summary>
+    private static List<Raw> TimeLadder(int a, int b, int c)
+    {
+        var units = TimeUnits.Ladder.ToArray();
+        // The size of each step on the ladder, from the top: 24, 60, 60. The app writes them and computes nothing.
+        var edges = units.Zip(units.Skip(1), (unit, next) => unit / next).ToArray();
+        var factor = TimeUnits.Factor(b, c);
+        var down = b > c;
+        var x = TimeUnits.Answer(a, b, c);
+        var (from, to) = (TimeUnits.Name(b), TimeUnits.Name(c));
+        return
+        [
+            new(false, V(("units", units), ("edges", edges), ("from", b), ("to", c)), new StepText("explain.timeLadder.find", V(("from", from), ("to", to)))),
+            new(false, V(("units", units), ("edges", edges), ("from", b), ("to", c), ("factor", factor)), new StepText(down ? "explain.timeLadder.down" : "explain.timeLadder.up", V(("from", from), ("to", to), ("factor", factor)))),
+            new(true, V(("units", units), ("edges", edges), ("from", b), ("to", c), ("factor", factor), ("x", x)), new StepText(down ? "explain.timeLadder.times" : "explain.timeLadder.divided", V(("a", a), ("from", from), ("to", to), ("factor", factor), ("x", x)))),
+        ];
     }
 
     /// <summary>

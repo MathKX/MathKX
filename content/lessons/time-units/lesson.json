@@ -1,0 +1,38 @@
+{
+  "$schema": "../../../schemas/lesson.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "time-units",
+  "version": 1,
+  "status": "draft",
+  "skills": [
+    "geometry.time-units"
+  ],
+  "prerequisites": [
+    "numbers.multiplication-tables",
+    "numbers.division"
+  ],
+  "relatedLessons": [
+    "length-units"
+  ],
+  "practice": [
+    {
+      "definition": "geometry.time-units.time-to-smaller",
+      "version": 1
+    },
+    {
+      "definition": "geometry.time-units.time-to-larger",
+      "version": 1
+    },
+    {
+      "definition": "geometry.time-units.time-both-ways",
+      "version": 1
+    }
+  ],
+  "visuals": [
+    "time-unit"
+  ],
+  "translations": {
+    "nb": "nb.md",
+    "en": "en.md"
+  }
+}

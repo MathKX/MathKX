@@ -121,6 +121,24 @@ public sealed class SignedGenerator : IGenerator
         where LengthUnits.Supports(a, up ? little : big, up ? big : little)
         select new Operands(a, up ? little : big, up ? big : little));
 
+    /// <summary>
+    /// Units of time (specs/029): <c>time-unit@1</c>, with the parameters <c>direction</c> (0 down the ladder to the smaller
+    /// unit, 1 up to the larger), <c>large</c>, the larger unit (1 a minute, 2 an hour, 3 a day) over the one below it, and
+    /// <c>amount</c>, the time in the larger unit, enumerated in that order. <c>a</c> is the time in the unit <c>b</c>
+    /// asked from, <c>c</c> the unit asked for.
+    /// </summary>
+    public static SignedGenerator TimeUnit() => new(QuestionForms.TimeUnit, [("direction", 1), ("large", 3), ("amount", TimeUnits.MaxAmount)], given =>
+        from direction in Range(given.Parameters["direction"])
+        from large in Range(given.Parameters["large"])
+        from amount in Range(given.Parameters["amount"])
+        let big = TimeUnits.Unit(large)
+        where big > 1 && direction is 0 or 1
+        let little = TimeUnits.Unit(large - 1) is > 0 and var below ? below : 1
+        let up = direction == 1
+        let a = up ? amount * (big / little) : amount
+        where TimeUnits.Supports(a, up ? little : big, up ? big : little)
+        select new Operands(a, up ? little : big, up ? big : little));
+
     public static SignedGenerator PlaceValue() => new(QuestionForms.PlaceValue, [("number", Explanations.PlaceValue.MaxNumber), ("digits", 3)], given =>
         from digits in Range(given.Parameters["digits"])
         from a in Range(given.Parameters["number"])

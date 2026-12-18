@@ -88,6 +88,13 @@ public sealed class SignedAnswerValidator : IAnswerValidator
     public static SignedAnswerValidator LengthUnit() => new(QuestionForms.LengthUnit, "length", q => q.C is int c && LengthUnits.Supports(q.A, q.B, c) ? LengthUnits.Answer(q.A, q.B, c) : null, (q, v, _) =>
         LengthUnits.Slip(q.A, q.B, q.C!.Value, v));
 
+    /// <summary>
+    /// Units of time (specs/029): <c>time-unit-answer@1</c>. A wrong answer is the number unchanged, the other way round,
+    /// or the right way with 100 or 10.
+    /// </summary>
+    public static SignedAnswerValidator TimeUnit() => new(QuestionForms.TimeUnit, "time", q => q.C is int c && TimeUnits.Supports(q.A, q.B, c) ? TimeUnits.Answer(q.A, q.B, c) : null, (q, v, _) =>
+        TimeUnits.Slip(q.A, q.B, q.C!.Value, v));
+
     public static SignedAnswerValidator PlaceValue() => new(QuestionForms.PlaceValue, "place", q => Explanations.PlaceValue.Supports(q.A, q.B) ? Explanations.PlaceValue.Answer(q.A, q.B) : null, (q, v, _) =>
         Explanations.PlaceValue.Slip(q.A, q.B, v));
 

@@ -255,7 +255,12 @@
     "length.same",
     "length.wrongWay",
     "length.factor",
-    "length.generic"
+    "length.generic",
+    "time.correct",
+    "time.same",
+    "time.wrongWay",
+    "time.decimal",
+    "time.generic"
   ],
   "status": [
     "correct",
@@ -455,6 +460,11 @@
     "explain.unitLadder.down",
     "explain.unitLadder.up",
     "explain.unitLadder.times",
-    "explain.unitLadder.divided"
+    "explain.unitLadder.divided",
+    "explain.timeLadder.find",
+    "explain.timeLadder.down",
+    "explain.timeLadder.up",
+    "explain.timeLadder.times",
+    "explain.timeLadder.divided"
   ]
 }

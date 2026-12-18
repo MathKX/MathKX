@@ -857,6 +857,50 @@ RELATIONS["length-unit"] = {
   },
 };
 
+/**
+ * specs/029: the time a in the unit b, written in the unit c. Units are seconds: a second 1, a minute 60, an hour 3600,
+ * and a day 86400. The two units stand next to each other, the generator's large (1 a minute, 2 an hour, 3 a day) over
+ * the one below it, and the time is whole in both and from 2 to 100 in the larger, the generator's amount.
+ */
+const TIME_LADDER = [1, 60, 3600, 86400];
+const timeSupports = (a, b, c) => {
+  const [i, j] = [TIME_LADDER.indexOf(b), TIME_LADDER.indexOf(c)];
+  if (!Number.isInteger(a) || i < 0 || j < 0 || Math.abs(i - j) !== 1 || a < 1) return false;
+  const factor = b > c ? b / c : c / b;
+  const amount = b > c ? a : a / factor;
+  return (b > c || a % factor === 0) && amount >= 2 && amount <= 100;
+};
+const timePool = ({ direction = [0, 1], large = [1, 3], amount = [2, 100] }) => {
+  let size = 0;
+  for (let d = Math.max(direction[0], 0); d <= Math.min(direction[1], 1); d++)
+    for (let l = Math.max(large[0], 1); l <= Math.min(large[1], 3); l++)
+      for (let n = Math.max(amount[0], 2); n <= Math.min(amount[1], 100); n++) size++;
+  return size;
+};
+RELATIONS["time-unit"] = {
+  derive({ a, b, c }) {
+    const [i, j] = [TIME_LADDER.indexOf(b), TIME_LADDER.indexOf(c)];
+    if (i < 0 || j < 0 || Math.abs(i - j) !== 1) return {};
+    const down = b > c;
+    const large = Math.max(i, j);
+    const amount = down ? a : a / (c / b);
+    return { direction: [down ? 0 : 1, down ? 0 : 1], large: [large, large], amount: [amount, amount] };
+  },
+  feasible(box) {
+    return timePool(box) > 0;
+  },
+  infeasible(box) {
+    return `no ${signedBounds(box, ["direction", "large", "amount"])} give two units of time next to each other, large 1 to 3, with a time from 2 to 100 in the larger unit`;
+  },
+  // A visual and a fixed question both give the three numbers.
+  unsolvable({ a, b, c }) {
+    const missing = integers("a question on units of time", { a, b, c });
+    if (missing) return missing;
+    if (timeSupports(a, b, c)) return undefined;
+    return `a question on units of time needs units b and c of 1, 60, 3600, or 86400 seconds, next to each other, and a time a that is whole in both and from 2 to 100 in the larger, but a is ${a}, b is ${b}, and c is ${c}`;
+  },
+};
+
 export const FORM_LIMITS = {
   "grid-perimeter": { width: [1, 10], height: [1, 10] },
   "grid-area": { width: [1, 10], height: [1, 10] },
@@ -892,6 +936,8 @@ export const FORM_LIMITS = {
   "place-value": { number: [10, 9999], digits: [1, 3] },
   // specs/028: two units 10, 100, or 1000 apart, and at most 1000 of the larger.
   "length-unit": { direction: [0, 1], large: [0, 6], small: [0, 6], amount: [1, 1000] },
+  // specs/029: two units of time next to each other, and from 2 to 100 of the larger.
+  "time-unit": { direction: [0, 1], large: [1, 3], amount: [2, 100] },
   // specs/022: every bar has 2 to 12 parts.
   "unlike-fraction-sum": { first: PARTS, second: PARTS },
   "unlike-fraction-difference": { first: PARTS, second: PARTS },
@@ -944,6 +990,7 @@ export const FORM_RELATIONS = {
   round: "round",
   "place-value": "place-value",
   "length-unit": "length-unit",
+  "time-unit": "time-unit",
   "unlike-fraction-sum": "unlike-fraction-sum",
   "unlike-fraction-difference": "unlike-fraction-difference",
 };

@@ -182,6 +182,13 @@ public sealed class CheckQuestionsTests
     }
 
     [Fact]
+    public void The_time_units_check_resolves_to_the_reviewed_questions()
+    {
+        // specs/029: no time its lesson steps through, both ways on the ladder, with days, and one where 100 misleads.
+        Assert.Equal(["time(5, 3600, 60)", "time(240, 1, 60)", "time(4, 86400, 3600)", "time(600, 60, 3600)"], Instances(Catalog, Catalog.Checks["geometry.time-units.check@1"]).Select(i => i.Prompt));
+    }
+
+    [Fact]
     public void The_length_units_check_resolves_to_the_reviewed_questions()
     {
         // specs/028: no length its lesson steps through, both ways on the ladder, and km.

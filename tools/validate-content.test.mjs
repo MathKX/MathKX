@@ -2031,3 +2031,42 @@ test("rejects questions on units of length that are not such questions", async (
     expectFailure(f.run(), pattern);
   }
 });
+
+// specs/029: units of time.
+async function addTime(f, file, mutate = (d) => d) {
+  const skill = "geometry.time-units";
+  await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Tidsenheter.", en: "Units of time." } }] });
+  await f.definition(file, mutate(await json(`content/exercises/geometry/${file}.json`)));
+}
+
+test("accepts each family of units of time, generated and fixed", async (t) => {
+  const cases = [
+    ["time-to-smaller", (d) => d],
+    ["time-to-larger", (d) => d],
+    ["time-both-ways", (d) => d],
+    ["time-to-smaller", fixedAs({ a: 3, b: 3600, c: 60 }, 180)],
+    ["time-to-larger", fixedAs({ a: 48, b: 3600, c: 86400 }, 2)],
+    ["time-both-ways", fixedAs({ a: 100, b: 86400, c: 3600 }, 2400)], // the largest
+  ];
+  for (const [file, mutate] of cases) {
+    const f = await fixture(t);
+    await addTime(f, file, mutate);
+    expectPass(f.run());
+  }
+});
+
+test("rejects questions on units of time that are not such questions", async (t) => {
+  const cases = [
+    ["time-to-larger", fixedAs({ a: 90, b: 60, c: 3600 }, 1), /a question on units of time needs units b and c .* but a is 90, b is 60, and c is 3600/],
+    ["time-to-smaller", fixedAs({ a: 3, b: 3600, c: 1 }, 10800), /but a is 3, b is 3600, and c is 1/], // not next to each other
+    ["time-to-smaller", fixedAs({ a: 1, b: 3600, c: 60 }, 60), /but a is 1, b is 3600, and c is 60/], // the fact the help states
+    ["time-to-smaller", fixedAs({ a: 3, b: 3600 }, 180), /needs c as an integer/],
+    ["time-to-smaller", withParameters({ large: { min: 4, max: 4 } }), /large/],
+    ["time-to-smaller", withParameters({ amount: { min: 2, max: 101 } }), /amount/],
+  ];
+  for (const [file, mutate, pattern] of cases) {
+    const f = await fixture(t);
+    await addTime(f, file, mutate);
+    expectFailure(f.run(), pattern);
+  }
+});

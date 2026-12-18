@@ -1,0 +1,44 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "geometry.time-units.time-both-ways",
+  "version": 1,
+  "skill": "geometry.time-units",
+  "source": "generated",
+  "validator": {
+    "name": "time-unit-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "time-unit",
+    "version": 1,
+    "parameters": {
+      "direction": {
+        "min": 0,
+        "max": 1
+      },
+      "large": {
+        "min": 1,
+        "max": 3
+      },
+      "amount": {
+        "min": 2,
+        "max": 30
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "time-ladder"
+    ],
+    "explanation": [
+      "time-ladder"
+    ]
+  },
+  "misconceptionCodes": [
+    "time.same",
+    "time.wrongWay",
+    "time.decimal",
+    "time.generic"
+  ]
+}
