@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../schemas/self-check.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "geometry.area-perimeter.check",
+  "version": 1,
+  "skill": "geometry.area-perimeter",
+  "title": {
+    "nb": "Areal og omkrets",
+    "en": "Area and perimeter"
+  },
+  "scope": {
+    "nb": "Arealet og omkretsen av en L-formet figur",
+    "en": "The area and the perimeter of an L-shape"
+  },
+  "questions": [
+    {
+      "definition": "geometry.area-perimeter.l-area",
+      "version": 1,
+      "seed": "2"
+    },
+    {
+      "definition": "geometry.area-perimeter.l-area",
+      "version": 1,
+      "seed": "13"
+    },
+    {
+      "definition": "geometry.area-perimeter.l-perimeter",
+      "version": 1,
+      "seed": "6"
+    },
+    {
+      "definition": "geometry.area-perimeter.l-perimeter",
+      "version": 1,
+      "seed": "16"
+    }
+  ]
+}

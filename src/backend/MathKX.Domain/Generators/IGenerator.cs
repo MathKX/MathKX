@@ -59,6 +59,8 @@ public sealed class GeneratorRegistry
         registry.Register(FractionGenerator.HundredGrid());
         registry.Register(FractionGenerator.Percent());
         registry.Register(FractionGenerator.PercentOf());
+        registry.Register(ShapeGenerator.Rectangle());
+        registry.Register(ShapeGenerator.LShape());
         return registry;
     }
 

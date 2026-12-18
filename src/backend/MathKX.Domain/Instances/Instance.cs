@@ -53,6 +53,11 @@ public sealed record Instance(
         QuestionForms.HundredGrid => "? %",
         QuestionForms.FractionPercent => string.Create(CultureInfo.InvariantCulture, $"{A}/{B} = ? %"),
         QuestionForms.PercentOf => string.Create(CultureInfo.InvariantCulture, $"{A} % · {B}"),
+        // A figure is the question; here it is the calculation that answers it (specs/018).
+        QuestionForms.GridPerimeter or QuestionForms.SidePerimeter => string.Create(CultureInfo.InvariantCulture, $"2 · ({A} + {B})"),
+        QuestionForms.GridArea or QuestionForms.SideArea => string.Create(CultureInfo.InvariantCulture, $"{A} · {B}"),
+        QuestionForms.LArea => string.Create(CultureInfo.InvariantCulture, $"{A} · {B} − {C} · {D}"),
+        QuestionForms.LPerimeter => string.Create(CultureInfo.InvariantCulture, $"2 · ({A} + {B})"),
         _ => string.Create(CultureInfo.InvariantCulture, $"{A} + {B}"),
     };
 

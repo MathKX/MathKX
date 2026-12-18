@@ -1494,3 +1494,110 @@ test("extracts the lesson-facts fixture as recorded", async () => {
     assert.deepEqual({ expressions: parsed.math.map((m) => m.value), visuals }, c.expected, c.name);
   }
 });
+
+// ---------------------------------------------------------------------------------------------
+// Area and perimeter (specs/018)
+
+const SHAPES = {
+  around: ["geometry.perimeter", "count-around", "count-around"],
+  perimeter: ["geometry.perimeter", "from-sides", "perimeter-from-sides"],
+  squares: ["geometry.area", "count-squares", "count-squares"],
+  area: ["geometry.area", "from-sides", "area-from-sides"],
+  split: ["geometry.area-perimeter", "l-area", "l-area"],
+  outline: ["geometry.area-perimeter", "l-perimeter", "l-perimeter"],
+};
+
+async function addShape(f, family, mutate = (d) => d) {
+  const [skill, name, file] = SHAPES[family];
+  await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${name}`, version: 1, description: { nb: "Figur.", en: "A figure." } }] });
+  await f.definition(file, mutate(await json(`content/exercises/geometry/${file}.json`)));
+}
+
+test("accepts each kind of question about area and perimeter, generated and fixed", async (t) => {
+  const fixed = {
+    around: [{ a: 5, b: 3 }, 16],
+    perimeter: [{ a: 13, b: 5 }, 36],
+    squares: [{ a: 6, b: 4 }, 24],
+    area: [{ a: 8, b: 3 }, 24],
+    split: [{ a: 8, b: 5, c: 3, d: 2 }, 34],
+    outline: [{ a: 8, b: 5, c: 3, d: 2 }, 26],
+  };
+  for (const family of Object.keys(SHAPES)) {
+    for (const mutate of [(d) => d, fixedAs(...fixed[family])]) {
+      const f = await fixture(t);
+      await addShape(f, family, mutate);
+      expectPass(f.run());
+    }
+  }
+});
+
+test("rejects bounds that admit no figure", async (t) => {
+  const cases = [
+    ["around", { width: { min: 0, max: 0 } }, /no width within 0–0 is at least 1/, /width: min 0 is outside the generator's domain 1–20/],
+    ["split", { width: { min: 4, max: 8 }, height: { min: 3, max: 6 }, cutWidth: { min: 9, max: 9 }, cutHeight: { min: 1, max: 4 } }, /no L-shape has a width of at least 3 within 4–8 and a cutWidth of at least 1 and less than it within 9–9/],
+    ["outline", { width: { min: 1, max: 2 }, height: { min: 3, max: 6 }, cutWidth: { min: 1, max: 1 }, cutHeight: { min: 1, max: 1 } }, /width: min 1 is outside the generator's domain 3–10/],
+  ];
+  for (const [family, parameters, ...patterns] of cases) {
+    const f = await fixture(t);
+    await addShape(f, family, withParameters(parameters));
+    expectFailure(f.run(), ...patterns);
+  }
+});
+
+test("rejects a fixed figure that no figure draws", async (t) => {
+  const cases = [
+    ["around", { a: 0, b: 3 }, 6, /a rectangle needs a and b of at least 1, but a is 0 and b is 3/],
+    ["around", { a: 11, b: 3 }, 28, /grid-rectangle supports width 1–10 but the task has width 11/],
+    ["perimeter", { a: 21, b: 3 }, 48, /side-rectangle supports width 1–20 but the task has width 21/],
+    ["split", { a: 8, b: 5, c: 8, d: 2 }, 24, /an L-shape needs a and b of at least 3, c from 1 to a − 1, and d from 1 to b − 1, but a, b, c, and d are 8, 5, 8, and 2/],
+    ["outline", { a: 8, b: 5, c: 3, d: 5 }, 26, /but a, b, c, and d are 8, 5, 3, and 5/],
+  ];
+  for (const [family, prompt, answer, pattern] of cases) {
+    const f = await fixture(t);
+    await addShape(f, family, fixedAs(prompt, answer));
+    expectFailure(f.run(), pattern);
+  }
+});
+
+test("keeps a figure within what the service draws, also without help (PR 99 review)", async (t) => {
+  const noHelp = (d) => ({ ...d, representations: { help: [], explanation: [] } });
+  const cases = [
+    ["squares", (d) => noHelp(fixedAs({ a: 11, b: 3 }, 33)(d)), /grid-area questions need width within 1–10, but the task has width 11/],
+    ["around", (d) => noHelp(withParameters({ width: { min: 2, max: 12 } })(d)), /grid-perimeter questions need width within 1–10, but the definition allows width 2–12/],
+    ["area", (d) => noHelp(fixedAs({ a: 21, b: 3 }, 63)(d)), /side-area questions need width within 1–20, but the task has width 21/],
+    ["outline", (d) => noHelp(fixedAs({ a: 11, b: 5, c: 3, d: 2 }, 32)(d)), /l-perimeter questions need width within 3–10, but the task has width 11/],
+  ];
+  for (const [family, mutate, pattern] of cases) {
+    const f = await fixture(t);
+    await addShape(f, family, mutate);
+    expectFailure(f.run(), pattern);
+  }
+});
+
+test("reports a bound left out of a figure, not a tooling error (PR 99 review)", async (t) => {
+  for (const [family, parameters, pattern] of [
+    ["around", { width: { min: 0, max: 0 } }, /no width within 0–0 is at least 1/],
+    ["split", { width: { min: 1, max: 2 }, height: { min: 3, max: 6 }, cutWidth: { min: 1, max: 1 } }, /no L-shape has a width of at least 3 within 1–2/],
+  ]) {
+    const f = await fixture(t);
+    await addShape(f, family, (d) => ({ ...d, generator: { ...d.generator, parameters } }));
+    expectFailure(f.run(), pattern, /is not given/);
+  }
+});
+
+test("checks a figure visual with all its numbers (specs/018)", async (t) => {
+  const visuals = (types) => types.map((v) => `\n:::visual{type="${v}"}\n:::\n`).join("");
+  const write = async (f, types) => {
+    await f.pilot();
+    await f.lesson("my-lesson", {
+      json: { visuals: ["ten-frame-explorer", "make-ten", ...types.map((v) => v.split('"')[0])] },
+      nb: `${NB}\n${visuals(types)}`,
+      en: `${EN}\n${visuals(types)}`,
+    });
+    return f.run();
+  };
+  expectPass(await write(await fixture(t), ['perimeter-explorer" width="4" height="3', 'grid-area" a="5" b="3', 'side-perimeter" a="9" b="4', 'l-area" a="8" b="5" c="3" d="2']));
+  expectFailure(await write(await fixture(t), ['area-explorer" width="11" height="3']), /attribute width is 11, outside the declared range 1–10/);
+  expectFailure(await write(await fixture(t), ['l-perimeter" a="8" b="5" c="3']), /attribute d is required for component l-perimeter/);
+  expectFailure(await write(await fixture(t), ['l-area" a="8" b="5" c="8" d="2']), /visual\{type="l-area"\}: an L-shape needs .* but a, b, c, and d are 8, 5, 8, and 2/);
+});

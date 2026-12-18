@@ -11,7 +11,7 @@ namespace MathKX.Api.Endpoints;
 /// make-ten and groups from the same step models as practice, the ten-frame explorer's pairs, and the balance
 /// explorer's states (specs/008), the sharing explorer's states (specs/010), the two-step explorer's states
 /// (specs/011), the both-sides explorer's states (specs/012), the number line's places (specs/015), the fraction explorers (specs/016), and the percent explorers
-/// (specs/017). Lesson content,
+/// (specs/017), and the perimeter and area explorers and figures (specs/018). Lesson content,
 /// not tied to an instance; the learner app requests them only once the lesson is shown.
 /// </summary>
 public static class VisualsEndpoints
@@ -26,6 +26,8 @@ public static class VisualsEndpoints
     public const string EqualFractions = "equal-fractions-explorer";
     public const string Percent = "percent-explorer";
     public const string PercentBar = "percent-bar-explorer";
+    public const string PerimeterExplorer = "perimeter-explorer";
+    public const string AreaExplorer = "area-explorer";
 
     public static IEndpointRouteBuilder MapVisuals(this IEndpointRouteBuilder app)
     {
@@ -33,7 +35,7 @@ public static class VisualsEndpoints
         return app;
     }
 
-    public static IResult Visual(string type, string? a, string? b, string? c, string? d, string? start, string? parts, string? coloured, string? whole, ContentCatalog catalog)
+    public static IResult Visual(string type, string? a, string? b, string? c, string? d, string? start, string? parts, string? coloured, string? whole, string? width, string? height, ContentCatalog catalog)
     {
         if (!catalog.VisualComponents.TryGetValue(type, out var component))
         {
@@ -138,6 +140,13 @@ public static class VisualsEndpoints
                 : Problems.BadRequest("unsupported-values", $"{type} cannot show percent of {whole ?? "?"}: outside its attributes or not ten whole parts of 2 to 20.");
         }
 
+        if (type is PerimeterExplorer or AreaExplorer)
+        {
+            return int.TryParse(width, out var across) && int.TryParse(height, out var up) && InAttribute(component, "width", across) && InAttribute(component, "height", up) && RectangleExplorer.Supports(across, up)
+                ? Results.Ok(new RectangleExplorerDto(type, across, up, RectangleExplorer.States().Select(s => new RectangleStateDto(s.Width, s.Height, s.Perimeter, s.Area)).ToList()))
+                : Problems.BadRequest("unsupported-values", $"{type} cannot start at {width ?? "?"} by {height ?? "?"}: outside its attributes.");
+        }
+
         if (component.Representation is null || !catalog.Representations.TryGetValue(component.Representation, out var representation))
         {
             return Problems.NotFound("unknown-visual", $"{type} has no step model.");
@@ -146,6 +155,11 @@ public static class VisualsEndpoints
         if (component.Form is QuestionForms.EqualFraction or QuestionForms.FractionSum or QuestionForms.FractionDifference or QuestionForms.FractionOf or QuestionForms.FractionPercent or QuestionForms.PercentOf)
         {
             return FractionSteps(type, a, b, c, component, representation);
+        }
+
+        if (component.Form is QuestionForms.GridPerimeter or QuestionForms.SidePerimeter or QuestionForms.GridArea or QuestionForms.SideArea or QuestionForms.LArea or QuestionForms.LPerimeter)
+        {
+            return ShapeSteps(type, a, b, c, d, component, representation);
         }
 
         if (!int.TryParse(a, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var va) || !int.TryParse(b, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var vb) || !Supported(component, representation, va, vb))
@@ -183,6 +197,29 @@ public static class VisualsEndpoints
         }
 
         return Problems.BadRequest("unsupported-values", $"{type} cannot show a = {a ?? "?"}, b = {b ?? "?"}{(c is null ? string.Empty : $", c = {c}")}: outside its attributes or not such a question.");
+    }
+
+    /// <summary>The steps for a rectangle, or for an L-shape with <c>c</c> and <c>d</c> (specs/018 FR-007); the step model refuses a figure it does not draw.</summary>
+    private static IResult ShapeSteps(string type, string? a, string? b, string? c, string? d, VisualComponentEntry component, RepresentationEntry representation)
+    {
+        var shaped = QuestionForms.IsLShape(component.Form!);
+        int? cut = int.TryParse(c, out var vc) ? vc : null;
+        int? up = int.TryParse(d, out var vd) ? vd : null;
+        var cutFits = shaped ? cut is int cw && up is int ch && InAttribute(component, "c", cw) && InAttribute(component, "d", ch) : c is null && d is null;
+        if (int.TryParse(a, out var va) && int.TryParse(b, out var vb) && cutFits && InAttribute(component, "a", va) && InAttribute(component, "b", vb))
+        {
+            try
+            {
+                var steps = StepModels.ForValues(va, vb, representation.Name, StepKind.Explanation, cut, up, component.Form);
+                return Results.Ok(new VisualStepsDto(type, va, vb, steps.Select(StepDto.From).ToList(), cut, up));
+            }
+            catch (UnsupportedStepsException)
+            {
+                // Reported below as any other unsupported values.
+            }
+        }
+
+        return Problems.BadRequest("unsupported-values", $"{type} cannot show a = {a ?? "?"}, b = {b ?? "?"}{(c is null ? string.Empty : $", c = {c}")}{(d is null ? string.Empty : $", d = {d}")}: outside its attributes or not such a figure.");
     }
 
     private static string Tilt(BalanceTilt tilt) => tilt switch

@@ -20,7 +20,7 @@ public sealed class ContentCatalogTests
         Assert.Equal(2, addition.Ladder!.Count);
         Assert.Equal("numbers.addition.within-10", addition.Ladder[0].Definition);
 
-        Assert.Equal(Files("exercises/numbers") + Files("exercises/algebra"), catalog.Definitions.Count);
+        Assert.Equal(Files("exercises/numbers") + Files("exercises/algebra") + Files("exercises/geometry"), catalog.Definitions.Count);
         Assert.True(catalog.Definitions.ContainsKey("numbers.addition.within-10@1"));
         Assert.True(catalog.Definitions.ContainsKey("algebra.one-step.within-10@1"));
         Assert.True(catalog.Definitions.ContainsKey("algebra.one-step.to-15@1"));
@@ -179,7 +179,7 @@ public sealed class ContentCatalogTests
         var catalogs = new ContentCatalog[32];
         Parallel.For(0, catalogs.Length, new ParallelOptions { MaxDegreeOfParallelism = Math.Max(4, Environment.ProcessorCount * 2) }, i => catalogs[i] = ContentLoader.Load(RepositoryContent.Root));
 
-        Assert.All(catalogs, catalog => Assert.Equal(Files("exercises/numbers") + Files("exercises/algebra"), catalog.Definitions.Count));
+        Assert.All(catalogs, catalog => Assert.Equal(Files("exercises/numbers") + Files("exercises/algebra") + Files("exercises/geometry"), catalog.Definitions.Count));
     }
 
     [Theory]
@@ -288,6 +288,31 @@ public sealed class ContentCatalogTests
         using var temp = new TempContent();
         temp.CopyRepositoryContent();
         temp.Rewrite($"exercises/numbers/{file}.json", text =>
+        {
+            var definition = System.Text.Json.Nodes.JsonNode.Parse(text)!.AsObject();
+            definition.Remove("generator");
+            definition["source"] = "fixed";
+            definition["instance"] = System.Text.Json.Nodes.JsonNode.Parse($$"""{ "prompt": {{prompt}}, "validation": { "answer": {{answer}} } }""");
+            definition["representations"] = System.Text.Json.Nodes.JsonNode.Parse("""{ "help": [], "explanation": [] }""");
+            return definition.ToJsonString();
+        });
+
+        var error = Assert.Throws<ContentLoadException>(() => ContentLoader.Load(temp.Root));
+
+        Assert.Contains($"{file}.json", error.Path, StringComparison.Ordinal);
+        Assert.Contains(reason, error.Message, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("count-around", """{ "a": 11, "b": 3 }""", "16", "from 1 to 10")]
+    [InlineData("area-from-sides", """{ "a": 21, "b": 3 }""", "63", "from 1 to 20")]
+    [InlineData("l-area", """{ "a": 8, "b": 5, "c": 8, "d": 2 }""", "24", "c from 1 to a − 1")]
+    [InlineData("l-perimeter", """{ "a": 8, "b": 5 }""", "26", "c from 1 to a − 1")]
+    public void Fails_fast_on_a_fixed_shape_no_figure_can_draw(string file, string prompt, string answer, string reason)
+    {
+        using var temp = new TempContent();
+        temp.CopyRepositoryContent();
+        temp.Rewrite($"exercises/geometry/{file}.json", text =>
         {
             var definition = System.Text.Json.Nodes.JsonNode.Parse(text)!.AsObject();
             definition.Remove("generator");

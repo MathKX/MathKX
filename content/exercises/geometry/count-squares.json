@@ -1,0 +1,42 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "geometry.area.count-squares",
+  "version": 1,
+  "skill": "geometry.area",
+  "source": "generated",
+  "validator": {
+    "name": "grid-area-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "rectangle",
+    "version": 1,
+    "parameters": {
+      "width": {
+        "min": 2,
+        "max": 9
+      },
+      "height": {
+        "min": 2,
+        "max": 6
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "grid-rectangle"
+    ],
+    "explanation": [
+      "grid-rectangle"
+    ]
+  },
+  "misconceptionCodes": [
+    "squares.perimeter",
+    "squares.added",
+    "squares.edge",
+    "squares.row",
+    "squares.offByOne",
+    "squares.generic"
+  ]
+}

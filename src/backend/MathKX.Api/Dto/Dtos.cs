@@ -98,7 +98,7 @@ public sealed record LessonDto(
 
 public sealed record LessonContentDto(string Id, int Version, string Language, string Markdown);
 
-public sealed record VisualStepsDto(string Type, int A, int B, IReadOnlyList<StepDto> Steps, int? C = null);
+public sealed record VisualStepsDto(string Type, int A, int B, IReadOnlyList<StepDto> Steps, int? C = null, int? D = null);
 
 public sealed record TenFrameExplorerStateDto(int Filled, int Partner);
 
@@ -154,6 +154,12 @@ public sealed record PercentBarStateDto(int Percent, int Value);
 
 /// <summary>The percent-bar explorer (specs/017 FR-007): the whole number, and every percentage of it the bar passes.</summary>
 public sealed record PercentBarExplorerDto(string Type, int Whole, IReadOnlyList<PercentBarStateDto> States);
+
+/// <summary>A rectangle on a grid, with its perimeter and its area (specs/018 FR-007).</summary>
+public sealed record RectangleStateDto(int Width, int Height, int Perimeter, int Area);
+
+/// <summary>The perimeter or area explorer (specs/018 FR-007): the rectangle it starts with, and every rectangle it can make.</summary>
+public sealed record RectangleExplorerDto(string Type, int Width, int Height, IReadOnlyList<RectangleStateDto> States);
 
 public sealed record LadderEntryDto(string Definition, int Version, LocalizedDto Description);
 

@@ -401,6 +401,91 @@
           "max": 10
         }
       }
+    },
+    {
+      "name": "grid-rectangle",
+      "role": [
+        "help",
+        "explanation"
+      ],
+      "forms": [
+        "grid-perimeter",
+        "grid-area"
+      ],
+      "reads": [
+        "a",
+        "b"
+      ],
+      "supports": {
+        "width": {
+          "min": 1,
+          "max": 10
+        },
+        "height": {
+          "min": 1,
+          "max": 10
+        }
+      }
+    },
+    {
+      "name": "side-rectangle",
+      "role": [
+        "help",
+        "explanation"
+      ],
+      "forms": [
+        "side-perimeter",
+        "side-area"
+      ],
+      "reads": [
+        "a",
+        "b"
+      ],
+      "supports": {
+        "width": {
+          "min": 1,
+          "max": 20
+        },
+        "height": {
+          "min": 1,
+          "max": 20
+        }
+      }
+    },
+    {
+      "name": "grid-l-shape",
+      "role": [
+        "help",
+        "explanation"
+      ],
+      "forms": [
+        "l-area",
+        "l-perimeter"
+      ],
+      "reads": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "supports": {
+        "width": {
+          "min": 3,
+          "max": 10
+        },
+        "height": {
+          "min": 3,
+          "max": 10
+        },
+        "cutWidth": {
+          "min": 1,
+          "max": 9
+        },
+        "cutHeight": {
+          "min": 1,
+          "max": 9
+        }
+      }
     }
   ]
 }

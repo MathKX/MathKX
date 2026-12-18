@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../schemas/self-check.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "geometry.area.check",
+  "version": 1,
+  "skill": "geometry.area",
+  "title": {
+    "nb": "Areal",
+    "en": "Area"
+  },
+  "scope": {
+    "nb": "Arealet av et rektangel på et rutenett og med sidene i cm",
+    "en": "The area of a rectangle on a grid and with its sides in cm"
+  },
+  "questions": [
+    {
+      "definition": "geometry.area.count-squares",
+      "version": 1,
+      "seed": "9"
+    },
+    {
+      "definition": "geometry.area.count-squares",
+      "version": 1,
+      "seed": "7"
+    },
+    {
+      "definition": "geometry.area.from-sides",
+      "version": 1,
+      "seed": "1"
+    },
+    {
+      "definition": "geometry.area.from-sides",
+      "version": 1,
+      "seed": "9"
+    }
+  ]
+}

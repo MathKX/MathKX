@@ -45,8 +45,10 @@ describe("dictionaries", () => {
     const fractionCodes = Object.entries(fractions).flatMap(([p, slips]) => ["correct", ...slips, "generic"].map((c) => `${p}.${c}`));
     const percent = { share: ["onePart", "rest", "notShared", "subtracted", "offByOne"], grid: ["rest", "rows", "offByOne"], convert: ["onePart", "rest", "number", "tenths"], percent: ["percentage", "onePart", "rest", "divided", "subtracted", "offByOne"] }; // specs/017
     const percentCodes = Object.entries(percent).flatMap(([p, slips]) => ["correct", ...slips, "generic"].map((c) => `${p}.${c}`));
+    const shapes = { around: ["area", "half", "squares", "offByOne"], perimeter: ["area", "half", "threeSides", "offByOne"], squares: ["perimeter", "added", "edge", "row", "offByOne"], area: ["perimeter", "added", "row", "offByOne"], split: ["whole", "cut", "added", "onePart", "perimeter", "offByOne"], outline: ["area", "missed", "offByOne"] }; // specs/018
+    const shapeCodes = Object.entries(shapes).flatMap(([p, slips]) => ["correct", ...slips, "generic"].map((c) => `${p}.${c}`));
     expect([...codes.feedback].sort()).toEqual(
-      [...registered, ...equation, ...product, ...twoStep, ...bothSides, ...bond, ...integers, ...fractionCodes, ...percentCodes, "correct", "eq.correct", "fac.correct", "two.correct", "both.correct", "bond.correct", "invalid.empty", "invalid.notAnInteger", "invalid.notAFraction", "invalid.zeroDenominator"].sort(),
+      [...registered, ...equation, ...product, ...twoStep, ...bothSides, ...bond, ...integers, ...fractionCodes, ...percentCodes, ...shapeCodes, "correct", "eq.correct", "fac.correct", "two.correct", "both.correct", "bond.correct", "invalid.empty", "invalid.notAnInteger", "invalid.notAFraction", "invalid.zeroDenominator"].sort(),
     );
   });
 });

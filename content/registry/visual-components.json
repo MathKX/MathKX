@@ -372,6 +372,178 @@
       },
       "representation": "percent-bar",
       "form": "percent-of"
+    },
+    {
+      "type": "perimeter-explorer",
+      "attributes": {
+        "width": {
+          "type": "integer",
+          "min": 1,
+          "max": 10,
+          "required": true
+        },
+        "height": {
+          "type": "integer",
+          "min": 1,
+          "max": 10,
+          "required": true
+        }
+      }
+    },
+    {
+      "type": "area-explorer",
+      "attributes": {
+        "width": {
+          "type": "integer",
+          "min": 1,
+          "max": 10,
+          "required": true
+        },
+        "height": {
+          "type": "integer",
+          "min": 1,
+          "max": 10,
+          "required": true
+        }
+      }
+    },
+    {
+      "type": "grid-perimeter",
+      "attributes": {
+        "a": {
+          "type": "integer",
+          "min": 1,
+          "max": 10,
+          "required": true
+        },
+        "b": {
+          "type": "integer",
+          "min": 1,
+          "max": 10,
+          "required": true
+        }
+      },
+      "representation": "grid-rectangle",
+      "form": "grid-perimeter"
+    },
+    {
+      "type": "side-perimeter",
+      "attributes": {
+        "a": {
+          "type": "integer",
+          "min": 1,
+          "max": 20,
+          "required": true
+        },
+        "b": {
+          "type": "integer",
+          "min": 1,
+          "max": 20,
+          "required": true
+        }
+      },
+      "representation": "side-rectangle",
+      "form": "side-perimeter"
+    },
+    {
+      "type": "grid-area",
+      "attributes": {
+        "a": {
+          "type": "integer",
+          "min": 1,
+          "max": 10,
+          "required": true
+        },
+        "b": {
+          "type": "integer",
+          "min": 1,
+          "max": 10,
+          "required": true
+        }
+      },
+      "representation": "grid-rectangle",
+      "form": "grid-area"
+    },
+    {
+      "type": "side-area",
+      "attributes": {
+        "a": {
+          "type": "integer",
+          "min": 1,
+          "max": 20,
+          "required": true
+        },
+        "b": {
+          "type": "integer",
+          "min": 1,
+          "max": 20,
+          "required": true
+        }
+      },
+      "representation": "side-rectangle",
+      "form": "side-area"
+    },
+    {
+      "type": "l-area",
+      "attributes": {
+        "a": {
+          "type": "integer",
+          "min": 3,
+          "max": 10,
+          "required": true
+        },
+        "b": {
+          "type": "integer",
+          "min": 3,
+          "max": 10,
+          "required": true
+        },
+        "c": {
+          "type": "integer",
+          "min": 1,
+          "max": 9,
+          "required": true
+        },
+        "d": {
+          "type": "integer",
+          "min": 1,
+          "max": 9,
+          "required": true
+        }
+      },
+      "representation": "grid-l-shape",
+      "form": "l-area"
+    },
+    {
+      "type": "l-perimeter",
+      "attributes": {
+        "a": {
+          "type": "integer",
+          "min": 3,
+          "max": 10,
+          "required": true
+        },
+        "b": {
+          "type": "integer",
+          "min": 3,
+          "max": 10,
+          "required": true
+        },
+        "c": {
+          "type": "integer",
+          "min": 1,
+          "max": 9,
+          "required": true
+        },
+        "d": {
+          "type": "integer",
+          "min": 1,
+          "max": 9,
+          "required": true
+        }
+      },
+      "representation": "grid-l-shape",
+      "form": "l-perimeter"
     }
   ]
 }

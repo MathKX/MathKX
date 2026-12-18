@@ -121,6 +121,24 @@ public static class StepModels
         "explain.percentOf.one",
         "explain.percentOf.solvedOne",
         "explain.percentOf.solvedMany",
+        "explain.gridRectangle.around",
+        "explain.gridRectangle.sides",
+        "explain.gridRectangle.solvedPerimeter",
+        "explain.gridRectangle.cover",
+        "explain.gridRectangle.rows",
+        "explain.gridRectangle.solvedArea",
+        "explain.sideRectangle.show",
+        "explain.sideRectangle.opposite",
+        "explain.sideRectangle.solvedPerimeter",
+        "explain.sideRectangle.squares",
+        "explain.sideRectangle.solvedArea",
+        "explain.lShape.showArea",
+        "explain.lShape.split",
+        "explain.lShape.parts",
+        "explain.lShape.solvedArea",
+        "explain.lShape.showPerimeter",
+        "explain.lShape.sides",
+        "explain.lShape.solvedPerimeter",
     ];
 
     /// <summary>The representations that read a third number without a fourth: one of them alone would explain another question.</summary>
@@ -171,7 +189,7 @@ public static class StepModels
     {
         // Only some representations read c alone, and only the both-sides balance reads d; another representation would
         // explain another equation (PR 65 review, specs/012).
-        if ((c is not null && d is null && !ReadThird.Contains(representation)) || (d is not null && representation != "balance-both-sides"))
+        if ((c is not null && d is null && !ReadThird.Contains(representation)) || (d is not null && representation is not ("balance-both-sides" or "grid-l-shape")))
         {
             throw new UnsupportedStepsException(representation, kind);
         }
@@ -198,6 +216,12 @@ public static class StepModels
             ("hundred-grid", _) when b == PercentParts.Whole && a >= 1 && a < b => HundredGrid(a),
             ("percent-bar", _) when form == QuestionForms.FractionPercent && Proper(a, b) && PercentParts.Supports(b) => ToPercent(a, b),
             ("percent-bar", _) when form == QuestionForms.PercentOf && PercentOfSupports(a, b) => PercentOf(a, b),
+            ("grid-rectangle", _) when c is null && form == QuestionForms.GridPerimeter && RectangleFigure.OnGrid(a, b) => GridPerimeter(a, b),
+            ("grid-rectangle", _) when c is null && form == QuestionForms.GridArea && RectangleFigure.OnGrid(a, b) => GridArea(a, b),
+            ("side-rectangle", _) when c is null && form == QuestionForms.SidePerimeter && RectangleFigure.WithSides(a, b) => SidePerimeter(a, b),
+            ("side-rectangle", _) when c is null && form == QuestionForms.SideArea && RectangleFigure.WithSides(a, b) => SideArea(a, b),
+            ("grid-l-shape", _) when form == QuestionForms.LArea && c is int cw && d is int ch && LShapeFigure.Supports(a, b, cw, ch) => LArea(a, b, cw, ch),
+            ("grid-l-shape", _) when form == QuestionForms.LPerimeter && c is int cw && d is int ch && LShapeFigure.Supports(a, b, cw, ch) => LPerimeter(a, b, cw, ch),
             _ => throw new UnsupportedStepsException(representation, kind),
         };
 
@@ -508,6 +532,114 @@ public static class StepModels
                 ? new(false, Bar(), new StepText("explain.percentOf.divide", V(("b", whole), ("parts", parts))))
                 : new(false, one, new StepText("explain.percentOf.one", V(("b", whole), ("parts", parts), ("each", each)))),
             new(true, solved, new StepText(coloured == 1 ? "explain.percentOf.solvedOne" : "explain.percentOf.solvedMany", V(("a", percent), ("b", whole), ("parts", parts), ("coloured", coloured), ("each", each), ("x", x)))),
+        ];
+    }
+
+    /// <summary>
+    /// The perimeter of a rectangle on a grid (specs/018 FR-006): the way around, then the two sides that meet at the
+    /// bottom left, counted, then all four added. No step before the last adds more than two sides.
+    /// </summary>
+    private static List<Raw> GridPerimeter(int a, int b)
+    {
+        var x = RectangleFigure.Perimeter(a, b);
+        Dictionary<string, object> Grid(string mark) => V(("width", a), ("height", b), ("mark", mark));
+        var solved = Grid("all");
+        solved["x"] = x;
+        return
+        [
+            new(false, Grid("none"), new StepText("explain.gridRectangle.around", V())),
+            new(false, Grid("sides"), new StepText("explain.gridRectangle.sides", V(("a", a), ("b", b)))),
+            new(true, solved, new StepText("explain.gridRectangle.solvedPerimeter", V(("a", a), ("b", b), ("x", x)))),
+        ];
+    }
+
+    /// <summary>The area of a rectangle on a grid (specs/018 FR-006): what area is, then the rows, then rows times squares in each.</summary>
+    private static List<Raw> GridArea(int a, int b)
+    {
+        var x = RectangleFigure.Area(a, b);
+        Dictionary<string, object> Grid(string mark) => V(("width", a), ("height", b), ("mark", mark));
+        var solved = Grid("rows");
+        solved["x"] = x;
+        return
+        [
+            new(false, Grid("none"), new StepText("explain.gridRectangle.cover", V())),
+            new(false, Grid("rows"), new StepText("explain.gridRectangle.rows", V(("a", a), ("b", b)))),
+            new(true, solved, new StepText("explain.gridRectangle.solvedArea", V(("a", a), ("b", b), ("x", x)))),
+        ];
+    }
+
+    /// <summary>The perimeter of a rectangle with its sides in cm (specs/018 FR-006): two sides given, then all four, then their sum.</summary>
+    private static List<Raw> SidePerimeter(int a, int b)
+    {
+        var x = RectangleFigure.Perimeter(a, b);
+        Dictionary<string, object> Sketch(string labels) => V(("width", a), ("height", b), ("labels", labels), ("squares", false));
+        var solved = Sketch("four");
+        solved["x"] = x;
+        return
+        [
+            new(false, Sketch("two"), new StepText("explain.sideRectangle.show", V(("a", a), ("b", b)))),
+            new(false, Sketch("four"), new StepText("explain.sideRectangle.opposite", V(("a", a), ("b", b)))),
+            new(true, solved, new StepText("explain.sideRectangle.solvedPerimeter", V(("a", a), ("b", b), ("x", x)))),
+        ];
+    }
+
+    /// <summary>The area of a rectangle with its sides in cm (specs/018 FR-006): the sides, then squares of 1 cm² in rows, then rows times squares.</summary>
+    private static List<Raw> SideArea(int a, int b)
+    {
+        var x = RectangleFigure.Area(a, b);
+        Dictionary<string, object> Sketch(bool squares) => V(("width", a), ("height", b), ("labels", "two"), ("squares", squares));
+        var solved = Sketch(true);
+        solved["x"] = x;
+        return
+        [
+            new(false, Sketch(false), new StepText("explain.sideRectangle.show", V(("a", a), ("b", b)))),
+            new(false, Sketch(true), new StepText("explain.sideRectangle.squares", V(("a", a), ("b", b)))),
+            new(true, solved, new StepText("explain.sideRectangle.solvedArea", V(("a", a), ("b", b), ("x", x)))),
+        ];
+    }
+
+    /// <summary>
+    /// The area of an L-shape (specs/018 FR-006): the figure, then a cut into two rectangles, then the area of each, then
+    /// their sum. Each part is smaller than the whole, so no step before the last names the answer.
+    /// </summary>
+    private static List<Raw> LArea(int a, int b, int c, int d)
+    {
+        var (bottom, top) = LShapeFigure.Cut(a, b, c, d);
+        var (bottomArea, topArea) = ((long)bottom.Width * bottom.Height, (long)top.Width * top.Height);
+        var x = LShapeFigure.Area(a, b, c, d);
+        Dictionary<string, object> Shape(string mark) => V(("width", a), ("height", b), ("cutWidth", c), ("cutHeight", d), ("mark", mark));
+        var (parts, solved) = (Shape("parts"), Shape("parts"));
+        parts["bottom"] = solved["bottom"] = bottomArea;
+        parts["top"] = solved["top"] = topArea;
+        solved["x"] = x;
+        return
+        [
+            new(false, Shape("none"), new StepText("explain.lShape.showArea", V())),
+            new(false, Shape("split"), new StepText("explain.lShape.split", V())),
+            new(false, parts, new StepText("explain.lShape.parts", V(("bottomWidth", bottom.Width), ("bottomHeight", bottom.Height), ("bottom", bottomArea), ("topWidth", top.Width), ("topHeight", top.Height), ("top", topArea)))),
+            new(true, solved, new StepText("explain.lShape.solvedArea", V(("bottom", bottomArea), ("top", topArea), ("x", x)))),
+        ];
+    }
+
+    /// <summary>
+    /// The perimeter of an L-shape (specs/018 FR-006): the way around, then each of its six sides counted, then their sum,
+    /// from the bottom left corner to the right. The figure gets the six lengths from here, so the app computes none.
+    /// </summary>
+    private static List<Raw> LPerimeter(int a, int b, int c, int d)
+    {
+        var sides = LShapeFigure.Sides(a, b, c, d);
+        var x = RectangleFigure.Perimeter(a, b);
+        Dictionary<string, object> Shape(string mark) => V(("width", a), ("height", b), ("cutWidth", c), ("cutHeight", d), ("mark", mark));
+        var (marked, solved) = (Shape("sides"), Shape("sides"));
+        marked["sides"] = solved["sides"] = sides;
+        solved["x"] = x;
+        var named = V(sides.Select((s, i) => ($"s{i + 1}", (object)s)).ToArray());
+        var sum = V(sides.Select((s, i) => ($"s{i + 1}", (object)s)).Append(("x", x)).ToArray());
+        return
+        [
+            new(false, Shape("none"), new StepText("explain.lShape.showPerimeter", V())),
+            new(false, marked, new StepText("explain.lShape.sides", named)),
+            new(true, solved, new StepText("explain.lShape.solvedPerimeter", sum)),
         ];
     }
 

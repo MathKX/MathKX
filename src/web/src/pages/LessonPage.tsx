@@ -26,6 +26,7 @@ import { ReturnBanner } from "../components/ReturnBanner";
 import { BalanceExplorer } from "../components/math/BalanceExplorer";
 import { EqualFractionsExplorer, FractionExplorer } from "../components/math/FractionExplorers";
 import { PercentBarExplorer, PercentExplorer } from "../components/math/PercentExplorers";
+import { RectangleExplorer } from "../components/math/RectangleExplorer";
 import { NumberLineExplorer } from "../components/math/NumberLineExplorer";
 import { SharingExplorer } from "../components/math/SharingExplorer";
 import { TwoStepExplorer } from "../components/math/TwoStepExplorer";
@@ -243,6 +244,12 @@ export function LessonPage({ id, api = practiceApi }: { id: string; api?: Practi
           return Number.isNaN(n("coloured")) ? <Placeholder key={key} lang={lang} /> : <PercentExplorer key={key} coloured={n("coloured")} lang={lang} api={api} />;
         case "percent-bar-explorer":
           return Number.isNaN(n("whole")) ? <Placeholder key={key} lang={lang} /> : <PercentBarExplorer key={key} whole={n("whole")} lang={lang} api={api} />;
+        case "perimeter-explorer":
+        case "area-explorer":
+          return Number.isNaN(n("width")) || Number.isNaN(n("height")) ? <Placeholder key={key} lang={lang} /> : <RectangleExplorer key={key} measure={attributes.type === "area-explorer" ? "area" : "perimeter"} width={n("width")} height={n("height")} lang={lang} api={api} />;
+        case "l-area":
+        case "l-perimeter":
+          return [n("a"), n("b"), n("c"), n("d")].some(Number.isNaN) ? <Placeholder key={key} lang={lang} /> : <StepVisual key={key} type={attributes.type} a={n("a")} b={n("b")} c={n("c")} d={n("d")} lang={lang} api={api} />;
         case "equal-fraction":
         case "fraction-sum":
         case "fraction-difference":
@@ -254,6 +261,10 @@ export function LessonPage({ id, api = practiceApi }: { id: string; api?: Practi
         case "number-line-difference":
         case "fraction-percent":
         case "percent-of":
+        case "grid-perimeter":
+        case "side-perimeter":
+        case "grid-area":
+        case "side-area":
           return Number.isNaN(n("a")) || Number.isNaN(n("b")) ? <Placeholder key={key} lang={lang} /> : <StepVisual key={key} type={attributes.type} a={n("a")} b={n("b")} lang={lang} api={api} />;
         default:
           return <Placeholder key={key} lang={lang} />;

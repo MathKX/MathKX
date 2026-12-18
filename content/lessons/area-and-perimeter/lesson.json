@@ -1,0 +1,36 @@
+{
+  "$schema": "../../../schemas/lesson.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "area-and-perimeter",
+  "version": 1,
+  "status": "draft",
+  "skills": [
+    "geometry.area-perimeter"
+  ],
+  "prerequisites": [
+    "geometry.perimeter",
+    "geometry.area"
+  ],
+  "relatedLessons": [
+    "perimeter",
+    "area"
+  ],
+  "practice": [
+    {
+      "definition": "geometry.area-perimeter.l-area",
+      "version": 1
+    },
+    {
+      "definition": "geometry.area-perimeter.l-perimeter",
+      "version": 1
+    }
+  ],
+  "visuals": [
+    "l-area",
+    "l-perimeter"
+  ],
+  "translations": {
+    "nb": "nb.md",
+    "en": "en.md"
+  }
+}

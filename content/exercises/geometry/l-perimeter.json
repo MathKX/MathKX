@@ -1,0 +1,48 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "geometry.area-perimeter.l-perimeter",
+  "version": 1,
+  "skill": "geometry.area-perimeter",
+  "source": "generated",
+  "validator": {
+    "name": "l-perimeter-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "l-shape",
+    "version": 1,
+    "parameters": {
+      "width": {
+        "min": 4,
+        "max": 8
+      },
+      "height": {
+        "min": 3,
+        "max": 6
+      },
+      "cutWidth": {
+        "min": 1,
+        "max": 6
+      },
+      "cutHeight": {
+        "min": 1,
+        "max": 4
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "grid-l-shape"
+    ],
+    "explanation": [
+      "grid-l-shape"
+    ]
+  },
+  "misconceptionCodes": [
+    "outline.area",
+    "outline.missed",
+    "outline.offByOne",
+    "outline.generic"
+  ]
+}

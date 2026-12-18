@@ -1,0 +1,41 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "geometry.perimeter.from-sides",
+  "version": 1,
+  "skill": "geometry.perimeter",
+  "source": "generated",
+  "validator": {
+    "name": "side-perimeter-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "rectangle",
+    "version": 1,
+    "parameters": {
+      "width": {
+        "min": 2,
+        "max": 20
+      },
+      "height": {
+        "min": 2,
+        "max": 12
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "side-rectangle"
+    ],
+    "explanation": [
+      "side-rectangle"
+    ]
+  },
+  "misconceptionCodes": [
+    "perimeter.area",
+    "perimeter.half",
+    "perimeter.threeSides",
+    "perimeter.offByOne",
+    "perimeter.generic"
+  ]
+}
