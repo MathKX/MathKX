@@ -1,0 +1,42 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.powers.powers",
+  "version": 1,
+  "skill": "numbers.powers",
+  "source": "generated",
+  "validator": {
+    "name": "power-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "power",
+    "version": 1,
+    "parameters": {
+      "base": {
+        "min": 2,
+        "max": 10
+      },
+      "exponent": {
+        "min": 3,
+        "max": 6
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "repeated-factors"
+    ],
+    "explanation": [
+      "repeated-factors"
+    ]
+  },
+  "misconceptionCodes": [
+    "power.multiplied",
+    "power.added",
+    "power.swapped",
+    "power.factor",
+    "power.offByOne",
+    "power.generic"
+  ]
+}

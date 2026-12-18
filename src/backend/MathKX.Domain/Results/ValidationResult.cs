@@ -144,6 +144,21 @@ public static class FeedbackCodes
 
     /// <summary>The codes <c>l-perimeter-answer@1</c> emits for a wrong answer (specs/018).</summary>
     public static readonly IReadOnlyList<string> OutlineMisconceptions = ["outline.area", "outline.missed", "outline.offByOne", "outline.generic"];
+
+    /// <summary>The codes <c>square-number-answer@1</c> emits for a wrong answer (specs/019).</summary>
+    public static readonly IReadOnlyList<string> SquareMisconceptions = ["square.doubled", "square.added", "square.row", "square.offByOne", "square.generic"];
+
+    /// <summary>The codes <c>power-answer@1</c> emits for a wrong answer (specs/019).</summary>
+    public static readonly IReadOnlyList<string> PowerMisconceptions = ["power.multiplied", "power.added", "power.swapped", "power.factor", "power.offByOne", "power.generic"];
+
+    /// <summary>The codes <c>square-root-answer@1</c> emits for a wrong answer (specs/019).</summary>
+    public static readonly IReadOnlyList<string> RootMisconceptions = ["root.halved", "root.same", "root.offByOne", "root.generic"];
+
+    /// <summary>The codes <c>hypotenuse-answer@1</c> emits for a wrong answer (specs/019).</summary>
+    public static readonly IReadOnlyList<string> HypotenuseMisconceptions = ["hypotenuse.squares", "hypotenuse.added", "hypotenuse.subtracted", "hypotenuse.offByOne", "hypotenuse.generic"];
+
+    /// <summary>The codes <c>leg-answer@1</c> emits for a wrong answer (specs/019).</summary>
+    public static readonly IReadOnlyList<string> LegMisconceptions = ["leg.squares", "leg.subtracted", "leg.added", "leg.offByOne", "leg.generic"];
 }
 
 /// <summary>

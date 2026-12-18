@@ -1,0 +1,41 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "geometry.pythagorean-theorem.hypotenuse",
+  "version": 1,
+  "skill": "geometry.pythagorean-theorem",
+  "source": "generated",
+  "validator": {
+    "name": "hypotenuse-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "right-triangle",
+    "version": 1,
+    "parameters": {
+      "a": {
+        "min": 3,
+        "max": 24
+      },
+      "b": {
+        "min": 3,
+        "max": 24
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "right-triangle"
+    ],
+    "explanation": [
+      "right-triangle"
+    ]
+  },
+  "misconceptionCodes": [
+    "hypotenuse.squares",
+    "hypotenuse.added",
+    "hypotenuse.subtracted",
+    "hypotenuse.offByOne",
+    "hypotenuse.generic"
+  ]
+}

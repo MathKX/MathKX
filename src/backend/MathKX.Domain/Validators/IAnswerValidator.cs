@@ -79,6 +79,21 @@ public static class QuestionForms
     /// <summary>The same L-shape: the answer is its perimeter, <c>2(a + b)</c> (specs/018).</summary>
     public const string LPerimeter = "l-perimeter";
 
+    /// <summary><c>a²</c>, with <c>b</c> = 2: the answer is <c>a · a</c> (specs/019).</summary>
+    public const string SquareNumber = "square-number";
+
+    /// <summary><c>a^b</c>: the answer is <c>b</c> factors of <c>a</c> multiplied (specs/019).</summary>
+    public const string Power = "power";
+
+    /// <summary><c>√a</c>, with <c>b</c> = 2: the answer is the whole number whose square is <c>a</c> (specs/019).</summary>
+    public const string SquareRoot = "square-root";
+
+    /// <summary>A right triangle with short sides <c>a</c> and <c>b</c> in cm: the answer is its hypotenuse, <c>√(a² + b²)</c> (specs/019).</summary>
+    public const string Hypotenuse = "hypotenuse";
+
+    /// <summary>A right triangle with short side <c>a</c> and hypotenuse <c>b</c> in cm: the answer is the other short side, <c>√(b² − a²)</c> (specs/019).</summary>
+    public const string Leg = "leg";
+
     /// <summary>Whether the form asks about an L-shape, which has a third and a fourth number (specs/018).</summary>
     public static bool IsLShape(string form) => form is LArea or LPerimeter;
 
@@ -149,6 +164,11 @@ public sealed class ValidatorRegistry
         registry.Register(ShapeAnswerValidator.SideArea());
         registry.Register(ShapeAnswerValidator.LArea());
         registry.Register(ShapeAnswerValidator.LPerimeter());
+        registry.Register(PowerAnswerValidator.SquareNumber());
+        registry.Register(PowerAnswerValidator.Power());
+        registry.Register(PowerAnswerValidator.SquareRoot());
+        registry.Register(PowerAnswerValidator.Hypotenuse());
+        registry.Register(PowerAnswerValidator.Leg());
         return registry;
     }
 

@@ -27,6 +27,7 @@ import { BalanceExplorer } from "../components/math/BalanceExplorer";
 import { EqualFractionsExplorer, FractionExplorer } from "../components/math/FractionExplorers";
 import { PercentBarExplorer, PercentExplorer } from "../components/math/PercentExplorers";
 import { RectangleExplorer } from "../components/math/RectangleExplorer";
+import { SquareExplorer } from "../components/math/SquareExplorer";
 import { NumberLineExplorer } from "../components/math/NumberLineExplorer";
 import { SharingExplorer } from "../components/math/SharingExplorer";
 import { TwoStepExplorer } from "../components/math/TwoStepExplorer";
@@ -247,6 +248,8 @@ export function LessonPage({ id, api = practiceApi }: { id: string; api?: Practi
         case "perimeter-explorer":
         case "area-explorer":
           return Number.isNaN(n("width")) || Number.isNaN(n("height")) ? <Placeholder key={key} lang={lang} /> : <RectangleExplorer key={key} measure={attributes.type === "area-explorer" ? "area" : "perimeter"} width={n("width")} height={n("height")} lang={lang} api={api} />;
+        case "square-explorer":
+          return Number.isNaN(n("side")) ? <Placeholder key={key} lang={lang} /> : <SquareExplorer key={key} side={n("side")} lang={lang} api={api} />;
         case "l-area":
         case "l-perimeter":
           return [n("a"), n("b"), n("c"), n("d")].some(Number.isNaN) ? <Placeholder key={key} lang={lang} /> : <StepVisual key={key} type={attributes.type} a={n("a")} b={n("b")} c={n("c")} d={n("d")} lang={lang} api={api} />;
@@ -265,6 +268,11 @@ export function LessonPage({ id, api = practiceApi }: { id: string; api?: Practi
         case "side-perimeter":
         case "grid-area":
         case "side-area":
+        case "square-number":
+        case "power":
+        case "square-root":
+        case "hypotenuse":
+        case "leg":
           return Number.isNaN(n("a")) || Number.isNaN(n("b")) ? <Placeholder key={key} lang={lang} /> : <StepVisual key={key} type={attributes.type} a={n("a")} b={n("b")} lang={lang} api={api} />;
         default:
           return <Placeholder key={key} lang={lang} />;

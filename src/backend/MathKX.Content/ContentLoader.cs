@@ -340,6 +340,16 @@ public static class ContentLoader
                 "a fixed rectangle with its sides in cm needs integers a and b from 1 to 20",
             QuestionForms.LArea or QuestionForms.LPerimeter when !(a is int w && b is int h && c is int cw && d is int ch && LShapeFigure.Supports(w, h, cw, ch)) =>
                 "a fixed L-shape needs integers a and b from 3 to 10, c from 1 to a − 1, and d from 1 to b − 1",
+            QuestionForms.SquareNumber when !(a is int s && b is int e && PowerFigure.SquareSupports(s, e)) =>
+                "a fixed square number needs an integer a from 1 to 10, and b = 2",
+            QuestionForms.Power when !(a is int p && b is int e && PowerFigure.PowerSupports(p, e)) =>
+                "a fixed power needs integers a from 2 to 10 and b from 2 to 6, with a^b at most 1000",
+            QuestionForms.SquareRoot when !(a is int n && b is int e && PowerFigure.RootSupports(n, e)) =>
+                "a fixed square root needs an integer a that is the square of 1 to 10, and b = 2",
+            QuestionForms.Hypotenuse when !(a is int p && b is int q && RightTriangle.Hypotenuse(p, q) is not null) =>
+                "a fixed hypotenuse needs short sides a and b from 3 to 30 whose hypotenuse is a whole number of at most 30",
+            QuestionForms.Leg when !(a is int p && b is int q && RightTriangle.Leg(p, q) is not null) =>
+                "a fixed short side needs a short side a of at least 3 and a hypotenuse b of at most 30 whose other short side is a whole number of at least 3",
             _ => null,
         };
     }

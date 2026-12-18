@@ -1,7 +1,7 @@
 // The pilot notation grammar (specs/001 contracts/directives-and-notation.md), ported from the
 // prototype. Supported: numbers (3, 2,5, 0.5), single-letter identifiers and Δ, f(x),
 // + − - = × · * : ÷ % < > ≤ ≥ ≠ ? □ ( ) [ ] , →, powers x^2 x^{n-1} x² x³, subscripts a_1,
-// fractions \frac{a}{b} and a/b, primes, and \Delta \cdot \le \ge \neq \to \lim.
+// fractions \frac{a}{b} and a/b, square roots \sqrt{a} (specs/019), primes, and \Delta \cdot \le \ge \neq \to \lim.
 // Anything else is reported as unsupported; nothing is dropped silently.
 
 const OPS = {
@@ -28,6 +28,7 @@ export function tokenize(src) {
       const m = /^\\([A-Za-z]+)/.exec(src.slice(i));
       const name = m?.[1];
       if (name === "frac") { toks.push({ k: "frac" }); i += 5; continue; }
+      if (name === "sqrt") { toks.push({ k: "sqrt" }); i += 5; continue; }
       if (name && COMMANDS[name]) { toks.push({ k: "cmd", ...COMMANDS[name] }); i += name.length + 1; continue; }
       return { error: `\\${name ?? ""}` };
     }
@@ -64,6 +65,11 @@ export function parseNotation(src) {
       if (toks[p]?.k !== "{") fail("\\frac");
       const d = atom();
       return { t: "frac", n, d };
+    }
+    if (t.k === "sqrt") {
+      p++;
+      if (toks[p]?.k !== "{") fail("\\sqrt");
+      return { t: "sqrt", e: atom() };
     }
     fail(t.k);
   }
@@ -113,6 +119,7 @@ export function normalize(src) {
       case "sup": return `${txt(n.b)}^${grp(n.e)}`;
       case "sub": return `${txt(n.b)}_${grp(n.e)}`;
       case "frac": return `\\frac{${txt(n.n)}}{${txt(n.d)}}`;
+      case "sqrt": return `\\sqrt{${txt(n.e)}}`;
       case "prime": return `${txt(n.b)}′`;
       default: return n.v === ":" ? "÷" : n.v;
     }

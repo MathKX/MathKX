@@ -411,6 +411,84 @@ RELATIONS["l-shape"] = {
   },
 };
 
+/** specs/019: a power a^b of at most 1000, or a square number, whose base is the side of a square on a grid. */
+const POWER_MAX = 1000;
+const powerOf = (a, b) => a ** b;
+/** The whole root from 1 to 10 of a square number, or undefined. */
+const rootOf = (n) => [...Array(10).keys()].map((i) => i + 1).find((r) => r * r === n);
+const someIn = ([min, max], test) => { for (let v = Math.max(min, 1); v <= max; v++) if (test(v)) return true; return false; };
+RELATIONS.power = {
+  derive({ a, b }) {
+    return { base: [a, a], exponent: [b, b], side: [a, a] };
+  },
+  complete(box) {
+    return box.base ? { ...box, side: box.base } : box;
+  },
+  feasible({ base, exponent }) {
+    return !base || !exponent || someIn(base, (a) => someIn(exponent, (b) => b >= 2 && powerOf(a, b) <= POWER_MAX));
+  },
+  infeasible(box) {
+    return `no base within ${range(...box.base)} has an exponent of at least 2 within ${range(...box.exponent)} with a power of at most ${POWER_MAX}`;
+  },
+  unsolvable({ a, b }) {
+    return integers("a power", { a, b }) ?? (a >= 1 && b >= 2 && powerOf(a, b) <= POWER_MAX
+      ? undefined
+      : `a power needs a of at least 1 and b of at least 2, with a^b at most ${POWER_MAX}, but a is ${a} and b is ${b}`);
+  },
+};
+
+/** specs/019: √a, with a the square of a root from 1 to 10, the side of a square on a grid, and b = 2. */
+RELATIONS["square-root"] = {
+  derive({ a }) {
+    const root = rootOf(a);
+    return root ? { root: [root, root], side: [root, root] } : {};
+  },
+  complete(box) {
+    return box.root ? { ...box, side: box.root } : box;
+  },
+  feasible({ root }) {
+    return !root || Math.max(1, root[0]) <= Math.min(10, root[1]);
+  },
+  infeasible(box) {
+    return `no root within ${range(...box.root)} is from 1 to 10`;
+  },
+  unsolvable({ a, b }) {
+    return integers("a square root", { a, b }) ?? (rootOf(a) && b === 2
+      ? undefined
+      : `a square root needs a that is the square of a whole number from 1 to 10, and b = 2, but a is ${a} and b is ${b}`);
+  },
+};
+
+/** specs/019: a right triangle with whole sides of at most 30 and short sides of at least 3, as the service's RightTriangle has it. */
+const TRIANGLE_MIN = 3;
+const TRIANGLE_MAX = 30;
+const wholeRoot = (n) => (n >= 0 && Number.isInteger(Math.sqrt(n)) ? Math.sqrt(n) : undefined);
+const hypotenuseOf = (a, b) => {
+  const c = a >= TRIANGLE_MIN && b >= TRIANGLE_MIN ? wholeRoot(a * a + b * b) : undefined;
+  return c !== undefined && c <= TRIANGLE_MAX ? c : undefined;
+};
+const legOf = (a, c) => {
+  const b = a >= TRIANGLE_MIN && c > a && c <= TRIANGLE_MAX ? wholeRoot(c * c - a * a) : undefined;
+  return b !== undefined && b >= TRIANGLE_MIN ? b : undefined;
+};
+const triangle = (name, quantities, sideOf, what) => ({
+  derive({ a, b }) {
+    return { [quantities[0]]: [a, a], [quantities[1]]: [b, b] };
+  },
+  feasible(box) {
+    const [p, q] = quantities.map((name) => box[name]);
+    return !p || !q || someIn(p, (a) => someIn(q, (b) => sideOf(a, b) !== undefined));
+  },
+  infeasible(box) {
+    return `no ${name} within ${range(...box[quantities[0]])} and ${range(...box[quantities[1]])} has ${what}`;
+  },
+  unsolvable({ a, b }) {
+    return integers(`a right triangle`, { a, b }) ?? (sideOf(a, b) !== undefined ? undefined : `a right triangle with ${name} ${a} and ${b} has no ${what}`);
+  },
+});
+RELATIONS["right-triangle"] = triangle("short sides", ["across", "up"], hypotenuseOf, `a whole hypotenuse of at most ${TRIANGLE_MAX}`);
+RELATIONS["right-triangle-leg"] = triangle("short side and hypotenuse", ["across", "long"], legOf, `a whole other short side of at least ${TRIANGLE_MIN}`);
+
 /**
  * specs/018: how large the figure of each form may be, whatever its help: the service draws the question itself, and
  * refuses a figure larger than this (PR 99 review). A grid has at most 10 squares each way, a sketch sides of at most 20 cm.
@@ -422,6 +500,12 @@ export const FORM_LIMITS = {
   "side-area": { width: [1, 20], height: [1, 20] },
   "l-area": { width: [L_MIN, 10], height: [L_MIN, 10] },
   "l-perimeter": { width: [L_MIN, 10], height: [L_MIN, 10] },
+  // specs/019: a square fits the grid, and the help writes each factor of a power.
+  "square-number": { base: [1, 10], exponent: [2, 2] },
+  power: { base: [2, 10], exponent: [2, 6] },
+  "square-root": { root: [1, 10] },
+  hypotenuse: { across: [TRIANGLE_MIN, TRIANGLE_MAX], up: [TRIANGLE_MIN, TRIANGLE_MAX] },
+  leg: { across: [TRIANGLE_MIN, TRIANGLE_MAX], long: [TRIANGLE_MIN + 2, TRIANGLE_MAX] },
 };
 
 export const PILOT_RELATION = "sum-of-two-operands";
@@ -452,6 +536,11 @@ export const FORM_RELATIONS = {
   "side-area": "rectangle",
   "l-area": "l-shape",
   "l-perimeter": "l-shape",
+  "square-number": "power",
+  power: "power",
+  "square-root": "square-root",
+  hypotenuse: "right-triangle",
+  leg: "right-triangle-leg",
 };
 
 const isInteger = (v) => Number.isInteger(v);

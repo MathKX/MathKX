@@ -86,4 +86,8 @@ curl -fsS "http://127.0.0.1:$port/api/visuals/percent-bar-explorer?whole=40" | g
 curl -fsS "http://127.0.0.1:$port/api/lessons/area-and-perimeter" | grep -q '"id":"area-and-perimeter"' || { echo "the area lesson did not resolve"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/instances/geometry.area-perimeter.l-area/1/2/answer" | grep -q '"answer":{"kind":"integer","value":33}' || { echo "the area practice did not answer 33"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/visuals/area-explorer?width=4&height=3" | grep -q '"width":4,"height":3,"perimeter":14,"area":12' || { echo "the area explorer did not resolve"; exit 1; }
+# specs/019: the package carries the power, square-root, and Pythagoras lessons, practice, and the square explorer.
+curl -fsS "http://127.0.0.1:$port/api/lessons/pythagoras" | grep -q '"id":"pythagoras"' || { echo "the Pythagoras lesson did not resolve"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/instances/geometry.pythagorean-theorem.hypotenuse/1/2/answer" | grep -q '"answer":{"kind":"integer","value":17}' || { echo "the Pythagoras practice did not answer 17"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/visuals/square-explorer?side=3" | grep -q '"side":4,"square":16' || { echo "the square explorer did not resolve"; exit 1; }
 echo "published service resolved content outside the checkout: ok"

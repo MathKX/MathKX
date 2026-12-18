@@ -1,0 +1,31 @@
+{
+  "$schema": "../../../schemas/lesson.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "square-roots",
+  "version": 1,
+  "status": "draft",
+  "skills": [
+    "numbers.square-roots"
+  ],
+  "prerequisites": [
+    "numbers.powers"
+  ],
+  "relatedLessons": [
+    "powers",
+    "pythagoras"
+  ],
+  "practice": [
+    {
+      "definition": "numbers.square-roots.of-square-numbers",
+      "version": 1
+    }
+  ],
+  "visuals": [
+    "square-explorer",
+    "square-root"
+  ],
+  "translations": {
+    "nb": "nb.md",
+    "en": "en.md"
+  }
+}

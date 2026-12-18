@@ -329,6 +329,14 @@
   .mkx-shape__length--inside { paint-order: stroke; stroke: var(--ds-color-neutral-background-default, #fff); stroke-width: 4px; }
   .mkx-shape__areas text { font-size: 20px; paint-order: stroke; stroke: var(--ds-color-neutral-background-default, #fff); stroke-width: 4px; }
   .mkx-shape-explorer .mkx-shape { max-width: 20rem; }
+  /* specs/019: the squares on a right triangle's sides, told apart by the area written in each as well as by colour. */
+  .mkx-triangle { max-width: 24rem; }
+  .mkx-triangle__square { stroke: var(--ds-color-neutral-border-strong, #666); stroke-width: 1.5; }
+  .mkx-triangle__square--across { fill: var(--ds-color-accent-surface-tinted, #e8f0fb); }
+  .mkx-triangle__square--up { fill: var(--ds-color-ochre-surface-tinted, #fbefd5); }
+  .mkx-triangle__square--long { fill: var(--ds-color-neutral-surface-tinted, #eef0f2); stroke-dasharray: 8 4; }
+  .mkx-triangle__right { fill: none; stroke: var(--ds-color-neutral-text-default, #222); stroke-width: 1.5; }
+  .mkx-factors { font-size: 1.5rem; margin: 0.5rem 0; }
   @media (max-width: 30rem) {
     .mkx-shape__length, .mkx-shape__areas text { font-size: 22px; }
   }
@@ -338,6 +346,8 @@
     .mkx-shape__edge--marked, .mkx-shape__marked path { stroke: Highlight; }
     .mkx-shape__dot, .mkx-shape__length, .mkx-shape__areas text { fill: CanvasText; }
     .mkx-shape__areas text, .mkx-shape__length--inside { stroke: Canvas; }
+    .mkx-triangle__square, .mkx-triangle__square--across, .mkx-triangle__square--up, .mkx-triangle__square--long { fill: Canvas; stroke: CanvasText; }
+    .mkx-triangle__right { stroke: CanvasText; }
   }
   .mkx-explorer .mkx-ten-frame { justify-self: start; }
   .mkx-lesson-footer a { display: inline-flex; align-items: center; min-height: var(--mkx-target); }

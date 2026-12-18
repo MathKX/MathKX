@@ -911,10 +911,10 @@ test("reports unsupported notation with its section and accepts decimal commas",
   await f.pilot();
   await f.lesson("my-lesson", {
     nb: NB.replace("$3 + 7 = 10$.", "$3 + 7 = 10$ og $2,5$."),
-    en: EN.replace("$3 + 7 = 10$.", "$3 + 7 = 10$ and $2.5$ and $\\sqrt{2}$."),
+    en: EN.replace("$3 + 7 = 10$.", "$3 + 7 = 10$ and $2.5$ and $\\int{2}$."),
   });
   const result = f.run();
-  expectFailure(result, /en\.md:\d+ section \{#what\}: unsupported notation "\\sqrt" in \$\\sqrt\{2\}\$ \(the pilot grammar in content\/AUTHORING\.md\)/);
+  expectFailure(result, /en\.md:\d+ section \{#what\}: unsupported notation "\\int" in \$\\int\{2\}\$ \(the pilot grammar in content\/AUTHORING\.md\)/);
   assert.doesNotMatch(result.output, /2\.5/);
 });
 
@@ -1034,9 +1034,9 @@ test("matches repeated visuals as a multiset regardless of order", async (t) => 
 test("checks mathematics inside headings", async (t) => {
   const f = await fixture(t);
   await f.pilot();
-  await f.lesson("my-lesson", { en: EN.replace("## What are number bonds? {#what}", "## What are number bonds, $\\sqrt{2}$ and $2 + 2 = 4$? {#what}") });
+  await f.lesson("my-lesson", { en: EN.replace("## What are number bonds? {#what}", "## What are number bonds, $\\int{2}$ and $2 + 2 = 4$? {#what}") });
   expectFailure(f.run(),
-    /en\.md:\d+ section \{#what\}: unsupported notation "\\sqrt" in \$\\sqrt\{2\}\$/,
+    /en\.md:\d+ section \{#what\}: unsupported notation "\\int" in \$\\int\{2\}\$/,
     /en\.md:\d+ section \{#what\}: expression 2\+2=4 has no counterpart in nb\.md/);
 });
 

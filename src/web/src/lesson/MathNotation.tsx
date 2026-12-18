@@ -44,6 +44,8 @@ function render(node: NotationNode, lang: Lang, key?: number): ReactNode {
           {render(node.d, lang)}
         </mfrac>
       );
+    case "sqrt":
+      return <msqrt key={key}>{render(node.e, lang)}</msqrt>;
     case "prime":
       return (
         <msup key={key}>

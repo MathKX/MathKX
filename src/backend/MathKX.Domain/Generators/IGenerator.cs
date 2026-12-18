@@ -61,6 +61,10 @@ public sealed class GeneratorRegistry
         registry.Register(FractionGenerator.PercentOf());
         registry.Register(ShapeGenerator.Rectangle());
         registry.Register(ShapeGenerator.LShape());
+        registry.Register(PowerGenerator.Power());
+        registry.Register(PowerGenerator.SquareRoot());
+        registry.Register(PowerGenerator.RightTriangle());
+        registry.Register(PowerGenerator.RightTriangleLeg());
         return registry;
     }
 

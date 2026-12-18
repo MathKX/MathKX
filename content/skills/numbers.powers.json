@@ -2,6 +2,29 @@
   "$schema": "../../schemas/skill.schema.json",
   "schemaVersion": "0.1",
   "id": "numbers.powers",
-  "name": { "nb": "Potenser", "en": "Powers" },
-  "prerequisites": ["numbers.integer-operations"]
+  "name": {
+    "nb": "Potenser",
+    "en": "Powers"
+  },
+  "prerequisites": [
+    "geometry.area"
+  ],
+  "ladder": [
+    {
+      "definition": "numbers.powers.square-numbers",
+      "version": 1,
+      "description": {
+        "nb": "Regn ut et kvadrattall, som 7².",
+        "en": "Work out a square number, such as 7²."
+      }
+    },
+    {
+      "definition": "numbers.powers.powers",
+      "version": 1,
+      "description": {
+        "nb": "Regn ut en potens med eksponent fra 3 til 6, som 2⁵.",
+        "en": "Work out a power with an exponent from 3 to 6, such as 2⁵."
+      }
+    }
+  ]
 }

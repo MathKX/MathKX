@@ -11,6 +11,7 @@ const CONTRACT_EXAMPLES = [
   "(1 + 2) [3]", "f(x, y)", "x → y", "x^2", "x^{n-1}", "x²", "x³", "a_1", "\\frac{a}{b}", "a/b", "f'(x)", "f′(x)",
   "\\Delta x", "a \\cdot b", "a \\le b", "a \\ge b", "a \\neq b", "x \\to 0", "\\lim f(x)",
   "12 : 4 = 3", "12 ÷ 4 = 3", "25 % = \\frac{1}{4}", "100% − 30%",
+  "\\sqrt{49} = 7", "\\sqrt{3^2 + 4^2} = \\sqrt{25} = 5",
 ];
 
 const lessonExpressions = ["nb", "en"].flatMap((lang) => parseLessonMarkdown(lessonMarkdown(lang)).math.map((m) => m.value));
@@ -28,7 +29,7 @@ describe("notation agreement with tools/lib/notation.mjs", () => {
     expect(normalize(source)).toEqual(validator.normalize(source));
   });
 
-  it.each(["\\sqrt{2}", "x & y", "\\frac{1}", "1 /"])("rejects %s as the validator does", (source) => {
+  it.each(["\\int{2}", "\\sqrt2", "x & y", "\\frac{1}", "1 /"])("rejects %s as the validator does", (source) => {
     const ours = parseNotation(source);
     expect(ours.ok).toBe(false);
     expect(ours).toEqual(validator.parseNotation(source));

@@ -139,6 +139,22 @@ public static class StepModels
         "explain.lShape.showPerimeter",
         "explain.lShape.sides",
         "explain.lShape.solvedPerimeter",
+        "explain.gridSquare.show",
+        "explain.gridSquare.rows",
+        "explain.gridSquare.solvedSquare",
+        "explain.gridSquare.root",
+        "explain.gridSquare.count",
+        "explain.gridSquare.solvedRoot",
+        "explain.factors.show",
+        "explain.factors.multiply",
+        "explain.factors.solved",
+        "explain.triangle.showHypotenuse",
+        "explain.triangle.showLeg",
+        "explain.triangle.squares",
+        "explain.triangle.sum",
+        "explain.triangle.difference",
+        "explain.triangle.solvedHypotenuse",
+        "explain.triangle.solvedLeg",
     ];
 
     /// <summary>The representations that read a third number without a fourth: one of them alone would explain another question.</summary>
@@ -222,6 +238,11 @@ public static class StepModels
             ("side-rectangle", _) when c is null && form == QuestionForms.SideArea && RectangleFigure.WithSides(a, b) => SideArea(a, b),
             ("grid-l-shape", _) when form == QuestionForms.LArea && c is int cw && d is int ch && LShapeFigure.Supports(a, b, cw, ch) => LArea(a, b, cw, ch),
             ("grid-l-shape", _) when form == QuestionForms.LPerimeter && c is int cw && d is int ch && LShapeFigure.Supports(a, b, cw, ch) => LPerimeter(a, b, cw, ch),
+            ("grid-square", _) when c is null && form == QuestionForms.SquareNumber && PowerFigure.SquareSupports(a, b) => GridSquare(a),
+            ("grid-square", _) when c is null && form == QuestionForms.SquareRoot && PowerFigure.RootSupports(a, b) => GridRoot(a, PowerFigure.Root(a)!.Value),
+            ("repeated-factors", _) when c is null && form == QuestionForms.Power && PowerFigure.PowerSupports(a, b) => Factors(a, b),
+            ("right-triangle", _) when c is null && form == QuestionForms.Hypotenuse && RightTriangle.Hypotenuse(a, b) is int hypotenuse => TriangleHypotenuse(a, b, hypotenuse),
+            ("right-triangle", _) when c is null && form == QuestionForms.Leg && RightTriangle.Leg(a, b) is int leg => TriangleLeg(a, b, leg),
             _ => throw new UnsupportedStepsException(representation, kind),
         };
 
@@ -640,6 +661,117 @@ public static class StepModels
             new(false, Shape("none"), new StepText("explain.lShape.showPerimeter", V())),
             new(false, marked, new StepText("explain.lShape.sides", named)),
             new(true, solved, new StepText("explain.lShape.solvedPerimeter", sum)),
+        ];
+    }
+
+    /// <summary>
+    /// A square number <c>a²</c> (specs/019 FR-006): the square <c>a</c> by <c>a</c> on a grid, its rows, then <c>a · a</c>.
+    /// The figure is the grid-rectangle's, so a square number reads as the area it is.
+    /// </summary>
+    private static List<Raw> GridSquare(int a)
+    {
+        var x = PowerFigure.Value(a, 2);
+        Dictionary<string, object> Grid(string mark) => V(("width", a), ("height", a), ("mark", mark));
+        var solved = Grid("rows");
+        solved["x"] = x;
+        return
+        [
+            new(false, Grid("none"), new StepText("explain.gridSquare.show", V(("a", a)))),
+            new(false, Grid("rows"), new StepText("explain.gridSquare.rows", V(("a", a)))),
+            new(true, solved, new StepText("explain.gridSquare.solvedSquare", V(("a", a), ("x", x)))),
+        ];
+    }
+
+    /// <summary>
+    /// A square root <c>√a</c> (specs/019 FR-006): the square of <c>a</c> squares, its rows to count, then the root times
+    /// itself. The grid shows its side, as any grid shows its rows; no step before the last writes it.
+    /// </summary>
+    private static List<Raw> GridRoot(int a, int root)
+    {
+        Dictionary<string, object> Grid(string mark) => V(("width", root), ("height", root), ("mark", mark));
+        var solved = Grid("rows");
+        solved["x"] = root;
+        return
+        [
+            new(false, Grid("none"), new StepText("explain.gridSquare.root", V(("a", a)))),
+            new(false, Grid("rows"), new StepText("explain.gridSquare.count", V(("a", a)))),
+            new(true, solved, new StepText("explain.gridSquare.solvedRoot", V(("a", a), ("x", root)))),
+        ];
+    }
+
+    /// <summary>
+    /// A power <c>a^b</c> (specs/019 FR-006): its <c>b</c> factors, then one more multiplied in each step, from the left.
+    /// The visual's <c>factors</c> are what is left to multiply: the product so far, then the factors not yet used.
+    /// </summary>
+    private static List<Raw> Factors(int a, int b)
+    {
+        var products = PowerFigure.Products(a, b);
+        var x = products[^1];
+        Dictionary<string, object> Row(int used) =>
+            V(("base", a), ("exponent", b), ("factors", new[] { products[used - 1] }.Concat(Enumerable.Repeat((long)a, b - used)).ToArray()));
+        var steps = new List<Raw> { new(false, Row(1), new StepText("explain.factors.show", V(("a", a), ("b", b)))) };
+        for (var used = 2; used < b; used++)
+        {
+            steps.Add(new(false, Row(used), new StepText("explain.factors.multiply", V(("p", products[used - 2]), ("a", a), ("q", products[used - 1])))));
+        }
+
+        var solved = Row(b);
+        solved["x"] = x;
+        steps.Add(new(true, solved, new StepText("explain.factors.solved", V(("p", products[^2]), ("a", a), ("b", b), ("x", x)))));
+        return steps;
+    }
+
+    /// <summary>
+    /// The hypotenuse of short sides <c>a</c> and <c>b</c> (specs/019 FR-006): the triangle, a square on each short side,
+    /// their sum as the square on the longest side, then its root. The triangle is drawn to scale from <c>a</c> and <c>b</c>.
+    /// </summary>
+    private static List<Raw> TriangleHypotenuse(int a, int b, int c)
+    {
+        var (aa, bb) = ((long)a * a, (long)b * b);
+        var cc = aa + bb;
+        Dictionary<string, object> Triangle(string mark) => V(("across", a), ("up", b), ("find", "long"), ("mark", mark));
+        var squares = Triangle("squares");
+        squares["acrossSquare"] = aa;
+        squares["upSquare"] = bb;
+        var (sum, solved) = (Triangle("all"), Triangle("all"));
+        sum["acrossSquare"] = solved["acrossSquare"] = aa;
+        sum["upSquare"] = solved["upSquare"] = bb;
+        sum["longSquare"] = solved["longSquare"] = cc;
+        solved["x"] = c;
+        return
+        [
+            new(false, Triangle("none"), new StepText("explain.triangle.showHypotenuse", V(("a", a), ("b", b)))),
+            new(false, squares, new StepText("explain.triangle.squares", V(("a", a), ("aa", aa), ("b", b), ("bb", bb)))),
+            new(false, sum, new StepText("explain.triangle.sum", V(("aa", aa), ("bb", bb), ("s", cc)))),
+            new(true, solved, new StepText("explain.triangle.solvedHypotenuse", V(("s", cc), ("x", c)))),
+        ];
+    }
+
+    /// <summary>
+    /// A short side from the other, <c>a</c>, and the hypotenuse <c>b</c> (specs/019 FR-006): the triangle, a square on each
+    /// known side, their difference as the missing square, then its root. The triangle is drawn to scale, so the squares'
+    /// sizes agree with their areas: like the square-root grid, the visual carries the missing side as <c>up</c>, a size to
+    /// draw, and names it only as <c>x</c> on the last step. The figure marks that side "?" until then.
+    /// </summary>
+    private static List<Raw> TriangleLeg(int a, int b, int leg)
+    {
+        var (aa, bb) = ((long)a * a, (long)b * b);
+        var missing = bb - aa;
+        Dictionary<string, object> Triangle(string mark) => V(("across", a), ("up", leg), ("long", b), ("find", "up"), ("mark", mark));
+        var squares = Triangle("squares");
+        squares["acrossSquare"] = aa;
+        squares["longSquare"] = bb;
+        var (difference, solved) = (Triangle("all"), Triangle("all"));
+        difference["acrossSquare"] = solved["acrossSquare"] = aa;
+        difference["longSquare"] = solved["longSquare"] = bb;
+        difference["upSquare"] = solved["upSquare"] = missing;
+        solved["x"] = leg;
+        return
+        [
+            new(false, Triangle("none"), new StepText("explain.triangle.showLeg", V(("a", a), ("b", b)))),
+            new(false, squares, new StepText("explain.triangle.squares", V(("a", a), ("aa", aa), ("b", b), ("bb", bb)))),
+            new(false, difference, new StepText("explain.triangle.difference", V(("aa", aa), ("bb", bb), ("s", missing)))),
+            new(true, solved, new StepText("explain.triangle.solvedLeg", V(("s", missing), ("x", leg)))),
         ];
     }
 

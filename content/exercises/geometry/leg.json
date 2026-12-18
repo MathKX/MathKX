@@ -1,0 +1,41 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "geometry.pythagorean-theorem.leg",
+  "version": 1,
+  "skill": "geometry.pythagorean-theorem",
+  "source": "generated",
+  "validator": {
+    "name": "leg-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "right-triangle-leg",
+    "version": 1,
+    "parameters": {
+      "a": {
+        "min": 3,
+        "max": 24
+      },
+      "b": {
+        "min": 5,
+        "max": 30
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "right-triangle"
+    ],
+    "explanation": [
+      "right-triangle"
+    ]
+  },
+  "misconceptionCodes": [
+    "leg.squares",
+    "leg.subtracted",
+    "leg.added",
+    "leg.offByOne",
+    "leg.generic"
+  ]
+}

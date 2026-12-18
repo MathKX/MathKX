@@ -391,6 +391,91 @@
         "outline.offByOne",
         "outline.generic"
       ]
+    },
+    {
+      "name": "square-number-answer",
+      "version": 1,
+      "form": "square-number",
+      "artifact": {
+        "type": "integer",
+        "min": 1,
+        "max": 100
+      },
+      "emits": [
+        "square.doubled",
+        "square.added",
+        "square.row",
+        "square.offByOne",
+        "square.generic"
+      ]
+    },
+    {
+      "name": "power-answer",
+      "version": 1,
+      "form": "power",
+      "artifact": {
+        "type": "integer",
+        "min": 4,
+        "max": 1000
+      },
+      "emits": [
+        "power.multiplied",
+        "power.added",
+        "power.swapped",
+        "power.factor",
+        "power.offByOne",
+        "power.generic"
+      ]
+    },
+    {
+      "name": "square-root-answer",
+      "version": 1,
+      "form": "square-root",
+      "artifact": {
+        "type": "integer",
+        "min": 1,
+        "max": 10
+      },
+      "emits": [
+        "root.halved",
+        "root.same",
+        "root.offByOne",
+        "root.generic"
+      ]
+    },
+    {
+      "name": "hypotenuse-answer",
+      "version": 1,
+      "form": "hypotenuse",
+      "artifact": {
+        "type": "integer",
+        "min": 5,
+        "max": 30
+      },
+      "emits": [
+        "hypotenuse.squares",
+        "hypotenuse.added",
+        "hypotenuse.subtracted",
+        "hypotenuse.offByOne",
+        "hypotenuse.generic"
+      ]
+    },
+    {
+      "name": "leg-answer",
+      "version": 1,
+      "form": "leg",
+      "artifact": {
+        "type": "integer",
+        "min": 3,
+        "max": 30
+      },
+      "emits": [
+        "leg.squares",
+        "leg.subtracted",
+        "leg.added",
+        "leg.offByOne",
+        "leg.generic"
+      ]
     }
   ]
 }
