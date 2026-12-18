@@ -850,6 +850,22 @@
     {
       "code": "time.generic",
       "validator": "time-unit-answer"
+    },
+    {
+      "code": "volume.same",
+      "validator": "volume-unit-answer"
+    },
+    {
+      "code": "volume.wrongWay",
+      "validator": "volume-unit-answer"
+    },
+    {
+      "code": "volume.factor",
+      "validator": "volume-unit-answer"
+    },
+    {
+      "code": "volume.generic",
+      "validator": "volume-unit-answer"
     }
   ]
 }

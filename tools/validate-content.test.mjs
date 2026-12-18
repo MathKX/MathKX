@@ -2070,3 +2070,39 @@ test("rejects questions on units of time that are not such questions", async (t)
     expectFailure(f.run(), pattern);
   }
 });
+
+// specs/030: units of volume.
+async function addVolume(f, file, mutate = (d) => d) {
+  const skill = "geometry.volume-units";
+  await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Volumenheter.", en: "Units of volume." } }] });
+  await f.definition(file, mutate(await json(`content/exercises/geometry/${file}.json`)));
+}
+
+test("accepts each family of units of volume, generated and fixed", async (t) => {
+  const cases = [
+    ["volume-to-smaller", (d) => d],
+    ["volume-to-larger", (d) => d],
+    ["volume-both-ways", (d) => d],
+    ["volume-to-smaller", fixedAs({ a: 3, b: 1000, c: 100 }, 30)],
+    ["volume-to-larger", fixedAs({ a: 5000, b: 1, c: 1000 }, 5)],
+  ];
+  for (const [file, mutate] of cases) {
+    const f = await fixture(t);
+    await addVolume(f, file, mutate);
+    expectPass(f.run());
+  }
+});
+
+test("rejects questions on units of volume that are not such questions", async (t) => {
+  const cases = [
+    ["volume-to-larger", fixedAs({ a: 450, b: 10, c: 1000 }, 1), /a question on units of volume needs units b and c .* but a is 450, b is 10, and c is 1000/],
+    ["volume-to-smaller", fixedAs({ a: 3, b: 1000000, c: 1000 }, 3000), /but a is 3, b is 1000000, and c is 1000/], // km is not a unit of volume
+    ["volume-to-smaller", fixedAs({ a: 1, b: 1000, c: 100 }, 10), /but a is 1, b is 1000, and c is 100/], // the fact the ladder states
+    ["volume-to-smaller", withParameters({ large: { min: 6, max: 6 } }), /large/],
+  ];
+  for (const [file, mutate, pattern] of cases) {
+    const f = await fixture(t);
+    await addVolume(f, file, mutate);
+    expectFailure(f.run(), pattern);
+  }
+});

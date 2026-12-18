@@ -93,7 +93,7 @@ export function lengthSteps(
     visual,
     text: { code, values },
   });
-  const units = { units: LADDER, from: b, to: c };
+  const units = { units: LADDER, edges: [1000, 10, 10, 10], from: b, to: c };
   return [
     step(0, false, units, "explain.unitLadder.find", { from, to }),
     step(

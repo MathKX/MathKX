@@ -50,8 +50,8 @@ export function StepPanel({ kind, instance, steps, currentIndex, lang, onNext }:
     >
       {representation === "time-ladder" ? (
         <TimeLadderStep a={instance.a} b={instance.b} c={instance.c} state={visual as TimeLadderState} lang={lang} />
-      ) : representation === "unit-ladder" ? (
-        <UnitLadderStep a={instance.a} b={instance.b} c={instance.c} state={visual as UnitLadderState} lang={lang} />
+      ) : representation === "unit-ladder" || representation === "volume-ladder" ? (
+        <UnitLadderStep a={instance.a} b={instance.b} c={instance.c} state={visual as UnitLadderState} lang={lang} kind={representation === "volume-ladder" ? "volume" : "length"} />
       ) : representation === "place-table" ? (
         <PlaceTableStep a={instance.a} c={instance.c} state={visual as PlaceTableState} lang={lang} />
       ) : representation === "rounding-line" ? (

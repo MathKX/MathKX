@@ -894,6 +894,39 @@
           "max": 100
         }
       }
+    },
+    {
+      "name": "volume-ladder",
+      "role": [
+        "help",
+        "explanation"
+      ],
+      "forms": [
+        "volume-unit"
+      ],
+      "reads": [
+        "a",
+        "b",
+        "c"
+      ],
+      "supports": {
+        "direction": {
+          "min": 0,
+          "max": 1
+        },
+        "large": {
+          "min": 0,
+          "max": 3
+        },
+        "small": {
+          "min": 0,
+          "max": 3
+        },
+        "amount": {
+          "min": 2,
+          "max": 1000
+        }
+      }
     }
   ]
 }

@@ -370,6 +370,8 @@ public static class ContentLoader
                 "a fixed least common multiple needs a and b with 2 ≤ a < b ≤ 12",
             QuestionForms.TimeUnit when !(a is int p && b is int q && c is int r && TimeUnits.Supports(p, q, r)) =>
                 "a fixed question on units of time needs units b and c of 1, 60, 3600, or 86400 seconds, next to each other, and a time a that is whole in both, from 2 to 100 in the larger",
+            QuestionForms.VolumeUnit when !(a is int s && b is int t && c is int u && VolumeUnits.Supports(s, t, u)) =>
+                "a fixed question on units of volume needs units b and c of 1, 10, 100, or 1000 millilitres, and a volume a that is whole in both, from 2 to 1000 in the larger",
             QuestionForms.LengthUnit when !(a is int p && b is int q && c is int r && LengthUnits.Supports(p, q, r)) =>
                 "a fixed question on units of length needs units b and c of 1, 10, 100, 1000, or 1000000 millimetres, 10, 100, or 1000 apart, and a length a that is whole in both, from 2 to 1000 in the larger",
             QuestionForms.PlaceValue when !(a is int p && b is int q && PlaceValue.Supports(p, q) && c == PlaceValue.Digit(p, q)) =>

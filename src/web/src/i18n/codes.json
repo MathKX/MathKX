@@ -260,7 +260,12 @@
     "time.same",
     "time.wrongWay",
     "time.decimal",
-    "time.generic"
+    "time.generic",
+    "volume.correct",
+    "volume.same",
+    "volume.wrongWay",
+    "volume.factor",
+    "volume.generic"
   ],
   "status": [
     "correct",

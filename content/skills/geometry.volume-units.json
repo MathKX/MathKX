@@ -1,0 +1,38 @@
+{
+  "$schema": "../../schemas/skill.schema.json",
+  "schemaVersion": "0.1",
+  "id": "geometry.volume-units",
+  "name": {
+    "nb": "Volumenheter",
+    "en": "Units of volume"
+  },
+  "prerequisites": [
+    "geometry.length-units"
+  ],
+  "ladder": [
+    {
+      "definition": "geometry.volume-units.volume-to-smaller",
+      "version": 1,
+      "description": {
+        "nb": "Gjør om til en mindre enhet: liter, desiliter, centiliter og milliliter.",
+        "en": "Change to a smaller unit: litres, decilitres, centilitres, and millilitres."
+      }
+    },
+    {
+      "definition": "geometry.volume-units.volume-to-larger",
+      "version": 1,
+      "description": {
+        "nb": "Gjør om til en større enhet.",
+        "en": "Change to a larger unit."
+      }
+    },
+    {
+      "definition": "geometry.volume-units.volume-both-ways",
+      "version": 1,
+      "description": {
+        "nb": "Gjør om begge veier, med større tall.",
+        "en": "Change both ways, with larger numbers."
+      }
+    }
+  ]
+}

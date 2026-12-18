@@ -135,4 +135,9 @@ curl -fsS "http://127.0.0.1:$port/api/visuals/length-unit?a=3&b=1000&c=10" | gre
 curl -fsS "http://127.0.0.1:$port/api/lessons/time-units" | grep -q '"id":"time-units"' || { echo "the time-units lesson did not resolve"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/instances/geometry.time-units.time-both-ways/1/514/answer" | grep -q '"value":96' || { echo "the time practice did not answer 96"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/visuals/time-unit?a=3&b=3600&c=60" | grep -q '"x":180' || { echo "the time working did not resolve"; exit 1; }
+
+# specs/030: the package carries the lesson on units of volume, its practice, and its working.
+curl -fsS "http://127.0.0.1:$port/api/lessons/volume-units" | grep -q '"id":"volume-units"' || { echo "the volume-units lesson did not resolve"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/instances/geometry.volume-units.volume-both-ways/1/1257/answer" | grep -q '"value":600' || { echo "the volume practice did not answer 600"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/visuals/volume-unit?a=2&b=1000&c=100" | grep -q '"x":20' || { echo "the volume working did not resolve"; exit 1; }
 echo "published service resolved content outside the checkout: ok"

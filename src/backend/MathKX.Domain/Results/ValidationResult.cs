@@ -181,6 +181,9 @@ public static class FeedbackCodes
     /// <summary>specs/024: the order of operations.</summary>
     /// <summary>specs/025: common factors and multiples.</summary>
     /// <summary>specs/026: rounding.</summary>
+    /// <summary>specs/030: units of volume.</summary>
+    public static readonly IReadOnlyList<string> VolumeMisconceptions = ["volume.same", "volume.wrongWay", "volume.factor", "volume.generic"];
+
     /// <summary>specs/029: units of time.</summary>
     public static readonly IReadOnlyList<string> TimeMisconceptions = ["time.same", "time.wrongWay", "time.decimal", "time.generic"];
 

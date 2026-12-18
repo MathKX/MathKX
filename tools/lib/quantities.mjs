@@ -901,6 +901,34 @@ RELATIONS["time-unit"] = {
   },
 };
 
+/**
+ * specs/030: the volume a in the unit b, written in the unit c. Units are millilitres: ml 1, cl 10, dl 100, and l 1000,
+ * as 10 to the generator's exponents large and small, 0 to 3: the length ladder from mm to m under other names.
+ */
+const isVolumeUnit = (u) => [1, 10, 100, 1000].includes(u);
+const volumeBox = (box) => ({ ...box, large: [box.large?.[0] ?? 0, Math.min(box.large?.[1] ?? 3, 3)], small: [box.small?.[0] ?? 0, Math.min(box.small?.[1] ?? 3, 3)] });
+RELATIONS["volume-unit"] = {
+  derive(prompt) {
+    return RELATIONS["length-unit"].derive(prompt);
+  },
+  feasible(box) {
+    return RELATIONS["length-unit"].feasible(volumeBox(box));
+  },
+  infeasible(box) {
+    const names = ["direction", "large", "small", "amount"];
+    const size = lengthPool(volumeBox(box));
+    if (size > LENGTH_POOL_LIMIT) return `${signedBounds(box, names)} give ${size} questions on units of volume, more than the ${LENGTH_POOL_LIMIT} the service's seeds cover; narrow amount`;
+    return `no ${signedBounds(box, names)} give two units of volume 10, 100, or 1000 apart, as exponents 0 to 3, with large above small, and a volume from 2 to 1000 in the larger unit`;
+  },
+  // A visual and a fixed question both give the three numbers.
+  unsolvable({ a, b, c }) {
+    const missing = integers("a question on units of volume", { a, b, c });
+    if (missing) return missing;
+    if (isVolumeUnit(b) && isVolumeUnit(c) && lengthSupports(a, b, c)) return undefined;
+    return `a question on units of volume needs units b and c of 1, 10, 100, or 1000 millilitres, and a volume a that is whole in both and from 2 to 1000 in the larger, but a is ${a}, b is ${b}, and c is ${c}`;
+  },
+};
+
 export const FORM_LIMITS = {
   "grid-perimeter": { width: [1, 10], height: [1, 10] },
   "grid-area": { width: [1, 10], height: [1, 10] },
@@ -936,6 +964,8 @@ export const FORM_LIMITS = {
   "place-value": { number: [10, 9999], digits: [1, 3] },
   // specs/028: two units 10, 100, or 1000 apart, and at most 1000 of the larger.
   "length-unit": { direction: [0, 1], large: [0, 6], small: [0, 6], amount: [1, 1000] },
+  // specs/030: two units of volume, exponents 0 to 3, and from 2 to 1000 of the larger.
+  "volume-unit": { direction: [0, 1], large: [0, 3], small: [0, 3], amount: [1, 1000] },
   // specs/029: two units of time next to each other, and from 2 to 100 of the larger.
   "time-unit": { direction: [0, 1], large: [1, 3], amount: [2, 100] },
   // specs/022: every bar has 2 to 12 parts.
@@ -991,6 +1021,7 @@ export const FORM_RELATIONS = {
   "place-value": "place-value",
   "length-unit": "length-unit",
   "time-unit": "time-unit",
+  "volume-unit": "volume-unit",
   "unlike-fraction-sum": "unlike-fraction-sum",
   "unlike-fraction-difference": "unlike-fraction-difference",
 };

@@ -1,0 +1,38 @@
+{
+  "$schema": "../../../schemas/lesson.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "volume-units",
+  "version": 1,
+  "status": "draft",
+  "skills": [
+    "geometry.volume-units"
+  ],
+  "prerequisites": [
+    "geometry.length-units"
+  ],
+  "relatedLessons": [
+    "length-units",
+    "time-units"
+  ],
+  "practice": [
+    {
+      "definition": "geometry.volume-units.volume-to-smaller",
+      "version": 1
+    },
+    {
+      "definition": "geometry.volume-units.volume-to-larger",
+      "version": 1
+    },
+    {
+      "definition": "geometry.volume-units.volume-both-ways",
+      "version": 1
+    }
+  ],
+  "visuals": [
+    "volume-unit"
+  ],
+  "translations": {
+    "nb": "nb.md",
+    "en": "en.md"
+  }
+}
