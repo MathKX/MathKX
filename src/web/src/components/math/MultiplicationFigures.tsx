@@ -65,6 +65,14 @@ export function describeArray(lang: Lang, rows: number, columns: number, mark: R
   ].join(" ");
 }
 
+/**
+ * A division's grid before its last step: the squares and the row size, but not the number of rows, which is the answer
+ * (PR 101 review). The rows stay countable in the list after the figure.
+ */
+export function describeDivision(lang: Lang, rows: number, columns: number, mark: RectangleMark) {
+  return translate(lang, mark === "rows" ? "a11y.divisionRows" : "a11y.divisionGrid", { squares: rows * columns, width: columns });
+}
+
 export interface MultiplicationState {
   groups?: number;
   size?: number;
@@ -122,7 +130,17 @@ export function MultiplicationStep({
     const mark = (state.mark ?? "none") as RectangleMark;
     figure = (
       <>
-        <GridRectangle width={columns} height={rows} mark={mark} totals={state.totals} label={describeArray(lang, rows, columns, mark, state.totals)} />
+        <GridRectangle
+          width={columns}
+          height={rows}
+          mark={mark}
+          totals={state.totals}
+          label={
+            representation === "division-array" && state.totals === undefined
+              ? describeDivision(lang, rows, columns, mark)
+              : describeArray(lang, rows, columns, mark, state.totals)
+          }
+        />
         {mark === "rows" ? (
           // The step asks the learner to count the rows; a screen reader counts these, one for each dot, as for a square root.
           <ol className="mkx-visually-hidden" data-testid="row-list">

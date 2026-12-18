@@ -522,7 +522,10 @@ RELATIONS.quotient = {
     return (!divisor || Math.max(2, divisor[0]) <= divisor[1]) && (!quotient || Math.max(1, quotient[0]) <= quotient[1]);
   },
   infeasible(box) {
-    return `no divisor within ${range(...box.divisor)} of at least 2 has a quotient within ${range(...box.quotient)} of at least 1`;
+    // Only the bounds that are there, and only those that fail: a missing one is reported on its own (PR 101 review).
+    const least = { divisor: 2, quotient: 1 };
+    const failing = ["divisor", "quotient"].filter((name) => box[name] && Math.max(least[name], box[name][0]) > box[name][1]);
+    return `no ${failing.map((name) => `${name} within ${range(...box[name])} of at least ${least[name]}`).join(" or ")}`;
   },
   unsolvable({ a, b }) {
     return integers("a division", { a, b }) ?? (b >= 2 && a >= b && a % b === 0

@@ -1662,6 +1662,12 @@ const PRODUCTS = {
   quotient: ["numbers.division", "divide", "numbers/divide", [{ a: 56, b: 8 }, 7]],
 };
 
+function withoutQuotient(d) {
+  const changed = withParameters({ divisor: { min: 1, max: 1 } })(d);
+  delete changed.generator.parameters.quotient;
+  return changed;
+}
+
 async function addProduct(f, family, mutate = (d) => d) {
   const [skill, name, file] = PRODUCTS[family];
   await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${name}`, version: 1, description: { nb: "Ganging.", en: "Multiplying." } }] });
@@ -1684,6 +1690,7 @@ test("rejects products and divisions that no figure can show", async (t) => {
     ["times", fixedAs({ a: 11, b: 3 }, 33), /times questions need groups within 1–10, but the task has groups 11/],
     ["quotient", fixedAs({ a: 13, b: 3 }, 4), /a division needs a divisor b of at least 2 that divides a/],
     ["quotient", withParameters({ divisor: { min: 1, max: 1 } }), /no divisor within 1–1 of at least 2/],
+    ["quotient", withoutQuotient, /no divisor within 1–1 of at least 2/], // a missing bound is reported, not thrown on (PR 101 review)
   ];
   for (const [family, mutate, pattern] of cases) {
     const f = await fixture(t);

@@ -101,7 +101,8 @@ describe("practice", () => {
     const prompt = screen.getByTestId("prompt");
     expect(prompt.querySelector("math")?.textContent).toBe("7·8=?");
     expect((await answer(user, "15")).textContent).toContain("15 er 7 + 8.");
-    expect((await answer(user, "48")).textContent).toContain("én rad for mye eller for lite");
+    expect((await answer(user, "48")).textContent).toContain("én rad eller én kolonne for mye eller for lite");
+    expect((await answer(user, "49")).textContent).toContain("én rad eller én kolonne for mye eller for lite");
     const look = (panel: HTMLElement) => [
       panel.querySelectorAll(".mkx-shape__square").length,
       panel.querySelectorAll('[data-testid="row-list"] li').length,
@@ -123,14 +124,19 @@ describe("practice", () => {
     expect((await answer(user, "36")).textContent).toContain("36 is 12 × 3.");
     expect((await answer(user, "9")).textContent).toContain("That takes 3 away once.");
     expect((await answer(user, "3")).textContent).toContain("3 is how many there are in each row.");
-    const look = (panel: HTMLElement) => [panel.querySelectorAll('[data-testid="row-dot"]').length, totals(panel)];
+    const label = (panel: HTMLElement) => panel.querySelector('[data-testid="grid-rectangle"]')?.getAttribute("aria-label") ?? "";
+    const look = (panel: HTMLElement) => [panel.querySelectorAll('[data-testid="row-dot"]').length, totals(panel), label(panel)];
     const { steps } = await helpSteps(user, 3, look);
-    expect(steps.map((s) => s.seen)).toEqual([
+    expect(steps.map((s) => (s.seen as unknown[]).slice(0, 2))).toEqual([
       [0, []],
       [4, []],
       [4, ["3", "6", "9", "12"]],
     ]);
-    expect(steps.slice(0, 2).every((s) => !/\b4\b/.test(s.text))).toBe(true);
+    // Neither the step text nor the figure's name says how many rows there are before the last step (PR 101 review).
+    expect(steps.slice(0, 2).every((s) => !/\b4\b/.test(s.text) && !/\b4\b/.test((s.seen as string[])[2] ?? ""))).toBe(true);
+    expect((steps[0]?.seen as string[])[2]).toBe("12 squares on a grid, in rows of 3.");
+    expect((steps[1]?.seen as string[])[2]).toContain("the rows are in a list after the figure");
+    expect((steps[2]?.seen as string[])[2]).toContain("By the rows stand 3, 6, 9, 12.");
     expect(steps[2]?.text).toContain("4 × 3 = 12, so 12 ÷ 3 = 4.");
     expect((await answer(user, "4")).dataset.status).toBe("correct");
   });

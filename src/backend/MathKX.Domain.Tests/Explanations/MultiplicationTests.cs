@@ -225,6 +225,10 @@ public sealed class MultiplicationTests
     [InlineData("3 · 4 = 12", QuestionForms.Quotient, 12, 4, true)]
     [InlineData("12 : 3", QuestionForms.Quotient, 12, 3, false)]
     [InlineData("12 : 4 = 3", QuestionForms.Quotient, 12, 3, false)]
+    [InlineData("56 = 7 · 8", QuestionForms.Times, 7, 8, true)] // the result first (PR 101 review)
+    [InlineData("4 = 12 : 3", QuestionForms.Quotient, 12, 3, true)]
+    [InlineData("12 = 4 · 3", QuestionForms.Quotient, 12, 3, true)]
+    [InlineData("48 = 7 · 8", QuestionForms.Times, 7, 8, false)]
     public void A_calculation_shows_the_questions_it_answers(string expression, string form, int a, int b, bool discloses)
     {
         var facts = new LessonFacts([new LessonExpression(expression)], []);

@@ -474,9 +474,11 @@ public static partial class LessonDisclosure
     private static bool Written(LessonFacts facts, string[] calculations, long result) => facts.Expressions.Any(e =>
     {
         static string Bare(string part) => part.Replace("%", string.Empty, StringComparison.Ordinal);
+        // The result may stand on either side of the calculation: 56 = 7·8 answers 7·8 as much as 7·8 = 56 does (PR 101
+        // review). A calculation alone, with no result in the same equality, still reveals nothing.
         var parts = e.Normalized.Split('=');
-        var start = Array.FindIndex(parts, p => calculations.Contains(p, StringComparer.Ordinal) || calculations.Contains(Bare(p), StringComparer.Ordinal));
-        return start >= 0 && parts.Skip(start + 1).Any(p => Bare(p) == Text($"{result}"));
+        var at = Array.FindIndex(parts, p => calculations.Contains(p, StringComparer.Ordinal) || calculations.Contains(Bare(p), StringComparer.Ordinal));
+        return at >= 0 && parts.Where((_, i) => i != at).Any(p => Bare(p) == Text($"{result}"));
     });
 
     private static string Text(FormattableString value) => value.ToString(CultureInfo.InvariantCulture);
