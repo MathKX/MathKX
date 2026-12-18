@@ -134,6 +134,8 @@
   .mkx-settings > section > :is([role="alert"], [role="status"]):empty, .mkx-step-panel > [aria-live]:empty { position: absolute; }
   /* A long address wraps instead of widening the page. */
   .mkx-address { overflow-wrap: anywhere; }
+  /* A long Norwegian compound, such as "Regnerekkefølge", is wider than a 320 px column at heading size (PR 105 CI). */
+  .ds-heading, .mkx-prose :is(h1, h2, h3) { overflow-wrap: break-word; hyphens: auto; }
   /* Each choice is a whole touch target: the label takes the height, and the circle or box follows its first line. */
   .mkx-recover__ways { gap: 0; }
   .mkx-recover__ways label, .mkx-sign-in__form input[type="checkbox"] ~ label { padding-block: 0.6rem; min-height: var(--mkx-target); }
