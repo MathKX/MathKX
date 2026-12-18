@@ -1,0 +1,40 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.multiplication.small-times",
+  "version": 1,
+  "skill": "numbers.multiplication",
+  "source": "generated",
+  "validator": {
+    "name": "times-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "product",
+    "version": 1,
+    "parameters": {
+      "a": {
+        "min": 1,
+        "max": 10
+      },
+      "b": {
+        "min": 2,
+        "max": 5
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "times-array"
+    ],
+    "explanation": [
+      "times-array"
+    ]
+  },
+  "misconceptionCodes": [
+    "times.added",
+    "times.row",
+    "times.offByOne",
+    "times.generic"
+  ]
+}

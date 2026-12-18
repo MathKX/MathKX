@@ -142,7 +142,73 @@ public static partial class LessonDisclosure
             return ForTriangle(facts, instance.A, leg, instance.B, leg);
         }
 
+        if (instance.Form is QuestionForms.GroupsOf or QuestionForms.Times)
+        {
+            return ForTimes(facts, instance.A, instance.B);
+        }
+
+        if (instance.Form == QuestionForms.Quotient && instance.B > 0)
+        {
+            return ForQuotient(facts, instance.A, instance.B);
+        }
+
         return ForSum(facts, instance.A, instance.B);
+    }
+
+    /// <summary>
+    /// <c>a · b</c>, or <c>a</c> equal groups of <c>b</c> (specs/020 FR-008): <c>a · b</c> or <c>b · a</c>, with any
+    /// multiplication sign, or <c>b</c> added <c>a</c> times or <c>a</c> added <c>b</c> times, with the result; a visual
+    /// that steps through the same product, turned or not, as groups or as rows, or through a division of the product by
+    /// <c>a</c> or <c>b</c>; or a times explorer, which can make any product up to 10 · 10.
+    /// </summary>
+    private static DisclosureDecision ForTimes(LessonFacts facts, int a, int b)
+    {
+        static IEnumerable<string> Added(int term, int times) => times >= 2 ? [string.Join("+", Enumerable.Repeat(Text($"{term}"), times))] : [];
+
+        var x = (long)a * b;
+        string[] written = [Text($"{a}·{b}"), Text($"{b}·{a}"), .. Added(b, a), .. Added(a, b)];
+        if (Written(facts, written, x))
+        {
+            return new DisclosureDecision(true, DisclosureSource.Expression);
+        }
+
+        bool Same(LessonVisual v) => (Attribute(v, "a"), Attribute(v, "b")) is var (va, vb) && ((va, vb) == (a, b) || (va, vb) == (b, a));
+        var shown = facts.Visuals.Any(v => v.Type switch
+        {
+            "groups-of" or "times" => Same(v),
+            "quotient" => Attribute(v, "a") == x && (Attribute(v, "b") == a || Attribute(v, "b") == b),
+            "times-explorer" => Multiplication.TimesSupports(a, b),
+            _ => false,
+        });
+        return shown ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No;
+    }
+
+    /// <summary>
+    /// <c>a : b</c> (specs/020 FR-008): <c>a : b</c> or <c>a ÷ b</c> with the result, or the answer times <c>b</c>, either
+    /// way round, with <c>a</c>; a visual that steps through the same division, or the product of <c>b</c> and the
+    /// answer, turned or not; or a times explorer.
+    /// </summary>
+    private static DisclosureDecision ForQuotient(LessonFacts facts, int a, int b)
+    {
+        if (a % b != 0)
+        {
+            return DisclosureDecision.No;
+        }
+
+        var x = a / b;
+        if (Written(facts, [Text($"{a}÷{b}")], x) || Written(facts, [Text($"{x}·{b}"), Text($"{b}·{x}")], a))
+        {
+            return new DisclosureDecision(true, DisclosureSource.Expression);
+        }
+
+        var shown = facts.Visuals.Any(v => v.Type switch
+        {
+            "quotient" => Attribute(v, "a") == a && Attribute(v, "b") == b,
+            "groups-of" or "times" => (Attribute(v, "a"), Attribute(v, "b")) is var (va, vb) && ((va, vb) == (x, b) || (va, vb) == (b, x)),
+            "times-explorer" => Multiplication.TimesSupports(x, b),
+            _ => false,
+        });
+        return shown ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No;
     }
 
     /// <summary>
@@ -408,9 +474,11 @@ public static partial class LessonDisclosure
     private static bool Written(LessonFacts facts, string[] calculations, long result) => facts.Expressions.Any(e =>
     {
         static string Bare(string part) => part.Replace("%", string.Empty, StringComparison.Ordinal);
+        // The result may stand on either side of the calculation: 56 = 7·8 answers 7·8 as much as 7·8 = 56 does (PR 101
+        // review). A calculation alone, with no result in the same equality, still reveals nothing.
         var parts = e.Normalized.Split('=');
-        var start = Array.FindIndex(parts, p => calculations.Contains(p, StringComparer.Ordinal) || calculations.Contains(Bare(p), StringComparer.Ordinal));
-        return start >= 0 && parts.Skip(start + 1).Any(p => Bare(p) == Text($"{result}"));
+        var at = Array.FindIndex(parts, p => calculations.Contains(p, StringComparer.Ordinal) || calculations.Contains(Bare(p), StringComparer.Ordinal));
+        return at >= 0 && parts.Where((_, i) => i != at).Any(p => Bare(p) == Text($"{result}"));
     });
 
     private static string Text(FormattableString value) => value.ToString(CultureInfo.InvariantCulture);

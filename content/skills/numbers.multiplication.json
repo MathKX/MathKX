@@ -1,0 +1,30 @@
+{
+  "$schema": "../../schemas/skill.schema.json",
+  "schemaVersion": "0.1",
+  "id": "numbers.multiplication",
+  "name": {
+    "nb": "Ganging",
+    "en": "Multiplication"
+  },
+  "prerequisites": [
+    "numbers.addition-within-20"
+  ],
+  "ladder": [
+    {
+      "definition": "numbers.multiplication.equal-groups",
+      "version": 1,
+      "description": {
+        "nb": "Tell hvor mange det er i like store grupper, som 4 grupper med 3.",
+        "en": "Count how many there are in equal groups, such as 4 groups of 3."
+      }
+    },
+    {
+      "definition": "numbers.multiplication.small-times",
+      "version": 1,
+      "description": {
+        "nb": "Gang med 2, 3, 4 og 5, som 4 · 3.",
+        "en": "Multiply by 2, 3, 4, and 5, such as 4 · 3."
+      }
+    }
+  ]
+}

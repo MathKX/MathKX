@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../schemas/self-check.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.multiplication.check",
+  "version": 1,
+  "skill": "numbers.multiplication",
+  "title": {
+    "nb": "Ganging",
+    "en": "Multiplication"
+  },
+  "scope": {
+    "nb": "Like store grupper, og ganging med 2, 3, 4 og 5",
+    "en": "Equal groups, and multiplying by 2, 3, 4, and 5"
+  },
+  "questions": [
+    {
+      "definition": "numbers.multiplication.equal-groups",
+      "version": 1,
+      "seed": "7"
+    },
+    {
+      "definition": "numbers.multiplication.equal-groups",
+      "version": 1,
+      "seed": "20"
+    },
+    {
+      "definition": "numbers.multiplication.small-times",
+      "version": 1,
+      "seed": "10"
+    },
+    {
+      "definition": "numbers.multiplication.small-times",
+      "version": 1,
+      "seed": "21"
+    }
+  ]
+}

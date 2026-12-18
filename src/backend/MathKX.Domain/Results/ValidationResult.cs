@@ -159,6 +159,15 @@ public static class FeedbackCodes
 
     /// <summary>The codes <c>leg-answer@1</c> emits for a wrong answer (specs/019).</summary>
     public static readonly IReadOnlyList<string> LegMisconceptions = ["leg.squares", "leg.subtracted", "leg.added", "leg.offByOne", "leg.generic"];
+
+    /// <summary>The codes <c>groups-of-answer@1</c> emits for a wrong answer (specs/020).</summary>
+    public static readonly IReadOnlyList<string> GroupsMisconceptions = ["groups.added", "groups.count", "groups.size", "groups.extra", "groups.offByOne", "groups.generic"];
+
+    /// <summary>The codes <c>times-answer@1</c> emits for a wrong answer (specs/020).</summary>
+    public static readonly IReadOnlyList<string> TimesMisconceptions = ["times.added", "times.row", "times.offByOne", "times.generic"];
+
+    /// <summary>The codes <c>quotient-answer@1</c> emits for a wrong answer (specs/020).</summary>
+    public static readonly IReadOnlyList<string> QuotientMisconceptions = ["quotient.multiplied", "quotient.subtracted", "quotient.divisor", "quotient.offByOne", "quotient.generic"];
 }
 
 /// <summary>

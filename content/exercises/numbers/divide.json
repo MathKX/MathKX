@@ -1,0 +1,41 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.division.divide",
+  "version": 1,
+  "skill": "numbers.division",
+  "source": "generated",
+  "validator": {
+    "name": "quotient-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "quotient",
+    "version": 1,
+    "parameters": {
+      "divisor": {
+        "min": 2,
+        "max": 10
+      },
+      "quotient": {
+        "min": 2,
+        "max": 10
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "division-array"
+    ],
+    "explanation": [
+      "division-array"
+    ]
+  },
+  "misconceptionCodes": [
+    "quotient.multiplied",
+    "quotient.subtracted",
+    "quotient.divisor",
+    "quotient.offByOne",
+    "quotient.generic"
+  ]
+}

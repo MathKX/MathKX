@@ -177,7 +177,25 @@
     "invalid.empty",
     "invalid.notAnInteger",
     "invalid.notAFraction",
-    "invalid.zeroDenominator"
+    "invalid.zeroDenominator",
+    "groups.correct",
+    "groups.added",
+    "groups.count",
+    "groups.size",
+    "groups.extra",
+    "groups.offByOne",
+    "groups.generic",
+    "times.correct",
+    "times.added",
+    "times.row",
+    "times.offByOne",
+    "times.generic",
+    "quotient.correct",
+    "quotient.multiplied",
+    "quotient.subtracted",
+    "quotient.divisor",
+    "quotient.offByOne",
+    "quotient.generic"
   ],
   "status": [
     "correct",
@@ -323,6 +341,15 @@
     "explain.triangle.sum",
     "explain.triangle.difference",
     "explain.triangle.solvedHypotenuse",
-    "explain.triangle.solvedLeg"
+    "explain.triangle.solvedLeg",
+    "explain.equalGroups.show",
+    "explain.equalGroups.count",
+    "explain.equalGroups.solved",
+    "explain.times.show",
+    "explain.times.rows",
+    "explain.times.solved",
+    "explain.quotient.show",
+    "explain.quotient.count",
+    "explain.quotient.solved"
   ]
 }

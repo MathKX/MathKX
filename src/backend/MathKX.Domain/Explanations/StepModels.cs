@@ -155,6 +155,15 @@ public static class StepModels
         "explain.triangle.difference",
         "explain.triangle.solvedHypotenuse",
         "explain.triangle.solvedLeg",
+        "explain.equalGroups.show",
+        "explain.equalGroups.count",
+        "explain.equalGroups.solved",
+        "explain.times.show",
+        "explain.times.rows",
+        "explain.times.solved",
+        "explain.quotient.show",
+        "explain.quotient.count",
+        "explain.quotient.solved",
     ];
 
     /// <summary>The representations that read a third number without a fourth: one of them alone would explain another question.</summary>
@@ -243,6 +252,9 @@ public static class StepModels
             ("repeated-factors", _) when c is null && form == QuestionForms.Power && PowerFigure.PowerSupports(a, b) => Factors(a, b),
             ("right-triangle", _) when c is null && form == QuestionForms.Hypotenuse && RightTriangle.Hypotenuse(a, b) is int hypotenuse => TriangleHypotenuse(a, b, hypotenuse),
             ("right-triangle", _) when c is null && form == QuestionForms.Leg && RightTriangle.Leg(a, b) is int leg => TriangleLeg(a, b, leg),
+            ("equal-groups", _) when c is null && form == QuestionForms.GroupsOf && Multiplication.GroupsSupports(a, b) => EqualGroups(a, b),
+            ("times-array", _) when c is null && form == QuestionForms.Times && Multiplication.TimesSupports(a, b) => TimesArray(a, b),
+            ("division-array", _) when c is null && form == QuestionForms.Quotient && Multiplication.QuotientSupports(a, b) => DivisionArray(a, b),
             _ => throw new UnsupportedStepsException(representation, kind),
         };
 
@@ -772,6 +784,63 @@ public static class StepModels
             new(false, squares, new StepText("explain.triangle.squares", V(("a", a), ("aa", aa), ("b", b), ("bb", bb)))),
             new(false, difference, new StepText("explain.triangle.difference", V(("aa", aa), ("bb", bb), ("s", missing)))),
             new(true, solved, new StepText("explain.triangle.solvedLeg", V(("s", missing), ("x", leg)))),
+        ];
+    }
+
+    /// <summary>
+    /// <c>a</c> equal groups of <c>b</c> (specs/020 FR-006): the groups, then each counted, then the running totals and
+    /// <c>a · b</c>. The totals come on the last step only, since the last of them is the answer.
+    /// </summary>
+    private static List<Raw> EqualGroups(int a, int b)
+    {
+        var x = a * b;
+        Dictionary<string, object> Groups(string mark) => V(("groups", a), ("size", b), ("mark", mark));
+        var solved = Groups("groups");
+        solved["totals"] = Multiplication.Totals(a, b);
+        solved["x"] = x;
+        return
+        [
+            new(false, Groups("none"), new StepText("explain.equalGroups.show", V(("a", a), ("b", b)))),
+            new(false, Groups("groups"), new StepText("explain.equalGroups.count", V(("a", a), ("b", b)))),
+            new(true, solved, new StepText("explain.equalGroups.solved", V(("a", a), ("b", b), ("x", x)))),
+        ];
+    }
+
+    /// <summary>
+    /// <c>a · b</c> (specs/020 FR-006): <c>a</c> rows of <c>b</c> squares on a grid, the rows marked, then the running
+    /// totals beside them and the product. The grid is the grid-rectangle's, so a product reads as the area it is.
+    /// </summary>
+    private static List<Raw> TimesArray(int a, int b)
+    {
+        var x = a * b;
+        Dictionary<string, object> Grid(string mark) => V(("width", b), ("height", a), ("mark", mark));
+        var solved = Grid("rows");
+        solved["totals"] = Multiplication.Totals(a, b);
+        solved["x"] = x;
+        return
+        [
+            new(false, Grid("none"), new StepText("explain.times.show", V(("a", a), ("b", b)))),
+            new(false, Grid("rows"), new StepText("explain.times.rows", V(("a", a), ("b", b)))),
+            new(true, solved, new StepText("explain.times.solved", V(("a", a), ("b", b), ("x", x)))),
+        ];
+    }
+
+    /// <summary>
+    /// <c>a : b</c> (specs/020 FR-006): <c>a</c> squares laid in rows of <c>b</c>, the rows to count, then the running
+    /// totals and the product turned round. The grid shows its rows, as any grid does; no step before the last writes them.
+    /// </summary>
+    private static List<Raw> DivisionArray(int a, int b)
+    {
+        var x = a / b;
+        Dictionary<string, object> Grid(string mark) => V(("width", b), ("height", x), ("mark", mark));
+        var solved = Grid("rows");
+        solved["totals"] = Multiplication.Totals(x, b);
+        solved["x"] = x;
+        return
+        [
+            new(false, Grid("none"), new StepText("explain.quotient.show", V(("a", a), ("b", b)))),
+            new(false, Grid("rows"), new StepText("explain.quotient.count", V(("a", a), ("b", b)))),
+            new(true, solved, new StepText("explain.quotient.solved", V(("a", a), ("b", b), ("x", x)))),
         ];
     }
 

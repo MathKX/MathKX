@@ -90,4 +90,8 @@ curl -fsS "http://127.0.0.1:$port/api/visuals/area-explorer?width=4&height=3" | 
 curl -fsS "http://127.0.0.1:$port/api/lessons/pythagoras" | grep -q '"id":"pythagoras"' || { echo "the Pythagoras lesson did not resolve"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/instances/geometry.pythagorean-theorem.hypotenuse/1/2/answer" | grep -q '"answer":{"kind":"integer","value":17}' || { echo "the Pythagoras practice did not answer 17"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/visuals/square-explorer?side=3" | grep -q '"side":4,"square":16' || { echo "the square explorer did not resolve"; exit 1; }
+# specs/020: the package carries the multiplication and division lessons, practice, and the times explorer.
+curl -fsS "http://127.0.0.1:$port/api/lessons/division" | grep -q '"id":"division"' || { echo "the division lesson did not resolve"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/instances/numbers.multiplication-tables.times-tables/1/69/answer" | grep -q '"answer":{"kind":"integer","value":56}' || { echo "the times-table practice did not answer 56"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/visuals/times-explorer?width=3&height=4" | grep -q '"type":"times-explorer"' || { echo "the times explorer did not resolve"; exit 1; }
 echo "published service resolved content outside the checkout: ok"

@@ -552,6 +552,78 @@
           "max": 30
         }
       }
+    },
+    {
+      "name": "equal-groups",
+      "role": [
+        "help",
+        "explanation"
+      ],
+      "forms": [
+        "groups-of"
+      ],
+      "reads": [
+        "a",
+        "b"
+      ],
+      "supports": {
+        "groups": {
+          "min": 2,
+          "max": 5
+        },
+        "size": {
+          "min": 1,
+          "max": 6
+        }
+      }
+    },
+    {
+      "name": "times-array",
+      "role": [
+        "help",
+        "explanation"
+      ],
+      "forms": [
+        "times"
+      ],
+      "reads": [
+        "a",
+        "b"
+      ],
+      "supports": {
+        "groups": {
+          "min": 1,
+          "max": 10
+        },
+        "size": {
+          "min": 1,
+          "max": 10
+        }
+      }
+    },
+    {
+      "name": "division-array",
+      "role": [
+        "help",
+        "explanation"
+      ],
+      "forms": [
+        "quotient"
+      ],
+      "reads": [
+        "a",
+        "b"
+      ],
+      "supports": {
+        "divisor": {
+          "min": 2,
+          "max": 10
+        },
+        "quotient": {
+          "min": 1,
+          "max": 10
+        }
+      }
     }
   ]
 }

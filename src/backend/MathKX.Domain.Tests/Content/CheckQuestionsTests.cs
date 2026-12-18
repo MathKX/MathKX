@@ -150,6 +150,16 @@ public sealed class CheckQuestionsTests
         Assert.Equal(prompts, Instances(Catalog, Catalog.Checks[key]).Select(i => i.Prompt));
     }
 
+    [Theory]
+    [InlineData("numbers.multiplication.check@1", "3 · 5", "5 · 2", "7 · 4", "6 · 5")]
+    [InlineData("numbers.multiplication-tables.check@1", "7 · 8", "6 · 9", "8 · 6", "9 · 7")]
+    [InlineData("numbers.division.check@1", "15 : 3", "20 : 4", "63 : 9", "48 : 6")]
+    public void The_multiplication_checks_resolve_to_the_reviewed_questions(string key, params string[] prompts)
+    {
+        // specs/020 FR-009: no product or division its lesson writes out or steps through; the times explorer can make any product.
+        Assert.Equal(prompts, Instances(Catalog, Catalog.Checks[key]).Select(i => i.Prompt));
+    }
+
     [Fact]
     public void The_l_shapes_of_the_last_check_are_the_reviewed_ones()
     {

@@ -63,6 +63,9 @@ public sealed record Instance(
         // A triangle is the question; here it is the calculation that answers it (specs/019).
         QuestionForms.Hypotenuse => string.Create(CultureInfo.InvariantCulture, $"√({A}² + {B}²)"),
         QuestionForms.Leg => string.Create(CultureInfo.InvariantCulture, $"√({B}² − {A}²)"),
+        // Equal groups are a picture; here it is the product that counts them (specs/020).
+        QuestionForms.GroupsOf or QuestionForms.Times => string.Create(CultureInfo.InvariantCulture, $"{A} · {B}"),
+        QuestionForms.Quotient => string.Create(CultureInfo.InvariantCulture, $"{A} : {B}"),
         _ => string.Create(CultureInfo.InvariantCulture, $"{A} + {B}"),
     };
 
