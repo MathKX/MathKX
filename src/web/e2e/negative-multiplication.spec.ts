@@ -70,5 +70,7 @@ test("4. the lesson's figures fit a phone without sideways scrolling", async ({ 
     await next.click();
   }
   await expect(page.getByTestId("sign-rule")).toBeVisible();
+  // The table fits its own column, whatever the fonts make of its words.
+  expect(await page.getByTestId("sign-rule").evaluate((table) => table.getBoundingClientRect().width - (table.parentElement?.clientWidth ?? 0))).toBeLessThanOrEqual(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
 });
