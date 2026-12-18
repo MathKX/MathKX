@@ -1,0 +1,40 @@
+{
+  "$schema": "../../../schemas/lesson.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "multiplying-negative-numbers",
+  "version": 1,
+  "status": "draft",
+  "skills": [
+    "numbers.integer-operations"
+  ],
+  "prerequisites": [
+    "numbers.adding-negative-numbers",
+    "numbers.division"
+  ],
+  "relatedLessons": [
+    "adding-negative-numbers",
+    "division"
+  ],
+  "practice": [
+    {
+      "definition": "numbers.integer-operations.times-a-negative",
+      "version": 1
+    },
+    {
+      "definition": "numbers.integer-operations.negative-times",
+      "version": 1
+    },
+    {
+      "definition": "numbers.integer-operations.divide-negatives",
+      "version": 1
+    }
+  ],
+  "visuals": [
+    "signed-product",
+    "signed-quotient"
+  ],
+  "translations": {
+    "nb": "nb.md",
+    "en": "en.md"
+  }
+}

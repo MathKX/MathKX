@@ -152,7 +152,79 @@ public static partial class LessonDisclosure
             return ForQuotient(facts, instance.A, instance.B);
         }
 
+        if (instance.Form == QuestionForms.SignedProduct)
+        {
+            return ForSignedProduct(facts, instance.A, instance.B);
+        }
+
+        if (instance.Form == QuestionForms.SignedQuotient && SignedArithmetic.QuotientSupports(instance.A, instance.B))
+        {
+            return ForSignedQuotient(facts, instance.A, instance.B);
+        }
+
         return ForSum(facts, instance.A, instance.B);
+    }
+
+    /// <summary>
+    /// <c>p · q</c> as a lesson may write it, with the negative numbers as <see cref="LessonFacts.Normalize"/> leaves them: a
+    /// negative first factor with or without brackets, a negative second one in brackets (specs/021 FR-005).
+    /// </summary>
+    private static IEnumerable<string> SignedCalculations(int p, char operation, int q)
+    {
+        var second = q < 0 ? Text($"({q})") : Text($"{q}");
+        yield return Text($"{p}{operation}{second}");
+        if (p < 0)
+        {
+            yield return Text($"({p}){operation}{second}");
+        }
+    }
+
+    /// <summary>
+    /// <c>a · b</c> with a negative factor (specs/021 FR-005): the product in either order with its result, on either side;
+    /// a list of products that writes it on any of its rows, which a list for another product may do; or a division whose
+    /// last step writes it turned round.
+    /// </summary>
+    private static DisclosureDecision ForSignedProduct(LessonFacts facts, int a, int b)
+    {
+        var calculations = SignedCalculations(a, '·', b).Concat(SignedCalculations(b, '·', a)).ToArray();
+        if (Written(facts, calculations, (long)a * b))
+        {
+            return new DisclosureDecision(true, DisclosureSource.Expression);
+        }
+
+        bool Asked(int p, int q) => (p, q) == (a, b) || (p, q) == (b, a);
+        var shown = facts.Visuals.Any(v => (v.Type, Attribute(v, "a"), Attribute(v, "b")) switch
+        {
+            ("signed-product", int va, int vb) => SignedArithmetic.ProductSupports(va, vb) && SignedArithmetic.Pattern(va, vb).Any(row => Asked(row[0], row[1])),
+            ("signed-quotient", int va, int vb) => SignedArithmetic.QuotientSupports(va, vb) && Asked(va / vb, vb),
+            _ => false,
+        });
+        return shown ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No;
+    }
+
+    /// <summary>
+    /// <c>a : b</c> with a negative number (specs/021 FR-005): the division with its result, or the answer times the
+    /// divisor, either way round, with <c>a</c>; a visual that steps through the same division, or through the division of
+    /// <c>a</c> by the answer, whose last step writes the same product; or a list of products that writes the answer times
+    /// the divisor.
+    /// </summary>
+    private static DisclosureDecision ForSignedQuotient(LessonFacts facts, int a, int b)
+    {
+        var x = a / b;
+        if (Written(facts, SignedCalculations(a, '÷', b).ToArray(), x)
+            || Written(facts, SignedCalculations(x, '·', b).Concat(SignedCalculations(b, '·', x)).ToArray(), a))
+        {
+            return new DisclosureDecision(true, DisclosureSource.Expression);
+        }
+
+        bool Product(int p, int q) => (p, q) == (x, b) || (p, q) == (b, x);
+        var shown = facts.Visuals.Any(v => (v.Type, Attribute(v, "a"), Attribute(v, "b")) switch
+        {
+            ("signed-quotient", int va, int vb) => SignedArithmetic.QuotientSupports(va, vb) && va == a && (vb == b || va / vb == b),
+            ("signed-product", int va, int vb) => SignedArithmetic.ProductSupports(va, vb) && SignedArithmetic.Pattern(va, vb).Any(row => Product(row[0], row[1])),
+            _ => false,
+        });
+        return shown ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No;
     }
 
     /// <summary>

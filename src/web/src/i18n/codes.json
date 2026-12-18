@@ -195,7 +195,17 @@
     "quotient.subtracted",
     "quotient.divisor",
     "quotient.offByOne",
-    "quotient.generic"
+    "quotient.generic",
+    "negtimes.correct",
+    "negtimes.sign",
+    "negtimes.added",
+    "negtimes.factor",
+    "negtimes.generic",
+    "negdivide.correct",
+    "negdivide.sign",
+    "negdivide.multiplied",
+    "negdivide.divisor",
+    "negdivide.generic"
   ],
   "status": [
     "correct",
@@ -350,6 +360,15 @@
     "explain.times.solved",
     "explain.quotient.show",
     "explain.quotient.count",
-    "explain.quotient.solved"
+    "explain.quotient.solved",
+    "explain.signPattern.showFirst",
+    "explain.signPattern.showSecond",
+    "explain.signPattern.smaller",
+    "explain.signPattern.larger",
+    "explain.signPattern.solved",
+    "explain.signRule.show",
+    "explain.signRule.positive",
+    "explain.signRule.negative",
+    "explain.signRule.solved"
   ]
 }

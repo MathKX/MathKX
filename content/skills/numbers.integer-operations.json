@@ -2,8 +2,38 @@
   "$schema": "../../schemas/skill.schema.json",
   "schemaVersion": "0.1",
   "id": "numbers.integer-operations",
-  "name": { "nb": "Regning med hele tall", "en": "Operations with integers" },
+  "name": {
+    "nb": "Gange og dele med negative tall",
+    "en": "Multiplying and dividing negative numbers"
+  },
   "prerequisites": [
-    "numbers.adding-negative-numbers"
+    "numbers.adding-negative-numbers",
+    "numbers.division"
+  ],
+  "ladder": [
+    {
+      "definition": "numbers.integer-operations.times-a-negative",
+      "version": 1,
+      "description": {
+        "nb": "Gang et positivt tall med et negativt, som 3 · (−4).",
+        "en": "Multiply a positive number by a negative one, as in 3 · (−4)."
+      }
+    },
+    {
+      "definition": "numbers.integer-operations.negative-times",
+      "version": 1,
+      "description": {
+        "nb": "Gang et negativt tall med et positivt eller negativt, som −3 · (−4).",
+        "en": "Multiply a negative number by a positive or a negative one, as in −3 · (−4)."
+      }
+    },
+    {
+      "definition": "numbers.integer-operations.divide-negatives",
+      "version": 1,
+      "description": {
+        "nb": "Del med negative tall, som −12 : 3.",
+        "en": "Divide with negative numbers, as in −12 ÷ 3."
+      }
+    }
   ]
 }

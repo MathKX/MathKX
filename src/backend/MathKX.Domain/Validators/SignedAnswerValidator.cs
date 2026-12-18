@@ -1,0 +1,69 @@
+using MathKX.Domain.Content;
+using MathKX.Domain.Explanations;
+using MathKX.Domain.Instances;
+using MathKX.Domain.Results;
+
+namespace MathKX.Domain.Validators;
+
+/// <summary>
+/// The validators for products and quotients with negative numbers (specs/021 FR-001): <c>signed-product-answer@1</c> and
+/// <c>signed-quotient-answer@1</c>. Every answer is a whole number, perhaps negative, and a wrong one gets exactly one code,
+/// the first slip that gives the same number.
+/// </summary>
+public sealed class SignedAnswerValidator : IAnswerValidator
+{
+    private readonly string _codes;
+    private readonly Func<Instance, int?> _answer;
+    private readonly Func<Instance, long, int, string> _slip;
+
+    private SignedAnswerValidator(string form, string codes, Func<Instance, int?> answer, Func<Instance, long, int, string> slip)
+    {
+        Identity = new NamedVersion($"{form}-answer", 1);
+        Form = form;
+        _codes = codes;
+        _answer = answer;
+        _slip = slip;
+    }
+
+    public NamedVersion Identity { get; }
+
+    public string Form { get; }
+
+    /// <summary><c>a · b</c>: the sign turned, the factors added, or one factor too many or too few.</summary>
+    public static SignedAnswerValidator Product() => new(QuestionForms.SignedProduct, "negtimes", q => SignedArithmetic.ProductSupports(q.A, q.B) ? q.A * q.B : null, (q, v, x) =>
+        v == -x ? "sign"
+        : v == (long)q.A + q.B ? "added"
+        : Math.Abs(v - x) == Math.Abs(q.A) || Math.Abs(v - x) == Math.Abs(q.B) ? "factor"
+        : "generic");
+
+    /// <summary><c>a : b</c>: the sign turned, the numbers multiplied, or the divisor itself.</summary>
+    public static SignedAnswerValidator Quotient() => new(QuestionForms.SignedQuotient, "negdivide", q => SignedArithmetic.QuotientSupports(q.A, q.B) ? q.A / q.B : null, (q, v, x) =>
+        v == -x ? "sign"
+        : v == (long)q.A * q.B ? "multiplied"
+        : v == q.B ? "divisor"
+        : "generic");
+
+    public int ExpectedAnswer(Instance instance) => _answer(instance)
+        ?? throw new InvalidOperationException($"{instance.Identity.DefinitionKey}: {instance.Prompt} is no question these validators judge.");
+
+    public ResponseArtifact Read(string? text) => ResponseArtifact.ReadInteger(text);
+
+    public ValidationResult Validate(Instance instance, ResponseArtifact artifact)
+    {
+        if (artifact.Value is not int v)
+        {
+            var code = artifact.IsEmpty ? FeedbackCodes.InvalidEmpty : FeedbackCodes.InvalidNotAnInteger;
+            return new ValidationResult(ValidationStatus.InvalidResponse, code, new Dictionary<string, object> { ["text"] = artifact.OriginalText }, Identity);
+        }
+
+        var expected = ExpectedAnswer(instance);
+        var values = new Dictionary<string, object> { ["a"] = instance.A, ["b"] = instance.B, ["v"] = v };
+        if (v == expected)
+        {
+            values["x"] = expected; // only a correct result carries the answer
+            return new ValidationResult(ValidationStatus.Correct, $"{_codes}.correct", values, Identity);
+        }
+
+        return new ValidationResult(ValidationStatus.Incorrect, $"{_codes}.{_slip(instance, v, expected)}", values, Identity);
+    }
+}

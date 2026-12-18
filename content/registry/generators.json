@@ -556,6 +556,48 @@
         "a",
         "b"
       ]
+    },
+    {
+      "name": "signed-product",
+      "version": 1,
+      "relation": "signed-product",
+      "parameters": {
+        "first": {
+          "quantity": "first",
+          "min": -10,
+          "max": 10
+        },
+        "second": {
+          "quantity": "second",
+          "min": -10,
+          "max": 10
+        }
+      },
+      "produces": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "name": "signed-quotient",
+      "version": 1,
+      "relation": "signed-quotient",
+      "parameters": {
+        "divisor": {
+          "quantity": "divisor",
+          "min": -10,
+          "max": 10
+        },
+        "quotient": {
+          "quantity": "quotient",
+          "min": -10,
+          "max": 10
+        }
+      },
+      "produces": [
+        "a",
+        "b"
+      ]
     }
   ]
 }

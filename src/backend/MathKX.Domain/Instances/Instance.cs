@@ -66,6 +66,9 @@ public sealed record Instance(
         // Equal groups are a picture; here it is the product that counts them (specs/020).
         QuestionForms.GroupsOf or QuestionForms.Times => string.Create(CultureInfo.InvariantCulture, $"{A} · {B}"),
         QuestionForms.Quotient => string.Create(CultureInfo.InvariantCulture, $"{A} : {B}"),
+        // A negative number is in brackets after an operator, as in a sum (specs/015, specs/021).
+        QuestionForms.SignedProduct => $"{Signed(A)} · {Bracketed(B)}",
+        QuestionForms.SignedQuotient => $"{Signed(A)} : {Bracketed(B)}",
         _ => string.Create(CultureInfo.InvariantCulture, $"{A} + {B}"),
     };
 

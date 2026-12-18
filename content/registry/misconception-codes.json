@@ -646,6 +646,38 @@
     {
       "code": "quotient.generic",
       "validator": "quotient-answer"
+    },
+    {
+      "code": "negtimes.sign",
+      "validator": "signed-product-answer"
+    },
+    {
+      "code": "negtimes.added",
+      "validator": "signed-product-answer"
+    },
+    {
+      "code": "negtimes.factor",
+      "validator": "signed-product-answer"
+    },
+    {
+      "code": "negtimes.generic",
+      "validator": "signed-product-answer"
+    },
+    {
+      "code": "negdivide.sign",
+      "validator": "signed-quotient-answer"
+    },
+    {
+      "code": "negdivide.multiplied",
+      "validator": "signed-quotient-answer"
+    },
+    {
+      "code": "negdivide.divisor",
+      "validator": "signed-quotient-answer"
+    },
+    {
+      "code": "negdivide.generic",
+      "validator": "signed-quotient-answer"
     }
   ]
 }

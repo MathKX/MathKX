@@ -724,6 +724,44 @@
       },
       "representation": "division-array",
       "form": "quotient"
+    },
+    {
+      "type": "signed-product",
+      "attributes": {
+        "a": {
+          "type": "integer",
+          "min": -10,
+          "max": 10,
+          "required": true
+        },
+        "b": {
+          "type": "integer",
+          "min": -10,
+          "max": 10,
+          "required": true
+        }
+      },
+      "representation": "sign-pattern",
+      "form": "signed-product"
+    },
+    {
+      "type": "signed-quotient",
+      "attributes": {
+        "a": {
+          "type": "integer",
+          "min": -100,
+          "max": 100,
+          "required": true
+        },
+        "b": {
+          "type": "integer",
+          "min": -10,
+          "max": 10,
+          "required": true
+        }
+      },
+      "representation": "sign-rule",
+      "form": "signed-quotient"
     }
   ]
 }

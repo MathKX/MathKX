@@ -161,6 +161,13 @@ public sealed class CheckQuestionsTests
     }
 
     [Fact]
+    public void The_negative_number_check_resolves_to_the_reviewed_questions()
+    {
+        // specs/021: no product or division its lesson writes out or steps through, nor a row of its lists of products.
+        Assert.Equal(["4 · (−7)", "−6 · (−7)", "−36 : 4", "42 : (−6)"], Instances(Catalog, Catalog.Checks["numbers.integer-operations.check@1"]).Select(i => i.Prompt));
+    }
+
+    [Fact]
     public void The_l_shapes_of_the_last_check_are_the_reviewed_ones()
     {
         Assert.Equal([(2, 1), (3, 4), (4, 3), (3, 1)], Instances(Catalog, Catalog.Checks["geometry.area-perimeter.check@1"]).Select(i => (i.C!.Value, i.D!.Value)));
