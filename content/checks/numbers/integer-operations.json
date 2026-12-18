@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../schemas/self-check.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.integer-operations.check",
+  "version": 1,
+  "skill": "numbers.integer-operations",
+  "title": {
+    "nb": "Gange og dele med negative tall",
+    "en": "Multiplying and dividing negative numbers"
+  },
+  "scope": {
+    "nb": "Gange og dele med negative tall fra −9 til 9",
+    "en": "Multiplying and dividing with negative numbers from −9 to 9"
+  },
+  "questions": [
+    {
+      "definition": "numbers.integer-operations.times-a-negative",
+      "version": 1,
+      "seed": "40"
+    },
+    {
+      "definition": "numbers.integer-operations.negative-times",
+      "version": 1,
+      "seed": "158"
+    },
+    {
+      "definition": "numbers.integer-operations.divide-negatives",
+      "version": 1,
+      "seed": "300"
+    },
+    {
+      "definition": "numbers.integer-operations.divide-negatives",
+      "version": 1,
+      "seed": "158"
+    }
+  ]
+}

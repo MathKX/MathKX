@@ -103,6 +103,12 @@ public static class QuestionForms
     /// <summary><c>a : b</c>: the answer is the whole number of rows of <c>b</c> that make <c>a</c> (specs/020).</summary>
     public const string Quotient = "quotient";
 
+    /// <summary><c>a · b</c> with at least one negative factor: the answer is the product (specs/021).</summary>
+    public const string SignedProduct = "signed-product";
+
+    /// <summary><c>a : b</c> with at least one negative number: the answer is the whole number that times <c>b</c> is <c>a</c> (specs/021).</summary>
+    public const string SignedQuotient = "signed-quotient";
+
     /// <summary>Whether the form asks about an L-shape, which has a third and a fourth number (specs/018).</summary>
     public static bool IsLShape(string form) => form is LArea or LPerimeter;
 
@@ -181,6 +187,8 @@ public sealed class ValidatorRegistry
         registry.Register(MultiplicationAnswerValidator.GroupsOf());
         registry.Register(MultiplicationAnswerValidator.Times());
         registry.Register(MultiplicationAnswerValidator.Quotient());
+        registry.Register(SignedAnswerValidator.Product());
+        registry.Register(SignedAnswerValidator.Quotient());
         return registry;
     }
 

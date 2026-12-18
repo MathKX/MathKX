@@ -28,6 +28,7 @@ Specifications follow the backlog order recorded in the decision log (feature ve
 | [018-area-and-perimeter](018-area-and-perimeter/spec.md) | Owner, 2026-12-18 | Area and perimeter: perimeter as the way around, area as squares in rows, and an L-shape cut into rectangles, with three skills, three lessons, six exercise families, and three self-checks |
 | [019-powers-roots-pythagoras](019-powers-roots-pythagoras/spec.md) | Owner, 2026-12-18 | Powers, square roots, and Pythagoras: a square number as a square on a grid, a power as repeated factors, a root as the side of a square, and the squares on a right triangle's sides, with three skills, three lessons, five exercise families, and three self-checks |
 | [020-multiplication-and-division](020-multiplication-and-division/spec.md) | Owner, 2026-12-18 | Multiplication and division: equal groups, a product as rows of squares turned either way round, and a division as rows of the divisor, with three skills, three lessons, five exercise families, and three self-checks |
+| [021-multiplying-negative-numbers](021-multiplying-negative-numbers/spec.md) | Owner, 2026-12-18 | Multiplying and dividing negative numbers: a pattern of products that counts past 0, and a table of signs for division, with one skill, one lesson, three exercise families, and one self-check |
 
 ## Working on a checked-in specification
 

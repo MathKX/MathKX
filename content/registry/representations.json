@@ -624,6 +624,54 @@
           "max": 10
         }
       }
+    },
+    {
+      "name": "sign-pattern",
+      "role": [
+        "help",
+        "explanation"
+      ],
+      "forms": [
+        "signed-product"
+      ],
+      "reads": [
+        "a",
+        "b"
+      ],
+      "supports": {
+        "first": {
+          "min": -10,
+          "max": 10
+        },
+        "second": {
+          "min": -10,
+          "max": 10
+        }
+      }
+    },
+    {
+      "name": "sign-rule",
+      "role": [
+        "help",
+        "explanation"
+      ],
+      "forms": [
+        "signed-quotient"
+      ],
+      "reads": [
+        "a",
+        "b"
+      ],
+      "supports": {
+        "divisor": {
+          "min": -10,
+          "max": 10
+        },
+        "quotient": {
+          "min": -10,
+          "max": 10
+        }
+      }
     }
   ]
 }

@@ -164,6 +164,15 @@ public static class StepModels
         "explain.quotient.show",
         "explain.quotient.count",
         "explain.quotient.solved",
+        "explain.signPattern.showFirst",
+        "explain.signPattern.showSecond",
+        "explain.signPattern.smaller",
+        "explain.signPattern.larger",
+        "explain.signPattern.solved",
+        "explain.signRule.show",
+        "explain.signRule.positive",
+        "explain.signRule.negative",
+        "explain.signRule.solved",
     ];
 
     /// <summary>The representations that read a third number without a fourth: one of them alone would explain another question.</summary>
@@ -255,6 +264,8 @@ public static class StepModels
             ("equal-groups", _) when c is null && form == QuestionForms.GroupsOf && Multiplication.GroupsSupports(a, b) => EqualGroups(a, b),
             ("times-array", _) when c is null && form == QuestionForms.Times && Multiplication.TimesSupports(a, b) => TimesArray(a, b),
             ("division-array", _) when c is null && form == QuestionForms.Quotient && Multiplication.QuotientSupports(a, b) => DivisionArray(a, b),
+            ("sign-pattern", _) when c is null && form == QuestionForms.SignedProduct && SignedArithmetic.ProductSupports(a, b) => SignPattern(a, b),
+            ("sign-rule", _) when c is null && form == QuestionForms.SignedQuotient && SignedArithmetic.QuotientSupports(a, b) => SignRule(a, b),
             _ => throw new UnsupportedStepsException(representation, kind),
         };
 
@@ -263,6 +274,45 @@ public static class StepModels
     }
 
     private sealed record Raw(bool Reveals, IReadOnlyDictionary<string, object> Visual, StepText Text);
+
+    /// <summary>
+    /// <c>a · b</c> with a negative factor (specs/021 FR-003): the products of 2, 1, and 0 that the learner knows, then the
+    /// rows on past 0, each changing by the same amount, then the row asked about with its product. The asked row comes on
+    /// the last step only, since its product is the answer.
+    /// </summary>
+    private static List<Raw> SignPattern(int a, int b)
+    {
+        var rows = SignedArithmetic.Pattern(a, b);
+        var change = SignedArithmetic.PatternChange(a, b);
+        var x = a * b;
+        Dictionary<string, object> Rows(int[][] shown, string mark) => V(("rows", shown), ("mark", mark));
+        var solved = Rows(rows, "pattern");
+        solved["x"] = x;
+        return
+        [
+            new(false, Rows(rows[..3], "known"), new StepText(a < 0 ? "explain.signPattern.showFirst" : "explain.signPattern.showSecond", V(("a", a), ("b", b)))),
+            new(false, Rows(rows[..^1], "pattern"), new StepText(change < 0 ? "explain.signPattern.smaller" : "explain.signPattern.larger", V(("n", Math.Abs(change))))),
+            new(true, solved, new StepText("explain.signPattern.solved", V(("a", a), ("b", b), ("x", x)))),
+        ];
+    }
+
+    /// <summary>
+    /// <c>a : b</c> with a negative number (specs/021 FR-003): the table of signs and the question as a product, then the
+    /// sign the answer must have marked in the table, then the answer. The sign is no answer on its own.
+    /// </summary>
+    private static List<Raw> SignRule(int a, int b)
+    {
+        var x = a / b;
+        static string Sign(int n) => n < 0 ? "negative" : "positive";
+        var marked = V(("mark", "cell"), ("answer", Sign(x)), ("divisor", Sign(b)));
+        var solved = new Dictionary<string, object>(marked, StringComparer.Ordinal) { ["x"] = x };
+        return
+        [
+            new(false, V(("mark", "none")), new StepText("explain.signRule.show", V(("a", a), ("b", b)))),
+            new(false, marked, new StepText(x < 0 ? "explain.signRule.negative" : "explain.signRule.positive", V(("a", a), ("b", b)))),
+            new(true, solved, new StepText("explain.signRule.solved", V(("a", a), ("b", b), ("x", x)))),
+        ];
+    }
 
     private static Dictionary<string, object> V(params (string Key, object Value)[] pairs) => pairs.ToDictionary(p => p.Key, p => p.Value, StringComparer.Ordinal);
 

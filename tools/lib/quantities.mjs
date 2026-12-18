@@ -535,6 +535,55 @@ RELATIONS.quotient = {
 };
 
 /**
+ * specs/021: a · b and a : b with a negative number. Every number lies within −10 to 10 and is not 0; a divisor is at
+ * least 2 away from 0; and at least one number of the question is negative, or it is a question for specs/020.
+ */
+const SIGNED = 10;
+const nonZero = ([min, max]) => [[min, Math.min(max, -1)], [Math.max(min, 1), max]].filter(([lo, hi]) => lo <= hi);
+const signedBounds = (box, names) => names.filter((name) => box[name]).map((name) => `${name} within ${range(...box[name])}`).join(" and ");
+
+RELATIONS["signed-product"] = {
+  derive({ a, b }) {
+    return { first: [a, a], second: [b, b] };
+  },
+  feasible({ first, second }) {
+    if (!first || !second) return [first, second].every((f) => !f || nonZero(f).length > 0);
+    // By intervals: some factor of each is not 0, and one of them can be negative.
+    return nonZero(first).length > 0 && nonZero(second).length > 0 && (first[0] < 0 || second[0] < 0);
+  },
+  infeasible(box) {
+    return `no ${signedBounds(box, ["first", "second"])} give two factors other than 0 with at least one negative`;
+  },
+  unsolvable({ a, b }) {
+    return integers("a product with negative numbers", { a, b }) ?? (a !== 0 && b !== 0 && (a < 0 || b < 0)
+      ? undefined
+      : `a product with negative numbers needs a and b other than 0, at least one negative, but a is ${a} and b is ${b}`);
+  },
+};
+
+RELATIONS["signed-quotient"] = {
+  derive({ a, b }) {
+    const box = { divisor: [b, b] };
+    return b !== 0 && a % b === 0 ? { ...box, quotient: [a / b, a / b] } : box;
+  },
+  feasible({ divisor, quotient }) {
+    const divisors = divisor ? [[divisor[0], Math.min(divisor[1], -2)], [Math.max(divisor[0], 2), divisor[1]]].filter(([lo, hi]) => lo <= hi) : [[-1, 1]];
+    if (divisors.length === 0 || (quotient && nonZero(quotient).length === 0)) return false;
+    if (!divisor || !quotient) return true;
+    // a = divisor · quotient is negative when their signs differ; with a positive a, the divisor must be negative.
+    return divisor[0] <= -2 || quotient[0] < 0;
+  },
+  infeasible(box) {
+    return `no ${signedBounds(box, ["divisor", "quotient"])} give a divisor at least 2 away from 0, an answer other than 0, and a negative number`;
+  },
+  unsolvable({ a, b }) {
+    return integers("a division with negative numbers", { a, b }) ?? (Math.abs(b) >= 2 && a % b === 0 && a !== 0 && (a < 0 || b < 0)
+      ? undefined
+      : `a division with negative numbers needs a divisor b at least 2 away from 0 that divides a, an answer other than 0, and a negative number, but a is ${a} and b is ${b}`);
+  },
+};
+
+/**
  * specs/018: how large the figure of each form may be, whatever its help: the service draws the question itself, and
  * refuses a figure larger than this (PR 99 review). A grid has at most 10 squares each way, a sketch sides of at most 20 cm.
  */
@@ -555,6 +604,9 @@ export const FORM_LIMITS = {
   "groups-of": { groups: [2, 5], size: [1, 6] },
   times: { groups: [1, 10], size: [1, 10] },
   quotient: { divisor: [2, 10], quotient: [1, 10] },
+  // specs/021: the list of products counts from 2 to a factor of at least −10, so it fits a phone.
+  "signed-product": { first: [-SIGNED, SIGNED], second: [-SIGNED, SIGNED] },
+  "signed-quotient": { divisor: [-SIGNED, SIGNED], quotient: [-SIGNED, SIGNED] },
 };
 
 export const PILOT_RELATION = "sum-of-two-operands";
@@ -593,6 +645,8 @@ export const FORM_RELATIONS = {
   "groups-of": "product",
   times: "product",
   quotient: "quotient",
+  "signed-product": "signed-product",
+  "signed-quotient": "signed-quotient",
 };
 
 const isInteger = (v) => Number.isInteger(v);

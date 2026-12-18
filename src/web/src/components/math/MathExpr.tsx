@@ -25,8 +25,8 @@ export const UNKNOWN = "x";
 
 export { formOf };
 
-const spokenKeys = { addition: "practice.spoken", "unknown-addend": "practice.spokenEquation", "unknown-factor": "practice.spokenTimes", "two-step": "practice.spokenTwoStep", "both-sides": "practice.spokenBothSides", "missing-part": "practice.spokenMissingPart", "integer-sum": "practice.spokenIntegerSum", "integer-difference": "practice.spokenIntegerDifference", "fraction-part": "practice.spokenPart", "fraction-point": "practice.spokenPoint", "equal-fraction": "practice.spokenEqual", "fraction-sum": "practice.spokenIntegerSum", "fraction-difference": "practice.spokenIntegerDifference", "fraction-of": "practice.spokenShare", "hundred-grid": "practice.spokenGrid", "fraction-percent": "practice.spokenConvert", "percent-of": "practice.spokenPercentOf", "grid-perimeter": "practice.spokenGridPerimeter", "side-perimeter": "practice.spokenSidePerimeter", "grid-area": "practice.spokenGridArea", "side-area": "practice.spokenSideArea", "l-area": "practice.spokenLArea", "l-perimeter": "practice.spokenLPerimeter", "square-number": "practice.spokenPower", power: "practice.spokenPower", "square-root": "practice.spokenRoot", hypotenuse: "practice.spokenHypotenuse", leg: "practice.spokenLeg", "groups-of": "practice.spokenGroups", times: "practice.spokenTimesProduct", quotient: "practice.spokenQuotient" } as const;
-const writtenKeys = { addition: "record.question", "unknown-addend": "record.equation", "unknown-factor": "record.equationTimes", "two-step": "record.equationTwoStep", "both-sides": "record.equationBothSides", "missing-part": "record.missingPart", "integer-sum": "record.integerSum", "integer-difference": "record.integerDifference", "fraction-part": "record.fractionPart", "fraction-point": "record.fractionPoint", "equal-fraction": "record.equalFraction", "fraction-sum": "record.fractionSum", "fraction-difference": "record.fractionDifference", "fraction-of": "record.fractionOf", "hundred-grid": "record.hundredGrid", "fraction-percent": "record.fractionPercent", "percent-of": "record.percentOf", "grid-perimeter": "record.gridPerimeter", "side-perimeter": "record.sidePerimeter", "grid-area": "record.gridArea", "side-area": "record.sideArea", "l-area": "record.lArea", "l-perimeter": "record.lPerimeter", "square-number": "record.power", power: "record.power", "square-root": "record.squareRoot", hypotenuse: "record.hypotenuse", leg: "record.leg", "groups-of": "record.groupsOf", times: "record.times", quotient: "record.quotient" } as const;
+const spokenKeys = { addition: "practice.spoken", "unknown-addend": "practice.spokenEquation", "unknown-factor": "practice.spokenTimes", "two-step": "practice.spokenTwoStep", "both-sides": "practice.spokenBothSides", "missing-part": "practice.spokenMissingPart", "integer-sum": "practice.spokenIntegerSum", "integer-difference": "practice.spokenIntegerDifference", "fraction-part": "practice.spokenPart", "fraction-point": "practice.spokenPoint", "equal-fraction": "practice.spokenEqual", "fraction-sum": "practice.spokenIntegerSum", "fraction-difference": "practice.spokenIntegerDifference", "fraction-of": "practice.spokenShare", "hundred-grid": "practice.spokenGrid", "fraction-percent": "practice.spokenConvert", "percent-of": "practice.spokenPercentOf", "grid-perimeter": "practice.spokenGridPerimeter", "side-perimeter": "practice.spokenSidePerimeter", "grid-area": "practice.spokenGridArea", "side-area": "practice.spokenSideArea", "l-area": "practice.spokenLArea", "l-perimeter": "practice.spokenLPerimeter", "square-number": "practice.spokenPower", power: "practice.spokenPower", "square-root": "practice.spokenRoot", hypotenuse: "practice.spokenHypotenuse", leg: "practice.spokenLeg", "groups-of": "practice.spokenGroups", times: "practice.spokenTimesProduct", quotient: "practice.spokenQuotient", "signed-product": "practice.spokenTimesProduct", "signed-quotient": "practice.spokenQuotient" } as const;
+const writtenKeys = { addition: "record.question", "unknown-addend": "record.equation", "unknown-factor": "record.equationTimes", "two-step": "record.equationTwoStep", "both-sides": "record.equationBothSides", "missing-part": "record.missingPart", "integer-sum": "record.integerSum", "integer-difference": "record.integerDifference", "fraction-part": "record.fractionPart", "fraction-point": "record.fractionPoint", "equal-fraction": "record.equalFraction", "fraction-sum": "record.fractionSum", "fraction-difference": "record.fractionDifference", "fraction-of": "record.fractionOf", "hundred-grid": "record.hundredGrid", "fraction-percent": "record.fractionPercent", "percent-of": "record.percentOf", "grid-perimeter": "record.gridPerimeter", "side-perimeter": "record.sidePerimeter", "grid-area": "record.gridArea", "side-area": "record.sideArea", "l-area": "record.lArea", "l-perimeter": "record.lPerimeter", "square-number": "record.power", power: "record.power", "square-root": "record.squareRoot", hypotenuse: "record.hypotenuse", leg: "record.leg", "groups-of": "record.groupsOf", times: "record.times", quotient: "record.quotient", "signed-product": "record.signedProduct", "signed-quotient": "record.signedQuotient" } as const;
 
 /** One box on the right is read and written as x, not 1x (specs/012 edge cases). */
 const spokenKey = (form: QuestionForm, d?: number) => (form === "both-sides" && d === 1 ? "practice.spokenBothSidesOne" : spokenKeys[form]);
@@ -81,7 +81,10 @@ export const answerLabel = (lang: Lang, form: QuestionForm) => {
 export const spokenNumber = (lang: Lang, n: number) => (n < 0 ? translate(lang, "practice.spokenNegative", { n: -n }) : n);
 
 /** The on-screen keyboard for a form's answers (DL-020): a phone's digit pad may have no minus sign (specs/015 US4) and no slash. */
-export const answerInputMode = (form: QuestionForm) => (form === "integer-sum" || form === "integer-difference" || answerKindOf(form) === "fraction" ? "text" : "numeric");
+export const answerInputMode = (form: QuestionForm) => (canBeNegative(form) || answerKindOf(form) === "fraction" ? "text" : "numeric");
+
+/** The forms whose answer may be negative (specs/015, specs/021). */
+const canBeNegative = (form: QuestionForm) => form === "integer-sum" || form === "integer-difference" || form === "signed-product" || form === "signed-quotient";
 
 /** How to write the answer, under the field's label, when digits alone are not enough (specs/016 FR-002). */
 export const answerHint = (lang: Lang, form: QuestionForm) => (answerKindOf(form) === "fraction" ? translate(lang, "practice.fractionHint") : undefined);
@@ -198,6 +201,14 @@ export function QuestionRow({ form, a, b, c, d, lang }: { form: QuestionForm; a:
           <mi>?</mi>
           <mo>=</mo>
           <mn>{b}</mn>
+        </mrow>
+      ) : form === "signed-product" || form === "signed-quotient" ? (
+        <mrow>
+          <Signed n={a} />
+          <mo>{form === "signed-quotient" ? divisionSign(lang) : "·"}</mo>
+          <Signed n={b} bracketed />
+          <mo>=</mo>
+          <mi>?</mi>
         </mrow>
       ) : form === "integer-sum" || form === "integer-difference" ? (
         <mrow>

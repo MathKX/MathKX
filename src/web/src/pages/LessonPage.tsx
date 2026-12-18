@@ -277,6 +277,8 @@ export function LessonPage({ id, api = practiceApi }: { id: string; api?: Practi
         case "groups-of":
         case "times":
         case "quotient":
+        case "signed-product":
+        case "signed-quotient":
           return Number.isNaN(n("a")) || Number.isNaN(n("b")) ? <Placeholder key={key} lang={lang} /> : <StepVisual key={key} type={attributes.type} a={n("a")} b={n("b")} lang={lang} api={api} />;
         default:
           return <Placeholder key={key} lang={lang} />;

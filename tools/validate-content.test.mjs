@@ -1698,3 +1698,42 @@ test("rejects products and divisions that no figure can show", async (t) => {
     expectFailure(f.run(), pattern);
   }
 });
+
+// specs/021: multiplying and dividing negative numbers.
+const SIGNED = {
+  times: ["negative-times", [{ a: -3, b: -4 }, 12]],
+  divide: ["divide-negatives", [{ a: -12, b: 3 }, -4]],
+};
+
+async function addSigned(f, family, mutate = (d) => d) {
+  const [name] = SIGNED[family];
+  const skill = "numbers.integer-operations";
+  await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${name}`, version: 1, description: { nb: "Negative tall.", en: "Negative numbers." } }] });
+  await f.definition(name, mutate(await json(`content/exercises/numbers/${name}.json`)));
+}
+
+test("accepts each kind of question with negative numbers, generated and fixed", async (t) => {
+  for (const family of Object.keys(SIGNED)) {
+    for (const mutate of [(d) => d, fixedAs(...SIGNED[family][1])]) {
+      const f = await fixture(t);
+      await addSigned(f, family, mutate);
+      expectPass(f.run());
+    }
+  }
+});
+
+test("rejects products and divisions with no negative number, a zero, or numbers beyond 10", async (t) => {
+  const cases = [
+    ["times", fixedAs({ a: 3, b: 4 }, 12), /a product with negative numbers needs a and b other than 0, at least one negative/],
+    ["times", fixedAs({ a: -11, b: 2 }, -22), /signed-product questions need first within -10–10, but the task has first -11/],
+    ["divide", fixedAs({ a: 12, b: 3 }, 4), /a division with negative numbers needs/],
+    ["divide", fixedAs({ a: -7, b: 1 }, -7), /a division with negative numbers needs/],
+    ["times", withParameters({ first: { min: 1, max: 5 }, second: { min: 1, max: 5 } }), /no first within 1–5 and second within 1–5 give two factors/],
+    ["divide", withParameters({ divisor: { min: 1, max: 1 } }), /no divisor within 1–1/],
+  ];
+  for (const [family, mutate, pattern] of cases) {
+    const f = await fixture(t);
+    await addSigned(f, family, mutate);
+    expectFailure(f.run(), pattern);
+  }
+});

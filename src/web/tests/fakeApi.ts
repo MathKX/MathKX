@@ -11,6 +11,7 @@ import { isPercentForm, judgePercent, percentAnswer, percentBar, percentExplorer
 import { isShapeForm, judgeShape, rectangleExplorer, shapeAnswer, shapeInstance, shapeSteps } from "./shapeFake";
 import { isPowerForm, judgePower, powerAnswer, powerInstance, powerSteps, squareExplorer } from "./powerFake";
 import { isMultiplicationForm, judgeMultiplication, multiplicationAnswer, multiplicationInstance, multiplicationSteps } from "./multiplicationFake";
+import { isSignedForm, judgeSigned, signedAnswer, signedInstance, signedSteps } from "./signedFake";
 import { answerKindOf, formOf } from "../src/state/observations";
 import { createFakeRecord, type FakeRecord } from "./fakeRecord";
 
@@ -308,6 +309,8 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
     if (power) return power;
     const multiplication = multiplicationInstance(identity); // specs/020
     if (multiplication) return multiplication;
+    const negative = signedInstance(identity); // specs/021
+    if (negative) return negative;
     const equation = isEquation(identity.definitionId);
     const product = isProduct(identity.definitionId);
     const twoStep = isTwoStep(identity.definitionId);
@@ -347,6 +350,7 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
     if (isShapeForm(instance.form)) return shapeSteps(instance.form, [a, b, instance.c, instance.d], kind);
     if (isPowerForm(instance.form)) return powerSteps(instance.form, [a, b], kind);
     if (isMultiplicationForm(instance.form)) return multiplicationSteps(instance.form, [a, b], kind);
+    if (isSignedForm(instance.form)) return signedSteps(instance.form, [a, b], kind);
     if (isFraction(instance)) return fractionSteps(instance.form ?? "addition", [a, b, instance.c], kind);
     if (representation === "ten-frame") {
       // specs/014: the service's ten-frame steps for a + ? = 10; a full frame has no filling step.
@@ -438,6 +442,7 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
     if (isShapeForm(asked.form) && trimmed) return judgeShape(asked, originalText, submissionId);
     if (isPowerForm(asked.form) && trimmed) return judgePower(asked, originalText, submissionId);
     if (isMultiplicationForm(asked.form) && trimmed) return judgeMultiplication(asked, originalText, submissionId);
+    if (isSignedForm(asked.form) && trimmed) return judgeSigned(asked, originalText, submissionId);
     if (isFraction(asked) && trimmed) return judgeFraction(asked, originalText, submissionId);
     const equation = isEquation(identity.definitionId);
     const product = isProduct(identity.definitionId);
@@ -723,6 +728,7 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
       await gate("getVisualSteps");
       if (isPowerForm(type)) return { type, a, b, steps: powerSteps(type, [a, b], "explanation") };
       if (isMultiplicationForm(type)) return { type, a, b, steps: multiplicationSteps(type, [a, b], "explanation") };
+      if (isSignedForm(type)) return { type, a, b, steps: signedSteps(type, [a, b], "explanation") };
       if (isShapeForm(type)) return { type, a, b, ...(c === undefined ? {} : { c }), ...(d === undefined ? {} : { d }), steps: shapeSteps(type, [a, b, c, d], "explanation") };
       if (isPercentForm(type)) return { type, a, b, ...(c === undefined ? {} : { c }), steps: percentSteps(type, [a, b, c], "explanation") };
       if (c !== undefined) return { type, a, b, c, steps: fractionSteps(type as QuestionForm, [a, b, c], "explanation") };
@@ -844,7 +850,7 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
       const instance = instanceOf(identity);
       const { a, b, c = 0, d = 0 } = instance;
       const form = instance.form ?? "addition";
-      const value = isPercentForm(form) ? percentAnswer(instance) : isShapeForm(form) ? shapeAnswer(instance) : isPowerForm(form) ? powerAnswer(instance) : isMultiplicationForm(form) ? multiplicationAnswer(instance) : operationOf(instance) ? integerAnswer(instance) : form === "both-sides" ? (b - c) / (a - d) : form === "two-step" ? (b - c) / a : form === "unknown-factor" ? b / a : form === "unknown-addend" || form === "missing-part" ? b - a : a + b;
+      const value = isPercentForm(form) ? percentAnswer(instance) : isShapeForm(form) ? shapeAnswer(instance) : isPowerForm(form) ? powerAnswer(instance) : isMultiplicationForm(form) ? multiplicationAnswer(instance) : isSignedForm(form) ? signedAnswer(instance) : operationOf(instance) ? integerAnswer(instance) : form === "both-sides" ? (b - c) / (a - d) : form === "two-step" ? (b - c) / a : form === "unknown-factor" ? b / a : form === "unknown-addend" || form === "missing-part" ? b - a : a + b;
       const answer: AnswerDto = { identity, a, b, form, answer: isFraction(instance) ? fractionAnswer(instance) : { kind: "integer", value } };
       if (instance.c !== undefined) answer.c = instance.c;
       if (instance.d !== undefined) answer.d = instance.d;

@@ -51,8 +51,10 @@ describe("dictionaries", () => {
     const powerCodes = Object.entries(powers).flatMap(([p, slips]) => ["correct", ...slips, "generic"].map((c) => `${p}.${c}`));
     const products = { groups: ["added", "count", "size", "extra", "offByOne"], times: ["added", "row", "offByOne"], quotient: ["multiplied", "subtracted", "divisor", "offByOne"] }; // specs/020
     const productCodes = Object.entries(products).flatMap(([p, slips]) => ["correct", ...slips, "generic"].map((c) => `${p}.${c}`));
+    const signed = { negtimes: ["sign", "added", "factor"], negdivide: ["sign", "multiplied", "divisor"] }; // specs/021
+    const signedCodes = Object.entries(signed).flatMap(([p, slips]) => ["correct", ...slips, "generic"].map((c) => `${p}.${c}`));
     expect([...codes.feedback].sort()).toEqual(
-      [...registered, ...equation, ...product, ...twoStep, ...bothSides, ...bond, ...integers, ...fractionCodes, ...percentCodes, ...shapeCodes, ...powerCodes, ...productCodes, "correct", "eq.correct", "fac.correct", "two.correct", "both.correct", "bond.correct", "invalid.empty", "invalid.notAnInteger", "invalid.notAFraction", "invalid.zeroDenominator"].sort(),
+      [...registered, ...equation, ...product, ...twoStep, ...bothSides, ...bond, ...integers, ...fractionCodes, ...percentCodes, ...shapeCodes, ...powerCodes, ...productCodes, ...signedCodes, "correct", "eq.correct", "fac.correct", "two.correct", "both.correct", "bond.correct", "invalid.empty", "invalid.notAnInteger", "invalid.notAFraction", "invalid.zeroDenominator"].sort(),
     );
   });
 });

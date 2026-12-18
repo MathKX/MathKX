@@ -527,6 +527,38 @@
         "quotient.offByOne",
         "quotient.generic"
       ]
+    },
+    {
+      "name": "signed-product-answer",
+      "version": 1,
+      "form": "signed-product",
+      "artifact": {
+        "type": "integer",
+        "min": -100,
+        "max": 100
+      },
+      "emits": [
+        "negtimes.sign",
+        "negtimes.added",
+        "negtimes.factor",
+        "negtimes.generic"
+      ]
+    },
+    {
+      "name": "signed-quotient-answer",
+      "version": 1,
+      "form": "signed-quotient",
+      "artifact": {
+        "type": "integer",
+        "min": -10,
+        "max": 10
+      },
+      "emits": [
+        "negdivide.sign",
+        "negdivide.multiplied",
+        "negdivide.divisor",
+        "negdivide.generic"
+      ]
     }
   ]
 }

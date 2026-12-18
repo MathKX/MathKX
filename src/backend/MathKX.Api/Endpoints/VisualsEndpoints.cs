@@ -12,7 +12,8 @@ namespace MathKX.Api.Endpoints;
 /// explorer's states (specs/008), the sharing explorer's states (specs/010), the two-step explorer's states
 /// (specs/011), the both-sides explorer's states (specs/012), the number line's places (specs/015), the fraction explorers (specs/016), and the percent explorers
 /// (specs/017), the perimeter and area explorers and figures (specs/018), the square explorer, powers, roots, and
-/// triangles (specs/019), and the times explorer, equal groups, products, and quotients (specs/020). Lesson content,
+/// triangles (specs/019), the times explorer, equal groups, products, and quotients (specs/020), and products and
+/// quotients with negative numbers (specs/021). Lesson content,
 /// not tied to an instance; the learner app requests them only once the lesson is shown.
 /// </summary>
 public static class VisualsEndpoints
@@ -257,6 +258,16 @@ public static class VisualsEndpoints
         if (!InAttribute(component, "a", a) || !InAttribute(component, "b", b))
         {
             return false;
+        }
+
+        if (component.Form is QuestionForms.SignedProduct)
+        {
+            return SignedArithmetic.ProductSupports(a, b);
+        }
+
+        if (component.Form is QuestionForms.SignedQuotient)
+        {
+            return SignedArithmetic.QuotientSupports(a, b);
         }
 
         if (component.Form is QuestionForms.IntegerSum or QuestionForms.IntegerDifference)

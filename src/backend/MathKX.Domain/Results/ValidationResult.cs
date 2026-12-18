@@ -168,6 +168,12 @@ public static class FeedbackCodes
 
     /// <summary>The codes <c>quotient-answer@1</c> emits for a wrong answer (specs/020).</summary>
     public static readonly IReadOnlyList<string> QuotientMisconceptions = ["quotient.multiplied", "quotient.subtracted", "quotient.divisor", "quotient.offByOne", "quotient.generic"];
+
+    /// <summary>The codes <c>signed-product-answer@1</c> emits for a wrong answer (specs/021).</summary>
+    public static readonly IReadOnlyList<string> SignedProductMisconceptions = ["negtimes.sign", "negtimes.added", "negtimes.factor", "negtimes.generic"];
+
+    /// <summary>The codes <c>signed-quotient-answer@1</c> emits for a wrong answer (specs/021).</summary>
+    public static readonly IReadOnlyList<string> SignedQuotientMisconceptions = ["negdivide.sign", "negdivide.multiplied", "negdivide.divisor", "negdivide.generic"];
 }
 
 /// <summary>

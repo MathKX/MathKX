@@ -356,6 +356,10 @@ public static class ContentLoader
                 "a fixed product needs integers a and b from 1 to 10",
             QuestionForms.Quotient when !(a is int p && b is int q && Multiplication.QuotientSupports(p, q)) =>
                 "a fixed division needs a divisor b from 2 to 10 and a number a that is b times a whole number from 1 to 10",
+            QuestionForms.SignedProduct when !(a is int p && b is int q && SignedArithmetic.ProductSupports(p, q)) =>
+                "a fixed product with negative numbers needs integers a and b from −10 to 10, other than 0, at least one of them negative",
+            QuestionForms.SignedQuotient when !(a is int p && b is int q && SignedArithmetic.QuotientSupports(p, q)) =>
+                "a fixed division with negative numbers needs a divisor b from 2 to 10 away from 0, a number a that is b times a whole number from −10 to 10 other than 0, and a negative number",
             _ => null,
         };
     }
