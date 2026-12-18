@@ -360,6 +360,8 @@ public static class ContentLoader
                 "a fixed product with negative numbers needs integers a and b from −10 to 10, other than 0, at least one of them negative",
             QuestionForms.SignedQuotient when !(a is int p && b is int q && SignedArithmetic.QuotientSupports(p, q)) =>
                 "a fixed division with negative numbers needs a divisor b from 2 to 10 away from 0, a number a that is b times a whole number from −10 to 10 other than 0, and a negative number",
+            QuestionForms.SignedEquation when !(a is int p && b is int q && c is int r && SignedEquation.Supports(p, r, q)) =>
+                "a fixed equation ax + c = b with negative numbers needs a from −10 to 10 other than 0, c from −20 to 20, a whole answer x from −10 to 10 other than 0, something to undo, and a negative number in the equation or its answer",
             QuestionForms.UnlikeFractionSum when !(a is int p && b is int q && c is int r && d is int s && UnlikeFractions.Supports(p, q, r, s, difference: false)) =>
                 "a fixed a/b + c/d needs proper fractions in lowest terms with different denominators from 2 to 12, a common denominator of at most 12, and a sum of at most 1",
             QuestionForms.UnlikeFractionDifference when !(a is int p && b is int q && c is int r && d is int s && UnlikeFractions.Supports(p, q, r, s, difference: true)) =>

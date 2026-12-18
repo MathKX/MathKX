@@ -215,7 +215,13 @@
     "udiff.count",
     "udiff.parts",
     "udiff.numerators",
-    "udiff.generic"
+    "udiff.generic",
+    "lineq.correct",
+    "lineq.sign",
+    "lineq.addend",
+    "lineq.multiplied",
+    "lineq.order",
+    "lineq.generic"
   ],
   "status": [
     "correct",
@@ -383,6 +389,14 @@
     "explain.commonParts.show",
     "explain.commonParts.cut",
     "explain.commonParts.solvedSum",
-    "explain.commonParts.solvedDifference"
+    "explain.commonParts.solvedDifference",
+    "explain.inverseSteps.showSubtract",
+    "explain.inverseSteps.showAdd",
+    "explain.inverseSteps.showDivide",
+    "explain.inverseSteps.subtracted",
+    "explain.inverseSteps.added",
+    "explain.inverseSteps.solvedSubtract",
+    "explain.inverseSteps.solvedAdd",
+    "explain.inverseSteps.solvedDivide"
   ]
 }

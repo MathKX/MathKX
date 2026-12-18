@@ -29,7 +29,7 @@ public sealed class ContentCatalogTests
         Assert.True(catalog.Definitions.ContainsKey("algebra.both-sides.within-20@1"));
         Assert.True(catalog.Definitions.ContainsKey("numbers.addition.crossing-ten@1"));
         Assert.True(catalog.Definitions.ContainsKey("numbers.addition.four-plus-four@1"));
-        Assert.False(catalog.Definitions.Keys.Any(k => k.StartsWith("algebra.linear-equations.", StringComparison.Ordinal)), "the 0.1 example is skipped by schema name");
+        Assert.False(catalog.Definitions.ContainsKey("algebra.linear-equations.basic@1"), "the 0.1 example is skipped by schema name");
 
         Assert.True(catalog.Definitions.ContainsKey("numbers.number-bonds.missing-part@1"));
 

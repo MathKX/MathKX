@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using MathKX.Domain.Content;
 using MathKX.Domain.Explanations;
 using MathKX.Domain.Random;
@@ -10,32 +11,59 @@ namespace MathKX.Domain.Generators;
 /// one index with <see cref="BoundedSampler.NextBelow"/> on a fresh stream seeded with the seed:
 /// <list type="bullet">
 /// <item><c>signed-product@1</c>: the factors <c>first</c> and <c>second</c>, giving <c>a · b</c>;</item>
-/// <item><c>signed-quotient@1</c>: a divisor and a whole answer, giving the number divided <c>a</c> and the divisor <c>b</c>.</item>
+/// <item><c>signed-quotient@1</c>: a divisor and a whole answer, giving the number divided <c>a</c> and the divisor <c>b</c>;</item>
+/// <item><c>signed-equation@1</c>: the factor <c>a</c>, the addend <c>c</c>, and the unknown <c>x</c>, giving <c>ax + c = b</c>
+/// with <c>b = ax + c</c> (specs/023). The constraint <c>two-operations</c> keeps only equations with both an addend and a
+/// factor other than 1 to undo.</item>
 /// </list>
 /// </summary>
 public sealed class SignedGenerator : IGenerator
 {
-    private readonly string[] _parameters;
-    private readonly Func<IReadOnlyDictionary<string, Bounds>, IEnumerable<Operands>> _questions;
+    /// <summary>The constraint of <c>signed-equation@1</c>: both an addend and a factor other than 1 to undo (PR 104 review).</summary>
+    public const string TwoOperations = "two-operations";
 
-    private SignedGenerator(string name, string[] parameters, Func<IReadOnlyDictionary<string, Bounds>, IEnumerable<Operands>> questions)
+    private readonly (string Name, int Limit)[] _parameters;
+    private readonly string[] _constraints;
+    private readonly Func<GeneratorSpec, IEnumerable<Operands>> _questions;
+
+    // The enumeration of each definition, built once: the question pools draw thousands of seeds per definition, and
+    // signed-equation@1 enumerates up to 21 × 41 × 21 triples. Keyed by the definition object, so a changed definition
+    // is enumerated afresh; the order, and so the seed-to-question mapping, is unchanged.
+    private readonly ConditionalWeakTable<ExerciseDefinition, IReadOnlyList<Operands>> _enumerations = new();
+
+    private SignedGenerator(string name, (string Name, int Limit)[] parameters, Func<GeneratorSpec, IEnumerable<Operands>> questions, params string[] constraints)
     {
         Name = name;
         _parameters = parameters;
         _questions = questions;
+        _constraints = constraints;
     }
 
-    public static SignedGenerator Product() => new("signed-product", ["first", "second"], given =>
-        from a in Range(given["first"])
-        from b in Range(given["second"])
+    public static SignedGenerator Product() => new("signed-product", [("first", SignedArithmetic.Max), ("second", SignedArithmetic.Max)], given =>
+        from a in Range(given.Parameters["first"])
+        from b in Range(given.Parameters["second"])
         where SignedArithmetic.ProductSupports(a, b)
         select new Operands(a, b));
 
-    public static SignedGenerator Quotient() => new("signed-quotient", ["divisor", "quotient"], given =>
-        from divisor in Range(given["divisor"])
-        from quotient in Range(given["quotient"])
+    public static SignedGenerator Quotient() => new("signed-quotient", [("divisor", SignedArithmetic.Max), ("quotient", SignedArithmetic.Max)], given =>
+        from divisor in Range(given.Parameters["divisor"])
+        from quotient in Range(given.Parameters["quotient"])
         where SignedArithmetic.QuotientSupports(divisor * quotient, divisor)
         select new Operands(divisor * quotient, divisor));
+
+    public static SignedGenerator Equation() => new(
+        "signed-equation",
+        [("factor", SignedEquation.MaxFactor), ("addend", SignedEquation.MaxAddend), ("unknown", SignedEquation.MaxUnknown)],
+        given =>
+        {
+            var both = given.Constraints?.Contains(TwoOperations) == true;
+            return from a in Range(given.Parameters["factor"])
+                   from c in Range(given.Parameters["addend"])
+                   from x in Range(given.Parameters["unknown"])
+                   where SignedEquation.Supports(a, c, (a * x) + c) && SignedEquation.Solve(a, c, (a * x) + c) == x && (!both || (a != 1 && c != 0))
+                   select new Operands(a, (a * x) + c, c);
+        },
+        TwoOperations);
 
     public string Name { get; }
 
@@ -71,20 +99,29 @@ public sealed class SignedGenerator : IGenerator
             throw new ArgumentException($"{definition.Key} does not use {key}.", nameof(definition));
         }
 
-        foreach (var name in _parameters)
+        foreach (var (name, limit) in _parameters)
         {
             if (!definition.Generator.Parameters.TryGetValue(name, out var bounds))
             {
                 throw new ArgumentException($"{definition.Key} must give {name} bounds.", nameof(definition));
             }
 
-            if (bounds.Min < -SignedArithmetic.Max || bounds.Max > SignedArithmetic.Max)
+            if (bounds.Min < -limit || bounds.Max > limit)
             {
-                throw new ArgumentException($"{definition.Key}: {name} runs {bounds.Min} to {bounds.Max}, beyond −10 to 10.", nameof(definition));
+                throw new ArgumentException($"{definition.Key}: {name} runs {bounds.Min} to {bounds.Max}, beyond −{limit} to {limit}.", nameof(definition));
             }
         }
 
-        return _questions(definition.Generator.Parameters).ToList();
+        foreach (var constraint in definition.Generator.Constraints ?? [])
+        {
+            if (!_constraints.Contains(constraint))
+            {
+                throw new ArgumentException($"{definition.Key}: {key} has no constraint {constraint}.", nameof(definition));
+            }
+        }
+
+        var spec = definition.Generator;
+        return _enumerations.GetValue(definition, _ => _questions(spec).ToList().AsReadOnly());
     }
 
     private static IEnumerable<int> Range(Bounds bounds) => Enumerable.Range(bounds.Min, Math.Max(0, bounds.Max - bounds.Min + 1));

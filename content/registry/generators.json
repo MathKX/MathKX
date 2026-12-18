@@ -644,6 +644,36 @@
         "c",
         "d"
       ]
+    },
+    {
+      "name": "signed-equation",
+      "version": 1,
+      "relation": "signed-equation",
+      "parameters": {
+        "factor": {
+          "quantity": "factor",
+          "min": -10,
+          "max": 10
+        },
+        "addend": {
+          "quantity": "addend",
+          "min": -20,
+          "max": 20
+        },
+        "unknown": {
+          "quantity": "unknown",
+          "min": -10,
+          "max": 10
+        }
+      },
+      "produces": [
+        "a",
+        "b",
+        "c"
+      ],
+      "constraints": [
+        "two-operations"
+      ]
     }
   ]
 }

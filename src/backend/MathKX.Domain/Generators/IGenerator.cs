@@ -71,6 +71,7 @@ public sealed class GeneratorRegistry
         registry.Register(MultiplicationGenerator.Quotient());
         registry.Register(SignedGenerator.Product());
         registry.Register(SignedGenerator.Quotient());
+        registry.Register(SignedGenerator.Equation());
         return registry;
     }
 

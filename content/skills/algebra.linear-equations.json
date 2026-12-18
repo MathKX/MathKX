@@ -2,6 +2,38 @@
   "$schema": "../../schemas/skill.schema.json",
   "schemaVersion": "0.1",
   "id": "algebra.linear-equations",
-  "name": { "nb": "Lineære likninger", "en": "Linear equations" },
-  "prerequisites": ["numbers.integer-operations", "algebra.both-sides-equations"]
+  "name": {
+    "nb": "Likninger med negative tall",
+    "en": "Equations with negative numbers"
+  },
+  "prerequisites": [
+    "numbers.integer-operations",
+    "algebra.both-sides-equations"
+  ],
+  "ladder": [
+    {
+      "definition": "algebra.linear-equations.undo-a-sum",
+      "version": 1,
+      "description": {
+        "nb": "Løs likninger som x + 7 = 3: gjør det samme på begge sider.",
+        "en": "Solve equations like x + 7 = 3: do the same on both sides."
+      }
+    },
+    {
+      "definition": "algebra.linear-equations.undo-a-product",
+      "version": 1,
+      "description": {
+        "nb": "Løs likninger som −3x = 12: del begge sider på tallet foran x.",
+        "en": "Solve equations like −3x = 12: divide both sides by the number before x."
+      }
+    },
+    {
+      "definition": "algebra.linear-equations.two-steps",
+      "version": 1,
+      "description": {
+        "nb": "Løs likninger som 2x − 5 = −11 i to steg.",
+        "en": "Solve equations like 2x − 5 = −11 in two steps."
+      }
+    }
+  ]
 }

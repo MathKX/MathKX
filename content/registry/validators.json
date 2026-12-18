@@ -587,6 +587,23 @@
         "udiff.numerators",
         "udiff.generic"
       ]
+    },
+    {
+      "name": "signed-equation-answer",
+      "version": 1,
+      "form": "signed-equation",
+      "artifact": {
+        "type": "integer",
+        "min": -1000,
+        "max": 1000
+      },
+      "emits": [
+        "lineq.sign",
+        "lineq.addend",
+        "lineq.multiplied",
+        "lineq.order",
+        "lineq.generic"
+      ]
     }
   ]
 }

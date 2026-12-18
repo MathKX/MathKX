@@ -173,6 +173,14 @@ public static class StepModels
         "explain.signRule.positive",
         "explain.signRule.negative",
         "explain.signRule.solved",
+        "explain.inverseSteps.showSubtract",
+        "explain.inverseSteps.showAdd",
+        "explain.inverseSteps.showDivide",
+        "explain.inverseSteps.subtracted",
+        "explain.inverseSteps.added",
+        "explain.inverseSteps.solvedSubtract",
+        "explain.inverseSteps.solvedAdd",
+        "explain.inverseSteps.solvedDivide",
         "explain.commonParts.show",
         "explain.commonParts.cut",
         "explain.commonParts.solvedSum",
@@ -180,7 +188,7 @@ public static class StepModels
     ];
 
     /// <summary>The representations that read a third number without a fourth: one of them alone would explain another question.</summary>
-    private static readonly HashSet<string> ReadThird = new(StringComparer.Ordinal) { "balance-two-step", "fraction-cut", "fraction-parts", "part-bar" };
+    private static readonly HashSet<string> ReadThird = new(StringComparer.Ordinal) { "balance-two-step", "fraction-cut", "fraction-parts", "part-bar", "inverse-steps" };
 
     public static bool TryParseKind(string? text, out StepKind kind)
     {
@@ -270,6 +278,7 @@ public static class StepModels
             ("division-array", _) when c is null && form == QuestionForms.Quotient && Multiplication.QuotientSupports(a, b) => DivisionArray(a, b),
             ("sign-pattern", _) when c is null && form == QuestionForms.SignedProduct && SignedArithmetic.ProductSupports(a, b) => SignPattern(a, b),
             ("sign-rule", _) when c is null && form == QuestionForms.SignedQuotient && SignedArithmetic.QuotientSupports(a, b) => SignRule(a, b),
+            ("inverse-steps", _) when form == QuestionForms.SignedEquation && c is int added && SignedEquation.Supports(a, added, b) => InverseSteps(a, added, b),
             ("common-parts", _) when form is not null && QuestionForms.IsUnlike(form) && c is int top && d is int bottom && UnlikeFractions.Supports(a, b, top, bottom, form == QuestionForms.UnlikeFractionDifference)
                 => CommonParts(a, b, top, bottom, form == QuestionForms.UnlikeFractionDifference),
             _ => throw new UnsupportedStepsException(representation, kind),
@@ -318,6 +327,60 @@ public static class StepModels
             new(false, marked, new StepText(x < 0 ? "explain.signRule.negative" : "explain.signRule.positive", V(("a", a), ("b", b)))),
             new(true, solved, new StepText("explain.signRule.solved", V(("a", a), ("b", b), ("x", x)))),
         ];
+    }
+
+    /// <summary>
+    /// <c>ax + c = b</c> with negative numbers (specs/023 FR-003): the equation, then the same operation on both sides,
+    /// written beside the line it is done to, until <c>x</c> stands alone. Each line is <c>[a, c, b]</c> for <c>ax + c = b</c>;
+    /// <c>ops</c> and <c>by</c> name the operation done to each line but the last. The line with <c>x</c> alone comes on the
+    /// last step only, since it is the answer.
+    /// </summary>
+    private static List<Raw> InverseSteps(int a, int c, int b)
+    {
+        var x = SignedEquation.Solve(a, c, b);
+        var rest = b - c;
+        var rows = new List<int[]> { new[] { a, c, b } };
+        var ops = new List<string>();
+        var by = new List<int>();
+        Dictionary<string, object> Lines(bool solved)
+        {
+            var visual = V(("rows", rows.Select(r => r.ToArray()).ToArray()), ("ops", ops.ToArray()), ("by", by.ToArray()));
+            if (solved)
+            {
+                visual["x"] = x;
+            }
+
+            return visual;
+        }
+
+        var steps = new List<Raw>();
+        var first = c > 0 ? "explain.inverseSteps.showSubtract" : c < 0 ? "explain.inverseSteps.showAdd" : "explain.inverseSteps.showDivide";
+        steps.Add(new(false, Lines(false), new StepText(first, V(("a", a), ("b", b), ("c", c), ("n", Math.Abs(c))))));
+        if (c != 0)
+        {
+            ops.Add(c > 0 ? "subtract" : "add");
+            by.Add(Math.Abs(c));
+            rows.Add([a, 0, rest]);
+            var solved = a == 1;
+            var code = solved ? (c > 0 ? "explain.inverseSteps.solvedSubtract" : "explain.inverseSteps.solvedAdd") : c > 0 ? "explain.inverseSteps.subtracted" : "explain.inverseSteps.added";
+            var values = V(("a", a), ("n", Math.Abs(c)));
+            if (solved)
+            {
+                values["x"] = x;
+            }
+
+            steps.Add(new(solved, Lines(solved), new StepText(code, values)));
+        }
+
+        if (a != 1)
+        {
+            ops.Add("divide");
+            by.Add(a);
+            rows.Add([1, 0, x]);
+            steps.Add(new(true, Lines(true), new StepText("explain.inverseSteps.solvedDivide", V(("a", a), ("r", rest), ("x", x)))));
+        }
+
+        return steps;
     }
 
     private static Dictionary<string, object> V(params (string Key, object Value)[] pairs) => pairs.ToDictionary(p => p.Key, p => p.Value, StringComparer.Ordinal);
