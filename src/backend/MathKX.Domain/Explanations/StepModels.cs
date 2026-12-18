@@ -196,6 +196,9 @@ public static class StepModels
         "explain.commonLists.multiplesOf",
         "explain.commonLists.multiplesThen",
         "explain.commonLists.leastMultiple",
+        "explain.placeTable.columns",
+        "explain.placeTable.column",
+        "explain.placeTable.worth",
         "explain.roundingLine.between",
         "explain.roundingLine.half",
         "explain.roundingLine.down",
@@ -204,7 +207,7 @@ public static class StepModels
     ];
 
     /// <summary>The representations that read a third number without a fourth: one of them alone would explain another question.</summary>
-    private static readonly HashSet<string> ReadThird = new(StringComparer.Ordinal) { "balance-two-step", "fraction-cut", "fraction-parts", "part-bar", "inverse-steps", "order-steps" };
+    private static readonly HashSet<string> ReadThird = new(StringComparer.Ordinal) { "balance-two-step", "fraction-cut", "fraction-parts", "part-bar", "inverse-steps", "order-steps", "place-table" };
 
     public static bool TryParseKind(string? text, out StepKind kind)
     {
@@ -295,6 +298,7 @@ public static class StepModels
             ("sign-pattern", _) when c is null && form == QuestionForms.SignedProduct && SignedArithmetic.ProductSupports(a, b) => SignPattern(a, b),
             ("sign-rule", _) when c is null && form == QuestionForms.SignedQuotient && SignedArithmetic.QuotientSupports(a, b) => SignRule(a, b),
             ("inverse-steps", _) when form == QuestionForms.SignedEquation && c is int added && SignedEquation.Supports(a, added, b) => InverseSteps(a, added, b),
+            ("place-table", _) when form == QuestionForms.PlaceValue && PlaceValue.Supports(a, b) && (c is null || c == PlaceValue.Digit(a, b)) => PlaceTable(a, b),
             ("rounding-line", _) when c is null && form == QuestionForms.Round && Rounding.Supports(a, b) => RoundingLine(a, b),
             ("common-lists", _) when c is null && form is not null && CommonFactors.Supports(form, a, b) => CommonLists(form, a, b),
             ("order-steps", _) when form is not null && c is int third && OrderOfOperations.Supports(form, a, b, third) => OrderSteps(form, a, b, third),
@@ -328,6 +332,26 @@ public static class StepModels
             _ => new StepText("explain.orderSteps.solvedTimes", V(("c", c), ("p", first), ("x", x))),
         };
         return [new(false, V(("first", first)), opening), new(true, V(("first", first), ("x", x)), closing)];
+    }
+
+    /// <summary>
+    /// Place value (specs/027 FR-003): the digits of <c>a</c> in a table of places, thousands to ones, then the column the
+    /// digit asked stands in, then, on the last step only, what it is worth, <c>x</c>. <c>places</c> is the table's
+    /// columns, from the greatest, and <c>digits</c> the digits in them; <c>place</c> is the column marked.
+    /// </summary>
+    private static List<Raw> PlaceTable(int a, int b)
+    {
+        var digit = PlaceValue.Digit(a, b);
+        var width = a.ToString(CultureInfo.InvariantCulture).Length;
+        var places = Enumerable.Range(0, width).Select(i => (int)Math.Pow(10, width - 1 - i)).ToArray();
+        var digits = places.Select(p => a / p % 10).ToArray();
+        var x = PlaceValue.Answer(a, b);
+        return
+        [
+            new(false, V(("places", places), ("digits", digits), ("digit", digit)), new StepText("explain.placeTable.columns", V(("a", a)))),
+            new(false, V(("places", places), ("digits", digits), ("digit", digit), ("place", b)), new StepText("explain.placeTable.column", V(("digit", digit), ("place", b)))),
+            new(true, V(("places", places), ("digits", digits), ("digit", digit), ("place", b), ("x", x)), new StepText("explain.placeTable.worth", V(("digit", digit), ("place", b), ("x", x)))),
+        ];
     }
 
     /// <summary>

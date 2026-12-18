@@ -981,6 +981,25 @@
       },
       "representation": "rounding-line",
       "form": "round"
+    },
+    {
+      "type": "place-value",
+      "attributes": {
+        "a": {
+          "type": "integer",
+          "min": 10,
+          "max": 9999,
+          "required": true
+        },
+        "b": {
+          "type": "integer",
+          "min": 10,
+          "max": 1000,
+          "required": true
+        }
+      },
+      "representation": "place-table",
+      "form": "place-value"
     }
   ]
 }

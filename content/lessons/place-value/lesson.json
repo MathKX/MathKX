@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../schemas/lesson.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "place-value",
+  "version": 1,
+  "status": "draft",
+  "skills": [
+    "numbers.place-value"
+  ],
+  "prerequisites": [
+    "numbers.addition-within-20"
+  ],
+  "relatedLessons": [
+    "rounding"
+  ],
+  "practice": [
+    {
+      "definition": "numbers.place-value.place-two-digit",
+      "version": 1
+    },
+    {
+      "definition": "numbers.place-value.place-three-digit",
+      "version": 1
+    },
+    {
+      "definition": "numbers.place-value.place-four-digit",
+      "version": 1
+    }
+  ],
+  "visuals": [
+    "place-value"
+  ],
+  "translations": {
+    "nb": "nb.md",
+    "en": "en.md"
+  }
+}

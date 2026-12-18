@@ -7,7 +7,7 @@
     "en": "Rounding"
   },
   "prerequisites": [
-    "numbers.addition-within-20"
+    "numbers.place-value"
   ],
   "ladder": [
     {

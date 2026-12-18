@@ -755,6 +755,47 @@ RELATIONS.round = {
   },
 };
 
+/**
+ * specs/027: what the digit c is worth in a, standing in the place b, 10, 100, or 1000 (digits 1 to 3): a ≤ 9999, and
+ * the digit is not 0 and stands once in a.
+ */
+const placeDigit = (a, b) => Math.floor(a / b) % 10;
+const placeSupports = (a, b) => {
+  if (![10, 100, 1000].includes(b) || a < b || a > 9999) return false;
+  const digit = placeDigit(a, b);
+  return digit !== 0 && [...String(a)].filter((ch) => Number(ch) === digit).length === 1;
+};
+const PLACE_POOL_LIMIT = 4500;
+const placePool = ({ number = [10, 9999], digits = [1, 3] }) => {
+  let size = 0;
+  for (let d = Math.max(digits[0], 1); d <= Math.min(digits[1], 3); d++)
+    for (let a = Math.max(number[0], 10); a <= Math.min(number[1], 9999); a++) if (placeSupports(a, 10 ** d)) size++;
+  return size;
+};
+RELATIONS["place-value"] = {
+  derive({ a, b }) {
+    const digits = { 10: 1, 100: 2, 1000: 3 }[b];
+    return { number: [a, a], ...(digits ? { digits: [digits, digits] } : {}) };
+  },
+  // At least one question, and at most what the service's seeds cover: all four-digit numbers would be too many (PR 108 review).
+  feasible(box) {
+    const size = placePool(box);
+    return size > 0 && size <= PLACE_POOL_LIMIT;
+  },
+  infeasible(box) {
+    const size = placePool(box);
+    if (size > PLACE_POOL_LIMIT) return `${signedBounds(box, ["number", "digits"])} give ${size} place value questions, more than the ${PLACE_POOL_LIMIT} the service's seeds cover; narrow number`;
+    return `no ${signedBounds(box, ["number", "digits"])} give a number with a digit other than 0, standing once in it, in the place of tens, hundreds, or thousands`;
+  },
+  // A lesson's visual gives a and b alone; a fixed question gives the digit c too, which the service also requires.
+  unsolvable({ a, b, c }, { fixed = false } = {}) {
+    const missing = integers("a place value question", c === undefined && !fixed ? { a, b } : { a, b, c });
+    if (missing) return missing;
+    if (placeSupports(a, b) && (c === undefined || c === placeDigit(a, b))) return undefined;
+    return `a place value question needs a place b of 10, 100, or 1000, a number a from b to 9999 whose digit in that place is not 0 and stands once in it, and that digit as c, but a is ${a}, b is ${b}, and c is ${c}`;
+  },
+};
+
 export const FORM_LIMITS = {
   "grid-perimeter": { width: [1, 10], height: [1, 10] },
   "grid-area": { width: [1, 10], height: [1, 10] },
@@ -786,6 +827,8 @@ export const FORM_LIMITS = {
   "common-multiple": { first: [2, 12], second: [2, 12] },
   // specs/026: numbers up to 999, rounded to the nearest ten or hundred.
   round: { number: [11, 999], digits: [1, 2] },
+  // specs/027: numbers up to 9999, and the digit in the place of tens, hundreds, or thousands.
+  "place-value": { number: [10, 9999], digits: [1, 3] },
   // specs/022: every bar has 2 to 12 parts.
   "unlike-fraction-sum": { first: PARTS, second: PARTS },
   "unlike-fraction-difference": { first: PARTS, second: PARTS },
@@ -836,6 +879,7 @@ export const FORM_RELATIONS = {
   "common-factor": "common-factor",
   "common-multiple": "common-multiple",
   round: "round",
+  "place-value": "place-value",
   "unlike-fraction-sum": "unlike-fraction-sum",
   "unlike-fraction-difference": "unlike-fraction-difference",
 };

@@ -120,4 +120,9 @@ curl -fsS "http://127.0.0.1:$port/api/visuals/common-factor?a=12&b=18" | grep -q
 curl -fsS "http://127.0.0.1:$port/api/lessons/rounding" | grep -q '"id":"rounding"' || { echo "the rounding lesson did not resolve"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/instances/numbers.rounding.round-to-hundred/1/343/answer" | grep -q '"value":700' || { echo "the rounding practice did not answer 700"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/visuals/round?a=347&b=10" | grep -q '"x":350' || { echo "the rounding working did not resolve"; exit 1; }
+
+# specs/027: the package carries the lesson on place value, its practice, and its working.
+curl -fsS "http://127.0.0.1:$port/api/lessons/place-value" | grep -q '"id":"place-value"' || { echo "the place-value lesson did not resolve"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/instances/numbers.place-value.place-four-digit/1/5214/answer" | grep -q '"value":60' || { echo "the place value practice did not answer 60"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/visuals/place-value?a=347&b=10" | grep -q '"x":40' || { echo "the place value working did not resolve"; exit 1; }
 echo "published service resolved content outside the checkout: ok"

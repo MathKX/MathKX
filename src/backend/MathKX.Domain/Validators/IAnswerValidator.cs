@@ -133,6 +133,9 @@ public static class QuestionForms
     /// <summary><c>a</c> rounded to the nearest <c>b</c>, ten or hundred (specs/026).</summary>
     public const string Round = "round";
 
+    /// <summary>What the digit <c>c</c> is worth in <c>a</c>, standing in the place <c>b</c> (specs/027).</summary>
+    public const string PlaceValue = "place-value";
+
     /// <summary><c>a/b − c/d</c> with <c>b ≠ d</c>: the answer is the difference, above 0 (specs/022).</summary>
     public const string UnlikeFractionDifference = "unlike-fraction-difference";
 
@@ -148,7 +151,7 @@ public static class QuestionForms
     /// review).
     /// </summary>
     public static int? ThirdNumber(string form, IReadOnlyDictionary<string, int> prompt) =>
-        form is TwoStep or SignedEquation or PlusTimes or MinusTimes or BracketsTimes or BothSides or EqualFraction or FractionSum or FractionDifference or FractionOf or LArea or LPerimeter or UnlikeFractionSum or UnlikeFractionDifference && prompt.TryGetValue("c", out var c) ? c : null;
+        form is TwoStep or SignedEquation or PlusTimes or MinusTimes or BracketsTimes or BothSides or EqualFraction or FractionSum or FractionDifference or FractionOf or LArea or LPerimeter or UnlikeFractionSum or UnlikeFractionDifference or PlaceValue && prompt.TryGetValue("c", out var c) ? c : null;
 
     /// <summary>The fourth number of a fixed prompt: <c>d</c> for a both-sides equation (specs/012 FR-001), an L-shape (specs/018), and fractions with different denominators (specs/022) only, as for <see cref="ThirdNumber"/>.</summary>
     public static int? FourthNumber(string form, IReadOnlyDictionary<string, int> prompt) =>
@@ -228,6 +231,7 @@ public sealed class ValidatorRegistry
         registry.Register(SignedAnswerValidator.Common(QuestionForms.CommonFactor));
         registry.Register(SignedAnswerValidator.Common(QuestionForms.CommonMultiple));
         registry.Register(SignedAnswerValidator.Round());
+        registry.Register(SignedAnswerValidator.PlaceValue());
         return registry;
     }
 

@@ -181,6 +181,9 @@ public static class FeedbackCodes
     /// <summary>specs/024: the order of operations.</summary>
     /// <summary>specs/025: common factors and multiples.</summary>
     /// <summary>specs/026: rounding.</summary>
+    /// <summary>specs/027: place value.</summary>
+    public static readonly IReadOnlyList<string> PlaceMisconceptions = ["place.digit", "place.shifted", "place.tail", "place.generic"];
+
     public static readonly IReadOnlyList<string> RoundMisconceptions = ["round.half", "round.chained", "round.wrongWay", "round.place", "round.generic"];
 
     public static readonly IReadOnlyList<string> CommonMisconceptions = ["gcd.multiple", "gcd.notLargest", "gcd.generic", "lcm.product", "lcm.factor", "lcm.notLeast", "lcm.generic"];

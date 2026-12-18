@@ -49,6 +49,34 @@ public static partial class LessonDisclosure
             return ForSignedEquation(facts, instance.A, addend, instance.B);
         }
 
+        if (instance.Form == QuestionForms.PlaceValue)
+        {
+            // specs/027 FR-005: a visual of the same number and place, or the number written out by its places, as
+            // 347 = 300 + 40 + 7, which shows what each digit is worth.
+            var shown = facts.Visuals.Any(v => v.Type == QuestionForms.PlaceValue
+                && v.Attributes.TryGetValue("a", out var va) && va == instance.A
+                && v.Attributes.TryGetValue("b", out var vb) && vb == instance.B);
+            if (shown)
+            {
+                return new DisclosureDecision(true, DisclosureSource.Visual);
+            }
+
+            // The number alone on one side and a sum with the answer among its terms on the other, either way round, so
+            // 300 + 40 + 7 = 347 counts and 300 = 150 + 150 does not for the 3 in 300 (PR 108 review).
+            var expanded = PlaceValue.Answer(instance.A, instance.B).ToString(CultureInfo.InvariantCulture);
+            var number = instance.A.ToString(CultureInfo.InvariantCulture);
+            bool TakenApart(string expression)
+            {
+                var sides = expression.Split('=');
+                return sides.Length == 2
+                    && ((sides[0] == number && sides[1].Split('+').Contains(expanded)) || (sides[1] == number && sides[0].Split('+').Contains(expanded)));
+            }
+
+            return facts.Expressions.Any(e => TakenApart(e.Normalized))
+                ? new DisclosureDecision(true, DisclosureSource.Expression)
+                : DisclosureDecision.No;
+        }
+
         if (instance.Form == QuestionForms.Round)
         {
             // specs/026 FR-005: rounding is written in words, which the gate does not read, so only a visual of the same

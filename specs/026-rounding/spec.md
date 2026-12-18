@@ -9,7 +9,7 @@
 - [Mathematics curriculum MAT01-06](https://www.udir.no/lk20/mat01-06?lang=eng). This spec places rounding to the nearest ten and hundred in years 3 to 5; it has not checked the aims for this, and no educator has judged it.
 - DL-044: extended by the owner on 2026-12-18, so this ships as a draft before the educator review.
 
-One new skill, `numbers.rounding`, after `numbers.addition-within-20`, with one lesson, three exercise families, and one self-check.
+One new skill, `numbers.rounding`, after `numbers.addition-within-20` (after `numbers.place-value` since [spec 027](../027-place-value/spec.md)), with one lesson, three exercise families, and one self-check.
 
 ## User Scenarios & Testing
 
@@ -51,7 +51,7 @@ A learner rounds 349 to the nearest hundred: it lies between 300 and 400, below 
 - **FR-003**: The representation `rounding-line` MUST draw a number line from the multiple of the place below $a$ to the one above, `lower` and `upper`, with $a$ on it; then halfway, `half`; then, on the last step only, the answer `x`. The service MUST supply every number; the learner app MUST only draw them, and a screen reader MUST hear what each step has drawn.
 - **FR-004**: The visual component MUST be `round`, with `a` and `b`, stepping through one question.
 - **FR-005**: A lesson MUST be taken to show the answer when it has a visual for the same question. The question is written in words, which the lesson gate does not read.
-- **FR-006**: `numbers.rounding` MUST come after `numbers.addition-within-20`, and have three rungs: two-digit numbers to the nearest ten (11 to 99), three-digit numbers to the nearest ten (101 to 999), and three-digit numbers to the nearest hundred (101 to 999).
+- **FR-006**: `numbers.rounding` MUST come after `numbers.addition-within-20` (since spec 027, after `numbers.place-value`), and have three rungs: two-digit numbers to the nearest ten (11 to 99), three-digit numbers to the nearest ten (101 to 999), and three-digit numbers to the nearest hundred (101 to 999).
 - **FR-007**: Every new learner-visible text MUST exist in both release languages.
 
 ## Success Criteria

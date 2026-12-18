@@ -1,0 +1,38 @@
+{
+  "$schema": "../../schemas/skill.schema.json",
+  "schemaVersion": "0.1",
+  "id": "numbers.place-value",
+  "name": {
+    "nb": "Plassverdi",
+    "en": "Place value"
+  },
+  "prerequisites": [
+    "numbers.addition-within-20"
+  ],
+  "ladder": [
+    {
+      "definition": "numbers.place-value.place-two-digit",
+      "version": 1,
+      "description": {
+        "nb": "Finn hva et siffer er verdt i et tosifret tall.",
+        "en": "Find what a digit is worth in a two-digit number."
+      }
+    },
+    {
+      "definition": "numbers.place-value.place-three-digit",
+      "version": 1,
+      "description": {
+        "nb": "Finn hva et siffer er verdt i et tresifret tall.",
+        "en": "Find what a digit is worth in a three-digit number."
+      }
+    },
+    {
+      "definition": "numbers.place-value.place-four-digit",
+      "version": 1,
+      "description": {
+        "nb": "Finn hva et siffer er verdt i et firesifret tall.",
+        "en": "Find what a digit is worth in a four-digit number."
+      }
+    }
+  ]
+}
