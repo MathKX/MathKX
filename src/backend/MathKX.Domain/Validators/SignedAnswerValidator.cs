@@ -70,6 +70,13 @@ public sealed class SignedAnswerValidator : IAnswerValidator
     public static SignedAnswerValidator Common(string form) => new(form, CommonFactors.Codes(form), q => CommonFactors.Supports(form, q.A, q.B) ? CommonFactors.Answer(form, q.A, q.B) : null, (q, v, _) =>
         CommonFactors.Slip(form, q.A, q.B, v));
 
+    /// <summary>
+    /// Rounding (specs/026): <c>round-answer@1</c>. A wrong answer rounds down from halfway, rounds in two steps, goes to
+    /// the other neighbour, or rounds to the other place.
+    /// </summary>
+    public static SignedAnswerValidator Round() => new(QuestionForms.Round, "round", q => Rounding.Supports(q.A, q.B) ? Rounding.Round(q.A, q.B) : null, (q, v, _) =>
+        Rounding.Slip(q.A, q.B, v));
+
     public static SignedAnswerValidator Order(string form) => new(form, OrderOfOperations.Codes(form), q => q.C is int c && OrderOfOperations.Supports(form, q.A, q.B, c) ? OrderOfOperations.Answer(form, q.A, q.B, c) : null, (q, v, _) =>
         v == OrderOfOperations.Slip(form, q.A, q.B, q.C!.Value) ? (form == QuestionForms.BracketsTimes ? "ignored" : "leftToRight") : "generic");
 

@@ -16,6 +16,7 @@ import { isUnlikeForm, judgeUnlike, unlikeAnswer, unlikeInstance, unlikeSteps } 
 import { equationAnswer, equationInstance, equationSteps, isEquationForm, judgeEquation } from "./equationFake";
 import { isOrderForm, judgeOrder, orderAnswer, orderInstance, orderSteps } from "./orderFake";
 import { commonAnswer, commonInstance, commonSteps, isCommonForm, judgeCommon } from "./commonFake";
+import { isRoundForm, judgeRounding, roundingAnswer, roundingInstance, roundingSteps } from "./roundingFake";
 import { answerKindOf, formOf } from "../src/state/observations";
 import { createFakeRecord, type FakeRecord } from "./fakeRecord";
 
@@ -323,6 +324,8 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
     if (order) return order;
     const common = commonInstance(identity); // specs/025
     if (common) return common;
+    const rounding = roundingInstance(identity); // specs/026
+    if (rounding) return rounding;
     const equation = isEquation(identity.definitionId);
     const product = isProduct(identity.definitionId);
     const twoStep = isTwoStep(identity.definitionId);
@@ -365,6 +368,7 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
     if (isSignedForm(instance.form)) return signedSteps(instance.form, [a, b], kind);
     if (isEquationForm(instance.form)) return equationSteps([a, b, instance.c ?? 0], kind);
     if (isCommonForm(instance.form)) return commonSteps(instance.form, a, b, kind);
+    if (isRoundForm(instance.form)) return roundingSteps(a, b, kind);
     if (isOrderForm(instance.form)) return orderSteps(instance.form, [a, b, instance.c ?? 0], kind);
     if (isUnlikeForm(instance.form)) return unlikeSteps(instance.form, [a, b, instance.c ?? 1, instance.d ?? 2], kind);
     if (isFraction(instance)) return fractionSteps(instance.form ?? "addition", [a, b, instance.c], kind);
@@ -463,6 +467,7 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
     if (isEquationForm(asked.form) && trimmed) return judgeEquation(asked, originalText, submissionId);
     if (isOrderForm(asked.form) && trimmed) return judgeOrder(asked, originalText, submissionId);
     if (isCommonForm(asked.form) && trimmed) return judgeCommon(asked, originalText, submissionId);
+    if (isRoundForm(asked.form) && trimmed) return judgeRounding(asked, originalText, submissionId);
     if (isFraction(asked) && trimmed) return judgeFraction(asked, originalText, submissionId);
     const equation = isEquation(identity.definitionId);
     const product = isProduct(identity.definitionId);
@@ -752,6 +757,7 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
       if (isEquationForm(type)) return { type, a, b, c: c ?? 0, steps: equationSteps([a, b, c ?? 0], "explanation") };
       if (isOrderForm(type)) return { type, a, b, c: c ?? 0, steps: orderSteps(type, [a, b, c ?? 0], "explanation") };
       if (isCommonForm(type)) return { type, a, b, steps: commonSteps(type, a, b, "explanation") };
+      if (isRoundForm(type)) return { type, a, b, steps: roundingSteps(a, b, "explanation") };
       if (isUnlikeForm(type)) return { type, a, b, c: c ?? 1, d: d ?? 2, steps: unlikeSteps(type, [a, b, c ?? 1, d ?? 2], "explanation") };
       if (isShapeForm(type)) return { type, a, b, ...(c === undefined ? {} : { c }), ...(d === undefined ? {} : { d }), steps: shapeSteps(type, [a, b, c, d], "explanation") };
       if (isPercentForm(type)) return { type, a, b, ...(c === undefined ? {} : { c }), steps: percentSteps(type, [a, b, c], "explanation") };
@@ -874,7 +880,7 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
       const instance = instanceOf(identity);
       const { a, b, c = 0, d = 0 } = instance;
       const form = instance.form ?? "addition";
-      const value = isPercentForm(form) ? percentAnswer(instance) : isShapeForm(form) ? shapeAnswer(instance) : isPowerForm(form) ? powerAnswer(instance) : isMultiplicationForm(form) ? multiplicationAnswer(instance) : isSignedForm(form) ? signedAnswer(instance) : isEquationForm(form) ? equationAnswer(instance) : isCommonForm(form) ? commonAnswer(instance) : isOrderForm(form) ? orderAnswer(instance) : operationOf(instance) ? integerAnswer(instance) : form === "both-sides" ? (b - c) / (a - d) : form === "two-step" ? (b - c) / a : form === "unknown-factor" ? b / a : form === "unknown-addend" || form === "missing-part" ? b - a : a + b;
+      const value = isPercentForm(form) ? percentAnswer(instance) : isShapeForm(form) ? shapeAnswer(instance) : isPowerForm(form) ? powerAnswer(instance) : isMultiplicationForm(form) ? multiplicationAnswer(instance) : isSignedForm(form) ? signedAnswer(instance) : isEquationForm(form) ? equationAnswer(instance) : isCommonForm(form) ? commonAnswer(instance) : isRoundForm(form) ? roundingAnswer(instance) : isOrderForm(form) ? orderAnswer(instance) : operationOf(instance) ? integerAnswer(instance) : form === "both-sides" ? (b - c) / (a - d) : form === "two-step" ? (b - c) / a : form === "unknown-factor" ? b / a : form === "unknown-addend" || form === "missing-part" ? b - a : a + b;
       const answer: AnswerDto = { identity, a, b, form, answer: isUnlikeForm(form) ? unlikeAnswer(form, [a, b, c, d]) : isFraction(instance) ? fractionAnswer(instance) : { kind: "integer", value } };
       if (instance.c !== undefined) answer.c = instance.c;
       if (instance.d !== undefined) answer.d = instance.d;

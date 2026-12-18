@@ -1911,3 +1911,41 @@ test("rejects questions on common factors and multiples that are not such questi
     expectFailure(f.run(), pattern);
   }
 });
+
+// specs/026: rounding.
+async function addRounding(f, file, mutate = (d) => d) {
+  const skill = "numbers.rounding";
+  await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Avrunding.", en: "Rounding." } }] });
+  await f.definition(file, mutate(await json(`content/exercises/numbers/${file}.json`)));
+}
+
+test("accepts each family of rounding, generated and fixed", async (t) => {
+  const cases = [
+    ["round-to-ten-small", (d) => d],
+    ["round-to-ten", (d) => d],
+    ["round-to-hundred", (d) => d],
+    ["round-to-ten", fixedAs({ a: 347, b: 10 }, 350)],
+    ["round-to-hundred", fixedAs({ a: 999, b: 100 }, 1000)], // the largest
+  ];
+  for (const [file, mutate] of cases) {
+    const f = await fixture(t);
+    await addRounding(f, file, mutate);
+    expectPass(f.run());
+  }
+});
+
+test("rejects rounding questions that are not such questions", async (t) => {
+  const cases = [
+    ["round-to-ten", fixedAs({ a: 340, b: 10 }, 340), /a rounding needs a place b of 10 or 100 and a number a from b \+ 1 to 999 that is no multiple of b, but a is 340 and b is 10/],
+    ["round-to-hundred", fixedAs({ a: 47, b: 100 }, 0), /but a is 47 and b is 100/],
+    ["round-to-ten", fixedAs({ a: 347, b: 5 }, 345), /but a is 347 and b is 5/],
+    ["round-to-ten", fixedAs({ a: 347 }, 350), /needs b as an integer/],
+    ["round-to-ten", withParameters({ number: { min: 1000, max: 1000 }, digits: { min: 1, max: 1 } }), /outside the generator's domain|no number within/],
+    ["round-to-hundred", withParameters({ digits: { min: 1, max: 3 } }), /digits/],
+  ];
+  for (const [file, mutate, pattern] of cases) {
+    const f = await fixture(t);
+    await addRounding(f, file, mutate);
+    expectFailure(f.run(), pattern);
+  }
+});

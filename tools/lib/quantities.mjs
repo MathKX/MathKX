@@ -730,6 +730,31 @@ for (const [form, [written, limit]] of Object.entries(COMMON_FORMS)) {
   };
 }
 
+/**
+ * specs/026: a rounded to the nearest place b, ten or hundred (digits 1 or 2), with b < a ≤ 999 and a no multiple of b.
+ * At most 2 · 999 questions.
+ */
+const roundSupports = (a, b) => (b === 10 || b === 100) && a > b && a <= 999 && a % b !== 0;
+RELATIONS.round = {
+  derive({ a, b }) {
+    return { number: [a, a], ...(b === 10 ? { digits: [1, 1] } : b === 100 ? { digits: [2, 2] } : {}) };
+  },
+  feasible({ number = [11, 999], digits = [1, 2] }) {
+    for (let d = Math.max(digits[0], 1); d <= Math.min(digits[1], 2); d++)
+      for (let a = Math.max(number[0], 11); a <= Math.min(number[1], 999); a++) if (roundSupports(a, 10 ** d)) return true;
+    return false;
+  },
+  infeasible(box) {
+    return `no ${signedBounds(box, ["number", "digits"])} give a number to round to the nearest ten or hundred, above the place, at most 999, and no multiple of it`;
+  },
+  unsolvable({ a, b }) {
+    const missing = integers("a rounding", { a, b });
+    if (missing) return missing;
+    if (roundSupports(a, b)) return undefined;
+    return `a rounding needs a place b of 10 or 100 and a number a from b + 1 to 999 that is no multiple of b, but a is ${a} and b is ${b}`;
+  },
+};
+
 export const FORM_LIMITS = {
   "grid-perimeter": { width: [1, 10], height: [1, 10] },
   "grid-area": { width: [1, 10], height: [1, 10] },
@@ -759,6 +784,8 @@ export const FORM_LIMITS = {
   // specs/025: lists of factors of numbers up to 60, and of at most 12 multiples.
   "common-factor": { first: [2, 60], second: [2, 60] },
   "common-multiple": { first: [2, 12], second: [2, 12] },
+  // specs/026: numbers up to 999, rounded to the nearest ten or hundred.
+  round: { number: [11, 999], digits: [1, 2] },
   // specs/022: every bar has 2 to 12 parts.
   "unlike-fraction-sum": { first: PARTS, second: PARTS },
   "unlike-fraction-difference": { first: PARTS, second: PARTS },
@@ -808,6 +835,7 @@ export const FORM_RELATIONS = {
   "brackets-times": "brackets-times",
   "common-factor": "common-factor",
   "common-multiple": "common-multiple",
+  round: "round",
   "unlike-fraction-sum": "unlike-fraction-sum",
   "unlike-fraction-difference": "unlike-fraction-difference",
 };

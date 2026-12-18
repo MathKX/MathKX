@@ -88,6 +88,16 @@ public sealed class SignedGenerator : IGenerator
             select new Operands(a, b));
     }
 
+    /// <summary>
+    /// Rounding (specs/026): <c>round@1</c>, with the parameters <c>number</c> (<c>a</c>) and <c>digits</c>, the place
+    /// <c>b</c> as 10 to that power, enumerated <c>digits</c> first, then <c>number</c>.
+    /// </summary>
+    public static SignedGenerator Round() => new(QuestionForms.Round, [("number", Rounding.MaxNumber), ("digits", 2)], given =>
+        from digits in Range(given.Parameters["digits"])
+        from a in Range(given.Parameters["number"])
+        where Rounding.Supports(a, Rounding.Place(digits))
+        select new Operands(a, Rounding.Place(digits)));
+
     public static SignedGenerator Order(string form) => new(
         form,
         [("first", OrderOfOperations.MaxFirst), ("second", OrderOfOperations.MaxFactor), ("third", OrderOfOperations.MaxFactor)],

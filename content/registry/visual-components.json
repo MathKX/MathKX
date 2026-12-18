@@ -962,6 +962,25 @@
       },
       "representation": "common-lists",
       "form": "common-multiple"
+    },
+    {
+      "type": "round",
+      "attributes": {
+        "a": {
+          "type": "integer",
+          "min": 11,
+          "max": 999,
+          "required": true
+        },
+        "b": {
+          "type": "integer",
+          "min": 10,
+          "max": 100,
+          "required": true
+        }
+      },
+      "representation": "rounding-line",
+      "form": "round"
     }
   ]
 }

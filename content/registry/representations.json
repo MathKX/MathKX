@@ -784,6 +784,30 @@
           "max": 60
         }
       }
+    },
+    {
+      "name": "rounding-line",
+      "role": [
+        "help",
+        "explanation"
+      ],
+      "forms": [
+        "round"
+      ],
+      "reads": [
+        "a",
+        "b"
+      ],
+      "supports": {
+        "number": {
+          "min": 11,
+          "max": 999
+        },
+        "digits": {
+          "min": 1,
+          "max": 2
+        }
+      }
     }
   ]
 }

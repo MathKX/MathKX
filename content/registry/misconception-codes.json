@@ -782,6 +782,26 @@
     {
       "code": "lcm.generic",
       "validator": "common-multiple-answer"
+    },
+    {
+      "code": "round.half",
+      "validator": "round-answer"
+    },
+    {
+      "code": "round.chained",
+      "validator": "round-answer"
+    },
+    {
+      "code": "round.wrongWay",
+      "validator": "round-answer"
+    },
+    {
+      "code": "round.place",
+      "validator": "round-answer"
+    },
+    {
+      "code": "round.generic",
+      "validator": "round-answer"
     }
   ]
 }
