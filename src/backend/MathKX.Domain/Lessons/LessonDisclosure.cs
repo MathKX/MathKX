@@ -44,6 +44,11 @@ public static partial class LessonDisclosure
             return ForTwoStep(facts, instance.A, c, instance.B);
         }
 
+        if (instance.Form == QuestionForms.SignedEquation && instance.C is int addend)
+        {
+            return ForSignedEquation(facts, instance.A, addend, instance.B);
+        }
+
         if (instance.Form == QuestionForms.BothSides && instance.C is int added && instance.D is int right)
         {
             return ForBothSides(facts, instance.A, added, right, instance.B);
@@ -839,6 +844,56 @@ public static partial class LessonDisclosure
     }
 
     /// <summary>
+    /// <c>ax + c = b</c> with negative numbers (specs/023 FR-005): a lesson shows it when <c>x</c> and its value follow the
+    /// equation before another equation begins, as in <c>x = 3 − 7 = −4</c>, perhaps with <c>ax = b − c</c> of the same working between, which
+    /// that solution answers too; or when it has a visual for the same equation. <c>x − 4</c>, <c>x + (−4)</c>, <c>x</c> for <c>1x</c>, and <c>−x</c> for <c>−1x</c> all count.
+    /// </summary>
+    private static DisclosureDecision ForSignedEquation(LessonFacts facts, int a, int c, int b)
+    {
+        var solving = new List<(long A, long C, long B)>();
+        foreach (var expression in facts.Expressions)
+        {
+            var normalized = expression.Normalized;
+            var members = normalized.Split('=');
+
+            // x and its value, perhaps worked out on the way: x = 3 − 7 = −4.
+            if (members.Length >= 2 && members[0] == "x" && SignedNumberPattern().Match(members[^1]) is { Success: true } solution)
+            {
+                if (solving.Contains((a, c, b)) && long.TryParse(solution.Groups[1].Value, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var value) && (value * a) + c == b)
+                {
+                    return new DisclosureDecision(true, DisclosureSource.Expression);
+                }
+
+                solving.Clear();
+                continue;
+            }
+
+            var equation = SignedEquationPattern().Match(normalized);
+            if (!equation.Success)
+            {
+                continue;
+            }
+
+            var factor = equation.Groups[1].Value switch { "" => 1L, "-" => -1L, var written => long.Parse(written, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture) };
+            var addend = equation.Groups[2].Success ? long.Parse(equation.Groups[3].Value, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture) * (equation.Groups[2].Value == "-" ? -1 : 1) : 0;
+            var right = long.Parse(equation.Groups[4].Value, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture);
+            var halfway = solving.Count == 1 && solving[0] is var (sa, sc, sb) && factor == sa && addend == 0 && right == sb - sc;
+            if (!halfway)
+            {
+                solving.Clear();
+            }
+
+            solving.Add((factor, addend, right));
+        }
+
+        var shown = facts.Visuals.Any(v => v.Type == "signed-equation"
+            && v.Attributes.TryGetValue("a", out var va) && va == a
+            && v.Attributes.TryGetValue("c", out var vc) && vc == c
+            && v.Attributes.TryGetValue("b", out var vb) && vb == b);
+        return shown ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No;
+    }
+
+    /// <summary>
     /// <c>ax + c = b</c> (specs/011): a two-step explorer steps to the solution of every equation it shows on the way, so
     /// one for <c>2x + 3 = 11</c> also solves <c>2x + 2 = 10</c> and <c>2x + 1 = 9</c> (PR 65 review); and a lesson
     /// shows it when <c>x = (b − c) / a</c> follows <c>ax + c = b</c> before another equation begins. The intermediate
@@ -1062,6 +1117,12 @@ public static partial class LessonDisclosure
 
     [GeneratedRegex(@"^([0-9]{1,9})x(?:\+([0-9]{1,9}))?=([0-9]{0,9})x\+([0-9]{1,9})$", RegexOptions.CultureInvariant)]
     private static partial Regex BothSidesPattern();
+
+    [GeneratedRegex(@"^(-?[0-9]{0,2})x(?:([+-])\(?(-?[0-9]{1,9})\)?)?=\(?(-?[0-9]{1,9})\)?$", RegexOptions.CultureInvariant)]
+    private static partial Regex SignedEquationPattern();
+
+    [GeneratedRegex(@"^\(?(-?[0-9]{1,9})\)?$", RegexOptions.CultureInvariant)]
+    private static partial Regex SignedNumberPattern();
 
     [GeneratedRegex("^x=([0-9]{1,9})$", RegexOptions.CultureInvariant)]
     private static partial Regex SolutionPattern();

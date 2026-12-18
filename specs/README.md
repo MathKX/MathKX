@@ -30,6 +30,7 @@ Specifications follow the backlog order recorded in the decision log (feature ve
 | [020-multiplication-and-division](020-multiplication-and-division/spec.md) | Owner, 2026-12-18 | Multiplication and division: equal groups, a product as rows of squares turned either way round, and a division as rows of the divisor, with three skills, three lessons, five exercise families, and three self-checks |
 | [021-multiplying-negative-numbers](021-multiplying-negative-numbers/spec.md) | Owner, 2026-12-18 | Multiplying and dividing negative numbers: a pattern of products that counts past 0, and a table of signs for division, with one skill, one lesson, three exercise families, and one self-check |
 | [022-unlike-fractions](022-unlike-fractions/spec.md) | Owner, 2026-12-18 | Adding and subtracting fractions with different denominators: two bars cut into the same number of parts, with one skill, one lesson, three exercise families, and one self-check |
+| [023-signed-equations](023-signed-equations/spec.md) | Owner, 2026-12-18 | Equations with negative numbers: the working written line by line, with one skill, one lesson, three exercise families, and one self-check |
 
 ## Working on a checked-in specification
 

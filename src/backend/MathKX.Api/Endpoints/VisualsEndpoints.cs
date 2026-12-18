@@ -13,7 +13,7 @@ namespace MathKX.Api.Endpoints;
 /// (specs/011), the both-sides explorer's states (specs/012), the number line's places (specs/015), the fraction explorers (specs/016), and the percent explorers
 /// (specs/017), the perimeter and area explorers and figures (specs/018), the square explorer, powers, roots, and
 /// triangles (specs/019), the times explorer, equal groups, products, and quotients (specs/020), and products and
-/// quotients with negative numbers (specs/021). Lesson content,
+/// quotients with negative numbers (specs/021), and equations with negative numbers (specs/023). Lesson content,
 /// not tied to an instance; the learner app requests them only once the lesson is shown.
 /// </summary>
 public static class VisualsEndpoints
@@ -164,7 +164,8 @@ public static class VisualsEndpoints
             return Problems.NotFound("unknown-visual", $"{type} has no step model.");
         }
 
-        if (component.Form is QuestionForms.EqualFraction or QuestionForms.FractionSum or QuestionForms.FractionDifference or QuestionForms.FractionOf or QuestionForms.FractionPercent or QuestionForms.PercentOf)
+        if (component.Form is QuestionForms.EqualFraction or QuestionForms.FractionSum or QuestionForms.FractionDifference or QuestionForms.FractionOf or QuestionForms.FractionPercent or QuestionForms.PercentOf
+            or QuestionForms.SignedEquation)
         {
             return FractionSteps(type, a, b, c, component, representation);
         }
@@ -192,7 +193,7 @@ public static class VisualsEndpoints
         }
     }
 
-    /// <summary>The steps for a fraction form (specs/016 FR-006) or a part of a whole (specs/017 FR-007), with <c>c</c> when the form has one; the step model refuses numbers that make no such question.</summary>
+    /// <summary>The steps for a fraction form (specs/016 FR-006), a part of a whole (specs/017 FR-007), or an equation with negative numbers (specs/023 FR-004), with <c>c</c> when the form has one; the step model refuses numbers that make no such question.</summary>
     private static IResult FractionSteps(string type, string? a, string? b, string? c, VisualComponentEntry component, RepresentationEntry representation)
     {
         int? third = int.TryParse(c, out var vc) ? vc : null;

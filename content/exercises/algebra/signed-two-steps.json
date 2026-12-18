@@ -1,0 +1,45 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "algebra.linear-equations.two-steps",
+  "version": 1,
+  "skill": "algebra.linear-equations",
+  "source": "generated",
+  "validator": {
+    "name": "signed-equation-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "signed-equation",
+    "version": 1,
+    "parameters": {
+      "factor": {
+        "min": -5,
+        "max": 5
+      },
+      "addend": {
+        "min": -9,
+        "max": 9
+      },
+      "unknown": {
+        "min": -10,
+        "max": 10
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "inverse-steps"
+    ],
+    "explanation": [
+      "inverse-steps"
+    ]
+  },
+  "misconceptionCodes": [
+    "lineq.sign",
+    "lineq.addend",
+    "lineq.multiplied",
+    "lineq.order",
+    "lineq.generic"
+  ]
+}

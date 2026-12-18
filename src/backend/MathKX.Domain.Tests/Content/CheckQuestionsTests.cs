@@ -175,6 +175,13 @@ public sealed class CheckQuestionsTests
     }
 
     [Fact]
+    public void The_equation_check_resolves_to_the_reviewed_questions()
+    {
+        // specs/023: no equation its lesson solves or steps through.
+        Assert.Equal(["x − 6 = −2", "−6x = 42", "3x + 8 = −7", "−2x − 3 = 9"], Instances(Catalog, Catalog.Checks["algebra.linear-equations.check@1"]).Select(i => i.Prompt));
+    }
+
+    [Fact]
     public void The_l_shapes_of_the_last_check_are_the_reviewed_ones()
     {
         Assert.Equal([(2, 1), (3, 4), (4, 3), (3, 1)], Instances(Catalog, Catalog.Checks["geometry.area-perimeter.check@1"]).Select(i => (i.C!.Value, i.D!.Value)));

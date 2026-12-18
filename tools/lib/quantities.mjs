@@ -628,6 +628,38 @@ RELATIONS["unlike-fraction-difference"] = unlikeRelation("a/b − c/d", true);
  * specs/018: how large the figure of each form may be, whatever its help: the service draws the question itself, and
  * refuses a figure larger than this (PR 99 review). A grid has at most 10 squares each way, a sketch sides of at most 20 cm.
  */
+/**
+ * specs/023: ax + c = b with negative numbers. a and x lie within −10 to 10 and are not 0, c lies within −20 to 20,
+ * there is something to undo, and a negative number is in the equation or its answer, or it is a question for specs/011.
+ */
+const signedEquation = (a, c, x) => a !== 0 && x !== 0 && !(a === 1 && c === 0) && (a < 0 || c < 0 || x < 0 || a * x + c < 0);
+
+RELATIONS["signed-equation"] = {
+  derive({ a, b, c }) {
+    const box = { factor: [a, a] };
+    if (!Number.isInteger(c)) return box;
+    box.addend = [c, c];
+    if (a !== 0 && (b - c) % a === 0) box.unknown = [(b - c) / a, (b - c) / a];
+    return box;
+  },
+  feasible({ factor = [-10, 10], addend = [-20, 20], unknown = [-10, 10] }) {
+    // At most 21 · 41 · 21 questions: try them.
+    for (let a = factor[0]; a <= factor[1]; a++)
+      for (let c = addend[0]; c <= addend[1]; c++) for (let x = unknown[0]; x <= unknown[1]; x++) if (signedEquation(a, c, x)) return true;
+    return false;
+  },
+  infeasible(box) {
+    return `no ${signedBounds(box, ["factor", "addend", "unknown"])} give an equation with a and x other than 0, something to undo, and a negative number`;
+  },
+  unsolvable({ a, b, c }) {
+    const missing = integers("an equation with negative numbers", { a, b, c });
+    if (missing) return missing;
+    const x = a !== 0 && (b - c) % a === 0 ? (b - c) / a : undefined;
+    if (x !== undefined && Math.abs(a) <= 10 && Math.abs(c) <= 20 && Math.abs(x) <= 10 && signedEquation(a, c, x)) return undefined;
+    return `an equation ax + c = b with negative numbers needs a from −10 to 10 and a whole x from −10 to 10, both other than 0, c from −20 to 20, something to undo, and a negative number, but a is ${a}, c is ${c}, and b is ${b}`;
+  },
+};
+
 export const FORM_LIMITS = {
   "grid-perimeter": { width: [1, 10], height: [1, 10] },
   "grid-area": { width: [1, 10], height: [1, 10] },
@@ -648,6 +680,8 @@ export const FORM_LIMITS = {
   // specs/021: the list of products counts from 2 to a factor of at least −10, so it fits a phone.
   "signed-product": { first: [-SIGNED, SIGNED], second: [-SIGNED, SIGNED] },
   "signed-quotient": { divisor: [-SIGNED, SIGNED], quotient: [-SIGNED, SIGNED] },
+  // specs/023: every line of the working fits a phone.
+  "signed-equation": { factor: [-10, 10], addend: [-20, 20], unknown: [-10, 10] },
   // specs/022: every bar has 2 to 12 parts.
   "unlike-fraction-sum": { first: PARTS, second: PARTS },
   "unlike-fraction-difference": { first: PARTS, second: PARTS },
@@ -691,6 +725,7 @@ export const FORM_RELATIONS = {
   quotient: "quotient",
   "signed-product": "signed-product",
   "signed-quotient": "signed-quotient",
+  "signed-equation": "signed-equation",
   "unlike-fraction-sum": "unlike-fraction-sum",
   "unlike-fraction-difference": "unlike-fraction-difference",
 };

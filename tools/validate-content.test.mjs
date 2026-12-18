@@ -1778,3 +1778,43 @@ test("rejects sums and differences with the same denominator, too many parts, or
     expectFailure(f.run(), pattern);
   }
 });
+
+// specs/023: equations with negative numbers.
+const EQUATIONS = {
+  sum: ["undo-a-sum", [{ a: 1, b: 3, c: 7 }, -4]],
+  product: ["undo-a-product", [{ a: -3, b: 12, c: 0 }, -4]],
+  twoSteps: ["two-steps", [{ a: 2, b: -11, c: -5 }, -3]],
+};
+
+async function addEquation(f, family, mutate = (d) => d) {
+  const [name] = EQUATIONS[family];
+  const skill = "algebra.linear-equations";
+  await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${name}`, version: 1, description: { nb: "Likninger.", en: "Equations." } }] });
+  await f.definition(`signed-${name}`, mutate(await json(`content/exercises/algebra/signed-${name}.json`)));
+}
+
+test("accepts each kind of equation with negative numbers, generated and fixed", async (t) => {
+  for (const family of Object.keys(EQUATIONS)) {
+    for (const mutate of [(d) => d, fixedAs(...EQUATIONS[family][1])]) {
+      const f = await fixture(t);
+      await addEquation(f, family, mutate);
+      expectPass(f.run());
+    }
+  }
+});
+
+test("rejects equations with negative numbers that are not such questions", async (t) => {
+  const cases = [
+    ["twoSteps", fixedAs({ a: 2, b: 11, c: 3 }, 4), /an equation ax \+ c = b with negative numbers needs .* but a is 2, c is 3, and b is 11/],
+    ["twoSteps", fixedAs({ a: 2, b: -4, c: 1 }, -2), /but a is 2, c is 1, and b is -4/],
+    ["sum", fixedAs({ a: 1, b: -4, c: 0 }, -4), /something to undo/],
+    ["twoSteps", fixedAs({ a: 2, b: -11 }, -3), /needs c as an integer/],
+    ["twoSteps", withParameters({ factor: { min: 1, max: 1 }, addend: { min: 0, max: 0 } }), /no factor within 1–1 and addend within 0–0 and unknown within -10–10 give an equation/],
+    ["twoSteps", withParameters({ addend: { min: -21, max: 9 } }), /addend/],
+  ];
+  for (const [family, mutate, pattern] of cases) {
+    const f = await fixture(t);
+    await addEquation(f, family, mutate);
+    expectFailure(f.run(), pattern);
+  }
+});

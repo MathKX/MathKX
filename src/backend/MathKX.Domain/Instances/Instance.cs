@@ -71,11 +71,19 @@ public sealed record Instance(
         // A negative number is in brackets after an operator, as in a sum (specs/015, specs/021).
         QuestionForms.SignedProduct => $"{Signed(A)} · {Bracketed(B)}",
         QuestionForms.SignedQuotient => $"{Signed(A)} : {Bracketed(B)}",
+        // x for 1x, −x for −1x, x − 4 for x + (−4), and no + 0 (specs/023 edge cases).
+        QuestionForms.SignedEquation => $"{Term(A)}{Addend(C ?? 0)} = {Signed(B)}",
         _ => string.Create(CultureInfo.InvariantCulture, $"{A} + {B}"),
     };
 
     /// <summary>A number with a minus sign (U+2212) rather than a hyphen, as mathematics writes it.</summary>
     public static string Signed(int n) => n.ToString(CultureInfo.InvariantCulture).Replace('-', '−');
+
+    /// <summary><c>ax</c> as mathematics writes it: <c>x</c> for <c>1x</c> and <c>−x</c> for <c>−1x</c>.</summary>
+    public static string Term(int a) => a switch { 1 => "x", -1 => "−x", _ => $"{Signed(a)}x" };
+
+    /// <summary>A number added to a term: <c> + 5</c>, <c> − 5</c> for <c>+ (−5)</c>, and nothing for 0.</summary>
+    public static string Addend(int c) => c switch { 0 => "", > 0 => $" + {Signed(c)}", _ => $" − {Signed(-c)}" };
 
     /// <summary>A number after an operator: a negative one is in brackets, as in 4 − (−2).</summary>
     public static string Bracketed(int n) => n < 0 ? $"({Signed(n)})" : Signed(n);

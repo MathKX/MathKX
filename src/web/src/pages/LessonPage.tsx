@@ -259,6 +259,9 @@ export function LessonPage({ id, api = practiceApi }: { id: string; api?: Practi
         case "fraction-difference":
         case "fraction-of":
           return [n("a"), n("b"), n("c")].some(Number.isNaN) ? <Placeholder key={key} lang={lang} /> : <StepVisual key={key} type={attributes.type} a={n("a")} b={n("b")} c={n("c")} lang={lang} api={api} />;
+        case "signed-equation":
+          // specs/023: ax + c = b.
+          return [n("a"), n("b"), n("c")].some(Number.isNaN) ? <Placeholder key={key} lang={lang} /> : <StepVisual key={key} type={attributes.type} a={n("a")} b={n("b")} c={n("c")} lang={lang} api={api} />;
         case "unlike-fraction-sum":
         case "unlike-fraction-difference":
           // specs/022: two fractions, a/b and c/d.

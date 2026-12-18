@@ -179,6 +179,10 @@
   .mkx-sign-rule__table caption { text-align: start; padding-bottom: 0.35rem; }
   .mkx-sign-rule__table th, .mkx-sign-rule__table td { padding: 0.35rem 0.3rem; border: 1px solid var(--ds-color-neutral-border-default); text-align: center; overflow-wrap: anywhere; hyphens: auto; }
   .mkx-sign-rule__cell--marked { outline: 3px solid var(--ds-color-neutral-border-strong, #666); outline-offset: -3px; font-weight: 700; }
+  /* Equations with negative numbers (specs/023): one equation a line, and what is done to both sides after it. */
+  .mkx-equation-steps { list-style: none; margin: 0; padding: 0; font-size: 1.125rem; font-variant-numeric: tabular-nums; }
+  .mkx-equation-steps__line { padding: 0.2rem 0; overflow-wrap: anywhere; }
+  .mkx-equation-steps__op { margin-inline-start: 0.75rem; color: var(--ds-color-neutral-text-subtle, inherit); white-space: nowrap; }
   .mkx-sign-rule__equation { font-size: 1.125rem; font-weight: 700; margin: 0.6rem 0 0; }
 
   /* Ten-frame */

@@ -710,6 +710,26 @@
     {
       "code": "udiff.generic",
       "validator": "unlike-fraction-difference-answer"
+    },
+    {
+      "code": "lineq.sign",
+      "validator": "signed-equation-answer"
+    },
+    {
+      "code": "lineq.addend",
+      "validator": "signed-equation-answer"
+    },
+    {
+      "code": "lineq.multiplied",
+      "validator": "signed-equation-answer"
+    },
+    {
+      "code": "lineq.order",
+      "validator": "signed-equation-answer"
+    },
+    {
+      "code": "lineq.generic",
+      "validator": "signed-equation-answer"
     }
   ]
 }

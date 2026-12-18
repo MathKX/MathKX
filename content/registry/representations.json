@@ -699,6 +699,35 @@
           "max": 12
         }
       }
+    },
+    {
+      "name": "inverse-steps",
+      "role": [
+        "help",
+        "explanation"
+      ],
+      "forms": [
+        "signed-equation"
+      ],
+      "reads": [
+        "a",
+        "b",
+        "c"
+      ],
+      "supports": {
+        "factor": {
+          "min": -10,
+          "max": 10
+        },
+        "addend": {
+          "min": -20,
+          "max": 20
+        },
+        "unknown": {
+          "min": -10,
+          "max": 10
+        }
+      }
     }
   ]
 }

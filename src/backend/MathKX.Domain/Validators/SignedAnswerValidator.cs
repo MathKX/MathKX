@@ -6,8 +6,8 @@ using MathKX.Domain.Results;
 namespace MathKX.Domain.Validators;
 
 /// <summary>
-/// The validators for products and quotients with negative numbers (specs/021 FR-001): <c>signed-product-answer@1</c> and
-/// <c>signed-quotient-answer@1</c>. Every answer is a whole number, perhaps negative, and a wrong one gets exactly one code,
+/// The validators for products and quotients with negative numbers (specs/021 FR-001), <c>signed-product-answer@1</c> and
+/// <c>signed-quotient-answer@1</c>, and for equations with negative numbers (specs/023 FR-001), <c>signed-equation-answer@1</c>. Every answer is a whole number, perhaps negative, and a wrong one gets exactly one code,
 /// the first slip that gives the same number.
 /// </summary>
 public sealed class SignedAnswerValidator : IAnswerValidator
@@ -43,6 +43,21 @@ public sealed class SignedAnswerValidator : IAnswerValidator
         : v == q.B ? "divisor"
         : "generic");
 
+    /// <summary>
+    /// <c>ax + c = b</c>: the sign turned, <c>c</c> undone the wrong way, multiplied instead of divided, or divided before
+    /// <c>c</c> was undone.
+    /// </summary>
+    public static SignedAnswerValidator Equation() => new(QuestionForms.SignedEquation, "lineq", q => q.C is int c && SignedEquation.Supports(q.A, c, q.B) ? SignedEquation.Solve(q.A, c, q.B) : null, (q, v, x) =>
+    {
+        var c = q.C!.Value;
+        static long? Divided(long n, int a) => n % a == 0 ? n / a : null;
+        return v == -x ? "sign"
+            : Divided((long)q.B + c, q.A) == v ? "addend"
+            : ((long)q.B - c) * q.A == v ? "multiplied"
+            : Divided(q.B, q.A) is long first && first - c == v ? "order"
+            : "generic";
+    });
+
     public int ExpectedAnswer(Instance instance) => _answer(instance)
         ?? throw new InvalidOperationException($"{instance.Identity.DefinitionKey}: {instance.Prompt} is no question these validators judge.");
 
@@ -58,6 +73,11 @@ public sealed class SignedAnswerValidator : IAnswerValidator
 
         var expected = ExpectedAnswer(instance);
         var values = new Dictionary<string, object> { ["a"] = instance.A, ["b"] = instance.B, ["v"] = v };
+        if (instance.C is int c)
+        {
+            values["c"] = c;
+        }
+
         if (v == expected)
         {
             values["x"] = expected; // only a correct result carries the answer

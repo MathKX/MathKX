@@ -1,0 +1,39 @@
+{
+  "$schema": "../../../schemas/lesson.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "signed-equations",
+  "version": 1,
+  "status": "draft",
+  "skills": [
+    "algebra.linear-equations"
+  ],
+  "prerequisites": [
+    "numbers.integer-operations",
+    "algebra.both-sides-equations"
+  ],
+  "relatedLessons": [
+    "multiplying-negative-numbers",
+    "both-sides-equations"
+  ],
+  "practice": [
+    {
+      "definition": "algebra.linear-equations.undo-a-sum",
+      "version": 1
+    },
+    {
+      "definition": "algebra.linear-equations.undo-a-product",
+      "version": 1
+    },
+    {
+      "definition": "algebra.linear-equations.two-steps",
+      "version": 1
+    }
+  ],
+  "visuals": [
+    "signed-equation"
+  ],
+  "translations": {
+    "nb": "nb.md",
+    "en": "en.md"
+  }
+}
