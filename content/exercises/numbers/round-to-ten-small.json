@@ -1,0 +1,41 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.rounding.round-to-ten-small",
+  "version": 1,
+  "skill": "numbers.rounding",
+  "source": "generated",
+  "validator": {
+    "name": "round-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "round",
+    "version": 1,
+    "parameters": {
+      "number": {
+        "min": 11,
+        "max": 99
+      },
+      "digits": {
+        "min": 1,
+        "max": 1
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "rounding-line"
+    ],
+    "explanation": [
+      "rounding-line"
+    ]
+  },
+  "misconceptionCodes": [
+    "round.half",
+    "round.chained",
+    "round.wrongWay",
+    "round.place",
+    "round.generic"
+  ]
+}

@@ -80,6 +80,8 @@ public sealed record Instance(
         // specs/025: the greatest common factor and the least common multiple, by their usual short names.
         QuestionForms.CommonFactor => string.Create(CultureInfo.InvariantCulture, $"gcd({A}, {B})"),
         QuestionForms.CommonMultiple => string.Create(CultureInfo.InvariantCulture, $"lcm({A}, {B})"),
+        // specs/026: a rounded to the nearest b.
+        QuestionForms.Round => string.Create(CultureInfo.InvariantCulture, $"round({A}, {B})"),
         _ => string.Create(CultureInfo.InvariantCulture, $"{A} + {B}"),
     };
 

@@ -53,12 +53,13 @@ describe("dictionaries", () => {
     const productCodes = Object.entries(products).flatMap(([p, slips]) => ["correct", ...slips, "generic"].map((c) => `${p}.${c}`));
     const signed = { negtimes: ["sign", "added", "factor"], negdivide: ["sign", "multiplied", "divisor"] }; // specs/021
     const signedCodes = Object.entries(signed).flatMap(([p, slips]) => ["correct", ...slips, "generic"].map((c) => `${p}.${c}`));
+    const roundCodes = ["correct", "half", "chained", "wrongWay", "place", "generic"].map((c) => `round.${c}`); // specs/026
     const commonCodes = ["gcd.multiple", "gcd.notLargest", "gcd.generic", "lcm.product", "lcm.factor", "lcm.notLeast", "lcm.generic", "gcd.correct", "lcm.correct"]; // specs/025
     const orderCodes = ["addtimes.leftToRight", "addtimes.generic", "subtimes.leftToRight", "subtimes.generic", "brackets.ignored", "brackets.generic"]; // specs/024
     const lineqCodes = ["correct", "sign", "addend", "multiplied", "order", "generic"].map((c) => `lineq.${c}`); // specs/023
     const unlikeCodes = ["usum", "udiff"].flatMap((p) => ["correct", "count", "parts", "numerators", "generic"].map((c) => `${p}.${c}`)); // specs/022
     expect([...codes.feedback].sort()).toEqual(
-      [...registered, ...equation, ...product, ...twoStep, ...bothSides, ...bond, ...integers, ...fractionCodes, ...percentCodes, ...shapeCodes, ...powerCodes, ...productCodes, ...signedCodes, ...unlikeCodes, ...lineqCodes, ...orderCodes, ...commonCodes, "addtimes.correct", "subtimes.correct", "brackets.correct", "correct", "eq.correct", "fac.correct", "two.correct", "both.correct", "bond.correct", "invalid.empty", "invalid.notAnInteger", "invalid.notAFraction", "invalid.zeroDenominator"].sort(),
+      [...registered, ...equation, ...product, ...twoStep, ...bothSides, ...bond, ...integers, ...fractionCodes, ...percentCodes, ...shapeCodes, ...powerCodes, ...productCodes, ...signedCodes, ...unlikeCodes, ...lineqCodes, ...orderCodes, ...commonCodes, ...roundCodes, "addtimes.correct", "subtimes.correct", "brackets.correct", "correct", "eq.correct", "fac.correct", "two.correct", "both.correct", "bond.correct", "invalid.empty", "invalid.notAnInteger", "invalid.notAFraction", "invalid.zeroDenominator"].sort(),
     );
   });
 });

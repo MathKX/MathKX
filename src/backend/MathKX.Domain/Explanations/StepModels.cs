@@ -196,6 +196,11 @@ public static class StepModels
         "explain.commonLists.multiplesOf",
         "explain.commonLists.multiplesThen",
         "explain.commonLists.leastMultiple",
+        "explain.roundingLine.between",
+        "explain.roundingLine.half",
+        "explain.roundingLine.down",
+        "explain.roundingLine.up",
+        "explain.roundingLine.halfUp",
     ];
 
     /// <summary>The representations that read a third number without a fourth: one of them alone would explain another question.</summary>
@@ -290,6 +295,7 @@ public static class StepModels
             ("sign-pattern", _) when c is null && form == QuestionForms.SignedProduct && SignedArithmetic.ProductSupports(a, b) => SignPattern(a, b),
             ("sign-rule", _) when c is null && form == QuestionForms.SignedQuotient && SignedArithmetic.QuotientSupports(a, b) => SignRule(a, b),
             ("inverse-steps", _) when form == QuestionForms.SignedEquation && c is int added && SignedEquation.Supports(a, added, b) => InverseSteps(a, added, b),
+            ("rounding-line", _) when c is null && form == QuestionForms.Round && Rounding.Supports(a, b) => RoundingLine(a, b),
             ("common-lists", _) when c is null && form is not null && CommonFactors.Supports(form, a, b) => CommonLists(form, a, b),
             ("order-steps", _) when form is not null && c is int third && OrderOfOperations.Supports(form, a, b, third) => OrderSteps(form, a, b, third),
             ("common-parts", _) when form is not null && QuestionForms.IsUnlike(form) && c is int top && d is int bottom && UnlikeFractions.Supports(a, b, top, bottom, form == QuestionForms.UnlikeFractionDifference)
@@ -322,6 +328,24 @@ public static class StepModels
             _ => new StepText("explain.orderSteps.solvedTimes", V(("c", c), ("p", first), ("x", x))),
         };
         return [new(false, V(("first", first)), opening), new(true, V(("first", first), ("x", x)), closing)];
+    }
+
+    /// <summary>
+    /// Rounding (specs/026 FR-003): the two multiples of the place that <c>a</c> lies between, then the number halfway
+    /// between them, then the nearer one, the answer <c>x</c>, on the last step only. The line is drawn from <c>lower</c> to
+    /// <c>upper</c> with <c>a</c> on it, so the learner sees which side of halfway it is.
+    /// </summary>
+    private static List<Raw> RoundingLine(int a, int place)
+    {
+        var (lower, upper, half) = (Rounding.Lower(a, place), Rounding.Upper(a, place), Rounding.Half(a, place));
+        var x = Rounding.Round(a, place);
+        var closing = a == half ? "explain.roundingLine.halfUp" : x == upper ? "explain.roundingLine.up" : "explain.roundingLine.down";
+        return
+        [
+            new(false, V(("lower", lower), ("upper", upper)), new StepText("explain.roundingLine.between", V(("a", a), ("lower", lower), ("upper", upper)))),
+            new(false, V(("lower", lower), ("upper", upper), ("half", half)), new StepText("explain.roundingLine.half", V(("half", half)))),
+            new(true, V(("lower", lower), ("upper", upper), ("half", half), ("x", x)), new StepText(closing, V(("a", a), ("x", x), ("place", place)))),
+        ];
     }
 
     /// <summary>

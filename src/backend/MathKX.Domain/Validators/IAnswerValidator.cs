@@ -130,6 +130,9 @@ public static class QuestionForms
     /// <summary>The least common multiple of <c>a</c> and <c>b</c> (specs/025).</summary>
     public const string CommonMultiple = "common-multiple";
 
+    /// <summary><c>a</c> rounded to the nearest <c>b</c>, ten or hundred (specs/026).</summary>
+    public const string Round = "round";
+
     /// <summary><c>a/b − c/d</c> with <c>b ≠ d</c>: the answer is the difference, above 0 (specs/022).</summary>
     public const string UnlikeFractionDifference = "unlike-fraction-difference";
 
@@ -224,6 +227,7 @@ public sealed class ValidatorRegistry
         registry.Register(SignedAnswerValidator.Order(QuestionForms.BracketsTimes));
         registry.Register(SignedAnswerValidator.Common(QuestionForms.CommonFactor));
         registry.Register(SignedAnswerValidator.Common(QuestionForms.CommonMultiple));
+        registry.Register(SignedAnswerValidator.Round());
         return registry;
     }
 

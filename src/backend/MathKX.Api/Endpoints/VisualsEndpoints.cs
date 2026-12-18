@@ -173,7 +173,7 @@ public static class VisualsEndpoints
         if (component.Form is QuestionForms.GridPerimeter or QuestionForms.SidePerimeter or QuestionForms.GridArea or QuestionForms.SideArea or QuestionForms.LArea or QuestionForms.LPerimeter
             or QuestionForms.SquareNumber or QuestionForms.Power or QuestionForms.SquareRoot or QuestionForms.Hypotenuse or QuestionForms.Leg
             or QuestionForms.GroupsOf or QuestionForms.Times or QuestionForms.Quotient or QuestionForms.UnlikeFractionSum or QuestionForms.UnlikeFractionDifference
-            or QuestionForms.CommonFactor or QuestionForms.CommonMultiple)
+            or QuestionForms.CommonFactor or QuestionForms.CommonMultiple or QuestionForms.Round)
         {
             return ShapeSteps(type, a, b, c, d, component, representation);
         }

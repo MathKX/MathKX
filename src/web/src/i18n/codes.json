@@ -239,7 +239,13 @@
     "lcm.product",
     "lcm.factor",
     "lcm.notLeast",
-    "lcm.generic"
+    "lcm.generic",
+    "round.correct",
+    "round.half",
+    "round.chained",
+    "round.wrongWay",
+    "round.place",
+    "round.generic"
   ],
   "status": [
     "correct",
@@ -426,6 +432,11 @@
     "explain.commonLists.greatestFactor",
     "explain.commonLists.multiplesOf",
     "explain.commonLists.multiplesThen",
-    "explain.commonLists.leastMultiple"
+    "explain.commonLists.leastMultiple",
+    "explain.roundingLine.between",
+    "explain.roundingLine.half",
+    "explain.roundingLine.down",
+    "explain.roundingLine.up",
+    "explain.roundingLine.halfUp"
   ]
 }

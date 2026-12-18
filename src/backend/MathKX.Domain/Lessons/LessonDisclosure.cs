@@ -49,6 +49,16 @@ public static partial class LessonDisclosure
             return ForSignedEquation(facts, instance.A, addend, instance.B);
         }
 
+        if (instance.Form == QuestionForms.Round)
+        {
+            // specs/026 FR-005: rounding is written in words, which the gate does not read, so only a visual of the same
+            // question shows the answer.
+            var shown = facts.Visuals.Any(v => v.Type == QuestionForms.Round
+                && v.Attributes.TryGetValue("a", out var va) && va == instance.A
+                && v.Attributes.TryGetValue("b", out var vb) && vb == instance.B);
+            return shown ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No;
+        }
+
         if (CommonFactors.IsForm(instance.Form))
         {
             return ForCommon(facts, instance.Form, instance.A, instance.B);

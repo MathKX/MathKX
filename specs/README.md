@@ -33,6 +33,7 @@ Specifications follow the backlog order recorded in the decision log (feature ve
 | [023-signed-equations](023-signed-equations/spec.md) | Owner, 2026-12-18 | Equations with negative numbers: the working written line by line, with one skill, one lesson, three exercise families, and one self-check |
 | [024-order-of-operations](024-order-of-operations/spec.md) | Owner, 2026-12-18 | The order of operations: times before plus and minus, and brackets first, with one skill, one lesson, three exercise families, and one self-check |
 | [025-factors-and-multiples](025-factors-and-multiples/spec.md) | Owner, 2026-12-18 | Common factors and multiples: the greatest common factor and the least common multiple of two numbers, with one skill, one lesson, three exercise families, and one self-check |
+| [026-rounding](026-rounding/spec.md) | Owner, 2026-12-18 | Rounding to the nearest ten and hundred on a number line, with one skill, one lesson, three exercise families, and one self-check |
 
 ## Working on a checked-in specification
 

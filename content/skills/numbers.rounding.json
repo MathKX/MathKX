@@ -1,0 +1,38 @@
+{
+  "$schema": "../../schemas/skill.schema.json",
+  "schemaVersion": "0.1",
+  "id": "numbers.rounding",
+  "name": {
+    "nb": "Avrunding",
+    "en": "Rounding"
+  },
+  "prerequisites": [
+    "numbers.addition-within-20"
+  ],
+  "ladder": [
+    {
+      "definition": "numbers.rounding.round-to-ten-small",
+      "version": 1,
+      "description": {
+        "nb": "Rund av et tosifret tall til nærmeste tier.",
+        "en": "Round a two-digit number to the nearest ten."
+      }
+    },
+    {
+      "definition": "numbers.rounding.round-to-ten",
+      "version": 1,
+      "description": {
+        "nb": "Rund av et tresifret tall til nærmeste tier.",
+        "en": "Round a three-digit number to the nearest ten."
+      }
+    },
+    {
+      "definition": "numbers.rounding.round-to-hundred",
+      "version": 1,
+      "description": {
+        "nb": "Rund av et tresifret tall til nærmeste hundrer.",
+        "en": "Round a three-digit number to the nearest hundred."
+      }
+    }
+  ]
+}

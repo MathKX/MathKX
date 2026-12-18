@@ -182,6 +182,13 @@ public sealed class CheckQuestionsTests
     }
 
     [Fact]
+    public void The_rounding_check_resolves_to_the_reviewed_questions()
+    {
+        // specs/026: no number its lesson rounds, and one question for each slip: halfway, two steps.
+        Assert.Equal(["round(68, 10)", "round(452, 10)", "round(749, 100)", "round(650, 100)"], Instances(Catalog, Catalog.Checks["numbers.rounding.check@1"]).Select(i => i.Prompt));
+    }
+
+    [Fact]
     public void The_common_factors_check_resolves_to_the_reviewed_questions()
     {
         // specs/025: no pair its lesson lists or steps through.

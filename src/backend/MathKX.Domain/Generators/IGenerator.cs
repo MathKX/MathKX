@@ -78,6 +78,7 @@ public sealed class GeneratorRegistry
         registry.Register(SignedGenerator.Order(QuestionForms.BracketsTimes));
         registry.Register(SignedGenerator.Common(QuestionForms.CommonFactor));
         registry.Register(SignedGenerator.Common(QuestionForms.CommonMultiple));
+        registry.Register(SignedGenerator.Round());
         return registry;
     }
 

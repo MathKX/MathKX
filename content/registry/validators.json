@@ -677,6 +677,23 @@
         "lcm.notLeast",
         "lcm.generic"
       ]
+    },
+    {
+      "name": "round-answer",
+      "version": 1,
+      "form": "round",
+      "artifact": {
+        "type": "integer",
+        "min": -1000,
+        "max": 1000
+      },
+      "emits": [
+        "round.half",
+        "round.chained",
+        "round.wrongWay",
+        "round.place",
+        "round.generic"
+      ]
     }
   ]
 }

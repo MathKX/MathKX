@@ -291,11 +291,14 @@
   .mkx-line__number { font-size: 19px; fill: var(--ds-color-neutral-text-subtle, #555); }
   .mkx-line__mark { font-size: 22px; font-weight: 700; fill: var(--ds-color-accent-text-default); }
   .mkx-line__mark--end { fill: var(--ds-color-success-text-default, #06893a); }
+  /* specs/026: halfway is a long dashed line, the rounding question a line of words. */
+  .mkx-rounding__half { stroke: var(--ds-color-neutral-text-subtle, #555); stroke-width: 2; stroke-dasharray: 4 3; }
+  .mkx-rounding__question { margin: 0; font-size: 1.125rem; }
   .mkx-line__hop { fill: none; stroke: var(--ds-color-accent-border-strong); stroke-width: 2; }
   .mkx-line__start, .mkx-line__arrow { fill: var(--ds-color-accent-base-default); }
   .mkx-line__end { fill: var(--ds-color-neutral-background-default, #fff); stroke: var(--ds-color-accent-border-strong); stroke-width: 2.5; }
   @media (forced-colors: active) {
-    .mkx-line__axis, .mkx-line__tick, .mkx-line__leader, .mkx-line__hop, .mkx-line__end { stroke: CanvasText; }
+    .mkx-line__axis, .mkx-line__tick, .mkx-line__leader, .mkx-line__hop, .mkx-line__end, .mkx-rounding__half { stroke: CanvasText; }
     .mkx-line__number, .mkx-line__mark, .mkx-line__start, .mkx-line__arrow { fill: CanvasText; }
     .mkx-line__end { fill: Canvas; }
   }

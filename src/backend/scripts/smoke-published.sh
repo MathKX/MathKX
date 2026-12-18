@@ -115,4 +115,9 @@ curl -fsS "http://127.0.0.1:$port/api/visuals/brackets-times?a=3&b=4&c=2" | grep
 curl -fsS "http://127.0.0.1:$port/api/lessons/factors-and-multiples" | grep -q '"id":"factors-and-multiples"' || { echo "the factors-and-multiples lesson did not resolve"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/instances/numbers.factors-and-multiples.common-multiple/1/208/answer" | grep -q '"value":18' || { echo "the common multiple practice did not answer 18"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/visuals/common-factor?a=12&b=18" | grep -q '"x":6' || { echo "the common factor working did not resolve"; exit 1; }
+
+# specs/026: the package carries the lesson on rounding, its practice, and its working.
+curl -fsS "http://127.0.0.1:$port/api/lessons/rounding" | grep -q '"id":"rounding"' || { echo "the rounding lesson did not resolve"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/instances/numbers.rounding.round-to-hundred/1/343/answer" | grep -q '"value":700' || { echo "the rounding practice did not answer 700"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/visuals/round?a=347&b=10" | grep -q '"x":350' || { echo "the rounding working did not resolve"; exit 1; }
 echo "published service resolved content outside the checkout: ok"

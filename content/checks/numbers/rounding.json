@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../schemas/self-check.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.rounding.check",
+  "version": 1,
+  "skill": "numbers.rounding",
+  "title": {
+    "nb": "Avrunding",
+    "en": "Rounding"
+  },
+  "scope": {
+    "nb": "Avrunding av tall opp til 999 til nærmeste tier eller hundrer. Svaret er et helt tall.",
+    "en": "Rounding numbers up to 999 to the nearest ten or hundred. The answer is a whole number."
+  },
+  "questions": [
+    {
+      "definition": "numbers.rounding.round-to-ten-small",
+      "version": 1,
+      "seed": "40"
+    },
+    {
+      "definition": "numbers.rounding.round-to-ten",
+      "version": 1,
+      "seed": "995"
+    },
+    {
+      "definition": "numbers.rounding.round-to-hundred",
+      "version": 1,
+      "seed": "343"
+    },
+    {
+      "definition": "numbers.rounding.round-to-hundred",
+      "version": 1,
+      "seed": "401"
+    }
+  ]
+}

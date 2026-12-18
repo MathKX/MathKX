@@ -292,7 +292,8 @@ export function LessonPage({ id, api = practiceApi }: { id: string; api?: Practi
         case "signed-quotient":
         case "common-factor":
         case "common-multiple":
-          // specs/025: the greatest common factor and the least common multiple of a and b.
+        case "round":
+          // specs/025, specs/026: the greatest common factor and the least common multiple of a and b.
           return Number.isNaN(n("a")) || Number.isNaN(n("b")) ? <Placeholder key={key} lang={lang} /> : <StepVisual key={key} type={attributes.type} a={n("a")} b={n("b")} lang={lang} api={api} />;
         default:
           return <Placeholder key={key} lang={lang} />;

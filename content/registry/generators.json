@@ -797,6 +797,27 @@
         "a",
         "b"
       ]
+    },
+    {
+      "name": "round",
+      "version": 1,
+      "relation": "round",
+      "parameters": {
+        "number": {
+          "quantity": "number",
+          "min": 11,
+          "max": 999
+        },
+        "digits": {
+          "quantity": "digits",
+          "min": 1,
+          "max": 2
+        }
+      },
+      "produces": [
+        "a",
+        "b"
+      ]
     }
   ]
 }

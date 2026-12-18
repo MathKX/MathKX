@@ -1,0 +1,38 @@
+{
+  "$schema": "../../../schemas/lesson.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "rounding",
+  "version": 1,
+  "status": "draft",
+  "skills": [
+    "numbers.rounding"
+  ],
+  "prerequisites": [
+    "numbers.addition-within-20"
+  ],
+  "relatedLessons": [
+    "negative-numbers",
+    "multiplication"
+  ],
+  "practice": [
+    {
+      "definition": "numbers.rounding.round-to-ten-small",
+      "version": 1
+    },
+    {
+      "definition": "numbers.rounding.round-to-ten",
+      "version": 1
+    },
+    {
+      "definition": "numbers.rounding.round-to-hundred",
+      "version": 1
+    }
+  ],
+  "visuals": [
+    "round"
+  ],
+  "translations": {
+    "nb": "nb.md",
+    "en": "en.md"
+  }
+}
