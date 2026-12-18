@@ -1,0 +1,36 @@
+{
+  "$schema": "../../../schemas/lesson.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "powers",
+  "version": 1,
+  "status": "draft",
+  "skills": [
+    "numbers.powers"
+  ],
+  "prerequisites": [
+    "geometry.area"
+  ],
+  "relatedLessons": [
+    "area",
+    "square-roots"
+  ],
+  "practice": [
+    {
+      "definition": "numbers.powers.square-numbers",
+      "version": 1
+    },
+    {
+      "definition": "numbers.powers.powers",
+      "version": 1
+    }
+  ],
+  "visuals": [
+    "square-explorer",
+    "square-number",
+    "power"
+  ],
+  "translations": {
+    "nb": "nb.md",
+    "en": "en.md"
+  }
+}

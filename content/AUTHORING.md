@@ -99,8 +99,8 @@ A divergence names the file, the line, the element, and the value in the other l
 
 | File | Entries | Used by |
 | --- | --- | --- |
-| `generators.json` | `name`, `version`, optional `relation` (a named quantity relation the tooling implements: `sum-of-two-operands`, `unknown-addend` for $x + a = b$, `unknown-factor` for $ax = b$, `two-step` for $ax + c = b$, `both-sides` for $ax + c = dx + b$, `missing-part-to-ten` for $a + ? = 10$, `integer-sum` and `integer-difference` for $a + b$ and $a − b$ with numbers that may be negative, `fraction-part`, `equal-fraction`, `fraction-sum`, and `fraction-difference` for fractions, and `fraction-of`, `hundred-grid`, `fraction-percent`, and `percent-of` for a part of a whole, and `rectangle` and `l-shape` for figures), optional `constraints` (names), `parameters` (parameter → `{ quantity, min, max }` domain), `produces` | generated definitions |
-| `validators.json` | `name`, `version`, `form` (the question form it judges: `addition`, `unknown-addend`, `unknown-factor`, `two-step`, `both-sides`, `missing-part`, `integer-sum`, `integer-difference`, `fraction-part`, `fraction-point`, `equal-fraction`, `fraction-sum`, `fraction-difference`, `fraction-of`, `hundred-grid`, `fraction-percent`, `percent-of`, `grid-perimeter`, `side-perimeter`, `grid-area`, `side-area`, `l-area`, or `l-perimeter`; a generated definition's generator must make that form), `artifact` (the response shape; `{ "type": "integer", "min", "max" }` or `{ "type": "fraction" }`), `emits` (misconception codes) | every definition |
+| `generators.json` | `name`, `version`, optional `relation` (a named quantity relation the tooling implements: `sum-of-two-operands`, `unknown-addend` for $x + a = b$, `unknown-factor` for $ax = b$, `two-step` for $ax + c = b$, `both-sides` for $ax + c = dx + b$, `missing-part-to-ten` for $a + ? = 10$, `integer-sum` and `integer-difference` for $a + b$ and $a − b$ with numbers that may be negative, `fraction-part`, `equal-fraction`, `fraction-sum`, and `fraction-difference` for fractions, and `fraction-of`, `hundred-grid`, `fraction-percent`, and `percent-of` for a part of a whole, `rectangle` and `l-shape` for figures, `power` and `square-root` for $a^b$ and $\sqrt{a}$, and `right-triangle` and `right-triangle-leg` for the sides of a right triangle), optional `constraints` (names), `parameters` (parameter → `{ quantity, min, max }` domain), `produces` | generated definitions |
+| `validators.json` | `name`, `version`, `form` (the question form it judges: `addition`, `unknown-addend`, `unknown-factor`, `two-step`, `both-sides`, `missing-part`, `integer-sum`, `integer-difference`, `fraction-part`, `fraction-point`, `equal-fraction`, `fraction-sum`, `fraction-difference`, `fraction-of`, `hundred-grid`, `fraction-percent`, `percent-of`, `grid-perimeter`, `side-perimeter`, `grid-area`, `side-area`, `l-area`, `l-perimeter`, `square-number`, `power`, `square-root`, `hypotenuse`, or `leg`; a generated definition's generator must make that form), `artifact` (the response shape; `{ "type": "integer", "min", "max" }` or `{ "type": "fraction" }`), `emits` (misconception codes) | every definition |
 | `representations.json` | `name`, `role` (`help`, `explanation`), `forms` (question forms whose steps it draws), `reads` (quantities it needs), `supports` (quantity → `{ min, max }` it can show) | definitions, visual components |
 | `visual-components.json` | `type`, `attributes` (name → `{ type: integer or string, min, max, required }`), optional `representation` link, optional `form` (the question form its numbers make; absent means addition) | `:::visual` directives and `lesson.json` `visuals` |
 | `misconception-codes.json` | `code`, `validator` | definitions |
@@ -165,6 +165,20 @@ A grid has at most 10 squares each way, so a phone can show it; a rectangle with
 
 `perimeter-explorer` and `area-explorer` (`width` and `height`, 1–10) let the learner make a rectangle on a grid wider, narrower, taller, or lower, one square at a time, and say its perimeter or its area. `grid-perimeter`, `side-perimeter`, `grid-area`, and `side-area` (`a`, `b`), and `l-area` and `l-perimeter` (`a`, `b`, `c`, `d`) step through one question. A practice question passes through the lesson gate when the lesson has the explorer for what is asked and the rectangle fits its grid; when the lesson writes the four sides added, or twice their sum, or the two sides multiplied, with the result; for an L-shape, when it writes $ab − cd$, or the two rectangles of either cut added, with the result; or when a visual steps through the same figure. An L-shape's perimeter is that of the rectangle around it.
 
+Powers, square roots, and Pythagoras (specs/019) have five forms, each with a validator named after it, such as `leg-answer@1`. Every answer is a whole number; a side of a triangle may be written with `cm`.
+
+| Form | Asks | Generator and parameters | Representation | Codes |
+|---|---|---|---|---|
+| `square-number` | $a^2$, the area of a square with side $a$ | `power@1`: `base` for $a$, `exponent` for $b$, fixed at 2 | `grid-square` | `square.`: `doubled`, `added`, `row`, `offByOne`, `generic` |
+| `power` | $a^b$ | `power@1` | `repeated-factors` | `power.`: `multiplied`, `added`, `swapped`, `factor`, `offByOne`, `generic` |
+| `square-root` | $\sqrt{a}$, the side of a square of $a$ squares | `square-root@1`: `root`, which gives $a$ = root² and $b$ = 2 | `grid-square` | `root.`: `halved`, `same`, `offByOne`, `generic` |
+| `hypotenuse` | the hypotenuse of a right triangle with legs $a$ cm and $b$ cm | `right-triangle@1`: `a`, `b` | `right-triangle` | `hypotenuse.`: `squares`, `added`, `subtracted`, `offByOne`, `generic` |
+| `leg` | the other leg of a right triangle with a leg of $a$ cm and a hypotenuse of $b$ cm | `right-triangle-leg@1`: `a`, `b` | `right-triangle` | `leg.`: `squares`, `subtracted`, `added`, `offByOne`, `generic` |
+
+A square has a side of 1 to 10, so a phone can show its grid. A power has a base of 2 to 10, an exponent of 2 to 6, and a value of at most 1000. A square root is the root of a square number up to 100. A triangle has whole sides of 3 to 30 cm, so the generators keep only the triangles whose third side is whole; the hypotenuse's help draws the triangle to scale with a square on each side, and so does the leg's, with the size of the missing side sent by the service and the side marked "?" until the last step. The question's own triangle for a leg is a sketch, because the question alone gives no size for it. `content/exercises/geometry/leg.json` is the reference.
+
+`square-explorer` (`side`, 1–10) lets the learner make a square on a grid larger or smaller, one square at a time, and says its side, its area, and that the square root of the area is the side. `square-number`, `power`, and `square-root` (`a`, `b`), and `hypotenuse` and `leg` (`a`, `b`) step through one question. A practice question passes through the lesson gate when the lesson has the square explorer and the question is a square number or a square root up to 10 · 10; when the lesson writes $a^b$, or the factors multiplied, with the result; for a root, when it writes $\sqrt{n}$ with the root, or the root times itself with $n$; for a triangle, when it writes the root of the asked side's square with the side, or works out the whole triangle (the square of each short side and the root of the hypotenuse's square); or when a visual steps through the same power, square, or triangle. An exponent counts the same with or without braces.
+
 ## 6. Notation grammar
 
 Inside `$…$` and `$$…$$` the pilot accepts:
@@ -176,11 +190,12 @@ Inside `$…$` and `$$…$$` the pilot accepts:
 | Operators | `+ − - = × · * : ÷ % < > ≤ ≥ ≠ ? □ ( ) [ ] , →` |
 | Powers and indices | `x^2`, `x^{n-1}`, `x²`, `x³`, `a_1` |
 | Fractions | `\frac{a}{b}` and `a/b` |
+| Square roots | `\sqrt{a}` |
 | Primes and commands | `f'(x)`, `\Delta`, `\cdot`, `\le`, `\ge`, `\neq`, `\to`, `\lim` |
 
 Write a division as `12 : 4` in Norwegian and `12 ÷ 4` in English; the check takes them for the same mathematics. The learner app sets a percent sign as the language does, 25 % or 25%.
 
-Anything else, for example `\sqrt`, matrices, or alignment, is reported as unsupported with the offending text and the section. It is never rendered or dropped silently. The grammar grows with the contract; the renderer and the check share it.
+Anything else, for example `\int`, matrices, or alignment, is reported as unsupported with the offending text and the section. It is never rendered or dropped silently. The grammar grows with the contract; the renderer and the check share it.
 
 ## 7. Add an exercise definition
 

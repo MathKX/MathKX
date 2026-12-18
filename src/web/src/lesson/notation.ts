@@ -8,6 +8,7 @@ export type NotationNode =
   | { t: "mn" | "mi" | "mo"; v: string }
   | { t: "sup" | "sub"; b: NotationNode; e: NotationNode }
   | { t: "frac"; n: NotationNode; d: NotationNode }
+  | { t: "sqrt"; e: NotationNode }
   | { t: "prime"; b: NotationNode };
 
 export type ParseResult = { ok: true; tree: NotationNode } | { ok: false; error: string };
@@ -15,7 +16,7 @@ export type ParseResult = { ok: true; tree: NotationNode } | { ok: false; error:
 type Token =
   | { k: "num" | "id" | "op"; v: string }
   | { k: "cmd"; t: "mi" | "mo"; v: string }
-  | { k: "frac" | "prime" | "^" | "_" | "{" | "}" | "/" };
+  | { k: "frac" | "sqrt" | "prime" | "^" | "_" | "{" | "}" | "/" };
 
 const OPS: Record<string, string> = {
   "+": "+", "-": "−", "−": "−", "=": "=", "×": "×", "*": "·", "·": "·", "<": "<", ">": ">",
@@ -40,6 +41,7 @@ export function tokenize(src: string): { toks: Token[] } | { error: string } {
     if (c === "\\") {
       const name = /^\\([A-Za-z]+)/.exec(src.slice(i))?.[1];
       if (name === "frac") { toks.push({ k: "frac" }); i += 5; continue; }
+      if (name === "sqrt") { toks.push({ k: "sqrt" }); i += 5; continue; }
       const command = name ? COMMANDS[name] : undefined;
       if (name && command) { toks.push({ k: "cmd", ...command }); i += name.length + 1; continue; }
       return { error: `\\${name ?? ""}` };
@@ -80,6 +82,11 @@ export function parseNotation(src: string | null | undefined): ParseResult {
       if (toks[p]?.k !== "{") fail("\\frac");
       const d = atom();
       return { t: "frac", n, d };
+    }
+    if (t.k === "sqrt") {
+      p++;
+      if (toks[p]?.k !== "{") fail("\\sqrt");
+      return { t: "sqrt", e: atom() };
     }
     return fail(t.k);
   }
@@ -129,6 +136,7 @@ export function normalize(src: string): { ok: true; value: string } | { ok: fals
       case "sup": return `${txt(n.b)}^${grp(n.e)}`;
       case "sub": return `${txt(n.b)}_${grp(n.e)}`;
       case "frac": return `\\frac{${txt(n.n)}}{${txt(n.d)}}`;
+      case "sqrt": return `\\sqrt{${txt(n.e)}}`;
       case "prime": return `${txt(n.b)}′`;
       default: return n.v === ":" ? "÷" : n.v;
     }

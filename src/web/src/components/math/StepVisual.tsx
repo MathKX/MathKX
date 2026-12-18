@@ -1,4 +1,4 @@
-// A lesson's step-through make-ten, groups, number-line (specs/015), fraction (specs/016), percent (specs/017), or shape (specs/018) visual for authored values (specs/003 FR-008). The steps come from the
+// A lesson's step-through make-ten, groups, number-line (specs/015), fraction (specs/016), percent (specs/017), shape (specs/018), or power, root, and triangle (specs/019) visual for authored values (specs/003 FR-008). The steps come from the
 // service's step models, the same as a question's explanation; picture, step count, and sentence change together,
 // backwards and forwards. The total appears only on the step that shows it.
 import { useEffect, useState } from "react";
@@ -10,10 +10,11 @@ import { FractionText } from "./Fraction";
 import { FractionStep, type FractionState } from "./FractionFigures";
 import { ShareStep, isShareFigure, type ShareState } from "./PercentFigures";
 import { ShapeStep, isShapeFigure, measureOf, type ShapeState } from "./ShapeFigures";
+import { PowerStep, isPowerFigure, type PowerState } from "./PowerFigures";
 import { NumberLineStep, type NumberLineState } from "./NumberLine";
 import { MakeTen, type MakeTenState } from "./MakeTen";
 
-export type StepVisualType = "make-ten" | "groups" | "number-line-sum" | "number-line-difference" | "equal-fraction" | "fraction-sum" | "fraction-difference" | "fraction-of" | "fraction-percent" | "percent-of" | "grid-perimeter" | "side-perimeter" | "grid-area" | "side-area" | "l-area" | "l-perimeter";
+export type StepVisualType = "make-ten" | "groups" | "number-line-sum" | "number-line-difference" | "equal-fraction" | "fraction-sum" | "fraction-difference" | "fraction-of" | "fraction-percent" | "percent-of" | "grid-perimeter" | "side-perimeter" | "grid-area" | "side-area" | "l-area" | "l-perimeter" | "square-number" | "power" | "square-root" | "hypotenuse" | "leg";
 
 export function StepVisual({ type, a, b, c, d, lang, api }: { type: StepVisualType; a: number; b: number; c?: number; d?: number; lang: Lang; api: PracticeApi }) {
   const [model, setModel] = useState<VisualStepsDto | null>(null);
@@ -57,6 +58,8 @@ export function StepVisual({ type, a, b, c, d, lang, api }: { type: StepVisualTy
         <FractionStep representation={step.representation} a={a} b={b} c={c} state={visual as FractionState} lang={lang} />
       ) : isShareFigure(step.representation) ? (
         <ShareStep representation={step.representation} a={a} b={b} c={c} state={visual as ShareState} lang={lang} />
+      ) : isPowerFigure(step.representation) ? (
+        <PowerStep representation={step.representation} form={type} a={a} b={b} state={visual as PowerState} lang={lang} />
       ) : isShapeFigure(step.representation) ? (
         <ShapeStep representation={step.representation} a={a} b={b} c={c} d={d} state={visual as ShapeState} lang={lang} measure={measureOf(type)} />
       ) : (

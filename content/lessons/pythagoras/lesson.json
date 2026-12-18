@@ -1,0 +1,36 @@
+{
+  "$schema": "../../../schemas/lesson.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "pythagoras",
+  "version": 1,
+  "status": "draft",
+  "skills": [
+    "geometry.pythagorean-theorem"
+  ],
+  "prerequisites": [
+    "numbers.square-roots",
+    "geometry.area-perimeter"
+  ],
+  "relatedLessons": [
+    "square-roots",
+    "area-and-perimeter"
+  ],
+  "practice": [
+    {
+      "definition": "geometry.pythagorean-theorem.hypotenuse",
+      "version": 1
+    },
+    {
+      "definition": "geometry.pythagorean-theorem.leg",
+      "version": 1
+    }
+  ],
+  "visuals": [
+    "hypotenuse",
+    "leg"
+  ],
+  "translations": {
+    "nb": "nb.md",
+    "en": "en.md"
+  }
+}

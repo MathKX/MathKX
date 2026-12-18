@@ -435,6 +435,85 @@
         "c",
         "d"
       ]
+    },
+    {
+      "name": "power",
+      "version": 1,
+      "relation": "power",
+      "parameters": {
+        "base": {
+          "quantity": "base",
+          "min": 1,
+          "max": 10
+        },
+        "exponent": {
+          "quantity": "exponent",
+          "min": 2,
+          "max": 6
+        }
+      },
+      "produces": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "name": "square-root",
+      "version": 1,
+      "relation": "square-root",
+      "parameters": {
+        "root": {
+          "quantity": "root",
+          "min": 1,
+          "max": 10
+        }
+      },
+      "produces": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "name": "right-triangle",
+      "version": 1,
+      "relation": "right-triangle",
+      "parameters": {
+        "a": {
+          "quantity": "across",
+          "min": 3,
+          "max": 30
+        },
+        "b": {
+          "quantity": "up",
+          "min": 3,
+          "max": 30
+        }
+      },
+      "produces": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "name": "right-triangle-leg",
+      "version": 1,
+      "relation": "right-triangle-leg",
+      "parameters": {
+        "a": {
+          "quantity": "across",
+          "min": 3,
+          "max": 30
+        },
+        "b": {
+          "quantity": "long",
+          "min": 5,
+          "max": 30
+        }
+      },
+      "produces": [
+        "a",
+        "b"
+      ]
     }
   ]
 }

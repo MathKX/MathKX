@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../schemas/self-check.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.powers.check",
+  "version": 1,
+  "skill": "numbers.powers",
+  "title": {
+    "nb": "Potenser",
+    "en": "Powers"
+  },
+  "scope": {
+    "nb": "Kvadrattall og potenser med eksponent fra 3 til 6",
+    "en": "Square numbers and powers with an exponent from 3 to 6"
+  },
+  "questions": [
+    {
+      "definition": "numbers.powers.square-numbers",
+      "version": 1,
+      "seed": "1"
+    },
+    {
+      "definition": "numbers.powers.square-numbers",
+      "version": 1,
+      "seed": "2"
+    },
+    {
+      "definition": "numbers.powers.powers",
+      "version": 1,
+      "seed": "13"
+    },
+    {
+      "definition": "numbers.powers.powers",
+      "version": 1,
+      "seed": "12"
+    }
+  ]
+}

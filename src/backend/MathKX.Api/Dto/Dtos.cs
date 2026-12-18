@@ -161,6 +161,12 @@ public sealed record RectangleStateDto(int Width, int Height, int Perimeter, int
 /// <summary>The perimeter or area explorer (specs/018 FR-007): the rectangle it starts with, and every rectangle it can make.</summary>
 public sealed record RectangleExplorerDto(string Type, int Width, int Height, IReadOnlyList<RectangleStateDto> States);
 
+/// <summary>A square on a grid: its side and its area, the square number (specs/019 FR-007).</summary>
+public sealed record SquareStateDto(int Side, int Square);
+
+/// <summary>The square explorer (specs/019 FR-007): the side it starts with, and every square it can make.</summary>
+public sealed record SquareExplorerDto(string Type, int Side, IReadOnlyList<SquareStateDto> States);
+
 public sealed record LadderEntryDto(string Definition, int Version, LocalizedDto Description);
 
 /// <summary>A skill with its learner-facing name and the keys (<c>id@version</c>) of its definitions (specs/004 contracts/api.md).</summary>

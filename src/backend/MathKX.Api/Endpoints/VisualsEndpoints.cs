@@ -11,7 +11,8 @@ namespace MathKX.Api.Endpoints;
 /// make-ten and groups from the same step models as practice, the ten-frame explorer's pairs, and the balance
 /// explorer's states (specs/008), the sharing explorer's states (specs/010), the two-step explorer's states
 /// (specs/011), the both-sides explorer's states (specs/012), the number line's places (specs/015), the fraction explorers (specs/016), and the percent explorers
-/// (specs/017), and the perimeter and area explorers and figures (specs/018). Lesson content,
+/// (specs/017), the perimeter and area explorers and figures (specs/018), and the square explorer, powers, roots, and
+/// triangles (specs/019). Lesson content,
 /// not tied to an instance; the learner app requests them only once the lesson is shown.
 /// </summary>
 public static class VisualsEndpoints
@@ -28,6 +29,7 @@ public static class VisualsEndpoints
     public const string PercentBar = "percent-bar-explorer";
     public const string PerimeterExplorer = "perimeter-explorer";
     public const string AreaExplorer = "area-explorer";
+    public const string SquareExplorer = "square-explorer";
 
     public static IEndpointRouteBuilder MapVisuals(this IEndpointRouteBuilder app)
     {
@@ -35,7 +37,7 @@ public static class VisualsEndpoints
         return app;
     }
 
-    public static IResult Visual(string type, string? a, string? b, string? c, string? d, string? start, string? parts, string? coloured, string? whole, string? width, string? height, ContentCatalog catalog)
+    public static IResult Visual(string type, string? a, string? b, string? c, string? d, string? start, string? parts, string? coloured, string? whole, string? width, string? height, string? side, ContentCatalog catalog)
     {
         if (!catalog.VisualComponents.TryGetValue(type, out var component))
         {
@@ -147,6 +149,13 @@ public static class VisualsEndpoints
                 : Problems.BadRequest("unsupported-values", $"{type} cannot start at {width ?? "?"} by {height ?? "?"}: outside its attributes.");
         }
 
+        if (type == SquareExplorer)
+        {
+            return int.TryParse(side, out var first) && InAttribute(component, "side", first) && Domain.Explanations.SquareExplorer.Supports(first)
+                ? Results.Ok(new SquareExplorerDto(type, first, Domain.Explanations.SquareExplorer.States().Select(s => new SquareStateDto(s.Side, s.Square)).ToList()))
+                : Problems.BadRequest("unsupported-values", $"{type} cannot start at a side of {side ?? "?"}: outside its attributes.");
+        }
+
         if (component.Representation is null || !catalog.Representations.TryGetValue(component.Representation, out var representation))
         {
             return Problems.NotFound("unknown-visual", $"{type} has no step model.");
@@ -157,7 +166,8 @@ public static class VisualsEndpoints
             return FractionSteps(type, a, b, c, component, representation);
         }
 
-        if (component.Form is QuestionForms.GridPerimeter or QuestionForms.SidePerimeter or QuestionForms.GridArea or QuestionForms.SideArea or QuestionForms.LArea or QuestionForms.LPerimeter)
+        if (component.Form is QuestionForms.GridPerimeter or QuestionForms.SidePerimeter or QuestionForms.GridArea or QuestionForms.SideArea or QuestionForms.LArea or QuestionForms.LPerimeter
+            or QuestionForms.SquareNumber or QuestionForms.Power or QuestionForms.SquareRoot or QuestionForms.Hypotenuse or QuestionForms.Leg)
         {
             return ShapeSteps(type, a, b, c, d, component, representation);
         }
@@ -199,7 +209,10 @@ public static class VisualsEndpoints
         return Problems.BadRequest("unsupported-values", $"{type} cannot show a = {a ?? "?"}, b = {b ?? "?"}{(c is null ? string.Empty : $", c = {c}")}: outside its attributes or not such a question.");
     }
 
-    /// <summary>The steps for a rectangle, or for an L-shape with <c>c</c> and <c>d</c> (specs/018 FR-007); the step model refuses a figure it does not draw.</summary>
+    /// <summary>
+    /// The steps for a rectangle, or for an L-shape with <c>c</c> and <c>d</c> (specs/018 FR-007), and for a power, a square
+    /// root, or a triangle (specs/019 FR-007); the step model refuses a figure it does not draw.
+    /// </summary>
     private static IResult ShapeSteps(string type, string? a, string? b, string? c, string? d, VisualComponentEntry component, RepresentationEntry representation)
     {
         var shaped = QuestionForms.IsLShape(component.Form!);

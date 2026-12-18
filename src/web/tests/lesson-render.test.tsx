@@ -87,13 +87,13 @@ describe.each(["nb", "en"] as const)("the %s pilot lesson", (lang) => {
 
 describe("what the renderer refuses to pass through", () => {
   it("shows a placeholder for raw HTML, unknown directives, and unparsable notation, never markup", () => {
-    const { container } = view("---\ntitle: t\nobjective: o\n---\n\n<b onclick=\"x()\">bold</b>\n\n:::unknown{a=\"1\"}\nbody\n:::\n\nInline :abbr[x] and $\\sqrt{2}$.\n");
+    const { container } = view("---\ntitle: t\nobjective: o\n---\n\n<b onclick=\"x()\">bold</b>\n\n:::unknown{a=\"1\"}\nbody\n:::\n\nInline :abbr[x] and $\\int{2}$.\n");
     expect(container.querySelector("b")).toBeNull();
     // Inline HTML is two nodes (the opening and the closing tag), each a placeholder; plus the two directives.
     expect(container.querySelectorAll("[data-testid=lesson-unsupported]").length).toBe(4);
     expect(container.textContent).toContain('<b onclick="x()">');
     expect(container.textContent).toContain("</b>");
-    expect(container.querySelector("[data-testid=expression-failed]")?.textContent).toContain("\\sqrt{2}");
+    expect(container.querySelector("[data-testid=expression-failed]")?.textContent).toContain("\\int{2}");
   });
 
   it("keeps in-page and http(s) links, opens external ones safely, and renders other schemes as text", () => {

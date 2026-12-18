@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../schemas/self-check.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.square-roots.check",
+  "version": 1,
+  "skill": "numbers.square-roots",
+  "title": {
+    "nb": "Kvadratrøtter",
+    "en": "Square roots"
+  },
+  "scope": {
+    "nb": "Kvadratroten av et kvadrattall",
+    "en": "The square root of a square number"
+  },
+  "questions": [
+    {
+      "definition": "numbers.square-roots.of-square-numbers",
+      "version": 1,
+      "seed": "7"
+    },
+    {
+      "definition": "numbers.square-roots.of-square-numbers",
+      "version": 1,
+      "seed": "10"
+    },
+    {
+      "definition": "numbers.square-roots.of-square-numbers",
+      "version": 1,
+      "seed": "5"
+    },
+    {
+      "definition": "numbers.square-roots.of-square-numbers",
+      "version": 1,
+      "seed": "1"
+    }
+  ]
+}

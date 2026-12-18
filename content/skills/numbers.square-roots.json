@@ -2,6 +2,21 @@
   "$schema": "../../schemas/skill.schema.json",
   "schemaVersion": "0.1",
   "id": "numbers.square-roots",
-  "name": { "nb": "Kvadratrøtter", "en": "Square roots" },
-  "prerequisites": ["numbers.powers"]
+  "name": {
+    "nb": "Kvadratrøtter",
+    "en": "Square roots"
+  },
+  "prerequisites": [
+    "numbers.powers"
+  ],
+  "ladder": [
+    {
+      "definition": "numbers.square-roots.of-square-numbers",
+      "version": 1,
+      "description": {
+        "nb": "Finn kvadratroten av et kvadrattall, som √49.",
+        "en": "Find the square root of a square number, such as √49."
+      }
+    }
+  ]
 }

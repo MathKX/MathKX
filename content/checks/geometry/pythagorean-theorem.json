@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../schemas/self-check.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "geometry.pythagorean-theorem.check",
+  "version": 1,
+  "skill": "geometry.pythagorean-theorem",
+  "title": {
+    "nb": "Pytagoras' setning",
+    "en": "The Pythagorean theorem"
+  },
+  "scope": {
+    "nb": "Den lengste siden og en kort side i en rettvinklet trekant",
+    "en": "The longest side and a short side of a right triangle"
+  },
+  "questions": [
+    {
+      "definition": "geometry.pythagorean-theorem.hypotenuse",
+      "version": 1,
+      "seed": "2"
+    },
+    {
+      "definition": "geometry.pythagorean-theorem.hypotenuse",
+      "version": 1,
+      "seed": "7"
+    },
+    {
+      "definition": "geometry.pythagorean-theorem.leg",
+      "version": 1,
+      "seed": "4"
+    },
+    {
+      "definition": "geometry.pythagorean-theorem.leg",
+      "version": 1,
+      "seed": "8"
+    }
+  ]
+}

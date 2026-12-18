@@ -6,6 +6,7 @@
 // The fraction forms (specs/016) are a picture, or fractions set with the line between the numbers.
 // The forms for a part of a whole (specs/017) are a grid of 100 squares, "3/4 of 12", "3/4 = ? %", and "75 % of 28".
 // The forms for area and perimeter (specs/018) are a figure: a rectangle on a grid or with its sides in cm, or an L-shape.
+// Powers and square roots (specs/019) are written a² or a^b, and √a; Pythagoras is a right triangle.
 // The numbers come from the service. It can take focus from code, so a new question can receive it (specs/005 FR-016), but
 // is not a Tab stop.
 import type { Ref } from "react";
@@ -16,14 +17,15 @@ import { Stacked, fractionWords } from "./Fraction";
 import { FractionBar, FractionLine } from "./FractionFigures";
 import { HundredGrid, gridLayout, percent } from "./PercentFigures";
 import { ShapeQuestion } from "./ShapeFigures";
+import { Power, TriangleQuestion } from "./PowerFigures";
 
 /** The unknown's symbol: notation, the same in every language, as in the lesson's $x + 3 = 7$. */
 export const UNKNOWN = "x";
 
 export { formOf };
 
-const spokenKeys = { addition: "practice.spoken", "unknown-addend": "practice.spokenEquation", "unknown-factor": "practice.spokenTimes", "two-step": "practice.spokenTwoStep", "both-sides": "practice.spokenBothSides", "missing-part": "practice.spokenMissingPart", "integer-sum": "practice.spokenIntegerSum", "integer-difference": "practice.spokenIntegerDifference", "fraction-part": "practice.spokenPart", "fraction-point": "practice.spokenPoint", "equal-fraction": "practice.spokenEqual", "fraction-sum": "practice.spokenIntegerSum", "fraction-difference": "practice.spokenIntegerDifference", "fraction-of": "practice.spokenShare", "hundred-grid": "practice.spokenGrid", "fraction-percent": "practice.spokenConvert", "percent-of": "practice.spokenPercentOf", "grid-perimeter": "practice.spokenGridPerimeter", "side-perimeter": "practice.spokenSidePerimeter", "grid-area": "practice.spokenGridArea", "side-area": "practice.spokenSideArea", "l-area": "practice.spokenLArea", "l-perimeter": "practice.spokenLPerimeter" } as const;
-const writtenKeys = { addition: "record.question", "unknown-addend": "record.equation", "unknown-factor": "record.equationTimes", "two-step": "record.equationTwoStep", "both-sides": "record.equationBothSides", "missing-part": "record.missingPart", "integer-sum": "record.integerSum", "integer-difference": "record.integerDifference", "fraction-part": "record.fractionPart", "fraction-point": "record.fractionPoint", "equal-fraction": "record.equalFraction", "fraction-sum": "record.fractionSum", "fraction-difference": "record.fractionDifference", "fraction-of": "record.fractionOf", "hundred-grid": "record.hundredGrid", "fraction-percent": "record.fractionPercent", "percent-of": "record.percentOf", "grid-perimeter": "record.gridPerimeter", "side-perimeter": "record.sidePerimeter", "grid-area": "record.gridArea", "side-area": "record.sideArea", "l-area": "record.lArea", "l-perimeter": "record.lPerimeter" } as const;
+const spokenKeys = { addition: "practice.spoken", "unknown-addend": "practice.spokenEquation", "unknown-factor": "practice.spokenTimes", "two-step": "practice.spokenTwoStep", "both-sides": "practice.spokenBothSides", "missing-part": "practice.spokenMissingPart", "integer-sum": "practice.spokenIntegerSum", "integer-difference": "practice.spokenIntegerDifference", "fraction-part": "practice.spokenPart", "fraction-point": "practice.spokenPoint", "equal-fraction": "practice.spokenEqual", "fraction-sum": "practice.spokenIntegerSum", "fraction-difference": "practice.spokenIntegerDifference", "fraction-of": "practice.spokenShare", "hundred-grid": "practice.spokenGrid", "fraction-percent": "practice.spokenConvert", "percent-of": "practice.spokenPercentOf", "grid-perimeter": "practice.spokenGridPerimeter", "side-perimeter": "practice.spokenSidePerimeter", "grid-area": "practice.spokenGridArea", "side-area": "practice.spokenSideArea", "l-area": "practice.spokenLArea", "l-perimeter": "practice.spokenLPerimeter", "square-number": "practice.spokenPower", power: "practice.spokenPower", "square-root": "practice.spokenRoot", hypotenuse: "practice.spokenHypotenuse", leg: "practice.spokenLeg" } as const;
+const writtenKeys = { addition: "record.question", "unknown-addend": "record.equation", "unknown-factor": "record.equationTimes", "two-step": "record.equationTwoStep", "both-sides": "record.equationBothSides", "missing-part": "record.missingPart", "integer-sum": "record.integerSum", "integer-difference": "record.integerDifference", "fraction-part": "record.fractionPart", "fraction-point": "record.fractionPoint", "equal-fraction": "record.equalFraction", "fraction-sum": "record.fractionSum", "fraction-difference": "record.fractionDifference", "fraction-of": "record.fractionOf", "hundred-grid": "record.hundredGrid", "fraction-percent": "record.fractionPercent", "percent-of": "record.percentOf", "grid-perimeter": "record.gridPerimeter", "side-perimeter": "record.sidePerimeter", "grid-area": "record.gridArea", "side-area": "record.sideArea", "l-area": "record.lArea", "l-perimeter": "record.lPerimeter", "square-number": "record.power", power: "record.power", "square-root": "record.squareRoot", hypotenuse: "record.hypotenuse", leg: "record.leg" } as const;
 
 /** One box on the right is read and written as x, not 1x (specs/012 edge cases). */
 const spokenKey = (form: QuestionForm, d?: number) => (form === "both-sides" && d === 1 ? "practice.spokenBothSidesOne" : spokenKeys[form]);
@@ -44,8 +46,11 @@ export function spokenQuestion(lang: Lang, form: QuestionForm, a: number, b: num
 export const isShape = (form: QuestionForm) => SHAPES.has(form);
 const SHAPES: ReadonlySet<QuestionForm> = new Set<QuestionForm>(["grid-perimeter", "side-perimeter", "grid-area", "side-area", "l-area", "l-perimeter"]);
 
-/** A question that is a picture: it has no mathematics to write, so a text names the picture instead (specs/016 FR-001, specs/017, specs/018). */
-export const isPicture = (form: QuestionForm) => form === "fraction-part" || form === "fraction-point" || form === "hundred-grid" || isShape(form);
+/** A question about a right triangle (specs/019). */
+export const isTriangle = (form: QuestionForm) => form === "hypotenuse" || form === "leg";
+
+/** A question that is a picture: it has no mathematics to write, so a text names the picture instead (specs/016 FR-001, specs/017, specs/018, specs/019). */
+export const isPicture = (form: QuestionForm) => form === "fraction-part" || form === "fraction-point" || form === "hundred-grid" || isShape(form) || isTriangle(form);
 
 const pictureQuestions: Partial<Record<QuestionForm, string>> = {
   "fraction-part": "practice.questionPart",
@@ -57,10 +62,12 @@ const pictureQuestions: Partial<Record<QuestionForm, string>> = {
   "side-area": "practice.questionSideArea",
   "l-area": "practice.questionLArea",
   "l-perimeter": "practice.questionLPerimeter",
+  hypotenuse: "practice.questionHypotenuse",
+  leg: "practice.questionLeg",
 };
 
-/** The unit an answer is in, written after the field's label: a perimeter in cm, an area in cm² (specs/018 FR-003). */
-export const answerUnit = (form: QuestionForm) => (form === "side-perimeter" ? "cm" : form === "side-area" ? "cm²" : undefined);
+/** The unit an answer is in, written after the field's label: a perimeter or a side in cm, an area in cm² (specs/018 FR-003, specs/019 FR-003). */
+export const answerUnit = (form: QuestionForm) => (form === "side-perimeter" || isTriangle(form) ? "cm" : form === "side-area" ? "cm²" : undefined);
 
 /** The answer field's label, with the unit when the answer has one. */
 export const answerLabel = (lang: Lang, form: QuestionForm) => {
@@ -129,6 +136,20 @@ export function QuestionRow({ form, a, b, c, d, lang }: { form: QuestionForm; a:
           {/* No-break spaces: MathML drops ordinary ones at the ends of a text. */}
           <mtext>{`\u00a0${translate(lang, "practice.of")}\u00a0`}</mtext>
           <mn>{form === "fraction-of" ? c : b}</mn>
+          <mo>=</mo>
+          <mi>?</mi>
+        </mrow>
+      ) : form === "square-number" || form === "power" ? (
+        <mrow>
+          <Power a={a} b={b} />
+          <mo>=</mo>
+          <mi>?</mi>
+        </mrow>
+      ) : form === "square-root" ? (
+        <mrow>
+          <msqrt>
+            <mn>{a}</mn>
+          </msqrt>
           <mo>=</mo>
           <mi>?</mi>
         </mrow>
@@ -219,7 +240,7 @@ export function QuestionPrompt({ form, a, b, c, d, lang, announced = false, ref 
       </span>
       {picture ? (
         <>
-          {isShape(form) ? <ShapeQuestion form={form} a={a} b={b} c={c} d={d} /> : form === "fraction-part" ? <FractionBar parts={b} coloured={a} /> : form === "hundred-grid" ? <HundredGrid coloured={a} /> : <FractionLine parts={b} point={a} />}
+          {isTriangle(form) ? <TriangleQuestion form={form} a={a} b={b} /> : isShape(form) ? <ShapeQuestion form={form} a={a} b={b} c={c} d={d} /> : form === "fraction-part" ? <FractionBar parts={b} coloured={a} /> : form === "hundred-grid" ? <HundredGrid coloured={a} /> : <FractionLine parts={b} point={a} />}
           <span className="mkx-picture__question" aria-hidden="true">
             {translate(lang, pictureQuestions[form] ?? "practice.questionPoint")}
           </span>

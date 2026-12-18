@@ -140,6 +140,16 @@ public sealed class CheckQuestionsTests
         Assert.Equal(prompts, Instances(Catalog, Catalog.Checks[key]).Select(i => i.Prompt)); // specs/018 FR-009
     }
 
+    [Theory]
+    [InlineData("numbers.powers.check@1", "7^2", "6^2", "3^4", "4^4")]
+    [InlineData("numbers.square-roots.check@1", "√25", "√9", "√100", "√49")]
+    [InlineData("geometry.pythagorean-theorem.check@1", "√(8² + 15²)", "√(15² + 20²)", "√(15² − 12²)", "√(20² − 16²)")]
+    public void The_power_and_triangle_checks_resolve_to_the_reviewed_questions(string key, params string[] prompts)
+    {
+        // specs/019 FR-009: no power or triangle its lesson writes out or steps through; the square explorer can make any square.
+        Assert.Equal(prompts, Instances(Catalog, Catalog.Checks[key]).Select(i => i.Prompt));
+    }
+
     [Fact]
     public void The_l_shapes_of_the_last_check_are_the_reviewed_ones()
     {

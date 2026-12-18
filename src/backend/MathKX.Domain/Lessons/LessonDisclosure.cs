@@ -122,6 +122,26 @@ public static partial class LessonDisclosure
             return ForLArea(facts, instance.A, instance.B, width, height);
         }
 
+        if (instance.Form is QuestionForms.SquareNumber or QuestionForms.Power)
+        {
+            return ForPower(facts, instance.A, instance.B);
+        }
+
+        if (instance.Form == QuestionForms.SquareRoot && PowerFigure.Root(instance.A) is int root)
+        {
+            return ForRoot(facts, root);
+        }
+
+        if (instance.Form == QuestionForms.Hypotenuse && RightTriangle.Hypotenuse(instance.A, instance.B) is int hypotenuse)
+        {
+            return ForTriangle(facts, instance.A, instance.B, hypotenuse, hypotenuse);
+        }
+
+        if (instance.Form == QuestionForms.Leg && RightTriangle.Leg(instance.A, instance.B) is int leg)
+        {
+            return ForTriangle(facts, instance.A, leg, instance.B, leg);
+        }
+
         return ForSum(facts, instance.A, instance.B);
     }
 
@@ -285,6 +305,80 @@ public static partial class LessonDisclosure
 
         return LShaped(facts, "l-area", a, b, c, d) ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No;
     }
+
+    /// <summary>
+    /// <c>a^b</c> (specs/019 FR-008): <c>a^b</c>, or its <c>b</c> factors, with the result; a visual that steps through the
+    /// same power; or, for a square number, a square-root visual of the same square or a square explorer, which can make it.
+    /// </summary>
+    private static DisclosureDecision ForPower(LessonFacts facts, int a, int b)
+    {
+        var x = PowerFigure.Value(a, b);
+        var factors = string.Join("·", Enumerable.Repeat(Text($"{a}"), b));
+        string[] written = b == 2 ? [Text($"{a}^{b}"), Text($"{a}²"), factors] : b == 3 ? [Text($"{a}^{b}"), Text($"{a}³"), factors] : [Text($"{a}^{b}"), factors];
+        if (Written(facts, written, x))
+        {
+            return new DisclosureDecision(true, DisclosureSource.Expression);
+        }
+
+        var shown = facts.Visuals.Any(v => v.Type switch
+        {
+            "square-number" or "power" => Attribute(v, "a") == a && Attribute(v, "b") == b,
+            "square-root" => b == 2 && Attribute(v, "a") == a * a,
+            "square-explorer" => b == 2 && SquareExplorer.Supports(a),
+            _ => false,
+        });
+        return shown ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No;
+    }
+
+    /// <summary>
+    /// The square root of <c>root²</c> (specs/019 FR-008): <c>√(root²)</c> with the root, or the root times itself, or
+    /// squared, with the square; a visual that steps through the same square root, or the square of the same root as a
+    /// square number or a power; or a square explorer.
+    /// </summary>
+    private static DisclosureDecision ForRoot(LessonFacts facts, int root)
+    {
+        var square = root * root;
+        if (Written(facts, [Text($"\\sqrt{{{square}}}")], root) || Written(facts, [Text($"{root}·{root}"), Text($"{root}^2"), Text($"{root}²")], square))
+        {
+            return new DisclosureDecision(true, DisclosureSource.Expression);
+        }
+
+        var shown = facts.Visuals.Any(v => v.Type switch
+        {
+            "square-root" => Attribute(v, "a") == square,
+            "square-number" or "power" => Attribute(v, "a") == root && Attribute(v, "b") == 2,
+            "square-explorer" => SquareExplorer.Supports(root),
+            _ => false,
+        });
+        return shown ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No;
+    }
+
+    /// <summary>
+    /// A right triangle with short sides <c>a</c> and <c>b</c> and hypotenuse <c>c</c>, whose side <c>x</c> is asked
+    /// (specs/019 FR-008): <c>√(x²)</c> with <c>x</c>, the last step of either form; the whole triangle worked out, the
+    /// square of each short side and <c>√(c²)</c> with <c>c</c>, which also gives a leg from the other; or a visual that
+    /// steps through the same triangle, mirrored or not, with either form.
+    /// </summary>
+    private static DisclosureDecision ForTriangle(LessonFacts facts, int a, int b, int c, int x)
+    {
+        bool Root(int side) => Written(facts, [Text($"\\sqrt{{{(long)side * side}}}")], side);
+        bool Square(int side) => Written(facts, [Text($"{side}^2"), Text($"{side}²"), Text($"{side}·{side}")], (long)side * side);
+        if (Root(x) || (Root(c) && Square(a) && Square(b)))
+        {
+            return new DisclosureDecision(true, DisclosureSource.Expression);
+        }
+
+        bool Legs(int p, int q) => (p, q) == (a, b) || (p, q) == (b, a);
+        var shown = facts.Visuals.Any(v => v.Type switch
+        {
+            "hypotenuse" => Legs(Attribute(v, "a"), Attribute(v, "b")),
+            "leg" => Attribute(v, "b") == c && RightTriangle.Leg(Attribute(v, "a"), c) is int other && Legs(Attribute(v, "a"), other),
+            _ => false,
+        });
+        return shown ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No;
+    }
+
+    private static int Attribute(LessonVisual v, string name) => v.Attributes.TryGetValue(name, out var value) ? value : int.MinValue;
 
     /// <summary>Whether a visual of this type steps through the rectangle <c>a</c> by <c>b</c>, either way round.</summary>
     private static bool Sized(LessonVisual v, int a, int b) =>

@@ -486,6 +486,106 @@
     {
       "code": "outline.generic",
       "validator": "l-perimeter-answer"
+    },
+    {
+      "code": "square.doubled",
+      "validator": "square-number-answer"
+    },
+    {
+      "code": "square.added",
+      "validator": "square-number-answer"
+    },
+    {
+      "code": "square.row",
+      "validator": "square-number-answer"
+    },
+    {
+      "code": "square.offByOne",
+      "validator": "square-number-answer"
+    },
+    {
+      "code": "square.generic",
+      "validator": "square-number-answer"
+    },
+    {
+      "code": "power.multiplied",
+      "validator": "power-answer"
+    },
+    {
+      "code": "power.added",
+      "validator": "power-answer"
+    },
+    {
+      "code": "power.swapped",
+      "validator": "power-answer"
+    },
+    {
+      "code": "power.factor",
+      "validator": "power-answer"
+    },
+    {
+      "code": "power.offByOne",
+      "validator": "power-answer"
+    },
+    {
+      "code": "power.generic",
+      "validator": "power-answer"
+    },
+    {
+      "code": "root.halved",
+      "validator": "square-root-answer"
+    },
+    {
+      "code": "root.same",
+      "validator": "square-root-answer"
+    },
+    {
+      "code": "root.offByOne",
+      "validator": "square-root-answer"
+    },
+    {
+      "code": "root.generic",
+      "validator": "square-root-answer"
+    },
+    {
+      "code": "hypotenuse.squares",
+      "validator": "hypotenuse-answer"
+    },
+    {
+      "code": "hypotenuse.added",
+      "validator": "hypotenuse-answer"
+    },
+    {
+      "code": "hypotenuse.subtracted",
+      "validator": "hypotenuse-answer"
+    },
+    {
+      "code": "hypotenuse.offByOne",
+      "validator": "hypotenuse-answer"
+    },
+    {
+      "code": "hypotenuse.generic",
+      "validator": "hypotenuse-answer"
+    },
+    {
+      "code": "leg.squares",
+      "validator": "leg-answer"
+    },
+    {
+      "code": "leg.subtracted",
+      "validator": "leg-answer"
+    },
+    {
+      "code": "leg.added",
+      "validator": "leg-answer"
+    },
+    {
+      "code": "leg.offByOne",
+      "validator": "leg-answer"
+    },
+    {
+      "code": "leg.generic",
+      "validator": "leg-answer"
     }
   ]
 }

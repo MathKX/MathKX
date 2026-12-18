@@ -486,6 +486,72 @@
           "max": 9
         }
       }
+    },
+    {
+      "name": "grid-square",
+      "role": [
+        "help",
+        "explanation"
+      ],
+      "forms": [
+        "square-number",
+        "square-root"
+      ],
+      "reads": [
+        "a",
+        "b"
+      ],
+      "supports": {
+        "side": {
+          "min": 1,
+          "max": 10
+        }
+      }
+    },
+    {
+      "name": "repeated-factors",
+      "role": [
+        "help",
+        "explanation"
+      ],
+      "forms": [
+        "power"
+      ],
+      "reads": [
+        "a",
+        "b"
+      ],
+      "supports": {
+        "base": {
+          "min": 2,
+          "max": 10
+        },
+        "exponent": {
+          "min": 2,
+          "max": 6
+        }
+      }
+    },
+    {
+      "name": "right-triangle",
+      "role": [
+        "help",
+        "explanation"
+      ],
+      "forms": [
+        "hypotenuse",
+        "leg"
+      ],
+      "reads": [
+        "a",
+        "b"
+      ],
+      "supports": {
+        "across": {
+          "min": 3,
+          "max": 30
+        }
+      }
     }
   ]
 }

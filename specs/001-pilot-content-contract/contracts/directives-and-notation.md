@@ -54,9 +54,10 @@ Inline `$…$` and display `$$…$$`. The pilot grammar is the prototype's docum
 | Operators | `+ − - = × · * : ÷ % < > ≤ ≥ ≠ ? □ ( ) [ ] , →` |
 | Powers and indices | `x^2`, `x^{n-1}`, `x²`, `x³`, `a_1` |
 | Fractions | `\frac{a}{b}`, and `a/b` between atoms |
+| Square roots | `\sqrt{a}`, rendered as `msqrt` (specs/019) |
 | Primes and commands | `f'(x)`, `\Delta`, `\cdot`, `\le`, `\ge`, `\neq`, `\to`, `\lim` |
 
-Anything else (for example `\sqrt`, matrices, alignment) is reported as `unsupported notation "\sqrt" in section {#why}` and never rendered or dropped silently.
+Anything else (for example `\int`, matrices, alignment) is reported as `unsupported notation "\int" in section {#why}` and never rendered or dropped silently.
 
 ### Normalization for cross-language comparison
 

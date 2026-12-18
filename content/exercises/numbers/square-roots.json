@@ -1,0 +1,36 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.square-roots.of-square-numbers",
+  "version": 1,
+  "skill": "numbers.square-roots",
+  "source": "generated",
+  "validator": {
+    "name": "square-root-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "square-root",
+    "version": 1,
+    "parameters": {
+      "root": {
+        "min": 2,
+        "max": 10
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "grid-square"
+    ],
+    "explanation": [
+      "grid-square"
+    ]
+  },
+  "misconceptionCodes": [
+    "root.halved",
+    "root.same",
+    "root.offByOne",
+    "root.generic"
+  ]
+}

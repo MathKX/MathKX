@@ -544,6 +544,112 @@
       },
       "representation": "grid-l-shape",
       "form": "l-perimeter"
+    },
+    {
+      "type": "square-explorer",
+      "attributes": {
+        "side": {
+          "type": "integer",
+          "min": 1,
+          "max": 10,
+          "required": true
+        }
+      }
+    },
+    {
+      "type": "square-number",
+      "attributes": {
+        "a": {
+          "type": "integer",
+          "min": 1,
+          "max": 10,
+          "required": true
+        },
+        "b": {
+          "type": "integer",
+          "min": 2,
+          "max": 2,
+          "required": true
+        }
+      },
+      "representation": "grid-square",
+      "form": "square-number"
+    },
+    {
+      "type": "power",
+      "attributes": {
+        "a": {
+          "type": "integer",
+          "min": 2,
+          "max": 10,
+          "required": true
+        },
+        "b": {
+          "type": "integer",
+          "min": 2,
+          "max": 6,
+          "required": true
+        }
+      },
+      "representation": "repeated-factors",
+      "form": "power"
+    },
+    {
+      "type": "square-root",
+      "attributes": {
+        "a": {
+          "type": "integer",
+          "min": 1,
+          "max": 100,
+          "required": true
+        },
+        "b": {
+          "type": "integer",
+          "min": 2,
+          "max": 2,
+          "required": true
+        }
+      },
+      "representation": "grid-square",
+      "form": "square-root"
+    },
+    {
+      "type": "hypotenuse",
+      "attributes": {
+        "a": {
+          "type": "integer",
+          "min": 3,
+          "max": 30,
+          "required": true
+        },
+        "b": {
+          "type": "integer",
+          "min": 3,
+          "max": 30,
+          "required": true
+        }
+      },
+      "representation": "right-triangle",
+      "form": "hypotenuse"
+    },
+    {
+      "type": "leg",
+      "attributes": {
+        "a": {
+          "type": "integer",
+          "min": 3,
+          "max": 30,
+          "required": true
+        },
+        "b": {
+          "type": "integer",
+          "min": 5,
+          "max": 30,
+          "required": true
+        }
+      },
+      "representation": "right-triangle",
+      "form": "leg"
     }
   ]
 }

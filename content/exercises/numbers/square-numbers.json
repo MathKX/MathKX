@@ -1,0 +1,41 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.powers.square-numbers",
+  "version": 1,
+  "skill": "numbers.powers",
+  "source": "generated",
+  "validator": {
+    "name": "square-number-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "power",
+    "version": 1,
+    "parameters": {
+      "base": {
+        "min": 2,
+        "max": 10
+      },
+      "exponent": {
+        "min": 2,
+        "max": 2
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "grid-square"
+    ],
+    "explanation": [
+      "grid-square"
+    ]
+  },
+  "misconceptionCodes": [
+    "square.doubled",
+    "square.added",
+    "square.row",
+    "square.offByOne",
+    "square.generic"
+  ]
+}
