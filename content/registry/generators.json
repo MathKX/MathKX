@@ -670,6 +670,9 @@
         "a",
         "b",
         "c"
+      ],
+      "constraints": [
+        "two-operations"
       ]
     }
   ]

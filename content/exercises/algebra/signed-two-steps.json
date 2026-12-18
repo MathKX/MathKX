@@ -25,7 +25,10 @@
         "min": -10,
         "max": 10
       }
-    }
+    },
+    "constraints": [
+      "two-operations"
+    ]
   },
   "representations": {
     "help": [

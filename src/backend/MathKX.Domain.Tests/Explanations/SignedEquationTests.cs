@@ -46,7 +46,7 @@ public sealed class SignedEquationTests
     [Theory]
     [InlineData("algebra.linear-equations.undo-a-sum", 270)]
     [InlineData("algebra.linear-equations.undo-a-product", 260)]
-    [InlineData("algebra.linear-equations.two-steps", 3290)]
+    [InlineData("algebra.linear-equations.two-steps", 2880)]
     public void Each_family_has_its_pool(string id, int size)
     {
         Assert.Equal(size, QuestionPool.For(Catalog.Definitions[$"{id}@1"], GeneratorRegistry.Default()).Questions.Count);
@@ -59,6 +59,28 @@ public sealed class SignedEquationTests
         var questions = generator.EnumerateOperands(Catalog.Definitions["algebra.linear-equations.two-steps@1"]);
         Assert.Equal([new Operands(-5, 41, -9), new Operands(-5, 36, -9), new Operands(-5, 31, -9)], questions.Take(3)); // −5x − 9 with x = −10, −9, −8
         Assert.All(questions, q => Assert.True(SignedEquation.Supports(q.A, q.C!.Value, q.B)));
+        Assert.All(questions, q => Assert.True(q.A != 1 && q.C != 0, $"{q} takes one step")); // two-operations (PR 104 review)
+        Assert.Same(questions, generator.EnumerateOperands(Catalog.Definitions["algebra.linear-equations.two-steps@1"])); // built once
+    }
+
+    [Fact]
+    public void The_one_step_rungs_keep_their_one_operation_and_an_unknown_constraint_is_refused()
+    {
+        var generator = SignedGenerator.Equation();
+        Assert.All(generator.EnumerateOperands(Catalog.Definitions["algebra.linear-equations.undo-a-sum@1"]), q => Assert.Equal(1, q.A));
+        Assert.All(generator.EnumerateOperands(Catalog.Definitions["algebra.linear-equations.undo-a-product@1"]), q => Assert.Equal(0, q.C));
+        var definition = Catalog.Definitions["algebra.linear-equations.two-steps@1"];
+        var unknown = definition with { Generator = definition.Generator! with { Constraints = ["integer-solution"] } };
+        Assert.Throws<ArgumentException>(() => generator.EnumerateOperands(unknown));
+    }
+
+    [Theory]
+    [InlineData(int.MinValue, 0, 5)]
+    [InlineData(2, int.MinValue, 0)]
+    [InlineData(int.MaxValue, 0, 5)]
+    public void The_extremes_of_an_integer_are_refused_rather_than_overflowing(int a, int c, int b)
+    {
+        Assert.False(SignedEquation.Supports(a, c, b));
     }
 
     [Theory]
@@ -194,6 +216,7 @@ public sealed class SignedEquationTests
     [InlineData(new[] { "2x − 5 = −11", "3x = 6", "x = −3" }, 2, -5, -11, false)] // another equation began
     [InlineData(new[] { "2x − 5 = −11" }, 2, -5, -11, false)] // asked, not answered
     [InlineData(new[] { "x = −4" }, 1, 7, 3, false)]
+    [InlineData(new[] { "−2x = 6", "3x + 9 = x + 3", "x = −3" }, -2, 0, 6, false)] // another kind of equation began (PR 104 review)
     public void A_lesson_shows_the_equation_with_its_solution(string[] expressions, int a, int c, int b, bool discloses)
     {
         var facts = new LessonFacts([.. expressions.Select(e => new LessonExpression(e))], []);
@@ -204,6 +227,9 @@ public sealed class SignedEquationTests
     [InlineData(2, -5, -11, true)]
     [InlineData(2, -5, -9, false)]
     [InlineData(-2, -5, -11, false)]
+    [InlineData(2, 0, -6, true)] // the line 2x = −6 on the way (PR 104 review)
+    [InlineData(2, 0, -11, false)]
+    [InlineData(2, 0, -16, false)]
     public void A_visual_shows_the_same_equation(int a, int c, int b, bool discloses)
     {
         var visual = new LessonVisual("signed-equation", new Dictionary<string, int> { ["a"] = 2, ["c"] = -5, ["b"] = -11 });

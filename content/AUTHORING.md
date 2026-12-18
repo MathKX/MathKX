@@ -219,7 +219,7 @@ Equations with negative numbers (specs/023) have one form, `signed-equation`, $a
 |---|---|---|---|---|
 | `signed-equation` | $ax + c = b$ for $x$ | `signed-equation@1`: `factor` ($a$, −10 to 10), `addend` ($c$, −20 to 20), and `unknown` ($x$, −10 to 10), which give $b = ax + c$ | `inverse-steps` | `lineq.`: `sign`, `addend`, `multiplied`, `order`, `generic` |
 
-$a$ and $x$ are not 0, there is something to undo, and a negative number is in the equation or its answer; an equation with only positive numbers belongs to `two-step`. `factor` 1 to 1 asks $x + c = b$, and `addend` 0 to 0 asks $ax = b$. The help writes each equation of the working on its own line, with what is done to both sides beside it. `content/exercises/algebra/signed-two-steps.json` is the reference.
+$a$ and $x$ are not 0, there is something to undo, and a negative number is in the equation or its answer; an equation with only positive numbers belongs to `two-step`. `factor` 1 to 1 asks $x + c = b$, and `addend` 0 to 0 asks $ax = b$. The constraint `two-operations` keeps only equations with both an addend and a factor other than 1 to undo. The help writes each equation of the working on its own line, with what is done to both sides beside it. `content/exercises/algebra/signed-two-steps.json` is the reference.
 
 `signed-equation` (`a`, `b`, `c`, for $ax + c = b$) steps through one equation. A practice question passes through the lesson gate when the lesson writes the equation and then $x$ and its value, perhaps with $ax = b − c$ between, before another equation begins; or has a visual for the same equation.
 

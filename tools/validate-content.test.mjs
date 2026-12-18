@@ -1811,6 +1811,11 @@ test("rejects equations with negative numbers that are not such questions", asyn
     ["twoSteps", fixedAs({ a: 2, b: -11 }, -3), /needs c as an integer/],
     ["twoSteps", withParameters({ factor: { min: 1, max: 1 }, addend: { min: 0, max: 0 } }), /no factor within 1–1 and addend within 0–0 and unknown within -10–10 give an equation/],
     ["twoSteps", withParameters({ addend: { min: -21, max: 9 } }), /addend/],
+    // PR 104 review: the two-step rung asks for two operations, and no other constraint is known.
+    ["twoSteps", withParameters({ factor: { min: 1, max: 1 } }), /two operations to undo/],
+    ["twoSteps", (d) => ({ ...d, generator: { ...d.generator, constraints: ["integer-solution"] } }), /integer-solution is not a constraint of signed-equation@1/],
+    // PR 104 review: bounds far outside the domain are reported without trying every triple within them.
+    ["twoSteps", withParameters({ factor: { min: 1, max: 1000000 }, addend: { min: 0, max: 1000000 }, unknown: { min: 1, max: 1000000 } }), /outside the generator's domain/],
   ];
   for (const [family, mutate, pattern] of cases) {
     const f = await fixture(t);

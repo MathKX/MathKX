@@ -642,14 +642,19 @@ RELATIONS["signed-equation"] = {
     if (a !== 0 && (b - c) % a === 0) box.unknown = [(b - c) / a, (b - c) / a];
     return box;
   },
-  feasible({ factor = [-10, 10], addend = [-20, 20], unknown = [-10, 10] }) {
-    // At most 21 · 41 · 21 questions: try them.
-    for (let a = factor[0]; a <= factor[1]; a++)
-      for (let c = addend[0]; c <= addend[1]; c++) for (let x = unknown[0]; x <= unknown[1]; x++) if (signedEquation(a, c, x)) return true;
+  feasible({ factor = [-10, 10], addend = [-20, 20], unknown = [-10, 10] }, constraints = []) {
+    // At most 21 · 41 · 21 questions: try them, within the domain even if the bounds leave it (that is reported apart).
+    const within = ([min, max], limit) => [Math.max(min, -limit), Math.min(max, limit)];
+    const [f, d, u] = [within(factor, 10), within(addend, 20), within(unknown, 10)];
+    const twoOperations = constraints.includes("two-operations");
+    for (let a = f[0]; a <= f[1]; a++)
+      for (let c = d[0]; c <= d[1]; c++)
+        for (let x = u[0]; x <= u[1]; x++) if (signedEquation(a, c, x) && (!twoOperations || (a !== 1 && c !== 0))) return true;
     return false;
   },
-  infeasible(box) {
-    return `no ${signedBounds(box, ["factor", "addend", "unknown"])} give an equation with a and x other than 0, something to undo, and a negative number`;
+  infeasible(box, constraints = []) {
+    const both = constraints.includes("two-operations") ? ", two operations to undo (a other than 1 and c other than 0)," : "";
+    return `no ${signedBounds(box, ["factor", "addend", "unknown"])} give an equation with a and x other than 0, something to undo${both} and a negative number`;
   },
   unsolvable({ a, b, c }) {
     const missing = integers("an equation with negative numbers", { a, b, c });
@@ -759,14 +764,14 @@ export function pointBox(values, relation = PILOT_RELATION) {
   return box;
 }
 
-export function feasible(relation, box) {
+export function feasible(relation, box, constraints = []) {
   const r = RELATIONS[relation];
-  return r ? r.feasible(box) : true;
+  return r ? r.feasible(box, constraints) : true;
 }
 
 /** The message for a box the relation finds infeasible. */
-export function infeasible(relation, box) {
-  return RELATIONS[relation].infeasible(box);
+export function infeasible(relation, box, constraints = []) {
+  return RELATIONS[relation].infeasible(box, constraints);
 }
 
 /**

@@ -16,7 +16,7 @@ public static class SignedEquation
     /// <summary>Whether <c>ax + c = b</c> is a question for this form; <see cref="Solve"/> then gives its whole answer.</summary>
     public static bool Supports(int a, int c, int b)
     {
-        if (a == 0 || Math.Abs(a) > MaxFactor || Math.Abs(c) > MaxAddend || (a == 1 && c == 0))
+        if (a == 0 || a < -MaxFactor || a > MaxFactor || c < -MaxAddend || c > MaxAddend || (a == 1 && c == 0))
         {
             return false;
         }

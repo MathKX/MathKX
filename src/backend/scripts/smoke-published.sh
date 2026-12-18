@@ -104,6 +104,6 @@ curl -fsS "http://127.0.0.1:$port/api/instances/numbers.unlike-fractions.add/1/1
 curl -fsS "http://127.0.0.1:$port/api/visuals/unlike-fraction-sum?a=1&b=2&c=1&d=3" | grep -q '"x":"5/6"' || { echo "the two bars did not resolve"; exit 1; }
 # specs/023: the package carries the lesson on equations with negative numbers, its practice, and its working.
 curl -fsS "http://127.0.0.1:$port/api/lessons/signed-equations" | grep -q '"id":"signed-equations"' || { echo "the signed-equations lesson did not resolve"; exit 1; }
-curl -fsS "http://127.0.0.1:$port/api/instances/algebra.linear-equations.two-steps/1/679/answer" | grep -q '"value":-5' || { echo "the equation practice did not answer -5"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/instances/algebra.linear-equations.two-steps/1/1333/answer" | grep -q '"value":-5' || { echo "the equation practice did not answer -5"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/visuals/signed-equation?a=2&b=-11&c=-5" | grep -q '"x":-3' || { echo "the working did not resolve"; exit 1; }
 echo "published service resolved content outside the checkout: ok"

@@ -44,7 +44,7 @@ A learner solves $2x − 5 = −11$: first the sum, then the product.
 **Acceptance Scenarios**:
 
 1. **Given** the lesson, **Then** it solves $2x − 5 = −11$ in two steps, and the self-check asks equations the lesson does not solve.
-2. **Given** $2x − 5 = −11$, **When** the learner answers −8, which divides before undoing $− 5$, **Then** the feedback names the order of the steps.
+2. **Given** $2x + 4 = −10$, **When** the learner answers −9, which divides before undoing $+ 4$ ($−10 : 2 − 4$), **Then** the feedback names the order of the steps.
 
 ### Edge Cases
 
@@ -58,13 +58,13 @@ A learner solves $2x − 5 = −11$: first the sum, then the product.
 ### Functional Requirements
 
 - **FR-001**: The content contract MUST register the question form `signed-equation`, $ax + c = b$, with:
-  - A generator, `signed-equation@1`, with the parameters `factor` ($a$), `addend` ($c$), and `unknown` ($x$), which gives $b = ax + c$. It enumerates $a$, then $c$, then $x$, ascending, and keeps the questions with $a \ne 0$, $x \ne 0$, not both $a = 1$ and $c = 0$, and a negative number among $a$, $c$, $x$, and $b$.
+  - A generator, `signed-equation@1`, with the parameters `factor` ($a$), `addend` ($c$), and `unknown` ($x$), which gives $b = ax + c$. It enumerates $a$, then $c$, then $x$, ascending, and keeps the questions with $a \ne 0$, $x \ne 0$, not both $a = 1$ and $c = 0$, and a negative number among $a$, $c$, $x$, and $b$. Its constraint `two-operations` keeps only those with $a \ne 1$ and $c \ne 0$. Each definition's enumeration is built once.
   - A validator, `signed-equation-answer@1`, which takes a whole number, perhaps negative, and emits one code, in this precedence: correct; `sign` ($−x$); `addend` ($c$ undone the wrong way, $(b + c) : a$); `multiplied` ($(b − c) · a$); `order` (divided first, $b : a − c$); `generic`. The codes start with `lineq.`.
 - **FR-002**: $a$ MUST lie within −10 to 10, $c$ within −20 to 20, and $x$ within −10 to 10, so every number fits a phone.
 - **FR-003**: The representation `inverse-steps` MUST serve the form. The service MUST supply each equation of the working and each operation done on both sides; the learner app MUST only write them. Until the last step, no visual names the answer.
 - **FR-004**: The visual component MUST be `signed-equation`, with `a`, `b`, and `c`, stepping through one question.
-- **FR-005**: A lesson MUST be taken to show the answer when it writes the equation and then $x$ and its value, perhaps with the equation $ax = b − c$ between, before another equation begins; or when it has a visual for the same equation.
-- **FR-006**: `algebra.linear-equations` MUST keep its place after `numbers.integer-operations` and `algebra.both-sides-equations`, and have three rungs: $x + c = b$ (`factor` 1 to 1), $ax = b$ (`addend` 0 to 0), and $ax + c = b$.
+- **FR-005**: A lesson MUST be taken to show the answer when it writes the equation and then $x$ and its value, perhaps with the equation $ax = b − c$ between, before another equation begins (an equation with $x$ on both sides begins another); or when it has a visual for the same equation, or for one whose working passes through $ax = b$.
+- **FR-006**: `algebra.linear-equations` MUST keep its place after `numbers.integer-operations` and `algebra.both-sides-equations`, and have three rungs: $x + c = b$ (`factor` 1 to 1), $ax = b$ (`addend` 0 to 0), and $ax + c = b$ with the constraint `two-operations`, so the third rung never asks a one-step equation.
 - **FR-007**: Every new learner-visible text MUST exist in both release languages.
 
 ## Success Criteria

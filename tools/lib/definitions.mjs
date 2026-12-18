@@ -82,8 +82,8 @@ function checkPilotDefinition(file, data, registries, diagnostics) {
       if (wanted && generator.relation !== wanted) {
         error(`${validatorKey} judges ${validator.form} questions, but ${generatorKey} generates ${generator.relation ?? "values without a relation"}; use a generator with the relation ${wanted}`, { field: "validator" });
       }
-      if (generator.relation && !feasible(generator.relation, box)) {
-        error(infeasible(generator.relation, box), { field: "generator.parameters" });
+      if (generator.relation && !feasible(generator.relation, box, data.generator.constraints)) {
+        error(infeasible(generator.relation, box, data.generator.constraints), { field: "generator.parameters" });
       }
     }
   } else {

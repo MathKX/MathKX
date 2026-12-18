@@ -9,7 +9,7 @@ public sealed class SignedEquationContractTests(GuestApiFactory factory) : IClas
 {
     private const string Sum = "algebra.linear-equations.undo-a-sum"; // seed 42 asks x − 6 = −2
     private const string Product = "algebra.linear-equations.undo-a-product"; // seed 420 asks −6x = 42
-    private const string TwoSteps = "algebra.linear-equations.two-steps"; // seed 679 asks 3x + 8 = −7
+    private const string TwoSteps = "algebra.linear-equations.two-steps"; // seed 1333 asks 3x + 8 = −7
 
     private async Task<JsonElement> Get(string url)
     {
@@ -21,7 +21,7 @@ public sealed class SignedEquationContractTests(GuestApiFactory factory) : IClas
     [Theory]
     [InlineData(Sum, "42", "x − 6 = −2", 1, -2, -6, 4)]
     [InlineData(Product, "420", "−6x = 42", -6, 42, 0, -7)]
-    [InlineData(TwoSteps, "679", "3x + 8 = −7", 3, -7, 8, -5)]
+    [InlineData(TwoSteps, "1333", "3x + 8 = −7", 3, -7, 8, -5)]
     public async Task An_instance_carries_the_equation_and_its_answer_is_asked_for_separately(string definition, string seed, string prompt, int a, int b, int c, int x)
     {
         var root = await Get($"/api/instances/{definition}/1/{seed}");
@@ -38,10 +38,10 @@ public sealed class SignedEquationContractTests(GuestApiFactory factory) : IClas
     [InlineData(Sum, "42", "−4", "incorrect", "lineq.sign")]
     [InlineData(Sum, "42", "-8", "incorrect", "lineq.addend")]
     [InlineData(Product, "420", "-252", "incorrect", "lineq.multiplied")]
-    [InlineData(TwoSteps, "679", "-5", "correct", "lineq.correct")]
-    [InlineData(TwoSteps, "679", "-45", "incorrect", "lineq.multiplied")]
-    [InlineData(TwoSteps, "679", "1", "incorrect", "lineq.generic")]
-    [InlineData(TwoSteps, "679", "x", "invalid-response", "invalid.notAnInteger")]
+    [InlineData(TwoSteps, "1333", "-5", "correct", "lineq.correct")]
+    [InlineData(TwoSteps, "1333", "-45", "incorrect", "lineq.multiplied")]
+    [InlineData(TwoSteps, "1333", "1", "incorrect", "lineq.generic")]
+    [InlineData(TwoSteps, "1333", "x", "invalid-response", "invalid.notAnInteger")]
     public async Task A_wrong_answer_gets_its_code_and_only_a_correct_one_the_answer(string definition, string seed, string text, string status, string code)
     {
         using var client = factory.CreateClient();
@@ -55,7 +55,7 @@ public sealed class SignedEquationContractTests(GuestApiFactory factory) : IClas
     [Theory]
     [InlineData(Sum, "42", 2)]
     [InlineData(Product, "420", 2)]
-    [InlineData(TwoSteps, "679", 3)]
+    [InlineData(TwoSteps, "1333", 3)]
     public async Task The_help_names_the_answer_in_the_last_step_only(string definition, string seed, int count)
     {
         for (var index = 0; index < count; index++)
