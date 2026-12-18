@@ -134,6 +134,8 @@
   .mkx-settings > section > :is([role="alert"], [role="status"]):empty, .mkx-step-panel > [aria-live]:empty { position: absolute; }
   /* A long address wraps instead of widening the page. */
   .mkx-address { overflow-wrap: anywhere; }
+  /* A long Norwegian compound, such as "Regnerekkefølge", is wider than a 320 px column at heading size (PR 105 CI). */
+  .ds-heading, .mkx-prose :is(h1, h2, h3) { overflow-wrap: break-word; hyphens: auto; }
   /* Each choice is a whole touch target: the label takes the height, and the circle or box follows its first line. */
   .mkx-recover__ways { gap: 0; }
   .mkx-recover__ways label, .mkx-sign-in__form input[type="checkbox"] ~ label { padding-block: 0.6rem; min-height: var(--mkx-target); }
@@ -183,6 +185,8 @@
   .mkx-equation-steps { list-style: none; margin: 0; padding: 0; font-size: 1.125rem; font-variant-numeric: tabular-nums; }
   .mkx-equation-steps__line { padding: 0.2rem 0; overflow-wrap: anywhere; }
   .mkx-equation-steps__op { margin-inline-start: 0.75rem; color: var(--ds-color-neutral-text-subtle, inherit); white-space: nowrap; }
+  /* The order of operations (specs/024): the part worked first, marked on the question's line. */
+  .mkx-order-steps__first { background: var(--ds-color-accent-surface-active, rgba(0, 120, 120, 0.2)); border-bottom: 0.15em solid var(--ds-color-accent-border-strong, currentColor); padding-inline: 0.15em; }
   .mkx-sign-rule__equation { font-size: 1.125rem; font-weight: 700; margin: 0.6rem 0 0; }
 
   /* Ten-frame */

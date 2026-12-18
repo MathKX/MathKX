@@ -1,0 +1,42 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.order-of-operations.minus-times",
+  "version": 1,
+  "skill": "numbers.order-of-operations",
+  "source": "generated",
+  "validator": {
+    "name": "minus-times-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "minus-times",
+    "version": 1,
+    "parameters": {
+      "first": {
+        "min": 1,
+        "max": 50
+      },
+      "second": {
+        "min": 2,
+        "max": 10
+      },
+      "third": {
+        "min": 2,
+        "max": 10
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "order-steps"
+    ],
+    "explanation": [
+      "order-steps"
+    ]
+  },
+  "misconceptionCodes": [
+    "subtimes.leftToRight",
+    "subtimes.generic"
+  ]
+}

@@ -185,10 +185,15 @@ public static class StepModels
         "explain.commonParts.cut",
         "explain.commonParts.solvedSum",
         "explain.commonParts.solvedDifference",
+        "explain.orderSteps.timesFirst",
+        "explain.orderSteps.bracketsFirst",
+        "explain.orderSteps.solvedPlus",
+        "explain.orderSteps.solvedMinus",
+        "explain.orderSteps.solvedTimes",
     ];
 
     /// <summary>The representations that read a third number without a fourth: one of them alone would explain another question.</summary>
-    private static readonly HashSet<string> ReadThird = new(StringComparer.Ordinal) { "balance-two-step", "fraction-cut", "fraction-parts", "part-bar", "inverse-steps" };
+    private static readonly HashSet<string> ReadThird = new(StringComparer.Ordinal) { "balance-two-step", "fraction-cut", "fraction-parts", "part-bar", "inverse-steps", "order-steps" };
 
     public static bool TryParseKind(string? text, out StepKind kind)
     {
@@ -279,6 +284,7 @@ public static class StepModels
             ("sign-pattern", _) when c is null && form == QuestionForms.SignedProduct && SignedArithmetic.ProductSupports(a, b) => SignPattern(a, b),
             ("sign-rule", _) when c is null && form == QuestionForms.SignedQuotient && SignedArithmetic.QuotientSupports(a, b) => SignRule(a, b),
             ("inverse-steps", _) when form == QuestionForms.SignedEquation && c is int added && SignedEquation.Supports(a, added, b) => InverseSteps(a, added, b),
+            ("order-steps", _) when form is not null && c is int third && OrderOfOperations.Supports(form, a, b, third) => OrderSteps(form, a, b, third),
             ("common-parts", _) when form is not null && QuestionForms.IsUnlike(form) && c is int top && d is int bottom && UnlikeFractions.Supports(a, b, top, bottom, form == QuestionForms.UnlikeFractionDifference)
                 => CommonParts(a, b, top, bottom, form == QuestionForms.UnlikeFractionDifference),
             _ => throw new UnsupportedStepsException(representation, kind),
@@ -289,6 +295,27 @@ public static class StepModels
     }
 
     private sealed record Raw(bool Reveals, IReadOnlyDictionary<string, object> Visual, StepText Text);
+
+    /// <summary>
+    /// The order of operations (specs/024 FR-003): first the part worked first, the product <c>b · c</c> or the sum in
+    /// brackets, as <c>first</c>; then the last operation, with the answer <c>x</c>, on the last step only.
+    /// </summary>
+    private static List<Raw> OrderSteps(string form, int a, int b, int c)
+    {
+        var first = OrderOfOperations.First(form, a, b, c);
+        var x = OrderOfOperations.Answer(form, a, b, c);
+        var brackets = form == QuestionForms.BracketsTimes;
+        var opening = brackets
+            ? new StepText("explain.orderSteps.bracketsFirst", V(("a", a), ("b", b), ("p", first)))
+            : new StepText("explain.orderSteps.timesFirst", V(("b", b), ("c", c), ("p", first)));
+        var closing = form switch
+        {
+            QuestionForms.PlusTimes => new StepText("explain.orderSteps.solvedPlus", V(("a", a), ("p", first), ("x", x))),
+            QuestionForms.MinusTimes => new StepText("explain.orderSteps.solvedMinus", V(("a", a), ("p", first), ("x", x))),
+            _ => new StepText("explain.orderSteps.solvedTimes", V(("c", c), ("p", first), ("x", x))),
+        };
+        return [new(false, V(("first", first)), opening), new(true, V(("first", first), ("x", x)), closing)];
+    }
 
     /// <summary>
     /// <c>a · b</c> with a negative factor (specs/021 FR-003): the products of 2, 1, and 0 that the learner knows, then the

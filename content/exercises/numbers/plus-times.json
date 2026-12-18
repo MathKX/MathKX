@@ -1,0 +1,42 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.order-of-operations.plus-times",
+  "version": 1,
+  "skill": "numbers.order-of-operations",
+  "source": "generated",
+  "validator": {
+    "name": "plus-times-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "plus-times",
+    "version": 1,
+    "parameters": {
+      "first": {
+        "min": 1,
+        "max": 20
+      },
+      "second": {
+        "min": 2,
+        "max": 10
+      },
+      "third": {
+        "min": 2,
+        "max": 10
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "order-steps"
+    ],
+    "explanation": [
+      "order-steps"
+    ]
+  },
+  "misconceptionCodes": [
+    "addtimes.leftToRight",
+    "addtimes.generic"
+  ]
+}

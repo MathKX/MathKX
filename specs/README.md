@@ -31,6 +31,7 @@ Specifications follow the backlog order recorded in the decision log (feature ve
 | [021-multiplying-negative-numbers](021-multiplying-negative-numbers/spec.md) | Owner, 2026-12-18 | Multiplying and dividing negative numbers: a pattern of products that counts past 0, and a table of signs for division, with one skill, one lesson, three exercise families, and one self-check |
 | [022-unlike-fractions](022-unlike-fractions/spec.md) | Owner, 2026-12-18 | Adding and subtracting fractions with different denominators: two bars cut into the same number of parts, with one skill, one lesson, three exercise families, and one self-check |
 | [023-signed-equations](023-signed-equations/spec.md) | Owner, 2026-12-18 | Equations with negative numbers: the working written line by line, with one skill, one lesson, three exercise families, and one self-check |
+| [024-order-of-operations](024-order-of-operations/spec.md) | Owner, 2026-12-18 | The order of operations: times before plus and minus, and brackets first, with one skill, one lesson, three exercise families, and one self-check |
 
 ## Working on a checked-in specification
 

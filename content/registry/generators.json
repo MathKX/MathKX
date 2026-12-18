@@ -674,6 +674,87 @@
       "constraints": [
         "two-operations"
       ]
+    },
+    {
+      "name": "plus-times",
+      "version": 1,
+      "relation": "plus-times",
+      "parameters": {
+        "first": {
+          "quantity": "first",
+          "min": 1,
+          "max": 50
+        },
+        "second": {
+          "quantity": "second",
+          "min": 1,
+          "max": 10
+        },
+        "third": {
+          "quantity": "third",
+          "min": 2,
+          "max": 10
+        }
+      },
+      "produces": [
+        "a",
+        "b",
+        "c"
+      ]
+    },
+    {
+      "name": "minus-times",
+      "version": 1,
+      "relation": "minus-times",
+      "parameters": {
+        "first": {
+          "quantity": "first",
+          "min": 1,
+          "max": 50
+        },
+        "second": {
+          "quantity": "second",
+          "min": 1,
+          "max": 10
+        },
+        "third": {
+          "quantity": "third",
+          "min": 2,
+          "max": 10
+        }
+      },
+      "produces": [
+        "a",
+        "b",
+        "c"
+      ]
+    },
+    {
+      "name": "brackets-times",
+      "version": 1,
+      "relation": "brackets-times",
+      "parameters": {
+        "first": {
+          "quantity": "first",
+          "min": 1,
+          "max": 50
+        },
+        "second": {
+          "quantity": "second",
+          "min": 1,
+          "max": 10
+        },
+        "third": {
+          "quantity": "third",
+          "min": 2,
+          "max": 10
+        }
+      },
+      "produces": [
+        "a",
+        "b",
+        "c"
+      ]
     }
   ]
 }

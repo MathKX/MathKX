@@ -73,6 +73,10 @@ public sealed record Instance(
         QuestionForms.SignedQuotient => $"{Signed(A)} : {Bracketed(B)}",
         // x for 1x, −x for −1x, x − 4 for x + (−4), and no + 0 (specs/023 edge cases).
         QuestionForms.SignedEquation => $"{Term(A)}{Addend(C ?? 0)} = {Signed(B)}",
+        // specs/024: a, b, and c as the question names them, operators spaced.
+        QuestionForms.PlusTimes => string.Create(CultureInfo.InvariantCulture, $"{A} + {B} · {C}"),
+        QuestionForms.MinusTimes => string.Create(CultureInfo.InvariantCulture, $"{A} − {B} · {C}"),
+        QuestionForms.BracketsTimes => string.Create(CultureInfo.InvariantCulture, $"({A} + {B}) · {C}"),
         _ => string.Create(CultureInfo.InvariantCulture, $"{A} + {B}"),
     };
 

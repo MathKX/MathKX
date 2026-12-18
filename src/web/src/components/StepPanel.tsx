@@ -14,6 +14,7 @@ import { PowerStep, isPowerFigure, type PowerState } from "./math/PowerFigures";
 import { MultiplicationStep, isMultiplicationFigure, type MultiplicationState } from "./math/MultiplicationFigures";
 import { SignedStep, isSignedFigure, type SignedState } from "./math/SignedFigures";
 import { InverseStepsStep, type InverseStepsState } from "./math/EquationSteps";
+import { OrderStepsStep, isOrderForm, type OrderStepsState } from "./math/OrderSteps";
 import { NumberLineStep, type NumberLineState } from "./math/NumberLine";
 import { BalanceScale, SharingScale } from "./math/BalanceScale";
 import { describeSharing } from "./math/SharingExplorer";
@@ -42,7 +43,9 @@ export function StepPanel({ kind, instance, steps, currentIndex, lang, onNext }:
       aria-label={translate(lang, kind === "help" ? "a11y.helpRegion" : "a11y.explanationRegion")}
       data-testid={`${kind}-panel`}
     >
-      {representation === "inverse-steps" ? (
+      {representation === "order-steps" && isOrderForm(instance.form) ? (
+        <OrderStepsStep form={instance.form} a={instance.a} b={instance.b} c={instance.c ?? 0} state={visual as OrderStepsState} lang={lang} />
+      ) : representation === "inverse-steps" ? (
         <InverseStepsStep a={instance.a} b={instance.b} c={instance.c ?? 0} state={visual as InverseStepsState} lang={lang} />
       ) : representation === "common-parts" ? (
         <CommonPartsStep a={instance.a} b={instance.b} c={instance.c ?? 1} d={instance.d ?? 2} state={visual as CommonPartsState} lang={lang} />

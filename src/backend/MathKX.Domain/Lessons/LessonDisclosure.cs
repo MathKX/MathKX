@@ -49,6 +49,11 @@ public static partial class LessonDisclosure
             return ForSignedEquation(facts, instance.A, addend, instance.B);
         }
 
+        if (OrderOfOperations.IsForm(instance.Form) && instance.C is int third)
+        {
+            return ForOrder(facts, instance.Form, instance.A, instance.B, third);
+        }
+
         if (instance.Form == QuestionForms.BothSides && instance.C is int added && instance.D is int right)
         {
             return ForBothSides(facts, instance.A, added, right, instance.B);
@@ -841,6 +846,36 @@ public static partial class LessonDisclosure
         }
 
         return DisclosureDecision.No;
+    }
+
+    /// <summary>
+    /// The order of operations (specs/024 FR-005): a lesson shows the answer when one line writes the question and, after
+    /// it, its value, as in <c>3 + 4 · 2 = 3 + 8 = 11</c> or <c>11 = 3 + 4 · 2</c>; or when it has a visual of the same
+    /// question, which steps to its value.
+    /// </summary>
+    private static DisclosureDecision ForOrder(LessonFacts facts, string form, int a, int b, int c)
+    {
+        var question = LessonFacts.Normalize(form switch
+        {
+            QuestionForms.PlusTimes => $"{a}+{b}·{c}",
+            QuestionForms.MinusTimes => $"{a}-{b}·{c}",
+            _ => $"({a}+{b})·{c}",
+        });
+        var answer = OrderOfOperations.Answer(form, a, b, c).ToString(CultureInfo.InvariantCulture);
+        foreach (var expression in facts.Expressions)
+        {
+            var members = expression.Normalized.Split('=');
+            if (members.Contains(question, StringComparer.Ordinal) && members.Contains(answer, StringComparer.Ordinal))
+            {
+                return new DisclosureDecision(true, DisclosureSource.Expression);
+            }
+        }
+
+        var shown = facts.Visuals.Any(v => v.Type == form
+            && v.Attributes.TryGetValue("a", out var va) && va == a
+            && v.Attributes.TryGetValue("b", out var vb) && vb == b
+            && v.Attributes.TryGetValue("c", out var vc) && vc == c);
+        return shown ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No;
     }
 
     /// <summary>

@@ -175,6 +175,13 @@ public sealed class CheckQuestionsTests
     }
 
     [Fact]
+    public void The_order_check_resolves_to_the_reviewed_questions()
+    {
+        // specs/024: no question its lesson works out or steps through.
+        Assert.Equal(["5 + 3 · 4", "(2 + 6) · 3", "40 − 6 · 5", "9 + 2 · 7"], Instances(Catalog, Catalog.Checks["numbers.order-of-operations.check@1"]).Select(i => i.Prompt));
+    }
+
+    [Fact]
     public void The_equation_check_resolves_to_the_reviewed_questions()
     {
         // specs/023: no equation its lesson solves or steps through.

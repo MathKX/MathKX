@@ -1,5 +1,6 @@
 using MathKX.Domain.Content;
 using MathKX.Domain.Random;
+using MathKX.Domain.Validators;
 
 namespace MathKX.Domain.Generators;
 
@@ -72,6 +73,9 @@ public sealed class GeneratorRegistry
         registry.Register(SignedGenerator.Product());
         registry.Register(SignedGenerator.Quotient());
         registry.Register(SignedGenerator.Equation());
+        registry.Register(SignedGenerator.Order(QuestionForms.PlusTimes));
+        registry.Register(SignedGenerator.Order(QuestionForms.MinusTimes));
+        registry.Register(SignedGenerator.Order(QuestionForms.BracketsTimes));
         return registry;
     }
 

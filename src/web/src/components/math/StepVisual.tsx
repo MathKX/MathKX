@@ -14,10 +14,11 @@ import { PowerStep, isPowerFigure, type PowerState } from "./PowerFigures";
 import { MultiplicationStep, isMultiplicationFigure, type MultiplicationState } from "./MultiplicationFigures";
 import { SignedStep, isSignedFigure, type SignedState } from "./SignedFigures";
 import { InverseStepsStep, type InverseStepsState } from "./EquationSteps";
+import { OrderStepsStep, isOrderForm, type OrderStepsState } from "./OrderSteps";
 import { NumberLineStep, type NumberLineState } from "./NumberLine";
 import { MakeTen, type MakeTenState } from "./MakeTen";
 
-export type StepVisualType = "make-ten" | "groups" | "number-line-sum" | "number-line-difference" | "equal-fraction" | "fraction-sum" | "fraction-difference" | "fraction-of" | "fraction-percent" | "percent-of" | "grid-perimeter" | "side-perimeter" | "grid-area" | "side-area" | "l-area" | "l-perimeter" | "square-number" | "power" | "square-root" | "hypotenuse" | "leg" | "groups-of" | "times" | "quotient" | "signed-product" | "signed-quotient" | "unlike-fraction-sum" | "unlike-fraction-difference" | "signed-equation";
+export type StepVisualType = "make-ten" | "groups" | "number-line-sum" | "number-line-difference" | "equal-fraction" | "fraction-sum" | "fraction-difference" | "fraction-of" | "fraction-percent" | "percent-of" | "grid-perimeter" | "side-perimeter" | "grid-area" | "side-area" | "l-area" | "l-perimeter" | "square-number" | "power" | "square-root" | "hypotenuse" | "leg" | "groups-of" | "times" | "quotient" | "signed-product" | "signed-quotient" | "unlike-fraction-sum" | "unlike-fraction-difference" | "signed-equation" | "plus-times" | "minus-times" | "brackets-times";
 
 export function StepVisual({ type, a, b, c, d, lang, api }: { type: StepVisualType; a: number; b: number; c?: number; d?: number; lang: Lang; api: PracticeApi }) {
   const [model, setModel] = useState<VisualStepsDto | null>(null);
@@ -57,6 +58,8 @@ export function StepVisual({ type, a, b, c, d, lang, api }: { type: StepVisualTy
         <MakeTen a={a} b={b} state={visual as MakeTenState} lang={lang} />
       ) : type === "groups" ? (
         <Groups a={a} b={b} state={visual as GroupsState} lang={lang} />
+      ) : step.representation === "order-steps" && isOrderForm(type) ? (
+        <OrderStepsStep form={type} a={a} b={b} c={c ?? 0} state={visual as OrderStepsState} lang={lang} />
       ) : step.representation === "inverse-steps" ? (
         <InverseStepsStep a={a} b={b} c={c ?? 0} state={visual as InverseStepsState} lang={lang} />
       ) : step.representation === "common-parts" ? (

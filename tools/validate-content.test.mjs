@@ -1823,3 +1823,45 @@ test("rejects equations with negative numbers that are not such questions", asyn
     expectFailure(f.run(), pattern);
   }
 });
+
+// specs/024: the order of operations.
+const ORDERS = {
+  "plus-times": [{ a: 3, b: 4, c: 2 }, 11],
+  "minus-times": [{ a: 20, b: 4, c: 3 }, 8],
+  "brackets-times": [{ a: 3, b: 4, c: 2 }, 14],
+};
+
+async function addOrder(f, form, mutate = (d) => d) {
+  const skill = "numbers.order-of-operations";
+  await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${form}`, version: 1, description: { nb: "Regnerekkefølge.", en: "Order of operations." } }] });
+  await f.definition(form, mutate(await json(`content/exercises/numbers/${form}.json`)));
+}
+
+test("accepts each form of the order of operations, generated and fixed", async (t) => {
+  for (const form of Object.keys(ORDERS)) {
+    for (const mutate of [(d) => d, fixedAs(...ORDERS[form]), ...(form === "plus-times" ? [fixedAs({ a: 50, b: 10, c: 10 }, 150)] : []), ...(form === "brackets-times" ? [fixedAs({ a: 5, b: 5, c: 10 }, 100)] : [])]) {
+      const f = await fixture(t);
+      await addOrder(f, form, mutate);
+      expectPass(f.run());
+    }
+  }
+});
+
+test("rejects questions on the order of operations that are not such questions", async (t) => {
+  const cases = [
+    ["minus-times", fixedAs({ a: 7, b: 4, c: 2 }, -1), /a question a − b · c needs .* and a of at least b · c, but a is 7, b is 4, and c is 2/],
+    ["plus-times", fixedAs({ a: 3, b: 4, c: 1 }, 7), /but a is 3, b is 4, and c is 1/],
+    ["brackets-times", fixedAs({ a: 3, b: 4 }, 14), /needs c as an integer/],
+    ["minus-times", withParameters({ first: { min: 1, max: 3 } }), /no first within 1–3 .* give a − b · c/],
+    ["plus-times", withParameters({ third: { min: 1, max: 10 } }), /third/],
+    ["plus-times", withParameters({ first: { min: 1, max: 1000000 }, second: { min: 1, max: 1000000 }, third: { min: 2, max: 1000000 } }), /outside the generator's domain/],
+    // PR 105 review: a pool the service covers, and products from the times tables.
+    ["plus-times", withParameters({ first: { min: 1, max: 100 } }), /first/],
+    ["brackets-times", fixedAs({ a: 9, b: 8, c: 7 }, 119), /and a \+ b of at most 10, but a is 9/],
+  ];
+  for (const [form, mutate, pattern] of cases) {
+    const f = await fixture(t);
+    await addOrder(f, form, mutate);
+    expectFailure(f.run(), pattern);
+  }
+});

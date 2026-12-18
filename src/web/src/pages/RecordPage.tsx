@@ -10,7 +10,7 @@ import { CheckEntry } from "../components/CheckEntry";
 import { PageHeading } from "../components/PageHeading";
 import { formatDate, formatNumber, translate, translateCode, type Lang } from "../i18n";
 import { FractionText } from "../components/math/Fraction";
-import { formOf, writtenQuestion } from "../components/math/MathExpr";
+import { accessibleQuestion, formOf, writtenQuestion } from "../components/math/MathExpr";
 import { Link } from "../router";
 import { isUnfinished, summarizeRun, type CheckRun } from "../state/checks";
 import { groupBySkill, inProgress, skillOrder } from "../state/progress";
@@ -158,7 +158,7 @@ export function RecordPage({ api = practiceApi }: { api?: PracticeApi }) {
                             className="mkx-record__question mkx-inline-target"
                             data-testid="record-question"
                             aria-label={translate(lang, "progress.questionLink", {
-                              question: writtenQuestion(lang, formOf(q.delivery.instance), q.delivery.instance.a, q.delivery.instance.b, q.delivery.instance.c, q.delivery.instance.d),
+                              question: accessibleQuestion(lang, formOf(q.delivery.instance), q.delivery.instance.a, q.delivery.instance.b, q.delivery.instance.c, q.delivery.instance.d),
                               date: formatDate(lang, q.delivery.startedAt),
                             })}
                           >

@@ -1,0 +1,40 @@
+{
+  "$schema": "../../../schemas/lesson.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "order-of-operations",
+  "version": 1,
+  "status": "draft",
+  "skills": [
+    "numbers.order-of-operations"
+  ],
+  "prerequisites": [
+    "numbers.multiplication-tables"
+  ],
+  "relatedLessons": [
+    "multiplication-tables",
+    "two-step-equations"
+  ],
+  "practice": [
+    {
+      "definition": "numbers.order-of-operations.plus-times",
+      "version": 1
+    },
+    {
+      "definition": "numbers.order-of-operations.brackets-times",
+      "version": 1
+    },
+    {
+      "definition": "numbers.order-of-operations.minus-times",
+      "version": 1
+    }
+  ],
+  "visuals": [
+    "plus-times",
+    "minus-times",
+    "brackets-times"
+  ],
+  "translations": {
+    "nb": "nb.md",
+    "en": "en.md"
+  }
+}

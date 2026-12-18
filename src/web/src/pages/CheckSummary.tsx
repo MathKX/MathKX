@@ -9,7 +9,8 @@ import { Button, Heading, Paragraph } from "@digdir/designsystemet-react";
 import type { AnswerDto, Identity, InstanceDto, PracticeApi, StepDto } from "../api/types";
 import { StepPanel } from "../components/StepPanel";
 import { FractionText } from "../components/math/Fraction";
-import { formOf, writtenQuestion } from "../components/math/MathExpr";
+import { accessibleQuestion, formOf, writtenQuestion } from "../components/math/MathExpr";
+import { isOrderForm } from "../components/math/OrderSteps";
 import { formatDate, translate, translateCode, type Lang } from "../i18n";
 import { Link, hasNavigatedInApp } from "../router";
 import { summarizeRun, type CheckQuestionRef, type CheckRun } from "../state/checks";
@@ -31,7 +32,18 @@ const answerOf = ({ answer }: AnswerDto): AnswerValue => (answer.denominator ===
 
 /** The question as My work writes it, in its own form (specs/013 FR-001). */
 function Expression({ question, lang }: { question: ShownQuestion; lang: Lang }) {
-  return <strong data-testid="check-expression"><FractionText text={writtenQuestion(lang, formOf(question), question.a, question.b, question.c, question.d)} lang={lang} /></strong>;
+  const form = formOf(question);
+  const written = writtenQuestion(lang, form, question.a, question.b, question.c, question.d);
+  if (isOrderForm(form)) {
+    // The brackets said, not left to punctuation (specs/024, PR 105 review).
+    return (
+      <strong data-testid="check-expression">
+        <span aria-hidden="true">{written}</span>
+        <span className="mkx-visually-hidden">{accessibleQuestion(lang, form, question.a, question.b, question.c, question.d)}</span>
+      </strong>
+    );
+  }
+  return <strong data-testid="check-expression"><FractionText text={written} lang={lang} /></strong>;
 }
 
 /**

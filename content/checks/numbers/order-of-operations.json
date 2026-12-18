@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../schemas/self-check.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.order-of-operations.check",
+  "version": 1,
+  "skill": "numbers.order-of-operations",
+  "title": {
+    "nb": "Regnerekkefølge",
+    "en": "Order of operations"
+  },
+  "scope": {
+    "nb": "Regnestykker som 3 + 4 · 2, (3 + 4) · 2 og 20 − 4 · 3. Svaret er et helt tall.",
+    "en": "Calculations like 3 + 4 · 2, (3 + 4) · 2, and 20 − 4 · 3. The answer is a whole number."
+  },
+  "questions": [
+    {
+      "definition": "numbers.order-of-operations.plus-times",
+      "version": 1,
+      "seed": "1630"
+    },
+    {
+      "definition": "numbers.order-of-operations.brackets-times",
+      "version": 1,
+      "seed": "919"
+    },
+    {
+      "definition": "numbers.order-of-operations.minus-times",
+      "version": 1,
+      "seed": "39"
+    },
+    {
+      "definition": "numbers.order-of-operations.plus-times",
+      "version": 1,
+      "seed": "3413"
+    }
+  ]
+}

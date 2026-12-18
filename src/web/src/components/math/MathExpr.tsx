@@ -20,14 +20,15 @@ import { ShapeQuestion } from "./ShapeFigures";
 import { Power, TriangleQuestion } from "./PowerFigures";
 import { GroupsQuestion, divisionSign } from "./MultiplicationFigures";
 import { EquationRow, equationText, spokenEquation } from "./EquationSteps";
+import { OrderRow, isOrderForm, orderText, spokenOrder } from "./OrderSteps";
 
 /** The unknown's symbol: notation, the same in every language, as in the lesson's $x + 3 = 7$. */
 export const UNKNOWN = "x";
 
 export { formOf };
 
-const spokenKeys = { addition: "practice.spoken", "unknown-addend": "practice.spokenEquation", "unknown-factor": "practice.spokenTimes", "two-step": "practice.spokenTwoStep", "both-sides": "practice.spokenBothSides", "missing-part": "practice.spokenMissingPart", "integer-sum": "practice.spokenIntegerSum", "integer-difference": "practice.spokenIntegerDifference", "fraction-part": "practice.spokenPart", "fraction-point": "practice.spokenPoint", "equal-fraction": "practice.spokenEqual", "fraction-sum": "practice.spokenIntegerSum", "fraction-difference": "practice.spokenIntegerDifference", "fraction-of": "practice.spokenShare", "hundred-grid": "practice.spokenGrid", "fraction-percent": "practice.spokenConvert", "percent-of": "practice.spokenPercentOf", "grid-perimeter": "practice.spokenGridPerimeter", "side-perimeter": "practice.spokenSidePerimeter", "grid-area": "practice.spokenGridArea", "side-area": "practice.spokenSideArea", "l-area": "practice.spokenLArea", "l-perimeter": "practice.spokenLPerimeter", "square-number": "practice.spokenPower", power: "practice.spokenPower", "square-root": "practice.spokenRoot", hypotenuse: "practice.spokenHypotenuse", leg: "practice.spokenLeg", "groups-of": "practice.spokenGroups", times: "practice.spokenTimesProduct", quotient: "practice.spokenQuotient", "signed-product": "practice.spokenTimesProduct", "signed-quotient": "practice.spokenQuotient", "unlike-fraction-sum": "practice.spokenIntegerSum", "unlike-fraction-difference": "practice.spokenIntegerDifference", "signed-equation": "practice.spokenSignedEquation" } as const;
-const writtenKeys = { addition: "record.question", "unknown-addend": "record.equation", "unknown-factor": "record.equationTimes", "two-step": "record.equationTwoStep", "both-sides": "record.equationBothSides", "missing-part": "record.missingPart", "integer-sum": "record.integerSum", "integer-difference": "record.integerDifference", "fraction-part": "record.fractionPart", "fraction-point": "record.fractionPoint", "equal-fraction": "record.equalFraction", "fraction-sum": "record.fractionSum", "fraction-difference": "record.fractionDifference", "fraction-of": "record.fractionOf", "hundred-grid": "record.hundredGrid", "fraction-percent": "record.fractionPercent", "percent-of": "record.percentOf", "grid-perimeter": "record.gridPerimeter", "side-perimeter": "record.sidePerimeter", "grid-area": "record.gridArea", "side-area": "record.sideArea", "l-area": "record.lArea", "l-perimeter": "record.lPerimeter", "square-number": "record.power", power: "record.power", "square-root": "record.squareRoot", hypotenuse: "record.hypotenuse", leg: "record.leg", "groups-of": "record.groupsOf", times: "record.times", quotient: "record.quotient", "signed-product": "record.signedProduct", "signed-quotient": "record.signedQuotient", "unlike-fraction-sum": "record.unlikeSum", "unlike-fraction-difference": "record.unlikeDifference", "signed-equation": "record.signedEquation" } as const;
+const spokenKeys = { addition: "practice.spoken", "unknown-addend": "practice.spokenEquation", "unknown-factor": "practice.spokenTimes", "two-step": "practice.spokenTwoStep", "both-sides": "practice.spokenBothSides", "missing-part": "practice.spokenMissingPart", "integer-sum": "practice.spokenIntegerSum", "integer-difference": "practice.spokenIntegerDifference", "fraction-part": "practice.spokenPart", "fraction-point": "practice.spokenPoint", "equal-fraction": "practice.spokenEqual", "fraction-sum": "practice.spokenIntegerSum", "fraction-difference": "practice.spokenIntegerDifference", "fraction-of": "practice.spokenShare", "hundred-grid": "practice.spokenGrid", "fraction-percent": "practice.spokenConvert", "percent-of": "practice.spokenPercentOf", "grid-perimeter": "practice.spokenGridPerimeter", "side-perimeter": "practice.spokenSidePerimeter", "grid-area": "practice.spokenGridArea", "side-area": "practice.spokenSideArea", "l-area": "practice.spokenLArea", "l-perimeter": "practice.spokenLPerimeter", "square-number": "practice.spokenPower", power: "practice.spokenPower", "square-root": "practice.spokenRoot", hypotenuse: "practice.spokenHypotenuse", leg: "practice.spokenLeg", "groups-of": "practice.spokenGroups", times: "practice.spokenTimesProduct", quotient: "practice.spokenQuotient", "signed-product": "practice.spokenTimesProduct", "signed-quotient": "practice.spokenQuotient", "unlike-fraction-sum": "practice.spokenIntegerSum", "unlike-fraction-difference": "practice.spokenIntegerDifference", "signed-equation": "practice.spokenSignedEquation", "plus-times": "practice.spokenOrderQuestion", "minus-times": "practice.spokenOrderQuestion", "brackets-times": "practice.spokenOrderQuestion" } as const;
+const writtenKeys = { addition: "record.question", "unknown-addend": "record.equation", "unknown-factor": "record.equationTimes", "two-step": "record.equationTwoStep", "both-sides": "record.equationBothSides", "missing-part": "record.missingPart", "integer-sum": "record.integerSum", "integer-difference": "record.integerDifference", "fraction-part": "record.fractionPart", "fraction-point": "record.fractionPoint", "equal-fraction": "record.equalFraction", "fraction-sum": "record.fractionSum", "fraction-difference": "record.fractionDifference", "fraction-of": "record.fractionOf", "hundred-grid": "record.hundredGrid", "fraction-percent": "record.fractionPercent", "percent-of": "record.percentOf", "grid-perimeter": "record.gridPerimeter", "side-perimeter": "record.sidePerimeter", "grid-area": "record.gridArea", "side-area": "record.sideArea", "l-area": "record.lArea", "l-perimeter": "record.lPerimeter", "square-number": "record.power", power: "record.power", "square-root": "record.squareRoot", hypotenuse: "record.hypotenuse", leg: "record.leg", "groups-of": "record.groupsOf", times: "record.times", quotient: "record.quotient", "signed-product": "record.signedProduct", "signed-quotient": "record.signedQuotient", "unlike-fraction-sum": "record.unlikeSum", "unlike-fraction-difference": "record.unlikeDifference", "signed-equation": "record.signedEquation", "plus-times": "record.order", "minus-times": "record.order", "brackets-times": "record.order" } as const;
 
 /** One box on the right is read and written as x, not 1x (specs/012 edge cases). */
 const spokenKey = (form: QuestionForm, d?: number) => (form === "both-sides" && d === 1 ? "practice.spokenBothSidesOne" : spokenKeys[form]);
@@ -43,6 +44,7 @@ export function spokenQuestion(lang: Lang, form: QuestionForm, a: number, b: num
   if (form === "fraction-percent") return translate(lang, spokenKey(form), { a: fractionWords(lang, a, b) });
   if (form === "hundred-grid") return translate(lang, spokenKey(form), gridLayout(a)); // as it looks, not its number, which is the answer
   if (form === "signed-equation") return translate(lang, spokenKey(form), { equation: spokenEquation(lang, a, c ?? 0, b) });
+  if (isOrderForm(form)) return translate(lang, spokenKey(form), { expression: spokenOrder(lang, form, a, b, c ?? 0) });
   return translate(lang, spokenKey(form, d), { a: spokenNumber(lang, a), b: spokenNumber(lang, b), c: c ?? "", d: d ?? "" });
 }
 
@@ -112,8 +114,15 @@ export function Signed({ n, bracketed = false }: { n: number; bracketed?: boolea
   );
 }
 
+/**
+ * The question as a screen reader should hear it where the written question is the accessible text: the order of
+ * operations says its brackets (specs/024, PR 105 review), since "3 + 4 · 2" and "(3 + 4) · 2" may be read alike.
+ */
+export const accessibleQuestion = (lang: Lang, form: QuestionForm, a: number, b: number, c?: number, d?: number) =>
+  isOrderForm(form) ? spokenOrder(lang, form, a, b, c ?? 0) : writtenQuestion(lang, form, a, b, c, d);
+
 export const writtenQuestion = (lang: Lang, form: QuestionForm, a: number, b: number, c?: number, d?: number) =>
-  translate(lang, writtenKey(form, d), { a, b, c: c ?? "", d: d ?? "", ...(form === "hundred-grid" ? gridLayout(a) : {}), ...(form === "signed-equation" ? { equation: equationText(a, c ?? 0, b) } : {}) });
+  translate(lang, writtenKey(form, d), { a, b, c: c ?? "", d: d ?? "", ...(form === "hundred-grid" ? gridLayout(a) : {}), ...(form === "signed-equation" ? { equation: equationText(a, c ?? 0, b) } : {}), ...(isOrderForm(form) ? { expression: orderText(form, a, b, c ?? 0) } : {}) });
 
 /** The prompt's MathML row, for the eye only: for the prompt itself and for the "Back to your question" link. */
 export function QuestionRow({ form, a, b, c, d, lang }: { form: QuestionForm; a: number; b: number; c?: number | undefined; d?: number | undefined; lang: Lang }) {
@@ -192,6 +201,12 @@ export function QuestionRow({ form, a, b, c, d, lang }: { form: QuestionForm; a:
         </mrow>
       ) : form === "signed-equation" ? (
         <EquationRow a={a} c={c ?? 0} b={b} />
+      ) : isOrderForm(form) ? (
+        <mrow>
+          <OrderRow form={form} a={a} b={b} c={c ?? 0} />
+          <mo>=</mo>
+          <mi>?</mi>
+        </mrow>
       ) : form === "two-step" ? (
         <mrow>
           <mn>{a}</mn>
