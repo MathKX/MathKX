@@ -49,8 +49,8 @@ public sealed class OrderOfOperationsTests
 
     [Theory]
     [InlineData("numbers.order-of-operations.plus-times", 1620)]
-    [InlineData("numbers.order-of-operations.brackets-times", 900)]
-    [InlineData("numbers.order-of-operations.minus-times", 2227)]
+    [InlineData("numbers.order-of-operations.brackets-times", 405)]
+    [InlineData("numbers.order-of-operations.minus-times", 1581)]
     public void Each_family_has_its_pool(string id, int size)
     {
         Assert.Equal(size, QuestionPool.For(Catalog.Definitions[$"{id}@1"], GeneratorRegistry.Default()).Questions.Count);
@@ -74,7 +74,10 @@ public sealed class OrderOfOperationsTests
     [InlineData(Brackets, 3, 4, 2, true)]
     [InlineData(Plus, 3, 4, 1, false)] // times 1: left to right gives the answer too
     [InlineData(Plus, 0, 4, 2, false)]
-    [InlineData(Plus, 101, 4, 2, false)]
+    [InlineData(Plus, 50, 10, 10, true)] // the largest: 150
+    [InlineData(Plus, 51, 4, 2, false)] // a pool the service covers within its seeds (PR 105 review)
+    [InlineData(Brackets, 5, 5, 10, true)] // the largest: 100
+    [InlineData(Brackets, 9, 8, 7, false)] // 17 · 7 is beyond the times tables (PR 105 review)
     [InlineData(Plus, 3, 11, 2, false)]
     [InlineData(Plus, 3, 4, 11, false)]
     [InlineData(QuestionForms.Times, 3, 4, 2, false)]

@@ -40,7 +40,7 @@ $$(3 + 4) \cdot 2 = 7 \cdot 2 = 14$$
 
 ## En vanlig feil {#slip}
 
-Regner du $3 + 4 \cdot 2$ fra venstre mot høyre, får du 14 i stedet for 11. **Finn gangestykket først, og regn det ut før du gjør noe annet.**
+Regner du $3 + 4 \cdot 2$ fra venstre mot høyre, får du 14 i stedet for 11. **Regn ut det som står i parentes først. Uten parentes ganger du før du legger sammen eller trekker fra.**
 
 ## Prøv selv {#try}
 

@@ -40,7 +40,7 @@ $$(3 + 4) \cdot 2 = 7 \cdot 2 = 14$$
 
 ## A common slip {#slip}
 
-Working $3 + 4 \cdot 2$ from left to right gives 14 instead of 11. **Find the product first, and work it out before anything else.**
+Working $3 + 4 \cdot 2$ from left to right gives 14 instead of 11. **Work out what is in brackets first. Without brackets, multiply before you add or subtract.**
 
 ## Try it {#try}
 

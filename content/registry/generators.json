@@ -683,7 +683,7 @@
         "first": {
           "quantity": "first",
           "min": 1,
-          "max": 100
+          "max": 50
         },
         "second": {
           "quantity": "second",
@@ -710,7 +710,7 @@
         "first": {
           "quantity": "first",
           "min": 1,
-          "max": 100
+          "max": 50
         },
         "second": {
           "quantity": "second",
@@ -737,7 +737,7 @@
         "first": {
           "quantity": "first",
           "min": 1,
-          "max": 100
+          "max": 50
         },
         "second": {
           "quantity": "second",

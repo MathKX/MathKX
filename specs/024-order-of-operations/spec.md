@@ -46,7 +46,7 @@ A learner works out $20 − 4 \cdot 3$ as $20 − 12 = 8$.
 
 - $c$ is at least 2, so working in the other order never gives the answer too.
 - $a − b \cdot c$ is never below 0, so no negative numbers are needed.
-- A screen reader says the brackets, since "3 plus 4 times 2" alone cannot tell $(3 + 4) \cdot 2$ from $3 + 4 \cdot 2$.
+- A screen reader says the brackets, since "3 plus 4 times 2" alone cannot tell $(3 + 4) \cdot 2$ from $3 + 4 \cdot 2$: in practice, in the self-check summary, and in My work.
 
 ## Requirements
 
@@ -55,11 +55,11 @@ A learner works out $20 − 4 \cdot 3$ as $20 − 12 = 8$.
   - `minus-times`, $a − b \cdot c$: generator `minus-times@1`, validator `minus-times-answer@1`, codes `subtimes.leftToRight` ($(a − b) \cdot c$) and `subtimes.generic`.
   - `brackets-times`, $(a + b) \cdot c$: generator `brackets-times@1`, validator `brackets-times-answer@1`, codes `brackets.ignored` ($a + b \cdot c$) and `brackets.generic`.
   - Each generator takes `first` ($a$), `second` ($b$), and `third` ($c$), and enumerates $a$, then $b$, then $c$, ascending. Each validator takes a whole number, and a correct answer gets the code `.correct` of its prefix.
-- **FR-002**: $a$ MUST lie within 1 to 100, $b$ within 1 to 10, and $c$ within 2 to 10, and $a − b \cdot c$ MUST NOT be below 0.
+- **FR-002**: $a$ MUST lie within 1 to 50, $b$ within 1 to 10, and $c$ within 2 to 10, so no pool exceeds 4500 questions, which the service covers within its seeds. $a − b \cdot c$ MUST NOT be below 0, and in $(a + b) \cdot c$ the sum $a + b$ MUST be at most 10, so every product comes from the times tables.
 - **FR-003**: The representation `order-steps` MUST serve all three forms. The service MUST supply the value of the part worked first and, on the last step only, the answer; the learner app MUST only write them.
 - **FR-004**: The visual components MUST be `plus-times`, `minus-times`, and `brackets-times`, each with `a`, `b`, and `c`, stepping through one question.
 - **FR-005**: A lesson MUST be taken to show the answer when one line writes the question and its value, as in $3 + 4 \cdot 2 = 3 + 8 = 11$; or when it has a visual for the same question.
-- **FR-006**: `numbers.order-of-operations` MUST come after `numbers.multiplication-tables`, and have three rungs: $a + b \cdot c$ ($a$ 1 to 20, $b$ and $c$ 2 to 10), $(a + b) \cdot c$ ($a$ and $b$ 1 to 10, $c$ 2 to 10), and $a − b \cdot c$ ($a$ 1 to 60, $b$ and $c$ 2 to 10).
+- **FR-006**: `numbers.order-of-operations` MUST come after `numbers.multiplication-tables`, and have three rungs: $a + b \cdot c$ ($a$ 1 to 20, $b$ and $c$ 2 to 10), $(a + b) \cdot c$ ($a$ and $b$ 1 to 10, $c$ 2 to 10), and $a − b \cdot c$ ($a$ 1 to 50, $b$ and $c$ 2 to 10).
 - **FR-007**: Every new learner-visible text MUST exist in both release languages.
 
 ## Success Criteria

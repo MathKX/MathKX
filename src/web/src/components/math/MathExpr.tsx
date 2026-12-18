@@ -114,6 +114,13 @@ export function Signed({ n, bracketed = false }: { n: number; bracketed?: boolea
   );
 }
 
+/**
+ * The question as a screen reader should hear it where the written question is the accessible text: the order of
+ * operations says its brackets (specs/024, PR 105 review), since "3 + 4 · 2" and "(3 + 4) · 2" may be read alike.
+ */
+export const accessibleQuestion = (lang: Lang, form: QuestionForm, a: number, b: number, c?: number, d?: number) =>
+  isOrderForm(form) ? spokenOrder(lang, form, a, b, c ?? 0) : writtenQuestion(lang, form, a, b, c, d);
+
 export const writtenQuestion = (lang: Lang, form: QuestionForm, a: number, b: number, c?: number, d?: number) =>
   translate(lang, writtenKey(form, d), { a, b, c: c ?? "", d: d ?? "", ...(form === "hundred-grid" ? gridLayout(a) : {}), ...(form === "signed-equation" ? { equation: equationText(a, c ?? 0, b) } : {}), ...(isOrderForm(form) ? { expression: orderText(form, a, b, c ?? 0) } : {}) });
 

@@ -231,7 +231,7 @@ The order of operations (specs/024) has three forms, each with its own generator
 | `minus-times` | $a − b \cdot c$ | `minus-times@1`, `minus-times-answer@1` | `subtimes.leftToRight`, `subtimes.generic` |
 | `brackets-times` | $(a + b) \cdot c$ | `brackets-times@1`, `brackets-times-answer@1` | `brackets.ignored`, `brackets.generic` |
 
-Every generator takes `first` ($a$, 1 to 100), `second` ($b$, 1 to 10), and `third` ($c$, 2 to 10); $a − b \cdot c$ is never below 0. The representation is `order-steps`: the question with the part worked first marked, the question with that part's value, and the answer last. `content/exercises/numbers/plus-times.json` is the reference.
+Every generator takes `first` ($a$, 1 to 50), `second` ($b$, 1 to 10), and `third` ($c$, 2 to 10); $a − b \cdot c$ is never below 0, and in $(a + b) \cdot c$ the sum $a + b$ is at most 10, so every product comes from the times tables. The representation is `order-steps`: the question with the part worked first marked, the question with that part's value, and the answer last. `content/exercises/numbers/plus-times.json` is the reference.
 
 `plus-times`, `minus-times`, and `brackets-times` (`a`, `b`, `c`) step through one question. A practice question passes through the lesson gate when one line writes it and its value, as in $3 + 4 \cdot 2 = 3 + 8 = 11$, or when a visual shows the same question.
 

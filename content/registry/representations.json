@@ -748,7 +748,7 @@
       "supports": {
         "first": {
           "min": 1,
-          "max": 100
+          "max": 50
         },
         "second": {
           "min": 1,

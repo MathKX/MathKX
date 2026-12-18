@@ -1839,7 +1839,7 @@ async function addOrder(f, form, mutate = (d) => d) {
 
 test("accepts each form of the order of operations, generated and fixed", async (t) => {
   for (const form of Object.keys(ORDERS)) {
-    for (const mutate of [(d) => d, fixedAs(...ORDERS[form])]) {
+    for (const mutate of [(d) => d, fixedAs(...ORDERS[form]), ...(form === "plus-times" ? [fixedAs({ a: 50, b: 10, c: 10 }, 150)] : []), ...(form === "brackets-times" ? [fixedAs({ a: 5, b: 5, c: 10 }, 100)] : [])]) {
       const f = await fixture(t);
       await addOrder(f, form, mutate);
       expectPass(f.run());
@@ -1855,6 +1855,9 @@ test("rejects questions on the order of operations that are not such questions",
     ["minus-times", withParameters({ first: { min: 1, max: 3 } }), /no first within 1–3 .* give a − b · c/],
     ["plus-times", withParameters({ third: { min: 1, max: 10 } }), /third/],
     ["plus-times", withParameters({ first: { min: 1, max: 1000000 }, second: { min: 1, max: 1000000 }, third: { min: 2, max: 1000000 } }), /outside the generator's domain/],
+    // PR 105 review: a pool the service covers, and products from the times tables.
+    ["plus-times", withParameters({ first: { min: 1, max: 100 } }), /first/],
+    ["brackets-times", fixedAs({ a: 9, b: 8, c: 7 }, 119), /and a \+ b of at most 10, but a is 9/],
   ];
   for (const [form, mutate, pattern] of cases) {
     const f = await fixture(t);

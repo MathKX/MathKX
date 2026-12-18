@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import type { CheckDto } from "../src/api/types";
 import { App } from "../src/App";
 import { orderText, spokenOrder } from "../src/components/math/OrderSteps";
-import { spokenQuestion, writtenQuestion } from "../src/components/math/MathExpr";
+import { accessibleQuestion, spokenQuestion, writtenQuestion } from "../src/components/math/MathExpr";
 import { StepVisual } from "../src/components/math/StepVisual";
 import { createFakeApi } from "./fakeApi";
 import { orderSkill } from "./orderFake";
@@ -75,6 +75,8 @@ describe("a question", () => {
     expect(spokenOrder("nb", "brackets-times", 3, 4, 2)).toBe("parentes 3 pluss 4 parentes slutt, ganger 2");
     expect(spokenQuestion("en", "plus-times", 3, 4, 2)).toBe("3 plus 4 times 2. What does it come to?");
     expect(writtenQuestion("nb", "minus-times", 20, 4, 3)).toBe("20 − 4 · 3");
+    expect(accessibleQuestion("en", "brackets-times", 3, 4, 2)).toBe("open bracket 3 plus 4 close bracket, times 2"); // My work's link (PR 105 review)
+    expect(accessibleQuestion("en", "times", 3, 4)).toBe(writtenQuestion("en", "times", 3, 4));
   });
 });
 
@@ -150,5 +152,10 @@ describe("the self-check", () => {
     const summary = await screen.findByTestId("check-summary");
     expect(summary.textContent).toContain("3 + 4 · 2");
     expect(summary.textContent).toContain("(3 + 4) · 2");
+    // A screen reader hears the brackets in the summary too (PR 105 review).
+    const heard = within(summary)
+      .getAllByTestId("check-expression")
+      .map((e) => e.querySelector(".mkx-visually-hidden")?.textContent);
+    expect(heard).toContain("parentes 3 pluss 4 parentes slutt, ganger 2");
   });
 });
