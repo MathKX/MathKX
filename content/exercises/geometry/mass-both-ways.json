@@ -1,0 +1,48 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "geometry.mass-units.mass-both-ways",
+  "version": 1,
+  "skill": "geometry.mass-units",
+  "source": "generated",
+  "validator": {
+    "name": "mass-unit-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "mass-unit",
+    "version": 1,
+    "parameters": {
+      "direction": {
+        "min": 0,
+        "max": 1
+      },
+      "large": {
+        "min": 2,
+        "max": 6
+      },
+      "small": {
+        "min": 0,
+        "max": 3
+      },
+      "amount": {
+        "min": 2,
+        "max": 30
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "mass-ladder"
+    ],
+    "explanation": [
+      "mass-ladder"
+    ]
+  },
+  "misconceptionCodes": [
+    "mass.same",
+    "mass.wrongWay",
+    "mass.factor",
+    "mass.generic"
+  ]
+}

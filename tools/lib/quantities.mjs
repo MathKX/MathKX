@@ -812,12 +812,12 @@ const lengthSupports = (a, b, c) => {
   const amount = b > c ? a : a / factor;
   return (b > c || a % factor === 0) && amount >= 2 && amount <= 1000;
 };
-const lengthPool = ({ direction = [0, 1], large = [0, 6], small = [0, 6], amount = [1, 1000] }) => {
+const lengthPool = ({ direction = [0, 1], large = [0, 6], small = [0, 6], amount = [1, 1000] }, exponents = EXPONENTS) => {
   let size = 0;
   for (let d = Math.max(direction[0], 0); d <= Math.min(direction[1], 1); d++)
     // The units in use, not the authored range, so an oversized range is reported rather than walked (PR 109 review).
-    for (const l of EXPONENTS.filter((e) => e >= large[0] && e <= large[1]))
-      for (const s of EXPONENTS.filter((e) => e >= small[0] && e <= small[1])) {
+    for (const l of exponents.filter((e) => e >= large[0] && e <= large[1]))
+      for (const s of exponents.filter((e) => e >= small[0] && e <= small[1])) {
         const [big, little] = [LENGTH_UNITS[l], LENGTH_UNITS[s]];
         if (big <= little) continue;
         for (let n = Math.max(amount[0], 2); n <= Math.min(amount[1], 1000); n++) {
@@ -929,6 +929,35 @@ RELATIONS["volume-unit"] = {
   },
 };
 
+/**
+ * specs/031: the mass a in the unit b, written in the unit c. Units are grams: g 1, hg 100, kg 1000, and t 1000000, as
+ * 10 to the generator's exponents 0, 2, 3, and 6: the length ladder's mm, dm, m, and km under other names.
+ */
+const MASS_EXPONENTS = [0, 2, 3, 6];
+const isMassUnit = (u) => [1, 100, 1000, 1000000].includes(u);
+RELATIONS["mass-unit"] = {
+  derive(prompt) {
+    return RELATIONS["length-unit"].derive(prompt);
+  },
+  feasible(box) {
+    const size = lengthPool(box, MASS_EXPONENTS);
+    return size > 0 && size <= LENGTH_POOL_LIMIT;
+  },
+  infeasible(box) {
+    const names = ["direction", "large", "small", "amount"];
+    const size = lengthPool(box, MASS_EXPONENTS);
+    if (size > LENGTH_POOL_LIMIT) return `${signedBounds(box, names)} give ${size} questions on units of mass, more than the ${LENGTH_POOL_LIMIT} the service's seeds cover; narrow amount`;
+    return `no ${signedBounds(box, names)} give two units of mass 10, 100, or 1000 apart, as exponents 0, 2, 3, or 6, with large above small, and a mass from 2 to 1000 in the larger unit`;
+  },
+  // A visual and a fixed question both give the three numbers.
+  unsolvable({ a, b, c }) {
+    const missing = integers("a question on units of mass", { a, b, c });
+    if (missing) return missing;
+    if (isMassUnit(b) && isMassUnit(c) && lengthSupports(a, b, c)) return undefined;
+    return `a question on units of mass needs units b and c of 1, 100, 1000, or 1000000 grams, 10, 100, or 1000 apart, and a mass a that is whole in both and from 2 to 1000 in the larger, but a is ${a}, b is ${b}, and c is ${c}`;
+  },
+};
+
 export const FORM_LIMITS = {
   "grid-perimeter": { width: [1, 10], height: [1, 10] },
   "grid-area": { width: [1, 10], height: [1, 10] },
@@ -964,6 +993,8 @@ export const FORM_LIMITS = {
   "place-value": { number: [10, 9999], digits: [1, 3] },
   // specs/028: two units 10, 100, or 1000 apart, and at most 1000 of the larger.
   "length-unit": { direction: [0, 1], large: [0, 6], small: [0, 6], amount: [1, 1000] },
+  // specs/031: two units of mass, exponents 0, 2, 3, or 6, and from 2 to 1000 of the larger.
+  "mass-unit": { direction: [0, 1], large: [0, 6], small: [0, 6], amount: [1, 1000] },
   // specs/030: two units of volume, exponents 0 to 3, and from 2 to 1000 of the larger.
   "volume-unit": { direction: [0, 1], large: [0, 3], small: [0, 3], amount: [1, 1000] },
   // specs/029: two units of time next to each other, and from 2 to 100 of the larger.
@@ -1022,6 +1053,7 @@ export const FORM_RELATIONS = {
   "length-unit": "length-unit",
   "time-unit": "time-unit",
   "volume-unit": "volume-unit",
+  "mass-unit": "mass-unit",
   "unlike-fraction-sum": "unlike-fraction-sum",
   "unlike-fraction-difference": "unlike-fraction-difference",
 };

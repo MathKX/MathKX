@@ -866,6 +866,22 @@
     {
       "code": "volume.generic",
       "validator": "volume-unit-answer"
+    },
+    {
+      "code": "mass.same",
+      "validator": "mass-unit-answer"
+    },
+    {
+      "code": "mass.wrongWay",
+      "validator": "mass-unit-answer"
+    },
+    {
+      "code": "mass.factor",
+      "validator": "mass-unit-answer"
+    },
+    {
+      "code": "mass.generic",
+      "validator": "mass-unit-answer"
     }
   ]
 }

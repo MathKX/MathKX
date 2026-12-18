@@ -2106,3 +2106,39 @@ test("rejects questions on units of volume that are not such questions", async (
     expectFailure(f.run(), pattern);
   }
 });
+
+// specs/031: units of mass.
+async function addMass(f, file, mutate = (d) => d) {
+  const skill = "geometry.mass-units";
+  await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Masseenheter.", en: "Units of mass." } }] });
+  await f.definition(file, mutate(await json(`content/exercises/geometry/${file}.json`)));
+}
+
+test("accepts each family of units of mass, generated and fixed", async (t) => {
+  const cases = [
+    ["mass-to-smaller", (d) => d],
+    ["mass-to-larger", (d) => d],
+    ["mass-both-ways", (d) => d],
+    ["mass-to-smaller", fixedAs({ a: 3, b: 1000, c: 100 }, 30)],
+    ["mass-both-ways", fixedAs({ a: 5, b: 1000000, c: 1000 }, 5000)],
+  ];
+  for (const [file, mutate] of cases) {
+    const f = await fixture(t);
+    await addMass(f, file, mutate);
+    expectPass(f.run());
+  }
+});
+
+test("rejects questions on units of mass that are not such questions", async (t) => {
+  const cases = [
+    ["mass-to-larger", fixedAs({ a: 455, b: 100, c: 1000 }, 45), /a question on units of mass needs units b and c .* but a is 455, b is 100, and c is 1000/],
+    ["mass-to-smaller", fixedAs({ a: 3, b: 1000, c: 10 }, 300), /but a is 3, b is 1000, and c is 10/], // no unit of 10 grams
+    ["mass-to-smaller", fixedAs({ a: 3, b: 1000000, c: 100 }, 30000), /but a is 3, b is 1000000, and c is 100/], // 10 000 apart
+    ["mass-to-smaller", withParameters({ large: { min: 1, max: 1 }, small: { min: 0, max: 0 } }), /large/], // only the unit of 10 grams
+  ];
+  for (const [file, mutate, pattern] of cases) {
+    const f = await fixture(t);
+    await addMass(f, file, mutate);
+    expectFailure(f.run(), pattern);
+  }
+});

@@ -3,7 +3,7 @@
 // them and the factor, `factor`, with the number times or divided by it, the unit left out, as the factor changes the
 // unit; then, on the last step only, the length in the new unit, `x`. The app only writes them.
 // The ladder is a list, read in order, and the marks are named in words, so they do not depend on colour.
-// specs/030: units of volume climb the same ladder from l to ml, a unit given as its volume in millilitres; `kind` picks
+// specs/030 and 031: units of volume climb the same ladder from l to ml, and units of mass the ladder t, kg, hg, g, a unit given as its volume in millilitres; `kind` picks
 // the symbols, and the questions and step texts are the same as for lengths.
 import { translate, type Lang } from "../../i18n";
 import { divisionSign } from "./MultiplicationFigures";
@@ -18,15 +18,17 @@ export interface UnitLadderState {
   x?: number;
 }
 
-export type LadderKind = "length" | "volume";
+export type LadderKind = "length" | "volume" | "mass";
 
 const SYMBOLS: Record<LadderKind, Record<number, string>> = {
   length: { 1: "mm", 10: "cm", 100: "dm", 1000: "m", 1000000: "km" },
   volume: { 1: "ml", 10: "cl", 100: "dl", 1000: "l" },
+  mass: { 1: "g", 100: "hg", 1000: "kg", 1000000: "t" },
 };
 const NAMES: Record<LadderKind, Record<number, string>> = {
   length: { 1: "Mm", 10: "Cm", 100: "Dm", 1000: "M", 1000000: "Km" },
   volume: { 1: "Ml", 10: "Cl", 100: "Dl", 1000: "L" },
+  mass: { 1: "G", 100: "Hg", 1000: "Kg", 1000000: "T" },
 };
 
 export const isLengthForm = (form: string | undefined) =>
@@ -34,7 +36,7 @@ export const isLengthForm = (form: string | undefined) =>
 
 /** Which ladder a question climbs: specs/030 units of volume, or units of length. */
 export const ladderKind = (form: string | undefined): LadderKind =>
-  form === "volume-unit" ? "volume" : "length";
+  form === "volume-unit" ? "volume" : form === "mass-unit" ? "mass" : "length";
 
 /** A unit's symbol, the same in every language: a unit is given as its length in millimetres. */
 export const unitSymbol = (unit: number, kind: LadderKind = "length") =>
@@ -114,7 +116,11 @@ export function UnitLadderStep({
         className="mkx-ladder__steps"
         aria-label={translate(
           lang,
-          kind === "volume" ? "a11y.volumeLadder" : "a11y.unitLadder",
+          kind === "volume"
+            ? "a11y.volumeLadder"
+            : kind === "mass"
+              ? "a11y.massLadder"
+              : "a11y.unitLadder",
         )}
       >
         {units.map((unit, i) => {
