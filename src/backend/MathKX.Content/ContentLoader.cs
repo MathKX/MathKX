@@ -368,6 +368,8 @@ public static class ContentLoader
                 "a fixed greatest common factor needs a and b with 2 ≤ a < b ≤ 60 and a common factor other than 1",
             QuestionForms.CommonMultiple when !(a is int p && b is int q && CommonFactors.Supports(form, p, q)) =>
                 "a fixed least common multiple needs a and b with 2 ≤ a < b ≤ 12",
+            QuestionForms.LengthUnit when !(a is int p && b is int q && c is int r && LengthUnits.Supports(p, q, r)) =>
+                "a fixed question on units of length needs units b and c of 1, 10, 100, 1000, or 1000000 millimetres, 10, 100, or 1000 apart, and a length a that is whole in both, from 2 to 1000 in the larger",
             QuestionForms.PlaceValue when !(a is int p && b is int q && PlaceValue.Supports(p, q) && c == PlaceValue.Digit(p, q)) =>
                 "a fixed place value question needs a place b of 10, 100, or 1000, a number a from b to 9999 whose digit in that place is not 0 and stands once in it, and that digit as c",
             QuestionForms.Round when !(a is int p && b is int q && Rounding.Supports(p, q)) =>

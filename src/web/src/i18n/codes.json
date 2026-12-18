@@ -250,7 +250,12 @@
     "place.digit",
     "place.shifted",
     "place.tail",
-    "place.generic"
+    "place.generic",
+    "length.correct",
+    "length.same",
+    "length.wrongWay",
+    "length.factor",
+    "length.generic"
   ],
   "status": [
     "correct",
@@ -445,6 +450,11 @@
     "explain.roundingLine.halfUp",
     "explain.placeTable.columns",
     "explain.placeTable.column",
-    "explain.placeTable.worth"
+    "explain.placeTable.worth",
+    "explain.unitLadder.find",
+    "explain.unitLadder.down",
+    "explain.unitLadder.up",
+    "explain.unitLadder.times",
+    "explain.unitLadder.divided"
   ]
 }

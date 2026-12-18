@@ -818,6 +818,22 @@
     {
       "code": "place.generic",
       "validator": "place-value-answer"
+    },
+    {
+      "code": "length.same",
+      "validator": "length-unit-answer"
+    },
+    {
+      "code": "length.wrongWay",
+      "validator": "length-unit-answer"
+    },
+    {
+      "code": "length.factor",
+      "validator": "length-unit-answer"
+    },
+    {
+      "code": "length.generic",
+      "validator": "length-unit-answer"
     }
   ]
 }

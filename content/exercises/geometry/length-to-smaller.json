@@ -1,0 +1,48 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "geometry.length-units.length-to-smaller",
+  "version": 1,
+  "skill": "geometry.length-units",
+  "source": "generated",
+  "validator": {
+    "name": "length-unit-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "length-unit",
+    "version": 1,
+    "parameters": {
+      "direction": {
+        "min": 0,
+        "max": 0
+      },
+      "large": {
+        "min": 1,
+        "max": 3
+      },
+      "small": {
+        "min": 0,
+        "max": 2
+      },
+      "amount": {
+        "min": 2,
+        "max": 20
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "unit-ladder"
+    ],
+    "explanation": [
+      "unit-ladder"
+    ]
+  },
+  "misconceptionCodes": [
+    "length.same",
+    "length.wrongWay",
+    "length.factor",
+    "length.generic"
+  ]
+}

@@ -125,4 +125,9 @@ curl -fsS "http://127.0.0.1:$port/api/visuals/round?a=347&b=10" | grep -q '"x":3
 curl -fsS "http://127.0.0.1:$port/api/lessons/place-value" | grep -q '"id":"place-value"' || { echo "the place-value lesson did not resolve"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/instances/numbers.place-value.place-four-digit/1/5214/answer" | grep -q '"value":60' || { echo "the place value practice did not answer 60"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/visuals/place-value?a=347&b=10" | grep -q '"x":40' || { echo "the place value working did not resolve"; exit 1; }
+
+# specs/028: the package carries the lesson on units of length, its practice, and its working.
+curl -fsS "http://127.0.0.1:$port/api/lessons/length-units" | grep -q '"id":"length-units"' || { echo "the length-units lesson did not resolve"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/instances/geometry.length-units.length-both-ways/1/603/answer" | grep -q '"value":7000' || { echo "the length practice did not answer 7000"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/visuals/length-unit?a=3&b=1000&c=10" | grep -q '"x":300' || { echo "the length working did not resolve"; exit 1; }
 echo "published service resolved content outside the checkout: ok"

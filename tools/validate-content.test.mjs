@@ -1989,3 +1989,45 @@ test("rejects place value questions that are not such questions", async (t) => {
     expectFailure(f.run(), pattern);
   }
 });
+
+// specs/028: units of length.
+async function addLength(f, file, mutate = (d) => d) {
+  const skill = "geometry.length-units";
+  await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Lengdeenheter.", en: "Units of length." } }] });
+  await f.definition(file, mutate(await json(`content/exercises/geometry/${file}.json`)));
+}
+
+test("accepts each family of units of length, generated and fixed", async (t) => {
+  const cases = [
+    ["length-to-smaller", (d) => d],
+    ["length-to-larger", (d) => d],
+    ["length-both-ways", (d) => d],
+    ["length-to-smaller", fixedAs({ a: 3, b: 1000, c: 10 }, 300)],
+    ["length-to-larger", fixedAs({ a: 400, b: 10, c: 1000 }, 4)],
+    ["length-both-ways", fixedAs({ a: 1000, b: 1000000, c: 1000 }, 1000000)], // the largest
+  ];
+  for (const [file, mutate] of cases) {
+    const f = await fixture(t);
+    await addLength(f, file, mutate);
+    expectPass(f.run());
+  }
+});
+
+test("rejects questions on units of length that are not such questions", async (t) => {
+  const cases = [
+    ["length-to-larger", fixedAs({ a: 450, b: 10, c: 1000 }, 4), /a question on units of length needs units b and c .* but a is 450, b is 10, and c is 1000/],
+    ["length-to-smaller", fixedAs({ a: 3, b: 1000000, c: 10 }, 300000), /but a is 3, b is 1000000, and c is 10/],
+    ["length-to-smaller", fixedAs({ a: 3, b: 1000, c: 5 }, 600), /but a is 3, b is 1000, and c is 5/],
+    ["length-to-smaller", fixedAs({ a: 3, b: 1000 }, 300), /needs c as an integer/],
+    ["length-to-smaller", fixedAs({ a: 1, b: 1000, c: 10 }, 100), /but a is 1, b is 1000, and c is 10/], // the fact the help states (PR 109 review)
+    ["length-to-smaller", withParameters({ large: { min: 1, max: 1000000000 } }), /large/], // reported, not walked (PR 109 review)
+    ["length-both-ways", withParameters({ amount: { min: 2, max: 1000 } }), /13986 questions on units of length, more than the 4500/],
+    ["length-to-smaller", withParameters({ large: { min: 4, max: 5 } }), /no direction within .* give two units of length/],
+    ["length-to-smaller", withParameters({ amount: { min: 1, max: 1001 } }), /amount/],
+  ];
+  for (const [file, mutate, pattern] of cases) {
+    const f = await fixture(t);
+    await addLength(f, file, mutate);
+    expectFailure(f.run(), pattern);
+  }
+});

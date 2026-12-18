@@ -304,6 +304,16 @@
   .mkx-place__marked { background: var(--ds-color-accent-surface-active, rgba(0, 120, 120, 0.2)); border-inline: 3px solid var(--ds-color-accent-border-strong, currentColor) !important; }
   .mkx-place__worth { font-weight: 700; }
   .mkx-place__question { margin: 0; font-size: 1.125rem; }
+  /* specs/028: the ladder of units, km at the top. Each unit steps in from the one above; the marked units have a thick
+     border, which survives forced colors, and the steps on the way between them are bold. */
+  .mkx-ladder__steps { list-style: none; margin: 0 auto; padding: 0; max-width: 18rem; }
+  .mkx-ladder__steps li { display: flex; align-items: center; gap: 0.5rem; margin-block: 0.2rem; }
+  .mkx-ladder__unit { min-inline-size: 3rem; padding: 0.2rem 0.5rem; border: 1px solid var(--ds-color-neutral-border-default, #999); border-block-end-width: 3px; text-align: center; font-weight: 600; font-size: 1.125rem; }
+  .mkx-ladder__marked { border: 3px solid var(--ds-color-accent-border-strong, currentColor); background: var(--ds-color-accent-surface-active, rgba(0, 120, 120, 0.2)); }
+  .mkx-ladder__edge { font-size: 0.875rem; color: var(--ds-color-neutral-text-subtle, #555); white-space: nowrap; }
+  .mkx-ladder__path .mkx-ladder__edge { font-weight: 700; color: inherit; }
+  .mkx-ladder__working { margin: 0.75rem 0 0; text-align: center; font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+  .mkx-ladder__question { margin: 0; font-size: 1.125rem; }
   .mkx-line__hop { fill: none; stroke: var(--ds-color-accent-border-strong); stroke-width: 2; }
   .mkx-line__start, .mkx-line__arrow { fill: var(--ds-color-accent-base-default); }
   .mkx-line__end { fill: var(--ds-color-neutral-background-default, #fff); stroke: var(--ds-color-accent-border-strong); stroke-width: 2.5; }

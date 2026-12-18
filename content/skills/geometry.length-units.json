@@ -1,0 +1,38 @@
+{
+  "$schema": "../../schemas/skill.schema.json",
+  "schemaVersion": "0.1",
+  "id": "geometry.length-units",
+  "name": {
+    "nb": "Lengdeenheter",
+    "en": "Units of length"
+  },
+  "prerequisites": [
+    "numbers.place-value"
+  ],
+  "ladder": [
+    {
+      "definition": "geometry.length-units.length-to-smaller",
+      "version": 1,
+      "description": {
+        "nb": "Gjør om til en mindre enhet: mm, cm, dm og m.",
+        "en": "Change to a smaller unit: mm, cm, dm, and m."
+      }
+    },
+    {
+      "definition": "geometry.length-units.length-to-larger",
+      "version": 1,
+      "description": {
+        "nb": "Gjør om til en større enhet: mm, cm, dm og m.",
+        "en": "Change to a larger unit: mm, cm, dm, and m."
+      }
+    },
+    {
+      "definition": "geometry.length-units.length-both-ways",
+      "version": 1,
+      "description": {
+        "nb": "Gjør om begge veier, også mellom km og m.",
+        "en": "Change both ways, also between km and m."
+      }
+    }
+  ]
+}
