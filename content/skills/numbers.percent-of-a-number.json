@@ -1,0 +1,31 @@
+{
+  "$schema": "../../schemas/skill.schema.json",
+  "schemaVersion": "0.1",
+  "id": "numbers.percent-of-a-number",
+  "name": {
+    "nb": "Prosent av et tall",
+    "en": "Percent of a number"
+  },
+  "prerequisites": [
+    "numbers.fraction-of-a-number",
+    "numbers.percent"
+  ],
+  "ladder": [
+    {
+      "definition": "numbers.percent-of-a-number.one-part",
+      "version": 1,
+      "description": {
+        "nb": "Finn en prosent som er én del, som 25 % av 80.",
+        "en": "Find a percentage that is one part, such as 25% of 80."
+      }
+    },
+    {
+      "definition": "numbers.percent-of-a-number.several-parts",
+      "version": 1,
+      "description": {
+        "nb": "Finn en prosent som er flere deler, som 75 % av 80.",
+        "en": "Find a percentage that is several parts, such as 75% of 80."
+      }
+    }
+  ]
+}

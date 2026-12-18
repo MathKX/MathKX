@@ -8,7 +8,7 @@ import { translate, type Lang } from "../../i18n";
 import { FractionText, Stacked } from "./Fraction";
 import { FractionBar, FractionLine, describeBar, describeFractionLine } from "./FractionFigures";
 
-function Failed({ lang, onRetry }: { lang: Lang; onRetry(): void }) {
+export function Failed({ lang, onRetry }: { lang: Lang; onRetry(): void }) {
   return (
     <div className="mkx-placeholder" role="alert" data-testid="visual-failed">
       <Paragraph>{translate(lang, "lesson.visualFailed")}</Paragraph>
@@ -20,7 +20,7 @@ function Failed({ lang, onRetry }: { lang: Lang; onRetry(): void }) {
 }
 
 /** The sentence under the figure, announced once the learner has changed something. */
-function Sentence({ text, announced, lang }: { text: string; announced: boolean; lang: Lang }) {
+export function Sentence({ text, announced, lang }: { text: string; announced: boolean; lang: Lang }) {
   return (
     <figcaption>
       <Paragraph aria-live={announced ? "polite" : undefined} data-testid="fraction-sentence">

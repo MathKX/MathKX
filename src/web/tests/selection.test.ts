@@ -40,6 +40,12 @@ describe("pairKey", () => {
     expect(choose({ seed: "1", form: "fraction-sum", a: 2, b: 1, c: 5 }, recent, sums)).toEqual({ kind: "chosen", seed: "2", a: 2, b: 2 });
   });
 
+  it("keeps the order for a percentage of a number, which is not the same question reversed (specs/017)", () => {
+    expect(pairKey(40, 60, undefined, undefined, "percent-of")).not.toBe(pairKey(60, 40, undefined, undefined, "percent-of"));
+    expect(pairKey(2, 5, undefined, undefined, "fraction-percent")).not.toBe(pairKey(1, 2, undefined, undefined, "fraction-percent"));
+    expect(pairKey(3, 4, 12, undefined, "fraction-of")).not.toBe(pairKey(3, 4, 16, undefined, "fraction-of"));
+  });
+
   it("ignores the order of the two numbers", () => {
     expect(pairKey(3, 7)).toBe(pairKey(7, 3));
     expect(pairKey(3, 7)).not.toBe(pairKey(3, 6));

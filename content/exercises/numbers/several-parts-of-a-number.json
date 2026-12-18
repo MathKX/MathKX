@@ -1,0 +1,46 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.fraction-of-a-number.several-parts",
+  "version": 1,
+  "skill": "numbers.fraction-of-a-number",
+  "source": "generated",
+  "validator": {
+    "name": "fraction-of-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "fraction-of",
+    "version": 1,
+    "parameters": {
+      "coloured": {
+        "min": 2,
+        "max": 7
+      },
+      "parts": {
+        "min": 3,
+        "max": 8
+      },
+      "each": {
+        "min": 2,
+        "max": 6
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "part-bar"
+    ],
+    "explanation": [
+      "part-bar"
+    ]
+  },
+  "misconceptionCodes": [
+    "share.onePart",
+    "share.rest",
+    "share.notShared",
+    "share.subtracted",
+    "share.offByOne",
+    "share.generic"
+  ]
+}

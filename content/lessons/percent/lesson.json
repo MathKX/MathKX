@@ -1,0 +1,35 @@
+{
+  "$schema": "../../../schemas/lesson.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "percent",
+  "version": 1,
+  "status": "draft",
+  "skills": [
+    "numbers.percent"
+  ],
+  "prerequisites": [
+    "numbers.equal-fractions"
+  ],
+  "relatedLessons": [
+    "equal-fractions",
+    "percent-of-a-number"
+  ],
+  "practice": [
+    {
+      "definition": "numbers.percent.read-a-grid",
+      "version": 1
+    },
+    {
+      "definition": "numbers.percent.fraction-as-percent",
+      "version": 1
+    }
+  ],
+  "visuals": [
+    "percent-explorer",
+    "fraction-percent"
+  ],
+  "translations": {
+    "nb": "nb.md",
+    "en": "en.md"
+  }
+}

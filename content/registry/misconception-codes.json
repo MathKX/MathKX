@@ -270,6 +270,94 @@
     {
       "code": "fdiff.generic",
       "validator": "fraction-difference-answer"
+    },
+    {
+      "code": "share.onePart",
+      "validator": "fraction-of-answer"
+    },
+    {
+      "code": "share.rest",
+      "validator": "fraction-of-answer"
+    },
+    {
+      "code": "share.notShared",
+      "validator": "fraction-of-answer"
+    },
+    {
+      "code": "share.subtracted",
+      "validator": "fraction-of-answer"
+    },
+    {
+      "code": "share.offByOne",
+      "validator": "fraction-of-answer"
+    },
+    {
+      "code": "share.generic",
+      "validator": "fraction-of-answer"
+    },
+    {
+      "code": "grid.rest",
+      "validator": "hundred-grid-answer"
+    },
+    {
+      "code": "grid.rows",
+      "validator": "hundred-grid-answer"
+    },
+    {
+      "code": "grid.offByOne",
+      "validator": "hundred-grid-answer"
+    },
+    {
+      "code": "grid.generic",
+      "validator": "hundred-grid-answer"
+    },
+    {
+      "code": "convert.onePart",
+      "validator": "fraction-percent-answer"
+    },
+    {
+      "code": "convert.rest",
+      "validator": "fraction-percent-answer"
+    },
+    {
+      "code": "convert.number",
+      "validator": "fraction-percent-answer"
+    },
+    {
+      "code": "convert.tenths",
+      "validator": "fraction-percent-answer"
+    },
+    {
+      "code": "convert.generic",
+      "validator": "fraction-percent-answer"
+    },
+    {
+      "code": "percent.percentage",
+      "validator": "percent-of-answer"
+    },
+    {
+      "code": "percent.onePart",
+      "validator": "percent-of-answer"
+    },
+    {
+      "code": "percent.rest",
+      "validator": "percent-of-answer"
+    },
+    {
+      "code": "percent.divided",
+      "validator": "percent-of-answer"
+    },
+    {
+      "code": "percent.subtracted",
+      "validator": "percent-of-answer"
+    },
+    {
+      "code": "percent.offByOne",
+      "validator": "percent-of-answer"
+    },
+    {
+      "code": "percent.generic",
+      "validator": "percent-of-answer"
     }
   ]
 }

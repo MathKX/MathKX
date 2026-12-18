@@ -20,6 +20,8 @@ type Token =
 const OPS: Record<string, string> = {
   "+": "+", "-": "−", "−": "−", "=": "=", "×": "×", "*": "·", "·": "·", "<": "<", ">": ">",
   "≤": "≤", "≥": "≥", "≠": "≠", "?": "?", "□": "□", "(": "(", ")": ")", "[": "[", "]": "]", ",": ",", "→": "→",
+  // Norwegian writes 12 : 4 and English 12 ÷ 4 (specs/017 FR-009); normalize takes them for the same sign.
+  ":": ":", "÷": "÷", "%": "%",
 };
 const COMMANDS: Record<string, { t: "mi" | "mo"; v: string }> = {
   Delta: { t: "mi", v: "Δ" }, cdot: { t: "mo", v: "·" }, le: { t: "mo", v: "≤" }, ge: { t: "mo", v: "≥" },
@@ -128,7 +130,7 @@ export function normalize(src: string): { ok: true; value: string } | { ok: fals
       case "sub": return `${txt(n.b)}_${grp(n.e)}`;
       case "frac": return `\\frac{${txt(n.n)}}{${txt(n.d)}}`;
       case "prime": return `${txt(n.b)}′`;
-      default: return n.v;
+      default: return n.v === ":" ? "÷" : n.v;
     }
   };
   return { ok: true, value: txt(r.tree) };

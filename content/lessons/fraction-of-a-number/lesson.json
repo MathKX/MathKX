@@ -1,0 +1,34 @@
+{
+  "$schema": "../../../schemas/lesson.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "fraction-of-a-number",
+  "version": 1,
+  "status": "draft",
+  "skills": [
+    "numbers.fraction-of-a-number"
+  ],
+  "prerequisites": [
+    "numbers.fractions"
+  ],
+  "relatedLessons": [
+    "fractions",
+    "percent-of-a-number"
+  ],
+  "practice": [
+    {
+      "definition": "numbers.fraction-of-a-number.one-part",
+      "version": 1
+    },
+    {
+      "definition": "numbers.fraction-of-a-number.several-parts",
+      "version": 1
+    }
+  ],
+  "visuals": [
+    "fraction-of"
+  ],
+  "translations": {
+    "nb": "nb.md",
+    "en": "en.md"
+  }
+}

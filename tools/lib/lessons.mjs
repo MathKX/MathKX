@@ -248,6 +248,11 @@ function checkVisual(d, { error, data, registries }) {
     error(`equal-fractions-explorer needs a fraction between 0 and 1 with at most 6 parts, but a/b is ${values.a}/${values.b}`, { ...at, field });
   }
 
+  // Every step of 10 % must be a whole number the questions use, as the service's PercentBarExplorer.Supports requires (specs/017).
+  if (type === "percent-bar-explorer" && Number.isInteger(values.whole) && values.whole % 10 !== 0) {
+    error(`percent-bar-explorer needs a whole number that ten equal parts make, but 10 % of ${values.whole} is ${values.whole}/10`, { ...at, field });
+  }
+
   if (component.representation) {
     const representation = registries.representations.get(component.representation)?.entry;
     if (!representation) return; // reported by the registry check

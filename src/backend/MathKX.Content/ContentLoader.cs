@@ -309,7 +309,7 @@ public static class ContentLoader
         }
     }
 
-    /// <summary>What a fixed fraction prompt lacks, or null: for another form too.</summary>
+    /// <summary>What a fixed fraction or percent prompt lacks, or null: for another form too.</summary>
     private static string? FractionProblem(string form, IReadOnlyDictionary<string, int> prompt)
     {
         // The question is a figure, or has one as its help, whether or not the definition lists a representation.
@@ -326,6 +326,14 @@ public static class ContentLoader
                 "a fixed a/c + b/c needs integers a, b, and c with a and b at least 1, a + b at most c, and c from 2 to 12",
             QuestionForms.FractionDifference when !(b >= 1 && a > b && c >= a && Drawn(c)) =>
                 "a fixed a/c − b/c needs integers a, b, and c with b at least 1, a greater than b, and c at least a and from 2 to 12",
+            QuestionForms.FractionOf when !(a >= 1 && b > a && Drawn(b) && c is int whole && PartSize.Supports(whole, b!.Value)) =>
+                "a fixed a/b of c needs integers a, b, and c with a at least 1, b greater than a and from 2 to 12, and c equal to b parts of 2 to 20",
+            QuestionForms.HundredGrid when !(a is >= 1 and < PercentParts.Whole && b == PercentParts.Whole) =>
+                "a fixed grid needs integers a and b with a from 1 to 99 and b 100",
+            QuestionForms.FractionPercent when !(a >= 1 && b > a && PercentParts.Supports(b!.Value)) =>
+                "a fixed a/b = ? % needs integers a and b with a at least 1, and b greater than a and one of 2, 4, 5, and 10",
+            QuestionForms.PercentOf when !(a is >= 1 and < PercentParts.Whole && b is int of && PercentParts.Supports(PercentParts.Of(a!.Value).Parts) && PartSize.Supports(of, PercentParts.Of(a!.Value).Parts)) =>
+                "a fixed a % of b needs integers a and b with a one of 10, 20, 25, 30, 40, 50, 60, 70, 75, 80, and 90, and b cut by it into parts of 2 to 20",
             _ => null,
         };
     }

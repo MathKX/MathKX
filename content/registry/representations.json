@@ -335,6 +335,72 @@
           "max": 12
         }
       }
+    },
+    {
+      "name": "part-bar",
+      "role": [
+        "help",
+        "explanation"
+      ],
+      "forms": [
+        "fraction-of"
+      ],
+      "reads": [
+        "a",
+        "b",
+        "c"
+      ],
+      "supports": {
+        "parts": {
+          "min": 2,
+          "max": 12
+        },
+        "each": {
+          "min": 2,
+          "max": 20
+        }
+      }
+    },
+    {
+      "name": "hundred-grid",
+      "role": [
+        "help",
+        "explanation"
+      ],
+      "forms": [
+        "hundred-grid"
+      ],
+      "reads": [
+        "a",
+        "b"
+      ],
+      "supports": {
+        "coloured": {
+          "min": 1,
+          "max": 99
+        }
+      }
+    },
+    {
+      "name": "percent-bar",
+      "role": [
+        "help",
+        "explanation"
+      ],
+      "forms": [
+        "fraction-percent",
+        "percent-of"
+      ],
+      "reads": [
+        "a",
+        "b"
+      ],
+      "supports": {
+        "parts": {
+          "min": 2,
+          "max": 10
+        }
+      }
     }
   ]
 }

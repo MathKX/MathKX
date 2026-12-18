@@ -1315,6 +1315,82 @@ test("checks a fraction visual with all its numbers (specs/016)", async (t) => {
   assert.doesNotMatch(result.output, /type="fraction-difference"/);
 });
 
+// ---------------------------------------------------------------------------------------------
+// A part of a whole, and percent (specs/017)
+
+const SHARES = {
+  of: ["numbers.fraction-of-a-number", "several-parts", "several-parts-of-a-number"],
+  grid: ["numbers.percent", "read-a-grid", "read-a-grid"],
+  convert: ["numbers.percent", "fraction-as-percent", "fraction-as-percent"],
+  percent: ["numbers.percent-of-a-number", "several-parts", "several-parts-percent"],
+};
+
+async function addShare(f, family, mutate = (d) => d) {
+  const [skill, name, file] = SHARES[family];
+  await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${name}`, version: 1, description: { nb: "Del.", en: "A part." } }] });
+  await f.definition(file, mutate(await json(`content/exercises/numbers/${file}.json`)));
+}
+
+test("accepts each kind of question about a part of a whole, generated and fixed", async (t) => {
+  const fixed = { of: [{ a: 3, b: 4, c: 12 }, 9], grid: [{ a: 34, b: 100 }, 34], convert: [{ a: 3, b: 4 }, 75], percent: [{ a: 75, b: 80 }, 60] };
+  for (const family of Object.keys(SHARES)) {
+    for (const mutate of [(d) => d, fixedAs(...fixed[family])]) {
+      const f = await fixture(t);
+      await addShare(f, family, mutate);
+      expectPass(f.run());
+    }
+  }
+});
+
+test("rejects bounds that admit no part of a whole", async (t) => {
+  const cases = [
+    ["of", { coloured: { min: 4, max: 9 }, parts: { min: 2, max: 4 }, each: { min: 2, max: 3 } }, /no number of coloured parts within 4–9 is at least 1 and less than a number of parts within 2–4/],
+    ["convert", { coloured: { min: 1, max: 9 }, parts: { min: 6, max: 9 } }, /less than 2, 4, 5, or 10 parts within 6–9/],
+    ["percent", { coloured: { min: 2, max: 2 }, parts: { min: 2, max: 4 }, each: { min: 2, max: 3 } }, /no number of coloured parts within 2–2 makes a fraction in lowest terms/],
+    ["grid", { coloured: { min: 1, max: 100 } }, /outside the generator's domain 1–99/],
+  ];
+  for (const [family, parameters, pattern] of cases) {
+    const f = await fixture(t);
+    await addShare(f, family, withParameters(parameters));
+    expectFailure(f.run(), pattern);
+  }
+});
+
+test("rejects a fixed part of a whole that no figure draws", async (t) => {
+  const cases = [
+    ["of", { a: 4, b: 4, c: 12 }, 12, /a\/b of c needs a from 1 to b − 1, but a is 4 and b is 4/],
+    ["of", { a: 1, b: 4 }, 3, /a\/b of c needs c as an integer/],
+    ["of", { a: 1, b: 4, c: 13 }, 3, /one part must be a whole number within 2–20, but 13 in 4 equal parts gives 13\/4/],
+    ["of", { a: 1, b: 13, c: 26 }, 2, /a fraction needs 2–12 parts, but has 13/],
+    ["grid", { a: 5, b: 10 }, 5, /a grid needs a from 1 to 99 and b 100, but a is 5 and b is 10/],
+    ["convert", { a: 1, b: 3 }, 33, /a\/b = \? % needs b to be 2, 4, 5, or 10, but b is 3/],
+    ["percent", { a: 15, b: 80 }, 12, /a % of b needs a to be 10, 20, 25, 30, 40, 50, 60, 70, 75, 80, or 90, but a is 15/],
+    ["percent", { a: 25, b: 30 }, 7, /one part must be a whole number within 2–20, but 30 in 4 equal parts gives 30\/4/],
+  ];
+  for (const [family, prompt, answer, pattern] of cases) {
+    const f = await fixture(t);
+    await addShare(f, family, fixedAs(prompt, answer));
+    expectFailure(f.run(), pattern);
+  }
+});
+
+test("checks a percent visual with all its numbers, and takes both division signs for one (specs/017)", async (t) => {
+  const visuals = (types) => types.map((v) => `\n:::visual{type="${v}"}\n:::\n`).join("");
+  const write = async (f, types, nb, en) => {
+    await f.pilot();
+    await f.lesson("my-lesson", {
+      json: { visuals: ["ten-frame-explorer", "make-ten", ...types.map((v) => v.split('"')[0])] },
+      nb: `${NB}\n$$${nb}$$\n${visuals(types)}`,
+      en: `${EN}\n$$${en}$$\n${visuals(types)}`,
+    });
+    return f.run();
+  };
+  expectPass(await write(await fixture(t), ['fraction-of" a="2" b="5" c="20', 'percent-of" a="60" b="30', 'percent-bar-explorer" whole="40'], "100 % : 4 = 25 %", "100% ÷ 4 = 25%"));
+  expectFailure(await write(await fixture(t), ['fraction-of" a="2" b="5" c="21'], "12 : 4", "12 ÷ 4"), /one part must be a whole number within 2–20, but 21 in 5 equal parts/);
+  expectFailure(await write(await fixture(t), ['percent-bar-explorer" whole="45'], "12 : 4", "12 ÷ 4"), /percent-bar-explorer needs a whole number that ten equal parts make, but 10 % of 45 is 45\/10/);
+  expectFailure(await write(await fixture(t), ['percent-explorer" coloured="25'], "12 : 4", "12 ÷ 3"), /expression 12÷3 has no counterpart in /);
+});
+
 test("dispatches a check file to the self-check schema and reports its violations with the path", async (t) => {
   const cases = [
     ["a missing title.en", (c) => ({ ...c, title: { nb: c.title.nb } }), /must have required property 'en'/],

@@ -100,10 +100,31 @@ public static class StepModels
         "explain.fractionParts.remove",
         "explain.fractionParts.solvedSum",
         "explain.fractionParts.solvedDifference",
+        "explain.partBar.show",
+        "explain.partBar.divide",
+        "explain.partBar.one",
+        "explain.partBar.solvedOne",
+        "explain.partBar.solvedMany",
+        "explain.hundredGrid.show",
+        "explain.hundredGrid.rows",
+        "explain.hundredGrid.rowsAndSquares",
+        "explain.hundredGrid.squares",
+        "explain.hundredGrid.solved",
+        "explain.toPercent.show",
+        "explain.toPercent.divide",
+        "explain.toPercent.one",
+        "explain.toPercent.solvedOne",
+        "explain.toPercent.solvedMany",
+        "explain.percentOf.show",
+        "explain.percentOf.parts",
+        "explain.percentOf.divide",
+        "explain.percentOf.one",
+        "explain.percentOf.solvedOne",
+        "explain.percentOf.solvedMany",
     ];
 
     /// <summary>The representations that read a third number without a fourth: one of them alone would explain another question.</summary>
-    private static readonly HashSet<string> ReadThird = new(StringComparer.Ordinal) { "balance-two-step", "fraction-cut", "fraction-parts" };
+    private static readonly HashSet<string> ReadThird = new(StringComparer.Ordinal) { "balance-two-step", "fraction-cut", "fraction-parts", "part-bar" };
 
     public static bool TryParseKind(string? text, out StepKind kind)
     {
@@ -173,6 +194,10 @@ public static class StepModels
             ("fraction-cut", _) when c is int parts && Proper(a, b) && FractionFigure.Supports(parts) && b != parts && (b % parts == 0 || parts % b == 0) && a * parts % b == 0 => FractionCut(a, b, parts),
             ("fraction-parts", _) when form == QuestionForms.FractionSum && c is int parts && FractionFigure.Supports(parts) && a >= 1 && b >= 1 && a <= parts - b => FractionParts(a, b, parts, difference: false),
             ("fraction-parts", _) when form == QuestionForms.FractionDifference && c is int parts && FractionFigure.Supports(parts) && b >= 1 && a > b && a <= parts => FractionParts(a, b, parts, difference: true),
+            ("part-bar", _) when c is int whole && Proper(a, b) && PartSize.Supports(whole, b) => PartBar(a, b, whole),
+            ("hundred-grid", _) when b == PercentParts.Whole && a >= 1 && a < b => HundredGrid(a),
+            ("percent-bar", _) when form == QuestionForms.FractionPercent && Proper(a, b) && PercentParts.Supports(b) => ToPercent(a, b),
+            ("percent-bar", _) when form == QuestionForms.PercentOf && PercentOfSupports(a, b) => PercentOf(a, b),
             _ => throw new UnsupportedStepsException(representation, kind),
         };
 
@@ -399,6 +424,90 @@ public static class StepModels
             new(false, Bar(0, 0), new StepText("explain.fractionParts.show", V(("a", a), ("c", c)))),
             new(false, changed, new StepText(difference ? "explain.fractionParts.remove" : "explain.fractionParts.add", V(("b", b), ("c", c)))),
             new(true, solved, new StepText(difference ? "explain.fractionParts.solvedDifference" : "explain.fractionParts.solvedSum", V(("a", a), ("b", b), ("c", c), ("x", x)))),
+        ];
+    }
+
+    /// <summary>
+    /// <c>a/b</c> of <c>whole</c> on a bar that stands for the whole number (specs/017 FR-006): the bar, then what one part
+    /// is, then the parts asked for. When one part is the answer, the middle step asks for the division and leaves its
+    /// result to the last step.
+    /// </summary>
+    private static List<Raw> PartBar(int a, int b, int whole)
+    {
+        var each = whole / b;
+        var x = a * each;
+        Dictionary<string, object> Bar() => V(("parts", b), ("coloured", a), ("whole", whole));
+        var (one, solved) = (Bar(), Bar());
+        one["each"] = solved["each"] = each;
+        solved["x"] = x;
+        return
+        [
+            new(false, Bar(), new StepText("explain.partBar.show", V(("a", a), ("b", b), ("c", whole)))),
+            a == 1
+                ? new(false, Bar(), new StepText("explain.partBar.divide", V(("b", b), ("c", whole))))
+                : new(false, one, new StepText("explain.partBar.one", V(("b", b), ("c", whole), ("each", each)))),
+            new(true, solved, new StepText(a == 1 ? "explain.partBar.solvedOne" : "explain.partBar.solvedMany", V(("a", a), ("b", b), ("c", whole), ("each", each), ("x", x)))),
+        ];
+    }
+
+    /// <summary>
+    /// <c>a</c> of 100 squares (specs/017 FR-006): what one square is, then how to count them, with the full rows marked,
+    /// then the percentage. No step before the last says how many squares or rows are coloured.
+    /// </summary>
+    private static List<Raw> HundredGrid(int a)
+    {
+        var count = a < 10 ? "squares" : a % 10 == 0 ? "rows" : "rowsAndSquares";
+        return
+        [
+            new(false, V(("coloured", a), ("mark", "none")), new StepText("explain.hundredGrid.show", V())),
+            new(false, V(("coloured", a), ("mark", a < 10 ? "none" : "rows")), new StepText($"explain.hundredGrid.{count}", V())),
+            new(true, V(("coloured", a), ("mark", "none"), ("x", a)), new StepText("explain.hundredGrid.solved", V(("x", a)))),
+        ];
+    }
+
+    /// <summary><c>a/b = ? %</c> on a bar that is 100 % (specs/017 FR-006), step by step as for <see cref="PartBar"/>.</summary>
+    private static List<Raw> ToPercent(int a, int b)
+    {
+        var each = PercentParts.Whole / b;
+        var x = a * each;
+        Dictionary<string, object> Bar() => V(("parts", b), ("coloured", a));
+        var (one, solved) = (Bar(), Bar());
+        one["percent"] = solved["percent"] = each;
+        solved["x"] = x;
+        return
+        [
+            new(false, Bar(), new StepText("explain.toPercent.show", V(("a", a), ("b", b)))),
+            a == 1
+                ? new(false, Bar(), new StepText("explain.toPercent.divide", V(("b", b))))
+                : new(false, one, new StepText("explain.toPercent.one", V(("b", b), ("each", each)))),
+            new(true, solved, new StepText(a == 1 ? "explain.toPercent.solvedOne" : "explain.toPercent.solvedMany", V(("a", a), ("b", b), ("each", each), ("x", x)))),
+        ];
+    }
+
+    private static bool PercentOfSupports(int percent, int whole) =>
+        percent is >= 1 and < PercentParts.Whole && PercentParts.Of(percent).Parts is var parts && PercentParts.Supports(parts) && PartSize.Supports(whole, parts);
+
+    /// <summary>
+    /// <c>percent %</c> of <c>whole</c> on one bar with both scales (specs/017 FR-006): the whole is 100 %, then the bar is
+    /// cut into the fewest parts that show the percentage, then as for <see cref="PartBar"/>.
+    /// </summary>
+    private static List<Raw> PercentOf(int percent, int whole)
+    {
+        var (coloured, parts) = PercentParts.Of(percent);
+        var (eachPercent, each) = (PercentParts.Whole / parts, whole / parts);
+        var x = coloured * each;
+        Dictionary<string, object> Bar() => V(("parts", parts), ("coloured", coloured), ("whole", whole), ("percent", eachPercent));
+        var (one, solved) = (Bar(), Bar());
+        one["each"] = solved["each"] = each;
+        solved["x"] = x;
+        return
+        [
+            new(false, V(("parts", 1), ("coloured", 0), ("whole", whole)), new StepText("explain.percentOf.show", V(("b", whole)))),
+            new(false, Bar(), new StepText("explain.percentOf.parts", V(("a", percent), ("parts", parts), ("part", eachPercent)))),
+            coloured == 1
+                ? new(false, Bar(), new StepText("explain.percentOf.divide", V(("b", whole), ("parts", parts))))
+                : new(false, one, new StepText("explain.percentOf.one", V(("b", whole), ("parts", parts), ("each", each)))),
+            new(true, solved, new StepText(coloured == 1 ? "explain.percentOf.solvedOne" : "explain.percentOf.solvedMany", V(("a", percent), ("b", whole), ("parts", parts), ("coloured", coloured), ("each", each), ("x", x)))),
         ];
     }
 

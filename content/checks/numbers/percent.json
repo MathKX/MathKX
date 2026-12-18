@@ -1,0 +1,15 @@
+{
+  "$schema": "../../../schemas/self-check.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.percent.check",
+  "version": 1,
+  "skill": "numbers.percent",
+  "title": { "nb": "Hva er prosent?", "en": "What is percent?" },
+  "scope": { "nb": "Lese prosent i et rutenett og skrive en brøk som prosent", "en": "Reading a percentage on a grid and writing a fraction as a percentage" },
+  "questions": [
+    { "definition": "numbers.percent.read-a-grid", "version": 1, "seed": "6" },
+    { "definition": "numbers.percent.read-a-grid", "version": 1, "seed": "5" },
+    { "definition": "numbers.percent.fraction-as-percent", "version": 1, "seed": "13" },
+    { "definition": "numbers.percent.fraction-as-percent", "version": 1, "seed": "15" }
+  ]
+}

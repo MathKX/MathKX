@@ -1,0 +1,30 @@
+{
+  "$schema": "../../schemas/skill.schema.json",
+  "schemaVersion": "0.1",
+  "id": "numbers.fraction-of-a-number",
+  "name": {
+    "nb": "Brøkdel av et tall",
+    "en": "A fraction of a number"
+  },
+  "prerequisites": [
+    "numbers.fractions"
+  ],
+  "ladder": [
+    {
+      "definition": "numbers.fraction-of-a-number.one-part",
+      "version": 1,
+      "description": {
+        "nb": "Finn én del, som 1/4 av 12.",
+        "en": "Find one part, such as 1/4 of 12."
+      }
+    },
+    {
+      "definition": "numbers.fraction-of-a-number.several-parts",
+      "version": 1,
+      "description": {
+        "nb": "Finn flere deler, som 3/4 av 12.",
+        "en": "Find several parts, such as 3/4 of 12."
+      }
+    }
+  ]
+}

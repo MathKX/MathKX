@@ -146,6 +146,15 @@ public sealed record EqualFractionStateDto(int Pieces, int Numerator, int Denomi
 /// <summary>The equal-fractions explorer for <c>a/b</c> (specs/016 FR-006): every cut it can draw, from none.</summary>
 public sealed record EqualFractionsExplorerDto(string Type, int A, int B, IReadOnlyList<EqualFractionStateDto> States);
 
+/// <summary>The percent explorer (specs/017 FR-007): how many of the squares are coloured at the start.</summary>
+public sealed record PercentExplorerDto(string Type, int Coloured, int Squares);
+
+/// <summary>A percentage of the whole, and how much that is (specs/017 FR-007).</summary>
+public sealed record PercentBarStateDto(int Percent, int Value);
+
+/// <summary>The percent-bar explorer (specs/017 FR-007): the whole number, and every percentage of it the bar passes.</summary>
+public sealed record PercentBarExplorerDto(string Type, int Whole, IReadOnlyList<PercentBarStateDto> States);
+
 public sealed record LadderEntryDto(string Definition, int Version, LocalizedDto Description);
 
 /// <summary>A skill with its learner-facing name and the keys (<c>id@version</c>) of its definitions (specs/004 contracts/api.md).</summary>

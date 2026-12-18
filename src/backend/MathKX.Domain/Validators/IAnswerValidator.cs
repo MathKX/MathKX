@@ -49,13 +49,25 @@ public static class QuestionForms
     /// <summary><c>a/c − b/c</c>: the answer is the fraction <c>(a − b)/c</c> (specs/016).</summary>
     public const string FractionDifference = "fraction-difference";
 
+    /// <summary><c>a/b</c> of <c>c</c>: the answer is the whole number <c>a · c / b</c> (specs/017).</summary>
+    public const string FractionOf = "fraction-of";
+
+    /// <summary>A grid of <c>b</c> = 100 squares, <c>a</c> of them coloured: the answer is the percentage, <c>a</c> (specs/017).</summary>
+    public const string HundredGrid = "hundred-grid";
+
+    /// <summary><c>a/b = ? %</c>: the answer is <c>100 · a / b</c> (specs/017).</summary>
+    public const string FractionPercent = "fraction-percent";
+
+    /// <summary><c>a %</c> of <c>b</c>: the answer is <c>a · b / 100</c> (specs/017).</summary>
+    public const string PercentOf = "percent-of";
+
     /// <summary>
     /// The third number of a fixed prompt: <c>c</c> for the forms that have one, and none for another form,
     /// whatever the prompt carries, so a stray <c>c</c> never turns a question into one the help cannot explain (PR 65
     /// review).
     /// </summary>
     public static int? ThirdNumber(string form, IReadOnlyDictionary<string, int> prompt) =>
-        form is TwoStep or BothSides or EqualFraction or FractionSum or FractionDifference && prompt.TryGetValue("c", out var c) ? c : null;
+        form is TwoStep or BothSides or EqualFraction or FractionSum or FractionDifference or FractionOf && prompt.TryGetValue("c", out var c) ? c : null;
 
     /// <summary>The fourth number of a fixed prompt: <c>d</c> for a both-sides equation only, as for <see cref="ThirdNumber"/> (specs/012 FR-001).</summary>
     public static int? FourthNumber(string form, IReadOnlyDictionary<string, int> prompt) =>
@@ -106,6 +118,10 @@ public sealed class ValidatorRegistry
         registry.Register(new EqualFractionAnswerValidator());
         registry.Register(FractionAnswerValidator.Sum());
         registry.Register(FractionAnswerValidator.Difference());
+        registry.Register(ShareAnswerValidator.FractionOf());
+        registry.Register(ShareAnswerValidator.HundredGrid());
+        registry.Register(ShareAnswerValidator.FractionPercent());
+        registry.Register(ShareAnswerValidator.PercentOf());
         return registry;
     }
 

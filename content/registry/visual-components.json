@@ -287,6 +287,91 @@
       },
       "representation": "fraction-parts",
       "form": "fraction-difference"
+    },
+    {
+      "type": "percent-explorer",
+      "attributes": {
+        "coloured": {
+          "type": "integer",
+          "min": 0,
+          "max": 100,
+          "required": true
+        }
+      }
+    },
+    {
+      "type": "percent-bar-explorer",
+      "attributes": {
+        "whole": {
+          "type": "integer",
+          "min": 20,
+          "max": 200,
+          "required": true
+        }
+      }
+    },
+    {
+      "type": "fraction-of",
+      "attributes": {
+        "a": {
+          "type": "integer",
+          "min": 1,
+          "max": 11,
+          "required": true
+        },
+        "b": {
+          "type": "integer",
+          "min": 2,
+          "max": 12,
+          "required": true
+        },
+        "c": {
+          "type": "integer",
+          "min": 4,
+          "max": 240,
+          "required": true
+        }
+      },
+      "representation": "part-bar",
+      "form": "fraction-of"
+    },
+    {
+      "type": "fraction-percent",
+      "attributes": {
+        "a": {
+          "type": "integer",
+          "min": 1,
+          "max": 9,
+          "required": true
+        },
+        "b": {
+          "type": "integer",
+          "min": 2,
+          "max": 10,
+          "required": true
+        }
+      },
+      "representation": "percent-bar",
+      "form": "fraction-percent"
+    },
+    {
+      "type": "percent-of",
+      "attributes": {
+        "a": {
+          "type": "integer",
+          "min": 10,
+          "max": 90,
+          "required": true
+        },
+        "b": {
+          "type": "integer",
+          "min": 4,
+          "max": 200,
+          "required": true
+        }
+      },
+      "representation": "percent-bar",
+      "form": "percent-of"
     }
   ]
 }

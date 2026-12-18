@@ -1,0 +1,30 @@
+{
+  "$schema": "../../schemas/skill.schema.json",
+  "schemaVersion": "0.1",
+  "id": "numbers.percent",
+  "name": {
+    "nb": "Hva er prosent?",
+    "en": "What is percent?"
+  },
+  "prerequisites": [
+    "numbers.equal-fractions"
+  ],
+  "ladder": [
+    {
+      "definition": "numbers.percent.read-a-grid",
+      "version": 1,
+      "description": {
+        "nb": "Les hvor mange prosent av et rutenett som er farget.",
+        "en": "Read what percentage of a grid is coloured."
+      }
+    },
+    {
+      "definition": "numbers.percent.fraction-as-percent",
+      "version": 1,
+      "description": {
+        "nb": "Skriv en brøk som prosent, som 3/4 = ? %.",
+        "en": "Write a fraction as a percentage, as in 3/4 = ?%."
+      }
+    }
+  ]
+}

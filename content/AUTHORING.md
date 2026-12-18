@@ -99,8 +99,8 @@ A divergence names the file, the line, the element, and the value in the other l
 
 | File | Entries | Used by |
 | --- | --- | --- |
-| `generators.json` | `name`, `version`, optional `relation` (a named quantity relation the tooling implements: `sum-of-two-operands`, `unknown-addend` for $x + a = b$, `unknown-factor` for $ax = b$, `two-step` for $ax + c = b$, `both-sides` for $ax + c = dx + b$, `missing-part-to-ten` for $a + ? = 10$, `integer-sum` and `integer-difference` for $a + b$ and $a − b$ with numbers that may be negative, and `fraction-part`, `equal-fraction`, `fraction-sum`, and `fraction-difference` for fractions), optional `constraints` (names), `parameters` (parameter → `{ quantity, min, max }` domain), `produces` | generated definitions |
-| `validators.json` | `name`, `version`, `form` (the question form it judges: `addition`, `unknown-addend`, `unknown-factor`, `two-step`, `both-sides`, `missing-part`, `integer-sum`, `integer-difference`, `fraction-part`, `fraction-point`, `equal-fraction`, `fraction-sum`, or `fraction-difference`; a generated definition's generator must make that form), `artifact` (the response shape; `{ "type": "integer", "min", "max" }` or `{ "type": "fraction" }`), `emits` (misconception codes) | every definition |
+| `generators.json` | `name`, `version`, optional `relation` (a named quantity relation the tooling implements: `sum-of-two-operands`, `unknown-addend` for $x + a = b$, `unknown-factor` for $ax = b$, `two-step` for $ax + c = b$, `both-sides` for $ax + c = dx + b$, `missing-part-to-ten` for $a + ? = 10$, `integer-sum` and `integer-difference` for $a + b$ and $a − b$ with numbers that may be negative, `fraction-part`, `equal-fraction`, `fraction-sum`, and `fraction-difference` for fractions, and `fraction-of`, `hundred-grid`, `fraction-percent`, and `percent-of` for a part of a whole), optional `constraints` (names), `parameters` (parameter → `{ quantity, min, max }` domain), `produces` | generated definitions |
+| `validators.json` | `name`, `version`, `form` (the question form it judges: `addition`, `unknown-addend`, `unknown-factor`, `two-step`, `both-sides`, `missing-part`, `integer-sum`, `integer-difference`, `fraction-part`, `fraction-point`, `equal-fraction`, `fraction-sum`, `fraction-difference`, `fraction-of`, `hundred-grid`, `fraction-percent`, or `percent-of`; a generated definition's generator must make that form), `artifact` (the response shape; `{ "type": "integer", "min", "max" }` or `{ "type": "fraction" }`), `emits` (misconception codes) | every definition |
 | `representations.json` | `name`, `role` (`help`, `explanation`), `forms` (question forms whose steps it draws), `reads` (quantities it needs), `supports` (quantity → `{ min, max }` it can show) | definitions, visual components |
 | `visual-components.json` | `type`, `attributes` (name → `{ type: integer or string, min, max, required }`), optional `representation` link, optional `form` (the question form its numbers make; absent means addition) | `:::visual` directives and `lesson.json` `visuals` |
 | `misconception-codes.json` | `code`, `validator` | definitions |
@@ -137,6 +137,19 @@ Every denominator is from 2 to 12, also in a fixed task. `equal-fraction` asks f
 
 `fraction-explorer` (`parts` 2–12) lets the learner choose the number of parts and colour them, with the same number on a line from 0 to 1. `equal-fractions-explorer` (`a`, `b`, with $\frac{a}{b}$ between 0 and 1 and $b$ at most 6) cuts every part into more pieces. `equal-fraction`, `fraction-sum`, and `fraction-difference` (`a`, `b`, `c`) step through one question. A practice question passes through the lesson gate when the lesson has a fraction explorer and the question is a picture, or when the lesson writes the question with its result or passes both fractions in a visual. Write fractions in lessons as `\frac{3}{4}`.
 
+A part of a whole, and percent (specs/017), have four forms, each with a validator named after it, such as `percent-of-answer@1`. Every answer is a whole number; an answer in percent may be written with its sign.
+
+| Form | Asks | Generator and parameters | Representation | Codes |
+|---|---|---|---|---|
+| `fraction-of` | $\frac{a}{b}$ of $c$ | `fraction-of@1`: `coloured` for $a$, `parts` for $b$, `each` for one part of the number | `part-bar` | `share.`: `onePart`, `rest`, `notShared`, `subtracted`, `offByOne`, `generic` |
+| `hundred-grid` | a grid of $b = 100$ squares, $a$ coloured | `hundred-grid@1`: `coloured` | `hundred-grid` | `grid.`: `rest`, `rows`, `offByOne`, `generic` |
+| `fraction-percent` | $\frac{a}{b} = ? %$ | `fraction-percent@1`: `coloured`, `parts` | `percent-bar` | `convert.`: `onePart`, `rest`, `number`, `tenths`, `generic` |
+| `percent-of` | $a %$ of $b$ | `percent-of@1`: `coloured`, `parts`, `each` | `percent-bar` | `percent.`: `percentage`, `onePart`, `rest`, `divided`, `subtracted`, `offByOne`, `generic` |
+
+A bar for percent has 2, 4, 5, or 10 parts, so the percentages are 10, 20, 25, 30, 40, 50, 60, 70, 75, 80, and 90. `percent-of@1` takes the percentage as parts of that bar in lowest terms: `coloured` 3 of `parts` 4 is 75 %. One part of a number is 2 to 20, also in a fixed task. `content/exercises/numbers/several-parts-percent.json` is the reference.
+
+`percent-explorer` (`coloured` 0–100) lets the learner colour squares in a grid of 100. `percent-bar-explorer` (`whole` 20–200, a multiple of 10) colours a bar for that number, 10 % at a time. `fraction-of` (`a`, `b`, `c`), `fraction-percent` (`a`, `b`), and `percent-of` (`a`, `b`) step through one question. A practice question passes through the lesson gate when the lesson has a percent explorer and the question is a grid; when the lesson writes the division that finds one part and, for more than one part, the multiplication, each with its result; when it writes the fraction and its percentage in one equality; or when a visual shows it.
+
 ## 6. Notation grammar
 
 Inside `$…$` and `$$…$$` the pilot accepts:
@@ -145,10 +158,12 @@ Inside `$…$` and `$$…$$` the pilot accepts:
 | --- | --- |
 | Numbers | Digits with an optional decimal part using `.` or `,` |
 | Identifiers | Single Latin letters and `Δ`; function application such as `f(x)` |
-| Operators | `+ − - = × · * < > ≤ ≥ ≠ ? □ ( ) [ ] , →` |
+| Operators | `+ − - = × · * : ÷ % < > ≤ ≥ ≠ ? □ ( ) [ ] , →` |
 | Powers and indices | `x^2`, `x^{n-1}`, `x²`, `x³`, `a_1` |
 | Fractions | `\frac{a}{b}` and `a/b` |
 | Primes and commands | `f'(x)`, `\Delta`, `\cdot`, `\le`, `\ge`, `\neq`, `\to`, `\lim` |
+
+Write a division as `12 : 4` in Norwegian and `12 ÷ 4` in English; the check takes them for the same mathematics. The learner app sets a percent sign as the language does, 25 % or 25%.
 
 Anything else, for example `\sqrt`, matrices, or alignment, is reported as unsupported with the offending text and the section. It is never rendered or dropped silently. The grammar grows with the contract; the renderer and the check share it.
 

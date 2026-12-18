@@ -68,6 +68,15 @@ describe("a detour to a lesson that does not show the answer", () => {
 });
 
 describe("a detour to a lesson that shows the answer", () => {
+  it("writes the question in the language chosen while the notice is open (PR 98 review)", async () => {
+    const { user } = await practice(createFakeApi({ discloses: () => true, instanceForm: "percent-of", instanceOperands: [25, 80] }));
+    await user.click(screen.getByTestId("to-lesson"));
+    const gate = await screen.findByTestId("lesson-gate");
+    expect(within(gate).getByRole("heading").textContent).toBe("Leksjonen viser svaret på 25\u00a0% av 80");
+    await user.click(screen.getByTestId("lang-en"));
+    await waitFor(() => expect(within(screen.getByTestId("lesson-gate")).getByRole("heading").textContent).toBe("This lesson shows the answer to 25% of 80"));
+  });
+
   it("shows the notice, requests nothing, and Cancel records nothing (test 2)", async () => {
     const { api, user } = await practice(disclosing());
     await user.click(screen.getByTestId("to-lesson"));

@@ -1,0 +1,41 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.percent.fraction-as-percent",
+  "version": 1,
+  "skill": "numbers.percent",
+  "source": "generated",
+  "validator": {
+    "name": "fraction-percent-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "fraction-percent",
+    "version": 1,
+    "parameters": {
+      "coloured": {
+        "min": 1,
+        "max": 9
+      },
+      "parts": {
+        "min": 2,
+        "max": 10
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "percent-bar"
+    ],
+    "explanation": [
+      "percent-bar"
+    ]
+  },
+  "misconceptionCodes": [
+    "convert.onePart",
+    "convert.rest",
+    "convert.number",
+    "convert.tenths",
+    "convert.generic"
+  ]
+}

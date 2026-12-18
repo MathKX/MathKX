@@ -20,7 +20,7 @@ export function ReturnBanner({ form = "addition", a, b, c, d, href, lang }: { fo
         </span>
         <span aria-hidden="true">
           {translate(lang, "detour.back")}{" "}
-          {isPicture(form) ? null : <QuestionRow form={form} a={a} b={b} c={c} d={d} />}
+          {isPicture(form) ? null : <QuestionRow form={form} a={a} b={b} c={c} d={d} lang={lang} />}
         </span>
       </Link>
       <Button variant="tertiary" data-size="sm" className="mkx-target" onClick={() => setDismissed(true)} data-testid="return-dismiss">
