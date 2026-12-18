@@ -53,7 +53,7 @@ public sealed class SignedArithmeticTests
 
     [Theory]
     [InlineData("numbers.integer-operations.times-a-negative", 64)]
-    [InlineData("numbers.integer-operations.negative-times", 144)]
+    [InlineData("numbers.integer-operations.negative-times", 162)]
     [InlineData("numbers.integer-operations.divide-negatives", 216)]
     public void Every_question_of_a_family_has_an_answer_and_help_that_keeps_it(string id, int size)
     {
@@ -189,6 +189,11 @@ public sealed class SignedArithmeticTests
 
         Assert.Equal([[3, 2, 6], [3, 1, 3], [3, 0, 0], [3, -1, -3]], SignedArithmetic.Pattern(3, -1));
         Assert.Equal(13, SignedArithmetic.Pattern(-10, 4).Length);
+
+        // −1 · 4 (spec 021 edge cases): the list counts 2, 1, 0, −1, so its second step adds no row.
+        var minusOne = Steps(Question(Product, -1, 4));
+        Assert.Equal(((int[][])minusOne[0].Visual["rows"]).Length, ((int[][])minusOne[1].Visual["rows"]).Length);
+        Assert.Equal([-1, 4, -4], ((int[][])minusOne[2].Visual["rows"])[^1]);
     }
 
     [Fact]
@@ -238,7 +243,9 @@ public sealed class SignedArithmeticTests
     [InlineData("signed-product", "a=3,b=-4", Product, 3, -5, false)]
     [InlineData("signed-product", "a=3,b=-4", Quotient, -6, 3, true)] // 3 · (−2) = −6 is a row
     [InlineData("signed-quotient", "a=20,b=-4", Quotient, 20, -4, true)]
-    [InlineData("signed-quotient", "a=20,b=-4", Quotient, 20, -5, false)]
+    [InlineData("signed-quotient", "a=20,b=-4", Quotient, 20, -5, true)] // its last step writes −5 · (−4) = 20
+    [InlineData("signed-quotient", "a=20,b=-4", Quotient, 20, 5, false)]
+    [InlineData("signed-quotient", "a=20,b=-4", Quotient, -20, -4, false)]
     [InlineData("signed-quotient", "a=20,b=-4", Product, -5, -4, true)]
     public void A_visual_shows_the_questions_it_can_show(string type, string attributes, string form, int a, int b, bool discloses)
     {

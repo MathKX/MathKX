@@ -22,7 +22,12 @@ The order does not matter when you multiply. So
 
 $$−3 \cdot 5 = 5 \cdot (−3) = −15$$
 
-**Negative times positive is negative too.**
+You can see the same in a pattern. Now the first number gets 1 smaller on each line:
+
+:::visual{type="signed-product" a="-3" b="5"}
+:::
+
+The answer gets 5 smaller on each line, also past 0. **Negative times positive is negative too.**
 
 ## Negative times negative {#negative-times-negative}
 
@@ -44,7 +49,7 @@ In short: **The same signs give a positive answer. Different signs give a negati
 
 ## Dividing with negative numbers {#divide}
 
-Division is multiplication turned round. $−12 : 3$ asks: which number times 3 is $−12$? It is $−4$, because $−4 \cdot 3 = −12$. So $−12 : 3 = −4$.
+Division is multiplication turned round. $−12 ÷ 3$ asks: which number times 3 is $−12$? It is $−4$, because $−4 \cdot 3 = −12$. So $−12 ÷ 3 = −4$.
 
 The sign rule holds for division too. The table shows the sign of a product. Read it backwards to find the sign of the answer.
 
@@ -53,9 +58,9 @@ The sign rule holds for division too. The table shows the sign of a product. Rea
 
 :::example{title="Example: −18 divided by −6" id="minus-eighteen"}
 1. Both numbers are negative. The same signs give a positive answer.
-2. Without the signs, $18 : 6 = 3$.
+2. Without the signs, $18 ÷ 6 = 3$.
 
-$−18 : (−6) = 3$.
+$−18 ÷ (−6) = 3$.
 :::
 
 ## Try it {#try}
@@ -64,7 +69,7 @@ Work out:
 
 - $6 \cdot (−2)$
 - $−7 \cdot (−2)$
-- $−24 : 8$
+- $−24 ÷ 8$
 
 ## Practise {#practice}
 

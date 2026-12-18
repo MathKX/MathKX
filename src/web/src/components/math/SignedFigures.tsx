@@ -1,10 +1,10 @@
 // The figures for multiplying and dividing negative numbers (specs/021 FR-003): a list of products that counts one factor
 // down past 0, and a table of the signs of a product. The service supplies every row, every product, and the sign the
-// answer must have; these only draw them. The list and the table are text, so a screen reader reads them as they stand,
-// and a marked cell is told apart by a word and a symbol as well as by its border.
+// answer must have; these only draw them. Every written product also has a spoken one in words ("minus 4"), since a
+// speech engine may skip a minus sign, and a marked cell is told apart by a word and a symbol as well as by its border.
 import type { QuestionForm } from "../../api/types";
 import { formatNumber, translate, type Lang } from "../../i18n";
-import { Signed } from "./MathExpr";
+import { Signed, spokenNumber, spokenQuestion } from "./MathExpr";
 import { divisionSign } from "./MultiplicationFigures";
 
 export interface SignedState {
@@ -25,18 +25,39 @@ const written = (n: number, bracketed = false) => (bracketed && n < 0 ? `(${form
 /** A product in text, with × so a screen reader says "times" (as the feedback does). */
 const times = (first: number, second: number) => `${written(first)} × ${written(second, true)}`;
 
+/** A product as it is written, for the eye, and in words, for a screen reader; "?" until its result is given. */
+function Product({ lang, first, second, result }: { lang: Lang; first: number; second: number; result?: number | undefined }) {
+  const said = { a: spokenNumber(lang, first), b: spokenNumber(lang, second) };
+  return (
+    <>
+      <span aria-hidden="true" data-testid="written">
+        {times(first, second)} = {result === undefined ? "?" : formatNumber(result)}
+      </span>
+      <span className="mkx-visually-hidden">
+        {result === undefined ? translate(lang, "a11y.signedUnknown", said) : translate(lang, "a11y.signedProduct", { ...said, x: spokenNumber(lang, result) })}
+      </span>
+    </>
+  );
+}
+
+/** The visible text of a row or line, without its words for a screen reader. */
+export const writtenText = (element: Element | null | undefined) => element?.querySelector('[data-testid="written"]')?.textContent ?? element?.textContent;
+
 /** `a · b` or `a : b` with its negative numbers, and "?" for the answer: the question itself, before the first step. */
 export function SignedQuestion({ form, a, b, lang }: { form: QuestionForm; a: number; b: number; lang: Lang }) {
   return (
-    <math display="block" data-testid="signed-question">
-      <mrow>
-        <Signed n={a} />
-        <mo>{form === "signed-quotient" ? divisionSign(lang) : "·"}</mo>
-        <Signed n={b} bracketed />
-        <mo>=</mo>
-        <mi>?</mi>
-      </mrow>
-    </math>
+    <>
+      <p className="mkx-visually-hidden">{spokenQuestion(lang, form, a, b)}</p>
+      <math display="block" data-testid="signed-question" aria-hidden="true">
+        <mrow>
+          <Signed n={a} />
+          <mo>{form === "signed-quotient" ? divisionSign(lang) : "·"}</mo>
+          <Signed n={b} bracketed />
+          <mo>=</mo>
+          <mi>?</mi>
+        </mrow>
+      </math>
+    </>
   );
 }
 
@@ -47,11 +68,11 @@ export function SignPattern({ a, b, rows, x, lang }: { a: number; b: number; row
     <ol className="mkx-sign-pattern" data-testid="sign-pattern" aria-label={translate(lang, "a11y.signPattern")}>
       {shown.map(([first = 0, second = 0, product = 0]) => (
         <li key={`${first},${second}`} className="mkx-sign-pattern__row" data-testid="pattern-row">
-          {times(first, second)} = {formatNumber(product)}
+          <Product lang={lang} first={first} second={second} result={product} />
         </li>
       ))}
       <li className="mkx-sign-pattern__row mkx-sign-pattern__row--asked" data-testid="pattern-asked">
-        {times(a, b)} = {x === undefined ? "?" : formatNumber(x)}
+        <Product lang={lang} first={a} second={b} result={x} />
       </li>
     </ol>
   );
@@ -123,7 +144,14 @@ export function SignRule({
         </tbody>
       </table>
       <p className="mkx-sign-rule__equation" data-testid="sign-equation">
-        {x === undefined ? "?" : written(x)} × {written(b, true)} = {written(a)}
+        <span aria-hidden="true" data-testid="written">
+          {x === undefined ? "?" : written(x)} × {written(b, true)} = {written(a)}
+        </span>
+        <span className="mkx-visually-hidden">
+          {x === undefined
+            ? translate(lang, "a11y.signedFactor", { b: spokenNumber(lang, b), a: spokenNumber(lang, a) })
+            : translate(lang, "a11y.signedProduct", { a: spokenNumber(lang, x), b: spokenNumber(lang, b), x: spokenNumber(lang, a) })}
+        </span>
       </p>
     </div>
   );

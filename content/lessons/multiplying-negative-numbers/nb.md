@@ -22,7 +22,12 @@ Rekkefølgen spiller ingen rolle når du ganger. Derfor er
 
 $$−3 \cdot 5 = 5 \cdot (−3) = −15$$
 
-**Negativt ganger positivt blir også negativt.**
+Det samme ser du i et mønster. Nå blir det første tallet 1 mindre for hver linje:
+
+:::visual{type="signed-product" a="-3" b="5"}
+:::
+
+Svaret blir 5 mindre for hver linje, også forbi 0. **Negativt ganger positivt blir også negativt.**
 
 ## Negativt ganger negativt {#negative-times-negative}
 

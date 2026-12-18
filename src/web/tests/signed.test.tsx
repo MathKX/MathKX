@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import type { CheckDto } from "../src/api/types";
 import { App } from "../src/App";
 import { answerInputMode, spokenQuestion, writtenQuestion } from "../src/components/math/MathExpr";
+import { writtenText } from "../src/components/math/SignedFigures";
 import { StepVisual } from "../src/components/math/StepVisual";
 import { createFakeApi } from "./fakeApi";
 import { signedSkill } from "./signedFake";
@@ -73,8 +74,8 @@ describe("practice", () => {
     expect((await answer(user, "12")).textContent).toContain("Se på fortegnet.");
     expect((await answer(user, "-1")).textContent).toContain("−1 er 3 + (−4). Her skal du gange.");
     expect((await answer(user, "-8")).textContent).toContain("ett av tallene én gang for mye eller for lite");
-    const rows = (panel: HTMLElement) => [...panel.querySelectorAll('[data-testid="pattern-row"]')].map((r) => r.textContent);
-    const asked = (panel: HTMLElement) => panel.querySelector('[data-testid="pattern-asked"]')?.textContent;
+    const rows = (panel: HTMLElement) => [...panel.querySelectorAll('[data-testid="pattern-row"]')].map((r) => writtenText(r));
+    const asked = (panel: HTMLElement) => writtenText(panel.querySelector('[data-testid="pattern-asked"]'));
     const { steps } = await helpSteps(user, (panel) => [rows(panel), asked(panel)]);
     expect(steps.map((s) => s.seen)).toEqual([
       [["3 × 2 = 6", "3 × 1 = 3", "3 × 0 = 0"], "3 × (−4) = ?"],
@@ -88,7 +89,7 @@ describe("practice", () => {
 
   it("finds that a negative times a negative is positive, as the answers grow past 0", async () => {
     const user = await practise(BOTH);
-    const { steps } = await helpSteps(user, (panel) => panel.querySelector('[data-testid="pattern-asked"]')?.textContent);
+    const { steps } = await helpSteps(user, (panel) => writtenText(panel.querySelector('[data-testid="pattern-asked"]')));
     expect(steps.map((s) => s.seen)).toEqual(["−3 × (−4) = ?", "−3 × (−4) = ?", "−3 × (−4) = 12"]);
     expect(steps[0]?.text).toContain("la det første tallet bli 1 mindre");
     expect(steps[1]?.text).toContain("For hver linje blir svaret 4 større.");
@@ -104,7 +105,7 @@ describe("practice", () => {
     const look = (panel: HTMLElement) => [
       panel.querySelector('[data-testid="sign-answer"]')?.textContent ?? null,
       panel.querySelector('[data-testid="sign-marked"]')?.textContent ?? null,
-      panel.querySelector('[data-testid="sign-equation"]')?.textContent,
+      writtenText(panel.querySelector('[data-testid="sign-equation"]')),
     ];
     const { panel, steps } = await helpSteps(user, look);
     expect(steps.map((s) => s.seen)).toEqual([
@@ -113,6 +114,7 @@ describe("practice", () => {
       ["negative ◆ (the answer)", "− negative ◆ (the sign of −12)", "−4 × 3 = −12"],
     ]);
     expect(steps[1]?.text).toContain("different signs. So the number must be negative.");
+    expect(panel.querySelector('[data-testid="sign-equation"]')?.textContent).toContain("negative 4 times 3 is negative 12");
     expect(within(panel).getByRole("table").querySelector("caption")?.textContent).toContain("The sign of a product");
     expect((await answer(user, "–4")).dataset.status).toBe("correct");
   });
@@ -132,10 +134,13 @@ describe("the lesson", () => {
     const user = userEvent.setup();
     render(<StepVisual type="signed-product" a={-2} b={-3} lang="nb" api={api} />);
     const next = await screen.findByTestId("step-visual-next");
-    expect(screen.getAllByTestId("pattern-row").map((r) => r.textContent)).toEqual(["2 × (−3) = −6", "1 × (−3) = −3", "0 × (−3) = 0"]);
+    expect(screen.getAllByTestId("pattern-row").map((r) => writtenText(r))).toEqual(["2 × (−3) = −6", "1 × (−3) = −3", "0 × (−3) = 0"]);
     await user.click(next);
-    expect(screen.getAllByTestId("pattern-row").at(-1)?.textContent).toBe("−1 × (−3) = 3");
-    expect(screen.getByTestId("pattern-asked").textContent).toBe("−2 × (−3) = ?");
+    expect(writtenText(screen.getAllByTestId("pattern-row").at(-1))).toBe("−1 × (−3) = 3");
+    expect(writtenText(screen.getByTestId("pattern-asked"))).toBe("−2 × (−3) = ?");
+    // A speech engine may skip a minus sign, so each row also says its numbers in words.
+    expect(screen.getByTestId("pattern-asked").textContent).toContain("minus 2 ganger minus 3 er ukjent");
+    expect(screen.getAllByTestId("pattern-row").at(-1)?.textContent).toContain("minus 1 ganger minus 3 er 3");
     expect(api.calls).toContain("getVisualSteps signed-product -2 -3");
   });
 });

@@ -204,8 +204,9 @@ public static partial class LessonDisclosure
 
     /// <summary>
     /// <c>a : b</c> with a negative number (specs/021 FR-005): the division with its result, or the answer times the
-    /// divisor, either way round, with <c>a</c>; a visual that steps through the same division; or a list of products that
-    /// writes the answer times the divisor.
+    /// divisor, either way round, with <c>a</c>; a visual that steps through the same division, or through the division of
+    /// <c>a</c> by the answer, whose last step writes the same product; or a list of products that writes the answer times
+    /// the divisor.
     /// </summary>
     private static DisclosureDecision ForSignedQuotient(LessonFacts facts, int a, int b)
     {
@@ -219,7 +220,7 @@ public static partial class LessonDisclosure
         bool Product(int p, int q) => (p, q) == (x, b) || (p, q) == (b, x);
         var shown = facts.Visuals.Any(v => (v.Type, Attribute(v, "a"), Attribute(v, "b")) switch
         {
-            ("signed-quotient", int va, int vb) => (va, vb) == (a, b),
+            ("signed-quotient", int va, int vb) => SignedArithmetic.QuotientSupports(va, vb) && va == a && (vb == b || va / vb == b),
             ("signed-product", int va, int vb) => SignedArithmetic.ProductSupports(va, vb) && SignedArithmetic.Pattern(va, vb).Any(row => Product(row[0], row[1])),
             _ => false,
         });

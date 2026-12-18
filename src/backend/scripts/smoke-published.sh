@@ -96,6 +96,6 @@ curl -fsS "http://127.0.0.1:$port/api/instances/numbers.multiplication-tables.ti
 curl -fsS "http://127.0.0.1:$port/api/visuals/times-explorer?width=3&height=4" | grep -q '"type":"times-explorer"' || { echo "the times explorer did not resolve"; exit 1; }
 # specs/021: the package carries the lesson on multiplying negative numbers, its practice, and its pattern of products.
 curl -fsS "http://127.0.0.1:$port/api/lessons/multiplying-negative-numbers" | grep -q '"id":"multiplying-negative-numbers"' || { echo "the negative-number multiplication lesson did not resolve"; exit 1; }
-curl -fsS "http://127.0.0.1:$port/api/instances/numbers.integer-operations.negative-times/1/158/answer" | grep -q '"answer":{"kind":"integer","value":42}' || { echo "the negative-number practice did not answer 42"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/instances/numbers.integer-operations.negative-times/1/661/answer" | grep -q '"answer":{"kind":"integer","value":42}' || { echo "the negative-number practice did not answer 42"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/visuals/signed-product?a=-2&b=-3" | grep -q '"x":6' || { echo "the pattern of products did not resolve"; exit 1; }
 echo "published service resolved content outside the checkout: ok"

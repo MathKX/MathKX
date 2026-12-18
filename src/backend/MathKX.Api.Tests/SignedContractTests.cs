@@ -8,7 +8,7 @@ namespace MathKX.Api.Tests;
 public sealed class SignedContractTests(GuestApiFactory factory) : IClassFixture<GuestApiFactory>
 {
     private const string Times = "numbers.integer-operations.times-a-negative"; // seed 40 asks 4 · (−7)
-    private const string Both = "numbers.integer-operations.negative-times"; // seed 158 asks −6 · (−7)
+    private const string Both = "numbers.integer-operations.negative-times"; // seed 661 asks −6 · (−7)
     private const string Divide = "numbers.integer-operations.divide-negatives"; // seed 300 asks −36 : 4
 
     private async Task<JsonElement> Get(string url)
@@ -20,7 +20,7 @@ public sealed class SignedContractTests(GuestApiFactory factory) : IClassFixture
 
     [Theory]
     [InlineData(Times, "40", "signed-product", "4 · (−7)", 4, -7, -28)]
-    [InlineData(Both, "158", "signed-product", "−6 · (−7)", -6, -7, 42)]
+    [InlineData(Both, "661", "signed-product", "−6 · (−7)", -6, -7, 42)]
     [InlineData(Divide, "300", "signed-quotient", "−36 : 4", -36, 4, -9)]
     public async Task An_instance_names_its_form_and_its_answer_is_asked_for_separately(string definition, string seed, string form, string prompt, int a, int b, int x)
     {
@@ -38,7 +38,7 @@ public sealed class SignedContractTests(GuestApiFactory factory) : IClassFixture
     [InlineData(Times, "40", "−28", "correct", "negtimes.correct")]
     [InlineData(Times, "40", "28", "incorrect", "negtimes.sign")]
     [InlineData(Times, "40", "-3", "incorrect", "negtimes.added")]
-    [InlineData(Both, "158", "-42", "incorrect", "negtimes.sign")]
+    [InlineData(Both, "661", "-42", "incorrect", "negtimes.sign")]
     [InlineData(Divide, "300", "-9", "correct", "negdivide.correct")]
     [InlineData(Divide, "300", "9", "incorrect", "negdivide.sign")]
     [InlineData(Divide, "300", "-144", "incorrect", "negdivide.multiplied")]
@@ -55,7 +55,7 @@ public sealed class SignedContractTests(GuestApiFactory factory) : IClassFixture
 
     [Theory]
     [InlineData(Times, "40", "sign-pattern")]
-    [InlineData(Both, "158", "sign-pattern")]
+    [InlineData(Both, "661", "sign-pattern")]
     [InlineData(Divide, "300", "sign-rule")]
     public async Task The_help_names_the_answer_in_the_last_step_only(string definition, string seed, string representation)
     {

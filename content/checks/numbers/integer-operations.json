@@ -9,8 +9,8 @@
     "en": "Multiplying and dividing negative numbers"
   },
   "scope": {
-    "nb": "Gange og dele med negative tall fra −9 til 9",
-    "en": "Multiplying and dividing with negative numbers from −9 to 9"
+    "nb": "Gange og dele med negative tall. Faktorene, tallet det deles på og svaret på en deling er fra −9 til 9.",
+    "en": "Multiplying and dividing with negative numbers. The factors, the number divided by, and the answer to a division are from −9 to 9."
   },
   "questions": [
     {
@@ -21,7 +21,7 @@
     {
       "definition": "numbers.integer-operations.negative-times",
       "version": 1,
-      "seed": "158"
+      "seed": "661"
     },
     {
       "definition": "numbers.integer-operations.divide-negatives",
