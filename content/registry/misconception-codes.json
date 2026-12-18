@@ -802,6 +802,22 @@
     {
       "code": "round.generic",
       "validator": "round-answer"
+    },
+    {
+      "code": "place.digit",
+      "validator": "place-value-answer"
+    },
+    {
+      "code": "place.shifted",
+      "validator": "place-value-answer"
+    },
+    {
+      "code": "place.tail",
+      "validator": "place-value-answer"
+    },
+    {
+      "code": "place.generic",
+      "validator": "place-value-answer"
     }
   ]
 }

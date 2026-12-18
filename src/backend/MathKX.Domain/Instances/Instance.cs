@@ -82,6 +82,8 @@ public sealed record Instance(
         QuestionForms.CommonMultiple => string.Create(CultureInfo.InvariantCulture, $"lcm({A}, {B})"),
         // specs/026: a rounded to the nearest b.
         QuestionForms.Round => string.Create(CultureInfo.InvariantCulture, $"round({A}, {B})"),
+        // specs/027: the digit C of A, standing in the place B.
+        QuestionForms.PlaceValue => string.Create(CultureInfo.InvariantCulture, $"place({C}, {A}, {B})"),
         _ => string.Create(CultureInfo.InvariantCulture, $"{A} + {B}"),
     };
 

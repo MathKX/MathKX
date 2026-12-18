@@ -92,7 +92,8 @@ function checkPilotDefinition(file, data, registries, diagnostics) {
     box = pointBox(prompt, relation);
     // Checked whatever the representations, every operand included: the validator itself needs a whole-number answer
     // (PR 64 review), and the service refuses a prompt without one of its numbers (PR 65 review).
-    const unsolvable = relation ? RELATIONS[relation]?.unsolvable?.(prompt) : undefined;
+    // A fixed prompt, as against a lesson's visual, gives every number the instance carries (PR 108 review).
+    const unsolvable = relation ? RELATIONS[relation]?.unsolvable?.(prompt, { fixed: true }) : undefined;
     if (unsolvable) error(unsolvable, { field: "instance.prompt" });
     for (const role of ["help", "explanation"]) {
       data.representations[role].forEach((name) => {

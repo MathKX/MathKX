@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../schemas/self-check.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.place-value.check",
+  "version": 1,
+  "skill": "numbers.place-value",
+  "title": {
+    "nb": "Plassverdi",
+    "en": "Place value"
+  },
+  "scope": {
+    "nb": "Hva et siffer er verdt i et tall opp til 1999: tiere, hundrere og tusener. Svaret er et helt tall.",
+    "en": "What a digit is worth in a number up to 1999: tens, hundreds, and thousands. The answer is a whole number."
+  },
+  "questions": [
+    {
+      "definition": "numbers.place-value.place-two-digit",
+      "version": 1,
+      "seed": "206"
+    },
+    {
+      "definition": "numbers.place-value.place-three-digit",
+      "version": 1,
+      "seed": "250"
+    },
+    {
+      "definition": "numbers.place-value.place-three-digit",
+      "version": 1,
+      "seed": "251"
+    },
+    {
+      "definition": "numbers.place-value.place-four-digit",
+      "version": 1,
+      "seed": "1351"
+    }
+  ]
+}

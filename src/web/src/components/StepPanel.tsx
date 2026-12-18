@@ -16,6 +16,7 @@ import { SignedStep, isSignedFigure, type SignedState } from "./math/SignedFigur
 import { InverseStepsStep, type InverseStepsState } from "./math/EquationSteps";
 import { OrderStepsStep, isOrderForm, type OrderStepsState } from "./math/OrderSteps";
 import { CommonListsStep, isCommonForm, type CommonListsState } from "./math/CommonLists";
+import { PlaceTableStep, type PlaceTableState } from "./math/PlaceTable";
 import { RoundingLineStep, type RoundingLineState } from "./math/RoundingLine";
 import { NumberLineStep, type NumberLineState } from "./math/NumberLine";
 import { BalanceScale, SharingScale } from "./math/BalanceScale";
@@ -45,7 +46,9 @@ export function StepPanel({ kind, instance, steps, currentIndex, lang, onNext }:
       aria-label={translate(lang, kind === "help" ? "a11y.helpRegion" : "a11y.explanationRegion")}
       data-testid={`${kind}-panel`}
     >
-      {representation === "rounding-line" ? (
+      {representation === "place-table" ? (
+        <PlaceTableStep a={instance.a} c={instance.c} state={visual as PlaceTableState} lang={lang} />
+      ) : representation === "rounding-line" ? (
         <RoundingLineStep a={instance.a} b={instance.b} state={visual as RoundingLineState} lang={lang} />
       ) : representation === "common-lists" && isCommonForm(instance.form) ? (
         <CommonListsStep form={instance.form} a={instance.a} b={instance.b} state={visual as CommonListsState} lang={lang} />

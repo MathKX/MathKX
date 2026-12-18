@@ -182,6 +182,13 @@ public sealed class CheckQuestionsTests
     }
 
     [Fact]
+    public void The_place_value_check_resolves_to_the_reviewed_questions()
+    {
+        // specs/027: no number its lesson steps through or takes apart, and one with a zero holding a place.
+        Assert.Equal(["place(7, 73, 10)", "place(5, 582, 100)", "place(9, 906, 100)", "place(1, 1462, 1000)"], Instances(Catalog, Catalog.Checks["numbers.place-value.check@1"]).Select(i => i.Prompt));
+    }
+
+    [Fact]
     public void The_rounding_check_resolves_to_the_reviewed_questions()
     {
         // specs/026: no number its lesson rounds, and one question for each slip: halfway, two steps.

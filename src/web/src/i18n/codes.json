@@ -245,7 +245,12 @@
     "round.chained",
     "round.wrongWay",
     "round.place",
-    "round.generic"
+    "round.generic",
+    "place.correct",
+    "place.digit",
+    "place.shifted",
+    "place.tail",
+    "place.generic"
   ],
   "status": [
     "correct",
@@ -437,6 +442,9 @@
     "explain.roundingLine.half",
     "explain.roundingLine.down",
     "explain.roundingLine.up",
-    "explain.roundingLine.halfUp"
+    "explain.roundingLine.halfUp",
+    "explain.placeTable.columns",
+    "explain.placeTable.column",
+    "explain.placeTable.worth"
   ]
 }

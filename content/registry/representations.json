@@ -808,6 +808,30 @@
           "max": 2
         }
       }
+    },
+    {
+      "name": "place-table",
+      "role": [
+        "help",
+        "explanation"
+      ],
+      "forms": [
+        "place-value"
+      ],
+      "reads": [
+        "a",
+        "b"
+      ],
+      "supports": {
+        "number": {
+          "min": 10,
+          "max": 9999
+        },
+        "digits": {
+          "min": 1,
+          "max": 3
+        }
+      }
     }
   ]
 }

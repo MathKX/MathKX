@@ -294,6 +294,16 @@
   /* specs/026: halfway is a long dashed line, the rounding question a line of words. */
   .mkx-rounding__half { stroke: var(--ds-color-neutral-text-subtle, #555); stroke-width: 2; stroke-dasharray: 4 3; }
   .mkx-rounding__question { margin: 0; font-size: 1.125rem; }
+  /* specs/027: the place value table. The marked column has a thick border, which survives forced colors. */
+  /* A fixed layout shares the column between the places, so a wider font wraps a heading instead of widening the table. */
+  .mkx-place { border-collapse: collapse; font-variant-numeric: tabular-nums; margin-inline: auto; width: 100%; max-width: 22rem; table-layout: fixed; }
+  .mkx-place th, .mkx-place td { border: 1px solid var(--ds-color-neutral-border-default, #999); padding: 0.3rem 0.4rem; text-align: center; }
+  .mkx-place th { font-size: 0.8125rem; font-weight: 600; overflow-wrap: break-word; hyphens: auto; padding-inline: 0.15rem; }
+  .mkx-place td { font-size: 1.5rem; }
+  .mkx-place__unit { display: block; font-weight: 400; white-space: nowrap; color: var(--ds-color-neutral-text-subtle, #555); }
+  .mkx-place__marked { background: var(--ds-color-accent-surface-active, rgba(0, 120, 120, 0.2)); border-inline: 3px solid var(--ds-color-accent-border-strong, currentColor) !important; }
+  .mkx-place__worth { font-weight: 700; }
+  .mkx-place__question { margin: 0; font-size: 1.125rem; }
   .mkx-line__hop { fill: none; stroke: var(--ds-color-accent-border-strong); stroke-width: 2; }
   .mkx-line__start, .mkx-line__arrow { fill: var(--ds-color-accent-base-default); }
   .mkx-line__end { fill: var(--ds-color-neutral-background-default, #fff); stroke: var(--ds-color-accent-border-strong); stroke-width: 2.5; }

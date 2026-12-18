@@ -77,6 +77,13 @@ public sealed class SignedAnswerValidator : IAnswerValidator
     public static SignedAnswerValidator Round() => new(QuestionForms.Round, "round", q => Rounding.Supports(q.A, q.B) ? Rounding.Round(q.A, q.B) : null, (q, v, _) =>
         Rounding.Slip(q.A, q.B, v));
 
+    /// <summary>
+    /// Place value (specs/027): <c>place-value-answer@1</c>. A wrong answer is the digit alone, the digit in the place
+    /// next to it, or the number from that place on.
+    /// </summary>
+    public static SignedAnswerValidator PlaceValue() => new(QuestionForms.PlaceValue, "place", q => Explanations.PlaceValue.Supports(q.A, q.B) ? Explanations.PlaceValue.Answer(q.A, q.B) : null, (q, v, _) =>
+        Explanations.PlaceValue.Slip(q.A, q.B, v));
+
     public static SignedAnswerValidator Order(string form) => new(form, OrderOfOperations.Codes(form), q => q.C is int c && OrderOfOperations.Supports(form, q.A, q.B, c) ? OrderOfOperations.Answer(form, q.A, q.B, c) : null, (q, v, _) =>
         v == OrderOfOperations.Slip(form, q.A, q.B, q.C!.Value) ? (form == QuestionForms.BracketsTimes ? "ignored" : "leftToRight") : "generic");
 

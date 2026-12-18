@@ -1949,3 +1949,43 @@ test("rejects rounding questions that are not such questions", async (t) => {
     expectFailure(f.run(), pattern);
   }
 });
+
+// specs/027: place value.
+async function addPlace(f, file, mutate = (d) => d) {
+  const skill = "numbers.place-value";
+  await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Plassverdi.", en: "Place value." } }] });
+  await f.definition(file, mutate(await json(`content/exercises/numbers/${file}.json`)));
+}
+
+test("accepts each family of place value, generated and fixed", async (t) => {
+  const cases = [
+    ["place-two-digit", (d) => d],
+    ["place-three-digit", (d) => d],
+    ["place-four-digit", (d) => d],
+    ["place-three-digit", fixedAs({ a: 347, b: 10, c: 4 }, 40)],
+    ["place-four-digit", fixedAs({ a: 9876, b: 1000, c: 9 }, 9000)], // the largest
+  ];
+  for (const [file, mutate] of cases) {
+    const f = await fixture(t);
+    await addPlace(f, file, mutate);
+    expectPass(f.run());
+  }
+});
+
+test("rejects place value questions that are not such questions", async (t) => {
+  const cases = [
+    ["place-three-digit", fixedAs({ a: 307, b: 10, c: 0 }, 0), /a place value question needs a place b of 10, 100, or 1000, .* but a is 307, b is 10, and c is 0/],
+    ["place-three-digit", fixedAs({ a: 344, b: 10, c: 4 }, 40), /but a is 344, b is 10, and c is 4/],
+    ["place-three-digit", fixedAs({ a: 347, b: 10, c: 3 }, 30), /but a is 347, b is 10, and c is 3/],
+    ["place-three-digit", fixedAs({ a: 347, b: 1000, c: 0 }, 0), /but a is 347, b is 1000/],
+    ["place-three-digit", fixedAs({ a: 347, b: 10 }, 40), /needs c as an integer/], // the digit asked (PR 108 review)
+    ["place-four-digit", withParameters({ number: { min: 1000, max: 9999 }, digits: { min: 1, max: 3 } }), /18225 place value questions, more than the 4500/],
+    ["place-two-digit", withParameters({ number: { min: 11, max: 11 }, digits: { min: 1, max: 1 } }), /no number within 11–11 .* give a number with a digit other than 0/],
+    ["place-four-digit", withParameters({ digits: { min: 1, max: 4 } }), /digits/],
+  ];
+  for (const [file, mutate, pattern] of cases) {
+    const f = await fixture(t);
+    await addPlace(f, file, mutate);
+    expectFailure(f.run(), pattern);
+  }
+});

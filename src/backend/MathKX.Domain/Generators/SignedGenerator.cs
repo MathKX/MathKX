@@ -98,6 +98,17 @@ public sealed class SignedGenerator : IGenerator
         where Rounding.Supports(a, Rounding.Place(digits))
         select new Operands(a, Rounding.Place(digits)));
 
+    /// <summary>
+    /// Place value (specs/027): <c>place-value@1</c>, with the parameters <c>number</c> (<c>a</c>) and <c>digits</c>, the
+    /// place <c>b</c> as 10 to that power, enumerated <c>digits</c> first, then <c>number</c>; <c>c</c> is the digit asked.
+    /// </summary>
+    public static SignedGenerator PlaceValue() => new(QuestionForms.PlaceValue, [("number", Explanations.PlaceValue.MaxNumber), ("digits", 3)], given =>
+        from digits in Range(given.Parameters["digits"])
+        from a in Range(given.Parameters["number"])
+        let b = Explanations.PlaceValue.Place(digits)
+        where Explanations.PlaceValue.Supports(a, b)
+        select new Operands(a, b, Explanations.PlaceValue.Digit(a, b)));
+
     public static SignedGenerator Order(string form) => new(
         form,
         [("first", OrderOfOperations.MaxFirst), ("second", OrderOfOperations.MaxFactor), ("third", OrderOfOperations.MaxFactor)],

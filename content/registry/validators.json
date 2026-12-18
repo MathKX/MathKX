@@ -694,6 +694,22 @@
         "round.place",
         "round.generic"
       ]
+    },
+    {
+      "name": "place-value-answer",
+      "version": 1,
+      "form": "place-value",
+      "artifact": {
+        "type": "integer",
+        "min": -10000,
+        "max": 10000
+      },
+      "emits": [
+        "place.digit",
+        "place.shifted",
+        "place.tail",
+        "place.generic"
+      ]
     }
   ]
 }

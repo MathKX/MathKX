@@ -8,9 +8,10 @@
     "numbers.rounding"
   ],
   "prerequisites": [
-    "numbers.addition-within-20"
+    "numbers.place-value"
   ],
   "relatedLessons": [
+    "place-value",
     "negative-numbers",
     "multiplication"
   ],
