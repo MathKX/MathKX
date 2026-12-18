@@ -33,7 +33,7 @@ Minus går på samme måte. Gjør delene like store først, og ta så bort. Fire
 :::example{title="Eksempel: to tredeler minus en firedel" id="thirds-minus-quarter"}
 1. 3 og 4 går begge opp i 12. Del begge i tolvdeler.
 2. $\frac{2}{3}$ er $\frac{8}{12}$, og $\frac{1}{4}$ er $\frac{3}{12}$.
-3. Ta 3 tolvdeler bort fra 8 tolvdeler. Da er det 5 tolvdeler igjen.
+3. Ta 3 tolvdeler bort fra 8 tolvdeler. Da er det 5 tolvdeler igjen: $\frac{2}{3} - \frac{1}{4} = \frac{8}{12} - \frac{3}{12} = \frac{5}{12}$.
 :::
 
 ## En vanlig feil {#slip}

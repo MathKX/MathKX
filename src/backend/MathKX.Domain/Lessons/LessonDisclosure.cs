@@ -586,8 +586,8 @@ public static partial class LessonDisclosure
     }
 
     /// <summary>
-    /// <c>a/c + b/c</c> or <c>a/c − b/c</c> (specs/016 FR-007): the calculation as written and then a fraction equal to
-    /// its result, perhaps with steps between, as in <c>1/4 + 1/4 = 2/4 = 1/2</c>; or a visual for the same numbers. A sum
+    /// <c>a/c + b/c</c> or <c>a/c − b/c</c> (specs/016 FR-007): the calculation as written and a fraction equal to its
+    /// result in the same equality, before or after it, perhaps with steps between, as in <c>1/4 + 1/4 = 2/4 = 1/2</c>; or a visual for the same numbers. A sum
     /// counts in either order.
     /// </summary>
     private static DisclosureDecision ForFractions(LessonFacts facts, int a, int b, int c, bool difference)
@@ -604,7 +604,7 @@ public static partial class LessonDisclosure
         {
             var written = expression.Normalized.Split('=');
             var start = Array.FindIndex(written, p => calculations.Contains(p, StringComparer.Ordinal));
-            if (start >= 0 && written.Skip(start + 1).Any(Result))
+            if (start >= 0 && written.Where((_, index) => index != start).Any(Result))
             {
                 return new DisclosureDecision(true, DisclosureSource.Expression);
             }
@@ -619,8 +619,8 @@ public static partial class LessonDisclosure
 
     /// <summary>
     /// <c>a/b ± c/d</c> with different denominators (specs/022 FR-005): the calculation as written, a sum in either order,
-    /// and then any fraction equal to its result in the same equality, perhaps with steps between, as in
-    /// <c>1/2 + 1/3 = 3/6 + 2/6 = 5/6</c>; or a visual for the same calculation, a sum in either order.
+    /// and any fraction equal to its result in the same equality, before or after it, perhaps with steps between, as in
+    /// <c>1/2 + 1/3 = 3/6 + 2/6 = 5/6</c> or <c>5/6 = 1/2 + 1/3</c>; or a visual for the same calculation, a sum in either order.
     /// </summary>
     private static DisclosureDecision ForUnlikeFractions(LessonFacts facts, int a, int b, int c, int d, bool difference)
     {
@@ -637,7 +637,7 @@ public static partial class LessonDisclosure
         {
             var written = expression.Normalized.Split('=');
             var start = Array.FindIndex(written, p => calculations.Contains(p, StringComparer.Ordinal));
-            if (start >= 0 && written.Skip(start + 1).Any(Result))
+            if (start >= 0 && written.Where((_, index) => index != start).Any(Result))
             {
                 return new DisclosureDecision(true, DisclosureSource.Expression);
             }

@@ -7,6 +7,7 @@ import type { CheckDto } from "../src/api/types";
 import { App } from "../src/App";
 import { answerHint, answerInputMode, spokenQuestion, writtenQuestion } from "../src/components/math/MathExpr";
 import { StepVisual } from "../src/components/math/StepVisual";
+import { pairKey } from "../src/state/selection";
 import { createFakeApi } from "./fakeApi";
 import { unlikeSkill } from "./unlikeFake";
 
@@ -74,13 +75,24 @@ describe("a question in words", () => {
   });
 });
 
+describe("a recent question", () => {
+  it("is the same sum in either order, but a difference keeps its order", () => {
+    expect(pairKey(1, 2, 1, 3, "unlike-fraction-sum")).toBe(pairKey(1, 3, 1, 2, "unlike-fraction-sum"));
+    expect(pairKey(1, 2, 1, 3, "unlike-fraction-sum")).not.toBe(pairKey(1, 2, 1, 4, "unlike-fraction-sum"));
+    expect(pairKey(1, 2, 1, 3, "unlike-fraction-sum")).not.toBe(pairKey(2, 3, 1, 2, "unlike-fraction-sum"));
+    expect(pairKey(3, 4, 1, 6, "unlike-fraction-difference")).not.toBe(pairKey(1, 6, 3, 4, "unlike-fraction-difference"));
+  });
+});
+
 describe("practice", () => {
   it("adds a half and a third, names the slips, and cuts both bars into sixths before the answer", async () => {
     const user = await practise(ADD);
     expect(screen.getByTestId("prompt").querySelector("math")?.textContent).toBe("12+13=?");
     expect((await answer(user, "2/5")).textContent).toContain("tellerne og nevnerne hver for seg");
     expect((await answer(user, "2/6")).textContent).toContain("delene er ikke like store ennå");
-    expect((await answer(user, "2")).textContent).toContain("2 er et helt tall");
+    const whole = await answer(user, "2");
+    expect(whole.textContent).toContain("2 er et helt tall");
+    expect(whole.textContent).toContain("teller/nevner"); // a format, not a fraction that could be the answer
     const { steps } = await helpSteps(user);
     expect(steps.map((s) => s.bars)).toEqual([
       [

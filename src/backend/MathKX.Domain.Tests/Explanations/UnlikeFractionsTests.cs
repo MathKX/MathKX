@@ -108,6 +108,9 @@ public sealed class UnlikeFractionsTests
     [InlineData(Difference, 3, 4, 1, 6, "2/12", "udiff.numerators")]
     [InlineData(Difference, 3, 4, 1, 6, "2/6", "udiff.numerators")]
     [InlineData(Difference, 3, 4, 1, 6, "1/12", "udiff.generic")]
+    [InlineData(Difference, 1, 2, 3, 8, "-2/8", "udiff.numerators")] // 1 − 3 over the eighths, the sign kept
+    [InlineData(Difference, 1, 2, 3, 8, "2/8", "udiff.numerators")]
+    [InlineData(Difference, 1, 2, 3, 8, "-2/6", "udiff.parts")]
     public void A_wrong_answer_gets_one_code(string form, int a, int b, int c, int d, string text, string code)
     {
         var result = Judge(Question(form, a, b, c, d), text);
@@ -172,6 +175,8 @@ public sealed class UnlikeFractionsTests
     [InlineData("\\frac{1}{2} + \\frac{1}{3} = \\frac{3}{6} + \\frac{2}{6} = \\frac{5}{6}", Sum, 1, 2, 1, 3, true)]
     [InlineData("\\frac{1}{3} + \\frac{1}{2} = \\frac{10}{12}", Sum, 1, 2, 1, 3, true)]
     [InlineData("\\frac{1}{2} + \\frac{1}{3}", Sum, 1, 2, 1, 3, false)]
+    [InlineData("\\frac{5}{6} = \\frac{1}{2} + \\frac{1}{3}", Sum, 1, 2, 1, 3, true)] // the result first
+    [InlineData("\\frac{5}{6} = \\frac{3}{6} + \\frac{2}{6} = \\frac{1}{2} + \\frac{1}{3}", Sum, 1, 2, 1, 3, true)]
     [InlineData("\\frac{3}{4} - \\frac{1}{6} = \\frac{7}{12}", Difference, 3, 4, 1, 6, true)]
     [InlineData("\\frac{1}{6} - \\frac{3}{4} = \\frac{7}{12}", Difference, 3, 4, 1, 6, false)]
     public void A_lesson_shows_the_calculation_with_its_result(string expression, string form, int a, int b, int c, int d, bool discloses)
@@ -204,6 +209,7 @@ public sealed class UnlikeFractionsTests
             Assert.True(LessonDisclosure.For(facts, Question(Sum, 1, 2, 1, 4)).Discloses);
             Assert.True(LessonDisclosure.For(facts, Question(Sum, 1, 3, 1, 2)).Discloses);
             Assert.True(LessonDisclosure.For(facts, Question(Difference, 3, 4, 1, 6)).Discloses);
+            Assert.True(LessonDisclosure.For(facts, Question(Difference, 2, 3, 1, 4)).Discloses); // the worked example
             Assert.False(LessonDisclosure.For(facts, Question(Sum, 1, 2, 1, 8)).Discloses); // "try it" asks, without the answer
             Assert.False(LessonDisclosure.For(facts, Question(Difference, 3, 4, 1, 2)).Discloses);
         }

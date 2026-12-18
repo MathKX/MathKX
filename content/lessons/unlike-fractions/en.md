@@ -33,7 +33,7 @@ Subtracting works the same way. First make the parts the same size, then take so
 :::example{title="Worked example: two thirds minus one quarter" id="thirds-minus-quarter"}
 1. 3 and 4 both go into 12. Cut both into twelfths.
 2. $\frac{2}{3}$ is $\frac{8}{12}$, and $\frac{1}{4}$ is $\frac{3}{12}$.
-3. Take 3 twelfths away from 8 twelfths. That leaves 5 twelfths.
+3. Take 3 twelfths away from 8 twelfths. That leaves 5 twelfths: $\frac{2}{3} - \frac{1}{4} = \frac{8}{12} - \frac{3}{12} = \frac{5}{12}$.
 :::
 
 ## A slip to look out for {#slip}

@@ -64,11 +64,11 @@ public sealed class FractionAnswerValidator : IAnswerValidator
         : p == (long)q.A + Second(q).Numerator && Denominators(q).Contains(d.Value) ? "numerators"
         : "generic");
 
-    /// <summary><c>a/b − c/d</c>, the same way; a slip may be subtracted either way round.</summary>
+    /// <summary><c>a/b − c/d</c>, the same way; a slip may be subtracted either way round, or keep its minus sign.</summary>
     public static FractionAnswerValidator UnlikeDifference() => new("unlike-fraction-difference-answer", QuestionForms.UnlikeFractionDifference, "udiff", q => Unlike(q, difference: true), (q, p, d) =>
         d is null ? "count"
-        : p == Math.Abs((long)q.A - Second(q).Numerator) && d == Math.Abs(q.B - Second(q).Denominator) ? "parts"
-        : p == Math.Abs((long)q.A - Second(q).Numerator) && Denominators(q).Contains(d.Value) ? "numerators"
+        : Math.Abs((long)p) == Math.Abs((long)q.A - Second(q).Numerator) && d == Math.Abs(q.B - Second(q).Denominator) ? "parts"
+        : Math.Abs((long)p) == Math.Abs((long)q.A - Second(q).Numerator) && Denominators(q).Contains(d.Value) ? "numerators"
         : "generic");
 
     public NamedVersion Identity { get; }

@@ -13,7 +13,25 @@ export const WINDOW = 8;
  * (specs/016), while `5/8 − 2/8` has only one order. `40 %` of 60 and `60 %` of 40 are two questions (specs/017).
  */
 export const pairKey = (a: number, b: number, c?: number, d?: number, form?: QuestionForm) =>
-  form === "percent-of" ? `${a}%${b}` : form === "fraction-sum" ? `${Math.min(a, b)}/${c}+${Math.max(a, b)}/${c}` : d !== undefined ? `${a}x+${c ?? 0}=${d}x+${b}` : c !== undefined ? `${a}x+${c}=${b}` : a <= b ? `${a}+${b}` : `${b}+${a}`;
+  form === "unlike-fraction-sum" || form === "unlike-fraction-difference"
+    ? unlikeKey(a, b, c ?? 0, d ?? 0, form === "unlike-fraction-sum")
+    : form === "percent-of"
+      ? `${a}%${b}`
+      : form === "fraction-sum"
+        ? `${Math.min(a, b)}/${c}+${Math.max(a, b)}/${c}`
+        : d !== undefined
+          ? `${a}x+${c ?? 0}=${d}x+${b}`
+          : c !== undefined
+            ? `${a}x+${c}=${b}`
+            : a <= b
+              ? `${a}+${b}`
+              : `${b}+${a}`;
+
+/** specs/022: a/b + c/d and c/d + a/b are one question; a/b − c/d keeps its order. */
+function unlikeKey(a: number, b: number, c: number, d: number, sum: boolean) {
+  const [first, second] = sum && (c < a || (c === a && d < b)) ? [`${c}/${d}`, `${a}/${b}`] : [`${a}/${b}`, `${c}/${d}`];
+  return `${first}${sum ? "+" : "-"}${second}`;
+}
 
 /** The key of a question as shown or recorded. */
 export const questionKey = (q: ShownQuestion) => pairKey(q.a, q.b, q.c, q.d, q.form);
@@ -28,10 +46,7 @@ export function recentWindow(deliveries: Delivery[], definitionId: string, versi
     .map(({ d }) => d);
 }
 
-export type Choice =
-  | { kind: "fresh" }
-  | { kind: "chosen"; seed: string | null; a: number; b: number }
-  | { kind: "exhausted" };
+export type Choice = { kind: "fresh" } | { kind: "chosen"; seed: string | null; a: number; b: number } | { kind: "exhausted" };
 
 /**
  * Keeps the first draw when it is not recent; otherwise picks, at `seed mod n`, one of the `n` pool questions outside
