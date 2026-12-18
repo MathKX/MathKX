@@ -742,6 +742,22 @@
         "time.decimal",
         "time.generic"
       ]
+    },
+    {
+      "name": "volume-unit-answer",
+      "version": 1,
+      "form": "volume-unit",
+      "artifact": {
+        "type": "integer",
+        "min": -1000000,
+        "max": 1000000
+      },
+      "emits": [
+        "volume.same",
+        "volume.wrongWay",
+        "volume.factor",
+        "volume.generic"
+      ]
     }
   ]
 }

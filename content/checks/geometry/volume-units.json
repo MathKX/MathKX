@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../schemas/self-check.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "geometry.volume-units.check",
+  "version": 1,
+  "skill": "geometry.volume-units",
+  "title": {
+    "nb": "Volumenheter",
+    "en": "Units of volume"
+  },
+  "scope": {
+    "nb": "Gjør om mellom liter, desiliter, centiliter og milliliter, ned og opp trappa. Svaret er et helt tall.",
+    "en": "Change between litres, decilitres, centilitres, and millilitres, down and up the ladder. The answer is a whole number."
+  },
+  "questions": [
+    {
+      "definition": "geometry.volume-units.volume-to-smaller",
+      "version": 1,
+      "seed": "25"
+    },
+    {
+      "definition": "geometry.volume-units.volume-to-larger",
+      "version": 1,
+      "seed": "17"
+    },
+    {
+      "definition": "geometry.volume-units.volume-both-ways",
+      "version": 1,
+      "seed": "1257"
+    },
+    {
+      "definition": "geometry.volume-units.volume-both-ways",
+      "version": 1,
+      "seed": "1651"
+    }
+  ]
+}

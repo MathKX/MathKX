@@ -1050,6 +1050,31 @@
       },
       "representation": "time-ladder",
       "form": "time-unit"
+    },
+    {
+      "type": "volume-unit",
+      "attributes": {
+        "a": {
+          "type": "integer",
+          "min": 1,
+          "max": 1000000,
+          "required": true
+        },
+        "b": {
+          "type": "integer",
+          "min": 1,
+          "max": 1000,
+          "required": true
+        },
+        "c": {
+          "type": "integer",
+          "min": 1,
+          "max": 1000,
+          "required": true
+        }
+      },
+      "representation": "volume-ladder",
+      "form": "volume-unit"
     }
   ]
 }

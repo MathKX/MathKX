@@ -49,6 +49,16 @@ public static partial class LessonDisclosure
             return ForSignedEquation(facts, instance.A, addend, instance.B);
         }
 
+        if (instance.Form == QuestionForms.VolumeUnit && instance.C is int volumeUnit && VolumeUnits.Supports(instance.A, instance.B, volumeUnit))
+        {
+            // specs/030 FR-005: as for lengths, a visual of the same two volumes, either way round.
+            var asked = new HashSet<(int, int)> { (instance.A, instance.B), (VolumeUnits.Answer(instance.A, instance.B, volumeUnit), volumeUnit) };
+            var shown = facts.Visuals.Any(v => v.Type == QuestionForms.VolumeUnit
+                && v.Attributes.TryGetValue("a", out var va) && v.Attributes.TryGetValue("b", out var vb) && v.Attributes.TryGetValue("c", out var vc)
+                && VolumeUnits.Supports(va, vb, vc) && asked.SetEquals([(va, vb), (VolumeUnits.Answer(va, vb, vc), vc)]));
+            return shown ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No;
+        }
+
         if (instance.Form == QuestionForms.TimeUnit && instance.C is int timeUnit && TimeUnits.Supports(instance.A, instance.B, timeUnit))
         {
             return ForTime(facts, instance.A, instance.B, timeUnit);

@@ -182,6 +182,13 @@ public sealed class CheckQuestionsTests
     }
 
     [Fact]
+    public void The_volume_units_check_resolves_to_the_reviewed_questions()
+    {
+        // specs/030: no volume its lesson steps through, both ways on the ladder, one and three steps apart.
+        Assert.Equal(["volume(4, 100, 1)", "volume(30, 10, 100)", "volume(6, 1000, 10)", "volume(5000, 1, 1000)"], Instances(Catalog, Catalog.Checks["geometry.volume-units.check@1"]).Select(i => i.Prompt));
+    }
+
+    [Fact]
     public void The_time_units_check_resolves_to_the_reviewed_questions()
     {
         // specs/029: no time its lesson steps through, both ways on the ladder, with days, and one where 100 misleads.

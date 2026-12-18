@@ -156,6 +156,7 @@ public sealed class LengthUnitsTests
         Assert.Equal(["explain.unitLadder.find", "explain.unitLadder.down", "explain.unitLadder.times"], steps.Select(s => s.Text.Code));
         Assert.Equal([false, false, true], steps.Select(s => s.Reveals));
         Assert.Equal([Km, M, Dm, Cm, Mm], (int[])steps[0].Visual["units"]);
+        Assert.Equal([1000, 10, 10, 10], (int[])steps[0].Visual["edges"]);
         Assert.Equal((M, Cm), (Int(steps[0].Visual["from"]), Int(steps[0].Visual["to"])));
         Assert.Equal(("m", "cm"), ((string)steps[0].Text.Values["from"], (string)steps[0].Text.Values["to"]));
         Assert.False(steps[0].Visual.ContainsKey("factor"));

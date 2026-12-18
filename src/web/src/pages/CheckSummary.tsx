@@ -34,7 +34,7 @@ const answerOf = ({ answer }: AnswerDto): AnswerValue => (answer.denominator ===
 function Expression({ question, lang }: { question: ShownQuestion; lang: Lang }) {
   const form = formOf(question);
   const written = writtenQuestion(lang, form, question.a, question.b, question.c, question.d);
-  if (isOrderForm(form) || form === "length-unit") {
+  if (isOrderForm(form) || form === "length-unit" || form === "volume-unit") {
     // The brackets said, not left to punctuation (specs/024, PR 105 review); the units said in words (specs/028).
     return (
       <strong data-testid="check-expression">

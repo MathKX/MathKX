@@ -142,6 +142,9 @@ public static class QuestionForms
     /// <summary>The time <c>a</c> in the unit <c>b</c>, written in the unit <c>c</c>, units in seconds (specs/029).</summary>
     public const string TimeUnit = "time-unit";
 
+    /// <summary>The volume <c>a</c> in the unit <c>b</c>, written in the unit <c>c</c>, units in millilitres (specs/030).</summary>
+    public const string VolumeUnit = "volume-unit";
+
     /// <summary><c>a/b − c/d</c> with <c>b ≠ d</c>: the answer is the difference, above 0 (specs/022).</summary>
     public const string UnlikeFractionDifference = "unlike-fraction-difference";
 
@@ -157,7 +160,7 @@ public static class QuestionForms
     /// review).
     /// </summary>
     public static int? ThirdNumber(string form, IReadOnlyDictionary<string, int> prompt) =>
-        form is TwoStep or SignedEquation or PlusTimes or MinusTimes or BracketsTimes or BothSides or EqualFraction or FractionSum or FractionDifference or FractionOf or LArea or LPerimeter or UnlikeFractionSum or UnlikeFractionDifference or PlaceValue or LengthUnit or TimeUnit && prompt.TryGetValue("c", out var c) ? c : null;
+        form is TwoStep or SignedEquation or PlusTimes or MinusTimes or BracketsTimes or BothSides or EqualFraction or FractionSum or FractionDifference or FractionOf or LArea or LPerimeter or UnlikeFractionSum or UnlikeFractionDifference or PlaceValue or LengthUnit or TimeUnit or VolumeUnit && prompt.TryGetValue("c", out var c) ? c : null;
 
     /// <summary>The fourth number of a fixed prompt: <c>d</c> for a both-sides equation (specs/012 FR-001), an L-shape (specs/018), and fractions with different denominators (specs/022) only, as for <see cref="ThirdNumber"/>.</summary>
     public static int? FourthNumber(string form, IReadOnlyDictionary<string, int> prompt) =>
@@ -240,6 +243,7 @@ public sealed class ValidatorRegistry
         registry.Register(SignedAnswerValidator.PlaceValue());
         registry.Register(SignedAnswerValidator.LengthUnit());
         registry.Register(SignedAnswerValidator.TimeUnit());
+        registry.Register(SignedAnswerValidator.VolumeUnit());
         return registry;
     }
 

@@ -37,6 +37,7 @@ Specifications follow the backlog order recorded in the decision log (feature ve
 | [027-place-value](027-place-value/spec.md) | Owner, 2026-12-18 | Place value: what a digit is worth in a number up to 9999, in a table of places, with one skill, one lesson, three exercise families, and one self-check |
 | [028-length-units](028-length-units/spec.md) | Owner, 2026-12-18 | Units of length: changing a length between mm, cm, dm, m, and km on a ladder of units, with one skill, one lesson, three exercise families, and one self-check |
 | [029-time-units](029-time-units/spec.md) | Owner, 2026-12-18 | Units of time: changing a time between seconds, minutes, hours, and days on a ladder, with one skill, one lesson, three exercise families, and one self-check |
+| [030-volume-units](030-volume-units/spec.md) | Owner, 2026-12-18 | Units of volume: changing a volume between litres, decilitres, centilitres, and millilitres on a ladder, with one skill, one lesson, three exercise families, and one self-check |
 
 ## Working on a checked-in specification
 

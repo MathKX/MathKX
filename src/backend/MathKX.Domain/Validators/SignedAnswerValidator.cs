@@ -95,6 +95,10 @@ public sealed class SignedAnswerValidator : IAnswerValidator
     public static SignedAnswerValidator TimeUnit() => new(QuestionForms.TimeUnit, "time", q => q.C is int c && TimeUnits.Supports(q.A, q.B, c) ? TimeUnits.Answer(q.A, q.B, c) : null, (q, v, _) =>
         TimeUnits.Slip(q.A, q.B, q.C!.Value, v));
 
+    /// <summary>Units of volume (specs/030): <c>volume-unit-answer@1</c>, judged as lengths are.</summary>
+    public static SignedAnswerValidator VolumeUnit() => new(QuestionForms.VolumeUnit, "volume", q => q.C is int c && VolumeUnits.Supports(q.A, q.B, c) ? VolumeUnits.Answer(q.A, q.B, c) : null, (q, v, _) =>
+        VolumeUnits.Slip(q.A, q.B, q.C!.Value, v));
+
     public static SignedAnswerValidator PlaceValue() => new(QuestionForms.PlaceValue, "place", q => Explanations.PlaceValue.Supports(q.A, q.B) ? Explanations.PlaceValue.Answer(q.A, q.B) : null, (q, v, _) =>
         Explanations.PlaceValue.Slip(q.A, q.B, v));
 
