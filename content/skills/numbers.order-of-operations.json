@@ -1,0 +1,38 @@
+{
+  "$schema": "../../schemas/skill.schema.json",
+  "schemaVersion": "0.1",
+  "id": "numbers.order-of-operations",
+  "name": {
+    "nb": "Regnerekkefølge",
+    "en": "Order of operations"
+  },
+  "prerequisites": [
+    "numbers.multiplication-tables"
+  ],
+  "ladder": [
+    {
+      "definition": "numbers.order-of-operations.plus-times",
+      "version": 1,
+      "description": {
+        "nb": "Gang før du legger sammen, som i 3 + 4 · 2.",
+        "en": "Multiply before you add, as in 3 + 4 · 2."
+      }
+    },
+    {
+      "definition": "numbers.order-of-operations.brackets-times",
+      "version": 1,
+      "description": {
+        "nb": "Regn ut parentesen først, som i (3 + 4) · 2.",
+        "en": "Work out the brackets first, as in (3 + 4) · 2."
+      }
+    },
+    {
+      "definition": "numbers.order-of-operations.minus-times",
+      "version": 1,
+      "description": {
+        "nb": "Gang før du trekker fra, som i 20 − 4 · 3.",
+        "en": "Multiply before you subtract, as in 20 − 4 · 3."
+      }
+    }
+  ]
+}

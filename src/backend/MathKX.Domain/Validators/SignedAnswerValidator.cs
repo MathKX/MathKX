@@ -7,7 +7,8 @@ namespace MathKX.Domain.Validators;
 
 /// <summary>
 /// The validators for products and quotients with negative numbers (specs/021 FR-001), <c>signed-product-answer@1</c> and
-/// <c>signed-quotient-answer@1</c>, and for equations with negative numbers (specs/023 FR-001), <c>signed-equation-answer@1</c>. Every answer is a whole number, perhaps negative, and a wrong one gets exactly one code,
+/// <c>signed-quotient-answer@1</c>, for equations with negative numbers (specs/023 FR-001), <c>signed-equation-answer@1</c>, and for
+/// the order of operations (specs/024 FR-001), <c>plus-times-answer@1</c>, <c>minus-times-answer@1</c>, and <c>brackets-times-answer@1</c>. Every answer is a whole number, perhaps negative, and a wrong one gets exactly one code,
 /// the first slip that gives the same number.
 /// </summary>
 public sealed class SignedAnswerValidator : IAnswerValidator
@@ -57,6 +58,13 @@ public sealed class SignedAnswerValidator : IAnswerValidator
             : Divided(q.B, q.A) is long first && first - c == v ? "order"
             : "generic";
     });
+
+    /// <summary>
+    /// The order of operations (specs/024): <c>plus-times-answer@1</c>, <c>minus-times-answer@1</c>, and
+    /// <c>brackets-times-answer@1</c>. A wrong answer is worked left to right, or with the brackets left out.
+    /// </summary>
+    public static SignedAnswerValidator Order(string form) => new(form, OrderOfOperations.Codes(form), q => q.C is int c && OrderOfOperations.Supports(form, q.A, q.B, c) ? OrderOfOperations.Answer(form, q.A, q.B, c) : null, (q, v, _) =>
+        v == OrderOfOperations.Slip(form, q.A, q.B, q.C!.Value) ? (form == QuestionForms.BracketsTimes ? "ignored" : "leftToRight") : "generic");
 
     public int ExpectedAnswer(Instance instance) => _answer(instance)
         ?? throw new InvalidOperationException($"{instance.Identity.DefinitionKey}: {instance.Prompt} is no question these validators judge.");

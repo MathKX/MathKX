@@ -728,6 +728,37 @@
           "max": 10
         }
       }
+    },
+    {
+      "name": "order-steps",
+      "role": [
+        "help",
+        "explanation"
+      ],
+      "forms": [
+        "plus-times",
+        "minus-times",
+        "brackets-times"
+      ],
+      "reads": [
+        "a",
+        "b",
+        "c"
+      ],
+      "supports": {
+        "first": {
+          "min": 1,
+          "max": 100
+        },
+        "second": {
+          "min": 1,
+          "max": 10
+        },
+        "third": {
+          "min": 2,
+          "max": 10
+        }
+      }
     }
   ]
 }

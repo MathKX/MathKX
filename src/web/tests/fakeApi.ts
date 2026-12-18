@@ -14,6 +14,7 @@ import { isMultiplicationForm, judgeMultiplication, multiplicationAnswer, multip
 import { isSignedForm, judgeSigned, signedAnswer, signedInstance, signedSteps } from "./signedFake";
 import { isUnlikeForm, judgeUnlike, unlikeAnswer, unlikeInstance, unlikeSteps } from "./unlikeFake";
 import { equationAnswer, equationInstance, equationSteps, isEquationForm, judgeEquation } from "./equationFake";
+import { isOrderForm, judgeOrder, orderAnswer, orderInstance, orderSteps } from "./orderFake";
 import { answerKindOf, formOf } from "../src/state/observations";
 import { createFakeRecord, type FakeRecord } from "./fakeRecord";
 
@@ -317,6 +318,8 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
     if (unlike) return unlike;
     const negativeEquation = equationInstance(identity); // specs/023
     if (negativeEquation) return negativeEquation;
+    const order = orderInstance(identity); // specs/024
+    if (order) return order;
     const equation = isEquation(identity.definitionId);
     const product = isProduct(identity.definitionId);
     const twoStep = isTwoStep(identity.definitionId);
@@ -358,6 +361,7 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
     if (isMultiplicationForm(instance.form)) return multiplicationSteps(instance.form, [a, b], kind);
     if (isSignedForm(instance.form)) return signedSteps(instance.form, [a, b], kind);
     if (isEquationForm(instance.form)) return equationSteps([a, b, instance.c ?? 0], kind);
+    if (isOrderForm(instance.form)) return orderSteps(instance.form, [a, b, instance.c ?? 0], kind);
     if (isUnlikeForm(instance.form)) return unlikeSteps(instance.form, [a, b, instance.c ?? 1, instance.d ?? 2], kind);
     if (isFraction(instance)) return fractionSteps(instance.form ?? "addition", [a, b, instance.c], kind);
     if (representation === "ten-frame") {
@@ -453,6 +457,7 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
     if (isSignedForm(asked.form) && trimmed) return judgeSigned(asked, originalText, submissionId);
     if (isUnlikeForm(asked.form) && trimmed) return judgeUnlike(asked, originalText, submissionId);
     if (isEquationForm(asked.form) && trimmed) return judgeEquation(asked, originalText, submissionId);
+    if (isOrderForm(asked.form) && trimmed) return judgeOrder(asked, originalText, submissionId);
     if (isFraction(asked) && trimmed) return judgeFraction(asked, originalText, submissionId);
     const equation = isEquation(identity.definitionId);
     const product = isProduct(identity.definitionId);
@@ -740,6 +745,7 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
       if (isMultiplicationForm(type)) return { type, a, b, steps: multiplicationSteps(type, [a, b], "explanation") };
       if (isSignedForm(type)) return { type, a, b, steps: signedSteps(type, [a, b], "explanation") };
       if (isEquationForm(type)) return { type, a, b, c: c ?? 0, steps: equationSteps([a, b, c ?? 0], "explanation") };
+      if (isOrderForm(type)) return { type, a, b, c: c ?? 0, steps: orderSteps(type, [a, b, c ?? 0], "explanation") };
       if (isUnlikeForm(type)) return { type, a, b, c: c ?? 1, d: d ?? 2, steps: unlikeSteps(type, [a, b, c ?? 1, d ?? 2], "explanation") };
       if (isShapeForm(type)) return { type, a, b, ...(c === undefined ? {} : { c }), ...(d === undefined ? {} : { d }), steps: shapeSteps(type, [a, b, c, d], "explanation") };
       if (isPercentForm(type)) return { type, a, b, ...(c === undefined ? {} : { c }), steps: percentSteps(type, [a, b, c], "explanation") };
@@ -862,7 +868,7 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
       const instance = instanceOf(identity);
       const { a, b, c = 0, d = 0 } = instance;
       const form = instance.form ?? "addition";
-      const value = isPercentForm(form) ? percentAnswer(instance) : isShapeForm(form) ? shapeAnswer(instance) : isPowerForm(form) ? powerAnswer(instance) : isMultiplicationForm(form) ? multiplicationAnswer(instance) : isSignedForm(form) ? signedAnswer(instance) : isEquationForm(form) ? equationAnswer(instance) : operationOf(instance) ? integerAnswer(instance) : form === "both-sides" ? (b - c) / (a - d) : form === "two-step" ? (b - c) / a : form === "unknown-factor" ? b / a : form === "unknown-addend" || form === "missing-part" ? b - a : a + b;
+      const value = isPercentForm(form) ? percentAnswer(instance) : isShapeForm(form) ? shapeAnswer(instance) : isPowerForm(form) ? powerAnswer(instance) : isMultiplicationForm(form) ? multiplicationAnswer(instance) : isSignedForm(form) ? signedAnswer(instance) : isEquationForm(form) ? equationAnswer(instance) : isOrderForm(form) ? orderAnswer(instance) : operationOf(instance) ? integerAnswer(instance) : form === "both-sides" ? (b - c) / (a - d) : form === "two-step" ? (b - c) / a : form === "unknown-factor" ? b / a : form === "unknown-addend" || form === "missing-part" ? b - a : a + b;
       const answer: AnswerDto = { identity, a, b, form, answer: isUnlikeForm(form) ? unlikeAnswer(form, [a, b, c, d]) : isFraction(instance) ? fractionAnswer(instance) : { kind: "integer", value } };
       if (instance.c !== undefined) answer.c = instance.c;
       if (instance.d !== undefined) answer.d = instance.d;

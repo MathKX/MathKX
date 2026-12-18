@@ -849,6 +849,81 @@
       },
       "representation": "inverse-steps",
       "form": "signed-equation"
+    },
+    {
+      "type": "plus-times",
+      "attributes": {
+        "a": {
+          "type": "integer",
+          "min": 1,
+          "max": 100,
+          "required": true
+        },
+        "b": {
+          "type": "integer",
+          "min": 1,
+          "max": 10,
+          "required": true
+        },
+        "c": {
+          "type": "integer",
+          "min": 2,
+          "max": 10,
+          "required": true
+        }
+      },
+      "representation": "order-steps",
+      "form": "plus-times"
+    },
+    {
+      "type": "minus-times",
+      "attributes": {
+        "a": {
+          "type": "integer",
+          "min": 1,
+          "max": 100,
+          "required": true
+        },
+        "b": {
+          "type": "integer",
+          "min": 1,
+          "max": 10,
+          "required": true
+        },
+        "c": {
+          "type": "integer",
+          "min": 2,
+          "max": 10,
+          "required": true
+        }
+      },
+      "representation": "order-steps",
+      "form": "minus-times"
+    },
+    {
+      "type": "brackets-times",
+      "attributes": {
+        "a": {
+          "type": "integer",
+          "min": 1,
+          "max": 100,
+          "required": true
+        },
+        "b": {
+          "type": "integer",
+          "min": 1,
+          "max": 10,
+          "required": true
+        },
+        "c": {
+          "type": "integer",
+          "min": 2,
+          "max": 10,
+          "required": true
+        }
+      },
+      "representation": "order-steps",
+      "form": "brackets-times"
     }
   ]
 }

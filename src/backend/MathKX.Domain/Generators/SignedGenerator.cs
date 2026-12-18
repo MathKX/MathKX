@@ -13,7 +13,9 @@ namespace MathKX.Domain.Generators;
 /// <item><c>signed-product@1</c>: the factors <c>first</c> and <c>second</c>, giving <c>a · b</c>;</item>
 /// <item><c>signed-quotient@1</c>: a divisor and a whole answer, giving the number divided <c>a</c> and the divisor <c>b</c>;</item>
 /// <item><c>signed-equation@1</c>: the factor <c>a</c>, the addend <c>c</c>, and the unknown <c>x</c>, giving <c>ax + c = b</c>
-/// with <c>b = ax + c</c> (specs/023). The constraint <c>two-operations</c> keeps only equations with both an addend and a
+/// with <c>b = ax + c</c> (specs/023);</item>
+/// <item><c>plus-times@1</c>, <c>minus-times@1</c>, and <c>brackets-times@1</c>: <c>a</c>, <c>b</c>, and <c>c</c> for the order of
+/// operations (specs/024). The constraint <c>two-operations</c> keeps only equations with both an addend and a
 /// factor other than 1 to undo.</item>
 /// </list>
 /// </summary>
@@ -64,6 +66,20 @@ public sealed class SignedGenerator : IGenerator
                    select new Operands(a, (a * x) + c, c);
         },
         TwoOperations);
+
+    /// <summary>
+    /// The order of operations (specs/024): <c>plus-times@1</c>, <c>minus-times@1</c>, and <c>brackets-times@1</c>, with
+    /// the parameters <c>first</c> (<c>a</c>), <c>second</c> (<c>b</c>), and <c>third</c> (<c>c</c>), enumerated in that order.
+    /// </summary>
+    public static SignedGenerator Order(string form) => new(
+        form,
+        [("first", OrderOfOperations.MaxFirst), ("second", OrderOfOperations.MaxFactor), ("third", OrderOfOperations.MaxFactor)],
+        given =>
+            from a in Range(given.Parameters["first"])
+            from b in Range(given.Parameters["second"])
+            from c in Range(given.Parameters["third"])
+            where OrderOfOperations.Supports(form, a, b, c)
+            select new Operands(a, b, c));
 
     public string Name { get; }
 

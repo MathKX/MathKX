@@ -604,6 +604,48 @@
         "lineq.order",
         "lineq.generic"
       ]
+    },
+    {
+      "name": "plus-times-answer",
+      "version": 1,
+      "form": "plus-times",
+      "artifact": {
+        "type": "integer",
+        "min": -1000,
+        "max": 1000
+      },
+      "emits": [
+        "addtimes.leftToRight",
+        "addtimes.generic"
+      ]
+    },
+    {
+      "name": "minus-times-answer",
+      "version": 1,
+      "form": "minus-times",
+      "artifact": {
+        "type": "integer",
+        "min": -1000,
+        "max": 1000
+      },
+      "emits": [
+        "subtimes.leftToRight",
+        "subtimes.generic"
+      ]
+    },
+    {
+      "name": "brackets-times-answer",
+      "version": 1,
+      "form": "brackets-times",
+      "artifact": {
+        "type": "integer",
+        "min": -1000,
+        "max": 1000
+      },
+      "emits": [
+        "brackets.ignored",
+        "brackets.generic"
+      ]
     }
   ]
 }

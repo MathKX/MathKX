@@ -665,6 +665,36 @@ RELATIONS["signed-equation"] = {
   },
 };
 
+/**
+ * specs/024: the order of operations, a + b · c, a − b · c, and (a + b) · c. a lies within 1 to 100, b within 1 to 10, and
+ * c within 2 to 10, and a − b · c is never below 0.
+ */
+const ORDER_FORMS = { "plus-times": "a + b · c", "minus-times": "a − b · c", "brackets-times": "(a + b) · c" };
+const orderSupports = (form, a, b, c) => a >= 1 && a <= 100 && b >= 1 && b <= 10 && c >= 2 && c <= 10 && (form !== "minus-times" || a >= b * c);
+for (const [form, written] of Object.entries(ORDER_FORMS)) {
+  RELATIONS[form] = {
+    derive({ a, b, c }) {
+      return { first: [a, a], second: [b, b], ...(Number.isInteger(c) ? { third: [c, c] } : {}) };
+    },
+    feasible({ first = [1, 100], second = [1, 10], third = [2, 10] }) {
+      // At most 100 · 10 · 9 questions, within the domain even if the bounds leave it (that is reported apart).
+      for (let a = Math.max(first[0], 1); a <= Math.min(first[1], 100); a++)
+        for (let b = Math.max(second[0], 1); b <= Math.min(second[1], 10); b++)
+          for (let c = Math.max(third[0], 2); c <= Math.min(third[1], 10); c++) if (orderSupports(form, a, b, c)) return true;
+      return false;
+    },
+    infeasible(box) {
+      return `no ${signedBounds(box, ["first", "second", "third"])} give ${written} with a from 1 to 100, b from 1 to 10, c from 2 to 10${form === "minus-times" ? ", and a of at least b · c" : ""}`;
+    },
+    unsolvable({ a, b, c }) {
+      const missing = integers(`a question ${written}`, { a, b, c });
+      if (missing) return missing;
+      if (orderSupports(form, a, b, c)) return undefined;
+      return `a question ${written} needs a from 1 to 100, b from 1 to 10, and c from 2 to 10${form === "minus-times" ? ", and a of at least b · c" : ""}, but a is ${a}, b is ${b}, and c is ${c}`;
+    },
+  };
+}
+
 export const FORM_LIMITS = {
   "grid-perimeter": { width: [1, 10], height: [1, 10] },
   "grid-area": { width: [1, 10], height: [1, 10] },
@@ -687,6 +717,10 @@ export const FORM_LIMITS = {
   "signed-quotient": { divisor: [-SIGNED, SIGNED], quotient: [-SIGNED, SIGNED] },
   // specs/023: every line of the working fits a phone.
   "signed-equation": { factor: [-10, 10], addend: [-20, 20], unknown: [-10, 10] },
+  // specs/024: a product from the times tables, and a first number of at most 100.
+  "plus-times": { first: [1, 100], second: [1, 10], third: [2, 10] },
+  "minus-times": { first: [1, 100], second: [1, 10], third: [2, 10] },
+  "brackets-times": { first: [1, 100], second: [1, 10], third: [2, 10] },
   // specs/022: every bar has 2 to 12 parts.
   "unlike-fraction-sum": { first: PARTS, second: PARTS },
   "unlike-fraction-difference": { first: PARTS, second: PARTS },
@@ -731,6 +765,9 @@ export const FORM_RELATIONS = {
   "signed-product": "signed-product",
   "signed-quotient": "signed-quotient",
   "signed-equation": "signed-equation",
+  "plus-times": "plus-times",
+  "minus-times": "minus-times",
+  "brackets-times": "brackets-times",
   "unlike-fraction-sum": "unlike-fraction-sum",
   "unlike-fraction-difference": "unlike-fraction-difference",
 };

@@ -730,6 +730,30 @@
     {
       "code": "lineq.generic",
       "validator": "signed-equation-answer"
+    },
+    {
+      "code": "addtimes.leftToRight",
+      "validator": "plus-times-answer"
+    },
+    {
+      "code": "addtimes.generic",
+      "validator": "plus-times-answer"
+    },
+    {
+      "code": "subtimes.leftToRight",
+      "validator": "minus-times-answer"
+    },
+    {
+      "code": "subtimes.generic",
+      "validator": "minus-times-answer"
+    },
+    {
+      "code": "brackets.ignored",
+      "validator": "brackets-times-answer"
+    },
+    {
+      "code": "brackets.generic",
+      "validator": "brackets-times-answer"
     }
   ]
 }

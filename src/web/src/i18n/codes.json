@@ -221,7 +221,16 @@
     "lineq.addend",
     "lineq.multiplied",
     "lineq.order",
-    "lineq.generic"
+    "lineq.generic",
+    "addtimes.correct",
+    "addtimes.leftToRight",
+    "addtimes.generic",
+    "subtimes.correct",
+    "subtimes.leftToRight",
+    "subtimes.generic",
+    "brackets.correct",
+    "brackets.ignored",
+    "brackets.generic"
   ],
   "status": [
     "correct",
@@ -397,6 +406,11 @@
     "explain.inverseSteps.added",
     "explain.inverseSteps.solvedSubtract",
     "explain.inverseSteps.solvedAdd",
-    "explain.inverseSteps.solvedDivide"
+    "explain.inverseSteps.solvedDivide",
+    "explain.orderSteps.timesFirst",
+    "explain.orderSteps.bracketsFirst",
+    "explain.orderSteps.solvedPlus",
+    "explain.orderSteps.solvedMinus",
+    "explain.orderSteps.solvedTimes"
   ]
 }

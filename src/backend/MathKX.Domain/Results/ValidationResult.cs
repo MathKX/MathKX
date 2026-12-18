@@ -178,6 +178,9 @@ public static class FeedbackCodes
     /// <summary>The codes <c>signed-equation-answer@1</c> emits for a wrong answer (specs/023).</summary>
     public static readonly IReadOnlyList<string> SignedEquationMisconceptions = ["lineq.sign", "lineq.addend", "lineq.multiplied", "lineq.order", "lineq.generic"];
 
+    /// <summary>specs/024: the order of operations.</summary>
+    public static readonly IReadOnlyList<string> OrderMisconceptions = ["addtimes.leftToRight", "addtimes.generic", "subtimes.leftToRight", "subtimes.generic", "brackets.ignored", "brackets.generic"];
+
     /// <summary>The codes <c>unlike-fraction-sum-answer@1</c> can emit for a wrong answer (specs/022 FR-001), in precedence order.</summary>
     public static readonly IReadOnlyList<string> UnlikeSumMisconceptions = ["usum.count", "usum.parts", "usum.numerators", "usum.generic"];
 
