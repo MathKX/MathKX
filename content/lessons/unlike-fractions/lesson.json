@@ -1,0 +1,40 @@
+{
+  "$schema": "../../../schemas/lesson.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "unlike-fractions",
+  "version": 1,
+  "status": "draft",
+  "skills": [
+    "numbers.unlike-fractions"
+  ],
+  "prerequisites": [
+    "numbers.adding-fractions",
+    "numbers.equal-fractions"
+  ],
+  "relatedLessons": [
+    "adding-fractions",
+    "equal-fractions"
+  ],
+  "practice": [
+    {
+      "definition": "numbers.unlike-fractions.add-to-a-half",
+      "version": 1
+    },
+    {
+      "definition": "numbers.unlike-fractions.add",
+      "version": 1
+    },
+    {
+      "definition": "numbers.unlike-fractions.subtract",
+      "version": 1
+    }
+  ],
+  "visuals": [
+    "unlike-fraction-sum",
+    "unlike-fraction-difference"
+  ],
+  "translations": {
+    "nb": "nb.md",
+    "en": "en.md"
+  }
+}

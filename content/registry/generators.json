@@ -598,6 +598,52 @@
         "a",
         "b"
       ]
+    },
+    {
+      "name": "unlike-fraction-sum",
+      "version": 1,
+      "relation": "unlike-fraction-sum",
+      "parameters": {
+        "first": {
+          "quantity": "first",
+          "min": 2,
+          "max": 12
+        },
+        "second": {
+          "quantity": "second",
+          "min": 2,
+          "max": 12
+        }
+      },
+      "produces": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ]
+    },
+    {
+      "name": "unlike-fraction-difference",
+      "version": 1,
+      "relation": "unlike-fraction-difference",
+      "parameters": {
+        "first": {
+          "quantity": "first",
+          "min": 2,
+          "max": 12
+        },
+        "second": {
+          "quantity": "second",
+          "min": 2,
+          "max": 12
+        }
+      },
+      "produces": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ]
     }
   ]
 }

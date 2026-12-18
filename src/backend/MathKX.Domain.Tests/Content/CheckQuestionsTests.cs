@@ -168,6 +168,13 @@ public sealed class CheckQuestionsTests
     }
 
     [Fact]
+    public void The_unlike_fractions_check_resolves_to_the_reviewed_questions()
+    {
+        // specs/022: no sum or difference its lesson writes out or steps through.
+        Assert.Equal(["1/2 + 3/8", "1/3 + 1/4", "1/4 + 1/6", "5/6 − 1/4"], Instances(Catalog, Catalog.Checks["numbers.unlike-fractions.check@1"]).Select(i => i.Prompt));
+    }
+
+    [Fact]
     public void The_l_shapes_of_the_last_check_are_the_reviewed_ones()
     {
         Assert.Equal([(2, 1), (3, 4), (4, 3), (3, 1)], Instances(Catalog, Catalog.Checks["geometry.area-perimeter.check@1"]).Select(i => (i.C!.Value, i.D!.Value)));

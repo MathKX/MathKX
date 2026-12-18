@@ -1,0 +1,40 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.unlike-fractions.add-to-a-half",
+  "version": 1,
+  "skill": "numbers.unlike-fractions",
+  "source": "generated",
+  "validator": {
+    "name": "unlike-fraction-sum-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "unlike-fraction-sum",
+    "version": 1,
+    "parameters": {
+      "first": {
+        "min": 2,
+        "max": 2
+      },
+      "second": {
+        "min": 3,
+        "max": 12
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "common-parts"
+    ],
+    "explanation": [
+      "common-parts"
+    ]
+  },
+  "misconceptionCodes": [
+    "usum.count",
+    "usum.parts",
+    "usum.numerators",
+    "usum.generic"
+  ]
+}

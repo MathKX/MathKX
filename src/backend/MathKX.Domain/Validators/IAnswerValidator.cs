@@ -109,6 +109,15 @@ public static class QuestionForms
     /// <summary><c>a : b</c> with at least one negative number: the answer is the whole number that times <c>b</c> is <c>a</c> (specs/021).</summary>
     public const string SignedQuotient = "signed-quotient";
 
+    /// <summary><c>a/b + c/d</c> with <c>b ≠ d</c>: the answer is the sum, at most one whole (specs/022).</summary>
+    public const string UnlikeFractionSum = "unlike-fraction-sum";
+
+    /// <summary><c>a/b − c/d</c> with <c>b ≠ d</c>: the answer is the difference, above 0 (specs/022).</summary>
+    public const string UnlikeFractionDifference = "unlike-fraction-difference";
+
+    /// <summary>Whether the form adds or subtracts fractions with different denominators, which has a third and a fourth number (specs/022).</summary>
+    public static bool IsUnlike(string form) => form is UnlikeFractionSum or UnlikeFractionDifference;
+
     /// <summary>Whether the form asks about an L-shape, which has a third and a fourth number (specs/018).</summary>
     public static bool IsLShape(string form) => form is LArea or LPerimeter;
 
@@ -118,11 +127,11 @@ public static class QuestionForms
     /// review).
     /// </summary>
     public static int? ThirdNumber(string form, IReadOnlyDictionary<string, int> prompt) =>
-        form is TwoStep or BothSides or EqualFraction or FractionSum or FractionDifference or FractionOf or LArea or LPerimeter && prompt.TryGetValue("c", out var c) ? c : null;
+        form is TwoStep or BothSides or EqualFraction or FractionSum or FractionDifference or FractionOf or LArea or LPerimeter or UnlikeFractionSum or UnlikeFractionDifference && prompt.TryGetValue("c", out var c) ? c : null;
 
-    /// <summary>The fourth number of a fixed prompt: <c>d</c> for a both-sides equation (specs/012 FR-001) and an L-shape (specs/018) only, as for <see cref="ThirdNumber"/>.</summary>
+    /// <summary>The fourth number of a fixed prompt: <c>d</c> for a both-sides equation (specs/012 FR-001), an L-shape (specs/018), and fractions with different denominators (specs/022) only, as for <see cref="ThirdNumber"/>.</summary>
     public static int? FourthNumber(string form, IReadOnlyDictionary<string, int> prompt) =>
-        form is BothSides or LArea or LPerimeter && prompt.TryGetValue("d", out var d) ? d : null;
+        form is BothSides or LArea or LPerimeter or UnlikeFractionSum or UnlikeFractionDifference && prompt.TryGetValue("d", out var d) ? d : null;
 }
 
 /// <summary>A registered, versioned answer validator. The implementation must match its registry entry.</summary>
@@ -169,6 +178,8 @@ public sealed class ValidatorRegistry
         registry.Register(new EqualFractionAnswerValidator());
         registry.Register(FractionAnswerValidator.Sum());
         registry.Register(FractionAnswerValidator.Difference());
+        registry.Register(FractionAnswerValidator.UnlikeSum());
+        registry.Register(FractionAnswerValidator.UnlikeDifference());
         registry.Register(ShareAnswerValidator.FractionOf());
         registry.Register(ShareAnswerValidator.HundredGrid());
         registry.Register(ShareAnswerValidator.FractionPercent());

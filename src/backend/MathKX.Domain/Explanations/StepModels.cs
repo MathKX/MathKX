@@ -173,6 +173,10 @@ public static class StepModels
         "explain.signRule.positive",
         "explain.signRule.negative",
         "explain.signRule.solved",
+        "explain.commonParts.show",
+        "explain.commonParts.cut",
+        "explain.commonParts.solvedSum",
+        "explain.commonParts.solvedDifference",
     ];
 
     /// <summary>The representations that read a third number without a fourth: one of them alone would explain another question.</summary>
@@ -223,7 +227,7 @@ public static class StepModels
     {
         // Only some representations read c alone, and only the both-sides balance reads d; another representation would
         // explain another equation (PR 65 review, specs/012).
-        if ((c is not null && d is null && !ReadThird.Contains(representation)) || (d is not null && representation is not ("balance-both-sides" or "grid-l-shape")))
+        if ((c is not null && d is null && !ReadThird.Contains(representation)) || (d is not null && representation is not ("balance-both-sides" or "grid-l-shape" or "common-parts")))
         {
             throw new UnsupportedStepsException(representation, kind);
         }
@@ -266,6 +270,8 @@ public static class StepModels
             ("division-array", _) when c is null && form == QuestionForms.Quotient && Multiplication.QuotientSupports(a, b) => DivisionArray(a, b),
             ("sign-pattern", _) when c is null && form == QuestionForms.SignedProduct && SignedArithmetic.ProductSupports(a, b) => SignPattern(a, b),
             ("sign-rule", _) when c is null && form == QuestionForms.SignedQuotient && SignedArithmetic.QuotientSupports(a, b) => SignRule(a, b),
+            ("common-parts", _) when form is not null && QuestionForms.IsUnlike(form) && c is int top && d is int bottom && UnlikeFractions.Supports(a, b, top, bottom, form == QuestionForms.UnlikeFractionDifference)
+                => CommonParts(a, b, top, bottom, form == QuestionForms.UnlikeFractionDifference),
             _ => throw new UnsupportedStepsException(representation, kind),
         };
 
@@ -471,6 +477,31 @@ public static class StepModels
     }
 
     private static bool Proper(int a, int b) => FractionFigure.Supports(b) && a >= 1 && a < b;
+
+    /// <summary>
+    /// <c>a/b ± c/d</c> (specs/022 FR-003): two bars whose parts differ in size, then both cut into the common number of
+    /// parts, then one bar with the second fraction's parts added or crossed out, and the result. The cut bars give both
+    /// fractions over the common denominator; only the last step names the result.
+    /// </summary>
+    private static List<Raw> CommonParts(int a, int b, int c, int d, bool difference)
+    {
+        var (parts, first, second) = UnlikeFractions.Rewritten(a, b, c, d);
+        var x = Fraction(difference ? first - second : first + second, parts);
+        Dictionary<string, object> Two(bool cut) => V(
+            ("firstParts", cut ? parts : b), ("firstColoured", cut ? first : a), ("secondParts", cut ? parts : d), ("secondColoured", cut ? second : c),
+            ("firstCut", cut ? parts / b : 1), ("secondCut", cut ? parts / d : 1));
+        var solved = V(("parts", parts), ("coloured", first), ("added", difference ? 0 : second), ("removed", difference ? second : 0));
+        solved["x"] = x;
+        var values = V(("a", a), ("b", b), ("c", c), ("d", d));
+        var cutValues = V(("a", a), ("b", b), ("c", c), ("d", d), ("n", parts), ("e", first), ("f", second));
+        var solvedValues = V(("a", a), ("b", b), ("c", c), ("d", d), ("n", parts), ("e", first), ("f", second), ("x", x));
+        return
+        [
+            new(false, Two(cut: false), new StepText("explain.commonParts.show", values)),
+            new(false, Two(cut: true), new StepText("explain.commonParts.cut", cutValues)),
+            new(true, solved, new StepText(difference ? "explain.commonParts.solvedDifference" : "explain.commonParts.solvedSum", solvedValues)),
+        ];
+    }
 
     private static string Fraction(int top, int bottom) => string.Create(CultureInfo.InvariantCulture, $"{top}/{bottom}");
 

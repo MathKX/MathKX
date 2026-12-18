@@ -205,7 +205,17 @@
     "negdivide.sign",
     "negdivide.multiplied",
     "negdivide.divisor",
-    "negdivide.generic"
+    "negdivide.generic",
+    "usum.correct",
+    "usum.count",
+    "usum.parts",
+    "usum.numerators",
+    "usum.generic",
+    "udiff.correct",
+    "udiff.count",
+    "udiff.parts",
+    "udiff.numerators",
+    "udiff.generic"
   ],
   "status": [
     "correct",
@@ -369,6 +379,10 @@
     "explain.signRule.show",
     "explain.signRule.positive",
     "explain.signRule.negative",
-    "explain.signRule.solved"
+    "explain.signRule.solved",
+    "explain.commonParts.show",
+    "explain.commonParts.cut",
+    "explain.commonParts.solvedSum",
+    "explain.commonParts.solvedDifference"
   ]
 }

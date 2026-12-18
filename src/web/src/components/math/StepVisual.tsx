@@ -7,7 +7,7 @@ import type { PracticeApi, VisualStepsDto } from "../../api/types";
 import { translate, translateCode, type Lang } from "../../i18n";
 import { Groups, type GroupsState } from "./Counters";
 import { FractionText } from "./Fraction";
-import { FractionStep, type FractionState } from "./FractionFigures";
+import { CommonPartsStep, FractionStep, type CommonPartsState, type FractionState } from "./FractionFigures";
 import { ShareStep, isShareFigure, type ShareState } from "./PercentFigures";
 import { ShapeStep, isShapeFigure, measureOf, type ShapeState } from "./ShapeFigures";
 import { PowerStep, isPowerFigure, type PowerState } from "./PowerFigures";
@@ -16,7 +16,7 @@ import { SignedStep, isSignedFigure, type SignedState } from "./SignedFigures";
 import { NumberLineStep, type NumberLineState } from "./NumberLine";
 import { MakeTen, type MakeTenState } from "./MakeTen";
 
-export type StepVisualType = "make-ten" | "groups" | "number-line-sum" | "number-line-difference" | "equal-fraction" | "fraction-sum" | "fraction-difference" | "fraction-of" | "fraction-percent" | "percent-of" | "grid-perimeter" | "side-perimeter" | "grid-area" | "side-area" | "l-area" | "l-perimeter" | "square-number" | "power" | "square-root" | "hypotenuse" | "leg" | "groups-of" | "times" | "quotient" | "signed-product" | "signed-quotient";
+export type StepVisualType = "make-ten" | "groups" | "number-line-sum" | "number-line-difference" | "equal-fraction" | "fraction-sum" | "fraction-difference" | "fraction-of" | "fraction-percent" | "percent-of" | "grid-perimeter" | "side-perimeter" | "grid-area" | "side-area" | "l-area" | "l-perimeter" | "square-number" | "power" | "square-root" | "hypotenuse" | "leg" | "groups-of" | "times" | "quotient" | "signed-product" | "signed-quotient" | "unlike-fraction-sum" | "unlike-fraction-difference";
 
 export function StepVisual({ type, a, b, c, d, lang, api }: { type: StepVisualType; a: number; b: number; c?: number; d?: number; lang: Lang; api: PracticeApi }) {
   const [model, setModel] = useState<VisualStepsDto | null>(null);
@@ -56,6 +56,8 @@ export function StepVisual({ type, a, b, c, d, lang, api }: { type: StepVisualTy
         <MakeTen a={a} b={b} state={visual as MakeTenState} lang={lang} />
       ) : type === "groups" ? (
         <Groups a={a} b={b} state={visual as GroupsState} lang={lang} />
+      ) : step.representation === "common-parts" ? (
+        <CommonPartsStep a={a} b={b} c={c ?? 1} d={d ?? 2} state={visual as CommonPartsState} lang={lang} />
       ) : step.representation.startsWith("fraction-") ? (
         <FractionStep representation={step.representation} a={a} b={b} c={c} state={visual as FractionState} lang={lang} />
       ) : isShareFigure(step.representation) ? (

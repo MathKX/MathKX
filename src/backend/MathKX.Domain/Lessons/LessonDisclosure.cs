@@ -77,6 +77,11 @@ public static partial class LessonDisclosure
             return ForFractions(facts, instance.A, instance.B, denominator, instance.Form == QuestionForms.FractionDifference);
         }
 
+        if (QuestionForms.IsUnlike(instance.Form) && instance.C is int top && instance.D is int bottom)
+        {
+            return ForUnlikeFractions(facts, instance.A, instance.B, top, bottom, instance.Form == QuestionForms.UnlikeFractionDifference);
+        }
+
         // With a percent explorer the learner can make every grid, and read its percentage (specs/017 FR-008).
         if (instance.Form == QuestionForms.HundredGrid)
         {
@@ -609,6 +614,39 @@ public static partial class LessonDisclosure
             && v.Attributes.TryGetValue("c", out var vc) && vc == c
             && v.Attributes.TryGetValue("a", out var va) && v.Attributes.TryGetValue("b", out var vb)
             && ((va, vb) == (a, b) || (!difference && (va, vb) == (b, a))));
+        return shown ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No;
+    }
+
+    /// <summary>
+    /// <c>a/b ± c/d</c> with different denominators (specs/022 FR-005): the calculation as written, a sum in either order,
+    /// and then any fraction equal to its result in the same equality, perhaps with steps between, as in
+    /// <c>1/2 + 1/3 = 3/6 + 2/6 = 5/6</c>; or a visual for the same calculation, a sum in either order.
+    /// </summary>
+    private static DisclosureDecision ForUnlikeFractions(LessonFacts facts, int a, int b, int c, int d, bool difference)
+    {
+        static string Written(int p, int q, char operation, int r, int s) =>
+            string.Create(CultureInfo.InvariantCulture, $"{p}/{q}{operation}{r}/{s}");
+
+        var (parts, first, second) = UnlikeFractions.Rewritten(a, b, c, d);
+        var answer = difference ? (long)first - second : (long)first + second;
+        string[] calculations = difference ? [Written(a, b, '-', c, d)] : [Written(a, b, '+', c, d), Written(c, d, '+', a, b)];
+        bool Result(string part) => FractionPattern().Match(part) is { Success: true } match
+            && Number(match.Groups[1].Value) * (long)parts == answer * (match.Groups[2].Success ? Number(match.Groups[2].Value) : 1);
+
+        foreach (var expression in facts.Expressions)
+        {
+            var written = expression.Normalized.Split('=');
+            var start = Array.FindIndex(written, p => calculations.Contains(p, StringComparer.Ordinal));
+            if (start >= 0 && written.Skip(start + 1).Any(Result))
+            {
+                return new DisclosureDecision(true, DisclosureSource.Expression);
+            }
+        }
+
+        var shown = facts.Visuals.Any(v => v.Type == (difference ? "unlike-fraction-difference" : "unlike-fraction-sum")
+            && v.Attributes.TryGetValue("a", out var va) && v.Attributes.TryGetValue("b", out var vb)
+            && v.Attributes.TryGetValue("c", out var vc) && v.Attributes.TryGetValue("d", out var vd)
+            && ((va, vb, vc, vd) == (a, b, c, d) || (!difference && (va, vb, vc, vd) == (c, d, a, b))));
         return shown ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No;
     }
 

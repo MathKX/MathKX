@@ -12,6 +12,8 @@ namespace MathKX.Domain.Generators;
 /// <item><c>equal-fraction@1</c>: <c>a/b = ?/c</c>, where one denominator is a multiple of the other and the answer is whole;</item>
 /// <item><c>fraction-sum@1</c>: <c>a/c + b/c</c>, at most one whole;</item>
 /// <item><c>fraction-difference@1</c>: <c>a/c − b/c</c>, from at most one whole and with something left;</item>
+/// <item><c>unlike-fraction-sum@1</c> and <c>unlike-fraction-difference@1</c>: <c>a/b ± c/d</c> with <c>b ≠ d</c>, by
+/// <c>b</c>, then <c>d</c>, then <c>a</c> and <c>c</c> (specs/022);</item>
 /// <item><c>fraction-of@1</c>, <c>hundred-grid@1</c>, <c>fraction-percent@1</c>, and <c>percent-of@1</c>: described at each.</item>
 /// </list>
 /// </summary>
@@ -52,6 +54,20 @@ public sealed class FractionGenerator : IGenerator
         from a in Enumerable.Range(2, c - 1)
         from b in Enumerable.Range(1, a - 1)
         select new Operands(a, b, c));
+
+    /// <summary><c>a/b + c/d</c>, both proper, with a common denominator a bar can show and a sum of at most one whole (specs/022).</summary>
+    public static FractionGenerator UnlikeSum() => Unlike("unlike-fraction-sum", difference: false);
+
+    /// <summary><c>a/b − c/d</c>, the same way, with something left (specs/022).</summary>
+    public static FractionGenerator UnlikeDifference() => Unlike("unlike-fraction-difference", difference: true);
+
+    private static FractionGenerator Unlike(string name, bool difference) => new(name, ["first", "second"], given =>
+        from b in Range(given["first"])
+        from d in Range(given["second"])
+        from a in Enumerable.Range(1, Math.Max(b - 1, 0))
+        from c in Enumerable.Range(1, Math.Max(d - 1, 0))
+        where UnlikeFractions.Supports(a, b, c, d, difference)
+        select new Operands(a, b, c, d));
 
     /// <summary><c>a/b</c> of <c>c</c>, where <c>c</c> is <c>b</c> parts of the same size (specs/017).</summary>
     public static FractionGenerator Of() => new("fraction-of", ["coloured", "parts", "each"], given =>

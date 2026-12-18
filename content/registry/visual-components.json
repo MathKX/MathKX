@@ -762,6 +762,68 @@
       },
       "representation": "sign-rule",
       "form": "signed-quotient"
+    },
+    {
+      "type": "unlike-fraction-sum",
+      "attributes": {
+        "a": {
+          "type": "integer",
+          "min": 1,
+          "max": 11,
+          "required": true
+        },
+        "b": {
+          "type": "integer",
+          "min": 2,
+          "max": 12,
+          "required": true
+        },
+        "c": {
+          "type": "integer",
+          "min": 1,
+          "max": 11,
+          "required": true
+        },
+        "d": {
+          "type": "integer",
+          "min": 2,
+          "max": 12,
+          "required": true
+        }
+      },
+      "representation": "common-parts",
+      "form": "unlike-fraction-sum"
+    },
+    {
+      "type": "unlike-fraction-difference",
+      "attributes": {
+        "a": {
+          "type": "integer",
+          "min": 1,
+          "max": 11,
+          "required": true
+        },
+        "b": {
+          "type": "integer",
+          "min": 2,
+          "max": 12,
+          "required": true
+        },
+        "c": {
+          "type": "integer",
+          "min": 1,
+          "max": 11,
+          "required": true
+        },
+        "d": {
+          "type": "integer",
+          "min": 2,
+          "max": 12,
+          "required": true
+        }
+      },
+      "representation": "common-parts",
+      "form": "unlike-fraction-difference"
     }
   ]
 }
