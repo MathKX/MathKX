@@ -358,6 +358,134 @@
     {
       "code": "percent.generic",
       "validator": "percent-of-answer"
+    },
+    {
+      "code": "around.area",
+      "validator": "grid-perimeter-answer"
+    },
+    {
+      "code": "around.half",
+      "validator": "grid-perimeter-answer"
+    },
+    {
+      "code": "around.squares",
+      "validator": "grid-perimeter-answer"
+    },
+    {
+      "code": "around.offByOne",
+      "validator": "grid-perimeter-answer"
+    },
+    {
+      "code": "around.generic",
+      "validator": "grid-perimeter-answer"
+    },
+    {
+      "code": "perimeter.area",
+      "validator": "side-perimeter-answer"
+    },
+    {
+      "code": "perimeter.half",
+      "validator": "side-perimeter-answer"
+    },
+    {
+      "code": "perimeter.threeSides",
+      "validator": "side-perimeter-answer"
+    },
+    {
+      "code": "perimeter.offByOne",
+      "validator": "side-perimeter-answer"
+    },
+    {
+      "code": "perimeter.generic",
+      "validator": "side-perimeter-answer"
+    },
+    {
+      "code": "squares.perimeter",
+      "validator": "grid-area-answer"
+    },
+    {
+      "code": "squares.added",
+      "validator": "grid-area-answer"
+    },
+    {
+      "code": "squares.edge",
+      "validator": "grid-area-answer"
+    },
+    {
+      "code": "squares.row",
+      "validator": "grid-area-answer"
+    },
+    {
+      "code": "squares.offByOne",
+      "validator": "grid-area-answer"
+    },
+    {
+      "code": "squares.generic",
+      "validator": "grid-area-answer"
+    },
+    {
+      "code": "area.perimeter",
+      "validator": "side-area-answer"
+    },
+    {
+      "code": "area.added",
+      "validator": "side-area-answer"
+    },
+    {
+      "code": "area.row",
+      "validator": "side-area-answer"
+    },
+    {
+      "code": "area.offByOne",
+      "validator": "side-area-answer"
+    },
+    {
+      "code": "area.generic",
+      "validator": "side-area-answer"
+    },
+    {
+      "code": "split.whole",
+      "validator": "l-area-answer"
+    },
+    {
+      "code": "split.cut",
+      "validator": "l-area-answer"
+    },
+    {
+      "code": "split.added",
+      "validator": "l-area-answer"
+    },
+    {
+      "code": "split.onePart",
+      "validator": "l-area-answer"
+    },
+    {
+      "code": "split.perimeter",
+      "validator": "l-area-answer"
+    },
+    {
+      "code": "split.offByOne",
+      "validator": "l-area-answer"
+    },
+    {
+      "code": "split.generic",
+      "validator": "l-area-answer"
+    },
+    {
+      "code": "outline.area",
+      "validator": "l-perimeter-answer"
+    },
+    {
+      "code": "outline.missed",
+      "validator": "l-perimeter-answer"
+    },
+    {
+      "code": "outline.offByOne",
+      "validator": "l-perimeter-answer"
+    },
+    {
+      "code": "outline.generic",
+      "validator": "l-perimeter-answer"
     }
   ]
 }

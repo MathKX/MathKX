@@ -368,6 +368,43 @@ RELATIONS["percent-of"] = {
   },
 };
 
+/** specs/018: a rectangle a wide and b high. The representation's supports say how large it may be drawn. */
+RELATIONS.rectangle = {
+  derive({ a, b }) {
+    return { width: [a, a], height: [b, b] };
+  },
+  feasible({ width, height }) {
+    return (!width || Math.max(1, width[0]) <= width[1]) && (!height || Math.max(1, height[0]) <= height[1]);
+  },
+  infeasible(box) {
+    return `no width within ${range(...box.width)} and height within ${range(...box.height)} is at least 1`;
+  },
+  unsolvable({ a, b }) {
+    return integers("a rectangle", { a, b }) ?? (a >= 1 && b >= 1 ? undefined : `a rectangle needs a and b of at least 1, but a is ${a} and b is ${b}`);
+  },
+};
+
+/** specs/018: a rectangle a by b with a rectangle c by d cut from its top right corner, as the service's LShapeFigure has it. */
+const L_MIN = 3;
+RELATIONS["l-shape"] = {
+  derive({ a, b, c, d }) {
+    return { width: [a, a], height: [b, b], ...(Number.isInteger(c) ? { cutWidth: [c, c] } : {}), ...(Number.isInteger(d) ? { cutHeight: [d, d] } : {}) };
+  },
+  feasible({ width, height, cutWidth, cutHeight }) {
+    // A cut from 1 to one less than its side, on a side of at least 3.
+    const fits = (side, cut) => !side || !cut || (Math.max(L_MIN, side[0]) <= side[1] && Math.max(1, cut[0]) <= Math.min(cut[1], side[1] - 1));
+    return fits(width, cutWidth) && fits(height, cutHeight);
+  },
+  infeasible(box) {
+    return `no L-shape has a side of at least ${L_MIN} within ${range(...box.width)} by ${range(...box.height)} and a cut of at least 1 and less than the side within ${range(...box.cutWidth)} by ${range(...box.cutHeight)}`;
+  },
+  unsolvable({ a, b, c, d }) {
+    return integers("an L-shape", { a, b, c, d }) ?? (a >= L_MIN && b >= L_MIN && c >= 1 && c < a && d >= 1 && d < b
+      ? undefined
+      : `an L-shape needs a and b of at least ${L_MIN}, c from 1 to a − 1, and d from 1 to b − 1, but a, b, c, and d are ${a}, ${b}, ${c}, and ${d}`);
+  },
+};
+
 export const PILOT_RELATION = "sum-of-two-operands";
 
 
@@ -390,6 +427,12 @@ export const FORM_RELATIONS = {
   "hundred-grid": "hundred-grid",
   "fraction-percent": "fraction-percent",
   "percent-of": "percent-of",
+  "grid-perimeter": "rectangle",
+  "side-perimeter": "rectangle",
+  "grid-area": "rectangle",
+  "side-area": "rectangle",
+  "l-area": "l-shape",
+  "l-perimeter": "l-shape",
 };
 
 const isInteger = (v) => Number.isInteger(v);

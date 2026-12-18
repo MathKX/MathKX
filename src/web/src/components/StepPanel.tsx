@@ -9,6 +9,7 @@ import { TenFrame, type Cell } from "./math/TenFrame";
 import { FractionText } from "./math/Fraction";
 import { FractionStep, type FractionState } from "./math/FractionFigures";
 import { ShareStep, isShareFigure, type ShareState } from "./math/PercentFigures";
+import { ShapeStep, isShapeFigure, measureOf, type ShapeState } from "./math/ShapeFigures";
 import { NumberLineStep, type NumberLineState } from "./math/NumberLine";
 import { BalanceScale, SharingScale } from "./math/BalanceScale";
 import { describeSharing } from "./math/SharingExplorer";
@@ -41,6 +42,8 @@ export function StepPanel({ kind, instance, steps, currentIndex, lang, onNext }:
         <FractionStep representation={representation} a={instance.a} b={instance.b} c={instance.c} state={visual as FractionState} lang={lang} />
       ) : representation !== undefined && isShareFigure(representation) ? (
         <ShareStep representation={representation} a={instance.a} b={instance.b} c={instance.c} state={visual as ShareState} lang={lang} />
+      ) : representation !== undefined && isShapeFigure(representation) ? (
+        <ShapeStep representation={representation} a={instance.a} b={instance.b} c={instance.c} d={instance.d} state={visual as ShapeState} lang={lang} measure={measureOf(instance.form)} />
       ) : representation === "number-line" ? (
         <NumberLineStep a={instance.a} state={visual as NumberLineState} lang={lang} />
       ) : representation === "balance-both-sides" ? (

@@ -311,6 +311,33 @@
     .mkx-fraction__sign, .mkx-fraction__name line { stroke: CanvasText; }
     .mkx-fraction__mark, .mkx-fraction__name text { fill: CanvasText; }
   }
+  /* Area and perimeter (specs/018): a marked side is thick and dashed with its length beside it, rows have a dot, and the
+     top part of a cut figure is hatched, so colour never carries the meaning alone. */
+  .mkx-shape { display: block; width: 100%; max-width: 22rem; height: auto; overflow: visible; }
+  .mkx-shape--sketch { max-width: 24rem; }
+  .mkx-shape__square { fill: var(--ds-color-accent-surface-tinted, #e8f0fb); stroke: var(--ds-color-neutral-border-strong, #666); stroke-width: 1; }
+  .mkx-shape__square--row, .mkx-shape__square--bottom { fill: var(--ds-color-accent-surface-active, #c9dcf5); }
+  .mkx-shape__square--top { fill: var(--ds-color-ochre-surface-tinted, #fbefd5); }
+  .mkx-shape__face { fill: var(--ds-color-accent-surface-tinted, #e8f0fb); }
+  .mkx-shape__lines line { stroke: var(--ds-color-neutral-border-default, #999); stroke-width: 1; }
+  .mkx-shape__edge { fill: none; stroke: var(--ds-color-neutral-text-default, #222); stroke-width: 2.5; }
+  .mkx-shape__edge--marked, .mkx-shape__marked path { fill: none; stroke: var(--ds-color-accent-text-default, #1a4f8f); stroke-width: 5; stroke-dasharray: 10 5; }
+  .mkx-shape__split { fill: none; stroke: var(--ds-color-neutral-text-default, #222); stroke-width: 3; stroke-dasharray: 6 4; }
+  .mkx-shape__hatch { stroke: var(--ds-color-neutral-text-subtle, #555); stroke-width: 1.5; }
+  .mkx-shape__dot { fill: var(--ds-color-neutral-text-default, #222); }
+  .mkx-shape__length, .mkx-shape__areas text { font-size: 18px; font-weight: 700; fill: var(--ds-color-neutral-text-default, #222); }
+  .mkx-shape__areas text { font-size: 20px; paint-order: stroke; stroke: var(--ds-color-neutral-background-default, #fff); stroke-width: 4px; }
+  .mkx-shape-explorer .mkx-shape { max-width: 20rem; }
+  @media (max-width: 30rem) {
+    .mkx-shape__length, .mkx-shape__areas text { font-size: 22px; }
+  }
+  @media (forced-colors: active) {
+    .mkx-shape__square, .mkx-shape__square--row, .mkx-shape__square--bottom, .mkx-shape__square--top, .mkx-shape__face { fill: Canvas; stroke: CanvasText; }
+    .mkx-shape__edge, .mkx-shape__split, .mkx-shape__hatch, .mkx-shape__lines line { stroke: CanvasText; }
+    .mkx-shape__edge--marked, .mkx-shape__marked path { stroke: Highlight; }
+    .mkx-shape__dot, .mkx-shape__length, .mkx-shape__areas text { fill: CanvasText; }
+    .mkx-shape__areas text { stroke: Canvas; }
+  }
   .mkx-explorer .mkx-ten-frame { justify-self: start; }
   .mkx-lesson-footer a { display: inline-flex; align-items: center; min-height: var(--mkx-target); }
   .mkx-lesson-footer { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--ds-color-neutral-border-subtle); font-size: 0.9rem; }

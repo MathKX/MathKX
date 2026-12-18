@@ -1,0 +1,36 @@
+{
+  "$schema": "../../../schemas/lesson.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "perimeter",
+  "version": 1,
+  "status": "draft",
+  "skills": [
+    "geometry.perimeter"
+  ],
+  "prerequisites": [
+    "numbers.addition-within-20"
+  ],
+  "relatedLessons": [
+    "area",
+    "area-and-perimeter"
+  ],
+  "practice": [
+    {
+      "definition": "geometry.perimeter.count-around",
+      "version": 1
+    },
+    {
+      "definition": "geometry.perimeter.from-sides",
+      "version": 1
+    }
+  ],
+  "visuals": [
+    "perimeter-explorer",
+    "grid-perimeter",
+    "side-perimeter"
+  ],
+  "translations": {
+    "nb": "nb.md",
+    "en": "en.md"
+  }
+}

@@ -309,13 +309,13 @@ public static class ContentLoader
         }
     }
 
-    /// <summary>What a fixed fraction or percent prompt lacks, or null: for another form too.</summary>
+    /// <summary>What a fixed fraction, percent, or shape prompt lacks, or null: for another form too.</summary>
     private static string? FractionProblem(string form, IReadOnlyDictionary<string, int> prompt)
     {
         // The question is a figure, or has one as its help, whether or not the definition lists a representation.
         bool Drawn(int? parts) => parts is int n && FractionFigure.Supports(n);
         int? Of(string name) => prompt.TryGetValue(name, out var value) ? value : null;
-        var (a, b, c) = (Of("a"), Of("b"), Of("c"));
+        var (a, b, c, d) = (Of("a"), Of("b"), Of("c"), Of("d"));
         return form switch
         {
             QuestionForms.FractionPart or QuestionForms.FractionPoint when !(a >= 1 && b > a && Drawn(b)) =>
@@ -334,6 +334,12 @@ public static class ContentLoader
                 "a fixed a/b = ? % needs integers a and b with a at least 1, and b greater than a and one of 2, 4, 5, and 10",
             QuestionForms.PercentOf when !(a is >= 1 and < PercentParts.Whole && b is int of && PercentParts.Supports(PercentParts.Of(a!.Value).Parts) && PartSize.Supports(of, PercentParts.Of(a!.Value).Parts)) =>
                 "a fixed a % of b needs integers a and b with a one of 10, 20, 25, 30, 40, 50, 60, 70, 75, 80, and 90, and b cut by it into parts of 2 to 20",
+            QuestionForms.GridPerimeter or QuestionForms.GridArea when !(a is int w && b is int h && RectangleFigure.OnGrid(w, h)) =>
+                "a fixed rectangle on a grid needs integers a and b from 1 to 10",
+            QuestionForms.SidePerimeter or QuestionForms.SideArea when !(a is int w && b is int h && RectangleFigure.WithSides(w, h)) =>
+                "a fixed rectangle with its sides in cm needs integers a and b from 1 to 20",
+            QuestionForms.LArea or QuestionForms.LPerimeter when !(a is int w && b is int h && c is int cw && d is int ch && LShapeFigure.Supports(w, h, cw, ch)) =>
+                "a fixed L-shape needs integers a and b from 3 to 10, c from 1 to a − 1, and d from 1 to b − 1",
             _ => null,
         };
     }

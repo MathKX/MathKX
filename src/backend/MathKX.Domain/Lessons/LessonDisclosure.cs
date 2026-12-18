@@ -98,6 +98,30 @@ public static partial class LessonDisclosure
             return ForPercentage(facts, instance.A, instance.B);
         }
 
+        if (instance.Form is QuestionForms.GridPerimeter or QuestionForms.SidePerimeter)
+        {
+            return ForPerimeter(facts, instance.A, instance.B);
+        }
+
+        if (instance.Form is QuestionForms.GridArea or QuestionForms.SideArea)
+        {
+            return ForArea(facts, instance.A, instance.B);
+        }
+
+        if (instance.Form == QuestionForms.LPerimeter && instance.C is int cutWidth && instance.D is int cutHeight)
+        {
+            // An L-shape's perimeter is that of the rectangle around it (specs/018 edge cases).
+            var around = ForPerimeter(facts, instance.A, instance.B);
+            return around.Discloses || !LShaped(facts, "l-perimeter", instance.A, instance.B, cutWidth, cutHeight)
+                ? around
+                : new DisclosureDecision(true, DisclosureSource.Visual);
+        }
+
+        if (instance.Form == QuestionForms.LArea && instance.C is int width && instance.D is int height)
+        {
+            return ForLArea(facts, instance.A, instance.B, width, height);
+        }
+
         return ForSum(facts, instance.A, instance.B);
     }
 
@@ -184,6 +208,95 @@ public static partial class LessonDisclosure
 
         return Shares(facts).Any(s => s.Whole is null && s.Parts * a == s.Taken * b) ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No;
     }
+
+    /// <summary>
+    /// The perimeter of a rectangle <c>a</c> by <c>b</c> (specs/018 FR-008): the four sides added in an order the steps
+    /// use, or twice their sum, with the result; a visual that steps through the same rectangle, either way round, or an
+    /// L-shape with it around; or a perimeter explorer, which can make it.
+    /// </summary>
+    private static DisclosureDecision ForPerimeter(LessonFacts facts, int a, int b)
+    {
+        var x = RectangleFigure.Perimeter(a, b);
+        var written = new[] { (a, b), (b, a) }.SelectMany(s => new[]
+        {
+            Text($"{s.Item1}+{s.Item2}+{s.Item1}+{s.Item2}"),
+            Text($"{s.Item1}+{s.Item1}+{s.Item2}+{s.Item2}"),
+            Text($"2·({s.Item1}+{s.Item2})"),
+            Text($"({s.Item1}+{s.Item2})·2"),
+            Text($"2·{s.Item1}+2·{s.Item2}"),
+        }).Distinct(StringComparer.Ordinal).ToArray();
+        if (Written(facts, written, x))
+        {
+            return new DisclosureDecision(true, DisclosureSource.Expression);
+        }
+
+        var shown = facts.Visuals.Any(v => v.Type switch
+        {
+            "grid-perimeter" or "side-perimeter" => Sized(v, a, b),
+            "l-perimeter" => LShapeOf(v) is not null && Sized(v, a, b),
+            "perimeter-explorer" => RectangleExplorer.Supports(a, b),
+            _ => false,
+        });
+        return shown ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No;
+    }
+
+    /// <summary>
+    /// The area of a rectangle <c>a</c> by <c>b</c> (specs/018 FR-008): <c>a · b</c> in either order with the result; a
+    /// visual that steps through the same rectangle, either way round, or an L-shape that is cut into it; or an area
+    /// explorer, which can make it.
+    /// </summary>
+    private static DisclosureDecision ForArea(LessonFacts facts, int a, int b)
+    {
+        if (Written(facts, [Text($"{a}·{b}"), Text($"{b}·{a}")], RectangleFigure.Area(a, b)))
+        {
+            return new DisclosureDecision(true, DisclosureSource.Expression);
+        }
+
+        var shown = facts.Visuals.Any(v => v.Type switch
+        {
+            "grid-area" or "side-area" => Sized(v, a, b),
+            "l-area" => LShapeOf(v) is var (va, vb, vc, vd) && LShapeFigure.Cut(va, vb, vc, vd) is var (bottom, top)
+                && new[] { bottom, top }.Any(r => (r.Width, r.Height) == (a, b) || (r.Width, r.Height) == (b, a)),
+            "area-explorer" => RectangleExplorer.Supports(a, b),
+            _ => false,
+        });
+        return shown ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No;
+    }
+
+    /// <summary>
+    /// The area of an L-shape (specs/018 FR-008): <c>ab − cd</c>, or the two rectangles of either cut added, each with its
+    /// factors in either order, with the result; or a visual that steps through the same L-shape.
+    /// </summary>
+    private static DisclosureDecision ForLArea(LessonFacts facts, int a, int b, int c, int d)
+    {
+        static IEnumerable<string> Products((int Width, int Height) r) => [Text($"{r.Width}·{r.Height}"), Text($"{r.Height}·{r.Width}")];
+
+        var (bottom, top) = LShapeFigure.Cut(a, b, c, d);
+        var (left, right) = LShapeFigure.UprightCut(a, b, c, d);
+        var removed = from whole in Products((a, b)) from cut in Products((c, d)) select $"{whole}-{cut}";
+        var added = from pair in new[] { (bottom, top), (top, bottom), (left, right), (right, left) }
+                    from first in Products(pair.Item1)
+                    from second in Products(pair.Item2)
+                    select $"{first}+{second}";
+        if (Written(facts, removed.Concat(added).Distinct(StringComparer.Ordinal).ToArray(), LShapeFigure.Area(a, b, c, d)))
+        {
+            return new DisclosureDecision(true, DisclosureSource.Expression);
+        }
+
+        return LShaped(facts, "l-area", a, b, c, d) ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No;
+    }
+
+    /// <summary>Whether a visual of this type steps through the rectangle <c>a</c> by <c>b</c>, either way round.</summary>
+    private static bool Sized(LessonVisual v, int a, int b) =>
+        v.Attributes.TryGetValue("a", out var va) && v.Attributes.TryGetValue("b", out var vb) && ((va, vb) == (a, b) || (va, vb) == (b, a));
+
+    private static (int A, int B, int C, int D)? LShapeOf(LessonVisual v) =>
+        v.Attributes.TryGetValue("a", out var a) && v.Attributes.TryGetValue("b", out var b) && v.Attributes.TryGetValue("c", out var c) && v.Attributes.TryGetValue("d", out var d)
+        && LShapeFigure.Supports(a, b, c, d) ? (a, b, c, d) : null;
+
+    /// <summary>Whether a visual of this type steps through the same L-shape.</summary>
+    private static bool LShaped(LessonFacts facts, string type, int a, int b, int c, int d) =>
+        facts.Visuals.Any(v => v.Type == type && LShapeOf(v) == (a, b, c, d));
 
     /// <summary>Whether the lesson writes <c>c ÷ b</c> with its result and, when <c>a</c> is more than 1, <c>a</c> times that with its result.</summary>
     private static bool Calculated(LessonFacts facts, int a, int b, int c)

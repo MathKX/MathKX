@@ -61,17 +61,38 @@ public static class QuestionForms
     /// <summary><c>a %</c> of <c>b</c>: the answer is <c>a · b / 100</c> (specs/017).</summary>
     public const string PercentOf = "percent-of";
 
+    /// <summary>A rectangle <c>a</c> by <c>b</c> on a grid: the answer is its perimeter, <c>2(a + b)</c> (specs/018).</summary>
+    public const string GridPerimeter = "grid-perimeter";
+
+    /// <summary>A rectangle <c>a</c> cm by <c>b</c> cm: the answer is its perimeter in cm, <c>2(a + b)</c> (specs/018).</summary>
+    public const string SidePerimeter = "side-perimeter";
+
+    /// <summary>A rectangle <c>a</c> by <c>b</c> on a grid: the answer is its area in squares, <c>ab</c> (specs/018).</summary>
+    public const string GridArea = "grid-area";
+
+    /// <summary>A rectangle <c>a</c> cm by <c>b</c> cm: the answer is its area in cm², <c>ab</c> (specs/018).</summary>
+    public const string SideArea = "side-area";
+
+    /// <summary>An L-shape on a grid, <c>a</c> by <c>b</c> with <c>c</c> by <c>d</c> cut away: the answer is its area, <c>ab − cd</c> (specs/018).</summary>
+    public const string LArea = "l-area";
+
+    /// <summary>The same L-shape: the answer is its perimeter, <c>2(a + b)</c> (specs/018).</summary>
+    public const string LPerimeter = "l-perimeter";
+
+    /// <summary>Whether the form asks about an L-shape, which has a third and a fourth number (specs/018).</summary>
+    public static bool IsLShape(string form) => form is LArea or LPerimeter;
+
     /// <summary>
     /// The third number of a fixed prompt: <c>c</c> for the forms that have one, and none for another form,
     /// whatever the prompt carries, so a stray <c>c</c> never turns a question into one the help cannot explain (PR 65
     /// review).
     /// </summary>
     public static int? ThirdNumber(string form, IReadOnlyDictionary<string, int> prompt) =>
-        form is TwoStep or BothSides or EqualFraction or FractionSum or FractionDifference or FractionOf && prompt.TryGetValue("c", out var c) ? c : null;
+        form is TwoStep or BothSides or EqualFraction or FractionSum or FractionDifference or FractionOf or LArea or LPerimeter && prompt.TryGetValue("c", out var c) ? c : null;
 
-    /// <summary>The fourth number of a fixed prompt: <c>d</c> for a both-sides equation only, as for <see cref="ThirdNumber"/> (specs/012 FR-001).</summary>
+    /// <summary>The fourth number of a fixed prompt: <c>d</c> for a both-sides equation (specs/012 FR-001) and an L-shape (specs/018) only, as for <see cref="ThirdNumber"/>.</summary>
     public static int? FourthNumber(string form, IReadOnlyDictionary<string, int> prompt) =>
-        form == BothSides && prompt.TryGetValue("d", out var d) ? d : null;
+        form is BothSides or LArea or LPerimeter && prompt.TryGetValue("d", out var d) ? d : null;
 }
 
 /// <summary>A registered, versioned answer validator. The implementation must match its registry entry.</summary>
@@ -122,6 +143,12 @@ public sealed class ValidatorRegistry
         registry.Register(ShareAnswerValidator.HundredGrid());
         registry.Register(ShareAnswerValidator.FractionPercent());
         registry.Register(ShareAnswerValidator.PercentOf());
+        registry.Register(ShapeAnswerValidator.GridPerimeter());
+        registry.Register(ShapeAnswerValidator.SidePerimeter());
+        registry.Register(ShapeAnswerValidator.GridArea());
+        registry.Register(ShapeAnswerValidator.SideArea());
+        registry.Register(ShapeAnswerValidator.LArea());
+        registry.Register(ShapeAnswerValidator.LPerimeter());
         return registry;
     }
 

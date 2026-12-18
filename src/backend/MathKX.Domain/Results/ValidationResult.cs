@@ -126,6 +126,24 @@ public static class FeedbackCodes
 
     /// <summary>The codes <c>percent-of-answer@1</c> emits for a wrong answer (specs/017).</summary>
     public static readonly IReadOnlyList<string> PercentMisconceptions = ["percent.percentage", "percent.onePart", "percent.rest", "percent.divided", "percent.subtracted", "percent.offByOne", "percent.generic"];
+
+    /// <summary>The codes <c>grid-perimeter-answer@1</c> emits for a wrong answer (specs/018).</summary>
+    public static readonly IReadOnlyList<string> AroundMisconceptions = ["around.area", "around.half", "around.squares", "around.offByOne", "around.generic"];
+
+    /// <summary>The codes <c>side-perimeter-answer@1</c> emits for a wrong answer (specs/018).</summary>
+    public static readonly IReadOnlyList<string> PerimeterMisconceptions = ["perimeter.area", "perimeter.half", "perimeter.threeSides", "perimeter.offByOne", "perimeter.generic"];
+
+    /// <summary>The codes <c>grid-area-answer@1</c> emits for a wrong answer (specs/018).</summary>
+    public static readonly IReadOnlyList<string> SquaresMisconceptions = ["squares.perimeter", "squares.added", "squares.edge", "squares.row", "squares.offByOne", "squares.generic"];
+
+    /// <summary>The codes <c>side-area-answer@1</c> emits for a wrong answer (specs/018).</summary>
+    public static readonly IReadOnlyList<string> AreaMisconceptions = ["area.perimeter", "area.added", "area.row", "area.offByOne", "area.generic"];
+
+    /// <summary>The codes <c>l-area-answer@1</c> emits for a wrong answer (specs/018).</summary>
+    public static readonly IReadOnlyList<string> SplitMisconceptions = ["split.whole", "split.cut", "split.added", "split.onePart", "split.perimeter", "split.offByOne", "split.generic"];
+
+    /// <summary>The codes <c>l-perimeter-answer@1</c> emits for a wrong answer (specs/018).</summary>
+    public static readonly IReadOnlyList<string> OutlineMisconceptions = ["outline.area", "outline.missed", "outline.offByOne", "outline.generic"];
 }
 
 /// <summary>
@@ -164,6 +182,18 @@ public sealed partial record ResponseArtifact(string Kind, string OriginalText, 
         var original = text ?? string.Empty;
         var trimmed = original.TrimEnd();
         return ReadInteger(trimmed.EndsWith('%') ? trimmed[..^1] : trimmed) with { OriginalText = original };
+    }
+
+    /// <summary>
+    /// A whole number, perhaps with one of <paramref name="units"/> after it, with or without a space (specs/018 FR-003).
+    /// Another unit is not read, so it gets input guidance.
+    /// </summary>
+    public static ResponseArtifact ReadMeasure(string? text, IReadOnlyList<string> units)
+    {
+        var original = text ?? string.Empty;
+        var trimmed = original.Trim();
+        var unit = units.FirstOrDefault(u => trimmed.EndsWith(u, StringComparison.Ordinal));
+        return ReadInteger(unit is null ? trimmed : trimmed[..^unit.Length]) with { OriginalText = original };
     }
 
     public static ResponseArtifact ReadFraction(string? text)

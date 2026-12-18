@@ -8,6 +8,7 @@ import { ApiError, type AnswerDto, type CheckDto, type Identity, type InstanceDt
 import { integerAnswer, integerInstance, integerSteps, judgeInteger, numberLine, operationOf } from "./integerFake";
 import { equalFractions, fractionAnswer, fractionExplorer, fractionInstance, fractionSteps, isFraction, judgeFraction } from "./fractionFake";
 import { isPercentForm, judgePercent, percentAnswer, percentBar, percentExplorer, percentInstance, percentSteps } from "./percentFake";
+import { isShapeForm, judgeShape, rectangleExplorer, shapeAnswer, shapeInstance, shapeSteps } from "./shapeFake";
 import { answerKindOf, formOf } from "../src/state/observations";
 import { createFakeRecord, type FakeRecord } from "./fakeRecord";
 
@@ -208,7 +209,7 @@ const isBothSides = (definitionId: string) => definitionId.startsWith("algebra.b
 const isEquation = (definitionId: string) => definitionId.startsWith("algebra.one-step.") && !isProduct(definitionId);
 const isMissingPart = (definitionId: string) => definitionId.startsWith("numbers.number-bonds.");
 
-type Method = "getSkill" | "getInstance" | "getStep" | "validate" | "getLessonContent" | "getVisualSteps" | "getTenFrameExplorer" | "getNumberLineExplorer" | "getFractionExplorer" | "getEqualFractionsExplorer" | "getPercentExplorer" | "getPercentBarExplorer" | "getBalanceExplorer" | "getSharingExplorer" | "getTwoStepExplorer" | "getBothSidesExplorer" | "getAnswer" | "getChecks" | "getSession" | "signOut" | "getRecord" | "sendWrites" | "submitAnswer" | "savePracticeState" | "saveCheckResume" | "importGuest" | "resetByCode" | "getSettings" | "changePassword" | "newRecoveryCodes" | "endAllSessions" | "sendResetCode" | "resetByEmail" | "sendForgottenIds" | "requestEmail" | "verifyEmail" | "cancelPendingEmail" | "removeEmail" | "getExport" | "deleteProfile" | "startSetup" | "setPassword" | "confirmSetup";
+type Method = "getSkill" | "getInstance" | "getStep" | "validate" | "getLessonContent" | "getVisualSteps" | "getTenFrameExplorer" | "getNumberLineExplorer" | "getFractionExplorer" | "getEqualFractionsExplorer" | "getPercentExplorer" | "getPercentBarExplorer" | "getRectangleExplorer" | "getBalanceExplorer" | "getSharingExplorer" | "getTwoStepExplorer" | "getBothSidesExplorer" | "getAnswer" | "getChecks" | "getSession" | "signOut" | "getRecord" | "sendWrites" | "submitAnswer" | "savePracticeState" | "saveCheckResume" | "importGuest" | "resetByCode" | "getSettings" | "changePassword" | "newRecoveryCodes" | "endAllSessions" | "sendResetCode" | "resetByEmail" | "sendForgottenIds" | "requestEmail" | "verifyEmail" | "cancelPendingEmail" | "removeEmail" | "getExport" | "deleteProfile" | "startSetup" | "setPassword" | "confirmSetup";
 
 /** Test controls: hold a method's responses until released, or make it fail, to drive timing and failure cases. */
 export interface FakeControls {
@@ -251,7 +252,7 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
   const lessonFor = (id: string): LessonDetail =>
     id === lesson.id ? lesson : { ...lesson, id, titles: { nb: id, en: id } };
   const held = new Set<Method>();
-  const waiting: Record<Method, (() => void)[]> = { getSkill: [], getInstance: [], getStep: [], validate: [], getLessonContent: [], getVisualSteps: [], getTenFrameExplorer: [], getNumberLineExplorer: [], getFractionExplorer: [], getEqualFractionsExplorer: [], getPercentExplorer: [], getPercentBarExplorer: [], getBalanceExplorer: [], getSharingExplorer: [], getTwoStepExplorer: [], getBothSidesExplorer: [], getAnswer: [], getChecks: [], getSession: [], signOut: [], getRecord: [], sendWrites: [], submitAnswer: [], savePracticeState: [], saveCheckResume: [], importGuest: [], resetByCode: [], getSettings: [], changePassword: [], newRecoveryCodes: [], endAllSessions: [], sendResetCode: [], resetByEmail: [], sendForgottenIds: [], requestEmail: [], verifyEmail: [], cancelPendingEmail: [], removeEmail: [], getExport: [], deleteProfile: [], startSetup: [], setPassword: [], confirmSetup: [] };
+  const waiting: Record<Method, (() => void)[]> = { getSkill: [], getInstance: [], getStep: [], validate: [], getLessonContent: [], getVisualSteps: [], getTenFrameExplorer: [], getNumberLineExplorer: [], getFractionExplorer: [], getEqualFractionsExplorer: [], getPercentExplorer: [], getPercentBarExplorer: [], getRectangleExplorer: [], getBalanceExplorer: [], getSharingExplorer: [], getTwoStepExplorer: [], getBothSidesExplorer: [], getAnswer: [], getChecks: [], getSession: [], signOut: [], getRecord: [], sendWrites: [], submitAnswer: [], savePracticeState: [], saveCheckResume: [], importGuest: [], resetByCode: [], getSettings: [], changePassword: [], newRecoveryCodes: [], endAllSessions: [], sendResetCode: [], resetByEmail: [], sendForgottenIds: [], requestEmail: [], verifyEmail: [], cancelPendingEmail: [], removeEmail: [], getExport: [], deleteProfile: [], startSetup: [], setPassword: [], confirmSetup: [] };
   const fail = new Set<Method>();
   const refuse: FakeControls["refuse"] = new Map();
   const devices = ["2026-12-14T09:00:00Z"];
@@ -299,6 +300,8 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
     if (fractions) return fractions;
     const percent = percentInstance(identity); // specs/017
     if (percent) return percent;
+    const shape = shapeInstance(identity); // specs/018
+    if (shape) return shape;
     const equation = isEquation(identity.definitionId);
     const product = isProduct(identity.definitionId);
     const twoStep = isTwoStep(identity.definitionId);
@@ -335,6 +338,7 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
     const operation = representation === "number-line-sum" ? "sum" : representation === "number-line-difference" ? "difference" : operationOf(instance);
     if (operation) return integerSteps(operation, a, b, kind);
     if (isPercentForm(instance.form)) return percentSteps(instance.form, [a, b, instance.c], kind);
+    if (isShapeForm(instance.form)) return shapeSteps(instance.form, [a, b, instance.c, instance.d], kind);
     if (isFraction(instance)) return fractionSteps(instance.form ?? "addition", [a, b, instance.c], kind);
     if (representation === "ten-frame") {
       // specs/014: the service's ten-frame steps for a + ? = 10; a full frame has no filling step.
@@ -423,6 +427,7 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
     const { a, b, c = 0, d = 0 } = asked;
     const trimmed = originalText.trim();
     if (isPercentForm(asked.form) && trimmed) return judgePercent(asked, originalText, submissionId);
+    if (isShapeForm(asked.form) && trimmed) return judgeShape(asked, originalText, submissionId);
     if (isFraction(asked) && trimmed) return judgeFraction(asked, originalText, submissionId);
     const equation = isEquation(identity.definitionId);
     const product = isProduct(identity.definitionId);
@@ -703,9 +708,10 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
       if (!lessonIds.includes(id)) throw new Error("unknown-lesson");
       return { id, version: LESSON.version, language: lang, markdown: lessonMarkdown(lang) };
     },
-    getVisualSteps: async (type, a, b, c) => {
-      calls.push(`getVisualSteps ${type} ${a} ${b}${c === undefined ? "" : ` ${c}`}`);
+    getVisualSteps: async (type, a, b, c, d) => {
+      calls.push(`getVisualSteps ${type} ${a} ${b}${c === undefined ? "" : ` ${c}`}${d === undefined ? "" : ` ${d}`}`);
       await gate("getVisualSteps");
+      if (isShapeForm(type)) return { type, a, b, ...(c === undefined ? {} : { c }), ...(d === undefined ? {} : { d }), steps: shapeSteps(type, [a, b, c, d], "explanation") };
       if (isPercentForm(type)) return { type, a, b, ...(c === undefined ? {} : { c }), steps: percentSteps(type, [a, b, c], "explanation") };
       if (c !== undefined) return { type, a, b, c, steps: fractionSteps(type as QuestionForm, [a, b, c], "explanation") };
       const identity: Identity = { definitionId: type === "make-ten" ? "numbers.addition.crossing-ten" : "numbers.addition.within-10", version: 1 };
@@ -741,6 +747,11 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
       calls.push(`getPercentBarExplorer ${whole}`);
       await gate("getPercentBarExplorer");
       return percentBar(whole);
+    },
+    getRectangleExplorer: async (measure, width, height) => {
+      calls.push(`getRectangleExplorer ${measure} ${width} ${height}`);
+      await gate("getRectangleExplorer");
+      return rectangleExplorer(measure, width, height);
     },
     getBalanceExplorer: async (a, b) => {
       calls.push(`getBalanceExplorer ${a} ${b}`);
@@ -816,7 +827,7 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
       const instance = instanceOf(identity);
       const { a, b, c = 0, d = 0 } = instance;
       const form = instance.form ?? "addition";
-      const value = isPercentForm(form) ? percentAnswer(instance) : operationOf(instance) ? integerAnswer(instance) : form === "both-sides" ? (b - c) / (a - d) : form === "two-step" ? (b - c) / a : form === "unknown-factor" ? b / a : form === "unknown-addend" || form === "missing-part" ? b - a : a + b;
+      const value = isPercentForm(form) ? percentAnswer(instance) : isShapeForm(form) ? shapeAnswer(instance) : operationOf(instance) ? integerAnswer(instance) : form === "both-sides" ? (b - c) / (a - d) : form === "two-step" ? (b - c) / a : form === "unknown-factor" ? b / a : form === "unknown-addend" || form === "missing-part" ? b - a : a + b;
       const answer: AnswerDto = { identity, a, b, form, answer: isFraction(instance) ? fractionAnswer(instance) : { kind: "integer", value } };
       if (instance.c !== undefined) answer.c = instance.c;
       if (instance.d !== undefined) answer.d = instance.d;

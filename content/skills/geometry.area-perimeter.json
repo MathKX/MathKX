@@ -2,6 +2,30 @@
   "$schema": "../../schemas/skill.schema.json",
   "schemaVersion": "0.1",
   "id": "geometry.area-perimeter",
-  "name": { "nb": "Areal og omkrets", "en": "Area and perimeter" },
-  "prerequisites": ["numbers.integer-operations"]
+  "name": {
+    "nb": "Areal og omkrets",
+    "en": "Area and perimeter"
+  },
+  "prerequisites": [
+    "geometry.perimeter",
+    "geometry.area"
+  ],
+  "ladder": [
+    {
+      "definition": "geometry.area-perimeter.l-area",
+      "version": 1,
+      "description": {
+        "nb": "Finn arealet av en L-formet figur ved å dele den i to rektangler.",
+        "en": "Find the area of an L-shape by cutting it into two rectangles."
+      }
+    },
+    {
+      "definition": "geometry.area-perimeter.l-perimeter",
+      "version": 1,
+      "description": {
+        "nb": "Finn omkretsen av en L-formet figur.",
+        "en": "Find the perimeter of an L-shape."
+      }
+    }
+  ]
 }

@@ -6,7 +6,7 @@ import { Button, Textfield } from "@digdir/designsystemet-react";
 import { MAX_ANSWER_LENGTH, type InstanceDto, type StepDto, type ValidationResponse } from "../api/types";
 import { translate, type Lang } from "../i18n";
 import { Link, hasNavigatedInApp } from "../router";
-import { QuestionPrompt, answerHint, answerInputMode, formOf } from "./math/MathExpr";
+import { QuestionPrompt, answerHint, answerInputMode, answerLabel, formOf } from "./math/MathExpr";
 import { Feedback } from "./Feedback";
 import { StepPanel } from "./StepPanel";
 
@@ -88,7 +88,7 @@ export function QuestionWorkspace({ controller: c, controls, testId, takeFocus }
       <form onSubmit={onSubmit} className="mkx-answer-form" noValidate>
         <Textfield
           id={fieldId}
-          label={translate(lang, "practice.answerLabel")}
+          label={answerLabel(lang, formOf(instance))}
           description={answerHint(lang, formOf(instance))}
           value={c.draft}
           onChange={(e) => c.setDraft(e.currentTarget.value)}

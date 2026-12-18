@@ -19,8 +19,9 @@ export interface Identity {
 /** How a question asks for its answer (specs/009 FR-003, specs/010): a + b = ?, x + a = b, or ax = b. The integer
  * forms ask a + b and a − b with numbers that may be negative (specs/015). The fraction forms ask which fraction a picture
  * shows, a/b = ?/c, and a/c + b/c or a/c − b/c (specs/016). The last four ask for a/b of c, the percentage a grid shows,
- * a/b = ? %, and a % of b (specs/017). */
-export type QuestionForm = "addition" | "unknown-addend" | "unknown-factor" | "two-step" | "both-sides" | "missing-part" | "integer-sum" | "integer-difference" | "fraction-part" | "fraction-point" | "equal-fraction" | "fraction-sum" | "fraction-difference" | "fraction-of" | "hundred-grid" | "fraction-percent" | "percent-of";
+ * a/b = ? %, and a % of b (specs/017). The figure forms ask for the perimeter or the area of a rectangle on a grid or
+ * with its sides in cm, and of an L-shape on a grid (specs/018). */
+export type QuestionForm = "addition" | "unknown-addend" | "unknown-factor" | "two-step" | "both-sides" | "missing-part" | "integer-sum" | "integer-difference" | "fraction-part" | "fraction-point" | "equal-fraction" | "fraction-sum" | "fraction-difference" | "fraction-of" | "hundred-grid" | "fraction-percent" | "percent-of" | "grid-perimeter" | "side-perimeter" | "grid-area" | "side-area" | "l-area" | "l-perimeter";
 
 /** How an answer is written: a whole number, or a fraction such as 3/4 (specs/016 FR-002). */
 export type AnswerKind = "integer" | "fraction";
@@ -111,8 +112,10 @@ export interface VisualStepsDto {
   type: string;
   a: number;
   b: number;
-  /** Only for the stepped fraction visuals (specs/016), and a fraction of a number (specs/017). */
+  /** Only for the stepped fraction visuals (specs/016), a fraction of a number (specs/017), and an L-shape (specs/018). */
   c?: number;
+  /** Only for an L-shape (specs/018). */
+  d?: number;
   steps: StepDto[];
 }
 
@@ -144,6 +147,14 @@ export interface PercentBarExplorerDto {
   type: "percent-bar-explorer";
   whole: number;
   states: { percent: number; value: number }[];
+}
+
+/** The perimeter or area explorer (specs/018): the rectangle it starts with, and every rectangle it can make. */
+export interface RectangleExplorerDto {
+  type: "perimeter-explorer" | "area-explorer";
+  width: number;
+  height: number;
+  states: { width: number; height: number; perimeter: number; area: number }[];
 }
 
 export interface TenFrameExplorerDto {
@@ -529,11 +540,12 @@ export interface PracticeApi extends SessionApi, AccountApi, RecordApi {
   getStep(identity: Identity, kind: StepKind, index: number): Promise<StepDto>;
   validate(identity: Identity, originalText: string, submissionId: string, kind: AnswerKind): Promise<ValidationResponse>;
   getLessonContent(id: string, lang: string): Promise<LessonContentDto>;
-  getVisualSteps(type: string, a: number, b: number, c?: number): Promise<VisualStepsDto>;
+  getVisualSteps(type: string, a: number, b: number, c?: number, d?: number): Promise<VisualStepsDto>;
   getFractionExplorer(parts: number): Promise<FractionExplorerDto>;
   getEqualFractionsExplorer(a: number, b: number): Promise<EqualFractionsExplorerDto>;
   getPercentExplorer(coloured: number): Promise<PercentExplorerDto>;
   getPercentBarExplorer(whole: number): Promise<PercentBarExplorerDto>;
+  getRectangleExplorer(measure: "perimeter" | "area", width: number, height: number): Promise<RectangleExplorerDto>;
   getTenFrameExplorer(): Promise<TenFrameExplorerDto>;
   getNumberLineExplorer(start: number): Promise<NumberLineExplorerDto>;
   getBalanceExplorer(a: number, b: number): Promise<BalanceExplorerDto>;

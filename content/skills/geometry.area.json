@@ -1,0 +1,30 @@
+{
+  "$schema": "../../schemas/skill.schema.json",
+  "schemaVersion": "0.1",
+  "id": "geometry.area",
+  "name": {
+    "nb": "Areal",
+    "en": "Area"
+  },
+  "prerequisites": [
+    "numbers.addition-within-20"
+  ],
+  "ladder": [
+    {
+      "definition": "geometry.area.count-squares",
+      "version": 1,
+      "description": {
+        "nb": "Finn arealet av et rektangel på et rutenett.",
+        "en": "Find the area of a rectangle on a grid."
+      }
+    },
+    {
+      "definition": "geometry.area.from-sides",
+      "version": 1,
+      "description": {
+        "nb": "Regn ut arealet av et rektangel når du vet sidene i cm.",
+        "en": "Work out the area of a rectangle from its sides in cm."
+      }
+    }
+  ]
+}

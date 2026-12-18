@@ -25,6 +25,7 @@ Specifications follow the backlog order recorded in the decision log (feature ve
 | [015-negative-numbers](015-negative-numbers/spec.md) | Owner, 2026-12-17; DL-044 | Negative numbers: adding and subtracting with numbers that may be negative, on a number line, with two skills, two lessons, five exercise families, and two self-checks |
 | [016-fractions](016-fractions/spec.md) | Owner, 2026-12-17 | Fractions: what a fraction is on a bar and a number line, equivalent fractions, and adding and subtracting with the same denominator, with three skills, three lessons, six exercise families, and three self-checks |
 | [017-percent](017-percent/spec.md) | Owner, 2026-12-17 | A part of a number, and percent: a fraction of a number, percent as parts of 100, and percent of a number, with three skills, three lessons, six exercise families, and three self-checks |
+| [018-area-and-perimeter](018-area-and-perimeter/spec.md) | Owner, 2026-12-18 | Area and perimeter: perimeter as the way around, area as squares in rows, and an L-shape cut into rectangles, with three skills, three lessons, six exercise families, and three self-checks |
 
 ## Working on a checked-in specification
 

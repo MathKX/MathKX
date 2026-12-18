@@ -131,6 +131,21 @@ public sealed class CheckQuestionsTests
         Assert.Equal(prompts, Instances(Catalog, Catalog.Checks[key]).Select(i => i.Prompt)); // specs/017 FR-010
     }
 
+    [Theory]
+    [InlineData("geometry.perimeter.check@1", "2 · (4 + 5)", "2 · (7 + 3)", "2 · (6 + 4)", "2 · (13 + 5)")]
+    [InlineData("geometry.area.check@1", "7 · 5", "3 · 4", "5 · 7", "10 · 6")]
+    [InlineData("geometry.area-perimeter.check@1", "7 · 5 − 2 · 1", "6 · 5 − 3 · 4", "2 · (7 + 5)", "2 · (6 + 3)")]
+    public void The_shape_checks_resolve_to_the_reviewed_questions(string key, params string[] prompts)
+    {
+        Assert.Equal(prompts, Instances(Catalog, Catalog.Checks[key]).Select(i => i.Prompt)); // specs/018 FR-009
+    }
+
+    [Fact]
+    public void The_l_shapes_of_the_last_check_are_the_reviewed_ones()
+    {
+        Assert.Equal([(2, 1), (3, 4), (4, 3), (3, 1)], Instances(Catalog, Catalog.Checks["geometry.area-perimeter.check@1"]).Select(i => (i.C!.Value, i.D!.Value)));
+    }
+
     [Fact]
     public void The_grids_of_the_percent_check_are_the_reviewed_ones()
     {

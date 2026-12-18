@@ -82,4 +82,8 @@ curl -fsS "http://127.0.0.1:$port/api/visuals/equal-fractions-explorer?a=1&b=2" 
 curl -fsS "http://127.0.0.1:$port/api/lessons/percent-of-a-number" | grep -q '"id":"percent-of-a-number"' || { echo "the percent lesson did not resolve"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/instances/numbers.percent-of-a-number.several-parts/1/14/answer" | grep -q '"answer":{"kind":"integer","value":21}' || { echo "the percent practice did not answer 21"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/visuals/percent-bar-explorer?whole=40" | grep -q '"percent":30,"value":12' || { echo "the percent explorer did not resolve"; exit 1; }
+# specs/018: the package carries the area and perimeter lessons, practice, and explorers.
+curl -fsS "http://127.0.0.1:$port/api/lessons/area-and-perimeter" | grep -q '"id":"area-and-perimeter"' || { echo "the area lesson did not resolve"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/instances/geometry.area-perimeter.l-area/1/2/answer" | grep -q '"answer":{"kind":"integer","value":33}' || { echo "the area practice did not answer 33"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/visuals/area-explorer?width=4&height=3" | grep -q '"width":4,"height":3,"perimeter":14,"area":12' || { echo "the area explorer did not resolve"; exit 1; }
 echo "published service resolved content outside the checkout: ok"

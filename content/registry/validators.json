@@ -287,6 +287,110 @@
         "percent.offByOne",
         "percent.generic"
       ]
+    },
+    {
+      "name": "grid-perimeter-answer",
+      "version": 1,
+      "form": "grid-perimeter",
+      "artifact": {
+        "type": "integer",
+        "min": 4,
+        "max": 40
+      },
+      "emits": [
+        "around.area",
+        "around.half",
+        "around.squares",
+        "around.offByOne",
+        "around.generic"
+      ]
+    },
+    {
+      "name": "side-perimeter-answer",
+      "version": 1,
+      "form": "side-perimeter",
+      "artifact": {
+        "type": "integer",
+        "min": 4,
+        "max": 80
+      },
+      "emits": [
+        "perimeter.area",
+        "perimeter.half",
+        "perimeter.threeSides",
+        "perimeter.offByOne",
+        "perimeter.generic"
+      ]
+    },
+    {
+      "name": "grid-area-answer",
+      "version": 1,
+      "form": "grid-area",
+      "artifact": {
+        "type": "integer",
+        "min": 1,
+        "max": 100
+      },
+      "emits": [
+        "squares.perimeter",
+        "squares.added",
+        "squares.edge",
+        "squares.row",
+        "squares.offByOne",
+        "squares.generic"
+      ]
+    },
+    {
+      "name": "side-area-answer",
+      "version": 1,
+      "form": "side-area",
+      "artifact": {
+        "type": "integer",
+        "min": 1,
+        "max": 400
+      },
+      "emits": [
+        "area.perimeter",
+        "area.added",
+        "area.row",
+        "area.offByOne",
+        "area.generic"
+      ]
+    },
+    {
+      "name": "l-area-answer",
+      "version": 1,
+      "form": "l-area",
+      "artifact": {
+        "type": "integer",
+        "min": 5,
+        "max": 99
+      },
+      "emits": [
+        "split.whole",
+        "split.cut",
+        "split.added",
+        "split.onePart",
+        "split.perimeter",
+        "split.offByOne",
+        "split.generic"
+      ]
+    },
+    {
+      "name": "l-perimeter-answer",
+      "version": 1,
+      "form": "l-perimeter",
+      "artifact": {
+        "type": "integer",
+        "min": 12,
+        "max": 40
+      },
+      "emits": [
+        "outline.area",
+        "outline.missed",
+        "outline.offByOne",
+        "outline.generic"
+      ]
     }
   ]
 }

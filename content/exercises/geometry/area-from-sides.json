@@ -1,0 +1,41 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "geometry.area.from-sides",
+  "version": 1,
+  "skill": "geometry.area",
+  "source": "generated",
+  "validator": {
+    "name": "side-area-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "rectangle",
+    "version": 1,
+    "parameters": {
+      "width": {
+        "min": 2,
+        "max": 10
+      },
+      "height": {
+        "min": 2,
+        "max": 10
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "side-rectangle"
+    ],
+    "explanation": [
+      "side-rectangle"
+    ]
+  },
+  "misconceptionCodes": [
+    "area.perimeter",
+    "area.added",
+    "area.row",
+    "area.offByOne",
+    "area.generic"
+  ]
+}
