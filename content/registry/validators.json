@@ -758,6 +758,22 @@
         "volume.factor",
         "volume.generic"
       ]
+    },
+    {
+      "name": "mass-unit-answer",
+      "version": 1,
+      "form": "mass-unit",
+      "artifact": {
+        "type": "integer",
+        "min": -1000000,
+        "max": 1000000
+      },
+      "emits": [
+        "mass.same",
+        "mass.wrongWay",
+        "mass.factor",
+        "mass.generic"
+      ]
     }
   ]
 }

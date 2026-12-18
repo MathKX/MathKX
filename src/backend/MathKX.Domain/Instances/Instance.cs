@@ -85,6 +85,8 @@ public sealed record Instance(
         // specs/027: the digit C of A, standing in the place B.
         // specs/028: the length A in the unit B, written in the unit C.
         // specs/029: the time A in the unit B, written in the unit C.
+        // specs/031: the mass A in the unit B, written in the unit C.
+        QuestionForms.MassUnit => string.Create(CultureInfo.InvariantCulture, $"mass({A}, {B}, {C})"),
         // specs/030: the volume A in the unit B, written in the unit C.
         QuestionForms.VolumeUnit => string.Create(CultureInfo.InvariantCulture, $"volume({A}, {B}, {C})"),
         QuestionForms.TimeUnit => string.Create(CultureInfo.InvariantCulture, $"time({A}, {B}, {C})"),

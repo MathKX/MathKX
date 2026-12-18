@@ -265,7 +265,12 @@
     "volume.same",
     "volume.wrongWay",
     "volume.factor",
-    "volume.generic"
+    "volume.generic",
+    "mass.correct",
+    "mass.same",
+    "mass.wrongWay",
+    "mass.factor",
+    "mass.generic"
   ],
   "status": [
     "correct",

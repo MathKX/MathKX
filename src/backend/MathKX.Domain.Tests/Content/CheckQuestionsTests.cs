@@ -182,6 +182,13 @@ public sealed class CheckQuestionsTests
     }
 
     [Fact]
+    public void The_mass_units_check_resolves_to_the_reviewed_questions()
+    {
+        // specs/031: no mass its lesson steps through, both ways on the ladder, with tonnes, and the step of 10 from hg to kg.
+        Assert.Equal(["mass(4, 100, 1)", "mass(6000, 1, 1000)", "mass(5, 1000000, 1000)", "mass(70, 100, 1000)"], Instances(Catalog, Catalog.Checks["geometry.mass-units.check@1"]).Select(i => i.Prompt));
+    }
+
+    [Fact]
     public void The_volume_units_check_resolves_to_the_reviewed_questions()
     {
         // specs/030: no volume its lesson steps through, both ways on the ladder, one and three steps apart.

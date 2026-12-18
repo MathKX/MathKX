@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../schemas/self-check.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "geometry.mass-units.check",
+  "version": 1,
+  "skill": "geometry.mass-units",
+  "title": {
+    "nb": "Masseenheter",
+    "en": "Units of mass"
+  },
+  "scope": {
+    "nb": "Gjør om mellom gram, hektogram, kilogram og tonn, ned og opp trappa. Svaret er et helt tall.",
+    "en": "Change between grams, hectograms, kilograms, and tonnes, down and up the ladder. The answer is a whole number."
+  },
+  "questions": [
+    {
+      "definition": "geometry.mass-units.mass-to-smaller",
+      "version": 1,
+      "seed": "30"
+    },
+    {
+      "definition": "geometry.mass-units.mass-to-larger",
+      "version": 1,
+      "seed": "52"
+    },
+    {
+      "definition": "geometry.mass-units.mass-both-ways",
+      "version": 1,
+      "seed": "261"
+    },
+    {
+      "definition": "geometry.mass-units.mass-both-ways",
+      "version": 1,
+      "seed": "664"
+    }
+  ]
+}

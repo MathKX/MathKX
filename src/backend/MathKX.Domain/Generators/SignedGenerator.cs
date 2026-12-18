@@ -122,6 +122,24 @@ public sealed class SignedGenerator : IGenerator
         select new Operands(a, up ? little : big, up ? big : little));
 
     /// <summary>
+    /// Units of mass (specs/031): <c>mass-unit@1</c>, with the parameters of <see cref="LengthUnit"/>: <c>direction</c>,
+    /// the exponents <c>large</c> and <c>small</c> of the two units in grams, 0, 2, 3, or 6, and <c>amount</c>, the mass in
+    /// the larger unit, enumerated in that order.
+    /// </summary>
+    public static SignedGenerator MassUnit() => new(QuestionForms.MassUnit, [("direction", 1), ("large", 6), ("small", 6), ("amount", MassUnits.MaxAmount)], given =>
+        from direction in Range(given.Parameters["direction"])
+        from large in Range(given.Parameters["large"])
+        from small in Range(given.Parameters["small"])
+        from amount in Range(given.Parameters["amount"])
+        let big = MassUnits.Unit(large)
+        let little = MassUnits.Unit(small)
+        where big > little && little > 0 && direction is 0 or 1
+        let up = direction == 1
+        let a = up ? amount * (big / little) : amount
+        where MassUnits.Supports(a, up ? little : big, up ? big : little)
+        select new Operands(a, up ? little : big, up ? big : little));
+
+    /// <summary>
     /// Units of volume (specs/030): <c>volume-unit@1</c>, with the parameters of <see cref="LengthUnit"/>: <c>direction</c>,
     /// the exponents <c>large</c> and <c>small</c> of the two units in millilitres, 0 to 3, and <c>amount</c>, the volume in
     /// the larger unit, enumerated in that order.

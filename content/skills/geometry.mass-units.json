@@ -1,0 +1,38 @@
+{
+  "$schema": "../../schemas/skill.schema.json",
+  "schemaVersion": "0.1",
+  "id": "geometry.mass-units",
+  "name": {
+    "nb": "Masseenheter",
+    "en": "Units of mass"
+  },
+  "prerequisites": [
+    "geometry.length-units"
+  ],
+  "ladder": [
+    {
+      "definition": "geometry.mass-units.mass-to-smaller",
+      "version": 1,
+      "description": {
+        "nb": "Gjør om til en mindre enhet: kilogram, hektogram og gram.",
+        "en": "Change to a smaller unit: kilograms, hectograms, and grams."
+      }
+    },
+    {
+      "definition": "geometry.mass-units.mass-to-larger",
+      "version": 1,
+      "description": {
+        "nb": "Gjør om til en større enhet.",
+        "en": "Change to a larger unit."
+      }
+    },
+    {
+      "definition": "geometry.mass-units.mass-both-ways",
+      "version": 1,
+      "description": {
+        "nb": "Gjør om begge veier, også med tonn.",
+        "en": "Change both ways, tonnes too."
+      }
+    }
+  ]
+}

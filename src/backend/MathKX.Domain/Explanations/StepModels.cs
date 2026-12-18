@@ -217,7 +217,7 @@ public static class StepModels
     ];
 
     /// <summary>The representations that read a third number without a fourth: one of them alone would explain another question.</summary>
-    private static readonly HashSet<string> ReadThird = new(StringComparer.Ordinal) { "balance-two-step", "fraction-cut", "fraction-parts", "part-bar", "inverse-steps", "order-steps", "place-table", "unit-ladder", "time-ladder", "volume-ladder" };
+    private static readonly HashSet<string> ReadThird = new(StringComparer.Ordinal) { "balance-two-step", "fraction-cut", "fraction-parts", "part-bar", "inverse-steps", "order-steps", "place-table", "unit-ladder", "time-ladder", "volume-ladder", "mass-ladder" };
 
     public static bool TryParseKind(string? text, out StepKind kind)
     {
@@ -310,6 +310,7 @@ public static class StepModels
             ("inverse-steps", _) when form == QuestionForms.SignedEquation && c is int added && SignedEquation.Supports(a, added, b) => InverseSteps(a, added, b),
             ("time-ladder", _) when form == QuestionForms.TimeUnit && c is int timeUnit && TimeUnits.Supports(a, b, timeUnit) => TimeLadder(a, b, timeUnit),
             ("unit-ladder", _) when form == QuestionForms.LengthUnit && c is int unit && LengthUnits.Supports(a, b, unit) => UnitLadder(a, b, unit, LengthUnits.Ladder, LengthUnits.Symbol),
+            ("mass-ladder", _) when form == QuestionForms.MassUnit && c is int massUnit && MassUnits.Supports(a, b, massUnit) => UnitLadder(a, b, massUnit, MassUnits.Ladder, MassUnits.Symbol),
             ("volume-ladder", _) when form == QuestionForms.VolumeUnit && c is int volumeUnit && VolumeUnits.Supports(a, b, volumeUnit) => UnitLadder(a, b, volumeUnit, VolumeUnits.Ladder, VolumeUnits.Symbol),
             ("place-table", _) when form == QuestionForms.PlaceValue && PlaceValue.Supports(a, b) && (c is null || c == PlaceValue.Digit(a, b)) => PlaceTable(a, b),
             ("rounding-line", _) when c is null && form == QuestionForms.Round && Rounding.Supports(a, b) => RoundingLine(a, b),
@@ -374,7 +375,7 @@ public static class StepModels
     /// Units of length (specs/028 FR-003): the ladder km, m, dm, cm, mm with the unit asked from (<c>from</c>, <c>b</c>) and
     /// the one asked for (<c>to</c>, <c>c</c>), then the factor between them and which way, then, on the last step only, the
     /// length in the new unit, <c>x</c>. The texts name the units by their symbols. Units of volume (specs/030) climb the
-    /// same ladder from l to ml, under their own symbols.
+    /// same ladder from l to ml, under their own symbols, and units of mass (specs/031) the ladder t, kg, hg, g.
     /// </summary>
     private static List<Raw> UnitLadder(int a, int b, int c, IReadOnlyList<int> ladder, Func<int, string> symbol)
     {

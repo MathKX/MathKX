@@ -1,0 +1,38 @@
+{
+  "$schema": "../../../schemas/lesson.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "mass-units",
+  "version": 1,
+  "status": "draft",
+  "skills": [
+    "geometry.mass-units"
+  ],
+  "prerequisites": [
+    "geometry.length-units"
+  ],
+  "relatedLessons": [
+    "length-units",
+    "volume-units"
+  ],
+  "practice": [
+    {
+      "definition": "geometry.mass-units.mass-to-smaller",
+      "version": 1
+    },
+    {
+      "definition": "geometry.mass-units.mass-to-larger",
+      "version": 1
+    },
+    {
+      "definition": "geometry.mass-units.mass-both-ways",
+      "version": 1
+    }
+  ],
+  "visuals": [
+    "mass-unit"
+  ],
+  "translations": {
+    "nb": "nb.md",
+    "en": "en.md"
+  }
+}
