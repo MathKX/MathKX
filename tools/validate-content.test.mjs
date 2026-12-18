@@ -1737,3 +1737,44 @@ test("rejects products and divisions with no negative number, a zero, or numbers
     expectFailure(f.run(), pattern);
   }
 });
+
+// specs/022: adding and subtracting fractions with different denominators.
+const UNLIKE = {
+  half: ["add-to-a-half", "add-to-a-half", [{ a: 1, b: 2, c: 1, d: 4 }, "3/4"]],
+  add: ["add", "add-unlike", [{ a: 1, b: 2, c: 1, d: 3 }, "5/6"]],
+  subtract: ["subtract", "subtract-unlike", [{ a: 3, b: 4, c: 1, d: 6 }, "7/12"]],
+};
+
+async function addUnlike(f, family, mutate = (d) => d) {
+  const [name, file] = UNLIKE[family];
+  const skill = "numbers.unlike-fractions";
+  await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${name}`, version: 1, description: { nb: "Ulike nevnere.", en: "Different denominators." } }] });
+  await f.definition(file, mutate(await json(`content/exercises/numbers/${file}.json`)));
+}
+
+test("accepts each kind of question with different denominators, generated and fixed", async (t) => {
+  for (const family of Object.keys(UNLIKE)) {
+    for (const mutate of [(d) => d, fixedAs(...UNLIKE[family][2])]) {
+      const f = await fixture(t);
+      await addUnlike(f, family, mutate);
+      expectPass(f.run());
+    }
+  }
+});
+
+test("rejects sums and differences with the same denominator, too many parts, or past one whole", async (t) => {
+  const cases = [
+    ["add", fixedAs({ a: 1, b: 2, c: 1, d: 2 }, "1"), /a\/b \+ c\/d needs two different denominators from 2–12 with a common denominator of at most 12, but b is 2 and d is 2/],
+    ["add", fixedAs({ a: 1, b: 4, c: 1, d: 5 }, "9/20"), /common denominator of at most 12, but b is 4 and d is 5/],
+    ["add", fixedAs({ a: 3, b: 4, c: 1, d: 2 }, "5/4"), /a\/b \+ c\/d needs a sum of at most 1, but 3\/4 \+ 1\/2 is 5\/4/],
+    ["subtract", fixedAs({ a: 1, b: 3, c: 1, d: 2 }, "1/6"), /a\/b − c\/d needs a difference above 0/],
+    ["add", fixedAs({ a: 1, b: 2, c: 2, d: 4 }, "1"), /a\/b \+ c\/d needs both fractions in lowest terms, but they are 1\/2 and 2\/4/],
+    ["add", fixedAs({ a: 1, b: 2, c: 1 }, "1"), /needs d as an integer/],
+    ["add", withParameters({ first: { min: 5, max: 5 }, second: { min: 7, max: 9 } }), /no first within 5–5 and second within 7–9 are two different denominators/],
+  ];
+  for (const [family, mutate, pattern] of cases) {
+    const f = await fixture(t);
+    await addUnlike(f, family, mutate);
+    expectFailure(f.run(), pattern);
+  }
+});

@@ -7,7 +7,7 @@ import { Groups, type GroupsState } from "./math/Counters";
 import { MakeTen, type MakeTenState } from "./math/MakeTen";
 import { TenFrame, type Cell } from "./math/TenFrame";
 import { FractionText } from "./math/Fraction";
-import { FractionStep, type FractionState } from "./math/FractionFigures";
+import { CommonPartsStep, FractionStep, type CommonPartsState, type FractionState } from "./math/FractionFigures";
 import { ShareStep, isShareFigure, type ShareState } from "./math/PercentFigures";
 import { ShapeStep, isShapeFigure, measureOf, type ShapeState } from "./math/ShapeFigures";
 import { PowerStep, isPowerFigure, type PowerState } from "./math/PowerFigures";
@@ -41,7 +41,9 @@ export function StepPanel({ kind, instance, steps, currentIndex, lang, onNext }:
       aria-label={translate(lang, kind === "help" ? "a11y.helpRegion" : "a11y.explanationRegion")}
       data-testid={`${kind}-panel`}
     >
-      {representation?.startsWith("fraction-") ? (
+      {representation === "common-parts" ? (
+        <CommonPartsStep a={instance.a} b={instance.b} c={instance.c ?? 1} d={instance.d ?? 2} state={visual as CommonPartsState} lang={lang} />
+      ) : representation?.startsWith("fraction-") ? (
         <FractionStep representation={representation} a={instance.a} b={instance.b} c={instance.c} state={visual as FractionState} lang={lang} />
       ) : representation !== undefined && isShareFigure(representation) ? (
         <ShareStep representation={representation} a={instance.a} b={instance.b} c={instance.c} state={visual as ShareState} lang={lang} />

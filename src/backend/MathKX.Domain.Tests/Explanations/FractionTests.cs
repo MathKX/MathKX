@@ -296,6 +296,7 @@ public sealed class FractionTests
     [InlineData(@"\frac{2}{5} + \frac{1}{5} = \frac{3}{5}", QuestionForms.FractionSum, 1, 2, 5, true)] // in the other order
     [InlineData(@"\frac{2}{5} + \frac{1}{5}", QuestionForms.FractionSum, 2, 1, 5, false)]
     [InlineData(@"\frac{1}{4} + \frac{3}{4} = 1", QuestionForms.FractionSum, 1, 3, 4, true)]
+    [InlineData(@"\frac{3}{5} = \frac{2}{5} + \frac{1}{5}", QuestionForms.FractionSum, 2, 1, 5, true)] // the result first
     [InlineData(@"\frac{5}{8} − \frac{2}{8} = \frac{3}{8}", QuestionForms.FractionDifference, 5, 2, 8, true)]
     [InlineData(@"\frac{5}{8} − \frac{2}{8} = \frac{3}{8}", QuestionForms.FractionSum, 5, 2, 8, false)]
     [InlineData(@"\frac{3}{4}", QuestionForms.FractionPart, 3, 4, null, false)] // an example, not this picture

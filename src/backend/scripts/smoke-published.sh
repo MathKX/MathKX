@@ -98,4 +98,8 @@ curl -fsS "http://127.0.0.1:$port/api/visuals/times-explorer?width=3&height=4" |
 curl -fsS "http://127.0.0.1:$port/api/lessons/multiplying-negative-numbers" | grep -q '"id":"multiplying-negative-numbers"' || { echo "the negative-number multiplication lesson did not resolve"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/instances/numbers.integer-operations.negative-times/1/661/answer" | grep -q '"answer":{"kind":"integer","value":42}' || { echo "the negative-number practice did not answer 42"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/visuals/signed-product?a=-2&b=-3" | grep -q '"x":6' || { echo "the pattern of products did not resolve"; exit 1; }
+# specs/022: the package carries the lesson on different denominators, its practice, and its two bars.
+curl -fsS "http://127.0.0.1:$port/api/lessons/unlike-fractions" | grep -q '"id":"unlike-fractions"' || { echo "the unlike-fractions lesson did not resolve"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/instances/numbers.unlike-fractions.add/1/10/answer" | grep -q '"value":7,"denominator":12' || { echo "the unlike-fractions practice did not answer 7/12"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/visuals/unlike-fraction-sum?a=1&b=2&c=1&d=3" | grep -q '"x":"5/6"' || { echo "the two bars did not resolve"; exit 1; }
 echo "published service resolved content outside the checkout: ok"

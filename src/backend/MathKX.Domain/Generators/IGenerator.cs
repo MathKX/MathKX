@@ -55,6 +55,8 @@ public sealed class GeneratorRegistry
         registry.Register(FractionGenerator.Equal());
         registry.Register(FractionGenerator.Sum());
         registry.Register(FractionGenerator.Difference());
+        registry.Register(FractionGenerator.UnlikeSum());
+        registry.Register(FractionGenerator.UnlikeDifference());
         registry.Register(FractionGenerator.Of());
         registry.Register(FractionGenerator.HundredGrid());
         registry.Register(FractionGenerator.Percent());

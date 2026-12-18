@@ -584,6 +584,47 @@ RELATIONS["signed-quotient"] = {
 };
 
 /**
+ * specs/022: a/b + c/d or a/b − c/d with different denominators. Both fractions are proper and in lowest terms, both denominators from 2 to
+ * 12, the least common multiple of them at most 12, a sum at most one whole, and a difference above 0, as the service's
+ * UnlikeFractions has it.
+ */
+const common = (b, d) => (b / divisor(b, d)) * d;
+const pairable = (b, d) => b !== d && common(b, d) <= PARTS[1];
+function unlikeRelation(form, difference) {
+  return {
+    derive({ b, d }) {
+      return { ...(Number.isInteger(b) ? { first: [b, b] } : {}), ...(Number.isInteger(d) ? { second: [d, d] } : {}) };
+    },
+    feasible({ first, second }) {
+      const [f, s] = [first ?? PARTS, second ?? PARTS];
+      // At most 11 by 11 denominators, so the search is always short; any such pair has proper fractions that fit.
+      for (let b = Math.max(PARTS[0], f[0]); b <= Math.min(PARTS[1], f[1]); b++) {
+        for (let d = Math.max(PARTS[0], s[0]); d <= Math.min(PARTS[1], s[1]); d++) {
+          if (pairable(b, d)) return true;
+        }
+      }
+      return false;
+    },
+    infeasible(box) {
+      return `no first within ${range(...(box.first ?? PARTS))} and second within ${range(...(box.second ?? PARTS))} are two different denominators from ${range(...PARTS)} with a common denominator of at most ${PARTS[1]}`;
+    },
+    unsolvable({ a, b, c, d }) {
+      const missing = integers(form, { a, b, c, d });
+      if (missing) return missing;
+      if (!(a >= 1 && a < b && c >= 1 && c < d)) return `${form} needs two proper fractions, but they are ${a}/${b} and ${c}/${d}`;
+      if (divisor(a, b) !== 1 || divisor(c, d) !== 1) return `${form} needs both fractions in lowest terms, but they are ${a}/${b} and ${c}/${d}`;
+      if (!(b >= PARTS[0] && d >= PARTS[0] && pairable(b, d))) return `${form} needs two different denominators from ${range(...PARTS)} with a common denominator of at most ${PARTS[1]}, but b is ${b} and d is ${d}`;
+      const parts = common(b, d);
+      const [first, second] = [(a * parts) / b, (c * parts) / d];
+      if (difference ? first <= second : first + second > parts) return `${form} needs ${difference ? "a difference above 0" : "a sum of at most 1"}, but ${a}/${b} ${difference ? "−" : "+"} ${c}/${d} is ${difference ? first - second : first + second}/${parts}`;
+      return undefined;
+    },
+  };
+}
+RELATIONS["unlike-fraction-sum"] = unlikeRelation("a/b + c/d", false);
+RELATIONS["unlike-fraction-difference"] = unlikeRelation("a/b − c/d", true);
+
+/**
  * specs/018: how large the figure of each form may be, whatever its help: the service draws the question itself, and
  * refuses a figure larger than this (PR 99 review). A grid has at most 10 squares each way, a sketch sides of at most 20 cm.
  */
@@ -607,6 +648,9 @@ export const FORM_LIMITS = {
   // specs/021: the list of products counts from 2 to a factor of at least −10, so it fits a phone.
   "signed-product": { first: [-SIGNED, SIGNED], second: [-SIGNED, SIGNED] },
   "signed-quotient": { divisor: [-SIGNED, SIGNED], quotient: [-SIGNED, SIGNED] },
+  // specs/022: every bar has 2 to 12 parts.
+  "unlike-fraction-sum": { first: PARTS, second: PARTS },
+  "unlike-fraction-difference": { first: PARTS, second: PARTS },
 };
 
 export const PILOT_RELATION = "sum-of-two-operands";
@@ -647,6 +691,8 @@ export const FORM_RELATIONS = {
   quotient: "quotient",
   "signed-product": "signed-product",
   "signed-quotient": "signed-quotient",
+  "unlike-fraction-sum": "unlike-fraction-sum",
+  "unlike-fraction-difference": "unlike-fraction-difference",
 };
 
 const isInteger = (v) => Number.isInteger(v);

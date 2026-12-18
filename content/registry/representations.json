@@ -672,6 +672,33 @@
           "max": 10
         }
       }
+    },
+    {
+      "name": "common-parts",
+      "role": [
+        "help",
+        "explanation"
+      ],
+      "forms": [
+        "unlike-fraction-sum",
+        "unlike-fraction-difference"
+      ],
+      "reads": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "supports": {
+        "first": {
+          "min": 2,
+          "max": 12
+        },
+        "second": {
+          "min": 2,
+          "max": 12
+        }
+      }
     }
   ]
 }

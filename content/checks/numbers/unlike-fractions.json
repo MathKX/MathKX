@@ -1,0 +1,15 @@
+{
+  "$schema": "../../../schemas/self-check.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.unlike-fractions.check",
+  "version": 1,
+  "skill": "numbers.unlike-fractions",
+  "title": { "nb": "Pluss og minus med ulike nevnere", "en": "Adding and subtracting with different denominators" },
+  "scope": { "nb": "Legge sammen og trekke fra brøker med ulike nevnere, som i 1/2 + 1/3 og 3/4 − 1/6", "en": "Adding and subtracting fractions with different denominators, as in 1/2 + 1/3 and 3/4 − 1/6" },
+  "questions": [
+    { "definition": "numbers.unlike-fractions.add-to-a-half", "version": 1, "seed": "2" },
+    { "definition": "numbers.unlike-fractions.add", "version": 1, "seed": "10" },
+    { "definition": "numbers.unlike-fractions.add", "version": 1, "seed": "1" },
+    { "definition": "numbers.unlike-fractions.subtract", "version": 1, "seed": "29" }
+  ]
+}

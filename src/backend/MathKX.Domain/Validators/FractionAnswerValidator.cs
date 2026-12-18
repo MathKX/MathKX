@@ -7,7 +7,9 @@ namespace MathKX.Domain.Validators;
 
 /// <summary>
 /// The validators whose answer is a fraction (specs/016 FR-002, FR-004): <c>fraction-part-answer@1</c>,
-/// <c>fraction-point-answer@1</c>, <c>fraction-sum-answer@1</c>, and <c>fraction-difference-answer@1</c>. An answer is
+/// <c>fraction-point-answer@1</c>, <c>fraction-sum-answer@1</c>, and <c>fraction-difference-answer@1</c>, and for
+/// different denominators (specs/022 FR-001) <c>unlike-fraction-sum-answer@1</c> and
+/// <c>unlike-fraction-difference-answer@1</c>. An answer is
 /// compared as an exact number, so every equivalent fraction is correct. A wrong answer gets exactly one code; a slip is
 /// recognised by the numbers the learner wrote, because 2/8 and 1/4 tell different stories.
 /// </summary>
@@ -55,6 +57,20 @@ public sealed class FractionAnswerValidator : IAnswerValidator
         : d == Parts(q) && Math.Abs(p - q.A + q.B) == 1 ? "offByOne"
         : "generic");
 
+    /// <summary><c>a/b + c/d</c>: the answer is written over the common denominator, as the help writes it.</summary>
+    public static FractionAnswerValidator UnlikeSum() => new("unlike-fraction-sum-answer", QuestionForms.UnlikeFractionSum, "usum", q => Unlike(q, difference: false), (q, p, d) =>
+        d is null ? "count"
+        : (p, d) == ((long)q.A + Second(q).Numerator, q.B + Second(q).Denominator) ? "parts"
+        : p == (long)q.A + Second(q).Numerator && Denominators(q).Contains(d.Value) ? "numerators"
+        : "generic");
+
+    /// <summary><c>a/b − c/d</c>, the same way; a slip may be subtracted either way round, or keep its minus sign.</summary>
+    public static FractionAnswerValidator UnlikeDifference() => new("unlike-fraction-difference-answer", QuestionForms.UnlikeFractionDifference, "udiff", q => Unlike(q, difference: true), (q, p, d) =>
+        d is null ? "count"
+        : Math.Abs((long)p) == Math.Abs((long)q.A - Second(q).Numerator) && d == Math.Abs(q.B - Second(q).Denominator) ? "parts"
+        : Math.Abs((long)p) == Math.Abs((long)q.A - Second(q).Numerator) && Denominators(q).Contains(d.Value) ? "numerators"
+        : "generic");
+
     public NamedVersion Identity { get; }
 
     public string Form { get; }
@@ -83,6 +99,11 @@ public sealed class FractionAnswerValidator : IAnswerValidator
             values["c"] = c;
         }
 
+        if (instance.D is int fourth)
+        {
+            values["d"] = fourth;
+        }
+
         if ((Int128)p * denominator == (Int128)numerator * (artifact.Denominator ?? 1))
         {
             values["x"] = written; // only a correct result carries the answer, as the learner wrote it
@@ -95,6 +116,20 @@ public sealed class FractionAnswerValidator : IAnswerValidator
     /// <summary>A fraction in running text, <c>3/4</c>; a whole number is written alone.</summary>
     public static string Written(long numerator, int? denominator) =>
         denominator is null ? string.Create(CultureInfo.InvariantCulture, $"{numerator}") : string.Create(CultureInfo.InvariantCulture, $"{numerator}/{denominator}");
+
+    private static (long, int) Unlike(Instance q, bool difference)
+    {
+        var (second, denominator) = Second(q);
+        var (parts, first, other) = Explanations.UnlikeFractions.Rewritten(q.A, q.B, second, denominator);
+        return (difference ? (long)first - other : (long)first + other, parts);
+    }
+
+    /// <summary>The second fraction, <c>c/d</c>.</summary>
+    private static (int Numerator, int Denominator) Second(Instance q) =>
+        (q.C ?? throw new InvalidOperationException($"{q.Identity.DefinitionKey} has no c."), q.D ?? throw new InvalidOperationException($"{q.Identity.DefinitionKey} has no d."));
+
+    /// <summary>Either denominator, or the common one: a slip that adds the numerators may keep any of them.</summary>
+    private static int[] Denominators(Instance q) => [q.B, Second(q).Denominator, Explanations.UnlikeFractions.Common(q.B, Second(q).Denominator)];
 
     private static int Parts(Instance instance) =>
         instance.C ?? throw new InvalidOperationException($"{instance.Identity.DefinitionKey} has no number of parts c.");

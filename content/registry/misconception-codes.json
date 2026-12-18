@@ -678,6 +678,38 @@
     {
       "code": "negdivide.generic",
       "validator": "signed-quotient-answer"
+    },
+    {
+      "code": "usum.count",
+      "validator": "unlike-fraction-sum-answer"
+    },
+    {
+      "code": "usum.parts",
+      "validator": "unlike-fraction-sum-answer"
+    },
+    {
+      "code": "usum.numerators",
+      "validator": "unlike-fraction-sum-answer"
+    },
+    {
+      "code": "usum.generic",
+      "validator": "unlike-fraction-sum-answer"
+    },
+    {
+      "code": "udiff.count",
+      "validator": "unlike-fraction-difference-answer"
+    },
+    {
+      "code": "udiff.parts",
+      "validator": "unlike-fraction-difference-answer"
+    },
+    {
+      "code": "udiff.numerators",
+      "validator": "unlike-fraction-difference-answer"
+    },
+    {
+      "code": "udiff.generic",
+      "validator": "unlike-fraction-difference-answer"
     }
   ]
 }

@@ -559,6 +559,34 @@
         "negdivide.divisor",
         "negdivide.generic"
       ]
+    },
+    {
+      "name": "unlike-fraction-sum-answer",
+      "version": 1,
+      "form": "unlike-fraction-sum",
+      "artifact": {
+        "type": "fraction"
+      },
+      "emits": [
+        "usum.count",
+        "usum.parts",
+        "usum.numerators",
+        "usum.generic"
+      ]
+    },
+    {
+      "name": "unlike-fraction-difference-answer",
+      "version": 1,
+      "form": "unlike-fraction-difference",
+      "artifact": {
+        "type": "fraction"
+      },
+      "emits": [
+        "udiff.count",
+        "udiff.parts",
+        "udiff.numerators",
+        "udiff.generic"
+      ]
     }
   ]
 }

@@ -1,0 +1,40 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.unlike-fractions.subtract",
+  "version": 1,
+  "skill": "numbers.unlike-fractions",
+  "source": "generated",
+  "validator": {
+    "name": "unlike-fraction-difference-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "unlike-fraction-difference",
+    "version": 1,
+    "parameters": {
+      "first": {
+        "min": 2,
+        "max": 6
+      },
+      "second": {
+        "min": 2,
+        "max": 12
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "common-parts"
+    ],
+    "explanation": [
+      "common-parts"
+    ]
+  },
+  "misconceptionCodes": [
+    "udiff.count",
+    "udiff.parts",
+    "udiff.numerators",
+    "udiff.generic"
+  ]
+}
