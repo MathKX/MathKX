@@ -49,6 +49,11 @@ public static partial class LessonDisclosure
             return ForSignedEquation(facts, instance.A, addend, instance.B);
         }
 
+        if (CommonFactors.IsForm(instance.Form))
+        {
+            return ForCommon(facts, instance.Form, instance.A, instance.B);
+        }
+
         if (OrderOfOperations.IsForm(instance.Form) && instance.C is int third)
         {
             return ForOrder(facts, instance.Form, instance.A, instance.B, third);
@@ -849,6 +854,38 @@ public static partial class LessonDisclosure
     }
 
     /// <summary>
+    /// Common factors and multiples (specs/025 FR-005): a lesson shows the answer when it has a visual of the same
+    /// question, which steps to its answer; or when it writes both lists that hold it, as in <c>4, 8, 12, 16</c> and
+    /// <c>6, 12, 18</c>: every factor of each number, or the multiples of each number from the number itself on, far
+    /// enough to reach the least common multiple. <c>6, 12, 18</c> is no list of the multiples of 3.
+    /// What a lesson says in words is not seen here, so its examples state answers only for its own visuals' numbers.
+    /// </summary>
+    private static DisclosureDecision ForCommon(LessonFacts facts, string form, int a, int b)
+    {
+        var shown = facts.Visuals.Any(v => v.Type == form
+            && v.Attributes.TryGetValue("a", out var va) && va == a
+            && v.Attributes.TryGetValue("b", out var vb) && vb == b);
+        if (shown)
+        {
+            return new DisclosureDecision(true, DisclosureSource.Visual);
+        }
+
+        // A list separates its numbers with a comma and a space, as the notation reads it: 2,4 is a decimal, 2, 4 a list.
+        // One number is a list too: 4 is every multiple of 4 up to the least common multiple of 2 and 4 (PR 106 review).
+        var lists = facts.Expressions
+            .Select(e => ListSeparator().Split(e.Source.Trim()))
+            .Select(members => members.Select(m => int.TryParse(LessonFacts.Normalize(m), NumberStyles.None, CultureInfo.InvariantCulture, out var n) ? n : (int?)null).ToArray())
+            .Where(members => members.All(n => n is not null))
+            .Select(members => members.Select(n => n!.Value).ToArray())
+            .ToList();
+        var x = CommonFactors.Answer(form, a, b);
+        bool Listed(int n) => form == QuestionForms.CommonFactor
+            ? lists.Any(l => l.Order().SequenceEqual(CommonFactors.Factors(n)))
+            : lists.Any(l => l.Contains(x) && l.SequenceEqual(CommonFactors.Multiples(n, l.Length)));
+        return Listed(a) && Listed(b) ? new DisclosureDecision(true, DisclosureSource.Expression) : DisclosureDecision.No;
+    }
+
+    /// <summary>
     /// The order of operations (specs/024 FR-005): a lesson shows the answer when one line writes the question and, after
     /// it, its value, as in <c>3 + 4 · 2 = 3 + 8 = 11</c> or <c>11 = 3 + 4 · 2</c>; or when it has a visual of the same
     /// question, which steps to its value.
@@ -1145,6 +1182,10 @@ public static partial class LessonDisclosure
 
     private static int Number(string digits) =>
         int.TryParse(digits, NumberStyles.None, CultureInfo.InvariantCulture, out var n) ? n : -1;
+
+    /// <summary>The separator of a list of numbers: a comma and then a space (specs/025).</summary>
+    [GeneratedRegex(@",\s+", RegexOptions.CultureInvariant)]
+    private static partial Regex ListSeparator();
 
     [GeneratedRegex(@"^x\+([0-9]{1,9})=([0-9]{1,9})$", RegexOptions.CultureInvariant)]
     private static partial Regex EquationPattern();

@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../schemas/self-check.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.factors-and-multiples.check",
+  "version": 1,
+  "skill": "numbers.factors-and-multiples",
+  "title": {
+    "nb": "Felles faktorer og multipler",
+    "en": "Common factors and multiples"
+  },
+  "scope": {
+    "nb": "Minste felles multiplum og største felles faktor av to tall. Svaret er et helt tall.",
+    "en": "The least common multiple and the greatest common factor of two numbers. The answer is a whole number."
+  },
+  "questions": [
+    {
+      "definition": "numbers.factors-and-multiples.common-multiple",
+      "version": 1,
+      "seed": "208"
+    },
+    {
+      "definition": "numbers.factors-and-multiples.common-factor",
+      "version": 1,
+      "seed": "41"
+    },
+    {
+      "definition": "numbers.factors-and-multiples.common-multiple",
+      "version": 1,
+      "seed": "122"
+    },
+    {
+      "definition": "numbers.factors-and-multiples.common-factor-to-60",
+      "version": 1,
+      "seed": "671"
+    }
+  ]
+}

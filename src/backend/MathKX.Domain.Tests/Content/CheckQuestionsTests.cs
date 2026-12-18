@@ -182,6 +182,13 @@ public sealed class CheckQuestionsTests
     }
 
     [Fact]
+    public void The_common_factors_check_resolves_to_the_reviewed_questions()
+    {
+        // specs/025: no pair its lesson lists or steps through.
+        Assert.Equal(["lcm(6, 9)", "gcd(16, 24)", "lcm(4, 10)", "gcd(18, 45)"], Instances(Catalog, Catalog.Checks["numbers.factors-and-multiples.check@1"]).Select(i => i.Prompt));
+    }
+
+    [Fact]
     public void The_equation_check_resolves_to_the_reviewed_questions()
     {
         // specs/023: no equation its lesson solves or steps through.

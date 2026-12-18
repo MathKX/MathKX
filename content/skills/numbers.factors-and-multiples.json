@@ -1,0 +1,38 @@
+{
+  "$schema": "../../schemas/skill.schema.json",
+  "schemaVersion": "0.1",
+  "id": "numbers.factors-and-multiples",
+  "name": {
+    "nb": "Felles faktorer og multipler",
+    "en": "Common factors and multiples"
+  },
+  "prerequisites": [
+    "numbers.division"
+  ],
+  "ladder": [
+    {
+      "definition": "numbers.factors-and-multiples.common-multiple",
+      "version": 1,
+      "description": {
+        "nb": "Finn minste felles multiplum av to tall opp til 10.",
+        "en": "Find the least common multiple of two numbers up to 10."
+      }
+    },
+    {
+      "definition": "numbers.factors-and-multiples.common-factor",
+      "version": 1,
+      "description": {
+        "nb": "Finn største felles faktor av to tall opp til 30.",
+        "en": "Find the greatest common factor of two numbers up to 30."
+      }
+    },
+    {
+      "definition": "numbers.factors-and-multiples.common-factor-to-60",
+      "version": 1,
+      "description": {
+        "nb": "Finn største felles faktor av to tall opp til 60.",
+        "en": "Find the greatest common factor of two numbers up to 60."
+      }
+    }
+  ]
+}

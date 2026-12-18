@@ -77,6 +77,9 @@ public sealed record Instance(
         QuestionForms.PlusTimes => string.Create(CultureInfo.InvariantCulture, $"{A} + {B} · {C}"),
         QuestionForms.MinusTimes => string.Create(CultureInfo.InvariantCulture, $"{A} − {B} · {C}"),
         QuestionForms.BracketsTimes => string.Create(CultureInfo.InvariantCulture, $"({A} + {B}) · {C}"),
+        // specs/025: the greatest common factor and the least common multiple, by their usual short names.
+        QuestionForms.CommonFactor => string.Create(CultureInfo.InvariantCulture, $"gcd({A}, {B})"),
+        QuestionForms.CommonMultiple => string.Create(CultureInfo.InvariantCulture, $"lcm({A}, {B})"),
         _ => string.Create(CultureInfo.InvariantCulture, $"{A} + {B}"),
     };
 

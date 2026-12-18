@@ -754,6 +754,34 @@
     {
       "code": "brackets.generic",
       "validator": "brackets-times-answer"
+    },
+    {
+      "code": "gcd.multiple",
+      "validator": "common-factor-answer"
+    },
+    {
+      "code": "gcd.notLargest",
+      "validator": "common-factor-answer"
+    },
+    {
+      "code": "gcd.generic",
+      "validator": "common-factor-answer"
+    },
+    {
+      "code": "lcm.product",
+      "validator": "common-multiple-answer"
+    },
+    {
+      "code": "lcm.factor",
+      "validator": "common-multiple-answer"
+    },
+    {
+      "code": "lcm.notLeast",
+      "validator": "common-multiple-answer"
+    },
+    {
+      "code": "lcm.generic",
+      "validator": "common-multiple-answer"
     }
   ]
 }

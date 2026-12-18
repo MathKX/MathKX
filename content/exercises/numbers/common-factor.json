@@ -1,0 +1,39 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.factors-and-multiples.common-factor",
+  "version": 1,
+  "skill": "numbers.factors-and-multiples",
+  "source": "generated",
+  "validator": {
+    "name": "common-factor-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "common-factor",
+    "version": 1,
+    "parameters": {
+      "first": {
+        "min": 2,
+        "max": 30
+      },
+      "second": {
+        "min": 2,
+        "max": 30
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "common-lists"
+    ],
+    "explanation": [
+      "common-lists"
+    ]
+  },
+  "misconceptionCodes": [
+    "gcd.multiple",
+    "gcd.notLargest",
+    "gcd.generic"
+  ]
+}

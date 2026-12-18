@@ -186,6 +186,14 @@
   .mkx-equation-steps__line { padding: 0.2rem 0; overflow-wrap: anywhere; }
   .mkx-equation-steps__op { margin-inline-start: 0.75rem; color: var(--ds-color-neutral-text-subtle, inherit); white-space: nowrap; }
   /* The order of operations (specs/024): the part worked first, marked on the question's line. */
+  .mkx-common-lists { display: grid; gap: 0.5rem; }
+  .mkx-common-lists__label { margin: 0; font-weight: 600; }
+  .mkx-common-lists__numbers { display: flex; flex-wrap: wrap; gap: 0.25rem 0.75rem; list-style: none; margin: 0; padding: 0; font-size: 1.125rem; font-variant-numeric: tabular-nums; }
+  .mkx-common-lists__number { padding-inline: 0.15em; }
+  /* A border marks every number in both lists, and survives forced colors as a background does not (PR 106 review). */
+  .mkx-common-lists__common { background: var(--ds-color-accent-surface-active, rgba(0, 120, 120, 0.2)); border-bottom: 0.15em dotted var(--ds-color-accent-border-strong, currentColor); }
+  .mkx-common-lists__answer { background: var(--ds-color-accent-surface-active, rgba(0, 120, 120, 0.2)); border-bottom: 0.15em solid var(--ds-color-accent-border-strong, currentColor); font-weight: 700; }
+  .mkx-words-question { font-size: 1.125rem; }
   .mkx-order-steps__first { background: var(--ds-color-accent-surface-active, rgba(0, 120, 120, 0.2)); border-bottom: 0.15em solid var(--ds-color-accent-border-strong, currentColor); padding-inline: 0.15em; }
   .mkx-sign-rule__equation { font-size: 1.125rem; font-weight: 700; margin: 0.6rem 0 0; }
 
