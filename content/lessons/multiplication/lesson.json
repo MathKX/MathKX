@@ -1,0 +1,36 @@
+{
+  "$schema": "../../../schemas/lesson.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "multiplication",
+  "version": 1,
+  "status": "draft",
+  "skills": [
+    "numbers.multiplication"
+  ],
+  "prerequisites": [
+    "numbers.addition-within-20"
+  ],
+  "relatedLessons": [
+    "multiplication-tables",
+    "area"
+  ],
+  "practice": [
+    {
+      "definition": "numbers.multiplication.equal-groups",
+      "version": 1
+    },
+    {
+      "definition": "numbers.multiplication.small-times",
+      "version": 1
+    }
+  ],
+  "visuals": [
+    "groups-of",
+    "times-explorer",
+    "times"
+  ],
+  "translations": {
+    "nb": "nb.md",
+    "en": "en.md"
+  }
+}

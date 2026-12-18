@@ -514,6 +514,48 @@
         "a",
         "b"
       ]
+    },
+    {
+      "name": "product",
+      "version": 1,
+      "relation": "product",
+      "parameters": {
+        "a": {
+          "quantity": "groups",
+          "min": 1,
+          "max": 10
+        },
+        "b": {
+          "quantity": "size",
+          "min": 1,
+          "max": 10
+        }
+      },
+      "produces": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "name": "quotient",
+      "version": 1,
+      "relation": "quotient",
+      "parameters": {
+        "divisor": {
+          "quantity": "divisor",
+          "min": 2,
+          "max": 10
+        },
+        "quotient": {
+          "quantity": "quotient",
+          "min": 1,
+          "max": 10
+        }
+      },
+      "produces": [
+        "a",
+        "b"
+      ]
     }
   ]
 }

@@ -27,6 +27,7 @@ Specifications follow the backlog order recorded in the decision log (feature ve
 | [017-percent](017-percent/spec.md) | Owner, 2026-12-17 | A part of a number, and percent: a fraction of a number, percent as parts of 100, and percent of a number, with three skills, three lessons, six exercise families, and three self-checks |
 | [018-area-and-perimeter](018-area-and-perimeter/spec.md) | Owner, 2026-12-18 | Area and perimeter: perimeter as the way around, area as squares in rows, and an L-shape cut into rectangles, with three skills, three lessons, six exercise families, and three self-checks |
 | [019-powers-roots-pythagoras](019-powers-roots-pythagoras/spec.md) | Owner, 2026-12-18 | Powers, square roots, and Pythagoras: a square number as a square on a grid, a power as repeated factors, a root as the side of a square, and the squares on a right triangle's sides, with three skills, three lessons, five exercise families, and three self-checks |
+| [020-multiplication-and-division](020-multiplication-and-division/spec.md) | Owner, 2026-12-18 | Multiplication and division: equal groups, a product as rows of squares turned either way round, and a division as rows of the divisor, with three skills, three lessons, five exercise families, and three self-checks |
 
 ## Working on a checked-in specification
 

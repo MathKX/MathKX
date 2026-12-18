@@ -586,6 +586,66 @@
     {
       "code": "leg.generic",
       "validator": "leg-answer"
+    },
+    {
+      "code": "groups.added",
+      "validator": "groups-of-answer"
+    },
+    {
+      "code": "groups.count",
+      "validator": "groups-of-answer"
+    },
+    {
+      "code": "groups.size",
+      "validator": "groups-of-answer"
+    },
+    {
+      "code": "groups.extra",
+      "validator": "groups-of-answer"
+    },
+    {
+      "code": "groups.offByOne",
+      "validator": "groups-of-answer"
+    },
+    {
+      "code": "groups.generic",
+      "validator": "groups-of-answer"
+    },
+    {
+      "code": "times.added",
+      "validator": "times-answer"
+    },
+    {
+      "code": "times.row",
+      "validator": "times-answer"
+    },
+    {
+      "code": "times.offByOne",
+      "validator": "times-answer"
+    },
+    {
+      "code": "times.generic",
+      "validator": "times-answer"
+    },
+    {
+      "code": "quotient.multiplied",
+      "validator": "quotient-answer"
+    },
+    {
+      "code": "quotient.subtracted",
+      "validator": "quotient-answer"
+    },
+    {
+      "code": "quotient.divisor",
+      "validator": "quotient-answer"
+    },
+    {
+      "code": "quotient.offByOne",
+      "validator": "quotient-answer"
+    },
+    {
+      "code": "quotient.generic",
+      "validator": "quotient-answer"
     }
   ]
 }

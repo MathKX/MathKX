@@ -350,6 +350,12 @@ public static class ContentLoader
                 "a fixed hypotenuse needs short sides a and b from 3 to 30 whose hypotenuse is a whole number of at most 30",
             QuestionForms.Leg when !(a is int p && b is int q && RightTriangle.Leg(p, q) is not null) =>
                 "a fixed short side needs a short side a of at least 3 and a hypotenuse b of at most 30 whose other short side is a whole number of at least 3",
+            QuestionForms.GroupsOf when !(a is int g && b is int n && Multiplication.GroupsSupports(g, n)) =>
+                "fixed equal groups need a from 2 to 5 groups of b from 1 to 6",
+            QuestionForms.Times when !(a is int p && b is int q && Multiplication.TimesSupports(p, q)) =>
+                "a fixed product needs integers a and b from 1 to 10",
+            QuestionForms.Quotient when !(a is int p && b is int q && Multiplication.QuotientSupports(p, q)) =>
+                "a fixed division needs a divisor b from 2 to 10 and a number a that is b times a whole number from 1 to 10",
             _ => null,
         };
     }

@@ -9,6 +9,8 @@ const range = (n: number) => Array.from({ length: n }, (_, i) => i);
 
 const SQUARE = 28;
 const PAD = 34;
+/** The room the running totals take to the right of the rows: up to three digits. */
+const TOTALS = 40;
 
 type Role = { "aria-hidden": true } | { role: "img"; "aria-label": string };
 const roleOf = (label: string | undefined): Role => (label === undefined ? { "aria-hidden": true } : { role: "img", "aria-label": label });
@@ -41,21 +43,25 @@ export function GridRectangle({
   height,
   mark = "none",
   frame,
+  totals,
   label,
 }: {
   width: number;
   height: number;
   mark?: RectangleMark;
   frame?: number | undefined;
+  /** The running totals beside the rows, from the top: a product's last step (specs/020 FR-006). */
+  totals?: number[] | undefined;
   label?: string | undefined;
 }) {
   const [w, h] = [width * SQUARE, height * SQUARE];
   const marked = mark === "sides" || mark === "all";
   const [across, up] = frame === undefined ? [w, h] : [frame * SQUARE, frame * SQUARE];
+  const room = totals === undefined ? 0 : TOTALS;
   return (
     <svg
       className="mkx-shape"
-      viewBox={`${-PAD} ${-PAD} ${across + 2 * PAD} ${up + 2 * PAD}`}
+      viewBox={`${-PAD} ${-PAD} ${across + 2 * PAD + room} ${up + 2 * PAD}`}
       {...roleOf(label)}
       data-testid="grid-rectangle"
       data-width={width}
@@ -79,6 +85,11 @@ export function GridRectangle({
         {mark === "rows"
           ? range(height).map((row) => <circle key={row} className="mkx-shape__dot" cx={w + 14} cy={(row + 0.5) * SQUARE} r={5} data-testid="row-dot" />)
           : null}
+        {totals?.map((total, row) => (
+          <text key={row} className="mkx-shape__length" x={w + 28} y={(row + 0.5) * SQUARE} dominantBaseline="middle" data-testid="row-total">
+            {total}
+          </text>
+        ))}
         {marked ? (
           <g className="mkx-shape__marked" data-testid="marked-sides">
             <path d={`M 0 0 V ${h} H ${w}`} />

@@ -1654,3 +1654,40 @@ test("reports huge bounds at once instead of searching them (PR 100 review)", as
     assert.ok(Date.now() - started < 10_000, "the check searched the author's bounds");
   }
 });
+
+// specs/020: multiplication and division.
+const PRODUCTS = {
+  groups: ["numbers.multiplication", "equal-groups", "numbers/equal-groups", [{ a: 4, b: 3 }, 12]],
+  times: ["numbers.multiplication-tables", "times-tables", "numbers/times-tables", [{ a: 7, b: 8 }, 56]],
+  quotient: ["numbers.division", "divide", "numbers/divide", [{ a: 56, b: 8 }, 7]],
+};
+
+async function addProduct(f, family, mutate = (d) => d) {
+  const [skill, name, file] = PRODUCTS[family];
+  await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${name}`, version: 1, description: { nb: "Ganging.", en: "Multiplying." } }] });
+  await f.definition(file.split("/")[1], mutate(await json(`content/exercises/${file}.json`)));
+}
+
+test("accepts each kind of question about multiplication and division, generated and fixed", async (t) => {
+  for (const family of Object.keys(PRODUCTS)) {
+    for (const mutate of [(d) => d, fixedAs(...PRODUCTS[family][3])]) {
+      const f = await fixture(t);
+      await addProduct(f, family, mutate);
+      expectPass(f.run());
+    }
+  }
+});
+
+test("rejects products and divisions that no figure can show", async (t) => {
+  const cases = [
+    ["groups", fixedAs({ a: 6, b: 3 }, 18), /groups-of questions need groups within 2–5, but the task has groups 6/],
+    ["times", fixedAs({ a: 11, b: 3 }, 33), /times questions need groups within 1–10, but the task has groups 11/],
+    ["quotient", fixedAs({ a: 13, b: 3 }, 4), /a division needs a divisor b of at least 2 that divides a/],
+    ["quotient", withParameters({ divisor: { min: 1, max: 1 } }), /no divisor within 1–1 of at least 2/],
+  ];
+  for (const [family, mutate, pattern] of cases) {
+    const f = await fixture(t);
+    await addProduct(f, family, mutate);
+    expectFailure(f.run(), pattern);
+  }
+});

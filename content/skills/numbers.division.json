@@ -1,0 +1,30 @@
+{
+  "$schema": "../../schemas/skill.schema.json",
+  "schemaVersion": "0.1",
+  "id": "numbers.division",
+  "name": {
+    "nb": "Deling",
+    "en": "Division"
+  },
+  "prerequisites": [
+    "numbers.multiplication-tables"
+  ],
+  "ladder": [
+    {
+      "definition": "numbers.division.divide-small",
+      "version": 1,
+      "description": {
+        "nb": "Del med 2, 3, 4 og 5, som 12 : 3.",
+        "en": "Divide by 2, 3, 4, and 5, such as 12 ÷ 3."
+      }
+    },
+    {
+      "definition": "numbers.division.divide",
+      "version": 1,
+      "description": {
+        "nb": "Del med tall fra 2 til 10, som 56 : 8.",
+        "en": "Divide by numbers from 2 to 10, such as 56 ÷ 8."
+      }
+    }
+  ]
+}

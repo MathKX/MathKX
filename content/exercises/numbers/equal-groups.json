@@ -1,0 +1,42 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.multiplication.equal-groups",
+  "version": 1,
+  "skill": "numbers.multiplication",
+  "source": "generated",
+  "validator": {
+    "name": "groups-of-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "product",
+    "version": 1,
+    "parameters": {
+      "a": {
+        "min": 2,
+        "max": 5
+      },
+      "b": {
+        "min": 2,
+        "max": 5
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "equal-groups"
+    ],
+    "explanation": [
+      "equal-groups"
+    ]
+  },
+  "misconceptionCodes": [
+    "groups.added",
+    "groups.count",
+    "groups.size",
+    "groups.extra",
+    "groups.offByOne",
+    "groups.generic"
+  ]
+}

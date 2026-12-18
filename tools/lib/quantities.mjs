@@ -495,6 +495,42 @@ const triangle = (name, quantities, sideOf, what) => ({
 RELATIONS["right-triangle"] = triangle("short sides", ["across", "up"], hypotenuseOf, `a whole hypotenuse of at most ${TRIANGLE_MAX}`);
 RELATIONS["right-triangle-leg"] = triangle("short side and hypotenuse", ["across", "long"], legOf, `a whole other short side of at least ${TRIANGLE_MIN}`);
 
+/** specs/020: a · b, as a groups of b or a rows of b squares. The representation's supports say how many may be drawn. */
+RELATIONS.product = {
+  derive({ a, b }) {
+    return { groups: [a, a], size: [b, b] };
+  },
+  feasible({ groups, size }) {
+    return [groups, size].every((factor) => !factor || Math.max(1, factor[0]) <= factor[1]);
+  },
+  infeasible(box) {
+    const failing = ["groups", "size"].filter((name) => box[name] && Math.max(1, box[name][0]) > box[name][1]);
+    return `no ${failing.map((name) => `${name} within ${range(...box[name])}`).join(" or ")} is at least 1`;
+  },
+  unsolvable({ a, b }) {
+    return integers("a product", { a, b }) ?? (a >= 1 && b >= 1 ? undefined : `a product needs a and b of at least 1, but a is ${a} and b is ${b}`);
+  },
+};
+
+/** specs/020: a : b with a whole answer, drawn as a : b rows of b squares. */
+RELATIONS.quotient = {
+  derive({ a, b }) {
+    const box = { divisor: [b, b] };
+    return b >= 1 && a % b === 0 ? { ...box, quotient: [a / b, a / b] } : box;
+  },
+  feasible({ divisor, quotient }) {
+    return (!divisor || Math.max(2, divisor[0]) <= divisor[1]) && (!quotient || Math.max(1, quotient[0]) <= quotient[1]);
+  },
+  infeasible(box) {
+    return `no divisor within ${range(...box.divisor)} of at least 2 has a quotient within ${range(...box.quotient)} of at least 1`;
+  },
+  unsolvable({ a, b }) {
+    return integers("a division", { a, b }) ?? (b >= 2 && a >= b && a % b === 0
+      ? undefined
+      : `a division needs a divisor b of at least 2 that divides a, with a whole answer of at least 1, but a is ${a} and b is ${b}`);
+  },
+};
+
 /**
  * specs/018: how large the figure of each form may be, whatever its help: the service draws the question itself, and
  * refuses a figure larger than this (PR 99 review). A grid has at most 10 squares each way, a sketch sides of at most 20 cm.
@@ -512,6 +548,10 @@ export const FORM_LIMITS = {
   "square-root": { root: [1, 10] },
   hypotenuse: { across: [TRIANGLE_MIN, TRIANGLE_MAX], up: [TRIANGLE_MIN, TRIANGLE_MAX] },
   leg: { across: [TRIANGLE_MIN, TRIANGLE_MAX], long: [TRIANGLE_MIN + 2, TRIANGLE_MAX] },
+  // specs/020: equal groups fit a phone, and an array or a division fits a grid of 10 by 10.
+  "groups-of": { groups: [2, 5], size: [1, 6] },
+  times: { groups: [1, 10], size: [1, 10] },
+  quotient: { divisor: [2, 10], quotient: [1, 10] },
 };
 
 export const PILOT_RELATION = "sum-of-two-operands";
@@ -547,6 +587,9 @@ export const FORM_RELATIONS = {
   "square-root": "square-root",
   hypotenuse: "right-triangle",
   leg: "right-triangle-leg",
+  "groups-of": "product",
+  times: "product",
+  quotient: "quotient",
 };
 
 const isInteger = (v) => Number.isInteger(v);

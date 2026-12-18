@@ -11,6 +11,7 @@ import { FractionStep, type FractionState } from "./math/FractionFigures";
 import { ShareStep, isShareFigure, type ShareState } from "./math/PercentFigures";
 import { ShapeStep, isShapeFigure, measureOf, type ShapeState } from "./math/ShapeFigures";
 import { PowerStep, isPowerFigure, type PowerState } from "./math/PowerFigures";
+import { MultiplicationStep, isMultiplicationFigure, type MultiplicationState } from "./math/MultiplicationFigures";
 import { NumberLineStep, type NumberLineState } from "./math/NumberLine";
 import { BalanceScale, SharingScale } from "./math/BalanceScale";
 import { describeSharing } from "./math/SharingExplorer";
@@ -45,6 +46,8 @@ export function StepPanel({ kind, instance, steps, currentIndex, lang, onNext }:
         <ShareStep representation={representation} a={instance.a} b={instance.b} c={instance.c} state={visual as ShareState} lang={lang} />
       ) : representation !== undefined && isPowerFigure(representation) ? (
         <PowerStep representation={representation} form={instance.form ?? "addition"} a={instance.a} b={instance.b} state={visual as PowerState} lang={lang} />
+      ) : representation !== undefined && isMultiplicationFigure(representation) ? (
+        <MultiplicationStep representation={representation} form={instance.form ?? "addition"} a={instance.a} b={instance.b} state={visual as MultiplicationState} lang={lang} />
       ) : representation !== undefined && isShapeFigure(representation) ? (
         <ShapeStep representation={representation} a={instance.a} b={instance.b} c={instance.c} d={instance.d} state={visual as ShapeState} lang={lang} measure={measureOf(instance.form)} />
       ) : representation === "number-line" ? (

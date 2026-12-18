@@ -1,0 +1,30 @@
+{
+  "$schema": "../../../schemas/lesson.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "multiplication-tables",
+  "version": 1,
+  "status": "draft",
+  "skills": [
+    "numbers.multiplication-tables"
+  ],
+  "prerequisites": [
+    "numbers.multiplication"
+  ],
+  "relatedLessons": [
+    "multiplication",
+    "division"
+  ],
+  "practice": [
+    {
+      "definition": "numbers.multiplication-tables.times-tables",
+      "version": 1
+    }
+  ],
+  "visuals": [
+    "times"
+  ],
+  "translations": {
+    "nb": "nb.md",
+    "en": "en.md"
+  }
+}

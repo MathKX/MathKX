@@ -250,7 +250,7 @@ export function judgeShape(instance: InstanceDto, text: string, submissionId: st
   };
 }
 
-export const rectangleExplorer = (measure: "perimeter" | "area", width: number, height: number): RectangleExplorerDto => ({
+export const rectangleExplorer = (measure: "perimeter" | "area" | "times", width: number, height: number): RectangleExplorerDto => ({
   type: `${measure}-explorer`,
   width,
   height,

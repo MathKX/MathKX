@@ -11,8 +11,8 @@ namespace MathKX.Api.Endpoints;
 /// make-ten and groups from the same step models as practice, the ten-frame explorer's pairs, and the balance
 /// explorer's states (specs/008), the sharing explorer's states (specs/010), the two-step explorer's states
 /// (specs/011), the both-sides explorer's states (specs/012), the number line's places (specs/015), the fraction explorers (specs/016), and the percent explorers
-/// (specs/017), the perimeter and area explorers and figures (specs/018), and the square explorer, powers, roots, and
-/// triangles (specs/019). Lesson content,
+/// (specs/017), the perimeter and area explorers and figures (specs/018), the square explorer, powers, roots, and
+/// triangles (specs/019), and the times explorer, equal groups, products, and quotients (specs/020). Lesson content,
 /// not tied to an instance; the learner app requests them only once the lesson is shown.
 /// </summary>
 public static class VisualsEndpoints
@@ -30,6 +30,7 @@ public static class VisualsEndpoints
     public const string PerimeterExplorer = "perimeter-explorer";
     public const string AreaExplorer = "area-explorer";
     public const string SquareExplorer = "square-explorer";
+    public const string TimesExplorer = "times-explorer";
 
     public static IEndpointRouteBuilder MapVisuals(this IEndpointRouteBuilder app)
     {
@@ -142,7 +143,8 @@ public static class VisualsEndpoints
                 : Problems.BadRequest("unsupported-values", $"{type} cannot show percent of {whole ?? "?"}: outside its attributes or not ten whole parts of 2 to 20.");
         }
 
-        if (type is PerimeterExplorer or AreaExplorer)
+        // The times explorer is the area explorer's grid, read as rows of squares (specs/020 FR-007).
+        if (type is PerimeterExplorer or AreaExplorer or TimesExplorer)
         {
             return int.TryParse(width, out var across) && int.TryParse(height, out var up) && InAttribute(component, "width", across) && InAttribute(component, "height", up) && RectangleExplorer.Supports(across, up)
                 ? Results.Ok(new RectangleExplorerDto(type, across, up, RectangleExplorer.States().Select(s => new RectangleStateDto(s.Width, s.Height, s.Perimeter, s.Area)).ToList()))
@@ -167,7 +169,8 @@ public static class VisualsEndpoints
         }
 
         if (component.Form is QuestionForms.GridPerimeter or QuestionForms.SidePerimeter or QuestionForms.GridArea or QuestionForms.SideArea or QuestionForms.LArea or QuestionForms.LPerimeter
-            or QuestionForms.SquareNumber or QuestionForms.Power or QuestionForms.SquareRoot or QuestionForms.Hypotenuse or QuestionForms.Leg)
+            or QuestionForms.SquareNumber or QuestionForms.Power or QuestionForms.SquareRoot or QuestionForms.Hypotenuse or QuestionForms.Leg
+            or QuestionForms.GroupsOf or QuestionForms.Times or QuestionForms.Quotient)
         {
             return ShapeSteps(type, a, b, c, d, component, representation);
         }

@@ -1,0 +1,22 @@
+{
+  "$schema": "../../schemas/skill.schema.json",
+  "schemaVersion": "0.1",
+  "id": "numbers.multiplication-tables",
+  "name": {
+    "nb": "Gangetabellen",
+    "en": "The times tables"
+  },
+  "prerequisites": [
+    "numbers.multiplication"
+  ],
+  "ladder": [
+    {
+      "definition": "numbers.multiplication-tables.times-tables",
+      "version": 1,
+      "description": {
+        "nb": "Gang to tall fra 2 til 10, som 7 · 8.",
+        "en": "Multiply two numbers from 2 to 10, such as 7 · 8."
+      }
+    }
+  ]
+}

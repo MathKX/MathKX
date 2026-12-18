@@ -476,6 +476,57 @@
         "leg.offByOne",
         "leg.generic"
       ]
+    },
+    {
+      "name": "groups-of-answer",
+      "version": 1,
+      "form": "groups-of",
+      "artifact": {
+        "type": "integer",
+        "min": 2,
+        "max": 30
+      },
+      "emits": [
+        "groups.added",
+        "groups.count",
+        "groups.size",
+        "groups.extra",
+        "groups.offByOne",
+        "groups.generic"
+      ]
+    },
+    {
+      "name": "times-answer",
+      "version": 1,
+      "form": "times",
+      "artifact": {
+        "type": "integer",
+        "min": 1,
+        "max": 100
+      },
+      "emits": [
+        "times.added",
+        "times.row",
+        "times.offByOne",
+        "times.generic"
+      ]
+    },
+    {
+      "name": "quotient-answer",
+      "version": 1,
+      "form": "quotient",
+      "artifact": {
+        "type": "integer",
+        "min": 1,
+        "max": 10
+      },
+      "emits": [
+        "quotient.multiplied",
+        "quotient.subtracted",
+        "quotient.divisor",
+        "quotient.offByOne",
+        "quotient.generic"
+      ]
     }
   ]
 }

@@ -1,6 +1,7 @@
 // The lessons' perimeter and area explorers (specs/018 FR-007): the learner makes a rectangle on a grid wider, narrower,
-// taller, or lower, one square at a time, and sees its perimeter or its area. The service gives every rectangle with its
-// perimeter and area, so the app computes no mathematics.
+// taller, or lower, one square at a time, and sees its perimeter or its area. The times explorer (specs/020 FR-007) is the
+// same grid read as rows of squares: a row more or fewer, or a square more or fewer in each row, and the product written
+// both ways round. The service gives every rectangle with its perimeter and area, so the app computes no mathematics.
 import { useEffect, useState } from "react";
 import { Button, Paragraph } from "@digdir/designsystemet-react";
 import type { PracticeApi, RectangleExplorerDto } from "../../api/types";
@@ -26,7 +27,7 @@ export function RectangleExplorer({
   lang,
   api,
 }: {
-  measure: "perimeter" | "area";
+  measure: "perimeter" | "area" | "times";
   width: number;
   height: number;
   lang: Lang;
@@ -67,11 +68,16 @@ export function RectangleExplorer({
           height,
           perimeter: state.perimeter,
         })
-      : translate(lang, "lesson.areaSentence", {
-          width,
-          height,
-          area: state.area,
-        });
+      : measure === "area"
+        ? translate(lang, "lesson.areaSentence", {
+            width,
+            height,
+            area: state.area,
+          })
+        : translate(lang, "lesson.timesSentence", { rows: height, columns: width, product: state.area });
+  // The times explorer names its controls by rows; the others by the rectangle's sides.
+  const label = (side: "Controls" | "Wider" | "Narrower" | "Taller" | "Lower") =>
+    translate(lang, measure === "times" ? `lesson.times${side}` : `lesson.rectangle${side}`);
   return (
     <figure className="mkx-balance mkx-shape-explorer" data-testid={`${measure}-explorer`} data-width={width} data-height={height}>
       <div className="mkx-shape-explorer__figure">
@@ -84,31 +90,11 @@ export function RectangleExplorer({
         />
       </div>
       <Sentence text={sentence} announced={chosen !== null} lang={lang} />
-      <div className="mkx-balance__controls" role="group" aria-label={translate(lang, "lesson.rectangleControls")}>
-        <Step
-          text={translate(lang, "lesson.rectangleWider")}
-          disabled={!find(width + 1, height)}
-          onClick={() => go(width + 1, height)}
-          testid="rectangle-wider"
-        />
-        <Step
-          text={translate(lang, "lesson.rectangleNarrower")}
-          disabled={!find(width - 1, height)}
-          onClick={() => go(width - 1, height)}
-          testid="rectangle-narrower"
-        />
-        <Step
-          text={translate(lang, "lesson.rectangleTaller")}
-          disabled={!find(width, height + 1)}
-          onClick={() => go(width, height + 1)}
-          testid="rectangle-taller"
-        />
-        <Step
-          text={translate(lang, "lesson.rectangleLower")}
-          disabled={!find(width, height - 1)}
-          onClick={() => go(width, height - 1)}
-          testid="rectangle-lower"
-        />
+      <div className="mkx-balance__controls" role="group" aria-label={label("Controls")}>
+        <Step text={label("Wider")} disabled={!find(width + 1, height)} onClick={() => go(width + 1, height)} testid="rectangle-wider" />
+        <Step text={label("Narrower")} disabled={!find(width - 1, height)} onClick={() => go(width - 1, height)} testid="rectangle-narrower" />
+        <Step text={label("Taller")} disabled={!find(width, height + 1)} onClick={() => go(width, height + 1)} testid="rectangle-taller" />
+        <Step text={label("Lower")} disabled={!find(width, height - 1)} onClick={() => go(width, height - 1)} testid="rectangle-lower" />
       </div>
     </figure>
   );

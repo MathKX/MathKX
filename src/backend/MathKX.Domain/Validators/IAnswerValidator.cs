@@ -94,6 +94,15 @@ public static class QuestionForms
     /// <summary>A right triangle with short side <c>a</c> and hypotenuse <c>b</c> in cm: the answer is the other short side, <c>√(b² − a²)</c> (specs/019).</summary>
     public const string Leg = "leg";
 
+    /// <summary><c>a</c> equal groups of <c>b</c>, shown as a picture: the answer is <c>a · b</c> (specs/020).</summary>
+    public const string GroupsOf = "groups-of";
+
+    /// <summary><c>a · b</c>: the answer is the product, <c>a</c> rows of <c>b</c> (specs/020).</summary>
+    public const string Times = "times";
+
+    /// <summary><c>a : b</c>: the answer is the whole number of rows of <c>b</c> that make <c>a</c> (specs/020).</summary>
+    public const string Quotient = "quotient";
+
     /// <summary>Whether the form asks about an L-shape, which has a third and a fourth number (specs/018).</summary>
     public static bool IsLShape(string form) => form is LArea or LPerimeter;
 
@@ -169,6 +178,9 @@ public sealed class ValidatorRegistry
         registry.Register(PowerAnswerValidator.SquareRoot());
         registry.Register(PowerAnswerValidator.Hypotenuse());
         registry.Register(PowerAnswerValidator.Leg());
+        registry.Register(MultiplicationAnswerValidator.GroupsOf());
+        registry.Register(MultiplicationAnswerValidator.Times());
+        registry.Register(MultiplicationAnswerValidator.Quotient());
         return registry;
     }
 
