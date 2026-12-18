@@ -49,6 +49,11 @@ public static partial class LessonDisclosure
             return ForSignedEquation(facts, instance.A, addend, instance.B);
         }
 
+        if (instance.Form == QuestionForms.LengthUnit && instance.C is int unit && LengthUnits.Supports(instance.A, instance.B, unit))
+        {
+            return ForLength(facts, instance.A, instance.B, unit);
+        }
+
         if (instance.Form == QuestionForms.PlaceValue)
         {
             // specs/027 FR-005: a visual of the same number and place, or the number written out by its places, as
@@ -1222,6 +1227,19 @@ public static partial class LessonDisclosure
         int.TryParse(digits, NumberStyles.None, CultureInfo.InvariantCulture, out var n) ? n : -1;
 
     /// <summary>The separator of a list of numbers: a comma and then a space (specs/025).</summary>
+    /// <summary>
+    /// Units of length (specs/028 FR-005): a visual that shows the same two lengths, either way round, so the ladder from
+    /// 3 m to 300 cm answers both 3 m in cm and 300 cm in m. The lesson grammar has no units, so no expression shows a length.
+    /// </summary>
+    private static DisclosureDecision ForLength(LessonFacts facts, int a, int b, int c)
+    {
+        var asked = new HashSet<(int, int)> { (a, b), (LengthUnits.Answer(a, b, c), c) };
+        var shown = facts.Visuals.Any(v => v.Type == QuestionForms.LengthUnit
+            && v.Attributes.TryGetValue("a", out var va) && v.Attributes.TryGetValue("b", out var vb) && v.Attributes.TryGetValue("c", out var vc)
+            && LengthUnits.Supports(va, vb, vc) && asked.SetEquals([(va, vb), (LengthUnits.Answer(va, vb, vc), vc)]));
+        return shown ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No;
+    }
+
     [GeneratedRegex(@",\s+", RegexOptions.CultureInvariant)]
     private static partial Regex ListSeparator();
 

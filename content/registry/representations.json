@@ -832,6 +832,39 @@
           "max": 3
         }
       }
+    },
+    {
+      "name": "unit-ladder",
+      "role": [
+        "help",
+        "explanation"
+      ],
+      "forms": [
+        "length-unit"
+      ],
+      "reads": [
+        "a",
+        "b",
+        "c"
+      ],
+      "supports": {
+        "direction": {
+          "min": 0,
+          "max": 1
+        },
+        "large": {
+          "min": 0,
+          "max": 6
+        },
+        "small": {
+          "min": 0,
+          "max": 6
+        },
+        "amount": {
+          "min": 2,
+          "max": 1000
+        }
+      }
     }
   ]
 }

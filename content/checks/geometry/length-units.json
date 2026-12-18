@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../schemas/self-check.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "geometry.length-units.check",
+  "version": 1,
+  "skill": "geometry.length-units",
+  "title": {
+    "nb": "Lengdeenheter",
+    "en": "Units of length"
+  },
+  "scope": {
+    "nb": "Gjør om lengder mellom mm, cm, dm, m og km, ned og opp trappa. Svaret er et helt tall.",
+    "en": "Change lengths between mm, cm, dm, m, and km, down and up the ladder. The answer is a whole number."
+  },
+  "questions": [
+    {
+      "definition": "geometry.length-units.length-to-smaller",
+      "version": 1,
+      "seed": "55"
+    },
+    {
+      "definition": "geometry.length-units.length-to-larger",
+      "version": 1,
+      "seed": "53"
+    },
+    {
+      "definition": "geometry.length-units.length-both-ways",
+      "version": 1,
+      "seed": "603"
+    },
+    {
+      "definition": "geometry.length-units.length-both-ways",
+      "version": 1,
+      "seed": "430"
+    }
+  ]
+}

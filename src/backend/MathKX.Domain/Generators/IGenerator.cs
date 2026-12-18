@@ -80,6 +80,7 @@ public sealed class GeneratorRegistry
         registry.Register(SignedGenerator.Common(QuestionForms.CommonMultiple));
         registry.Register(SignedGenerator.Round());
         registry.Register(SignedGenerator.PlaceValue());
+        registry.Register(SignedGenerator.LengthUnit());
         return registry;
     }
 

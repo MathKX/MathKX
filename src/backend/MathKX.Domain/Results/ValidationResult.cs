@@ -181,6 +181,9 @@ public static class FeedbackCodes
     /// <summary>specs/024: the order of operations.</summary>
     /// <summary>specs/025: common factors and multiples.</summary>
     /// <summary>specs/026: rounding.</summary>
+    /// <summary>specs/028: units of length.</summary>
+    public static readonly IReadOnlyList<string> LengthMisconceptions = ["length.same", "length.wrongWay", "length.factor", "length.generic"];
+
     /// <summary>specs/027: place value.</summary>
     public static readonly IReadOnlyList<string> PlaceMisconceptions = ["place.digit", "place.shifted", "place.tail", "place.generic"];
 

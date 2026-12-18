@@ -102,6 +102,25 @@ public sealed class SignedGenerator : IGenerator
     /// Place value (specs/027): <c>place-value@1</c>, with the parameters <c>number</c> (<c>a</c>) and <c>digits</c>, the
     /// place <c>b</c> as 10 to that power, enumerated <c>digits</c> first, then <c>number</c>; <c>c</c> is the digit asked.
     /// </summary>
+    /// <summary>
+    /// Units of length (specs/028): <c>length-unit@1</c>, with the parameters <c>direction</c> (0 down the ladder to the
+    /// smaller unit, 1 up to the larger), the exponents <c>large</c> and <c>small</c> of the two units in millimetres, and
+    /// <c>amount</c>, the length in the larger unit, enumerated in that order. <c>a</c> is the length in the unit <c>b</c>
+    /// asked from, <c>c</c> the unit asked for.
+    /// </summary>
+    public static SignedGenerator LengthUnit() => new(QuestionForms.LengthUnit, [("direction", 1), ("large", 6), ("small", 6), ("amount", LengthUnits.MaxAmount)], given =>
+        from direction in Range(given.Parameters["direction"])
+        from large in Range(given.Parameters["large"])
+        from small in Range(given.Parameters["small"])
+        from amount in Range(given.Parameters["amount"])
+        let big = LengthUnits.Unit(large)
+        let little = LengthUnits.Unit(small)
+        where big > little && little > 0 && direction is 0 or 1
+        let up = direction == 1
+        let a = up ? amount * (big / little) : amount
+        where LengthUnits.Supports(a, up ? little : big, up ? big : little)
+        select new Operands(a, up ? little : big, up ? big : little));
+
     public static SignedGenerator PlaceValue() => new(QuestionForms.PlaceValue, [("number", Explanations.PlaceValue.MaxNumber), ("digits", 3)], given =>
         from digits in Range(given.Parameters["digits"])
         from a in Range(given.Parameters["number"])

@@ -199,6 +199,11 @@ public static class StepModels
         "explain.placeTable.columns",
         "explain.placeTable.column",
         "explain.placeTable.worth",
+        "explain.unitLadder.find",
+        "explain.unitLadder.down",
+        "explain.unitLadder.up",
+        "explain.unitLadder.times",
+        "explain.unitLadder.divided",
         "explain.roundingLine.between",
         "explain.roundingLine.half",
         "explain.roundingLine.down",
@@ -207,7 +212,7 @@ public static class StepModels
     ];
 
     /// <summary>The representations that read a third number without a fourth: one of them alone would explain another question.</summary>
-    private static readonly HashSet<string> ReadThird = new(StringComparer.Ordinal) { "balance-two-step", "fraction-cut", "fraction-parts", "part-bar", "inverse-steps", "order-steps", "place-table" };
+    private static readonly HashSet<string> ReadThird = new(StringComparer.Ordinal) { "balance-two-step", "fraction-cut", "fraction-parts", "part-bar", "inverse-steps", "order-steps", "place-table", "unit-ladder" };
 
     public static bool TryParseKind(string? text, out StepKind kind)
     {
@@ -298,6 +303,7 @@ public static class StepModels
             ("sign-pattern", _) when c is null && form == QuestionForms.SignedProduct && SignedArithmetic.ProductSupports(a, b) => SignPattern(a, b),
             ("sign-rule", _) when c is null && form == QuestionForms.SignedQuotient && SignedArithmetic.QuotientSupports(a, b) => SignRule(a, b),
             ("inverse-steps", _) when form == QuestionForms.SignedEquation && c is int added && SignedEquation.Supports(a, added, b) => InverseSteps(a, added, b),
+            ("unit-ladder", _) when form == QuestionForms.LengthUnit && c is int unit && LengthUnits.Supports(a, b, unit) => UnitLadder(a, b, unit),
             ("place-table", _) when form == QuestionForms.PlaceValue && PlaceValue.Supports(a, b) && (c is null || c == PlaceValue.Digit(a, b)) => PlaceTable(a, b),
             ("rounding-line", _) when c is null && form == QuestionForms.Round && Rounding.Supports(a, b) => RoundingLine(a, b),
             ("common-lists", _) when c is null && form is not null && CommonFactors.Supports(form, a, b) => CommonLists(form, a, b),
@@ -332,6 +338,26 @@ public static class StepModels
             _ => new StepText("explain.orderSteps.solvedTimes", V(("c", c), ("p", first), ("x", x))),
         };
         return [new(false, V(("first", first)), opening), new(true, V(("first", first), ("x", x)), closing)];
+    }
+
+    /// <summary>
+    /// Units of length (specs/028 FR-003): the ladder km, m, dm, cm, mm with the unit asked from (<c>from</c>, <c>b</c>) and
+    /// the one asked for (<c>to</c>, <c>c</c>), then the factor between them and which way, then, on the last step only, the
+    /// length in the new unit, <c>x</c>. The texts name the units by their symbols.
+    /// </summary>
+    private static List<Raw> UnitLadder(int a, int b, int c)
+    {
+        var units = LengthUnits.Ladder.ToArray();
+        var factor = LengthUnits.Factor(b, c);
+        var down = b > c;
+        var x = LengthUnits.Answer(a, b, c);
+        var (from, to) = (LengthUnits.Symbol(b), LengthUnits.Symbol(c));
+        return
+        [
+            new(false, V(("units", units), ("from", b), ("to", c)), new StepText("explain.unitLadder.find", V(("from", from), ("to", to)))),
+            new(false, V(("units", units), ("from", b), ("to", c), ("factor", factor)), new StepText(down ? "explain.unitLadder.down" : "explain.unitLadder.up", V(("from", from), ("to", to), ("factor", factor)))),
+            new(true, V(("units", units), ("from", b), ("to", c), ("factor", factor), ("x", x)), new StepText(down ? "explain.unitLadder.times" : "explain.unitLadder.divided", V(("a", a), ("from", from), ("to", to), ("factor", factor), ("x", x)))),
+        ];
     }
 
     /// <summary>

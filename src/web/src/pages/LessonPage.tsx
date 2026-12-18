@@ -265,6 +265,8 @@ export function LessonPage({ id, api = practiceApi }: { id: string; api?: Practi
           // specs/024: a + b · c, a − b · c, and (a + b) · c.
         case "signed-equation":
           // specs/023: ax + c = b.
+        case "length-unit":
+          // specs/028: a in the unit b, written in the unit c.
           return [n("a"), n("b"), n("c")].some(Number.isNaN) ? <Placeholder key={key} lang={lang} /> : <StepVisual key={key} type={attributes.type} a={n("a")} b={n("b")} c={n("c")} lang={lang} api={api} />;
         case "unlike-fraction-sum":
         case "unlike-fraction-difference":

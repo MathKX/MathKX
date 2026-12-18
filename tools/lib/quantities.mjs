@@ -796,6 +796,67 @@ RELATIONS["place-value"] = {
   },
 };
 
+/**
+ * specs/028: the length a in the unit b, written in the unit c. Units are millimetres: mm 1, cm 10, dm 100, m 1000, and
+ * km 1000000, as 10 to the generator's exponents large and small. The units are 10, 100, or 1000 apart, the length is
+ * whole in both, and from 2 to 1000 in the larger one, the generator's amount. direction 0 goes down to the smaller unit.
+ */
+const LENGTH_UNITS = { 0: 1, 1: 10, 2: 100, 3: 1000, 6: 1000000 };
+const EXPONENTS = [0, 1, 2, 3, 6];
+const isLengthUnit = (u) => Object.values(LENGTH_UNITS).includes(u);
+const lengthSupports = (a, b, c) => {
+  if (!Number.isInteger(a) || !isLengthUnit(b) || !isLengthUnit(c) || b === c || a < 1) return false;
+  const factor = b > c ? b / c : c / b;
+  if (factor > 1000) return false;
+  // At least 2 of the larger unit: 1 m in cm is the fact the help and the lesson state (PR 109 review).
+  const amount = b > c ? a : a / factor;
+  return (b > c || a % factor === 0) && amount >= 2 && amount <= 1000;
+};
+const lengthPool = ({ direction = [0, 1], large = [0, 6], small = [0, 6], amount = [1, 1000] }) => {
+  let size = 0;
+  for (let d = Math.max(direction[0], 0); d <= Math.min(direction[1], 1); d++)
+    // The units in use, not the authored range, so an oversized range is reported rather than walked (PR 109 review).
+    for (const l of EXPONENTS.filter((e) => e >= large[0] && e <= large[1]))
+      for (const s of EXPONENTS.filter((e) => e >= small[0] && e <= small[1])) {
+        const [big, little] = [LENGTH_UNITS[l], LENGTH_UNITS[s]];
+        if (big <= little) continue;
+        for (let n = Math.max(amount[0], 2); n <= Math.min(amount[1], 1000); n++) {
+          const a = d === 1 ? n * (big / little) : n;
+          if (d === 1 ? lengthSupports(a, little, big) : lengthSupports(a, big, little)) size++;
+        }
+      }
+  return size;
+};
+const LENGTH_POOL_LIMIT = 4500;
+RELATIONS["length-unit"] = {
+  derive({ a, b, c }) {
+    const exponent = (u) => Number(Object.keys(LENGTH_UNITS).find((k) => LENGTH_UNITS[k] === u));
+    if (!isLengthUnit(b) || !isLengthUnit(c) || b === c) return {};
+    const down = b > c;
+    const [big, little] = down ? [b, c] : [c, b];
+    const amount = down ? a : a / (big / little);
+    return { direction: [down ? 0 : 1, down ? 0 : 1], large: [exponent(big), exponent(big)], small: [exponent(little), exponent(little)], amount: [amount, amount] };
+  },
+  // At least one question, and no more than the service's seeds cover.
+  feasible(box) {
+    const size = lengthPool(box);
+    return size > 0 && size <= LENGTH_POOL_LIMIT;
+  },
+  infeasible(box) {
+    const names = ["direction", "large", "small", "amount"];
+    const size = lengthPool(box);
+    if (size > LENGTH_POOL_LIMIT) return `${signedBounds(box, names)} give ${size} questions on units of length, more than the ${LENGTH_POOL_LIMIT} the service's seeds cover; narrow amount`;
+    return `no ${signedBounds(box, names)} give two units of length 10, 100, or 1000 apart, as exponents 0, 1, 2, 3, or 6, with large above small, and a length from 2 to 1000 in the larger unit`;
+  },
+  // A visual and a fixed question both give the three numbers.
+  unsolvable({ a, b, c }) {
+    const missing = integers("a question on units of length", { a, b, c });
+    if (missing) return missing;
+    if (lengthSupports(a, b, c)) return undefined;
+    return `a question on units of length needs units b and c of 1, 10, 100, 1000, or 1000000 millimetres, 10, 100, or 1000 apart, and a length a that is whole in both and from 2 to 1000 in the larger, but a is ${a}, b is ${b}, and c is ${c}`;
+  },
+};
+
 export const FORM_LIMITS = {
   "grid-perimeter": { width: [1, 10], height: [1, 10] },
   "grid-area": { width: [1, 10], height: [1, 10] },
@@ -829,6 +890,8 @@ export const FORM_LIMITS = {
   round: { number: [11, 999], digits: [1, 2] },
   // specs/027: numbers up to 9999, and the digit in the place of tens, hundreds, or thousands.
   "place-value": { number: [10, 9999], digits: [1, 3] },
+  // specs/028: two units 10, 100, or 1000 apart, and at most 1000 of the larger.
+  "length-unit": { direction: [0, 1], large: [0, 6], small: [0, 6], amount: [1, 1000] },
   // specs/022: every bar has 2 to 12 parts.
   "unlike-fraction-sum": { first: PARTS, second: PARTS },
   "unlike-fraction-difference": { first: PARTS, second: PARTS },
@@ -880,6 +943,7 @@ export const FORM_RELATIONS = {
   "common-multiple": "common-multiple",
   round: "round",
   "place-value": "place-value",
+  "length-unit": "length-unit",
   "unlike-fraction-sum": "unlike-fraction-sum",
   "unlike-fraction-difference": "unlike-fraction-difference",
 };

@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../schemas/lesson.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "length-units",
+  "version": 1,
+  "status": "draft",
+  "skills": [
+    "geometry.length-units"
+  ],
+  "prerequisites": [
+    "numbers.place-value"
+  ],
+  "relatedLessons": [
+    "place-value"
+  ],
+  "practice": [
+    {
+      "definition": "geometry.length-units.length-to-smaller",
+      "version": 1
+    },
+    {
+      "definition": "geometry.length-units.length-to-larger",
+      "version": 1
+    },
+    {
+      "definition": "geometry.length-units.length-both-ways",
+      "version": 1
+    }
+  ],
+  "visuals": [
+    "length-unit"
+  ],
+  "translations": {
+    "nb": "nb.md",
+    "en": "en.md"
+  }
+}

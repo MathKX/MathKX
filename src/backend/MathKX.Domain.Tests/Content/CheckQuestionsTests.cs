@@ -182,6 +182,13 @@ public sealed class CheckQuestionsTests
     }
 
     [Fact]
+    public void The_length_units_check_resolves_to_the_reviewed_questions()
+    {
+        // specs/028: no length its lesson steps through, both ways on the ladder, and km.
+        Assert.Equal(["length(6, 100, 10)", "length(800, 10, 1000)", "length(7, 1000000, 1000)", "length(12, 1000, 1)"], Instances(Catalog, Catalog.Checks["geometry.length-units.check@1"]).Select(i => i.Prompt));
+    }
+
+    [Fact]
     public void The_place_value_check_resolves_to_the_reviewed_questions()
     {
         // specs/027: no number its lesson steps through or takes apart, and one with a zero holding a place.
