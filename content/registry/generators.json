@@ -755,6 +755,48 @@
         "b",
         "c"
       ]
+    },
+    {
+      "name": "common-factor",
+      "version": 1,
+      "relation": "common-factor",
+      "parameters": {
+        "first": {
+          "quantity": "first",
+          "min": 2,
+          "max": 60
+        },
+        "second": {
+          "quantity": "second",
+          "min": 2,
+          "max": 60
+        }
+      },
+      "produces": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "name": "common-multiple",
+      "version": 1,
+      "relation": "common-multiple",
+      "parameters": {
+        "first": {
+          "quantity": "first",
+          "min": 2,
+          "max": 12
+        },
+        "second": {
+          "quantity": "second",
+          "min": 2,
+          "max": 12
+        }
+      },
+      "produces": [
+        "a",
+        "b"
+      ]
     }
   ]
 }

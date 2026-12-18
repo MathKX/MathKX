@@ -1865,3 +1865,49 @@ test("rejects questions on the order of operations that are not such questions",
     expectFailure(f.run(), pattern);
   }
 });
+
+// specs/025: common factors and multiples.
+const COMMONS = {
+  "common-factor": [{ a: 12, b: 18 }, 6],
+  "common-multiple": [{ a: 4, b: 6 }, 12],
+};
+
+async function addCommon(f, file, mutate = (d) => d) {
+  const skill = "numbers.factors-and-multiples";
+  await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Felles faktorer.", en: "Common factors." } }] });
+  await f.definition(file, mutate(await json(`content/exercises/numbers/${file}.json`)));
+}
+
+test("accepts each form of common factors and multiples, generated and fixed", async (t) => {
+  const cases = [
+    ["common-factor", (d) => d],
+    ["common-factor-to-60", (d) => d],
+    ["common-multiple", (d) => d],
+    ["common-factor", fixedAs(...COMMONS["common-factor"])],
+    ["common-multiple", fixedAs(...COMMONS["common-multiple"])],
+    ["common-factor", fixedAs({ a: 30, b: 60 }, 30)], // the largest
+    ["common-multiple", fixedAs({ a: 11, b: 12 }, 132)],
+  ];
+  for (const [file, mutate] of cases) {
+    const f = await fixture(t);
+    await addCommon(f, file, mutate);
+    expectPass(f.run());
+  }
+});
+
+test("rejects questions on common factors and multiples that are not such questions", async (t) => {
+  const cases = [
+    ["common-factor", fixedAs({ a: 3, b: 4 }, 1), /the greatest common factor of a and b needs 2 ≤ a < b ≤ 60 and a common factor other than 1, but a is 3 and b is 4/],
+    ["common-factor", fixedAs({ a: 18, b: 12 }, 6), /but a is 18 and b is 12/],
+    ["common-multiple", fixedAs({ a: 4, b: 13 }, 52), /the least common multiple of a and b needs 2 ≤ a < b ≤ 12, but a is 4 and b is 13/],
+    ["common-multiple", fixedAs({ a: 4 }, 12), /needs b as an integer/],
+    ["common-factor", withParameters({ first: { min: 2, max: 3 }, second: { min: 2, max: 3 } }), /no first within 2–3 .* give the greatest common factor/],
+    ["common-multiple", withParameters({ second: { min: 2, max: 13 } }), /second/],
+    ["common-factor", withParameters({ first: { min: 2, max: 1000000 }, second: { min: 2, max: 1000000 } }), /outside the generator's domain/],
+  ];
+  for (const [file, mutate, pattern] of cases) {
+    const f = await fixture(t);
+    await addCommon(f, file, mutate);
+    expectFailure(f.run(), pattern);
+  }
+});

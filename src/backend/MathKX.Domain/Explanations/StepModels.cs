@@ -190,6 +190,12 @@ public static class StepModels
         "explain.orderSteps.solvedPlus",
         "explain.orderSteps.solvedMinus",
         "explain.orderSteps.solvedTimes",
+        "explain.commonLists.factorsOf",
+        "explain.commonLists.factorsThen",
+        "explain.commonLists.greatestFactor",
+        "explain.commonLists.multiplesOf",
+        "explain.commonLists.multiplesThen",
+        "explain.commonLists.leastMultiple",
     ];
 
     /// <summary>The representations that read a third number without a fourth: one of them alone would explain another question.</summary>
@@ -284,6 +290,7 @@ public static class StepModels
             ("sign-pattern", _) when c is null && form == QuestionForms.SignedProduct && SignedArithmetic.ProductSupports(a, b) => SignPattern(a, b),
             ("sign-rule", _) when c is null && form == QuestionForms.SignedQuotient && SignedArithmetic.QuotientSupports(a, b) => SignRule(a, b),
             ("inverse-steps", _) when form == QuestionForms.SignedEquation && c is int added && SignedEquation.Supports(a, added, b) => InverseSteps(a, added, b),
+            ("common-lists", _) when c is null && form is not null && CommonFactors.Supports(form, a, b) => CommonLists(form, a, b),
             ("order-steps", _) when form is not null && c is int third && OrderOfOperations.Supports(form, a, b, third) => OrderSteps(form, a, b, third),
             ("common-parts", _) when form is not null && QuestionForms.IsUnlike(form) && c is int top && d is int bottom && UnlikeFractions.Supports(a, b, top, bottom, form == QuestionForms.UnlikeFractionDifference)
                 => CommonParts(a, b, top, bottom, form == QuestionForms.UnlikeFractionDifference),
@@ -315,6 +322,25 @@ public static class StepModels
             _ => new StepText("explain.orderSteps.solvedTimes", V(("c", c), ("p", first), ("x", x))),
         };
         return [new(false, V(("first", first)), opening), new(true, V(("first", first), ("x", x)), closing)];
+    }
+
+    /// <summary>
+    /// Common factors and multiples (specs/025 FR-003): the list for <c>a</c>, then the list for <c>b</c> under it, then
+    /// the numbers in both marked, with the greatest or least of them, the answer <c>x</c>, on the last step only. The
+    /// lists of multiples run to <c>a · b</c>, so they reach the answer without singling it out.
+    /// </summary>
+    private static List<Raw> CommonLists(string form, int a, int b)
+    {
+        var lists = CommonFactors.Lists(form, a, b);
+        var x = CommonFactors.Answer(form, a, b);
+        var factors = form == QuestionForms.CommonFactor;
+        var solved = V(("of", new[] { a, b }), ("lists", lists), ("common", CommonFactors.Common(form, a, b)), ("x", x));
+        return
+        [
+            new(false, V(("of", new[] { a }), ("lists", lists[..1])), new StepText(factors ? "explain.commonLists.factorsOf" : "explain.commonLists.multiplesOf", V(("n", a)))),
+            new(false, V(("of", new[] { a, b }), ("lists", lists)), new StepText(factors ? "explain.commonLists.factorsThen" : "explain.commonLists.multiplesThen", V(("n", b)))),
+            new(true, solved, new StepText(factors ? "explain.commonLists.greatestFactor" : "explain.commonLists.leastMultiple", V(("a", a), ("b", b), ("x", x)))),
+        ];
     }
 
     /// <summary>

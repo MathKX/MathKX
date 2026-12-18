@@ -1,0 +1,40 @@
+{
+  "$schema": "../../../schemas/lesson.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "factors-and-multiples",
+  "version": 1,
+  "status": "draft",
+  "skills": [
+    "numbers.factors-and-multiples"
+  ],
+  "prerequisites": [
+    "numbers.division"
+  ],
+  "relatedLessons": [
+    "division",
+    "unlike-fractions",
+    "equal-fractions"
+  ],
+  "practice": [
+    {
+      "definition": "numbers.factors-and-multiples.common-multiple",
+      "version": 1
+    },
+    {
+      "definition": "numbers.factors-and-multiples.common-factor",
+      "version": 1
+    },
+    {
+      "definition": "numbers.factors-and-multiples.common-factor-to-60",
+      "version": 1
+    }
+  ],
+  "visuals": [
+    "common-multiple",
+    "common-factor"
+  ],
+  "translations": {
+    "nb": "nb.md",
+    "en": "en.md"
+  }
+}

@@ -63,6 +63,13 @@ public sealed class SignedAnswerValidator : IAnswerValidator
     /// The order of operations (specs/024): <c>plus-times-answer@1</c>, <c>minus-times-answer@1</c>, and
     /// <c>brackets-times-answer@1</c>. A wrong answer is worked left to right, or with the brackets left out.
     /// </summary>
+    /// <summary>
+    /// Common factors and multiples (specs/025): <c>common-factor-answer@1</c> and <c>common-multiple-answer@1</c>. A wrong
+    /// answer is the other one of the two, the product, or a common factor or multiple that is not the one asked for.
+    /// </summary>
+    public static SignedAnswerValidator Common(string form) => new(form, CommonFactors.Codes(form), q => CommonFactors.Supports(form, q.A, q.B) ? CommonFactors.Answer(form, q.A, q.B) : null, (q, v, _) =>
+        CommonFactors.Slip(form, q.A, q.B, v));
+
     public static SignedAnswerValidator Order(string form) => new(form, OrderOfOperations.Codes(form), q => q.C is int c && OrderOfOperations.Supports(form, q.A, q.B, c) ? OrderOfOperations.Answer(form, q.A, q.B, c) : null, (q, v, _) =>
         v == OrderOfOperations.Slip(form, q.A, q.B, q.C!.Value) ? (form == QuestionForms.BracketsTimes ? "ignored" : "leftToRight") : "generic");
 

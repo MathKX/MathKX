@@ -699,6 +699,37 @@ for (const [form, written] of Object.entries(ORDER_FORMS)) {
   };
 }
 
+/**
+ * specs/025: the greatest common factor of a and b, 2 ≤ a < b ≤ 60 with a common factor other than 1, and the least
+ * common multiple of a and b, 2 ≤ a < b ≤ 12.
+ */
+const gcd = (a, b) => (b === 0 ? a : gcd(b, a % b));
+const COMMON_FORMS = { "common-factor": ["the greatest common factor", 60], "common-multiple": ["the least common multiple", 12] };
+const commonSupports = (form, a, b) => a >= 2 && a < b && b <= COMMON_FORMS[form][1] && (form !== "common-factor" || gcd(a, b) > 1);
+const commonNeeds = (form) => `2 ≤ a < b ≤ ${COMMON_FORMS[form][1]}${form === "common-factor" ? " and a common factor other than 1" : ""}`;
+for (const [form, [written, limit]] of Object.entries(COMMON_FORMS)) {
+  RELATIONS[form] = {
+    derive({ a, b }) {
+      return { first: [a, a], second: [b, b] };
+    },
+    feasible({ first = [2, limit], second = [2, limit] }) {
+      // At most 60 · 60 pairs, within the domain even if the bounds leave it (that is reported apart).
+      for (let a = Math.max(first[0], 2); a <= Math.min(first[1], limit); a++)
+        for (let b = Math.max(second[0], 2); b <= Math.min(second[1], limit); b++) if (commonSupports(form, a, b)) return true;
+      return false;
+    },
+    infeasible(box) {
+      return `no ${signedBounds(box, ["first", "second"])} give ${written} of a and b with ${commonNeeds(form)}`;
+    },
+    unsolvable({ a, b }) {
+      const missing = integers(`${written} of a and b`, { a, b });
+      if (missing) return missing;
+      if (commonSupports(form, a, b)) return undefined;
+      return `${written} of a and b needs ${commonNeeds(form)}, but a is ${a} and b is ${b}`;
+    },
+  };
+}
+
 export const FORM_LIMITS = {
   "grid-perimeter": { width: [1, 10], height: [1, 10] },
   "grid-area": { width: [1, 10], height: [1, 10] },
@@ -725,6 +756,9 @@ export const FORM_LIMITS = {
   "plus-times": { first: [1, 50], second: [1, 10], third: [2, 10] },
   "minus-times": { first: [1, 50], second: [1, 10], third: [2, 10] },
   "brackets-times": { first: [1, 50], second: [1, 10], third: [2, 10] },
+  // specs/025: lists of factors of numbers up to 60, and of at most 12 multiples.
+  "common-factor": { first: [2, 60], second: [2, 60] },
+  "common-multiple": { first: [2, 12], second: [2, 12] },
   // specs/022: every bar has 2 to 12 parts.
   "unlike-fraction-sum": { first: PARTS, second: PARTS },
   "unlike-fraction-difference": { first: PARTS, second: PARTS },
@@ -772,6 +806,8 @@ export const FORM_RELATIONS = {
   "plus-times": "plus-times",
   "minus-times": "minus-times",
   "brackets-times": "brackets-times",
+  "common-factor": "common-factor",
+  "common-multiple": "common-multiple",
   "unlike-fraction-sum": "unlike-fraction-sum",
   "unlike-fraction-difference": "unlike-fraction-difference",
 };

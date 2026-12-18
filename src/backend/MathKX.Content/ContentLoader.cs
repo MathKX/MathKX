@@ -364,6 +364,10 @@ public static class ContentLoader
                 "a fixed equation ax + c = b with negative numbers needs a from −10 to 10 other than 0, c from −20 to 20, a whole answer x from −10 to 10 other than 0, something to undo, and a negative number in the equation or its answer",
             QuestionForms.PlusTimes or QuestionForms.MinusTimes or QuestionForms.BracketsTimes when !(a is int p && b is int q && c is int r && OrderOfOperations.Supports(form, p, q, r)) =>
                 "a fixed question on the order of operations needs a from 1 to 50, b from 1 to 10, and c from 2 to 10; for a − b · c, a of at least b · c; and for (a + b) · c, a + b of at most 10",
+            QuestionForms.CommonFactor when !(a is int p && b is int q && CommonFactors.Supports(form, p, q)) =>
+                "a fixed greatest common factor needs a and b with 2 ≤ a < b ≤ 60 and a common factor other than 1",
+            QuestionForms.CommonMultiple when !(a is int p && b is int q && CommonFactors.Supports(form, p, q)) =>
+                "a fixed least common multiple needs a and b with 2 ≤ a < b ≤ 12",
             QuestionForms.UnlikeFractionSum when !(a is int p && b is int q && c is int r && d is int s && UnlikeFractions.Supports(p, q, r, s, difference: false)) =>
                 "a fixed a/b + c/d needs proper fractions in lowest terms with different denominators from 2 to 12, a common denominator of at most 12, and a sum of at most 1",
             QuestionForms.UnlikeFractionDifference when !(a is int p && b is int q && c is int r && d is int s && UnlikeFractions.Supports(p, q, r, s, difference: true)) =>

@@ -924,6 +924,44 @@
       },
       "representation": "order-steps",
       "form": "brackets-times"
+    },
+    {
+      "type": "common-factor",
+      "attributes": {
+        "a": {
+          "type": "integer",
+          "min": 2,
+          "max": 60,
+          "required": true
+        },
+        "b": {
+          "type": "integer",
+          "min": 2,
+          "max": 60,
+          "required": true
+        }
+      },
+      "representation": "common-lists",
+      "form": "common-factor"
+    },
+    {
+      "type": "common-multiple",
+      "attributes": {
+        "a": {
+          "type": "integer",
+          "min": 2,
+          "max": 12,
+          "required": true
+        },
+        "b": {
+          "type": "integer",
+          "min": 2,
+          "max": 12,
+          "required": true
+        }
+      },
+      "representation": "common-lists",
+      "form": "common-multiple"
     }
   ]
 }

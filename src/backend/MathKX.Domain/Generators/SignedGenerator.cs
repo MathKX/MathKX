@@ -2,6 +2,7 @@ using System.Runtime.CompilerServices;
 using MathKX.Domain.Content;
 using MathKX.Domain.Explanations;
 using MathKX.Domain.Random;
+using MathKX.Domain.Validators;
 
 namespace MathKX.Domain.Generators;
 
@@ -15,7 +16,9 @@ namespace MathKX.Domain.Generators;
 /// <item><c>signed-equation@1</c>: the factor <c>a</c>, the addend <c>c</c>, and the unknown <c>x</c>, giving <c>ax + c = b</c>
 /// with <c>b = ax + c</c> (specs/023);</item>
 /// <item><c>plus-times@1</c>, <c>minus-times@1</c>, and <c>brackets-times@1</c>: <c>a</c>, <c>b</c>, and <c>c</c> for the order of
-/// operations (specs/024). The constraint <c>two-operations</c> keeps only equations with both an addend and a
+/// operations (specs/024);</item>
+/// <item><c>common-factor@1</c> and <c>common-multiple@1</c>: <c>a</c> and <c>b</c>, <c>a &lt; b</c>, for common factors and
+/// multiples (specs/025). The constraint <c>two-operations</c> keeps only equations with both an addend and a
 /// factor other than 1 to undo.</item>
 /// </list>
 /// </summary>
@@ -71,6 +74,20 @@ public sealed class SignedGenerator : IGenerator
     /// The order of operations (specs/024): <c>plus-times@1</c>, <c>minus-times@1</c>, and <c>brackets-times@1</c>, with
     /// the parameters <c>first</c> (<c>a</c>), <c>second</c> (<c>b</c>), and <c>third</c> (<c>c</c>), enumerated in that order.
     /// </summary>
+    /// <summary>
+    /// Common factors and multiples (specs/025): <c>common-factor@1</c> and <c>common-multiple@1</c>, with the parameters
+    /// <c>first</c> (<c>a</c>) and <c>second</c> (<c>b</c>), enumerated in that order.
+    /// </summary>
+    public static SignedGenerator Common(string form)
+    {
+        var limit = form == QuestionForms.CommonFactor ? CommonFactors.MaxFactorNumber : CommonFactors.MaxMultipleNumber;
+        return new(form, [("first", limit), ("second", limit)], given =>
+            from a in Range(given.Parameters["first"])
+            from b in Range(given.Parameters["second"])
+            where CommonFactors.Supports(form, a, b)
+            select new Operands(a, b));
+    }
+
     public static SignedGenerator Order(string form) => new(
         form,
         [("first", OrderOfOperations.MaxFirst), ("second", OrderOfOperations.MaxFactor), ("third", OrderOfOperations.MaxFactor)],

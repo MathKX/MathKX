@@ -110,4 +110,9 @@ curl -fsS "http://127.0.0.1:$port/api/visuals/signed-equation?a=2&b=-11&c=-5" | 
 curl -fsS "http://127.0.0.1:$port/api/lessons/order-of-operations" | grep -q '"id":"order-of-operations"' || { echo "the order-of-operations lesson did not resolve"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/instances/numbers.order-of-operations.plus-times/1/1630/answer" | grep -q '"value":17' || { echo "the order practice did not answer 17"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/visuals/brackets-times?a=3&b=4&c=2" | grep -q '"x":14' || { echo "the order working did not resolve"; exit 1; }
+
+# specs/025: the package carries the lesson on common factors and multiples, its practice, and its working.
+curl -fsS "http://127.0.0.1:$port/api/lessons/factors-and-multiples" | grep -q '"id":"factors-and-multiples"' || { echo "the factors-and-multiples lesson did not resolve"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/instances/numbers.factors-and-multiples.common-multiple/1/208/answer" | grep -q '"value":18' || { echo "the common multiple practice did not answer 18"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/visuals/common-factor?a=12&b=18" | grep -q '"x":6' || { echo "the common factor working did not resolve"; exit 1; }
 echo "published service resolved content outside the checkout: ok"

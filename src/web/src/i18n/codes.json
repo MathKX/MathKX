@@ -230,7 +230,16 @@
     "subtimes.generic",
     "brackets.correct",
     "brackets.ignored",
-    "brackets.generic"
+    "brackets.generic",
+    "gcd.correct",
+    "gcd.multiple",
+    "gcd.notLargest",
+    "gcd.generic",
+    "lcm.correct",
+    "lcm.product",
+    "lcm.factor",
+    "lcm.notLeast",
+    "lcm.generic"
   ],
   "status": [
     "correct",
@@ -411,6 +420,12 @@
     "explain.orderSteps.bracketsFirst",
     "explain.orderSteps.solvedPlus",
     "explain.orderSteps.solvedMinus",
-    "explain.orderSteps.solvedTimes"
+    "explain.orderSteps.solvedTimes",
+    "explain.commonLists.factorsOf",
+    "explain.commonLists.factorsThen",
+    "explain.commonLists.greatestFactor",
+    "explain.commonLists.multiplesOf",
+    "explain.commonLists.multiplesThen",
+    "explain.commonLists.leastMultiple"
   ]
 }

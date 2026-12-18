@@ -759,6 +759,31 @@
           "max": 10
         }
       }
+    },
+    {
+      "name": "common-lists",
+      "role": [
+        "help",
+        "explanation"
+      ],
+      "forms": [
+        "common-factor",
+        "common-multiple"
+      ],
+      "reads": [
+        "a",
+        "b"
+      ],
+      "supports": {
+        "first": {
+          "min": 2,
+          "max": 60
+        },
+        "second": {
+          "min": 2,
+          "max": 60
+        }
+      }
     }
   ]
 }

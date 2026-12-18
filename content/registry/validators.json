@@ -646,6 +646,37 @@
         "brackets.ignored",
         "brackets.generic"
       ]
+    },
+    {
+      "name": "common-factor-answer",
+      "version": 1,
+      "form": "common-factor",
+      "artifact": {
+        "type": "integer",
+        "min": -1000,
+        "max": 1000
+      },
+      "emits": [
+        "gcd.multiple",
+        "gcd.notLargest",
+        "gcd.generic"
+      ]
+    },
+    {
+      "name": "common-multiple-answer",
+      "version": 1,
+      "form": "common-multiple",
+      "artifact": {
+        "type": "integer",
+        "min": -1000,
+        "max": 1000
+      },
+      "emits": [
+        "lcm.product",
+        "lcm.factor",
+        "lcm.notLeast",
+        "lcm.generic"
+      ]
     }
   ]
 }
