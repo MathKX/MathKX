@@ -12,7 +12,8 @@ const numbers = (text: string) => (text.match(/\d+/g) ?? []).map(Number);
 /** The answer to the question on screen, worked out from its words alone. */
 async function solve(page: Page): Promise<number> {
   const form = await page.getByTestId("prompt").getAttribute("data-form");
-  const [a = 0, b = 0, c = 0, d = 0] = numbers(await spoken(page));
+  // The side of a square is 1 is no number of the figure's.
+  const [a = 0, b = 0, c = 0, d = 0] = numbers((await spoken(page)).replace(/(siden i en rute er|the side of a square is) 1/i, ""));
   if (form === "l-area") return a * b - c * d;
   if (form === "grid-area" || form === "side-area") return a * b;
   return 2 * (a + b);
