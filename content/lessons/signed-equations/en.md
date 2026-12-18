@@ -45,7 +45,7 @@ In $2x − 5 = −11$ there are two things to undo. Undo the minus first, then t
 :::example{title="Worked example: −4x + 3 = 15" id="minus-four-x"}
 1. In $−4x + 3 = 15$, take 3 away on both sides: $−4x = 12$.
 2. Divide both sides by $−4$: $x = 12 ÷ (−4) = −3$.
-3. Check: $−4 \cdot (−3) + 3 = 12 + 3 = 15$.
+3. Check: $−4 \cdot (−3) = 12$, and $12 + 3 = 15$.
 :::
 
 ## A slip to look out for {#slip}

@@ -45,7 +45,7 @@ I $2x − 5 = −11$ er det to ting å gjøre om. Gjør om minuset først, og s�
 :::example{title="Eksempel: −4x + 3 = 15" id="minus-four-x"}
 1. I $−4x + 3 = 15$ tar du bort 3 på begge sider: $−4x = 12$.
 2. Del begge sider på $−4$: $x = 12 : (−4) = −3$.
-3. Sjekk: $−4 \cdot (−3) + 3 = 12 + 3 = 15$.
+3. Sjekk: $−4 \cdot (−3) = 12$, og $12 + 3 = 15$.
 :::
 
 ## En vanlig feil {#slip}

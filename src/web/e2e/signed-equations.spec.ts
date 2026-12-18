@@ -70,4 +70,11 @@ test("4. the lesson's working fits a phone without sideways scrolling", async ({
   }
   await expect(page.locator('[data-equation^="x = "]')).toHaveCount(3);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+  // Every equation stays inside the lesson's text column, with room for a wider font than this machine's (PR 104 CI).
+  const overhang = await page.evaluate(() => {
+    const column = document.querySelector('[data-testid="lesson-page"]')!.getBoundingClientRect();
+    const padding = parseFloat(getComputedStyle(document.querySelector('[data-testid="lesson-page"]')!).paddingRight);
+    return Math.max(...[...document.querySelectorAll('[data-testid="lesson-page"] math')].map((m) => m.getBoundingClientRect().right - (column.right - padding)));
+  });
+  expect(overhang).toBeLessThanOrEqual(0);
 });
