@@ -33,8 +33,8 @@ $$(3 + 4) \cdot 2 = 7 \cdot 2 = 14$$
 :::
 
 :::example{title="Example: with and without brackets" id="with-and-without"}
-1. Without brackets, multiply first: $6 + 5 \cdot 3 = 6 + 15 = 21$
-2. With brackets, add first: $(6 + 5) \cdot 3 = 11 \cdot 3 = 33$
+1. Without brackets, multiply first: $5 \cdot 3 = 15$. So $6 + 5 \cdot 3 = 21$
+2. With brackets, add first: $6 + 5 = 11$. So $(6 + 5) \cdot 3 = 33$
 3. The numbers are the same, but the answers differ. The brackets decide.
 :::
 

@@ -33,8 +33,8 @@ $$(3 + 4) \cdot 2 = 7 \cdot 2 = 14$$
 :::
 
 :::example{title="Eksempel: med og uten parentes" id="with-and-without"}
-1. Uten parentes ganger du først: $6 + 5 \cdot 3 = 6 + 15 = 21$
-2. Med parentes legger du sammen først: $(6 + 5) \cdot 3 = 11 \cdot 3 = 33$
+1. Uten parentes ganger du først: $5 \cdot 3 = 15$. Da er $6 + 5 \cdot 3 = 21$
+2. Med parentes legger du sammen først: $6 + 5 = 11$. Da er $(6 + 5) \cdot 3 = 33$
 3. Tallene er de samme, men svarene er ulike. Det er parentesen som bestemmer.
 :::
 

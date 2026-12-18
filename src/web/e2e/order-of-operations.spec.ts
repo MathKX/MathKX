@@ -70,11 +70,17 @@ test("4. the lesson's working fits a phone without sideways scrolling", async ({
   for (const next of await page.getByTestId("step-visual-next").all()) await next.click();
   await expect(page.getByTestId("order-line")).toHaveCount(9);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
-  // Every calculation stays inside the lesson's text column, with room for a wider font than this machine's (PR 104 CI).
+  // Every calculation stays inside the lesson's text column, with room for a font 15 % wider than this machine's: CI's
+  // fonts are wider, and an inline calculation cannot wrap (PR 104 CI, PR 105 CI).
   const overhang = await page.evaluate(() => {
     const lesson = document.querySelector('[data-testid="lesson-page"]')!;
     const right = lesson.getBoundingClientRect().right - parseFloat(getComputedStyle(lesson).paddingRight);
-    return Math.max(...[...lesson.querySelectorAll("math")].map((m) => m.getBoundingClientRect().right - right));
+    return Math.max(
+      ...[...lesson.querySelectorAll("math")].map((m) => {
+        const box = m.getBoundingClientRect();
+        return m.getAttribute("display") === "block" ? box.right - right : box.left + box.width * 1.15 - right;
+      }),
+    );
   });
   expect(overhang).toBeLessThanOrEqual(0);
 });
