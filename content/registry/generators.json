@@ -872,6 +872,33 @@
         "b",
         "c"
       ]
+    },
+    {
+      "name": "time-unit",
+      "version": 1,
+      "relation": "time-unit",
+      "parameters": {
+        "direction": {
+          "quantity": "direction",
+          "min": 0,
+          "max": 1
+        },
+        "large": {
+          "quantity": "large",
+          "min": 1,
+          "max": 3
+        },
+        "amount": {
+          "quantity": "amount",
+          "min": 2,
+          "max": 100
+        }
+      },
+      "produces": [
+        "a",
+        "b",
+        "c"
+      ]
     }
   ]
 }

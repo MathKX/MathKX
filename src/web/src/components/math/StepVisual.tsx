@@ -18,11 +18,12 @@ import { OrderStepsStep, isOrderForm, type OrderStepsState } from "./OrderSteps"
 import { CommonListsStep, isCommonForm, type CommonListsState } from "./CommonLists";
 import { PlaceTableStep, type PlaceTableState } from "./PlaceTable";
 import { UnitLadderStep, type UnitLadderState } from "./UnitLadder";
+import { TimeLadderStep, stepValues, type TimeLadderState } from "./TimeLadder";
 import { RoundingLineStep, type RoundingLineState } from "./RoundingLine";
 import { NumberLineStep, type NumberLineState } from "./NumberLine";
 import { MakeTen, type MakeTenState } from "./MakeTen";
 
-export type StepVisualType = "make-ten" | "groups" | "number-line-sum" | "number-line-difference" | "equal-fraction" | "fraction-sum" | "fraction-difference" | "fraction-of" | "fraction-percent" | "percent-of" | "grid-perimeter" | "side-perimeter" | "grid-area" | "side-area" | "l-area" | "l-perimeter" | "square-number" | "power" | "square-root" | "hypotenuse" | "leg" | "groups-of" | "times" | "quotient" | "signed-product" | "signed-quotient" | "unlike-fraction-sum" | "unlike-fraction-difference" | "signed-equation" | "plus-times" | "minus-times" | "brackets-times" | "common-factor" | "common-multiple" | "round" | "place-value" | "length-unit";
+export type StepVisualType = "make-ten" | "groups" | "number-line-sum" | "number-line-difference" | "equal-fraction" | "fraction-sum" | "fraction-difference" | "fraction-of" | "fraction-percent" | "percent-of" | "grid-perimeter" | "side-perimeter" | "grid-area" | "side-area" | "l-area" | "l-perimeter" | "square-number" | "power" | "square-root" | "hypotenuse" | "leg" | "groups-of" | "times" | "quotient" | "signed-product" | "signed-quotient" | "unlike-fraction-sum" | "unlike-fraction-difference" | "signed-equation" | "plus-times" | "minus-times" | "brackets-times" | "common-factor" | "common-multiple" | "round" | "place-value" | "length-unit" | "time-unit";
 
 export function StepVisual({ type, a, b, c, d, lang, api }: { type: StepVisualType; a: number; b: number; c?: number; d?: number; lang: Lang; api: PracticeApi }) {
   const [model, setModel] = useState<VisualStepsDto | null>(null);
@@ -62,6 +63,8 @@ export function StepVisual({ type, a, b, c, d, lang, api }: { type: StepVisualTy
         <MakeTen a={a} b={b} state={visual as MakeTenState} lang={lang} />
       ) : type === "groups" ? (
         <Groups a={a} b={b} state={visual as GroupsState} lang={lang} />
+      ) : step.representation === "time-ladder" ? (
+        <TimeLadderStep a={a} b={b} c={c} state={visual as TimeLadderState} lang={lang} />
       ) : step.representation === "unit-ladder" ? (
         <UnitLadderStep a={a} b={b} c={c} state={visual as UnitLadderState} lang={lang} />
       ) : step.representation === "place-table" ? (
@@ -93,7 +96,7 @@ export function StepVisual({ type, a, b, c, d, lang, api }: { type: StepVisualTy
       )}
       <Paragraph aria-live="polite" data-testid="step-visual-text">
         <span className="mkx-step-count">{translate(lang, "practice.stepOf", { n: step.index + 1, count: step.count })}</span>{" "}
-        <FractionText text={translateCode(lang, "explain", step.text.code, step.text.values)} lang={lang} />
+        <FractionText text={translateCode(lang, "explain", step.text.code, stepValues(lang, step.text.code, step.text.values))} lang={lang} />
       </Paragraph>
       <div className="mkx-controls">
         <Button variant="secondary" data-size="md" className="mkx-target" disabled={index === 0} onClick={() => setIndex((i) => Math.max(0, i - 1))} data-testid="step-visual-previous">

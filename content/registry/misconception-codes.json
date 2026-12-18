@@ -834,6 +834,22 @@
     {
       "code": "length.generic",
       "validator": "length-unit-answer"
+    },
+    {
+      "code": "time.same",
+      "validator": "time-unit-answer"
+    },
+    {
+      "code": "time.wrongWay",
+      "validator": "time-unit-answer"
+    },
+    {
+      "code": "time.decimal",
+      "validator": "time-unit-answer"
+    },
+    {
+      "code": "time.generic",
+      "validator": "time-unit-answer"
     }
   ]
 }

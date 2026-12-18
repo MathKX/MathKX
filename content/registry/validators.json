@@ -726,6 +726,22 @@
         "length.factor",
         "length.generic"
       ]
+    },
+    {
+      "name": "time-unit-answer",
+      "version": 1,
+      "form": "time-unit",
+      "artifact": {
+        "type": "integer",
+        "min": -1000000,
+        "max": 1000000
+      },
+      "emits": [
+        "time.same",
+        "time.wrongWay",
+        "time.decimal",
+        "time.generic"
+      ]
     }
   ]
 }

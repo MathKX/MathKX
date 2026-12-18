@@ -18,6 +18,7 @@ import { OrderStepsStep, isOrderForm, type OrderStepsState } from "./math/OrderS
 import { CommonListsStep, isCommonForm, type CommonListsState } from "./math/CommonLists";
 import { PlaceTableStep, type PlaceTableState } from "./math/PlaceTable";
 import { UnitLadderStep, type UnitLadderState } from "./math/UnitLadder";
+import { TimeLadderStep, stepValues, type TimeLadderState } from "./math/TimeLadder";
 import { RoundingLineStep, type RoundingLineState } from "./math/RoundingLine";
 import { NumberLineStep, type NumberLineState } from "./math/NumberLine";
 import { BalanceScale, SharingScale } from "./math/BalanceScale";
@@ -47,7 +48,9 @@ export function StepPanel({ kind, instance, steps, currentIndex, lang, onNext }:
       aria-label={translate(lang, kind === "help" ? "a11y.helpRegion" : "a11y.explanationRegion")}
       data-testid={`${kind}-panel`}
     >
-      {representation === "unit-ladder" ? (
+      {representation === "time-ladder" ? (
+        <TimeLadderStep a={instance.a} b={instance.b} c={instance.c} state={visual as TimeLadderState} lang={lang} />
+      ) : representation === "unit-ladder" ? (
         <UnitLadderStep a={instance.a} b={instance.b} c={instance.c} state={visual as UnitLadderState} lang={lang} />
       ) : representation === "place-table" ? (
         <PlaceTableStep a={instance.a} c={instance.c} state={visual as PlaceTableState} lang={lang} />
@@ -95,7 +98,7 @@ export function StepPanel({ kind, instance, steps, currentIndex, lang, onNext }:
         {step ? (
           <Paragraph data-testid={`${kind}-step-text`}>
             <span className="mkx-step-count">{translate(lang, "practice.stepOf", { n: step.index + 1, count: step.count })}</span>{" "}
-            <FractionText text={translateCode(lang, "explain", step.text.code, step.text.values)} lang={lang} />
+            <FractionText text={translateCode(lang, "explain", step.text.code, stepValues(lang, step.text.code, step.text.values))} lang={lang} />
           </Paragraph>
         ) : null}
       </div>

@@ -1025,6 +1025,31 @@
       },
       "representation": "unit-ladder",
       "form": "length-unit"
+    },
+    {
+      "type": "time-unit",
+      "attributes": {
+        "a": {
+          "type": "integer",
+          "min": 2,
+          "max": 8640000,
+          "required": true
+        },
+        "b": {
+          "type": "integer",
+          "min": 1,
+          "max": 86400,
+          "required": true
+        },
+        "c": {
+          "type": "integer",
+          "min": 1,
+          "max": 86400,
+          "required": true
+        }
+      },
+      "representation": "time-ladder",
+      "form": "time-unit"
     }
   ]
 }

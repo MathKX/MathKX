@@ -49,6 +49,11 @@ public static partial class LessonDisclosure
             return ForSignedEquation(facts, instance.A, addend, instance.B);
         }
 
+        if (instance.Form == QuestionForms.TimeUnit && instance.C is int timeUnit && TimeUnits.Supports(instance.A, instance.B, timeUnit))
+        {
+            return ForTime(facts, instance.A, instance.B, timeUnit);
+        }
+
         if (instance.Form == QuestionForms.LengthUnit && instance.C is int unit && LengthUnits.Supports(instance.A, instance.B, unit))
         {
             return ForLength(facts, instance.A, instance.B, unit);
@@ -1231,6 +1236,16 @@ public static partial class LessonDisclosure
     /// Units of length (specs/028 FR-005): a visual that shows the same two lengths, either way round, so the ladder from
     /// 3 m to 300 cm answers both 3 m in cm and 300 cm in m. The lesson grammar has no units, so no expression shows a length.
     /// </summary>
+    private static DisclosureDecision ForTime(LessonFacts facts, int a, int b, int c)
+    {
+        // specs/029 FR-005: as for lengths, a visual of the same two times, either way round.
+        var asked = new HashSet<(int, int)> { (a, b), (TimeUnits.Answer(a, b, c), c) };
+        var shown = facts.Visuals.Any(v => v.Type == QuestionForms.TimeUnit
+            && v.Attributes.TryGetValue("a", out var va) && v.Attributes.TryGetValue("b", out var vb) && v.Attributes.TryGetValue("c", out var vc)
+            && TimeUnits.Supports(va, vb, vc) && asked.SetEquals([(va, vb), (TimeUnits.Answer(va, vb, vc), vc)]));
+        return shown ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No;
+    }
+
     private static DisclosureDecision ForLength(LessonFacts facts, int a, int b, int c)
     {
         var asked = new HashSet<(int, int)> { (a, b), (LengthUnits.Answer(a, b, c), c) };

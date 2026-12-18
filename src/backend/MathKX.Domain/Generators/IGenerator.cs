@@ -81,6 +81,7 @@ public sealed class GeneratorRegistry
         registry.Register(SignedGenerator.Round());
         registry.Register(SignedGenerator.PlaceValue());
         registry.Register(SignedGenerator.LengthUnit());
+        registry.Register(SignedGenerator.TimeUnit());
         return registry;
     }
 

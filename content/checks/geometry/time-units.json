@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../schemas/self-check.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "geometry.time-units.check",
+  "version": 1,
+  "skill": "geometry.time-units",
+  "title": {
+    "nb": "Tidsenheter",
+    "en": "Units of time"
+  },
+  "scope": {
+    "nb": "Gjør om mellom sekunder, minutter, timer og døgn, ned og opp trappa. Svaret er et helt tall.",
+    "en": "Change between seconds, minutes, hours, and days, down and up the ladder. The answer is a whole number."
+  },
+  "questions": [
+    {
+      "definition": "geometry.time-units.time-to-smaller",
+      "version": 1,
+      "seed": "22"
+    },
+    {
+      "definition": "geometry.time-units.time-to-larger",
+      "version": 1,
+      "seed": "14"
+    },
+    {
+      "definition": "geometry.time-units.time-both-ways",
+      "version": 1,
+      "seed": "514"
+    },
+    {
+      "definition": "geometry.time-units.time-both-ways",
+      "version": 1,
+      "seed": "153"
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "$schema": "../../schemas/skill.schema.json",
+  "schemaVersion": "0.1",
+  "id": "geometry.time-units",
+  "name": {
+    "nb": "Tidsenheter",
+    "en": "Units of time"
+  },
+  "prerequisites": [
+    "numbers.multiplication-tables",
+    "numbers.division"
+  ],
+  "ladder": [
+    {
+      "definition": "geometry.time-units.time-to-smaller",
+      "version": 1,
+      "description": {
+        "nb": "Gjør om til en mindre enhet: døgn, timer, minutter og sekunder.",
+        "en": "Change to a smaller unit: days, hours, minutes, and seconds."
+      }
+    },
+    {
+      "definition": "geometry.time-units.time-to-larger",
+      "version": 1,
+      "description": {
+        "nb": "Gjør om til en større enhet: sekunder, minutter, timer og døgn.",
+        "en": "Change to a larger unit: seconds, minutes, hours, and days."
+      }
+    },
+    {
+      "definition": "geometry.time-units.time-both-ways",
+      "version": 1,
+      "description": {
+        "nb": "Gjør om begge veier, med større tall.",
+        "en": "Change both ways, with larger numbers."
+      }
+    }
+  ]
+}

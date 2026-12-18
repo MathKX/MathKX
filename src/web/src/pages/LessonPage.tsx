@@ -267,6 +267,8 @@ export function LessonPage({ id, api = practiceApi }: { id: string; api?: Practi
           // specs/023: ax + c = b.
         case "length-unit":
           // specs/028: a in the unit b, written in the unit c.
+        case "time-unit":
+          // specs/029: the same for time.
           return [n("a"), n("b"), n("c")].some(Number.isNaN) ? <Placeholder key={key} lang={lang} /> : <StepVisual key={key} type={attributes.type} a={n("a")} b={n("b")} c={n("c")} lang={lang} api={api} />;
         case "unlike-fraction-sum":
         case "unlike-fraction-difference":
