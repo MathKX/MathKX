@@ -416,7 +416,13 @@ const POWER_MAX = 1000;
 const powerOf = (a, b) => a ** b;
 /** The whole root from 1 to 10 of a square number, or undefined. */
 const rootOf = (n) => [...Array(10).keys()].map((i) => i + 1).find((r) => r * r === n);
-const someIn = ([min, max], test) => { for (let v = Math.max(min, 1); v <= max; v++) if (test(v)) return true; return false; };
+/**
+ * Whether some whole number from 1 within the bounds, and at most `cap`, passes the test. The cap keeps the search small
+ * whatever an author writes, since no larger number can pass (PR 100 review).
+ */
+const someIn = ([min, max], test, cap) => { for (let v = Math.max(min, 1); v <= Math.min(max, cap); v++) if (test(v)) return true; return false; };
+/** No base above 31 has a square of at most 1000, and an exponent of 10 already passes it from base 2. */
+const [BASE_CAP, EXPONENT_CAP] = [31, 10];
 RELATIONS.power = {
   derive({ a, b }) {
     return { base: [a, a], exponent: [b, b], side: [a, a] };
@@ -425,7 +431,7 @@ RELATIONS.power = {
     return box.base ? { ...box, side: box.base } : box;
   },
   feasible({ base, exponent }) {
-    return !base || !exponent || someIn(base, (a) => someIn(exponent, (b) => b >= 2 && powerOf(a, b) <= POWER_MAX));
+    return !base || !exponent || someIn(base, (a) => someIn(exponent, (b) => b >= 2 && powerOf(a, b) <= POWER_MAX, EXPONENT_CAP), BASE_CAP);
   },
   infeasible(box) {
     return `no base within ${range(...box.base)} has an exponent of at least 2 within ${range(...box.exponent)} with a power of at most ${POWER_MAX}`;
@@ -477,7 +483,7 @@ const triangle = (name, quantities, sideOf, what) => ({
   },
   feasible(box) {
     const [p, q] = quantities.map((name) => box[name]);
-    return !p || !q || someIn(p, (a) => someIn(q, (b) => sideOf(a, b) !== undefined));
+    return !p || !q || someIn(p, (a) => someIn(q, (b) => sideOf(a, b) !== undefined, TRIANGLE_MAX), TRIANGLE_MAX);
   },
   infeasible(box) {
     return `no ${name} within ${range(...box[quantities[0]])} and ${range(...box[quantities[1]])} has ${what}`;

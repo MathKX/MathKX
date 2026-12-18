@@ -59,7 +59,7 @@ public sealed class PowerAnswerValidator : IAnswerValidator
     public static PowerAnswerValidator Hypotenuse() => new(QuestionForms.Hypotenuse, "hypotenuse", ShapeAnswerValidator.Centimetres, q => RightTriangle.Hypotenuse(q.A, q.B), (q, v, x) =>
         v == Square(q.A) + Square(q.B) ? "squares"
         : v == (long)q.A + q.B ? "added"
-        : v == RightTriangle.WholeRoot(Math.Abs(Square(q.A) - Square(q.B))) ? "subtracted"
+        : v == Math.Abs((long)q.A - q.B) ? "subtracted" // one leg from the other; the root of the squares' difference is never whole here (PR 100 review)
         : Math.Abs(v - x) == 1 ? "offByOne"
         : "generic");
 

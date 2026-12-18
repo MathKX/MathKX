@@ -28,7 +28,7 @@ $\sqrt{81} = 9$.
 
 ## Not half {#not-half}
 
-The square root of a number is not half of it. Half of 16 is 8, but $8 \cdot 8 = 64$. The square root of 16 is 4, because $4 \cdot 4 = 16$.
+Halving is no way to find a square root. Only for 4 are half and the square root the same number, 2. Half of 16 is 8, but $8 \cdot 8 = 64$. The square root of 16 is 4, because $4 \cdot 4 = 16$.
 
 ## Try it {#try}
 

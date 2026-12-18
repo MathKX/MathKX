@@ -139,8 +139,8 @@ export function judgePower(instance: InstanceDto, text: string, submissionId: st
   const trimmed = text.trim();
   const triangle = form === "hypotenuse" || form === "leg";
   const digits = (triangle && trimmed.endsWith("cm") ? trimmed.slice(0, -2) : trimmed).trim();
-  if (!/^\d+$/.test(digits)) return { ...base, status: "invalid-response", code: "invalid.notAnInteger", values: { text } };
-  const v = Number(digits);
+  if (!/^[-−]?\d+$/.test(digits)) return { ...base, status: "invalid-response", code: "invalid.notAnInteger", values: { text } };
+  const v = Number(digits.replace("−", "-"));
   const x = powerAnswer(instance);
   const numbers = { a, b, v };
   const slip = (code: string): ValidationResponse => ({ ...base, status: "incorrect", code: `${prefix}.${code}`, values: numbers });
@@ -152,6 +152,7 @@ export function judgePower(instance: InstanceDto, text: string, submissionId: st
   if (form === "square-root" && v === a) return slip("same");
   if (form === "hypotenuse" && v === a * a + b * b) return slip("squares");
   if (form === "hypotenuse" && v === a + b) return slip("added");
+  if (form === "hypotenuse" && v === Math.abs(a - b)) return slip("subtracted");
   if (form === "leg" && v === b * b - a * a) return slip("squares");
   if (form === "leg" && v === b - a) return slip("subtracted");
   return slip("generic");

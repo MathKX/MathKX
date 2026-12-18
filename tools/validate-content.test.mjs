@@ -1601,3 +1601,56 @@ test("checks a figure visual with all its numbers (specs/018)", async (t) => {
   expectFailure(await write(await fixture(t), ['l-perimeter" a="8" b="5" c="3']), /attribute d is required for component l-perimeter/);
   expectFailure(await write(await fixture(t), ['l-area" a="8" b="5" c="8" d="2']), /visual\{type="l-area"\}: an L-shape needs .* but a, b, c, and d are 8, 5, 8, and 2/);
 });
+
+// specs/019: powers, square roots, and Pythagoras.
+const POWERS = {
+  square: ["numbers.powers", "square-numbers", "numbers/square-numbers", [{ a: 7, b: 2 }, 49]],
+  power: ["numbers.powers", "powers", "numbers/powers", [{ a: 3, b: 4 }, 81]],
+  root: ["numbers.square-roots", "of-square-numbers", "numbers/square-roots", [{ a: 36, b: 2 }, 6]],
+  hypotenuse: ["geometry.pythagorean-theorem", "hypotenuse", "geometry/hypotenuse", [{ a: 6, b: 8 }, 10]],
+  leg: ["geometry.pythagorean-theorem", "leg", "geometry/leg", [{ a: 5, b: 13 }, 12]],
+};
+
+async function addPower(f, family, mutate = (d) => d) {
+  const [skill, name, file] = POWERS[family];
+  await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${name}`, version: 1, description: { nb: "Potens.", en: "A power." } }] });
+  await f.definition(file.split("/")[1], mutate(await json(`content/exercises/${file}.json`)));
+}
+
+test("accepts each kind of question about powers, roots, and triangles, generated and fixed", async (t) => {
+  for (const family of Object.keys(POWERS)) {
+    for (const mutate of [(d) => d, fixedAs(...POWERS[family][3])]) {
+      const f = await fixture(t);
+      await addPower(f, family, mutate);
+      expectPass(f.run());
+    }
+  }
+});
+
+test("rejects bounds and fixed questions that no power or triangle has", async (t) => {
+  const cases = [
+    ["power", withParameters({ base: { min: 5, max: 10 }, exponent: { min: 5, max: 6 } }), /no base within 5–10 has an exponent of at least 2 within 5–6 with a power of at most 1000/],
+    ["hypotenuse", withParameters({ a: { min: 3, max: 4 }, b: { min: 6, max: 7 } }), /no short sides within 3–4 and 6–7 has a whole hypotenuse of at most 30/],
+    ["leg", fixedAs({ a: 5, b: 6 }, 3), /a right triangle with short side and hypotenuse 5 and 6 has no a whole other short side/],
+    ["root", fixedAs({ a: 50, b: 2 }, 7), /a square root needs a that is the square of a whole number from 1 to 10/],
+  ];
+  for (const [family, mutate, pattern] of cases) {
+    const f = await fixture(t);
+    await addPower(f, family, mutate);
+    expectFailure(f.run(), pattern);
+  }
+});
+
+test("reports huge bounds at once instead of searching them (PR 100 review)", async (t) => {
+  for (const [family, parameters, pattern] of [
+    // No question fits, so without a cap the search would run through every pair.
+    ["power", { base: { min: 1000, max: 1_000_000_000 }, exponent: { min: 2, max: 1_000_000_000 } }, /base: max 1000000000 is outside the generator's domain/],
+    ["hypotenuse", { a: { min: 1000, max: 1_000_000_000 }, b: { min: 3, max: 1_000_000_000 } }, /a: max 1000000000 is outside the generator's domain/],
+  ]) {
+    const f = await fixture(t);
+    await addPower(f, family, withParameters(parameters));
+    const started = Date.now();
+    expectFailure(f.run(), pattern);
+    assert.ok(Date.now() - started < 10_000, "the check searched the author's bounds");
+  }
+});

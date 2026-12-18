@@ -156,6 +156,8 @@ public sealed class PowerTests
     [InlineData(QuestionForms.Hypotenuse, 12, 16, "20", "hypotenuse.correct")]
     [InlineData(QuestionForms.Hypotenuse, 5, 12, "13", "hypotenuse.correct")]
     [InlineData(QuestionForms.Hypotenuse, 9, 12, "15", "hypotenuse.correct")]
+    [InlineData(QuestionForms.Hypotenuse, 6, 8, "2", "hypotenuse.subtracted")] // reachable (PR 100 review)
+    [InlineData(QuestionForms.Hypotenuse, 15, 8, "7", "hypotenuse.subtracted")]
     [InlineData(QuestionForms.Hypotenuse, 6, 8, "11", "hypotenuse.offByOne")]
     [InlineData(QuestionForms.Hypotenuse, 6, 8, "20", "hypotenuse.generic")]
     [InlineData(QuestionForms.Leg, 5, 13, "12", "leg.correct")]
@@ -202,6 +204,24 @@ public sealed class PowerTests
             Assert.Equal((e.Form, ResponseArtifact.Integer), (entry.Form, entry.Artifact.Type));
             Assert.Equal(e.Codes, entry.Emits);
         });
+    }
+
+    // Every code a validator registers is one some question of its family can give (PR 100 review).
+    [Theory]
+    [InlineData("numbers.powers.square-numbers")]
+    [InlineData("numbers.powers.powers")]
+    [InlineData("numbers.square-roots.of-square-numbers")]
+    [InlineData("geometry.pythagorean-theorem.hypotenuse")]
+    [InlineData("geometry.pythagorean-theorem.leg")]
+    public void Every_registered_code_can_be_reached(string id)
+    {
+        var definition = Catalog.Definitions[$"{id}@1"];
+        var validator = ValidatorRegistry.Default().Get(definition.Validator);
+        var given = QuestionPool.For(definition, GeneratorRegistry.Default()).Questions
+            .Select(q => Resolver.Resolve(new InstanceIdentity(id, 1, q.Seed)))
+            .SelectMany(question => Enumerable.Range(0, 1101).Select(v => validator.Validate(question, validator.Read($"{v}")).Code))
+            .ToHashSet();
+        Assert.Subset(given, Catalog.Validators[$"{definition.Validator.Name}@{definition.Validator.Version}"].Emits.ToHashSet());
     }
 
     // Figures (FR-006, FR-007).
@@ -307,6 +327,11 @@ public sealed class PowerTests
     [InlineData(@"\sqrt{100} = 10", QuestionForms.Leg, 8, 10, false)] // asks for 6
     [InlineData(@"\sqrt{36} = 6", QuestionForms.Leg, 8, 10, true)]
     [InlineData("36 + 64 = 100", QuestionForms.Hypotenuse, 6, 8, false)]
+    [InlineData(@"6^2 = 36;8^2 = 64;36 + 64 = 100;\sqrt{100} = 10", QuestionForms.Leg, 6, 10, true)] // the whole triangle (PR 100 review)
+    [InlineData(@"6^2 = 36;8^2 = 64;\sqrt{100} = 10", QuestionForms.Leg, 8, 10, true)]
+    [InlineData(@"6^2 = 36;\sqrt{100} = 10", QuestionForms.Leg, 6, 10, false)]
+    [InlineData("3^{4} = 81", QuestionForms.Power, 3, 4, true)] // braces as the notation allows (PR 100 review)
+    [InlineData("7^{2} = 49", QuestionForms.SquareRoot, 49, 2, true)]
     public void An_expression_shows_the_answer_when_it_writes_the_calculation_and_its_result(string expressions, string form, int a, int b, bool discloses)
     {
         var facts = new LessonFacts([.. expressions.Split(';').Select(e => new LessonExpression(e))], []);
@@ -322,6 +347,8 @@ public sealed class PowerTests
     [InlineData("square-root", "a=49,b=2", QuestionForms.SquareRoot, 49, 2, true)]
     [InlineData("square-root", "a=49,b=2", QuestionForms.SquareNumber, 7, 2, true)]
     [InlineData("square-root", "a=49,b=2", QuestionForms.SquareRoot, 36, 2, false)]
+    [InlineData("power", "a=7,b=2", QuestionForms.SquareRoot, 49, 2, true)] // a square as repeated factors (PR 100 review)
+    [InlineData("power", "a=7,b=3", QuestionForms.SquareRoot, 49, 2, false)]
     [InlineData("square-explorer", "side=3", QuestionForms.SquareNumber, 9, 2, true)]
     [InlineData("square-explorer", "side=3", QuestionForms.SquareRoot, 100, 2, true)]
     [InlineData("square-explorer", "side=3", QuestionForms.Power, 3, 3, false)]
@@ -376,6 +403,8 @@ public sealed class PowerTests
             Assert.True(Shows("pythagoras", QuestionForms.Hypotenuse, 3, 4));
             Assert.True(Shows("pythagoras", QuestionForms.Leg, 5, 13));
             Assert.True(Shows("pythagoras", QuestionForms.Hypotenuse, 6, 8));
+            Assert.True(Shows("pythagoras", QuestionForms.Leg, 6, 10)); // the worked 6, 8, 10 gives either leg
+            Assert.True(Shows("pythagoras", QuestionForms.Leg, 8, 10));
             Assert.False(Shows("pythagoras", QuestionForms.Hypotenuse, 8, 15));
             Assert.False(Shows("pythagoras", QuestionForms.Leg, 12, 20));
         }

@@ -110,8 +110,14 @@ describe("practice", () => {
     const prompt = screen.getByTestId("prompt");
     expect(prompt.querySelector("msqrt")?.textContent).toBe("36");
     expect((await answer(user, "18")).textContent).toContain("18 er halvparten av 36.");
-    const label = (panel: HTMLElement) => within(panel).getByRole("img").getAttribute("aria-label");
+    expect((await answer(user, "-6")).textContent).toContain("det positive tallet som ganget med seg selv blir 36"); // −6 · −6 is 36 too (PR 100 review)
+    const label = (panel: HTMLElement) => [
+      within(panel).getByRole("img").getAttribute("aria-label"),
+      panel.querySelectorAll('[data-testid="row-list"] li').length,
+    ];
     const { steps } = await helpSteps(user, 3, label);
+    expect(steps.map((s) => (s.seen as unknown[])[1])).toEqual([0, 6, 6]); // a screen reader counts the rows the step asks for (PR 100 review)
+    for (const s of steps) s.seen = (s.seen as unknown[])[0];
     expect(steps[0]?.seen).toBe("Kvadrat på rutenett med 36 ruter.");
     expect(steps.slice(0, 2).every((s) => !String(s.seen).includes("Siden er"))).toBe(true);
     expect(steps[2]?.seen).toContain("Siden er 6.");
@@ -125,6 +131,7 @@ describe("practice", () => {
     expect(drawn(screen.getByTestId("prompt"))).toEqual(["6 cm", "8 cm", "?"]);
     expect(screen.getByText("Svar i cm")).toBeTruthy();
     expect((await answer(user, "100")).textContent).toContain("100 er arealet av kvadratet på hypotenusen.");
+    expect((await answer(user, "2")).textContent).toContain("2 er den ene kateten minus den andre."); // reachable (PR 100 review)
     const { panel, steps } = await helpSteps(user, 4);
     expect(steps.map((s) => s.seen)).toEqual([
       ["6 cm", "8 cm", "?"],
@@ -153,6 +160,27 @@ describe("practice", () => {
     ]);
     expect(steps.every((s) => !s.text.includes(" 12"))).toBe(true);
     expect((await answer(user, "12")).dataset.status).toBe("correct");
+  });
+});
+
+describe("before the first help step (PR 100 review)", () => {
+  it("shows the question itself, not a step's figure with numbers it has not got", async () => {
+    for (const [definition, check] of [
+      [POWER, (panel: HTMLElement) => expect(panel.querySelector('[data-testid="power-question"] msup')?.textContent).toBe("34")],
+      [ROOT, (panel: HTMLElement) => expect(panel.querySelector('[data-testid="power-question"] msqrt')?.textContent).toBe("36")],
+      [LEG, (panel: HTMLElement) => expect(drawn(panel)).toEqual(["5 cm", "?", "13 cm"])],
+      [HYPOTENUSE, (panel: HTMLElement) => expect(drawn(panel)).toEqual(["6 cm", "8 cm", "?"])],
+    ] as const) {
+      const user = await practise(definition);
+      await user.click(screen.getByTestId("toggle-help"));
+      const panel = await screen.findByTestId("help-panel");
+      check(panel);
+      expect(within(panel).queryByTestId("factor-row")).toBeNull();
+      expect(within(panel).queryByTestId("grid-rectangle")).toBeNull();
+      cleanup();
+      window.localStorage.clear();
+      window.history.replaceState(null, "", "/");
+    }
   });
 });
 

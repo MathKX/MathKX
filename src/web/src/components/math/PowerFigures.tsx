@@ -199,6 +199,8 @@ export function TriangleQuestion({ form, a, b }: { form: string; a: number; b: n
   return form === "leg" ? <RightTriangle across={a} long={b} find="up" /> : <RightTriangle across={a} up={b} find="long" />;
 }
 
+const isTriangleForm = (form: string) => form === "hypotenuse" || form === "leg";
+
 /** A help, explanation, or lesson step on one of these figures, as the service delivers it. */
 export interface PowerState {
   width?: number;
@@ -253,7 +255,24 @@ export function PowerStep({
   lang: Lang;
 }) {
   let figure;
-  if (representation === "repeated-factors") {
+  if (Object.keys(state).length === 0 && representation !== "grid-square") {
+    // Before the first step: the question itself, which the steps then work out (PR 100 review).
+    figure = isTriangleForm(form) ? (
+      <TriangleQuestion form={form} a={a} b={b} />
+    ) : (
+      <math display="block" className="mkx-factors" data-testid="power-question">
+        <Power a={a} b={b} />
+      </math>
+    );
+  } else if (Object.keys(state).length === 0 && form === "square-root") {
+    figure = (
+      <math display="block" className="mkx-factors" data-testid="power-question">
+        <msqrt>
+          <mn>{a}</mn>
+        </msqrt>
+      </math>
+    );
+  } else if (representation === "repeated-factors") {
     figure = <FactorRow base={state.base ?? a} exponent={state.exponent ?? b} factors={state.factors ?? [a]} />;
   } else if (representation === "right-triangle") {
     const triangle = {
@@ -271,7 +290,19 @@ export function PowerStep({
   } else {
     const side = state.width ?? a;
     const mark = (state.mark ?? "none") as RectangleMark;
-    figure = <GridRectangle width={side} height={state.height ?? side} mark={mark} label={describeSquare(lang, form, a, side, mark, state.x)} />;
+    figure = (
+      <>
+        <GridRectangle width={side} height={state.height ?? side} mark={mark} label={describeSquare(lang, form, a, side, mark, state.x)} />
+        {form === "square-root" && mark === "rows" ? (
+          // The step asks the learner to count the rows; a screen reader counts these, one for each dot (PR 100 review).
+          <ol className="mkx-visually-hidden" data-testid="row-list">
+            {Array.from({ length: state.height ?? side }, (_, i) => (
+              <li key={i}>{translate(lang, "a11y.squareRow", { n: i + 1 })}</li>
+            ))}
+          </ol>
+        ) : null}
+      </>
+    );
   }
   return (
     <div className="mkx-fraction-step" data-testid="power-step">

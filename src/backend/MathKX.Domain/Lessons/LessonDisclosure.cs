@@ -332,7 +332,8 @@ public static partial class LessonDisclosure
 
     /// <summary>
     /// The square root of <c>root²</c> (specs/019 FR-008): <c>√(root²)</c> with the root, or the root times itself, or
-    /// squared, with the square; a visual that steps through the same square root or square number; or a square explorer.
+    /// squared, with the square; a visual that steps through the same square root, or the square of the same root as a
+    /// square number or a power; or a square explorer.
     /// </summary>
     private static DisclosureDecision ForRoot(LessonFacts facts, int root)
     {
@@ -345,7 +346,7 @@ public static partial class LessonDisclosure
         var shown = facts.Visuals.Any(v => v.Type switch
         {
             "square-root" => Attribute(v, "a") == square,
-            "square-number" => Attribute(v, "a") == root && Attribute(v, "b") == 2,
+            "square-number" or "power" => Attribute(v, "a") == root && Attribute(v, "b") == 2,
             "square-explorer" => SquareExplorer.Supports(root),
             _ => false,
         });
@@ -354,12 +355,15 @@ public static partial class LessonDisclosure
 
     /// <summary>
     /// A right triangle with short sides <c>a</c> and <c>b</c> and hypotenuse <c>c</c>, whose side <c>x</c> is asked
-    /// (specs/019 FR-008): <c>√(x²)</c> with <c>x</c>, the last step of either form; or a visual that steps through the
-    /// same triangle, mirrored or not, with either form.
+    /// (specs/019 FR-008): <c>√(x²)</c> with <c>x</c>, the last step of either form; the whole triangle worked out, the
+    /// square of each short side and <c>√(c²)</c> with <c>c</c>, which also gives a leg from the other; or a visual that
+    /// steps through the same triangle, mirrored or not, with either form.
     /// </summary>
     private static DisclosureDecision ForTriangle(LessonFacts facts, int a, int b, int c, int x)
     {
-        if (Written(facts, [Text($"\\sqrt{{{(long)x * x}}}")], x))
+        bool Root(int side) => Written(facts, [Text($"\\sqrt{{{(long)side * side}}}")], side);
+        bool Square(int side) => Written(facts, [Text($"{side}^2"), Text($"{side}²"), Text($"{side}·{side}")], (long)side * side);
+        if (Root(x) || (Root(c) && Square(a) && Square(b)))
         {
             return new DisclosureDecision(true, DisclosureSource.Expression);
         }

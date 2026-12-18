@@ -72,14 +72,15 @@ As in spec 018, and:
   - `square.`: `doubled` ($2a$), `added` ($a + 2$), `row` (a row too many or too few), `offByOne`, `generic`;
   - `power.`: `multiplied` ($a \cdot b$), `added` ($a + b$), `swapped` ($b^a$), `factor` (one factor too few or too many), `offByOne`, `generic`;
   - `root.`: `halved`, `same` (the square itself), `offByOne`, `generic`;
-  - `hypotenuse.`: `squares` (the sum of the squares, with no root), `added` ($a + b$), `subtracted` (the root of the difference of the squares), `offByOne`, `generic`;
+  - `hypotenuse.`: `squares` (the sum of the squares, with no root), `added` ($a + b$), `subtracted` (one leg taken from the other, $|a − b|$), `offByOne`, `generic`;
   - `leg.`: `squares` (the difference of the squares, with no root), `subtracted` ($b - a$), `added` (the root of the sum of the squares, or $a + b$), `offByOne`, `generic`.
 - **FR-006**: The representations MUST be `grid-square` (for `square-number` and `square-root`), `repeated-factors` (for `power`), and `right-triangle` (for `hypotenuse` and `leg`). A step that does not reveal the answer MUST NOT carry it or write it.
 - **FR-007**: The visual components MUST be `square-explorer` (`side`), which makes a square on a grid one square larger or smaller, and the stepped `square-number`, `power`, `square-root` (`a`, `b`), `hypotenuse`, and `leg` (`a`, `b`).
 - **FR-008**: A lesson MUST be taken to show the answer in any of these cases:
   - for $a^b$, it writes $a^b$ or the $b$ factors of $a$ with the result; it steps through the same power; or, for $b = 2$, its square explorer can make it;
-  - for $\sqrt{a}$, it writes $\sqrt{a}$ with the result, or the root times itself with $a$; it steps through the same square root, or the square number of the same root; or its square explorer can make it;
-  - for a triangle, it writes $\sqrt{x^2} = x$ for the side $x$ asked, the last step of either form; or it steps through the same triangle, mirrored or not, with either form.
+  - for $\sqrt{a}$, it writes $\sqrt{a}$ with the result, or the root times itself or squared with $a$; it steps through the same square root, or the square of the same root as a square number or a power; or its square explorer can make it;
+  - for a triangle, it writes $\sqrt{x^2} = x$ for the side $x$ asked, the last step of either form; it works out the whole triangle, the square of each short side and $\sqrt{c^2} = c$, which also gives a short side from the other; or it steps through the same triangle, mirrored or not, with either form;
+  - an exponent may be written with or without braces: $3^{4}$ is $3^4$.
 - **FR-009**: There MUST be three skills, each with a lesson and a self-check: `numbers.powers` after `geometry.area`, `numbers.square-roots` after `numbers.powers`, and `geometry.pythagorean-theorem` after `numbers.square-roots` and `geometry.area-perimeter`. They replace the placeholders of the same ids; `numbers.powers` no longer has `numbers.integer-operations` as a prerequisite.
 - **FR-010**: The lesson notation MUST take $\sqrt{a}$, written `\sqrt{a}`, rendered as MathML `msqrt`.
 - **FR-011**: Every new learner-visible text MUST exist in both release languages.

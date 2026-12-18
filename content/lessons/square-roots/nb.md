@@ -28,7 +28,7 @@ $\sqrt{81} = 9$.
 
 ## Ikke halvparten {#not-half}
 
-Kvadratroten av et tall er ikke halvparten av det. Halvparten av 16 er 8, men $8 \cdot 8 = 64$. Kvadratroten av 16 er 4, fordi $4 \cdot 4 = 16$.
+Å halvere er ingen måte å finne kvadratroten på. Bare for 4 er halvparten og kvadratroten det samme tallet, 2. Halvparten av 16 er 8, men $8 \cdot 8 = 64$. Kvadratroten av 16 er 4, fordi $4 \cdot 4 = 16$.
 
 ## Prøv selv {#try}
 
