@@ -182,6 +182,11 @@ public sealed class ShapeTests
     [InlineData(QuestionForms.LPerimeter, 8, 5, 3, 2, "21", "outline.missed")]
     [InlineData(QuestionForms.LPerimeter, 8, 5, 3, 2, "27", "outline.offByOne")]
     [InlineData(QuestionForms.LPerimeter, 8, 5, 3, 2, "30", "outline.generic")]
+    [InlineData(QuestionForms.GridPerimeter, 1, 5, null, null, "8", "around.generic")] // every square is on the edge (PR 99 review)
+    [InlineData(QuestionForms.GridArea, 1, 5, null, null, "8", "squares.generic")]
+    [InlineData(QuestionForms.GridArea, 3, 5, null, null, "12", "squares.edge")]
+    [InlineData(QuestionForms.LPerimeter, 4, 3, 2, 1, "12", "outline.missed")] // also 4 · 3 (PR 99 review)
+    [InlineData(QuestionForms.LPerimeter, 4, 3, 2, 1, "10", "outline.area")]
     [InlineData(QuestionForms.GridArea, 6, 4, null, null, "2147483647", "squares.generic")] // no overflow
     [InlineData(QuestionForms.LArea, 8, 5, 3, 2, "-2147483648", "split.generic")]
     public void Chooses_one_code_in_precedence_order(string form, int a, int b, int? c, int? d, string text, string code)

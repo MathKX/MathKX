@@ -48,7 +48,7 @@ Find the area:
 
 ## Practise {#practice}
 
-You can write the answer with or without cm².
+On a grid, answer with the number of squares. When the sides are in cm, you can write the answer with or without cm².
 
 :::practice{definition="geometry.area.count-squares" version="1"}
 :::

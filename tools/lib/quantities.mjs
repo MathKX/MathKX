@@ -374,10 +374,12 @@ RELATIONS.rectangle = {
     return { width: [a, a], height: [b, b] };
   },
   feasible({ width, height }) {
-    return (!width || Math.max(1, width[0]) <= width[1]) && (!height || Math.max(1, height[0]) <= height[1]);
+    return [width, height].every((side) => !side || Math.max(1, side[0]) <= side[1]);
   },
   infeasible(box) {
-    return `no width within ${range(...box.width)} and height within ${range(...box.height)} is at least 1`;
+    // Only the sides that fail, so a bound left out is reported as missing, not as a tooling error (PR 99 review).
+    const failing = ["width", "height"].filter((name) => box[name] && Math.max(1, box[name][0]) > box[name][1]);
+    return `no ${failing.map((name) => `${name} within ${range(...box[name])}`).join(" or ")} is at least 1`;
   },
   unsolvable({ a, b }) {
     return integers("a rectangle", { a, b }) ?? (a >= 1 && b >= 1 ? undefined : `a rectangle needs a and b of at least 1, but a is ${a} and b is ${b}`);
@@ -386,23 +388,40 @@ RELATIONS.rectangle = {
 
 /** specs/018: a rectangle a by b with a rectangle c by d cut from its top right corner, as the service's LShapeFigure has it. */
 const L_MIN = 3;
+const L_PAIRS = [["width", "cutWidth"], ["height", "cutHeight"]];
+/** A cut from 1 to one less than its side, on a side of at least 3; a side or cut left out is reported elsewhere. */
+const lFits = (side, cut) => !side || !cut || (Math.max(L_MIN, side[0]) <= side[1] && Math.max(1, cut[0]) <= Math.min(cut[1], side[1] - 1));
 RELATIONS["l-shape"] = {
   derive({ a, b, c, d }) {
     return { width: [a, a], height: [b, b], ...(Number.isInteger(c) ? { cutWidth: [c, c] } : {}), ...(Number.isInteger(d) ? { cutHeight: [d, d] } : {}) };
   },
-  feasible({ width, height, cutWidth, cutHeight }) {
-    // A cut from 1 to one less than its side, on a side of at least 3.
-    const fits = (side, cut) => !side || !cut || (Math.max(L_MIN, side[0]) <= side[1] && Math.max(1, cut[0]) <= Math.min(cut[1], side[1] - 1));
-    return fits(width, cutWidth) && fits(height, cutHeight);
+  feasible(box) {
+    return L_PAIRS.every(([side, cut]) => lFits(box[side], box[cut]));
   },
   infeasible(box) {
-    return `no L-shape has a side of at least ${L_MIN} within ${range(...box.width)} by ${range(...box.height)} and a cut of at least 1 and less than the side within ${range(...box.cutWidth)} by ${range(...box.cutHeight)}`;
+    // Only the pairs that fail, so a bound left out is reported as missing, not as a tooling error (PR 99 review).
+    return L_PAIRS.filter(([side, cut]) => !lFits(box[side], box[cut]))
+      .map(([side, cut]) => `no L-shape has a ${side} of at least ${L_MIN} within ${range(...box[side])} and a ${cut} of at least 1 and less than it within ${range(...box[cut])}`)
+      .join("; ");
   },
   unsolvable({ a, b, c, d }) {
     return integers("an L-shape", { a, b, c, d }) ?? (a >= L_MIN && b >= L_MIN && c >= 1 && c < a && d >= 1 && d < b
       ? undefined
       : `an L-shape needs a and b of at least ${L_MIN}, c from 1 to a − 1, and d from 1 to b − 1, but a, b, c, and d are ${a}, ${b}, ${c}, and ${d}`);
   },
+};
+
+/**
+ * specs/018: how large the figure of each form may be, whatever its help: the service draws the question itself, and
+ * refuses a figure larger than this (PR 99 review). A grid has at most 10 squares each way, a sketch sides of at most 20 cm.
+ */
+export const FORM_LIMITS = {
+  "grid-perimeter": { width: [1, 10], height: [1, 10] },
+  "grid-area": { width: [1, 10], height: [1, 10] },
+  "side-perimeter": { width: [1, 20], height: [1, 20] },
+  "side-area": { width: [1, 20], height: [1, 20] },
+  "l-area": { width: [L_MIN, 10], height: [L_MIN, 10] },
+  "l-perimeter": { width: [L_MIN, 10], height: [L_MIN, 10] },
 };
 
 export const PILOT_RELATION = "sum-of-two-operands";

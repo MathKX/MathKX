@@ -1533,8 +1533,8 @@ test("accepts each kind of question about area and perimeter, generated and fixe
 
 test("rejects bounds that admit no figure", async (t) => {
   const cases = [
-    ["around", { width: { min: 0, max: 0 } }, /no width within 0–0 and height within 2–6 is at least 1/, /width: min 0 is outside the generator's domain 1–20/],
-    ["split", { width: { min: 4, max: 8 }, height: { min: 3, max: 6 }, cutWidth: { min: 9, max: 9 }, cutHeight: { min: 1, max: 4 } }, /no L-shape has a side of at least 3 within 4–8 by 3–6 and a cut of at least 1 and less than the side within 9–9 by 1–4/],
+    ["around", { width: { min: 0, max: 0 } }, /no width within 0–0 is at least 1/, /width: min 0 is outside the generator's domain 1–20/],
+    ["split", { width: { min: 4, max: 8 }, height: { min: 3, max: 6 }, cutWidth: { min: 9, max: 9 }, cutHeight: { min: 1, max: 4 } }, /no L-shape has a width of at least 3 within 4–8 and a cutWidth of at least 1 and less than it within 9–9/],
     ["outline", { width: { min: 1, max: 2 }, height: { min: 3, max: 6 }, cutWidth: { min: 1, max: 1 }, cutHeight: { min: 1, max: 1 } }, /width: min 1 is outside the generator's domain 3–10/],
   ];
   for (const [family, parameters, ...patterns] of cases) {
@@ -1556,6 +1556,32 @@ test("rejects a fixed figure that no figure draws", async (t) => {
     const f = await fixture(t);
     await addShape(f, family, fixedAs(prompt, answer));
     expectFailure(f.run(), pattern);
+  }
+});
+
+test("keeps a figure within what the service draws, also without help (PR 99 review)", async (t) => {
+  const noHelp = (d) => ({ ...d, representations: { help: [], explanation: [] } });
+  const cases = [
+    ["squares", (d) => noHelp(fixedAs({ a: 11, b: 3 }, 33)(d)), /grid-area questions need width within 1–10, but the task has width 11/],
+    ["around", (d) => noHelp(withParameters({ width: { min: 2, max: 12 } })(d)), /grid-perimeter questions need width within 1–10, but the definition allows width 2–12/],
+    ["area", (d) => noHelp(fixedAs({ a: 21, b: 3 }, 63)(d)), /side-area questions need width within 1–20, but the task has width 21/],
+    ["outline", (d) => noHelp(fixedAs({ a: 11, b: 5, c: 3, d: 2 }, 32)(d)), /l-perimeter questions need width within 3–10, but the task has width 11/],
+  ];
+  for (const [family, mutate, pattern] of cases) {
+    const f = await fixture(t);
+    await addShape(f, family, mutate);
+    expectFailure(f.run(), pattern);
+  }
+});
+
+test("reports a bound left out of a figure, not a tooling error (PR 99 review)", async (t) => {
+  for (const [family, parameters, pattern] of [
+    ["around", { width: { min: 0, max: 0 } }, /no width within 0–0 is at least 1/],
+    ["split", { width: { min: 1, max: 2 }, height: { min: 3, max: 6 }, cutWidth: { min: 1, max: 1 } }, /no L-shape has a width of at least 3 within 1–2/],
+  ]) {
+    const f = await fixture(t);
+    await addShape(f, family, (d) => ({ ...d, generator: { ...d.generator, parameters } }));
+    expectFailure(f.run(), pattern, /is not given/);
   }
 });
 

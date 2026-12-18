@@ -56,7 +56,7 @@ Finn omkretsen:
 
 ## Øv {#practice}
 
-Du kan skrive svaret med eller uten cm.
+På rutenett svarer du med et tall. Når sidene er i cm, kan du skrive svaret med eller uten cm.
 
 :::practice{definition="geometry.perimeter.count-around" version="1"}
 :::

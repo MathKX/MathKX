@@ -42,7 +42,7 @@ public sealed class ShapeAnswerValidator : IAnswerValidator
     public static ShapeAnswerValidator GridPerimeter() => new(QuestionForms.GridPerimeter, "around", [], q => Perimeter(q), (q, v, x) =>
         v == RectangleFigure.Area(q.A, q.B) ? "area"
         : v == q.A + q.B ? "half"
-        : v == x - 4 ? "squares"
+        : v == EdgeSquares(q.A, q.B) ? "squares"
         : Math.Abs(v - x) == 1 ? "offByOne"
         : "generic");
 
@@ -58,7 +58,7 @@ public sealed class ShapeAnswerValidator : IAnswerValidator
     public static ShapeAnswerValidator GridArea() => new(QuestionForms.GridArea, "squares", [], q => Area(q), (q, v, x) =>
         v == RectangleFigure.Perimeter(q.A, q.B) ? "perimeter"
         : v == q.A + q.B ? "added"
-        : v == RectangleFigure.Perimeter(q.A, q.B) - 4 ? "edge"
+        : v == EdgeSquares(q.A, q.B) ? "edge"
         : Math.Abs(v - x) == q.A || Math.Abs(v - x) == q.B ? "row"
         : Math.Abs(v - x) == 1 ? "offByOne"
         : "generic");
@@ -91,8 +91,11 @@ public sealed class ShapeAnswerValidator : IAnswerValidator
     public static ShapeAnswerValidator LPerimeter() => new(QuestionForms.LPerimeter, "outline", [], q => LShape(q) is var (a, b, _, _) ? RectangleFigure.Perimeter(a, b) : null, (q, v, x) =>
     {
         var (a, b, c, d) = LShape(q)!.Value;
-        return v == LShapeFigure.Area(a, b, c, d) || v == (long)a * b ? "area"
+        // A side missed at the cut comes before the rectangle's area, which it can equal (PR 99 review): 4 by 3 without 2 by
+        // 1 has perimeter 14, and 12 is both 14 − 2 and 4 · 3.
+        return v == LShapeFigure.Area(a, b, c, d) ? "area"
             : v == x - c || v == x - d || v == x - c - d ? "missed"
+            : v == (long)a * b ? "area"
             : Math.Abs(v - x) == 1 ? "offByOne"
             : "generic";
     });
@@ -128,6 +131,12 @@ public sealed class ShapeAnswerValidator : IAnswerValidator
 
         return new ValidationResult(ValidationStatus.Incorrect, $"{_codes}.{_slip(instance, v, expected)}", values, Identity);
     }
+
+    /// <summary>
+    /// The squares along the edge of a rectangle on a grid, or null when every square is on the edge (a side of 1 or 2), so
+    /// counting them is counting the area (PR 99 review).
+    /// </summary>
+    private static long? EdgeSquares(int a, int b) => Math.Min(a, b) >= 3 ? RectangleFigure.Perimeter(a, b) - 4 : null;
 
     private static long? Perimeter(Instance q) => q.A >= 1 && q.B >= 1 ? RectangleFigure.Perimeter(q.A, q.B) : null;
 

@@ -13,10 +13,17 @@ const PAD = 34;
 type Role = { "aria-hidden": true } | { role: "img"; "aria-label": string };
 const roleOf = (label: string | undefined): Role => (label === undefined ? { "aria-hidden": true } : { role: "img", "aria-label": label });
 
-/** A length beside a side: below or above a side across, left or right of one up. */
-function Length({ x, y, text, testid }: { x: number; y: number; text: string; testid: string }) {
+/** A length beside a side: below or above a side across, left or right of one up. Inside the figure it has a halo. */
+function Length({ x, y, text, testid, inside = false }: { x: number; y: number; text: string; testid: string; inside?: boolean }) {
   return (
-    <text className="mkx-shape__length" x={x} y={y} textAnchor="middle" dominantBaseline="middle" data-testid={testid}>
+    <text
+      className={`mkx-shape__length${inside ? " mkx-shape__length--inside" : ""}`}
+      x={x}
+      y={y}
+      textAnchor="middle"
+      dominantBaseline="middle"
+      data-testid={testid}
+    >
       {text}
     </text>
   );
@@ -94,27 +101,39 @@ export function GridRectangle({
 const ACROSS = 240;
 const UP = 150;
 
-/** A sketch of a rectangle, not to scale: wider when it is wider, but never so thin that its lengths do not fit. */
-function sketch(width: number, height: number) {
+/**
+ * A sketch of a rectangle: to scale when `toScale`, so squares of 1 cm² drawn in it are square (PR 99 review); otherwise
+ * wider when it is wider, but never so thin that its lengths do not fit.
+ */
+function sketch(width: number, height: number, toScale: boolean) {
+  if (toScale) {
+    const scale = Math.min(ACROSS / width, UP / height);
+    return { w: width * scale, h: height * scale };
+  }
   const ratio = Math.min(2.5, Math.max(0.5, width / height));
   return ratio >= ACROSS / UP ? { w: ACROSS, h: ACROSS / ratio } : { w: UP * ratio, h: UP };
 }
 
-/** A rectangle with its sides in cm: two lengths, or all four, and squares of 1 cm² inside when `squares`. */
+/**
+ * A rectangle with its sides in cm: two lengths, or all four, and squares of 1 cm² inside when `squares`. An area question
+ * draws it `toScale` in every step, so it keeps its shape when the squares appear.
+ */
 export function SideRectangle({
   width,
   height,
   labels = "two",
   squares = false,
+  toScale = false,
   label,
 }: {
   width: number;
   height: number;
   labels?: "two" | "four";
   squares?: boolean;
+  toScale?: boolean;
   label?: string | undefined;
 }) {
-  const { w, h } = sketch(width, height);
+  const { w, h } = sketch(width, height, toScale);
   const cm = (n: number) => `${n} cm`;
   return (
     <svg
@@ -125,6 +144,7 @@ export function SideRectangle({
       data-width={width}
       data-height={height}
       data-labels={labels}
+      data-to-scale={toScale}
     >
       <rect className="mkx-shape__face" x={0} y={0} width={w} height={h} />
       {squares ? (
@@ -171,6 +191,8 @@ export function LShape({ width, height, cutWidth, cutHeight, mark = "none", bott
   const [w, h, left, cut] = [width * SQUARE, height * SQUARE, (width - cutWidth) * SQUARE, cutHeight * SQUARE];
   const inTop = (row: number) => row < cutHeight;
   const split = mark !== "none" && mark !== "sides";
+  // A small cut leaves no room for both of its lengths outside the figure, so the upright one goes inside (PR 99 review).
+  const cramped = cutWidth <= 2 || cutHeight <= 2;
   const outline = `M 0 0 H ${left} V ${cut} H ${w} V ${h} H 0 Z`;
   return (
     <svg className="mkx-shape" viewBox={`${-PAD} ${-PAD} ${w + 2 * PAD} ${h + 2 * PAD}`} {...roleOf(label)} data-testid="l-shape" data-mark={mark}>
@@ -209,7 +231,7 @@ export function LShape({ width, height, cutWidth, cutHeight, mark = "none", bott
           <Length x={w / 2} y={h + 18} text={`${sides[0]}`} testid="side-1" />
           <Length x={w + 18} y={(cut + h) / 2} text={`${sides[1]}`} testid="side-2" />
           <Length x={(left + w) / 2} y={cut - 16} text={`${sides[2]}`} testid="side-3" />
-          <Length x={left + 18} y={cut / 2} text={`${sides[3]}`} testid="side-4" />
+          <Length x={cramped ? left - 16 : left + 18} y={cut / 2} text={`${sides[3]}`} testid="side-4" inside={cramped} />
           <Length x={left / 2} y={-16} text={`${sides[4]}`} testid="side-5" />
           <Length x={-18} y={h / 2} text={`${sides[5]}`} testid="side-6" />
         </g>
@@ -256,6 +278,7 @@ export function describeLShape(lang: Lang, { width, height, cutWidth, cutHeight,
   return [
     translate(lang, "a11y.lShape", { width, height, cutWidth, cutHeight }),
     ...(mark === "split" || mark === "parts" ? [translate(lang, "a11y.lShapeSplit")] : []),
+    ...(mark === "parts" ? [translate(lang, "a11y.lShapeHatched")] : []),
     ...(mark === "parts" && bottom !== undefined && top !== undefined ? [translate(lang, "a11y.lShapeParts", { bottom, top })] : []),
     ...(mark === "sides" && sides?.length === 6 ? [translate(lang, "a11y.lShapeSides", Object.fromEntries(sides.map((s, i) => [`s${i + 1}`, s])))] : []),
   ].join(" ");
@@ -263,7 +286,7 @@ export function describeLShape(lang: Lang, { width, height, cutWidth, cutHeight,
 
 /** A figure question as a picture: the figure, without anything a step would name. */
 export function ShapeQuestion({ form, a, b, c, d }: { form: string; a: number; b: number; c?: number | undefined; d?: number | undefined }) {
-  if (form === "side-perimeter" || form === "side-area") return <SideRectangle width={a} height={b} />;
+  if (form === "side-perimeter" || form === "side-area") return <SideRectangle width={a} height={b} toScale={form === "side-area"} />;
   if (form === "l-area" || form === "l-perimeter") return <LShape width={a} height={b} cutWidth={c ?? 1} cutHeight={d ?? 1} />;
   return <GridRectangle width={a} height={b} />;
 }
@@ -308,6 +331,7 @@ export function ShapeStep({
         height={height}
         labels={labels}
         squares={squares}
+        toScale={measure === "area"}
         label={[describeSideRectangle(lang, width, height, labels, squares), ...named].join(" ")}
       />
     );

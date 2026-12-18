@@ -56,7 +56,7 @@ Find the perimeter:
 
 ## Practise {#practice}
 
-You can write the answer with or without cm.
+On a grid, answer with a number. When the sides are in cm, you can write the answer with or without cm.
 
 :::practice{definition="geometry.perimeter.count-around" version="1"}
 :::

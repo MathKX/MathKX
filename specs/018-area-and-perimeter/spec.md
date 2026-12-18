@@ -71,12 +71,12 @@ As in spec 017, and:
 - **FR-003**: A perimeter in cm MUST be read with or without `cm` after it, and an area in cm² with or without `cm²`, `cm2`, or `cm^2`. Another unit gets input guidance.
 - **FR-004**: The generators MUST be `rectangle@1` (for the first four forms) and `l-shape@1`. They MUST list questions by the width, then the height, then the cut's width and height, all ascending.
 - **FR-005**: A wrong answer MUST get exactly one code, in this precedence:
-  - `around.`: `area`, `half` (two sides), `squares` (the squares along the edge), `offByOne`, `generic`;
+  - `around.`: `area`, `half` (two sides), `squares` (the squares along the edge, when both sides are at least 3, so not every square is on it), `offByOne`, `generic`;
   - `perimeter.`: `area`, `half`, `threeSides`, `offByOne`, `generic`;
-  - `squares.`: `perimeter`, `added`, `edge` (only the squares along the edge), `row` (a row or column too many or too few), `offByOne`, `generic`;
+  - `squares.`: `perimeter`, `added`, `edge` (only the squares along the edge, when both sides are at least 3), `row` (a row or column too many or too few), `offByOne`, `generic`;
   - `area.`: `perimeter`, `added`, `row`, `offByOne`, `generic`;
   - `split.`: `whole` (the rectangle without the cut), `cut`, `added` (the cut added), `onePart` (one of the two rectangles, cut either way), `perimeter`, `offByOne`, `generic`;
-  - `outline.`: `area`, `missed` (one or both sides of the cut left out), `offByOne`, `generic`.
+  - `outline.`: `area` (the L-shape's area, or the area of the rectangle around it when that is no missed side), `missed` (one or both sides of the cut left out), `offByOne`, `generic`.
 - **FR-006**: The representations MUST be `grid-rectangle`, `side-rectangle`, and `grid-l-shape`, each with steps for its perimeter and its area. A step that does not reveal the answer MUST NOT carry it or write it on the figure.
 - **FR-007**: The visual components MUST be `perimeter-explorer` and `area-explorer` (`width`, `height`), which change a rectangle on a grid one square at a time, and the stepped `grid-perimeter`, `side-perimeter`, `grid-area`, `side-area` (`a`, `b`), `l-area`, and `l-perimeter` (`a`, `b`, `c`, `d`).
 - **FR-008**: A lesson MUST be taken to show the answer in any of these cases:

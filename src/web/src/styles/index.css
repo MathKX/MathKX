@@ -326,6 +326,7 @@
   .mkx-shape__hatch { stroke: var(--ds-color-neutral-text-subtle, #555); stroke-width: 1.5; }
   .mkx-shape__dot { fill: var(--ds-color-neutral-text-default, #222); }
   .mkx-shape__length, .mkx-shape__areas text { font-size: 18px; font-weight: 700; fill: var(--ds-color-neutral-text-default, #222); }
+  .mkx-shape__length--inside { paint-order: stroke; stroke: var(--ds-color-neutral-background-default, #fff); stroke-width: 4px; }
   .mkx-shape__areas text { font-size: 20px; paint-order: stroke; stroke: var(--ds-color-neutral-background-default, #fff); stroke-width: 4px; }
   .mkx-shape-explorer .mkx-shape { max-width: 20rem; }
   @media (max-width: 30rem) {
@@ -336,7 +337,7 @@
     .mkx-shape__edge, .mkx-shape__split, .mkx-shape__hatch, .mkx-shape__lines line { stroke: CanvasText; }
     .mkx-shape__edge--marked, .mkx-shape__marked path { stroke: Highlight; }
     .mkx-shape__dot, .mkx-shape__length, .mkx-shape__areas text { fill: CanvasText; }
-    .mkx-shape__areas text { stroke: Canvas; }
+    .mkx-shape__areas text, .mkx-shape__length--inside { stroke: Canvas; }
   }
   .mkx-explorer .mkx-ten-frame { justify-self: start; }
   .mkx-lesson-footer a { display: inline-flex; align-items: center; min-height: var(--mkx-target); }

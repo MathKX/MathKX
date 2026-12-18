@@ -3,7 +3,7 @@
 import { range } from "./diagnostics.mjs";
 import { listKeys, versioned } from "./registry.mjs";
 import { missingSkillOptions } from "./skills.mjs";
-import { FORM_RELATIONS, RELATIONS, containment, domainBox, feasible, infeasible, pointBox } from "./quantities.mjs";
+import { FORM_LIMITS, FORM_RELATIONS, RELATIONS, containment, domainBox, feasible, infeasible, pointBox } from "./quantities.mjs";
 
 const isInteger = (v) => Number.isInteger(v);
 
@@ -106,6 +106,16 @@ function checkPilotDefinition(file, data, registries, diagnostics) {
       });
     }
     if (validator) checkValidationArtifact(file, data.instance.validation, validator, validatorKey, diagnostics);
+  }
+
+  // A figure the question itself draws, whatever its help (specs/018, PR 99 review).
+  const limits = validator && box ? FORM_LIMITS[validator.form] : undefined;
+  for (const [quantity, [min, max]] of Object.entries(limits ?? {})) {
+    const actual = box[quantity];
+    if (!actual || (actual[0] >= min && actual[1] <= max)) continue;
+    const field = data.source === "generated" ? "generator.parameters" : "instance.prompt";
+    const has = data.source === "generated" ? `allows ${quantity} ${range(...actual)}` : `has ${quantity} ${actual[0]}`;
+    error(`${validator.form} questions need ${quantity} within ${range(min, max)}, but the ${data.source === "generated" ? "definition" : "task"} ${has}`, { field });
   }
 
   // Representations: registered, offering the role, and covering the domain box.

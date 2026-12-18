@@ -48,7 +48,7 @@ Finn arealet:
 
 ## Øv {#practice}
 
-Du kan skrive svaret med eller uten cm².
+På rutenett svarer du med antall ruter. Når sidene er i cm, kan du skrive svaret med eller uten cm².
 
 :::practice{definition="geometry.area.count-squares" version="1"}
 :::

@@ -8,6 +8,7 @@ import type { CheckDto } from "../src/api/types";
 import { App } from "../src/App";
 import { spokenQuestion, writtenQuestion } from "../src/components/math/MathExpr";
 import { RectangleExplorer } from "../src/components/math/RectangleExplorer";
+import { LShape, SideRectangle, describeLShape } from "../src/components/math/ShapeFigures";
 import { StepVisual } from "../src/components/math/StepVisual";
 import { createFakeApi } from "./fakeApi";
 import { shapeSkill } from "./shapeFake";
@@ -216,6 +217,30 @@ describe("the lessons' figures", () => {
     await user.click(await screen.findByTestId("step-visual-next"));
     expect(screen.getByTestId("step-visual-text").textContent).toContain("8 along the bottom, 3 up, 3 in, 2 up, 5 along the top, and 5 down again.");
     expect(api.calls).toContain("getVisualSteps l-perimeter 8 5 3 2");
+  });
+});
+
+describe("the figures (PR 99 review)", () => {
+  it("keeps the two lengths at a small cut apart", () => {
+    const { container } = render(<LShape width={5} height={4} cutWidth={1} cutHeight={1} mark="sides" sides={[5, 3, 1, 1, 4, 4]} />);
+    const at = (testid: string) => Number(container.querySelector(`[data-testid="${testid}"]`)?.getAttribute("x"));
+    expect(at("side-4")).toBeLessThan(4 * 28); // inside the figure, left of the cut's upright side
+    expect(at("side-3")).toBeGreaterThan(4 * 28);
+    expect(container.querySelector('[data-testid="side-4"]')?.classList.contains("mkx-shape__length--inside")).toBe(true);
+  });
+
+  it("draws a rectangle for its area to scale, so its squares are square", () => {
+    const { container } = render(<SideRectangle width={10} height={2} squares toScale />);
+    const face = container.querySelector(".mkx-shape__face");
+    expect(Number(face?.getAttribute("width")) / Number(face?.getAttribute("height"))).toBe(5);
+    const sketch = render(<SideRectangle width={10} height={2} />).container.querySelector(".mkx-shape__face");
+    expect(Number(sketch?.getAttribute("width")) / Number(sketch?.getAttribute("height"))).toBe(2.5);
+  });
+
+  it("says the top part is hatched only when it is", () => {
+    const shape = { width: 8, height: 5, cutWidth: 3, cutHeight: 2 };
+    expect(describeLShape("nb", { ...shape, mark: "split" })).not.toContain("skravert");
+    expect(describeLShape("nb", { ...shape, mark: "parts", bottom: 24, top: 10 })).toContain("Det øverste er skravert.");
   });
 });
 
