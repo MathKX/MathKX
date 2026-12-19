@@ -46,6 +46,7 @@ Specifications follow the backlog order recorded in the decision log (feature ve
 | [036-triangle-area](036-triangle-area/spec.md) | Owner, 2026-12-19 | The area of a triangle: half the rectangle around it, with one skill, one lesson, three exercise families, and one self-check |
 | [037-unit-rate](037-unit-rate/spec.md) | Owner, 2026-12-19 | Going through one: the price of one ticket, then of the number asked about, with one skill, one lesson, three exercise families, and one self-check |
 | [038-ratio](038-ratio/spec.md) | Owner, 2026-12-19 | Sharing in a ratio: the number of parts, one part, then the first share, with one skill, one lesson, three exercise families, and one self-check |
+| [039-discount](039-discount/spec.md) | Owner, 2026-12-19 | A price cut by a percent: the cut in kroner, then the new price, with one skill, one lesson, three exercise families, and one self-check |
 
 ## Working on a checked-in specification
 

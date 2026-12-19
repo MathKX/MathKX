@@ -232,6 +232,10 @@ public static class StepModels
         "explain.ratio.part",
         "explain.ratio.solved",
         "explain.ratio.single",
+        "explain.discount.start",
+        "explain.discount.cut",
+        "explain.discount.solved",
+        "explain.discount.half",
         "explain.timeLadder.find",
         "explain.timeLadder.down",
         "explain.timeLadder.up",
@@ -340,6 +344,7 @@ public static class StepModels
             ("unit-ladder", _) when form == QuestionForms.LengthUnit && c is int unit && LengthUnits.Supports(a, b, unit) => UnitLadder(a, b, unit, LengthUnits.Ladder, LengthUnits.Symbol),
             ("cuboid-layers", _) when form == QuestionForms.CuboidVolume && c is int high && Cuboid.Supports(a, b, high) => CuboidLayers(a, b, high),
             ("cuboid-faces", _) when form == QuestionForms.CuboidSurface && c is int tall && CuboidSurface.Supports(a, b, tall) => CuboidFaces(a, b, tall),
+            ("discount-bar", _) when form == QuestionForms.Discount && Discount.Supports(a, b) => DiscountBar(a, b),
             ("ratio-bar", _) when form == QuestionForms.RatioShare && c is int whole && RatioShare.Supports(a, b, whole) => RatioBar(a, b, whole),
             ("rate-table", _) when form == QuestionForms.UnitRate && c is int asked && UnitRate.Supports(a, b, asked) => RateTable(a, b, asked),
             ("triangle-half", _) when form == QuestionForms.TriangleArea && TriangleArea.Supports(a, b) => TriangleHalf(a, b),
@@ -467,6 +472,31 @@ public static class StepModels
             new(false, V(("values", values)), new StepText("explain.meanBars.start", V())),
             new(false, V(("values", values), ("sum", sum)), new StepText("explain.meanBars.sum", V(("a", a), ("b", b), ("c", c), ("s", sum)))),
             new(true, V(("values", values), ("sum", sum), ("x", x)), new StepText("explain.meanBars.solved", V(("s", sum), ("x", x)))),
+        ];
+    }
+
+    /// <summary>
+    /// A price cut by a percent (specs/039 FR-003): a bar for the price, <c>price</c> kr, with the part the percent
+    /// cuts, <c>percent</c>, marked at its end; then that part in kroner, <c>cut</c>; then, on the last step only, the
+    /// new price, <c>x</c>. At 50 % the cut is the new price, so the cut and the new price come on one last step. The
+    /// app draws the bar from these and computes nothing.
+    /// </summary>
+    private static List<Raw> DiscountBar(int a, int b)
+    {
+        var cut = Discount.Cut(a, b);
+        var x = Discount.Answer(a, b);
+        var bar = new[] { ("price", (object)a), ("percent", b) };
+        var start = new Raw(false, V(bar), new StepText("explain.discount.start", V(("a", a), ("b", b))));
+        if (cut == x)
+        {
+            return [start, new(true, V([.. bar, ("cut", cut), ("x", x)]), new StepText("explain.discount.half", V(("a", a), ("b", b), ("d", cut), ("x", x))))];
+        }
+
+        return
+        [
+            start,
+            new(false, V([.. bar, ("cut", cut)]), new StepText("explain.discount.cut", V(("a", a), ("b", b), ("d", cut)))),
+            new(true, V([.. bar, ("cut", cut), ("x", x)]), new StepText("explain.discount.solved", V(("a", a), ("d", cut), ("x", x)))),
         ];
     }
 

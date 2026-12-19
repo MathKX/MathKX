@@ -1,0 +1,38 @@
+{
+  "$schema": "../../schemas/skill.schema.json",
+  "schemaVersion": "0.1",
+  "id": "numbers.discount",
+  "name": {
+    "nb": "Prisavslag i prosent",
+    "en": "A price cut by a percent"
+  },
+  "prerequisites": [
+    "numbers.percent-of-a-number"
+  ],
+  "ladder": [
+    {
+      "definition": "numbers.discount.discount-small",
+      "version": 1,
+      "description": {
+        "nb": "Priser opp til 200 kr, satt ned med opp til 50 %.",
+        "en": "Prices up to 200 kr, cut by up to 50%."
+      }
+    },
+    {
+      "definition": "numbers.discount.discount-medium",
+      "version": 1,
+      "description": {
+        "nb": "Priser opp til 500 kr, satt ned med opp til 90 %.",
+        "en": "Prices up to 500 kr, cut by up to 90%."
+      }
+    },
+    {
+      "definition": "numbers.discount.discount-large",
+      "version": 1,
+      "description": {
+        "nb": "Priser fra 100 til 1000 kr, satt ned med opp til 90 %.",
+        "en": "Prices from 100 to 1000 kr, cut by up to 90%."
+      }
+    }
+  ]
+}

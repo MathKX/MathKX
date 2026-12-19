@@ -27,6 +27,7 @@ import { isSurfaceForm, judgeSurface, surfaceAnswer, surfaceInstance, surfaceSte
 import { isTriangleAreaForm, judgeTriangleArea, triangleAreaAnswer, triangleAreaInstance, triangleAreaSteps } from "./triangleAreaFake";
 import { isRateForm, judgeRate, rateAnswer, rateInstance, rateSteps } from "./rateFake";
 import { isRatioForm, judgeRatio, ratioAnswer, ratioInstance, ratioSteps } from "./ratioFake";
+import { discountAnswer, discountInstance, discountSteps, isDiscountForm, judgeDiscount } from "./discountFake";
 import { isTimeForm, judgeTime, timeAnswer, timeInstance, timeSteps } from "./timeFake";
 import { isRoundForm, judgeRounding, roundingAnswer, roundingInstance, roundingSteps } from "./roundingFake";
 import { answerKindOf, formOf } from "../src/state/observations";
@@ -358,6 +359,8 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
     if (rate) return rate;
     const ratio = ratioInstance(identity); // specs/038
     if (ratio) return ratio;
+    const discount = discountInstance(identity); // specs/039
+    if (discount) return discount;
     const volume = volumeInstance(identity); // specs/030
     if (volume) return volume;
     const time = timeInstance(identity); // specs/029
@@ -416,6 +419,7 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
     if (isTriangleAreaForm(instance.form)) return triangleAreaSteps(a, b, kind);
     if (isRateForm(instance.form)) return rateSteps(a, b, instance.c ?? 2, kind);
     if (isRatioForm(instance.form)) return ratioSteps(a, b, instance.c ?? a + b, kind);
+    if (isDiscountForm(instance.form)) return discountSteps(a, b, kind);
     if (isTimeForm(instance.form)) return timeSteps(a, b, instance.c ?? 1, kind);
     if (isOrderForm(instance.form)) return orderSteps(instance.form, [a, b, instance.c ?? 0], kind);
     if (isUnlikeForm(instance.form)) return unlikeSteps(instance.form, [a, b, instance.c ?? 1, instance.d ?? 2], kind);
@@ -527,6 +531,7 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
     if (isTriangleAreaForm(asked.form) && trimmed) return judgeTriangleArea(asked, originalText, submissionId);
     if (isRateForm(asked.form) && trimmed) return judgeRate(asked, originalText, submissionId);
     if (isRatioForm(asked.form) && trimmed) return judgeRatio(asked, originalText, submissionId);
+    if (isDiscountForm(asked.form) && trimmed) return judgeDiscount(asked, originalText, submissionId);
     if (isTimeForm(asked.form) && trimmed) return judgeTime(asked, originalText, submissionId);
     if (isFraction(asked) && trimmed) return judgeFraction(asked, originalText, submissionId);
     const equation = isEquation(identity.definitionId);
@@ -829,6 +834,7 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
       if (isTriangleAreaForm(type)) return { type, a, b, steps: triangleAreaSteps(a, b, "explanation") };
       if (isRateForm(type)) return { type, a, b, c: c ?? 2, steps: rateSteps(a, b, c ?? 2, "explanation") };
       if (isRatioForm(type)) return { type, a, b, c: c ?? a + b, steps: ratioSteps(a, b, c ?? a + b, "explanation") };
+      if (isDiscountForm(type)) return { type, a, b, steps: discountSteps(a, b, "explanation") };
       if (isTimeForm(type)) return { type, a, b, c: c ?? 1, steps: timeSteps(a, b, c ?? 1, "explanation") };
       if (isUnlikeForm(type)) return { type, a, b, c: c ?? 1, d: d ?? 2, steps: unlikeSteps(type, [a, b, c ?? 1, d ?? 2], "explanation") };
       if (isShapeForm(type)) return { type, a, b, ...(c === undefined ? {} : { c }), ...(d === undefined ? {} : { d }), steps: shapeSteps(type, [a, b, c, d], "explanation") };
@@ -952,7 +958,7 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
       const instance = instanceOf(identity);
       const { a, b, c = 0, d = 0 } = instance;
       const form = instance.form ?? "addition";
-      const value = isPercentForm(form) ? percentAnswer(instance) : isShapeForm(form) ? shapeAnswer(instance) : isPowerForm(form) ? powerAnswer(instance) : isMultiplicationForm(form) ? multiplicationAnswer(instance) : isSignedForm(form) ? signedAnswer(instance) : isEquationForm(form) ? equationAnswer(instance) : isCommonForm(form) ? commonAnswer(instance) : isRoundForm(form) ? roundingAnswer(instance) : isPlaceForm(form) ? placeAnswer(instance) : isLengthForm(form) ? lengthAnswer(instance) : isVolumeForm(form) ? volumeAnswer(instance) : isMassForm(form) ? massAnswer(instance) : isAngleForm(form) ? angleAnswer(instance) : isMeanForm(form) ? meanAnswer(instance) : isCuboidForm(form) ? cuboidAnswer(instance) : isSurfaceForm(form) ? surfaceAnswer(instance) : isTriangleAreaForm(form) ? triangleAreaAnswer(instance) : isRateForm(form) ? rateAnswer(instance) : isRatioForm(form) ? ratioAnswer(instance) : isTimeForm(form) ? timeAnswer(instance) : isOrderForm(form) ? orderAnswer(instance) : operationOf(instance) ? integerAnswer(instance) : form === "both-sides" ? (b - c) / (a - d) : form === "two-step" ? (b - c) / a : form === "unknown-factor" ? b / a : form === "unknown-addend" || form === "missing-part" ? b - a : a + b;
+      const value = isPercentForm(form) ? percentAnswer(instance) : isShapeForm(form) ? shapeAnswer(instance) : isPowerForm(form) ? powerAnswer(instance) : isMultiplicationForm(form) ? multiplicationAnswer(instance) : isSignedForm(form) ? signedAnswer(instance) : isEquationForm(form) ? equationAnswer(instance) : isCommonForm(form) ? commonAnswer(instance) : isRoundForm(form) ? roundingAnswer(instance) : isPlaceForm(form) ? placeAnswer(instance) : isLengthForm(form) ? lengthAnswer(instance) : isVolumeForm(form) ? volumeAnswer(instance) : isMassForm(form) ? massAnswer(instance) : isAngleForm(form) ? angleAnswer(instance) : isMeanForm(form) ? meanAnswer(instance) : isCuboidForm(form) ? cuboidAnswer(instance) : isSurfaceForm(form) ? surfaceAnswer(instance) : isTriangleAreaForm(form) ? triangleAreaAnswer(instance) : isRateForm(form) ? rateAnswer(instance) : isRatioForm(form) ? ratioAnswer(instance) : isDiscountForm(form) ? discountAnswer(instance) : isTimeForm(form) ? timeAnswer(instance) : isOrderForm(form) ? orderAnswer(instance) : operationOf(instance) ? integerAnswer(instance) : form === "both-sides" ? (b - c) / (a - d) : form === "two-step" ? (b - c) / a : form === "unknown-factor" ? b / a : form === "unknown-addend" || form === "missing-part" ? b - a : a + b;
       const answer: AnswerDto = { identity, a, b, form, answer: isUnlikeForm(form) ? unlikeAnswer(form, [a, b, c, d]) : isFraction(instance) ? fractionAnswer(instance) : { kind: "integer", value } };
       if (instance.c !== undefined) answer.c = instance.c;
       if (instance.d !== undefined) answer.d = instance.d;

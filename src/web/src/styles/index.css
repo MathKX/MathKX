@@ -413,6 +413,11 @@
   /* specs/035: the surface area's working, a line for each pair of faces. */
   .mkx-cuboid__lines { list-style: none; padding: 0; margin: 0; }
   .mkx-cuboid__total { white-space: nowrap; }
+  /* specs/039: the strip for a price, the part kept plain and the part cut hatched in ochre. */
+  .mkx-discount { max-width: 24rem; }
+  .mkx-discount__kept { fill: var(--ds-color-accent-surface-active, #c9dcf5); stroke: var(--ds-color-accent-text-default, #1a4f8f); stroke-width: 1.5; }
+  .mkx-discount__cut { fill: var(--ds-color-ochre-surface-tinted, #fbefd5); stroke: var(--ds-color-neutral-text-default, #222); stroke-width: 1.5; stroke-dasharray: 5 3; }
+  .mkx-discount__split { stroke: var(--ds-color-neutral-text-default, #222); stroke-width: 3; }
   /* specs/038: the strip of equal parts, Ada's tinted, Ben's plain. */
   .mkx-ratio { max-width: 34rem; }
   .mkx-ratio__part { fill: var(--ds-color-neutral-surface-default, #fff); stroke: var(--ds-color-neutral-text-default, #222); stroke-width: 1.5; }
@@ -453,6 +458,9 @@
     .mkx-ratio__part { fill: Canvas; stroke: CanvasText; }
     .mkx-ratio__part--first { fill: Highlight; }
     .mkx-ratio__value--first { fill: HighlightText; }
+    .mkx-discount__kept { fill: Highlight; stroke: CanvasText; }
+    .mkx-discount__cut { fill: Canvas; stroke: CanvasText; }
+    .mkx-discount__split { stroke: CanvasText; }
     .mkx-ratio__split, .mkx-ratio__brace { stroke: CanvasText; }
     .mkx-ratio__name { fill: CanvasText; }
     .mkx-triangle-area__inside { fill: Canvas; }

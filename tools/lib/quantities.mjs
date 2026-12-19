@@ -1170,6 +1170,33 @@ RELATIONS["ratio-share"] = {
   },
 };
 
+/**
+ * specs/039: a price cut by a percent. a kr in tens from 10 to 1000, cut by b % in tens from 10 to 90, or 25 or 75,
+ * so that the cut, a · b : 100, is whole.
+ */
+const DISCOUNT = { price: 1000 };
+const discountPercent = (b) => b >= 10 && b <= 90 && (b % 10 === 0 || b === 25 || b === 75);
+const discountSupports = (a, b) => a >= 10 && a <= DISCOUNT.price && a % 10 === 0 && discountPercent(b) && (a * b) % 100 === 0;
+RELATIONS["discount"] = {
+  derive({ a, b }) {
+    return { price: [a, a], percent: [b, b] };
+  },
+  feasible({ price = [10, DISCOUNT.price], percent = [10, 90] }) {
+    for (let a = Math.max(price[0], 10); a <= Math.min(price[1], DISCOUNT.price); a++)
+      for (let b = Math.max(percent[0], 10); b <= Math.min(percent[1], 90); b++) if (discountSupports(a, b)) return true;
+    return false;
+  },
+  infeasible(box) {
+    return `no ${signedBounds(box, ["price", "percent"])} give a price in tens of kroner and a percent in tens, or 25 or 75, that cuts a whole number of kroner`;
+  },
+  unsolvable({ a, b }) {
+    const missing = integers("a question on a price cut by a percent", { a, b });
+    if (missing) return missing;
+    if (discountSupports(a, b)) return undefined;
+    return `a question on a price cut by a percent needs a price a in tens of kroner from 10 to 1000 and a percent b in tens from 10 to 90, or 25 or 75, that cuts a whole number of kroner, but a is ${a} and b is ${b}`;
+  },
+};
+
 export const FORM_LIMITS = {
   "grid-perimeter": { width: [1, 10], height: [1, 10] },
   "grid-area": { width: [1, 10], height: [1, 10] },
@@ -1219,6 +1246,7 @@ export const FORM_LIMITS = {
   "triangle-area": { base: [2, TRIANGLE_BASE], height: [2, TRIANGLE_HEIGHT] },
   "unit-rate": { count: [2, RATE.count], price: [1, RATE.price], asked: [2, RATE.asked] },
   "ratio-share": { first: [1, RATIO.share], second: [1, RATIO.share], part: [1, RATIO.part] },
+  discount: { price: [10, DISCOUNT.price], percent: [10, 90] },
   // specs/022: every bar has 2 to 12 parts.
   "unlike-fraction-sum": { first: PARTS, second: PARTS },
   "unlike-fraction-difference": { first: PARTS, second: PARTS },
@@ -1281,6 +1309,7 @@ export const FORM_RELATIONS = {
   "triangle-area": "triangle-area",
   "unit-rate": "unit-rate",
   "ratio-share": "ratio-share",
+  discount: "discount",
   "unlike-fraction-sum": "unlike-fraction-sum",
   "unlike-fraction-difference": "unlike-fraction-difference",
 };

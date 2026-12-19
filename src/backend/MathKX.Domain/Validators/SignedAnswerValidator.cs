@@ -133,6 +133,10 @@ public sealed class SignedAnswerValidator : IAnswerValidator
     public static SignedAnswerValidator RatioShare() => new(QuestionForms.RatioShare, "ratio", q => q.C is int c && Explanations.RatioShare.Supports(q.A, q.B, c) ? Explanations.RatioShare.Answer(q.A, q.B, c) : null, (q, v, _) =>
         Explanations.RatioShare.Slip(q.A, q.B, q.C!.Value, v), Kroner);
 
+    /// <summary>A price cut by a percent (specs/039): <c>discount-answer@1</c>, with the codes <c>discount.cut</c>, <c>discount.raised</c>, <c>discount.minus</c>, and <c>discount.generic</c>.</summary>
+    public static SignedAnswerValidator Discount() => new(QuestionForms.Discount, "discount", q => Explanations.Discount.Supports(q.A, q.B) ? Explanations.Discount.Answer(q.A, q.B) : null, (q, v, _) =>
+        Explanations.Discount.Slip(q.A, q.B, v), Kroner);
+
     public static SignedAnswerValidator CuboidSurface() => new(QuestionForms.CuboidSurface, "surface", q => q.C is int c && Explanations.CuboidSurface.Supports(q.A, q.B, c) ? Explanations.CuboidSurface.Answer(q.A, q.B, c) : null, (q, v, _) =>
         Explanations.CuboidSurface.Slip(q.A, q.B, q.C!.Value, v), ShapeAnswerValidator.SquareCentimetres);
 

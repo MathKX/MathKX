@@ -91,6 +91,7 @@ public sealed class GeneratorRegistry
         registry.Register(SignedGenerator.TriangleArea());
         registry.Register(SignedGenerator.UnitRate());
         registry.Register(SignedGenerator.RatioShare());
+        registry.Register(SignedGenerator.Discount());
         return registry;
     }
 

@@ -307,7 +307,12 @@
     "ratio.other",
     "ratio.part",
     "ratio.half",
-    "ratio.generic"
+    "ratio.generic",
+    "discount.correct",
+    "discount.cut",
+    "discount.raised",
+    "discount.minus",
+    "discount.generic"
   ],
   "status": [
     "correct",
@@ -536,6 +541,10 @@
     "explain.ratio.part",
     "explain.ratio.solved",
     "explain.ratio.single",
+    "explain.discount.start",
+    "explain.discount.cut",
+    "explain.discount.solved",
+    "explain.discount.half",
     "explain.timeLadder.find",
     "explain.timeLadder.down",
     "explain.timeLadder.up",

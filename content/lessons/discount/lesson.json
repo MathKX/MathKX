@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../schemas/lesson.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "discount",
+  "version": 1,
+  "status": "draft",
+  "skills": [
+    "numbers.discount"
+  ],
+  "prerequisites": [
+    "numbers.percent-of-a-number"
+  ],
+  "relatedLessons": [
+    "percent-of-a-number"
+  ],
+  "practice": [
+    {
+      "definition": "numbers.discount.discount-small",
+      "version": 1
+    },
+    {
+      "definition": "numbers.discount.discount-medium",
+      "version": 1
+    },
+    {
+      "definition": "numbers.discount.discount-large",
+      "version": 1
+    }
+  ],
+  "visuals": [
+    "discount"
+  ],
+  "translations": {
+    "nb": "nb.md",
+    "en": "en.md"
+  }
+}

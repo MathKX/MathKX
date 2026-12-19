@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../schemas/self-check.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.discount.check",
+  "version": 1,
+  "skill": "numbers.discount",
+  "title": {
+    "nb": "Prisavslag i prosent",
+    "en": "A price cut by a percent"
+  },
+  "scope": {
+    "nb": "Finn den nye prisen når en pris settes ned med en prosent. Svaret er i kroner.",
+    "en": "Find the new price when a price is cut by a percent. The answer is in kroner."
+  },
+  "questions": [
+    {
+      "definition": "numbers.discount.discount-small",
+      "version": 1,
+      "seed": "213"
+    },
+    {
+      "definition": "numbers.discount.discount-medium",
+      "version": 1,
+      "seed": "46"
+    },
+    {
+      "definition": "numbers.discount.discount-large",
+      "version": 1,
+      "seed": "1307"
+    },
+    {
+      "definition": "numbers.discount.discount-large",
+      "version": 1,
+      "seed": "445"
+    }
+  ]
+}

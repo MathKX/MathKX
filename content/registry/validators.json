@@ -888,6 +888,22 @@
         "ratio.half",
         "ratio.generic"
       ]
+    },
+    {
+      "name": "discount-answer",
+      "version": 1,
+      "form": "discount",
+      "artifact": {
+        "type": "integer",
+        "min": -1000000,
+        "max": 1000000
+      },
+      "emits": [
+        "discount.cut",
+        "discount.raised",
+        "discount.minus",
+        "discount.generic"
+      ]
     }
   ]
 }

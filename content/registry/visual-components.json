@@ -1269,6 +1269,25 @@
       },
       "representation": "ratio-bar",
       "form": "ratio-share"
+    },
+    {
+      "type": "discount",
+      "attributes": {
+        "a": {
+          "type": "integer",
+          "min": 10,
+          "max": 1000,
+          "required": true
+        },
+        "b": {
+          "type": "integer",
+          "min": 10,
+          "max": 90,
+          "required": true
+        }
+      },
+      "representation": "discount-bar",
+      "form": "discount"
     }
   ]
 }

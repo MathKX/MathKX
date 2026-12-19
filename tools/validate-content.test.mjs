@@ -2378,3 +2378,36 @@ test("rejects questions on sharing in a ratio that are not such questions", asyn
     expectFailure(f.run(), pattern);
   }
 });
+
+async function addDiscount(f, file, mutate = (d) => d) {
+  const skill = "numbers.discount";
+  await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Salg.", en: "Sale." } }] });
+  await f.definition(file, mutate(await json(`content/exercises/numbers/${file}.json`)));
+}
+
+test("accepts each family of a price cut by a percent, generated and fixed", async (t) => {
+  const cases = [
+    ["discount-small", (d) => d],
+    ["discount-medium", (d) => d],
+    ["discount-large", (d) => d],
+    ["discount-small", fixedAs({ a: 120, b: 10 }, 108)],
+  ];
+  for (const [file, mutate] of cases) {
+    const f = await fixture(t);
+    await addDiscount(f, file, mutate);
+    expectPass(f.run());
+  }
+});
+
+test("rejects questions on a price cut by a percent that are not such questions", async (t) => {
+  const cases = [
+    ["discount-small", fixedAs({ a: 120, b: 15 }, 102), /a question on a price cut by a percent needs .* but a is 120 and b is 15/], // not a percent it asks
+    ["discount-small", fixedAs({ a: 30, b: 25 }, 22), /but a is 30 and b is 25/], // 7.50 kr
+    ["discount-small", withParameters({ price: { min: 11, max: 19 }, percent: { min: 10, max: 50 } }), /no .* give a price in tens of kroner/],
+  ];
+  for (const [file, mutate, pattern] of cases) {
+    const f = await fixture(t);
+    await addDiscount(f, file, mutate);
+    expectFailure(f.run(), pattern);
+  }
+});
