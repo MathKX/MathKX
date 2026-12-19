@@ -1177,6 +1177,27 @@
         "a",
         "b"
       ]
+    },
+    {
+      "name": "perimeter-side",
+      "version": 1,
+      "relation": "perimeter-side",
+      "parameters": {
+        "side": {
+          "quantity": "side",
+          "min": 1,
+          "max": 25
+        },
+        "other": {
+          "quantity": "other",
+          "min": 1,
+          "max": 25
+        }
+      },
+      "produces": [
+        "a",
+        "b"
+      ]
     }
   ]
 }

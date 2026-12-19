@@ -69,6 +69,38 @@ public static partial class LessonDisclosure
             return shown ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No;
         }
 
+        if (instance.Form == QuestionForms.PerimeterSide && PerimeterSide.Supports(instance.A, instance.B))
+        {
+            // specs/040 FR-005: a visual of the same rectangle, whichever of its sides it gives, or half the perimeter and
+            // then the other side, each written with its result, as 30 : 2 = 15 and 15 − 6 = 9; or the perimeter less both
+            // sides given, halved, as (30 − 2 · 6) : 2 = 9. A rectangle worked with its sides the other way round gives
+            // the answer too: 15 − 6 = 9 answers 30 cm with a side of 9 cm (PR 121 review).
+            var drawn = facts.Visuals.Any(v => v.Type == QuestionForms.PerimeterSide
+                && v.Attributes.TryGetValue("a", out var va) && va == instance.A
+                && v.Attributes.TryGetValue("b", out var vb) && (vb == instance.B || va / 2 - vb == instance.B));
+            if (drawn)
+            {
+                return new DisclosureDecision(true, DisclosureSource.Visual);
+            }
+
+            var (around, given) = (instance.A, instance.B);
+            var halfAround = PerimeterSide.Half(around);
+            var otherSide = PerimeterSide.Answer(around, given);
+            var halfWritten = Written(facts, [Text($"{around}÷2"), Text($"{around}/2"), Text($"\\frac{{{around}}}{{2}}")], halfAround);
+            var otherWritten = Written(facts, [Text($"{halfAround}−{given}"), Text($"{halfAround}-{given}")], otherSide)
+                || Written(facts, [Text($"{halfAround}−{otherSide}"), Text($"{halfAround}-{otherSide}")], given);
+            string[] Halved(int side) =>
+            [
+                Text($"({around}−2·{side})÷2"), Text($"({around}-2·{side})÷2"), Text($"({around}−2·{side})/2"), Text($"({around}-2·{side})/2"),
+                Text($"({around}−{side}−{side})÷2"), Text($"({around}-{side}-{side})÷2"),
+                Text($"\\frac{{{around}−2·{side}}}{{2}}"), Text($"\\frac{{{around}-2·{side}}}{{2}}"),
+            ];
+            var bothWritten = Written(facts, Halved(given), otherSide) || Written(facts, Halved(otherSide), given);
+            return (halfWritten && otherWritten) || bothWritten
+                ? new DisclosureDecision(true, DisclosureSource.Expression)
+                : DisclosureDecision.No;
+        }
+
         if (instance.Form == QuestionForms.Discount && Discount.Supports(instance.A, instance.B))
         {
             // specs/039 FR-005: a visual of the same question, or the cut and then the new price, each written with its

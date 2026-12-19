@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../schemas/lesson.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "perimeter-side",
+  "version": 1,
+  "status": "draft",
+  "skills": [
+    "geometry.perimeter-side"
+  ],
+  "prerequisites": [
+    "geometry.perimeter"
+  ],
+  "relatedLessons": [
+    "perimeter"
+  ],
+  "practice": [
+    {
+      "definition": "geometry.perimeter-side.perimeter-side-small",
+      "version": 1
+    },
+    {
+      "definition": "geometry.perimeter-side.perimeter-side-medium",
+      "version": 1
+    },
+    {
+      "definition": "geometry.perimeter-side.perimeter-side-large",
+      "version": 1
+    }
+  ],
+  "visuals": [
+    "perimeter-side"
+  ],
+  "translations": {
+    "nb": "nb.md",
+    "en": "en.md"
+  }
+}

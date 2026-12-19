@@ -316,8 +316,9 @@ export function LessonPage({ id, api = practiceApi }: { id: string; api?: Practi
         case "place-value":
         case "triangle-area":
         case "discount":
+        case "perimeter-side":
           // specs/025, specs/026, specs/027: the greatest common factor and the least common multiple of a and b;
-          // specs/036: a triangle's base a and height b; specs/039: a price a cut by b %.
+          // specs/036: a triangle's base a and height b; specs/039: a price a cut by b %; specs/040: a perimeter a and a side b.
           return Number.isNaN(n("a")) || Number.isNaN(n("b")) ? <Placeholder key={key} lang={lang} /> : <StepVisual key={key} type={attributes.type} a={n("a")} b={n("b")} lang={lang} api={api} />;
         default:
           return <Placeholder key={key} lang={lang} />;

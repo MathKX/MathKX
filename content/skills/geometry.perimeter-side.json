@@ -1,0 +1,39 @@
+{
+  "$schema": "../../schemas/skill.schema.json",
+  "schemaVersion": "0.1",
+  "id": "geometry.perimeter-side",
+  "name": {
+    "nb": "Finn en side fra omkretsen",
+    "en": "A side from the perimeter"
+  },
+  "prerequisites": [
+    "geometry.perimeter",
+    "numbers.division"
+  ],
+  "ladder": [
+    {
+      "definition": "geometry.perimeter-side.perimeter-side-small",
+      "version": 1,
+      "description": {
+        "nb": "Sider fra 1 til 6 cm.",
+        "en": "Sides from 1 to 6 cm."
+      }
+    },
+    {
+      "definition": "geometry.perimeter-side.perimeter-side-medium",
+      "version": 1,
+      "description": {
+        "nb": "Sider fra 2 til 12 cm.",
+        "en": "Sides from 2 to 12 cm."
+      }
+    },
+    {
+      "definition": "geometry.perimeter-side.perimeter-side-large",
+      "version": 1,
+      "description": {
+        "nb": "Sider fra 5 til 25 cm.",
+        "en": "Sides from 5 to 25 cm."
+      }
+    }
+  ]
+}

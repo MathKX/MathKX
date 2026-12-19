@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../schemas/self-check.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "geometry.perimeter-side.check",
+  "version": 1,
+  "skill": "geometry.perimeter-side",
+  "title": {
+    "nb": "Finn en side fra omkretsen",
+    "en": "A side from the perimeter"
+  },
+  "scope": {
+    "nb": "Finn den andre siden i et rektangel når du vet omkretsen og den ene siden. Svaret er i cm.",
+    "en": "Find the other side of a rectangle when you know its perimeter and one side. The answer is in cm."
+  },
+  "questions": [
+    {
+      "definition": "geometry.perimeter-side.perimeter-side-small",
+      "version": 1,
+      "seed": "24"
+    },
+    {
+      "definition": "geometry.perimeter-side.perimeter-side-medium",
+      "version": 1,
+      "seed": "7"
+    },
+    {
+      "definition": "geometry.perimeter-side.perimeter-side-large",
+      "version": 1,
+      "seed": "543"
+    },
+    {
+      "definition": "geometry.perimeter-side.perimeter-side-large",
+      "version": 1,
+      "seed": "1470"
+    }
+  ]
+}

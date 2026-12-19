@@ -904,6 +904,23 @@
         "discount.minus",
         "discount.generic"
       ]
+    },
+    {
+      "name": "perimeter-side-answer",
+      "version": 1,
+      "form": "perimeter-side",
+      "artifact": {
+        "type": "integer",
+        "min": -1000000,
+        "max": 1000000
+      },
+      "emits": [
+        "side.oneSide",
+        "side.notHalved",
+        "side.half",
+        "side.given",
+        "side.generic"
+      ]
     }
   ]
 }

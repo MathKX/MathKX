@@ -25,6 +25,7 @@ import { TriangleAreaStep, type TriangleAreaState } from "./math/TriangleAreaFig
 import { RateStep, type RateState } from "./math/RateTable";
 import { RatioStep, type RatioState } from "./math/RatioBar";
 import { DiscountStep, type DiscountState } from "./math/DiscountBar";
+import { PerimeterSideStep, type PerimeterSideState } from "./math/PerimeterSideFigure";
 import { TimeLadderStep, stepValues, type TimeLadderState } from "./math/TimeLadder";
 import { RoundingLineStep, type RoundingLineState } from "./math/RoundingLine";
 import { NumberLineStep, type NumberLineState } from "./math/NumberLine";
@@ -65,6 +66,8 @@ export function StepPanel({ kind, instance, steps, currentIndex, lang, onNext }:
         <CuboidStep a={instance.a} b={instance.b} c={instance.c} state={visual as CuboidState} lang={lang} />
       ) : representation === "cuboid-faces" ? (
         <SurfaceStep a={instance.a} b={instance.b} c={instance.c} state={visual as SurfaceState} lang={lang} />
+      ) : representation === "perimeter-side-figure" ? (
+        <PerimeterSideStep a={instance.a} b={instance.b} state={visual as PerimeterSideState} lang={lang} />
       ) : representation === "discount-bar" ? (
         <DiscountStep a={instance.a} b={instance.b} state={visual as DiscountState} lang={lang} />
       ) : representation === "ratio-bar" ? (

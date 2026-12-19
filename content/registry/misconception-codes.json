@@ -1018,6 +1018,26 @@
     {
       "code": "discount.generic",
       "validator": "discount-answer"
+    },
+    {
+      "code": "side.oneSide",
+      "validator": "perimeter-side-answer"
+    },
+    {
+      "code": "side.notHalved",
+      "validator": "perimeter-side-answer"
+    },
+    {
+      "code": "side.half",
+      "validator": "perimeter-side-answer"
+    },
+    {
+      "code": "side.given",
+      "validator": "perimeter-side-answer"
+    },
+    {
+      "code": "side.generic",
+      "validator": "perimeter-side-answer"
     }
   ]
 }

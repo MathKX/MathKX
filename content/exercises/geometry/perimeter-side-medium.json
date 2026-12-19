@@ -1,0 +1,41 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "geometry.perimeter-side.perimeter-side-medium",
+  "version": 1,
+  "skill": "geometry.perimeter-side",
+  "source": "generated",
+  "validator": {
+    "name": "perimeter-side-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "perimeter-side",
+    "version": 1,
+    "parameters": {
+      "side": {
+        "min": 2,
+        "max": 12
+      },
+      "other": {
+        "min": 2,
+        "max": 12
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "perimeter-side-figure"
+    ],
+    "explanation": [
+      "perimeter-side-figure"
+    ]
+  },
+  "misconceptionCodes": [
+    "side.oneSide",
+    "side.notHalved",
+    "side.half",
+    "side.given",
+    "side.generic"
+  ]
+}
