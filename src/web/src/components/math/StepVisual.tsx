@@ -28,12 +28,13 @@ import { DiscountStep, type DiscountState } from "./DiscountBar";
 import { PerimeterSideStep, type PerimeterSideState } from "./PerimeterSideFigure";
 import { AreaSideStep, type AreaSideState } from "./AreaSideFigure";
 import { BoxHeightStep, type BoxHeightState } from "./BoxHeightFigure";
+import { MeanMissingStep, type MeanMissingState } from "./MeanMissingFigure";
 import { TimeLadderStep, stepValues, type TimeLadderState } from "./TimeLadder";
 import { RoundingLineStep, type RoundingLineState } from "./RoundingLine";
 import { NumberLineStep, type NumberLineState } from "./NumberLine";
 import { MakeTen, type MakeTenState } from "./MakeTen";
 
-export type StepVisualType = "make-ten" | "groups" | "number-line-sum" | "number-line-difference" | "equal-fraction" | "fraction-sum" | "fraction-difference" | "fraction-of" | "fraction-percent" | "percent-of" | "grid-perimeter" | "side-perimeter" | "grid-area" | "side-area" | "l-area" | "l-perimeter" | "square-number" | "power" | "square-root" | "hypotenuse" | "leg" | "groups-of" | "times" | "quotient" | "signed-product" | "signed-quotient" | "unlike-fraction-sum" | "unlike-fraction-difference" | "signed-equation" | "plus-times" | "minus-times" | "brackets-times" | "common-factor" | "common-multiple" | "round" | "place-value" | "length-unit" | "time-unit" | "volume-unit" | "mass-unit" | "missing-angle" | "mean" | "cuboid-volume" | "cuboid-surface" | "triangle-area" | "unit-rate" | "ratio-share" | "discount" | "perimeter-side" | "area-side" | "box-height";
+export type StepVisualType = "make-ten" | "groups" | "number-line-sum" | "number-line-difference" | "equal-fraction" | "fraction-sum" | "fraction-difference" | "fraction-of" | "fraction-percent" | "percent-of" | "grid-perimeter" | "side-perimeter" | "grid-area" | "side-area" | "l-area" | "l-perimeter" | "square-number" | "power" | "square-root" | "hypotenuse" | "leg" | "groups-of" | "times" | "quotient" | "signed-product" | "signed-quotient" | "unlike-fraction-sum" | "unlike-fraction-difference" | "signed-equation" | "plus-times" | "minus-times" | "brackets-times" | "common-factor" | "common-multiple" | "round" | "place-value" | "length-unit" | "time-unit" | "volume-unit" | "mass-unit" | "missing-angle" | "mean" | "cuboid-volume" | "cuboid-surface" | "triangle-area" | "unit-rate" | "ratio-share" | "discount" | "perimeter-side" | "area-side" | "box-height" | "mean-missing";
 
 export function StepVisual({ type, a, b, c, d, lang, api }: { type: StepVisualType; a: number; b: number; c?: number; d?: number; lang: Lang; api: PracticeApi }) {
   const [model, setModel] = useState<VisualStepsDto | null>(null);
@@ -77,6 +78,8 @@ export function StepVisual({ type, a, b, c, d, lang, api }: { type: StepVisualTy
         <TimeLadderStep a={a} b={b} c={c} state={visual as TimeLadderState} lang={lang} />
       ) : step.representation === "angle-figure" ? (
         <AngleStep a={a} b={b} c={c} state={visual as AngleState} lang={lang} />
+      ) : step.representation === "mean-missing-bars" ? (
+        <MeanMissingStep a={a} b={b} c={c} state={visual as MeanMissingState} lang={lang} />
       ) : step.representation === "mean-bars" ? (
         <MeanStep a={a} b={b} c={c} state={visual as MeanState} lang={lang} />
       ) : step.representation === "cuboid-layers" ? (

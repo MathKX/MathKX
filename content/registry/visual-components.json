@@ -1351,6 +1351,31 @@
       },
       "representation": "box-height-layers",
       "form": "box-height"
+    },
+    {
+      "type": "mean-missing",
+      "attributes": {
+        "a": {
+          "type": "integer",
+          "min": 1,
+          "max": 100,
+          "required": true
+        },
+        "b": {
+          "type": "integer",
+          "min": 1,
+          "max": 100,
+          "required": true
+        },
+        "c": {
+          "type": "integer",
+          "min": 1,
+          "max": 100,
+          "required": true
+        }
+      },
+      "representation": "mean-missing-bars",
+      "form": "mean-missing"
     }
   ]
 }

@@ -244,6 +244,37 @@ public static partial class LessonDisclosure
             return shown ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No;
         }
 
+        if (instance.Form == QuestionForms.MeanMissing && instance.C is int givenSecond && MeanMissing.Supports(instance.A, instance.B, givenSecond))
+        {
+            // specs/043 FR-005: a mean-missing or mean visual of the same three numbers, in any order, whichever of them it
+            // leaves out (PR 124 review); or the total less the two given, written with its result, as 18 − 3 − 5 = 10,
+            // 18 − 8 = 10, or 18 − (3 + 5) = 10, the total written as 18 or 3 · 6.
+            var (missingMean, givenFirst) = (instance.A, instance.B);
+            var missingTotal = MeanMissing.Total(missingMean);
+            var missingKnown = MeanMissing.Known(givenFirst, givenSecond);
+            var missingThird = MeanMissing.Answer(missingMean, givenFirst, givenSecond);
+            int[] all = [.. new[] { givenFirst, givenSecond, missingThird }.Order()];
+            var shown = facts.Visuals.Any(v =>
+                v.Attributes.TryGetValue("a", out var va) && v.Attributes.TryGetValue("b", out var vb) && v.Attributes.TryGetValue("c", out var vc)
+                && (v.Type == QuestionForms.MeanMissing ? MeanMissing.Supports(va, vb, vc) && new[] { vb, vc, MeanMissing.Answer(va, vb, vc) }.Order().SequenceEqual(all)
+                    : v.Type == QuestionForms.Mean && Mean.Supports(va, vb, vc) && new[] { va, vb, vc }.Order().SequenceEqual(all)));
+            if (shown)
+            {
+                return new DisclosureDecision(true, DisclosureSource.Visual);
+            }
+
+            string[] less =
+            [
+                Text($"{missingTotal}-{givenFirst}-{givenSecond}"), Text($"{missingTotal}-{givenSecond}-{givenFirst}"),
+                Text($"{missingTotal}-{missingKnown}"), Text($"{missingTotal}-({givenFirst}+{givenSecond})"), Text($"{missingTotal}-({givenSecond}+{givenFirst})"),
+                Text($"3·{missingMean}-{givenFirst}-{givenSecond}"), Text($"3·{missingMean}-{givenSecond}-{givenFirst}"), Text($"3·{missingMean}-{missingKnown}"),
+                Text($"3·{missingMean}-({givenFirst}+{givenSecond})"), Text($"3·{missingMean}-({givenSecond}+{givenFirst})"),
+            ];
+            return Written(facts, less, missingThird)
+                ? new DisclosureDecision(true, DisclosureSource.Expression)
+                : DisclosureDecision.No;
+        }
+
         if (instance.Form == QuestionForms.MissingAngle && instance.C is int figure && Angles.Supports(instance.A, instance.B, figure))
         {
             // specs/032 FR-005: a visual of the same figure with the same angles, whichever of them it asks for.

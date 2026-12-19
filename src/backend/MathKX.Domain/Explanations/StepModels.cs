@@ -242,6 +242,9 @@ public static class StepModels
         "explain.height.start",
         "explain.height.base",
         "explain.height.solved",
+        "explain.missing.start",
+        "explain.missing.total",
+        "explain.missing.solved",
         "explain.width.start",
         "explain.width.row",
         "explain.width.solved",
@@ -258,7 +261,7 @@ public static class StepModels
     ];
 
     /// <summary>The representations that read a third number without a fourth: one of them alone would explain another question.</summary>
-    private static readonly HashSet<string> ReadThird = new(StringComparer.Ordinal) { "balance-two-step", "fraction-cut", "fraction-parts", "part-bar", "inverse-steps", "order-steps", "place-table", "unit-ladder", "time-ladder", "volume-ladder", "mass-ladder", "angle-figure", "mean-bars", "cuboid-layers", "cuboid-faces", "rate-table", "ratio-bar", "box-height-layers" };
+    private static readonly HashSet<string> ReadThird = new(StringComparer.Ordinal) { "balance-two-step", "fraction-cut", "fraction-parts", "part-bar", "inverse-steps", "order-steps", "place-table", "unit-ladder", "time-ladder", "volume-ladder", "mass-ladder", "angle-figure", "mean-bars", "cuboid-layers", "cuboid-faces", "rate-table", "ratio-bar", "box-height-layers", "mean-missing-bars" };
 
     public static bool TryParseKind(string? text, out StepKind kind)
     {
@@ -354,6 +357,7 @@ public static class StepModels
             ("cuboid-layers", _) when form == QuestionForms.CuboidVolume && c is int high && Cuboid.Supports(a, b, high) => CuboidLayers(a, b, high),
             ("cuboid-faces", _) when form == QuestionForms.CuboidSurface && c is int tall && CuboidSurface.Supports(a, b, tall) => CuboidFaces(a, b, tall),
             ("box-height-layers", _) when form == QuestionForms.BoxHeight && c is int wide && BoxHeight.Supports(a, b, wide) => BoxHeightLayers(a, b, wide),
+            ("mean-missing-bars", _) when form == QuestionForms.MeanMissing && c is int other && MeanMissing.Supports(a, b, other) => MeanMissingBars(a, b, other),
             ("area-side-grid", _) when form == QuestionForms.AreaSide && AreaSide.Supports(a, b) => AreaSideGrid(a, b),
             ("perimeter-side-figure", _) when form == QuestionForms.PerimeterSide && PerimeterSide.Supports(a, b) => PerimeterSideFigure(a, b),
             ("discount-bar", _) when form == QuestionForms.Discount && Discount.Supports(a, b) => DiscountBar(a, b),
@@ -484,6 +488,25 @@ public static class StepModels
             new(false, V(("values", values)), new StepText("explain.meanBars.start", V())),
             new(false, V(("values", values), ("sum", sum)), new StepText("explain.meanBars.sum", V(("a", a), ("b", b), ("c", c), ("s", sum)))),
             new(true, V(("values", values), ("sum", sum), ("x", x)), new StepText("explain.meanBars.solved", V(("s", sum), ("x", x)))),
+        ];
+    }
+
+    /// <summary>
+    /// The missing number from the mean (specs/043 FR-003): the two bars given, <c>values</c>, and the mean, <c>mean</c>,
+    /// with the third bar unknown; then the sum of all three, <c>together</c>, and of the two given, <c>known</c>; then, on
+    /// the last step only, the third number, <c>x</c>. The app draws the bars from these and computes nothing.
+    /// </summary>
+    private static List<Raw> MeanMissingBars(int a, int b, int c)
+    {
+        int[] values = [b, c];
+        var total = MeanMissing.Total(a);
+        var known = MeanMissing.Known(b, c);
+        var x = MeanMissing.Answer(a, b, c);
+        return
+        [
+            new(false, V(("values", values), ("mean", a)), new StepText("explain.missing.start", V(("a", a), ("b", b), ("c", c)))),
+            new(false, V(("values", values), ("mean", a), ("together", total), ("known", known)), new StepText("explain.missing.total", V(("a", a), ("t", total), ("b", b), ("c", c), ("k", known)))),
+            new(true, V(("values", values), ("mean", a), ("together", total), ("known", known), ("x", x)), new StepText("explain.missing.solved", V(("t", total), ("k", known), ("x", x)))),
         ];
     }
 

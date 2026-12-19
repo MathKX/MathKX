@@ -28,6 +28,7 @@ import { DiscountStep, type DiscountState } from "./math/DiscountBar";
 import { PerimeterSideStep, type PerimeterSideState } from "./math/PerimeterSideFigure";
 import { AreaSideStep, type AreaSideState } from "./math/AreaSideFigure";
 import { BoxHeightStep, type BoxHeightState } from "./math/BoxHeightFigure";
+import { MeanMissingStep, type MeanMissingState } from "./math/MeanMissingFigure";
 import { TimeLadderStep, stepValues, type TimeLadderState } from "./math/TimeLadder";
 import { RoundingLineStep, type RoundingLineState } from "./math/RoundingLine";
 import { NumberLineStep, type NumberLineState } from "./math/NumberLine";
@@ -62,6 +63,8 @@ export function StepPanel({ kind, instance, steps, currentIndex, lang, onNext }:
         <TimeLadderStep a={instance.a} b={instance.b} c={instance.c} state={visual as TimeLadderState} lang={lang} />
       ) : representation === "angle-figure" ? (
         <AngleStep a={instance.a} b={instance.b} c={instance.c} state={visual as AngleState} lang={lang} />
+      ) : representation === "mean-missing-bars" ? (
+        <MeanMissingStep a={instance.a} b={instance.b} c={instance.c} state={visual as MeanMissingState} lang={lang} />
       ) : representation === "mean-bars" ? (
         <MeanStep a={instance.a} b={instance.b} c={instance.c} state={visual as MeanState} lang={lang} />
       ) : representation === "cuboid-layers" ? (

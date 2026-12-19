@@ -1291,6 +1291,61 @@ RELATIONS["box-height"] = {
   },
 };
 
+/**
+ * specs/043: the missing number from the mean. Three whole numbers from 1 to 100 have the mean a; b and c are two of them,
+ * and the third, 3 · a − b − c, differs from a, b, c, and b + c. The generator's numbers are multiples of its step, and
+ * the first given is never more than the second.
+ */
+const MEAN_MISSING = { max: 100, pool: 4500 };
+const meanMissingSupports = (a, b, c) => {
+  if (![a, b, c].every((n) => Number.isInteger(n) && n >= 1 && n <= MEAN_MISSING.max)) return false;
+  const x = 3 * a - b - c;
+  return x >= 1 && x <= MEAN_MISSING.max && x !== a && x !== b && x !== c && x !== b + c;
+};
+const meanMissingPool = ({ step = [1, 100], first = [1, MEAN_MISSING.max], second = [1, MEAN_MISSING.max], missing = [1, MEAN_MISSING.max] }) => {
+  const seen = new Set();
+  const multiples = ([lo, hi], s) => {
+    const out = [];
+    for (let n = Math.ceil(Math.max(lo, 1) / s) * s; n <= Math.min(hi, MEAN_MISSING.max); n += s) out.push(n);
+    return out;
+  };
+  for (let s = Math.max(step[0], 1); s <= Math.min(step[1], 100); s++)
+    for (const b of multiples(first, s))
+      for (const c of multiples(second, s)) {
+        if (b > c) continue;
+        for (const x of multiples(missing, s)) {
+          if ((b + c + x) % 3 !== 0) continue;
+          const a = (b + c + x) / 3;
+          if (meanMissingSupports(a, b, c)) seen.add(`${a} ${b} ${c}`);
+          if (seen.size > MEAN_MISSING.pool) return seen.size;
+        }
+      }
+  return seen.size;
+};
+RELATIONS["mean-missing"] = {
+  derive({ a, b, c }) {
+    const x = 3 * a - b - c;
+    return { step: [1, 1], first: [b, b], second: [c, c], missing: [x, x] };
+  },
+  feasible(box) {
+    const size = meanMissingPool(box);
+    return size > 0 && size <= MEAN_MISSING.pool;
+  },
+  infeasible(box) {
+    const names = ["step", "first", "second", "missing"];
+    const size = meanMissingPool(box);
+    if (size > MEAN_MISSING.pool) return `${signedBounds(box, names)} give more than the ${MEAN_MISSING.pool} questions on the missing number from the mean the service's seeds cover; narrow first, second, or missing, or raise step`;
+    return `no ${signedBounds(box, names)} give two numbers and a third, multiples of step from 1 to 100, with a whole mean, the third unlike the mean, the two given, and their sum`;
+  },
+  // A visual and a fixed question both give the mean and the two numbers.
+  unsolvable({ a, b, c }) {
+    const missing = integers("a question on the missing number from the mean", { a, b, c });
+    if (missing) return missing;
+    if (meanMissingSupports(a, b, c)) return undefined;
+    return `a question on the missing number from the mean needs a mean a and two numbers b and c from 1 to 100 that leave a third from 1 to 100, unlike a, b, c, and b + c, but a is ${a}, b is ${b}, and c is ${c}`;
+  },
+};
+
 export const FORM_LIMITS = {
   "grid-perimeter": { width: [1, 10], height: [1, 10] },
   "grid-area": { width: [1, 10], height: [1, 10] },
@@ -1344,6 +1399,7 @@ export const FORM_LIMITS = {
   "perimeter-side": { side: [1, PERIMETER_SIDE.side], other: [1, PERIMETER_SIDE.side] },
   "area-side": { side: [1, AREA_SIDE.side], other: [1, AREA_SIDE.side] },
   "box-height": { length: [1, BOX_HEIGHT.side], width: [1, BOX_HEIGHT.side], height: [2, BOX_HEIGHT.side] },
+  "mean-missing": { step: [1, 100], first: [1, MEAN_MISSING.max], second: [1, MEAN_MISSING.max], missing: [1, MEAN_MISSING.max] },
   // specs/022: every bar has 2 to 12 parts.
   "unlike-fraction-sum": { first: PARTS, second: PARTS },
   "unlike-fraction-difference": { first: PARTS, second: PARTS },
@@ -1410,6 +1466,7 @@ export const FORM_RELATIONS = {
   "perimeter-side": "perimeter-side",
   "area-side": "area-side",
   "box-height": "box-height",
+  "mean-missing": "mean-missing",
   "unlike-fraction-sum": "unlike-fraction-sum",
   "unlike-fraction-difference": "unlike-fraction-difference",
 };

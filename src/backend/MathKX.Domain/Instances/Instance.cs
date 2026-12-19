@@ -105,6 +105,8 @@ public sealed record Instance(
         QuestionForms.AreaSide => string.Create(CultureInfo.InvariantCulture, $"width({A}, {B})"),
         // specs/042: a box with volume A and a bottom B by C; its height.
         QuestionForms.BoxHeight => string.Create(CultureInfo.InvariantCulture, $"height({A}, {B}, {C})"),
+        // specs/043: three numbers with the mean A, two of them B and C; the third.
+        QuestionForms.MeanMissing => string.Create(CultureInfo.InvariantCulture, $"mean({B}, {C}, ?) = {A}"),
         // specs/033: the mean of A, B, and C.
         QuestionForms.Mean => string.Create(CultureInfo.InvariantCulture, $"mean({A}, {B}, {C})"),
         // specs/032: the angles A and B of the figure C, a line, a triangle, or a point.

@@ -330,7 +330,14 @@
     "height.oneSide",
     "height.minus",
     "height.given",
-    "height.generic"
+    "height.generic",
+    "missing.correct",
+    "missing.total",
+    "missing.known",
+    "missing.mean",
+    "missing.pair",
+    "missing.given",
+    "missing.generic"
   ],
   "status": [
     "correct",
@@ -569,6 +576,9 @@
     "explain.height.start",
     "explain.height.base",
     "explain.height.solved",
+    "explain.missing.start",
+    "explain.missing.total",
+    "explain.missing.solved",
     "explain.width.start",
     "explain.width.row",
     "explain.width.solved",
