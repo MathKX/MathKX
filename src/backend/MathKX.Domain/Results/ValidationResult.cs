@@ -196,6 +196,9 @@ public static class FeedbackCodes
     /// <summary>specs/037: going through one.</summary>
     public static readonly IReadOnlyList<string> RateMisconceptions = ["rate.unit", "rate.times", "rate.added", "rate.generic"];
 
+    /// <summary>specs/038: sharing in a ratio.</summary>
+    public static readonly IReadOnlyList<string> RatioMisconceptions = ["ratio.other", "ratio.part", "ratio.half", "ratio.generic"];
+
     /// <summary>specs/033: the mean.</summary>
     public static readonly IReadOnlyList<string> MeanMisconceptions = ["mean.sum", "mean.half", "mean.middle", "mean.range", "mean.generic"];
 

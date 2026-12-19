@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../schemas/self-check.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.ratio.check",
+  "version": 1,
+  "skill": "numbers.ratio",
+  "title": {
+    "nb": "Dele i et forhold",
+    "en": "Sharing in a ratio"
+  },
+  "scope": {
+    "nb": "Finn hvor mye den første får når et beløp deles i et forhold. Svaret er i kroner.",
+    "en": "Find what the first person gets when an amount is shared in a ratio. The answer is in kroner."
+  },
+  "questions": [
+    {
+      "definition": "numbers.ratio.ratio-small",
+      "version": 1,
+      "seed": "92"
+    },
+    {
+      "definition": "numbers.ratio.ratio-medium",
+      "version": 1,
+      "seed": "1321"
+    },
+    {
+      "definition": "numbers.ratio.ratio-large",
+      "version": 1,
+      "seed": "552"
+    },
+    {
+      "definition": "numbers.ratio.ratio-large",
+      "version": 1,
+      "seed": "583"
+    }
+  ]
+}

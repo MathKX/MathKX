@@ -1141,6 +1141,35 @@ RELATIONS["unit-rate"] = {
   },
 };
 
+/**
+ * specs/038: sharing in a ratio. c kr shared in the ratio a : b, with a and b different, from 1 to 7, and with no
+ * common factor, and one part, c : (a + b), a whole number of kroner from 1 to 50.
+ */
+const RATIO = { share: 7, part: 50 };
+const ratioSupports = (a, b, c) =>
+  a >= 1 && a <= RATIO.share && b >= 1 && b <= RATIO.share && a !== b && gcd(a, b) === 1 && c >= a + b && c % (a + b) === 0 && c / (a + b) <= RATIO.part;
+RELATIONS["ratio-share"] = {
+  derive({ a, b, c }) {
+    const parts = a + b;
+    return { first: [a, a], second: [b, b], ...(Number.isInteger(parts) && parts !== 0 && c % parts === 0 ? { part: [c / parts, c / parts] } : {}) };
+  },
+  feasible({ first = [1, RATIO.share], second = [1, RATIO.share], part = [1, RATIO.part] }) {
+    for (let a = Math.max(first[0], 1); a <= Math.min(first[1], RATIO.share); a++)
+      for (let b = Math.max(second[0], 1); b <= Math.min(second[1], RATIO.share); b++)
+        for (let p = Math.max(part[0], 1); p <= Math.min(part[1], RATIO.part); p++) if (ratioSupports(a, b, (a + b) * p)) return true;
+    return false;
+  },
+  infeasible(box) {
+    return `no ${signedBounds(box, ["first", "second", "part"])} give a ratio of two different numbers from 1 to 7 with no common factor and a whole part from 1 to 50 kr`;
+  },
+  unsolvable({ a, b, c }) {
+    const missing = integers("a question on sharing in a ratio", { a, b, c });
+    if (missing) return missing;
+    if (ratioSupports(a, b, c)) return undefined;
+    return `a question on sharing in a ratio needs different numbers a and b from 1 to 7 with no common factor and a whole c that a + b divides into 1 to 50 kr a part, but a is ${a}, b is ${b}, and c is ${c}`;
+  },
+};
+
 export const FORM_LIMITS = {
   "grid-perimeter": { width: [1, 10], height: [1, 10] },
   "grid-area": { width: [1, 10], height: [1, 10] },
@@ -1189,6 +1218,7 @@ export const FORM_LIMITS = {
   "cuboid-surface": { length: [1, CUBOID_MAX], width: [1, CUBOID_MAX], height: [1, CUBOID_MAX] },
   "triangle-area": { base: [2, TRIANGLE_BASE], height: [2, TRIANGLE_HEIGHT] },
   "unit-rate": { count: [2, RATE.count], price: [1, RATE.price], asked: [2, RATE.asked] },
+  "ratio-share": { first: [1, RATIO.share], second: [1, RATIO.share], part: [1, RATIO.part] },
   // specs/022: every bar has 2 to 12 parts.
   "unlike-fraction-sum": { first: PARTS, second: PARTS },
   "unlike-fraction-difference": { first: PARTS, second: PARTS },
@@ -1250,6 +1280,7 @@ export const FORM_RELATIONS = {
   "cuboid-surface": "cuboid-surface",
   "triangle-area": "triangle-area",
   "unit-rate": "unit-rate",
+  "ratio-share": "ratio-share",
   "unlike-fraction-sum": "unlike-fraction-sum",
   "unlike-fraction-difference": "unlike-fraction-difference",
 };

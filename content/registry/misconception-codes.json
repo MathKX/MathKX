@@ -986,6 +986,22 @@
     {
       "code": "rate.generic",
       "validator": "unit-rate-answer"
+    },
+    {
+      "code": "ratio.other",
+      "validator": "ratio-share-answer"
+    },
+    {
+      "code": "ratio.part",
+      "validator": "ratio-share-answer"
+    },
+    {
+      "code": "ratio.half",
+      "validator": "ratio-share-answer"
+    },
+    {
+      "code": "ratio.generic",
+      "validator": "ratio-share-answer"
     }
   ]
 }

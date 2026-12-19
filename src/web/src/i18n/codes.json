@@ -302,7 +302,12 @@
     "rate.unit",
     "rate.times",
     "rate.added",
-    "rate.generic"
+    "rate.generic",
+    "ratio.correct",
+    "ratio.other",
+    "ratio.part",
+    "ratio.half",
+    "ratio.generic"
   ],
   "status": [
     "correct",
@@ -527,6 +532,10 @@
     "explain.rate.start",
     "explain.rate.one",
     "explain.rate.solved",
+    "explain.ratio.start",
+    "explain.ratio.part",
+    "explain.ratio.solved",
+    "explain.ratio.single",
     "explain.timeLadder.find",
     "explain.timeLadder.down",
     "explain.timeLadder.up",

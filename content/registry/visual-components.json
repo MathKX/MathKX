@@ -1244,6 +1244,31 @@
       },
       "representation": "rate-table",
       "form": "unit-rate"
+    },
+    {
+      "type": "ratio-share",
+      "attributes": {
+        "a": {
+          "type": "integer",
+          "min": 1,
+          "max": 7,
+          "required": true
+        },
+        "b": {
+          "type": "integer",
+          "min": 1,
+          "max": 7,
+          "required": true
+        },
+        "c": {
+          "type": "integer",
+          "min": 3,
+          "max": 650,
+          "required": true
+        }
+      },
+      "representation": "ratio-bar",
+      "form": "ratio-share"
     }
   ]
 }

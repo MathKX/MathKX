@@ -1,0 +1,38 @@
+{
+  "$schema": "../../../schemas/lesson.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "ratio",
+  "version": 1,
+  "status": "draft",
+  "skills": [
+    "numbers.ratio"
+  ],
+  "prerequisites": [
+    "numbers.multiplication-tables",
+    "numbers.division"
+  ],
+  "relatedLessons": [
+    "unit-rate"
+  ],
+  "practice": [
+    {
+      "definition": "numbers.ratio.ratio-small",
+      "version": 1
+    },
+    {
+      "definition": "numbers.ratio.ratio-medium",
+      "version": 1
+    },
+    {
+      "definition": "numbers.ratio.ratio-large",
+      "version": 1
+    }
+  ],
+  "visuals": [
+    "ratio-share"
+  ],
+  "translations": {
+    "nb": "nb.md",
+    "en": "en.md"
+  }
+}

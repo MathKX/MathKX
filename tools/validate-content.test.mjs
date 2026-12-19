@@ -2345,3 +2345,36 @@ test("rejects questions on going through one that are not such questions", async
     expectFailure(f.run(), pattern);
   }
 });
+
+async function addRatio(f, file, mutate = (d) => d) {
+  const skill = "numbers.ratio";
+  await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Forhold.", en: "Ratio." } }] });
+  await f.definition(file, mutate(await json(`content/exercises/numbers/${file}.json`)));
+}
+
+test("accepts each family of sharing in a ratio, generated and fixed", async (t) => {
+  const cases = [
+    ["ratio-small", (d) => d],
+    ["ratio-medium", (d) => d],
+    ["ratio-large", (d) => d],
+    ["ratio-small", fixedAs({ a: 2, b: 3, c: 30 }, 12)],
+  ];
+  for (const [file, mutate] of cases) {
+    const f = await fixture(t);
+    await addRatio(f, file, mutate);
+    expectPass(f.run());
+  }
+});
+
+test("rejects questions on sharing in a ratio that are not such questions", async (t) => {
+  const cases = [
+    ["ratio-small", fixedAs({ a: 2, b: 4, c: 30 }, 10), /a question on sharing in a ratio needs .* but a is 2, b is 4, and c is 30/], // not in its simplest form
+    ["ratio-small", fixedAs({ a: 2, b: 3, c: 31 }, 12), /but a is 2, b is 3, and c is 31/], // no whole part
+    ["ratio-small", withParameters({ first: { min: 2, max: 2 }, second: { min: 2, max: 2 }, part: { min: 1, max: 5 } }), /no .* give a ratio of two different numbers/],
+  ];
+  for (const [file, mutate, pattern] of cases) {
+    const f = await fixture(t);
+    await addRatio(f, file, mutate);
+    expectFailure(f.run(), pattern);
+  }
+});

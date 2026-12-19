@@ -174,3 +174,8 @@ curl -fsS "http://127.0.0.1:$port/api/visuals/triangle-area?a=6&b=4" | grep -q '
 curl -fsS "http://127.0.0.1:$port/api/lessons/unit-rate" | grep -q '"id":"unit-rate"' || { echo "the unit rate lesson did not resolve"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/instances/numbers.unit-rate.rate-large/1/1207/answer" | grep -q '"value":75' || { echo "the unit rate practice did not answer 75"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/visuals/unit-rate?a=3&b=12&c=5" | grep -q '"x":20' || { echo "the unit rate working did not resolve"; exit 1; }
+
+# specs/038: and the lesson on sharing in a ratio.
+curl -fsS "http://127.0.0.1:$port/api/lessons/ratio" | grep -q '"id":"ratio"' || { echo "the ratio lesson did not resolve"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/instances/numbers.ratio.ratio-large/1/583/answer" | grep -q '"value":100' || { echo "the ratio practice did not answer 100"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/visuals/ratio-share?a=2&b=3&c=30" | grep -q '"x":12' || { echo "the ratio working did not resolve"; exit 1; }

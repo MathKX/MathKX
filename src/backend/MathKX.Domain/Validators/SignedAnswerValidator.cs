@@ -129,6 +129,10 @@ public sealed class SignedAnswerValidator : IAnswerValidator
     public static SignedAnswerValidator UnitRate() => new(QuestionForms.UnitRate, "rate", q => q.C is int c && Explanations.UnitRate.Supports(q.A, q.B, c) ? Explanations.UnitRate.Answer(q.A, q.B, c) : null, (q, v, _) =>
         Explanations.UnitRate.Slip(q.A, q.B, q.C!.Value, v), Kroner);
 
+    /// <summary>Sharing in a ratio (specs/038): <c>ratio-share-answer@1</c>, with the codes <c>ratio.other</c>, <c>ratio.part</c>, <c>ratio.half</c>, and <c>ratio.generic</c>.</summary>
+    public static SignedAnswerValidator RatioShare() => new(QuestionForms.RatioShare, "ratio", q => q.C is int c && Explanations.RatioShare.Supports(q.A, q.B, c) ? Explanations.RatioShare.Answer(q.A, q.B, c) : null, (q, v, _) =>
+        Explanations.RatioShare.Slip(q.A, q.B, q.C!.Value, v), Kroner);
+
     public static SignedAnswerValidator CuboidSurface() => new(QuestionForms.CuboidSurface, "surface", q => q.C is int c && Explanations.CuboidSurface.Supports(q.A, q.B, c) ? Explanations.CuboidSurface.Answer(q.A, q.B, c) : null, (q, v, _) =>
         Explanations.CuboidSurface.Slip(q.A, q.B, q.C!.Value, v), ShapeAnswerValidator.SquareCentimetres);
 

@@ -872,6 +872,22 @@
         "rate.added",
         "rate.generic"
       ]
+    },
+    {
+      "name": "ratio-share-answer",
+      "version": 1,
+      "form": "ratio-share",
+      "artifact": {
+        "type": "integer",
+        "min": -1000000,
+        "max": 1000000
+      },
+      "emits": [
+        "ratio.other",
+        "ratio.part",
+        "ratio.half",
+        "ratio.generic"
+      ]
     }
   ]
 }
