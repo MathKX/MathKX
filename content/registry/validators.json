@@ -921,6 +921,23 @@
         "side.given",
         "side.generic"
       ]
+    },
+    {
+      "name": "area-side-answer",
+      "version": 1,
+      "form": "area-side",
+      "artifact": {
+        "type": "integer",
+        "min": -1000000,
+        "max": 1000000
+      },
+      "emits": [
+        "width.minus",
+        "width.perimeter",
+        "width.times",
+        "width.given",
+        "width.generic"
+      ]
     }
   ]
 }

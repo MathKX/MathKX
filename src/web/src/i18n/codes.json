@@ -318,7 +318,13 @@
     "side.notHalved",
     "side.half",
     "side.given",
-    "side.generic"
+    "side.generic",
+    "width.correct",
+    "width.minus",
+    "width.perimeter",
+    "width.times",
+    "width.given",
+    "width.generic"
   ],
   "status": [
     "correct",
@@ -554,6 +560,9 @@
     "explain.side.start",
     "explain.side.half",
     "explain.side.solved",
+    "explain.width.start",
+    "explain.width.row",
+    "explain.width.solved",
     "explain.timeLadder.find",
     "explain.timeLadder.down",
     "explain.timeLadder.up",

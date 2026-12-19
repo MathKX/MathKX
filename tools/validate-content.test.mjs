@@ -2444,3 +2444,36 @@ test("rejects questions on a side from the perimeter that are not such questions
     expectFailure(f.run(), pattern);
   }
 });
+
+async function addAreaSide(f, file, mutate = (d) => d) {
+  const skill = "geometry.area-side";
+  await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Rektangler.", en: "Rectangles." } }] });
+  await f.definition(file, mutate(await json(`content/exercises/geometry/${file}.json`)));
+}
+
+test("accepts each family of a side from the area, generated and fixed", async (t) => {
+  const cases = [
+    ["area-side-small", (d) => d],
+    ["area-side-medium", (d) => d],
+    ["area-side-large", (d) => d],
+    ["area-side-small", fixedAs({ a: 15, b: 3 }, 5)],
+  ];
+  for (const [file, mutate] of cases) {
+    const f = await fixture(t);
+    await addAreaSide(f, file, mutate);
+    expectPass(f.run());
+  }
+});
+
+test("rejects questions on a side from the area that are not such questions", async (t) => {
+  const cases = [
+    ["area-side-small", fixedAs({ a: 36, b: 6 }, 6), /a question on a side from the area needs .* but a is 36 and b is 6/], // a square
+    ["area-side-small", fixedAs({ a: 25, b: 6 }, 4), /but a is 25 and b is 6/], // not a whole side
+    ["area-side-small", withParameters({ side: { min: 4, max: 4 }, other: { min: 4, max: 4 } }), /no .* give a rectangle with two different sides/],
+  ];
+  for (const [file, mutate, pattern] of cases) {
+    const f = await fixture(t);
+    await addAreaSide(f, file, mutate);
+    expectFailure(f.run(), pattern);
+  }
+});

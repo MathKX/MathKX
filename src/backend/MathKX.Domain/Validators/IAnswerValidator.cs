@@ -178,6 +178,9 @@ public static class QuestionForms
     /// <summary>A rectangle with a perimeter of <c>a</c> cm and one side of <c>b</c> cm; how long is the other side (specs/040)? The answer is <c>a : 2 − b</c> cm.</summary>
     public const string PerimeterSide = "perimeter-side";
 
+    /// <summary>A rectangle with an area of <c>a</c> cm² and one side of <c>b</c> cm; how long is the other side (specs/041)? The answer is <c>a : b</c> cm.</summary>
+    public const string AreaSide = "area-side";
+
     /// <summary><c>a/b − c/d</c> with <c>b ≠ d</c>: the answer is the difference, above 0 (specs/022).</summary>
     public const string UnlikeFractionDifference = "unlike-fraction-difference";
 
@@ -287,6 +290,7 @@ public sealed class ValidatorRegistry
         registry.Register(SignedAnswerValidator.RatioShare());
         registry.Register(SignedAnswerValidator.Discount());
         registry.Register(SignedAnswerValidator.PerimeterSide());
+        registry.Register(SignedAnswerValidator.AreaSide());
         return registry;
     }
 

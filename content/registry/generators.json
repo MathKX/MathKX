@@ -1198,6 +1198,27 @@
         "a",
         "b"
       ]
+    },
+    {
+      "name": "area-side",
+      "version": 1,
+      "relation": "area-side",
+      "parameters": {
+        "side": {
+          "quantity": "side",
+          "min": 1,
+          "max": 12
+        },
+        "other": {
+          "quantity": "other",
+          "min": 1,
+          "max": 12
+        }
+      },
+      "produces": [
+        "a",
+        "b"
+      ]
     }
   ]
 }
