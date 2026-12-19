@@ -293,7 +293,11 @@
     "surface.volume",
     "surface.face",
     "surface.pair",
-    "surface.generic"
+    "surface.generic",
+    "triangle.correct",
+    "triangle.whole",
+    "triangle.sum",
+    "triangle.generic"
   ],
   "status": [
     "correct",
@@ -511,6 +515,10 @@
     "explain.surface.front",
     "explain.surface.side",
     "explain.surface.solved",
+    "explain.triangle.start",
+    "explain.triangle.rectangle",
+    "explain.triangle.halves",
+    "explain.triangle.solved",
     "explain.timeLadder.find",
     "explain.timeLadder.down",
     "explain.timeLadder.up",

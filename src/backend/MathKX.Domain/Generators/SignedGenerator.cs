@@ -154,6 +154,16 @@ public sealed class SignedGenerator : IGenerator
         where Explanations.CuboidSurface.Supports(length, width, height)
         select new Operands(length, width, height));
 
+    /// <summary>
+    /// The area of a triangle (specs/036): <c>triangle-area@1</c>, with the parameters <c>base</c> (<c>a</c>) and
+    /// <c>height</c> (<c>b</c>), enumerated in that order, keeping only an even product.
+    /// </summary>
+    public static SignedGenerator TriangleArea() => new(QuestionForms.TriangleArea, [("base", Explanations.TriangleArea.MaxBase), ("height", Explanations.TriangleArea.MaxHeight)], given =>
+        from g in Range(given.Parameters["base"])
+        from h in Range(given.Parameters["height"])
+        where Explanations.TriangleArea.Supports(g, h)
+        select new Operands(g, h));
+
     public static SignedGenerator CuboidVolume() => new(QuestionForms.CuboidVolume, [("length", Cuboid.MaxSide), ("width", Cuboid.MaxSide), ("height", Cuboid.MaxSide)], given =>
         from length in Range(given.Parameters["length"])
         from width in Range(given.Parameters["width"])

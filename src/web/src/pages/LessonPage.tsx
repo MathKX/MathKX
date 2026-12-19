@@ -310,7 +310,9 @@ export function LessonPage({ id, api = practiceApi }: { id: string; api?: Practi
         case "common-multiple":
         case "round":
         case "place-value":
-          // specs/025, specs/026, specs/027: the greatest common factor and the least common multiple of a and b.
+        case "triangle-area":
+          // specs/025, specs/026, specs/027: the greatest common factor and the least common multiple of a and b;
+          // specs/036: a triangle's base a and height b.
           return Number.isNaN(n("a")) || Number.isNaN(n("b")) ? <Placeholder key={key} lang={lang} /> : <StepVisual key={key} type={attributes.type} a={n("a")} b={n("b")} lang={lang} api={api} />;
         default:
           return <Placeholder key={key} lang={lang} />;

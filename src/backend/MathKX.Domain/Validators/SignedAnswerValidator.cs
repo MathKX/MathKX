@@ -118,6 +118,10 @@ public sealed class SignedAnswerValidator : IAnswerValidator
 
     /// <summary>The volume of a box (specs/034): <c>cuboid-volume-answer@1</c>, with the codes <c>cuboid.face</c>, <c>cuboid.added</c>, <c>cuboid.surface</c>, and <c>cuboid.generic</c>.</summary>
     /// <summary>The surface area of a box (specs/035): <c>cuboid-surface-answer@1</c>, with the codes <c>surface.half</c>, <c>surface.volume</c>, <c>surface.face</c>, <c>surface.pair</c>, and <c>surface.generic</c>.</summary>
+    /// <summary>The area of a triangle (specs/036): <c>triangle-area-answer@1</c>, with the codes <c>triangle.whole</c>, <c>triangle.sum</c>, and <c>triangle.generic</c>.</summary>
+    public static SignedAnswerValidator TriangleArea() => new(QuestionForms.TriangleArea, "triangle", q => Explanations.TriangleArea.Supports(q.A, q.B) ? Explanations.TriangleArea.Answer(q.A, q.B) : null, (q, v, _) =>
+        Explanations.TriangleArea.Slip(q.A, q.B, v), ShapeAnswerValidator.SquareCentimetres);
+
     public static SignedAnswerValidator CuboidSurface() => new(QuestionForms.CuboidSurface, "surface", q => q.C is int c && Explanations.CuboidSurface.Supports(q.A, q.B, c) ? Explanations.CuboidSurface.Answer(q.A, q.B, c) : null, (q, v, _) =>
         Explanations.CuboidSurface.Slip(q.A, q.B, q.C!.Value, v), ShapeAnswerValidator.SquareCentimetres);
 

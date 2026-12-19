@@ -1081,6 +1081,27 @@
         "b",
         "c"
       ]
+    },
+    {
+      "name": "triangle-area",
+      "version": 1,
+      "relation": "triangle-area",
+      "parameters": {
+        "base": {
+          "quantity": "base",
+          "min": 2,
+          "max": 12
+        },
+        "height": {
+          "quantity": "height",
+          "min": 2,
+          "max": 10
+        }
+      },
+      "produces": [
+        "a",
+        "b"
+      ]
     }
   ]
 }

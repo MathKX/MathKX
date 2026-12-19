@@ -190,6 +190,9 @@ public static class FeedbackCodes
     /// <summary>specs/035: the surface area of a box.</summary>
     public static readonly IReadOnlyList<string> SurfaceMisconceptions = ["surface.half", "surface.volume", "surface.face", "surface.pair", "surface.generic"];
 
+    /// <summary>specs/036: the area of a triangle.</summary>
+    public static readonly IReadOnlyList<string> TriangleMisconceptions = ["triangle.whole", "triangle.sum", "triangle.generic"];
+
     /// <summary>specs/033: the mean.</summary>
     public static readonly IReadOnlyList<string> MeanMisconceptions = ["mean.sum", "mean.half", "mean.middle", "mean.range", "mean.generic"];
 

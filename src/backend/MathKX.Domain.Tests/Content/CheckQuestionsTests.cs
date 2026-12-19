@@ -203,6 +203,13 @@ public sealed class CheckQuestionsTests
     }
 
     [Fact]
+    public void The_triangle_area_check_resolves_to_the_reviewed_questions()
+    {
+        // specs/036: no triangle its lesson steps through, either way round, and none with the rectangle it halves.
+        Assert.Equal(["triangle(4, 3)", "triangle(8, 5)", "triangle(10, 7)", "triangle(12, 9)"], Instances(Catalog, Catalog.Checks["geometry.triangle-area.check@1"]).Select(i => i.Prompt));
+    }
+
+    [Fact]
     public void The_mean_check_resolves_to_the_reviewed_questions()
     {
         // specs/033: no numbers its lesson steps through, each with a middle number other than its mean.

@@ -958,6 +958,18 @@
     {
       "code": "surface.generic",
       "validator": "cuboid-surface-answer"
+    },
+    {
+      "code": "triangle.whole",
+      "validator": "triangle-area-answer"
+    },
+    {
+      "code": "triangle.sum",
+      "validator": "triangle-area-answer"
+    },
+    {
+      "code": "triangle.generic",
+      "validator": "triangle-area-answer"
     }
   ]
 }

@@ -1,0 +1,39 @@
+{
+  "$schema": "../../schemas/skill.schema.json",
+  "schemaVersion": "0.1",
+  "id": "geometry.triangle-area",
+  "name": {
+    "nb": "Arealet av en trekant",
+    "en": "The area of a triangle"
+  },
+  "prerequisites": [
+    "geometry.area",
+    "numbers.division"
+  ],
+  "ladder": [
+    {
+      "definition": "geometry.triangle-area.triangle-small",
+      "version": 1,
+      "description": {
+        "nb": "Trekanter med grunnlinje og høyde opp til 6 cm.",
+        "en": "Triangles with a base and height up to 6 cm."
+      }
+    },
+    {
+      "definition": "geometry.triangle-area.triangle-medium",
+      "version": 1,
+      "description": {
+        "nb": "Trekanter med grunnlinje og høyde opp til 10 cm.",
+        "en": "Triangles with a base and height up to 10 cm."
+      }
+    },
+    {
+      "definition": "geometry.triangle-area.triangle-large",
+      "version": 1,
+      "description": {
+        "nb": "Trekanter med grunnlinje fra 6 til 12 cm og høyde fra 4 til 10 cm.",
+        "en": "Triangles with a base from 6 to 12 cm and a height from 4 to 10 cm."
+      }
+    }
+  ]
+}

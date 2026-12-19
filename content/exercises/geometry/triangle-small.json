@@ -1,0 +1,39 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "geometry.triangle-area.triangle-small",
+  "version": 1,
+  "skill": "geometry.triangle-area",
+  "source": "generated",
+  "validator": {
+    "name": "triangle-area-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "triangle-area",
+    "version": 1,
+    "parameters": {
+      "base": {
+        "min": 2,
+        "max": 6
+      },
+      "height": {
+        "min": 2,
+        "max": 6
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "triangle-half"
+    ],
+    "explanation": [
+      "triangle-half"
+    ]
+  },
+  "misconceptionCodes": [
+    "triangle.whole",
+    "triangle.sum",
+    "triangle.generic"
+  ]
+}

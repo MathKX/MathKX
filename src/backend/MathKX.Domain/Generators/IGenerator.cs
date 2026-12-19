@@ -88,6 +88,7 @@ public sealed class GeneratorRegistry
         registry.Register(SignedGenerator.Mean());
         registry.Register(SignedGenerator.CuboidVolume());
         registry.Register(SignedGenerator.CuboidSurface());
+        registry.Register(SignedGenerator.TriangleArea());
         return registry;
     }
 
