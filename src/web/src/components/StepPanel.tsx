@@ -25,6 +25,7 @@ import { TriangleAreaStep, type TriangleAreaState } from "./math/TriangleAreaFig
 import { RateStep, type RateState } from "./math/RateTable";
 import { RatioStep, type RatioState } from "./math/RatioBar";
 import { DiscountStep, type DiscountState } from "./math/DiscountBar";
+import { MarkupStep, type MarkupState } from "./math/MarkupBar";
 import { PerimeterSideStep, type PerimeterSideState } from "./math/PerimeterSideFigure";
 import { AreaSideStep, type AreaSideState } from "./math/AreaSideFigure";
 import { BoxHeightStep, type BoxHeightState } from "./math/BoxHeightFigure";
@@ -79,6 +80,8 @@ export function StepPanel({ kind, instance, steps, currentIndex, lang, onNext }:
         <PerimeterSideStep a={instance.a} b={instance.b} state={visual as PerimeterSideState} lang={lang} />
       ) : representation === "discount-bar" ? (
         <DiscountStep a={instance.a} b={instance.b} state={visual as DiscountState} lang={lang} />
+      ) : representation === "markup-bar" ? (
+        <MarkupStep a={instance.a} b={instance.b} state={visual as MarkupState} lang={lang} />
       ) : representation === "ratio-bar" ? (
         <RatioStep a={instance.a} b={instance.b} c={instance.c} state={visual as RatioState} lang={lang} />
       ) : representation === "rate-table" ? (

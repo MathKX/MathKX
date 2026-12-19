@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../schemas/self-check.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.markup.check",
+  "version": 1,
+  "skill": "numbers.markup",
+  "title": {
+    "nb": "Prisøkning i prosent",
+    "en": "A price raised by a percent"
+  },
+  "scope": {
+    "nb": "Finn den nye prisen når en pris settes opp med en prosent.",
+    "en": "Find the new price when a price is raised by a percent."
+  },
+  "questions": [
+    {
+      "definition": "numbers.markup.markup-small",
+      "version": 1,
+      "seed": "2"
+    },
+    {
+      "definition": "numbers.markup.markup-medium",
+      "version": 1,
+      "seed": "208"
+    },
+    {
+      "definition": "numbers.markup.markup-large",
+      "version": 1,
+      "seed": "1831"
+    },
+    {
+      "definition": "numbers.markup.markup-large",
+      "version": 1,
+      "seed": "442"
+    }
+  ]
+}

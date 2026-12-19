@@ -1290,6 +1290,25 @@
       "form": "discount"
     },
     {
+      "type": "markup",
+      "attributes": {
+        "a": {
+          "type": "integer",
+          "min": 10,
+          "max": 1000,
+          "required": true
+        },
+        "b": {
+          "type": "integer",
+          "min": 10,
+          "max": 100,
+          "required": true
+        }
+      },
+      "representation": "markup-bar",
+      "form": "markup"
+    },
+    {
       "type": "perimeter-side",
       "attributes": {
         "a": {

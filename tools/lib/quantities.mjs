@@ -1198,6 +1198,34 @@ RELATIONS["discount"] = {
 };
 
 /**
+ * specs/044: a price raised by a percent. A price in tens of kroner from 10 to 1000 and a percent in tens from 10 to
+ * 100, or 25 or 75, that raise it by whole kroner to a new price unlike the percent and unlike 100.
+ */
+const MARKUP = { price: 1000 };
+const markupPercent = (b) => b >= 10 && b <= 100 && (b % 10 === 0 || b === 25 || b === 75);
+const markupSupports = (a, b) =>
+  a >= 10 && a <= MARKUP.price && a % 10 === 0 && markupPercent(b) && (a * b) % 100 === 0 && a + (a * b) / 100 !== b && a + (a * b) / 100 !== 100;
+RELATIONS["markup"] = {
+  derive({ a, b }) {
+    return { price: [a, a], percent: [b, b] };
+  },
+  feasible({ price = [10, MARKUP.price], percent = [10, 100] }) {
+    for (let a = Math.max(price[0], 10); a <= Math.min(price[1], MARKUP.price); a++)
+      for (let b = Math.max(percent[0], 10); b <= Math.min(percent[1], 100); b++) if (markupSupports(a, b)) return true;
+    return false;
+  },
+  infeasible(box) {
+    return `no ${signedBounds(box, ["price", "percent"])} give a price in tens of kroner and a percent in tens, or 25 or 75, that raises it by a whole number of kroner`;
+  },
+  unsolvable({ a, b }) {
+    const missing = integers("a question on a price raised by a percent", { a, b });
+    if (missing) return missing;
+    if (markupSupports(a, b)) return undefined;
+    return `a question on a price raised by a percent needs a price a in tens of kroner from 10 to 1000 and a percent b in tens from 10 to 100, or 25 or 75, that raise it by whole kroner to a price unlike b and 100, but a is ${a} and b is ${b}`;
+  },
+};
+
+/**
  * specs/040: a side from the perimeter. A rectangle with sides from 1 to 25 cm that differ; a is its perimeter and b
  * the side given.
  */
@@ -1396,6 +1424,7 @@ export const FORM_LIMITS = {
   "unit-rate": { count: [2, RATE.count], price: [1, RATE.price], asked: [2, RATE.asked] },
   "ratio-share": { first: [1, RATIO.share], second: [1, RATIO.share], part: [1, RATIO.part] },
   discount: { price: [10, DISCOUNT.price], percent: [10, 90] },
+  markup: { price: [10, MARKUP.price], percent: [10, 100] },
   "perimeter-side": { side: [1, PERIMETER_SIDE.side], other: [1, PERIMETER_SIDE.side] },
   "area-side": { side: [1, AREA_SIDE.side], other: [1, AREA_SIDE.side] },
   "box-height": { length: [1, BOX_HEIGHT.side], width: [1, BOX_HEIGHT.side], height: [2, BOX_HEIGHT.side] },
@@ -1463,6 +1492,7 @@ export const FORM_RELATIONS = {
   "unit-rate": "unit-rate",
   "ratio-share": "ratio-share",
   discount: "discount",
+  markup: "markup",
   "perimeter-side": "perimeter-side",
   "area-side": "area-side",
   "box-height": "box-height",

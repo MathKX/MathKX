@@ -1020,6 +1020,22 @@
       "validator": "discount-answer"
     },
     {
+      "code": "markup.rise",
+      "validator": "markup-answer"
+    },
+    {
+      "code": "markup.lowered",
+      "validator": "markup-answer"
+    },
+    {
+      "code": "markup.plus",
+      "validator": "markup-answer"
+    },
+    {
+      "code": "markup.generic",
+      "validator": "markup-answer"
+    },
+    {
       "code": "side.oneSide",
       "validator": "perimeter-side-answer"
     },

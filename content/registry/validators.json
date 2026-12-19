@@ -906,6 +906,22 @@
       ]
     },
     {
+      "name": "markup-answer",
+      "version": 1,
+      "form": "markup",
+      "artifact": {
+        "type": "integer",
+        "min": -1000000,
+        "max": 1000000
+      },
+      "emits": [
+        "markup.rise",
+        "markup.lowered",
+        "markup.plus",
+        "markup.generic"
+      ]
+    },
+    {
       "name": "perimeter-side-answer",
       "version": 1,
       "form": "perimeter-side",

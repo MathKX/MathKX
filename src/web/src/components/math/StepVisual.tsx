@@ -25,6 +25,7 @@ import { TriangleAreaStep, type TriangleAreaState } from "./TriangleAreaFigure";
 import { RateStep, type RateState } from "./RateTable";
 import { RatioStep, type RatioState } from "./RatioBar";
 import { DiscountStep, type DiscountState } from "./DiscountBar";
+import { MarkupStep, type MarkupState } from "./MarkupBar";
 import { PerimeterSideStep, type PerimeterSideState } from "./PerimeterSideFigure";
 import { AreaSideStep, type AreaSideState } from "./AreaSideFigure";
 import { BoxHeightStep, type BoxHeightState } from "./BoxHeightFigure";
@@ -34,7 +35,7 @@ import { RoundingLineStep, type RoundingLineState } from "./RoundingLine";
 import { NumberLineStep, type NumberLineState } from "./NumberLine";
 import { MakeTen, type MakeTenState } from "./MakeTen";
 
-export type StepVisualType = "make-ten" | "groups" | "number-line-sum" | "number-line-difference" | "equal-fraction" | "fraction-sum" | "fraction-difference" | "fraction-of" | "fraction-percent" | "percent-of" | "grid-perimeter" | "side-perimeter" | "grid-area" | "side-area" | "l-area" | "l-perimeter" | "square-number" | "power" | "square-root" | "hypotenuse" | "leg" | "groups-of" | "times" | "quotient" | "signed-product" | "signed-quotient" | "unlike-fraction-sum" | "unlike-fraction-difference" | "signed-equation" | "plus-times" | "minus-times" | "brackets-times" | "common-factor" | "common-multiple" | "round" | "place-value" | "length-unit" | "time-unit" | "volume-unit" | "mass-unit" | "missing-angle" | "mean" | "cuboid-volume" | "cuboid-surface" | "triangle-area" | "unit-rate" | "ratio-share" | "discount" | "perimeter-side" | "area-side" | "box-height" | "mean-missing";
+export type StepVisualType = "make-ten" | "groups" | "number-line-sum" | "number-line-difference" | "equal-fraction" | "fraction-sum" | "fraction-difference" | "fraction-of" | "fraction-percent" | "percent-of" | "grid-perimeter" | "side-perimeter" | "grid-area" | "side-area" | "l-area" | "l-perimeter" | "square-number" | "power" | "square-root" | "hypotenuse" | "leg" | "groups-of" | "times" | "quotient" | "signed-product" | "signed-quotient" | "unlike-fraction-sum" | "unlike-fraction-difference" | "signed-equation" | "plus-times" | "minus-times" | "brackets-times" | "common-factor" | "common-multiple" | "round" | "place-value" | "length-unit" | "time-unit" | "volume-unit" | "mass-unit" | "missing-angle" | "mean" | "cuboid-volume" | "cuboid-surface" | "triangle-area" | "unit-rate" | "ratio-share" | "discount" | "markup" | "perimeter-side" | "area-side" | "box-height" | "mean-missing";
 
 export function StepVisual({ type, a, b, c, d, lang, api }: { type: StepVisualType; a: number; b: number; c?: number; d?: number; lang: Lang; api: PracticeApi }) {
   const [model, setModel] = useState<VisualStepsDto | null>(null);
@@ -94,6 +95,8 @@ export function StepVisual({ type, a, b, c, d, lang, api }: { type: StepVisualTy
         <PerimeterSideStep a={a} b={b} state={visual as PerimeterSideState} lang={lang} />
       ) : step.representation === "discount-bar" ? (
         <DiscountStep a={a} b={b} state={visual as DiscountState} lang={lang} />
+      ) : step.representation === "markup-bar" ? (
+        <MarkupStep a={a} b={b} state={visual as MarkupState} lang={lang} />
       ) : step.representation === "ratio-bar" ? (
         <RatioStep a={a} b={b} c={c} state={visual as RatioState} lang={lang} />
       ) : step.representation === "rate-table" ? (

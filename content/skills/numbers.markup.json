@@ -1,0 +1,38 @@
+{
+  "$schema": "../../schemas/skill.schema.json",
+  "schemaVersion": "0.1",
+  "id": "numbers.markup",
+  "name": {
+    "nb": "Prisøkning i prosent",
+    "en": "A price raised by a percent"
+  },
+  "prerequisites": [
+    "numbers.percent-of-a-number"
+  ],
+  "ladder": [
+    {
+      "definition": "numbers.markup.markup-small",
+      "version": 1,
+      "description": {
+        "nb": "Priser opp til 200 kr, satt opp med opp til 50 %.",
+        "en": "Prices up to 200 kr, raised by up to 50%."
+      }
+    },
+    {
+      "definition": "numbers.markup.markup-medium",
+      "version": 1,
+      "description": {
+        "nb": "Priser opp til 500 kr, satt opp med opp til 100 %.",
+        "en": "Prices up to 500 kr, raised by up to 100%."
+      }
+    },
+    {
+      "definition": "numbers.markup.markup-large",
+      "version": 1,
+      "description": {
+        "nb": "Priser fra 100 til 1000 kr, satt opp med opp til 100 %.",
+        "en": "Prices from 100 to 1000 kr, raised by up to 100%."
+      }
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.markup.markup-large",
+  "version": 1,
+  "skill": "numbers.markup",
+  "source": "generated",
+  "validator": {
+    "name": "markup-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "markup",
+    "version": 1,
+    "parameters": {
+      "price": {
+        "min": 100,
+        "max": 1000
+      },
+      "percent": {
+        "min": 10,
+        "max": 100
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "markup-bar"
+    ],
+    "explanation": [
+      "markup-bar"
+    ]
+  },
+  "misconceptionCodes": [
+    "markup.rise",
+    "markup.lowered",
+    "markup.plus",
+    "markup.generic"
+  ]
+}
