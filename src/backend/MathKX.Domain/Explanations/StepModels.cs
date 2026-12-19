@@ -221,6 +221,10 @@ public static class StepModels
         "explain.surface.front",
         "explain.surface.side",
         "explain.surface.solved",
+        "explain.triangle.start",
+        "explain.triangle.rectangle",
+        "explain.triangle.halves",
+        "explain.triangle.solved",
         "explain.timeLadder.find",
         "explain.timeLadder.down",
         "explain.timeLadder.up",
@@ -329,6 +333,7 @@ public static class StepModels
             ("unit-ladder", _) when form == QuestionForms.LengthUnit && c is int unit && LengthUnits.Supports(a, b, unit) => UnitLadder(a, b, unit, LengthUnits.Ladder, LengthUnits.Symbol),
             ("cuboid-layers", _) when form == QuestionForms.CuboidVolume && c is int high && Cuboid.Supports(a, b, high) => CuboidLayers(a, b, high),
             ("cuboid-faces", _) when form == QuestionForms.CuboidSurface && c is int tall && CuboidSurface.Supports(a, b, tall) => CuboidFaces(a, b, tall),
+            ("triangle-half", _) when form == QuestionForms.TriangleArea && TriangleArea.Supports(a, b) => TriangleHalf(a, b),
             ("mean-bars", _) when form == QuestionForms.Mean && c is int third && Mean.Supports(a, b, third) => MeanBars(a, b, third),
             ("angle-figure", _) when form == QuestionForms.MissingAngle && c is int figure && Angles.Supports(a, b, figure) => AngleFigure(a, b, figure),
             ("mass-ladder", _) when form == QuestionForms.MassUnit && c is int massUnit && MassUnits.Supports(a, b, massUnit) => UnitLadder(a, b, massUnit, MassUnits.Ladder, MassUnits.Symbol),
@@ -453,6 +458,26 @@ public static class StepModels
             new(false, V(("values", values)), new StepText("explain.meanBars.start", V())),
             new(false, V(("values", values), ("sum", sum)), new StepText("explain.meanBars.sum", V(("a", a), ("b", b), ("c", c), ("s", sum)))),
             new(true, V(("values", values), ("sum", sum), ("x", x)), new StepText("explain.meanBars.solved", V(("s", sum), ("x", x)))),
+        ];
+    }
+
+    /// <summary>
+    /// The area of a triangle (specs/036 FR-003): the triangle on a centimetre grid, its <c>base</c>, its <c>height</c>, and
+    /// where its top corner stands, <c>apex</c>; then the rectangle around it, base times height, <c>rectangle</c>; then the
+    /// height cutting the rectangle in two, each part halved by a side of the triangle, <c>mark</c>; then, on the last step
+    /// only, half the rectangle, the area <c>x</c>. The app draws the triangle from these and computes nothing.
+    /// </summary>
+    private static List<Raw> TriangleHalf(int g, int h)
+    {
+        var rectangle = TriangleArea.Rectangle(g, h);
+        var x = TriangleArea.Answer(g, h);
+        var shape = new[] { ("base", (object)g), ("height", h), ("apex", TriangleArea.Apex(g)) };
+        return
+        [
+            new(false, V(shape), new StepText("explain.triangle.start", V(("g", g), ("h", h)))),
+            new(false, V([.. shape, ("rectangle", rectangle)]), new StepText("explain.triangle.rectangle", V(("g", g), ("h", h), ("r", rectangle)))),
+            new(false, V([.. shape, ("rectangle", rectangle), ("mark", "halves")]), new StepText("explain.triangle.halves", V())),
+            new(true, V([.. shape, ("rectangle", rectangle), ("x", x)]), new StepText("explain.triangle.solved", V(("g", g), ("h", h), ("r", rectangle), ("x", x)))),
         ];
     }
 

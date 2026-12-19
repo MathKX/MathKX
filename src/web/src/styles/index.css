@@ -413,6 +413,11 @@
   /* specs/035: the surface area's working, a line for each pair of faces. */
   .mkx-cuboid__lines { list-style: none; padding: 0; margin: 0; }
   .mkx-cuboid__total { white-space: nowrap; }
+  /* specs/036: the triangle on its grid, the parts of the rectangle outside it shaded when the help marks the halves. */
+  .mkx-triangle-area { max-width: 22rem; }
+  .mkx-triangle-area__grid line { stroke: var(--ds-color-neutral-border-default, #8a96a3); stroke-width: 1; }
+  .mkx-triangle-area__inside { fill: var(--ds-color-accent-surface-tinted, #e8f0fb); fill-opacity: 0.85; }
+  .mkx-triangle-area__outside { fill: var(--ds-color-ochre-surface-tinted, #fbefd5); fill-opacity: 0.9; }
   @media (max-width: 30rem) {
     .mkx-shape__length, .mkx-shape__areas text { font-size: 22px; }
   }
@@ -430,6 +435,9 @@
     .mkx-cuboid__front, .mkx-cuboid__top, .mkx-cuboid__side { fill: Canvas; }
     .mkx-cuboid__layer { fill: Highlight; }
     .mkx-cuboid__grid { stroke: CanvasText; }
+    .mkx-triangle-area__grid line { stroke: CanvasText; }
+    .mkx-triangle-area__inside { fill: Canvas; }
+    .mkx-triangle-area__outside { fill: Highlight; }
   }
   .mkx-explorer .mkx-ten-frame { justify-self: start; }
   .mkx-lesson-footer a { display: inline-flex; align-items: center; min-height: var(--mkx-target); }

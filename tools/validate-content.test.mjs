@@ -2279,3 +2279,36 @@ test("rejects questions on the surface area of a box that are not such questions
     expectFailure(f.run(), pattern);
   }
 });
+
+async function addTriangle(f, file, mutate = (d) => d) {
+  const skill = "geometry.triangle-area";
+  await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Trekant.", en: "Triangle." } }] });
+  await f.definition(file, mutate(await json(`content/exercises/geometry/${file}.json`)));
+}
+
+test("accepts each family of the area of a triangle, generated and fixed", async (t) => {
+  const cases = [
+    ["triangle-small", (d) => d],
+    ["triangle-medium", (d) => d],
+    ["triangle-large", (d) => d],
+    ["triangle-small", fixedAs({ a: 6, b: 4 }, 12)],
+  ];
+  for (const [file, mutate] of cases) {
+    const f = await fixture(t);
+    await addTriangle(f, file, mutate);
+    expectPass(f.run());
+  }
+});
+
+test("rejects questions on the area of a triangle that are not such questions", async (t) => {
+  const cases = [
+    ["triangle-small", fixedAs({ a: 3, b: 3 }, 4), /a question on a triangle's area needs .* but a is 3 and b is 3/], // half a square centimetre
+    ["triangle-small", fixedAs({ a: 13, b: 2 }, 13), /but a is 13 and b is 2/],
+    ["triangle-small", withParameters({ base: { min: 3, max: 3 }, height: { min: 5, max: 5 } }), /no .* give a triangle/],
+  ];
+  for (const [file, mutate, pattern] of cases) {
+    const f = await fixture(t);
+    await addTriangle(f, file, mutate);
+    expectFailure(f.run(), pattern);
+  }
+});

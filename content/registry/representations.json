@@ -1084,6 +1084,30 @@
           "max": 10
         }
       }
+    },
+    {
+      "name": "triangle-half",
+      "role": [
+        "help",
+        "explanation"
+      ],
+      "forms": [
+        "triangle-area"
+      ],
+      "reads": [
+        "a",
+        "b"
+      ],
+      "supports": {
+        "base": {
+          "min": 2,
+          "max": 12
+        },
+        "height": {
+          "min": 2,
+          "max": 10
+        }
+      }
     }
   ]
 }

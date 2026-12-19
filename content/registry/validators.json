@@ -841,6 +841,21 @@
         "surface.pair",
         "surface.generic"
       ]
+    },
+    {
+      "name": "triangle-area-answer",
+      "version": 1,
+      "form": "triangle-area",
+      "artifact": {
+        "type": "integer",
+        "min": -1000000,
+        "max": 1000000
+      },
+      "emits": [
+        "triangle.whole",
+        "triangle.sum",
+        "triangle.generic"
+      ]
     }
   ]
 }

@@ -43,6 +43,7 @@ Specifications follow the backlog order recorded in the decision log (feature ve
 | [033-mean](033-mean/spec.md) | Owner, 2026-12-19 | The mean: the mean of three whole numbers as bars evened out, with one skill, one lesson, three exercise families, and one self-check |
 | [034-cuboid-volume](034-cuboid-volume/spec.md) | Owner, 2026-12-19 | The volume of a box: length times width times height, as layers of centimetre cubes, with one skill, one lesson, three exercise families, and one self-check |
 | [035-cuboid-surface-area](035-cuboid-surface-area/spec.md) | Owner, 2026-12-19 | The surface area of a box: its six faces in three pairs, added, with one skill, one lesson, three exercise families, and one self-check |
+| [036-triangle-area](036-triangle-area/spec.md) | Owner, 2026-12-19 | The area of a triangle: half the rectangle around it, with one skill, one lesson, three exercise families, and one self-check |
 
 ## Working on a checked-in specification
 

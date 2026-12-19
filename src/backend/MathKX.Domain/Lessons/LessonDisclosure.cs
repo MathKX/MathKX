@@ -69,6 +69,11 @@ public static partial class LessonDisclosure
             return shown ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No;
         }
 
+        if (instance.Form == QuestionForms.TriangleArea && TriangleArea.Supports(instance.A, instance.B))
+        {
+            return ForTriangle(facts, instance.A, instance.B);
+        }
+
         if (instance.Form == QuestionForms.Mean && instance.C is int meanThird && Mean.Supports(instance.A, instance.B, meanThird))
         {
             // specs/033 FR-005: a visual of the same three numbers, in any order.
@@ -682,6 +687,34 @@ public static partial class LessonDisclosure
     });
 
     private static string Text(FormattableString value) => value.ToString(CultureInfo.InvariantCulture);
+
+    /// <summary>
+    /// The area of a triangle (specs/036 FR-005): a visual of a triangle with the same base and height, either way round,
+    /// which ends on the same calculation; or the calculation written with its result, as <c>6 · 4 : 2 = 12</c>, or the
+    /// rectangle around it halved, <c>24 : 2 = 12</c>.
+    /// </summary>
+    private static DisclosureDecision ForTriangle(LessonFacts facts, int g, int h)
+    {
+        var shown = facts.Visuals.Any(v => v.Type == QuestionForms.TriangleArea
+            && v.Attributes.TryGetValue("a", out var va) && v.Attributes.TryGetValue("b", out var vb)
+            && ((va == g && vb == h) || (va == h && vb == g)));
+        if (shown)
+        {
+            return new DisclosureDecision(true, DisclosureSource.Visual);
+        }
+
+        var rectangle = TriangleArea.Rectangle(g, h);
+        string[] calculations =
+        [
+            Text($"{g}·{h}÷2"), Text($"{h}·{g}÷2"), Text($"({g}·{h})÷2"), Text($"({h}·{g})÷2"), Text($"{rectangle}÷2"),
+            Text($"{g}·{h}/2"), Text($"{h}·{g}/2"), Text($"{rectangle}/2"), Text($"\\frac{{{g}·{h}}}{{2}}"), Text($"\\frac{{{h}·{g}}}{{2}}"),
+            // A grouped numerator over a slash, {6 · 4}/2, renders as the same stacked fraction (PR 117 review).
+            Text($"{{{g}·{h}}}/2"), Text($"{{{h}·{g}}}/2"),
+        ];
+        return Written(facts, calculations, TriangleArea.Answer(g, h))
+            ? new DisclosureDecision(true, DisclosureSource.Expression)
+            : DisclosureDecision.No;
+    }
 
     /// <summary>
     /// <c>a/b = ?/c</c> (specs/016 FR-007): one equality that writes both fractions, in either order and perhaps with

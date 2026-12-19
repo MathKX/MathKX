@@ -163,6 +163,9 @@ public static class QuestionForms
     /// <summary>The surface area of a box <c>a</c> long, <c>b</c> wide, and <c>c</c> high, in cm (specs/035): the answer is <c>2 · (a · b + a · c + b · c)</c> cm².</summary>
     public const string CuboidSurface = "cuboid-surface";
 
+    /// <summary>The area of a triangle with base <c>a</c> and height <c>b</c>, in cm (specs/036): the answer is <c>a · b : 2</c> cm².</summary>
+    public const string TriangleArea = "triangle-area";
+
     /// <summary><c>a/b − c/d</c> with <c>b ≠ d</c>: the answer is the difference, above 0 (specs/022).</summary>
     public const string UnlikeFractionDifference = "unlike-fraction-difference";
 
@@ -267,6 +270,7 @@ public sealed class ValidatorRegistry
         registry.Register(SignedAnswerValidator.Mean());
         registry.Register(SignedAnswerValidator.CuboidVolume());
         registry.Register(SignedAnswerValidator.CuboidSurface());
+        registry.Register(SignedAnswerValidator.TriangleArea());
         return registry;
     }
 

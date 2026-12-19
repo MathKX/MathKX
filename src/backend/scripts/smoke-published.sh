@@ -164,3 +164,8 @@ curl -fsS "http://127.0.0.1:$port/api/lessons/cuboid-surface-area" | grep -q '"i
 curl -fsS "http://127.0.0.1:$port/api/instances/geometry.cuboid-surface-area.surface-large/1/690/answer" | grep -q '"value":172' || { echo "the box surface practice did not answer 172"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/visuals/cuboid-surface?a=5&b=2&c=3" | grep -q '"x":62' || { echo "the box surface working did not resolve"; exit 1; }
 echo "published service resolved content outside the checkout: ok"
+
+# specs/036: and the lesson on the area of a triangle.
+curl -fsS "http://127.0.0.1:$port/api/lessons/triangle-area" | grep -q '"id":"triangle-area"' || { echo "the triangle lesson did not resolve"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/instances/geometry.triangle-area.triangle-large/1/14/answer" | grep -q '"value":54' || { echo "the triangle practice did not answer 54"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/visuals/triangle-area?a=6&b=4" | grep -q '"x":12' || { echo "the triangle working did not resolve"; exit 1; }

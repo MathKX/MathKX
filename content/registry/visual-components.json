@@ -1200,6 +1200,25 @@
       },
       "representation": "cuboid-faces",
       "form": "cuboid-surface"
+    },
+    {
+      "type": "triangle-area",
+      "attributes": {
+        "a": {
+          "type": "integer",
+          "min": 2,
+          "max": 12,
+          "required": true
+        },
+        "b": {
+          "type": "integer",
+          "min": 2,
+          "max": 10,
+          "required": true
+        }
+      },
+      "representation": "triangle-half",
+      "form": "triangle-area"
     }
   ]
 }

@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../schemas/self-check.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "geometry.triangle-area.check",
+  "version": 1,
+  "skill": "geometry.triangle-area",
+  "title": {
+    "nb": "Arealet av en trekant",
+    "en": "The area of a triangle"
+  },
+  "scope": {
+    "nb": "Finn arealet av en trekant når du kjenner grunnlinjen og høyden. Svaret er i cm².",
+    "en": "Find the area of a triangle when you know its base and height. The answer is in cm²."
+  },
+  "questions": [
+    {
+      "definition": "geometry.triangle-area.triangle-small",
+      "version": 1,
+      "seed": "3"
+    },
+    {
+      "definition": "geometry.triangle-area.triangle-medium",
+      "version": 1,
+      "seed": "1"
+    },
+    {
+      "definition": "geometry.triangle-area.triangle-large",
+      "version": 1,
+      "seed": "1"
+    },
+    {
+      "definition": "geometry.triangle-area.triangle-large",
+      "version": 1,
+      "seed": "14"
+    }
+  ]
+}

@@ -1089,6 +1089,31 @@ RELATIONS["cuboid-surface"] = {
   },
 };
 
+/** specs/036: the area of a triangle with base a from 2 to 12 cm and height b from 2 to 10 cm, whose product is even. */
+const TRIANGLE_BASE = 12;
+const TRIANGLE_HEIGHT = 10;
+const triangleSupports = (a, b) => a >= 2 && a <= TRIANGLE_BASE && b >= 2 && b <= TRIANGLE_HEIGHT && (a * b) % 2 === 0;
+RELATIONS["triangle-area"] = {
+  derive({ a, b }) {
+    return { base: [a, a], height: [b, b] };
+  },
+  feasible({ base = [2, TRIANGLE_BASE], height = [2, TRIANGLE_HEIGHT] }) {
+    // At most 11 · 9 pairs, within the domain even if the bounds leave it (that is reported apart).
+    for (let a = Math.max(base[0], 2); a <= Math.min(base[1], TRIANGLE_BASE); a++)
+      for (let b = Math.max(height[0], 2); b <= Math.min(height[1], TRIANGLE_HEIGHT); b++) if (triangleSupports(a, b)) return true;
+    return false;
+  },
+  infeasible(box) {
+    return `no ${signedBounds(box, ["base", "height"])} give a triangle with a base from 2 to 12 cm and a height from 2 to 10 cm whose product is even`;
+  },
+  unsolvable({ a, b }) {
+    const missing = integers("a question on a triangle's area", { a, b });
+    if (missing) return missing;
+    if (triangleSupports(a, b)) return undefined;
+    return `a question on a triangle's area needs a base a from 2 to 12 cm and a height b from 2 to 10 cm whose product is even, but a is ${a} and b is ${b}`;
+  },
+};
+
 export const FORM_LIMITS = {
   "grid-perimeter": { width: [1, 10], height: [1, 10] },
   "grid-area": { width: [1, 10], height: [1, 10] },
@@ -1135,6 +1160,7 @@ export const FORM_LIMITS = {
   mean: { step: [1, 100], first: [1, MEAN_MAX], second: [1, MEAN_MAX], third: [1, MEAN_MAX] },
   "cuboid-volume": { length: [1, CUBOID_MAX], width: [1, CUBOID_MAX], height: [1, CUBOID_MAX] },
   "cuboid-surface": { length: [1, CUBOID_MAX], width: [1, CUBOID_MAX], height: [1, CUBOID_MAX] },
+  "triangle-area": { base: [2, TRIANGLE_BASE], height: [2, TRIANGLE_HEIGHT] },
   // specs/022: every bar has 2 to 12 parts.
   "unlike-fraction-sum": { first: PARTS, second: PARTS },
   "unlike-fraction-difference": { first: PARTS, second: PARTS },
@@ -1194,6 +1220,7 @@ export const FORM_RELATIONS = {
   mean: "mean",
   "cuboid-volume": "cuboid",
   "cuboid-surface": "cuboid-surface",
+  "triangle-area": "triangle-area",
   "unlike-fraction-sum": "unlike-fraction-sum",
   "unlike-fraction-difference": "unlike-fraction-difference",
 };

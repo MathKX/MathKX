@@ -1,0 +1,38 @@
+{
+  "$schema": "../../../schemas/lesson.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "triangle-area",
+  "version": 1,
+  "status": "draft",
+  "skills": [
+    "geometry.triangle-area"
+  ],
+  "prerequisites": [
+    "geometry.area",
+    "numbers.division"
+  ],
+  "relatedLessons": [
+    "area"
+  ],
+  "practice": [
+    {
+      "definition": "geometry.triangle-area.triangle-small",
+      "version": 1
+    },
+    {
+      "definition": "geometry.triangle-area.triangle-medium",
+      "version": 1
+    },
+    {
+      "definition": "geometry.triangle-area.triangle-large",
+      "version": 1
+    }
+  ],
+  "visuals": [
+    "triangle-area"
+  ],
+  "translations": {
+    "nb": "nb.md",
+    "en": "en.md"
+  }
+}
