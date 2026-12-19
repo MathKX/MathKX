@@ -164,6 +164,17 @@ public sealed class SignedGenerator : IGenerator
         where Explanations.TriangleArea.Supports(g, h)
         select new Operands(g, h));
 
+    /// <summary>
+    /// Going through one (specs/037): <c>unit-rate@1</c>, with the parameters <c>count</c> (<c>a</c>), <c>price</c>, the
+    /// price of one, and <c>asked</c> (<c>c</c>), enumerated in that order; <c>b</c> is the count times the price.
+    /// </summary>
+    public static SignedGenerator UnitRate() => new(QuestionForms.UnitRate, [("count", Explanations.UnitRate.MaxCount), ("price", Explanations.UnitRate.MaxPrice), ("asked", Explanations.UnitRate.MaxAsked)], given =>
+        from count in Range(given.Parameters["count"])
+        from price in Range(given.Parameters["price"])
+        from asked in Range(given.Parameters["asked"])
+        where Explanations.UnitRate.Supports(count, count * price, asked)
+        select new Operands(count, count * price, asked));
+
     public static SignedGenerator CuboidVolume() => new(QuestionForms.CuboidVolume, [("length", Cuboid.MaxSide), ("width", Cuboid.MaxSide), ("height", Cuboid.MaxSide)], given =>
         from length in Range(given.Parameters["length"])
         from width in Range(given.Parameters["width"])

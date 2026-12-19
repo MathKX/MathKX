@@ -1114,6 +1114,33 @@ RELATIONS["triangle-area"] = {
   },
 };
 
+/**
+ * specs/037: going through one. a things cost b kr, a from 2 to 10 and b : a a whole price from 1 to 50 kr; what do c
+ * cost, c from 2 to 12 and not a. At most 9 · 50 · 11 questions.
+ */
+const RATE = { count: 10, price: 50, asked: 12 };
+const rateSupports = (a, b, c) => a >= 2 && a <= RATE.count && b >= a && b % a === 0 && b / a <= RATE.price && c >= 2 && c <= RATE.asked && c !== a;
+RELATIONS["unit-rate"] = {
+  derive({ a, b, c }) {
+    return { count: [a, a], ...(Number.isInteger(a) && a !== 0 && b % a === 0 ? { price: [b / a, b / a] } : {}), asked: [c, c] };
+  },
+  feasible({ count = [2, RATE.count], price = [1, RATE.price], asked = [2, RATE.asked] }) {
+    for (let a = Math.max(count[0], 2); a <= Math.min(count[1], RATE.count); a++)
+      for (let p = Math.max(price[0], 1); p <= Math.min(price[1], RATE.price); p++)
+        for (let c = Math.max(asked[0], 2); c <= Math.min(asked[1], RATE.asked); c++) if (rateSupports(a, a * p, c)) return true;
+    return false;
+  },
+  infeasible(box) {
+    return `no ${signedBounds(box, ["count", "price", "asked"])} give a number from 2 to 10 at a whole price from 1 to 50 kr each and another number from 2 to 12 to price`;
+  },
+  unsolvable({ a, b, c }) {
+    const missing = integers("a question on going through one", { a, b, c });
+    if (missing) return missing;
+    if (rateSupports(a, b, c)) return undefined;
+    return `a question on going through one needs a number a from 2 to 10, a price b that a divides into 1 to 50 kr each, and a number c from 2 to 12 other than a, but a is ${a}, b is ${b}, and c is ${c}`;
+  },
+};
+
 export const FORM_LIMITS = {
   "grid-perimeter": { width: [1, 10], height: [1, 10] },
   "grid-area": { width: [1, 10], height: [1, 10] },
@@ -1161,6 +1188,7 @@ export const FORM_LIMITS = {
   "cuboid-volume": { length: [1, CUBOID_MAX], width: [1, CUBOID_MAX], height: [1, CUBOID_MAX] },
   "cuboid-surface": { length: [1, CUBOID_MAX], width: [1, CUBOID_MAX], height: [1, CUBOID_MAX] },
   "triangle-area": { base: [2, TRIANGLE_BASE], height: [2, TRIANGLE_HEIGHT] },
+  "unit-rate": { count: [2, RATE.count], price: [1, RATE.price], asked: [2, RATE.asked] },
   // specs/022: every bar has 2 to 12 parts.
   "unlike-fraction-sum": { first: PARTS, second: PARTS },
   "unlike-fraction-difference": { first: PARTS, second: PARTS },
@@ -1221,6 +1249,7 @@ export const FORM_RELATIONS = {
   "cuboid-volume": "cuboid",
   "cuboid-surface": "cuboid-surface",
   "triangle-area": "triangle-area",
+  "unit-rate": "unit-rate",
   "unlike-fraction-sum": "unlike-fraction-sum",
   "unlike-fraction-difference": "unlike-fraction-difference",
 };

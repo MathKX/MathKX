@@ -210,6 +210,13 @@ public sealed class CheckQuestionsTests
     }
 
     [Fact]
+    public void The_unit_rate_check_resolves_to_the_reviewed_questions()
+    {
+        // specs/037: no question its lesson works through or leaves to try.
+        Assert.Equal(["rate(4, 12, 6)", "rate(5, 35, 8)", "rate(6, 90, 4)", "rate(8, 200, 3)"], Instances(Catalog, Catalog.Checks["numbers.unit-rate.check@1"]).Select(i => i.Prompt));
+    }
+
+    [Fact]
     public void The_mean_check_resolves_to_the_reviewed_questions()
     {
         // specs/033: no numbers its lesson steps through, each with a middle number other than its mean.

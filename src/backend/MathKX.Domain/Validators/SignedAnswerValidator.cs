@@ -122,6 +122,13 @@ public sealed class SignedAnswerValidator : IAnswerValidator
     public static SignedAnswerValidator TriangleArea() => new(QuestionForms.TriangleArea, "triangle", q => Explanations.TriangleArea.Supports(q.A, q.B) ? Explanations.TriangleArea.Answer(q.A, q.B) : null, (q, v, _) =>
         Explanations.TriangleArea.Slip(q.A, q.B, v), ShapeAnswerValidator.SquareCentimetres);
 
+    /// <summary>The ways to write kroner after a price (specs/037), longest first.</summary>
+    public static readonly IReadOnlyList<string> Kroner = ["kroner", "kr.", "kr"];
+
+    /// <summary>Going through one (specs/037): <c>unit-rate-answer@1</c>, with the codes <c>rate.unit</c>, <c>rate.times</c>, <c>rate.added</c>, and <c>rate.generic</c>.</summary>
+    public static SignedAnswerValidator UnitRate() => new(QuestionForms.UnitRate, "rate", q => q.C is int c && Explanations.UnitRate.Supports(q.A, q.B, c) ? Explanations.UnitRate.Answer(q.A, q.B, c) : null, (q, v, _) =>
+        Explanations.UnitRate.Slip(q.A, q.B, q.C!.Value, v), Kroner);
+
     public static SignedAnswerValidator CuboidSurface() => new(QuestionForms.CuboidSurface, "surface", q => q.C is int c && Explanations.CuboidSurface.Supports(q.A, q.B, c) ? Explanations.CuboidSurface.Answer(q.A, q.B, c) : null, (q, v, _) =>
         Explanations.CuboidSurface.Slip(q.A, q.B, q.C!.Value, v), ShapeAnswerValidator.SquareCentimetres);
 

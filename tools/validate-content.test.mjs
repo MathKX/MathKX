@@ -2312,3 +2312,36 @@ test("rejects questions on the area of a triangle that are not such questions", 
     expectFailure(f.run(), pattern);
   }
 });
+
+async function addRate(f, file, mutate = (d) => d) {
+  const skill = "numbers.unit-rate";
+  await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Billetter.", en: "Tickets." } }] });
+  await f.definition(file, mutate(await json(`content/exercises/numbers/${file}.json`)));
+}
+
+test("accepts each family of going through one, generated and fixed", async (t) => {
+  const cases = [
+    ["rate-small", (d) => d],
+    ["rate-medium", (d) => d],
+    ["rate-large", (d) => d],
+    ["rate-small", fixedAs({ a: 3, b: 12, c: 5 }, 20)],
+  ];
+  for (const [file, mutate] of cases) {
+    const f = await fixture(t);
+    await addRate(f, file, mutate);
+    expectPass(f.run());
+  }
+});
+
+test("rejects questions on going through one that are not such questions", async (t) => {
+  const cases = [
+    ["rate-small", fixedAs({ a: 3, b: 13, c: 5 }, 20), /a question on going through one needs .* but a is 3, b is 13, and c is 5/], // no whole price of one
+    ["rate-small", fixedAs({ a: 3, b: 12, c: 3 }, 12), /but a is 3, b is 12, and c is 3/], // the price given
+    ["rate-small", withParameters({ count: { min: 2, max: 2 }, price: { min: 1, max: 5 }, asked: { min: 2, max: 2 } }), /no .* give a number from 2 to 10/],
+  ];
+  for (const [file, mutate, pattern] of cases) {
+    const f = await fixture(t);
+    await addRate(f, file, mutate);
+    expectFailure(f.run(), pattern);
+  }
+});

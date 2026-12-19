@@ -1102,6 +1102,33 @@
         "a",
         "b"
       ]
+    },
+    {
+      "name": "unit-rate",
+      "version": 1,
+      "relation": "unit-rate",
+      "parameters": {
+        "count": {
+          "quantity": "count",
+          "min": 2,
+          "max": 10
+        },
+        "price": {
+          "quantity": "price",
+          "min": 1,
+          "max": 50
+        },
+        "asked": {
+          "quantity": "asked",
+          "min": 2,
+          "max": 12
+        }
+      },
+      "produces": [
+        "a",
+        "b",
+        "c"
+      ]
     }
   ]
 }

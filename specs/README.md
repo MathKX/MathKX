@@ -44,6 +44,7 @@ Specifications follow the backlog order recorded in the decision log (feature ve
 | [034-cuboid-volume](034-cuboid-volume/spec.md) | Owner, 2026-12-19 | The volume of a box: length times width times height, as layers of centimetre cubes, with one skill, one lesson, three exercise families, and one self-check |
 | [035-cuboid-surface-area](035-cuboid-surface-area/spec.md) | Owner, 2026-12-19 | The surface area of a box: its six faces in three pairs, added, with one skill, one lesson, three exercise families, and one self-check |
 | [036-triangle-area](036-triangle-area/spec.md) | Owner, 2026-12-19 | The area of a triangle: half the rectangle around it, with one skill, one lesson, three exercise families, and one self-check |
+| [037-unit-rate](037-unit-rate/spec.md) | Owner, 2026-12-19 | Going through one: the price of one ticket, then of the number asked about, with one skill, one lesson, three exercise families, and one self-check |
 
 ## Working on a checked-in specification
 

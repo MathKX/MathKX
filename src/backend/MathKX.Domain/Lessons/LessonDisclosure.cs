@@ -69,6 +69,28 @@ public static partial class LessonDisclosure
             return shown ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No;
         }
 
+        if (instance.Form == QuestionForms.UnitRate && instance.C is int rateAsked && UnitRate.Supports(instance.A, instance.B, rateAsked))
+        {
+            // specs/037 FR-005: a visual of the same question, or the price of one and then the price asked about, each
+            // written with its result, as 12 : 3 = 4 and 5 · 4 = 20.
+            var shown = facts.Visuals.Any(v => v.Type == QuestionForms.UnitRate
+                && v.Attributes.TryGetValue("a", out var va) && va == instance.A
+                && v.Attributes.TryGetValue("b", out var vb) && vb == instance.B
+                && v.Attributes.TryGetValue("c", out var vc) && vc == rateAsked);
+            if (shown)
+            {
+                return new DisclosureDecision(true, DisclosureSource.Visual);
+            }
+
+            // The price of one may be written as a fraction, \frac{12}{3} = 4, which reads 12/3 (PR 118 review).
+            var each = instance.B / instance.A;
+            var asFraction = Written(facts, [Text($"{instance.B}/{instance.A}")], each)
+                && Written(facts, [Text($"{rateAsked}·{each}"), Text($"{each}·{rateAsked}")], (long)rateAsked * each);
+            return Calculated(facts, rateAsked, instance.A, instance.B) || asFraction
+                ? new DisclosureDecision(true, DisclosureSource.Expression)
+                : DisclosureDecision.No;
+        }
+
         if (instance.Form == QuestionForms.TriangleArea && TriangleArea.Supports(instance.A, instance.B))
         {
             return ForTriangle(facts, instance.A, instance.B);

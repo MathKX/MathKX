@@ -1,0 +1,39 @@
+{
+  "$schema": "../../schemas/skill.schema.json",
+  "schemaVersion": "0.1",
+  "id": "numbers.unit-rate",
+  "name": {
+    "nb": "Gå veien om én",
+    "en": "Going through one"
+  },
+  "prerequisites": [
+    "numbers.multiplication-tables",
+    "numbers.division"
+  ],
+  "ladder": [
+    {
+      "definition": "numbers.unit-rate.rate-small",
+      "version": 1,
+      "description": {
+        "nb": "Prisen for opp til 5 billetter er gitt, opp til 10 kr hver. Finn prisen for opp til 10 billetter.",
+        "en": "The price of up to 5 tickets is given, up to 10 kr each. Find the price of up to 10 tickets."
+      }
+    },
+    {
+      "definition": "numbers.unit-rate.rate-medium",
+      "version": 1,
+      "description": {
+        "nb": "Prisen for opp til 10 billetter er gitt, opp til 20 kr hver. Finn prisen for opp til 12 billetter.",
+        "en": "The price of up to 10 tickets is given, up to 20 kr each. Find the price of up to 12 tickets."
+      }
+    },
+    {
+      "definition": "numbers.unit-rate.rate-large",
+      "version": 1,
+      "description": {
+        "nb": "Prisen for opp til 10 billetter er gitt, fra 10 til 50 kr hver. Finn prisen for opp til 12 billetter.",
+        "en": "The price of up to 10 tickets is given, from 10 to 50 kr each. Find the price of up to 12 tickets."
+      }
+    }
+  ]
+}

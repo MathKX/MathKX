@@ -225,6 +225,9 @@ public static class StepModels
         "explain.triangle.rectangle",
         "explain.triangle.halves",
         "explain.triangle.solved",
+        "explain.rate.start",
+        "explain.rate.one",
+        "explain.rate.solved",
         "explain.timeLadder.find",
         "explain.timeLadder.down",
         "explain.timeLadder.up",
@@ -238,7 +241,7 @@ public static class StepModels
     ];
 
     /// <summary>The representations that read a third number without a fourth: one of them alone would explain another question.</summary>
-    private static readonly HashSet<string> ReadThird = new(StringComparer.Ordinal) { "balance-two-step", "fraction-cut", "fraction-parts", "part-bar", "inverse-steps", "order-steps", "place-table", "unit-ladder", "time-ladder", "volume-ladder", "mass-ladder", "angle-figure", "mean-bars", "cuboid-layers", "cuboid-faces" };
+    private static readonly HashSet<string> ReadThird = new(StringComparer.Ordinal) { "balance-two-step", "fraction-cut", "fraction-parts", "part-bar", "inverse-steps", "order-steps", "place-table", "unit-ladder", "time-ladder", "volume-ladder", "mass-ladder", "angle-figure", "mean-bars", "cuboid-layers", "cuboid-faces", "rate-table" };
 
     public static bool TryParseKind(string? text, out StepKind kind)
     {
@@ -333,6 +336,7 @@ public static class StepModels
             ("unit-ladder", _) when form == QuestionForms.LengthUnit && c is int unit && LengthUnits.Supports(a, b, unit) => UnitLadder(a, b, unit, LengthUnits.Ladder, LengthUnits.Symbol),
             ("cuboid-layers", _) when form == QuestionForms.CuboidVolume && c is int high && Cuboid.Supports(a, b, high) => CuboidLayers(a, b, high),
             ("cuboid-faces", _) when form == QuestionForms.CuboidSurface && c is int tall && CuboidSurface.Supports(a, b, tall) => CuboidFaces(a, b, tall),
+            ("rate-table", _) when form == QuestionForms.UnitRate && c is int asked && UnitRate.Supports(a, b, asked) => RateTable(a, b, asked),
             ("triangle-half", _) when form == QuestionForms.TriangleArea && TriangleArea.Supports(a, b) => TriangleHalf(a, b),
             ("mean-bars", _) when form == QuestionForms.Mean && c is int third && Mean.Supports(a, b, third) => MeanBars(a, b, third),
             ("angle-figure", _) when form == QuestionForms.MissingAngle && c is int figure && Angles.Supports(a, b, figure) => AngleFigure(a, b, figure),
@@ -458,6 +462,24 @@ public static class StepModels
             new(false, V(("values", values)), new StepText("explain.meanBars.start", V())),
             new(false, V(("values", values), ("sum", sum)), new StepText("explain.meanBars.sum", V(("a", a), ("b", b), ("c", c), ("s", sum)))),
             new(true, V(("values", values), ("sum", sum), ("x", x)), new StepText("explain.meanBars.solved", V(("s", sum), ("x", x)))),
+        ];
+    }
+
+    /// <summary>
+    /// Going through one (specs/037 FR-003): a table of numbers and prices, with what <c>count</c> things cost, <c>price</c>,
+    /// and the number asked about, <c>asked</c>; then a row for one, its price <c>one</c>; then, on the last
+    /// step only, the price of the number asked about, <c>x</c>. The app writes the table from these and computes nothing.
+    /// </summary>
+    private static List<Raw> RateTable(int a, int b, int c)
+    {
+        var one = UnitRate.One(a, b);
+        var x = UnitRate.Answer(a, b, c);
+        var table = new[] { ("count", (object)a), ("price", b), ("asked", c) };
+        return
+        [
+            new(false, V(table), new StepText("explain.rate.start", V(("a", a), ("b", b), ("c", c)))),
+            new(false, V([.. table, ("one", one)]), new StepText("explain.rate.one", V(("a", a), ("b", b), ("u", one)))),
+            new(true, V([.. table, ("one", one), ("x", x)]), new StepText("explain.rate.solved", V(("c", c), ("u", one), ("x", x)))),
         ];
     }
 

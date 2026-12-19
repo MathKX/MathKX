@@ -169,3 +169,8 @@ echo "published service resolved content outside the checkout: ok"
 curl -fsS "http://127.0.0.1:$port/api/lessons/triangle-area" | grep -q '"id":"triangle-area"' || { echo "the triangle lesson did not resolve"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/instances/geometry.triangle-area.triangle-large/1/14/answer" | grep -q '"value":54' || { echo "the triangle practice did not answer 54"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/visuals/triangle-area?a=6&b=4" | grep -q '"x":12' || { echo "the triangle working did not resolve"; exit 1; }
+
+# specs/037: and the lesson on going through one.
+curl -fsS "http://127.0.0.1:$port/api/lessons/unit-rate" | grep -q '"id":"unit-rate"' || { echo "the unit rate lesson did not resolve"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/instances/numbers.unit-rate.rate-large/1/1207/answer" | grep -q '"value":75' || { echo "the unit rate practice did not answer 75"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/visuals/unit-rate?a=3&b=12&c=5" | grep -q '"x":20' || { echo "the unit rate working did not resolve"; exit 1; }
