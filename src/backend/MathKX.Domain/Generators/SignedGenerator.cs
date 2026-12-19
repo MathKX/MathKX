@@ -233,6 +233,16 @@ public sealed class SignedGenerator : IGenerator
         select new Operands(price, percent));
 
     /// <summary>
+    /// A price raised by a percent (specs/044): <c>markup@1</c>, with the parameters <c>price</c> (<c>a</c>) and
+    /// <c>percent</c> (<c>b</c>), enumerated in that order, keeping only the prices and percents it supports.
+    /// </summary>
+    public static SignedGenerator Markup() => new(QuestionForms.Markup, [("price", Explanations.Markup.MaxPrice), ("percent", 100)], given =>
+        from price in Range(given.Parameters["price"])
+        from percent in Range(given.Parameters["percent"])
+        where Explanations.Markup.Supports(price, percent)
+        select new Operands(price, percent));
+
+    /// <summary>
     /// Going through one (specs/037): <c>unit-rate@1</c>, with the parameters <c>count</c> (<c>a</c>), <c>price</c>, the
     /// price of one, and <c>asked</c> (<c>c</c>), enumerated in that order; <c>b</c> is the count times the price.
     /// </summary>

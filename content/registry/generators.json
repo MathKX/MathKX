@@ -1179,6 +1179,27 @@
       ]
     },
     {
+      "name": "markup",
+      "version": 1,
+      "relation": "markup",
+      "parameters": {
+        "price": {
+          "quantity": "price",
+          "min": 10,
+          "max": 1000
+        },
+        "percent": {
+          "quantity": "percent",
+          "min": 10,
+          "max": 100
+        }
+      },
+      "produces": [
+        "a",
+        "b"
+      ]
+    },
+    {
       "name": "perimeter-side",
       "version": 1,
       "relation": "perimeter-side",

@@ -236,6 +236,9 @@ public static class StepModels
         "explain.discount.cut",
         "explain.discount.solved",
         "explain.discount.half",
+        "explain.markup.start",
+        "explain.markup.rise",
+        "explain.markup.solved",
         "explain.side.start",
         "explain.side.half",
         "explain.side.solved",
@@ -361,6 +364,7 @@ public static class StepModels
             ("area-side-grid", _) when form == QuestionForms.AreaSide && AreaSide.Supports(a, b) => AreaSideGrid(a, b),
             ("perimeter-side-figure", _) when form == QuestionForms.PerimeterSide && PerimeterSide.Supports(a, b) => PerimeterSideFigure(a, b),
             ("discount-bar", _) when form == QuestionForms.Discount && Discount.Supports(a, b) => DiscountBar(a, b),
+            ("markup-bar", _) when form == QuestionForms.Markup && Markup.Supports(a, b) => MarkupBar(a, b),
             ("ratio-bar", _) when form == QuestionForms.RatioShare && c is int whole && RatioShare.Supports(a, b, whole) => RatioBar(a, b, whole),
             ("rate-table", _) when form == QuestionForms.UnitRate && c is int asked && UnitRate.Supports(a, b, asked) => RateTable(a, b, asked),
             ("triangle-half", _) when form == QuestionForms.TriangleArea && TriangleArea.Supports(a, b) => TriangleHalf(a, b),
@@ -585,6 +589,24 @@ public static class StepModels
             start,
             new(false, V([.. bar, ("cut", cut)]), new StepText("explain.discount.cut", V(("a", a), ("b", b), ("d", cut)))),
             new(true, V([.. bar, ("cut", cut), ("x", x)]), new StepText("explain.discount.solved", V(("a", a), ("d", cut), ("x", x)))),
+        ];
+    }
+
+    /// <summary>
+    /// A price raised by a percent (specs/044 FR-003): a bar for the price, <c>price</c> kr, which is 100 %, with the
+    /// part the percent adds, <c>percent</c>, at its end; then that part in kroner, <c>rise</c>; then, on the last step
+    /// only, the new price, <c>x</c>. The app draws the bar from these and computes nothing.
+    /// </summary>
+    private static List<Raw> MarkupBar(int a, int b)
+    {
+        var rise = Markup.Rise(a, b);
+        var x = Markup.Answer(a, b);
+        var bar = new[] { ("price", (object)a), ("percent", b) };
+        return
+        [
+            new(false, V(bar), new StepText("explain.markup.start", V(("a", a), ("b", b)))),
+            new(false, V([.. bar, ("rise", rise)]), new StepText("explain.markup.rise", V(("a", a), ("b", b), ("r", rise)))),
+            new(true, V([.. bar, ("rise", rise), ("x", x)]), new StepText("explain.markup.solved", V(("a", a), ("r", rise), ("x", x)))),
         ];
     }
 

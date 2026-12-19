@@ -154,6 +154,36 @@ public static partial class LessonDisclosure
                 : DisclosureDecision.No;
         }
 
+        if (instance.Form == QuestionForms.Markup && Markup.Supports(instance.A, instance.B))
+        {
+            // specs/044 FR-005: a visual of the same question; or the rise and then the new price, each written with its
+            // result, as 400 · 25 : 100 = 100 and 400 + 100 = 500; or the whole new share, as 400 · 125 : 100 = 500 or
+            // 125 % · 400 = 500, or \frac{125}{100} · 400 = 500 (PR 125 review).
+            var raised = facts.Visuals.Any(v => v.Type == QuestionForms.Markup
+                && v.Attributes.TryGetValue("a", out var va) && va == instance.A
+                && v.Attributes.TryGetValue("b", out var vb) && vb == instance.B);
+            if (raised)
+            {
+                return new DisclosureDecision(true, DisclosureSource.Visual);
+            }
+
+            var (oldPrice, raisePercent) = (instance.A, instance.B);
+            var rise = Markup.Rise(oldPrice, raisePercent);
+            var newPrice = Markup.Answer(oldPrice, raisePercent);
+            string[] Share(int share) =>
+            [
+                Text($"{oldPrice}·{share}÷100"), Text($"{share}·{oldPrice}÷100"), Text($"{oldPrice}·{share}/100"), Text($"{share}·{oldPrice}/100"),
+                Text($"{oldPrice}÷100·{share}"), Text($"{oldPrice}/100·{share}"), Text($"{share}/100·{oldPrice}"), Text($"{share}÷100·{oldPrice}"),
+                Text($"{share}%·{oldPrice}"), Text($"{oldPrice}·{share}%"), Text($"{share}\\%·{oldPrice}"), Text($"{oldPrice}·{share}\\%"),
+            ];
+            var riseWritten = Written(facts, Share(raisePercent), rise);
+            var sumWritten = Written(facts, [Text($"{oldPrice}+{rise}"), Text($"{rise}+{oldPrice}")], newPrice);
+            var wholeWritten = Written(facts, Share(100 + raisePercent), newPrice);
+            return (riseWritten && sumWritten) || wholeWritten
+                ? new DisclosureDecision(true, DisclosureSource.Expression)
+                : DisclosureDecision.No;
+        }
+
         if (instance.Form == QuestionForms.Discount && Discount.Supports(instance.A, instance.B))
         {
             // specs/039 FR-005: a visual of the same question, or the cut and then the new price, each written with its

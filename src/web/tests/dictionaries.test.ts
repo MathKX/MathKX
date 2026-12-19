@@ -64,6 +64,7 @@ describe("dictionaries", () => {
     const rateCodes = ["correct", "unit", "times", "added", "generic"].map((c) => `rate.${c}`); // specs/037
     const ratioCodes = ["correct", "other", "part", "half", "generic"].map((c) => `ratio.${c}`); // specs/038
     const discountCodes = ["correct", "cut", "raised", "minus", "generic"].map((c) => `discount.${c}`); // specs/039
+    const markupCodes = ["correct", "rise", "lowered", "plus", "generic"].map((c) => `markup.${c}`); // specs/044
     const sideCodes = ["correct", "oneSide", "notHalved", "half", "given", "generic"].map((c) => `side.${c}`); // specs/040
     const widthCodes = ["correct", "minus", "perimeter", "times", "given", "generic"].map((c) => `width.${c}`); // specs/041
     const heightCodes = ["correct", "base", "oneSide", "minus", "given", "generic"].map((c) => `height.${c}`); // specs/042
@@ -76,7 +77,7 @@ describe("dictionaries", () => {
     const lineqCodes = ["correct", "sign", "addend", "multiplied", "order", "generic"].map((c) => `lineq.${c}`); // specs/023
     const unlikeCodes = ["usum", "udiff"].flatMap((p) => ["correct", "count", "parts", "numerators", "generic"].map((c) => `${p}.${c}`)); // specs/022
     expect([...codes.feedback].sort()).toEqual(
-      [...registered, ...equation, ...product, ...twoStep, ...bothSides, ...bond, ...integers, ...fractionCodes, ...percentCodes, ...shapeCodes, ...powerCodes, ...productCodes, ...signedCodes, ...unlikeCodes, ...lineqCodes, ...orderCodes, ...commonCodes, ...roundCodes, ...placeCodes, ...lengthCodes, ...timeCodes, ...volumeCodes, ...massCodes, ...angleCodes, ...meanCodes, ...cuboidCodes, ...surfaceCodes, ...triangleCodes, ...rateCodes, ...ratioCodes, ...discountCodes, ...sideCodes, ...widthCodes, ...heightCodes, ...missingCodes, "addtimes.correct", "subtimes.correct", "brackets.correct", "correct", "eq.correct", "fac.correct", "two.correct", "both.correct", "bond.correct", "invalid.empty", "invalid.notAnInteger", "invalid.notAFraction", "invalid.zeroDenominator"].sort(),
+      [...registered, ...equation, ...product, ...twoStep, ...bothSides, ...bond, ...integers, ...fractionCodes, ...percentCodes, ...shapeCodes, ...powerCodes, ...productCodes, ...signedCodes, ...unlikeCodes, ...lineqCodes, ...orderCodes, ...commonCodes, ...roundCodes, ...placeCodes, ...lengthCodes, ...timeCodes, ...volumeCodes, ...massCodes, ...angleCodes, ...meanCodes, ...cuboidCodes, ...surfaceCodes, ...triangleCodes, ...rateCodes, ...ratioCodes, ...discountCodes, ...markupCodes, ...sideCodes, ...widthCodes, ...heightCodes, ...missingCodes, "addtimes.correct", "subtimes.correct", "brackets.correct", "correct", "eq.correct", "fac.correct", "two.correct", "both.correct", "bond.correct", "invalid.empty", "invalid.notAnInteger", "invalid.notAFraction", "invalid.zeroDenominator"].sort(),
     );
   });
 });

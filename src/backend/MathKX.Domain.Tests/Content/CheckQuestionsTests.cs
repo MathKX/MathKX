@@ -231,6 +231,13 @@ public sealed class CheckQuestionsTests
     }
 
     [Fact]
+    public void The_markup_check_resolves_to_the_reviewed_questions()
+    {
+        // specs/044: no question its lesson works through or leaves to try.
+        Assert.Equal(["markup(120, 10)", "markup(240, 25)", "markup(800, 30)", "markup(650, 40)"], Instances(Catalog, Catalog.Checks["numbers.markup.check@1"]).Select(i => i.Prompt));
+    }
+
+    [Fact]
     public void The_perimeter_side_check_resolves_to_the_reviewed_questions()
     {
         // specs/040: no question its lesson works through or leaves to try.

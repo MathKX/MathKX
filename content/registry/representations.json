@@ -1192,6 +1192,30 @@
       }
     },
     {
+      "name": "markup-bar",
+      "role": [
+        "help",
+        "explanation"
+      ],
+      "forms": [
+        "markup"
+      ],
+      "reads": [
+        "a",
+        "b"
+      ],
+      "supports": {
+        "price": {
+          "min": 10,
+          "max": 1000
+        },
+        "percent": {
+          "min": 10,
+          "max": 100
+        }
+      }
+    },
+    {
       "name": "perimeter-side-figure",
       "role": [
         "help",

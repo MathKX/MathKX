@@ -382,6 +382,8 @@ public static class ContentLoader
                 "a fixed question on a side from the perimeter needs an even perimeter a and a side b from 1 to 25 that leave another side from 1 to 25, unlike b",
             QuestionForms.Discount when !(a is int p && b is int q && Discount.Supports(p, q)) =>
                 "a fixed question on a price cut by a percent needs a price a in tens of kroner from 10 to 1000 and a percent b in tens from 10 to 90, or 25 or 75, that cuts a whole number of kroner",
+            QuestionForms.Markup when !(a is int p && b is int q && Markup.Supports(p, q)) =>
+                "a fixed question on a price raised by a percent needs a price a in tens of kroner from 10 to 1000 and a percent b in tens from 10 to 100, or 25 or 75, that raise it by whole kroner to a price unlike b and 100",
             QuestionForms.RatioShare when !(a is int r && b is int s && c is int w && RatioShare.Supports(r, s, w)) =>
                 "a fixed question on sharing in a ratio needs different numbers a and b from 1 to 7 with no common factor and a whole c that a + b divides into 1 to 50 kr a part",
             QuestionForms.UnitRate when !(a is int n && b is int p && c is int m && UnitRate.Supports(n, p, m)) =>

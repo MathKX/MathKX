@@ -2544,3 +2544,38 @@ test("rejects questions on the missing number from the mean that would show the 
     expectFailure(f.run(), pattern);
   }
 });
+
+async function addMarkup(f, file, mutate = (d) => d) {
+  const skill = "numbers.markup";
+  await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Dyrere.", en: "Dearer." } }] });
+  await f.definition(file, mutate(await json(`content/exercises/numbers/${file}.json`)));
+}
+
+test("accepts each family of a price raised by a percent, generated and fixed", async (t) => {
+  const cases = [
+    ["markup-small", (d) => d],
+    ["markup-medium", (d) => d],
+    ["markup-large", (d) => d],
+    ["markup-small", fixedAs({ a: 120, b: 10 }, 132)],
+  ];
+  for (const [file, mutate] of cases) {
+    const f = await fixture(t);
+    await addMarkup(f, file, mutate);
+    expectPass(f.run());
+  }
+});
+
+test("rejects questions on a price raised by a percent that are not such questions", async (t) => {
+  const cases = [
+    ["markup-small", fixedAs({ a: 120, b: 15 }, 138), /a question on a price raised by a percent needs .* but a is 120 and b is 15/], // not a percent it asks
+    ["markup-small", fixedAs({ a: 30, b: 25 }, 37), /but a is 30 and b is 25/], // 7.50 kr
+    ["markup-small", fixedAs({ a: 20, b: 25 }, 25), /but a is 20 and b is 25/], // the new price is the percent
+    ["markup-small", fixedAs({ a: 80, b: 25 }, 100), /but a is 80 and b is 25/], // the new price is 100 (PR 125 review)
+    ["markup-small", withParameters({ price: { min: 11, max: 19 }, percent: { min: 10, max: 50 } }), /no .* give a price in tens of kroner/],
+  ];
+  for (const [file, mutate, pattern] of cases) {
+    const f = await fixture(t);
+    await addMarkup(f, file, mutate);
+    expectFailure(f.run(), pattern);
+  }
+});
