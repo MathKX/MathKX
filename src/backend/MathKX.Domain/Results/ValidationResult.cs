@@ -202,6 +202,9 @@ public static class FeedbackCodes
     /// <summary>specs/039: a price cut by a percent.</summary>
     public static readonly IReadOnlyList<string> DiscountMisconceptions = ["discount.cut", "discount.raised", "discount.minus", "discount.generic"];
 
+    /// <summary>specs/040: a side from the perimeter.</summary>
+    public static readonly IReadOnlyList<string> PerimeterSideMisconceptions = ["side.oneSide", "side.notHalved", "side.half", "side.given", "side.generic"];
+
     /// <summary>specs/033: the mean.</summary>
     public static readonly IReadOnlyList<string> MeanMisconceptions = ["mean.sum", "mean.half", "mean.middle", "mean.range", "mean.generic"];
 

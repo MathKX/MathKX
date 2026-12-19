@@ -231,6 +231,13 @@ public sealed class CheckQuestionsTests
     }
 
     [Fact]
+    public void The_perimeter_side_check_resolves_to_the_reviewed_questions()
+    {
+        // specs/040: no question its lesson works through or leaves to try.
+        Assert.Equal(["side(18, 4)", "side(34, 7)", "side(70, 12)", "side(82, 25)"], Instances(Catalog, Catalog.Checks["geometry.perimeter-side.check@1"]).Select(i => i.Prompt));
+    }
+
+    [Fact]
     public void The_mean_check_resolves_to_the_reviewed_questions()
     {
         // specs/033: no numbers its lesson steps through, each with a middle number other than its mean.

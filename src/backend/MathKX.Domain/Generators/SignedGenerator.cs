@@ -165,6 +165,17 @@ public sealed class SignedGenerator : IGenerator
         select new Operands(g, h));
 
     /// <summary>
+    /// A side from the perimeter (specs/040): <c>perimeter-side@1</c>, with the parameters <c>side</c>, the side given
+    /// (<c>b</c>), and <c>other</c>, the side asked for, enumerated in that order; <c>a</c> is the perimeter,
+    /// <c>2 · (side + other)</c>.
+    /// </summary>
+    public static SignedGenerator PerimeterSide() => new(QuestionForms.PerimeterSide, [("side", Explanations.PerimeterSide.MaxSide), ("other", Explanations.PerimeterSide.MaxSide)], given =>
+        from side in Range(given.Parameters["side"])
+        from other in Range(given.Parameters["other"])
+        where Explanations.PerimeterSide.Supports(2 * (side + other), side)
+        select new Operands(2 * (side + other), side));
+
+    /// <summary>
     /// A price cut by a percent (specs/039): <c>discount@1</c>, with the parameters <c>price</c> (<c>a</c>) and
     /// <c>percent</c> (<c>b</c>), enumerated in that order, keeping only the prices and percents it supports.
     /// </summary>

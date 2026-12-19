@@ -236,6 +236,9 @@ public static class StepModels
         "explain.discount.cut",
         "explain.discount.solved",
         "explain.discount.half",
+        "explain.side.start",
+        "explain.side.half",
+        "explain.side.solved",
         "explain.timeLadder.find",
         "explain.timeLadder.down",
         "explain.timeLadder.up",
@@ -344,6 +347,7 @@ public static class StepModels
             ("unit-ladder", _) when form == QuestionForms.LengthUnit && c is int unit && LengthUnits.Supports(a, b, unit) => UnitLadder(a, b, unit, LengthUnits.Ladder, LengthUnits.Symbol),
             ("cuboid-layers", _) when form == QuestionForms.CuboidVolume && c is int high && Cuboid.Supports(a, b, high) => CuboidLayers(a, b, high),
             ("cuboid-faces", _) when form == QuestionForms.CuboidSurface && c is int tall && CuboidSurface.Supports(a, b, tall) => CuboidFaces(a, b, tall),
+            ("perimeter-side-figure", _) when form == QuestionForms.PerimeterSide && PerimeterSide.Supports(a, b) => PerimeterSideFigure(a, b),
             ("discount-bar", _) when form == QuestionForms.Discount && Discount.Supports(a, b) => DiscountBar(a, b),
             ("ratio-bar", _) when form == QuestionForms.RatioShare && c is int whole && RatioShare.Supports(a, b, whole) => RatioBar(a, b, whole),
             ("rate-table", _) when form == QuestionForms.UnitRate && c is int asked && UnitRate.Supports(a, b, asked) => RateTable(a, b, asked),
@@ -472,6 +476,24 @@ public static class StepModels
             new(false, V(("values", values)), new StepText("explain.meanBars.start", V())),
             new(false, V(("values", values), ("sum", sum)), new StepText("explain.meanBars.sum", V(("a", a), ("b", b), ("c", c), ("s", sum)))),
             new(true, V(("values", values), ("sum", sum), ("x", x)), new StepText("explain.meanBars.solved", V(("s", sum), ("x", x)))),
+        ];
+    }
+
+    /// <summary>
+    /// A side from the perimeter (specs/040 FR-003): a sketch of the rectangle with its perimeter, <c>perimeter</c>, and
+    /// the side given, <c>side</c>, on two sides; then half the perimeter, <c>half</c>, one side of each length; then,
+    /// on the last step only, the other side, <c>x</c>. The app draws the sketch from these and computes nothing.
+    /// </summary>
+    private static List<Raw> PerimeterSideFigure(int a, int b)
+    {
+        var half = PerimeterSide.Half(a);
+        var x = PerimeterSide.Answer(a, b);
+        var given = new[] { ("perimeter", (object)a), ("side", b) };
+        return
+        [
+            new(false, V(given), new StepText("explain.side.start", V(("a", a), ("b", b)))),
+            new(false, V([.. given, ("half", half)]), new StepText("explain.side.half", V(("a", a), ("h", half)))),
+            new(true, V([.. given, ("half", half), ("x", x)]), new StepText("explain.side.solved", V(("b", b), ("h", half), ("x", x)))),
         ];
     }
 

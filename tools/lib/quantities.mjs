@@ -1197,6 +1197,35 @@ RELATIONS["discount"] = {
   },
 };
 
+/**
+ * specs/040: a side from the perimeter. A rectangle with sides from 1 to 25 cm that differ; a is its perimeter and b
+ * the side given.
+ */
+const PERIMETER_SIDE = { side: 25 };
+const perimeterSideSupports = (a, b) => {
+  const other = a / 2 - b;
+  return b >= 1 && b <= PERIMETER_SIDE.side && a % 2 === 0 && other >= 1 && other <= PERIMETER_SIDE.side && other !== b;
+};
+RELATIONS["perimeter-side"] = {
+  derive({ a, b }) {
+    return { side: [b, b], other: [a / 2 - b, a / 2 - b] };
+  },
+  feasible({ side = [1, PERIMETER_SIDE.side], other = [1, PERIMETER_SIDE.side] }) {
+    for (let w = Math.max(side[0], 1); w <= Math.min(side[1], PERIMETER_SIDE.side); w++)
+      for (let h = Math.max(other[0], 1); h <= Math.min(other[1], PERIMETER_SIDE.side); h++) if (h !== w) return true;
+    return false;
+  },
+  infeasible(box) {
+    return `no ${signedBounds(box, ["side", "other"])} give a rectangle with two different sides from 1 to 25 cm`;
+  },
+  unsolvable({ a, b }) {
+    const missing = integers("a question on a side from the perimeter", { a, b });
+    if (missing) return missing;
+    if (perimeterSideSupports(a, b)) return undefined;
+    return `a question on a side from the perimeter needs an even perimeter a and a side b from 1 to 25 that leave another side from 1 to 25, unlike b, but a is ${a} and b is ${b}`;
+  },
+};
+
 export const FORM_LIMITS = {
   "grid-perimeter": { width: [1, 10], height: [1, 10] },
   "grid-area": { width: [1, 10], height: [1, 10] },
@@ -1247,6 +1276,7 @@ export const FORM_LIMITS = {
   "unit-rate": { count: [2, RATE.count], price: [1, RATE.price], asked: [2, RATE.asked] },
   "ratio-share": { first: [1, RATIO.share], second: [1, RATIO.share], part: [1, RATIO.part] },
   discount: { price: [10, DISCOUNT.price], percent: [10, 90] },
+  "perimeter-side": { side: [1, PERIMETER_SIDE.side], other: [1, PERIMETER_SIDE.side] },
   // specs/022: every bar has 2 to 12 parts.
   "unlike-fraction-sum": { first: PARTS, second: PARTS },
   "unlike-fraction-difference": { first: PARTS, second: PARTS },
@@ -1310,6 +1340,7 @@ export const FORM_RELATIONS = {
   "unit-rate": "unit-rate",
   "ratio-share": "ratio-share",
   discount: "discount",
+  "perimeter-side": "perimeter-side",
   "unlike-fraction-sum": "unlike-fraction-sum",
   "unlike-fraction-difference": "unlike-fraction-difference",
 };

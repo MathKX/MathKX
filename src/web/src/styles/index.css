@@ -413,6 +413,10 @@
   /* specs/035: the surface area's working, a line for each pair of faces. */
   .mkx-cuboid__lines { list-style: none; padding: 0; margin: 0; }
   .mkx-cuboid__total { white-space: nowrap; }
+  /* specs/040: the sketch of a rectangle, with one side of each length marked as half the perimeter. */
+  .mkx-side { max-width: 20rem; }
+  .mkx-side__shape { fill: var(--ds-color-accent-surface-tinted, #eaf2fb); stroke: var(--ds-color-neutral-text-default, #222); stroke-width: 2; }
+  .mkx-side__half { fill: none; stroke: var(--ds-color-accent-text-default, #1a4f8f); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
   /* specs/039: the strip for a price, the part kept plain and the part cut hatched in ochre. */
   .mkx-discount { max-width: 24rem; }
   .mkx-discount__kept { fill: var(--ds-color-accent-surface-active, #c9dcf5); stroke: var(--ds-color-accent-text-default, #1a4f8f); stroke-width: 1.5; }
@@ -461,6 +465,8 @@
     .mkx-discount__kept { fill: Highlight; stroke: CanvasText; }
     .mkx-discount__cut { fill: Canvas; stroke: CanvasText; }
     .mkx-discount__split { stroke: CanvasText; }
+    .mkx-side__shape { fill: Canvas; stroke: CanvasText; }
+    .mkx-side__half { stroke: Highlight; }
     .mkx-ratio__split, .mkx-ratio__brace { stroke: CanvasText; }
     .mkx-ratio__name { fill: CanvasText; }
     .mkx-triangle-area__inside { fill: Canvas; }

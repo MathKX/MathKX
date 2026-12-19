@@ -312,7 +312,13 @@
     "discount.cut",
     "discount.raised",
     "discount.minus",
-    "discount.generic"
+    "discount.generic",
+    "side.correct",
+    "side.oneSide",
+    "side.notHalved",
+    "side.half",
+    "side.given",
+    "side.generic"
   ],
   "status": [
     "correct",
@@ -545,6 +551,9 @@
     "explain.discount.cut",
     "explain.discount.solved",
     "explain.discount.half",
+    "explain.side.start",
+    "explain.side.half",
+    "explain.side.solved",
     "explain.timeLadder.find",
     "explain.timeLadder.down",
     "explain.timeLadder.up",

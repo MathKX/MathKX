@@ -2411,3 +2411,36 @@ test("rejects questions on a price cut by a percent that are not such questions"
     expectFailure(f.run(), pattern);
   }
 });
+
+async function addPerimeterSide(f, file, mutate = (d) => d) {
+  const skill = "geometry.perimeter-side";
+  await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Rektangler.", en: "Rectangles." } }] });
+  await f.definition(file, mutate(await json(`content/exercises/geometry/${file}.json`)));
+}
+
+test("accepts each family of a side from the perimeter, generated and fixed", async (t) => {
+  const cases = [
+    ["perimeter-side-small", (d) => d],
+    ["perimeter-side-medium", (d) => d],
+    ["perimeter-side-large", (d) => d],
+    ["perimeter-side-small", fixedAs({ a: 18, b: 4 }, 5)],
+  ];
+  for (const [file, mutate] of cases) {
+    const f = await fixture(t);
+    await addPerimeterSide(f, file, mutate);
+    expectPass(f.run());
+  }
+});
+
+test("rejects questions on a side from the perimeter that are not such questions", async (t) => {
+  const cases = [
+    ["perimeter-side-small", fixedAs({ a: 24, b: 6 }, 6), /a question on a side from the perimeter needs .* but a is 24 and b is 6/], // a square
+    ["perimeter-side-small", fixedAs({ a: 19, b: 4 }, 5), /but a is 19 and b is 4/], // an odd perimeter
+    ["perimeter-side-small", withParameters({ side: { min: 3, max: 3 }, other: { min: 3, max: 3 } }), /no .* give a rectangle with two different sides/],
+  ];
+  for (const [file, mutate, pattern] of cases) {
+    const f = await fixture(t);
+    await addPerimeterSide(f, file, mutate);
+    expectFailure(f.run(), pattern);
+  }
+});
