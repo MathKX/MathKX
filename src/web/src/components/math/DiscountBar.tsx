@@ -20,6 +20,8 @@ const TOP = 18;
 const BAR = 30;
 const HIGH = 40;
 const BELOW = BAR + HIGH + 22;
+/** The new price has a row of its own, so a long cut label never runs into it. */
+const LAST = BELOW + 32;
 
 /** The strip; with `label` an image with that description, without it hidden. */
 export function DiscountStrip({
@@ -46,7 +48,7 @@ export function DiscountStrip({
   return (
     <svg
       className="mkx-shape mkx-discount"
-      viewBox={`0 0 ${WIDTH + 2 * SIDE} ${BELOW + 8}`}
+      viewBox={`0 0 ${WIDTH + 2 * SIDE} ${LAST + 8}`}
       {...role}
       data-testid="discount-strip"
       data-values={`${price} ${percent}`}
@@ -95,7 +97,7 @@ export function DiscountStrip({
         <text
           className="mkx-shape__length"
           x={SIDE}
-          y={BELOW}
+          y={LAST}
           data-testid="discount-x"
         >{`${x} kr`}</text>
       )}

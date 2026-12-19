@@ -123,7 +123,8 @@ for (const [seed, words, last] of [
     await expect(panel.getByTestId("discount-x")).toHaveText(last);
     const x = await panel.getByTestId("discount-x").boundingBox();
     const cut = await panel.getByTestId("discount-cut").boundingBox();
-    expect(x!.x + x!.width).toBeLessThan(cut!.x);
+    // The new price sits on its own row, under the cut.
+    expect(x!.y).toBeGreaterThanOrEqual(cut!.y + cut!.height);
     for (const part of [
       panel.getByTestId("discount-strip"),
       panel.getByTestId("discount-working"),
