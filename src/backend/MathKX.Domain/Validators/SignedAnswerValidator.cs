@@ -114,6 +114,10 @@ public sealed class SignedAnswerValidator : IAnswerValidator
     public static SignedAnswerValidator Mean() => new(QuestionForms.Mean, "mean", q => q.C is int c && Explanations.Mean.Supports(q.A, q.B, c) ? Explanations.Mean.Answer(q.A, q.B, c) : null, (q, v, _) =>
         Explanations.Mean.Slip(q.A, q.B, q.C!.Value, v));
 
+    /// <summary>The volume of a box (specs/034): <c>cuboid-volume-answer@1</c>, with the codes <c>cuboid.face</c>, <c>cuboid.added</c>, <c>cuboid.surface</c>, and <c>cuboid.generic</c>.</summary>
+    public static SignedAnswerValidator CuboidVolume() => new(QuestionForms.CuboidVolume, "cuboid", q => q.C is int c && Cuboid.Supports(q.A, q.B, c) ? Cuboid.Answer(q.A, q.B, c) : null, (q, v, _) =>
+        Cuboid.Slip(q.A, q.B, q.C!.Value, v));
+
     public static SignedAnswerValidator PlaceValue() => new(QuestionForms.PlaceValue, "place", q => Explanations.PlaceValue.Supports(q.A, q.B) ? Explanations.PlaceValue.Answer(q.A, q.B) : null, (q, v, _) =>
         Explanations.PlaceValue.Slip(q.A, q.B, v));
 

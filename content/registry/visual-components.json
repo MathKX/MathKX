@@ -1150,6 +1150,31 @@
       },
       "representation": "mean-bars",
       "form": "mean"
+    },
+    {
+      "type": "cuboid-volume",
+      "attributes": {
+        "a": {
+          "type": "integer",
+          "min": 1,
+          "max": 10,
+          "required": true
+        },
+        "b": {
+          "type": "integer",
+          "min": 1,
+          "max": 10,
+          "required": true
+        },
+        "c": {
+          "type": "integer",
+          "min": 1,
+          "max": 10,
+          "required": true
+        }
+      },
+      "representation": "cuboid-layers",
+      "form": "cuboid-volume"
     }
   ]
 }

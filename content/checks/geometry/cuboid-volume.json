@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../schemas/self-check.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "geometry.cuboid-volume.check",
+  "version": 1,
+  "skill": "geometry.cuboid-volume",
+  "title": {
+    "nb": "Volum av en boks",
+    "en": "The volume of a box"
+  },
+  "scope": {
+    "nb": "Finn volumet av en boks når du kjenner lengden, bredden og høyden. Svaret er i cm³.",
+    "en": "Find the volume of a box when you know its length, width, and height. The answer is in cm³."
+  },
+  "questions": [
+    {
+      "definition": "geometry.cuboid-volume.cuboid-small",
+      "version": 1,
+      "seed": "7"
+    },
+    {
+      "definition": "geometry.cuboid-volume.cuboid-medium",
+      "version": 1,
+      "seed": "195"
+    },
+    {
+      "definition": "geometry.cuboid-volume.cuboid-large",
+      "version": 1,
+      "seed": "1978"
+    },
+    {
+      "definition": "geometry.cuboid-volume.cuboid-large",
+      "version": 1,
+      "seed": "756"
+    }
+  ]
+}

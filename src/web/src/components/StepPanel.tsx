@@ -20,6 +20,7 @@ import { PlaceTableStep, type PlaceTableState } from "./math/PlaceTable";
 import { UnitLadderStep, type UnitLadderState } from "./math/UnitLadder";
 import { AngleStep, type AngleState } from "./math/AngleFigure";
 import { MeanStep, type MeanState } from "./math/MeanBars";
+import { CuboidStep, type CuboidState } from "./math/CuboidFigure";
 import { TimeLadderStep, stepValues, type TimeLadderState } from "./math/TimeLadder";
 import { RoundingLineStep, type RoundingLineState } from "./math/RoundingLine";
 import { NumberLineStep, type NumberLineState } from "./math/NumberLine";
@@ -56,6 +57,8 @@ export function StepPanel({ kind, instance, steps, currentIndex, lang, onNext }:
         <AngleStep a={instance.a} b={instance.b} c={instance.c} state={visual as AngleState} lang={lang} />
       ) : representation === "mean-bars" ? (
         <MeanStep a={instance.a} b={instance.b} c={instance.c} state={visual as MeanState} lang={lang} />
+      ) : representation === "cuboid-layers" ? (
+        <CuboidStep a={instance.a} b={instance.b} c={instance.c} state={visual as CuboidState} lang={lang} />
       ) : representation === "unit-ladder" || representation === "volume-ladder" || representation === "mass-ladder" ? (
         <UnitLadderStep a={instance.a} b={instance.b} c={instance.c} state={visual as UnitLadderState} lang={lang} kind={representation === "volume-ladder" ? "volume" : representation === "mass-ladder" ? "mass" : "length"} />
       ) : representation === "place-table" ? (

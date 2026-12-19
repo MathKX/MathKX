@@ -1051,6 +1051,33 @@ RELATIONS.mean = {
   },
 };
 
+/** specs/034: the volume of a box a long, b wide, and c high, each from 1 to 10 cm, more than one cube in all. */
+const CUBOID_MAX = 10;
+const cuboidSupports = (a, b, c) => [a, b, c].every((n) => Number.isInteger(n) && n >= 1 && n <= CUBOID_MAX) && a * b * c >= 2;
+const cuboidBounded = (box) => ["length", "width", "height"].every((n) => box[n] && box[n][0] <= box[n][1]);
+RELATIONS.cuboid = {
+  derive({ a, b, c }) {
+    return { length: [a, a], width: [b, b], height: [c, c] };
+  },
+  feasible(box) {
+    if (!cuboidBounded(box)) return false;
+    const lo = (n) => Math.max(box[n][0], 1);
+    const hi = (n) => Math.min(box[n][1], CUBOID_MAX);
+    if (["length", "width", "height"].some((n) => lo(n) > hi(n))) return false;
+    return hi("length") * hi("width") * hi("height") >= 2;
+  },
+  infeasible(box) {
+    return `no ${signedBounds(box, ["length", "width", "height"])} give a box with sides from 1 to 10 cm and more than one cube`;
+  },
+  // A visual and a fixed question both give the three sides.
+  unsolvable({ a, b, c }) {
+    const missing = integers("a question on a box's volume", { a, b, c });
+    if (missing) return missing;
+    if (cuboidSupports(a, b, c)) return undefined;
+    return `a question on a box's volume needs a length a, a width b, and a height c from 1 to 10 cm, more than one cube in all, but a is ${a}, b is ${b}, and c is ${c}`;
+  },
+};
+
 export const FORM_LIMITS = {
   "grid-perimeter": { width: [1, 10], height: [1, 10] },
   "grid-area": { width: [1, 10], height: [1, 10] },
@@ -1095,6 +1122,7 @@ export const FORM_LIMITS = {
   // specs/032: whole degrees, from 30 to 300 for an angle given.
   "missing-angle": { kind: [0, 2], step: [1, 90], first: [30, 300], second: [0, 300] },
   mean: { step: [1, 100], first: [1, MEAN_MAX], second: [1, MEAN_MAX], third: [1, MEAN_MAX] },
+  "cuboid-volume": { length: [1, CUBOID_MAX], width: [1, CUBOID_MAX], height: [1, CUBOID_MAX] },
   // specs/022: every bar has 2 to 12 parts.
   "unlike-fraction-sum": { first: PARTS, second: PARTS },
   "unlike-fraction-difference": { first: PARTS, second: PARTS },
@@ -1152,6 +1180,7 @@ export const FORM_RELATIONS = {
   "mass-unit": "mass-unit",
   "missing-angle": "missing-angle",
   mean: "mean",
+  "cuboid-volume": "cuboid",
   "unlike-fraction-sum": "unlike-fraction-sum",
   "unlike-fraction-difference": "unlike-fraction-difference",
 };

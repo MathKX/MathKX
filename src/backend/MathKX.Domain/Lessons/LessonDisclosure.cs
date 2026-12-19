@@ -49,6 +49,16 @@ public static partial class LessonDisclosure
             return ForSignedEquation(facts, instance.A, addend, instance.B);
         }
 
+        if (instance.Form == QuestionForms.CuboidVolume && instance.C is int boxHeight && Cuboid.Supports(instance.A, instance.B, boxHeight))
+        {
+            // specs/034 FR-005: a visual of a box with the same three sides, whichever way it stands.
+            int[] asked = [.. new[] { instance.A, instance.B, boxHeight }.Order()];
+            var shown = facts.Visuals.Any(v => v.Type == QuestionForms.CuboidVolume
+                && v.Attributes.TryGetValue("a", out var va) && v.Attributes.TryGetValue("b", out var vb) && v.Attributes.TryGetValue("c", out var vc)
+                && Cuboid.Supports(va, vb, vc) && new[] { va, vb, vc }.Order().SequenceEqual(asked));
+            return shown ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No;
+        }
+
         if (instance.Form == QuestionForms.Mean && instance.C is int meanThird && Mean.Supports(instance.A, instance.B, meanThird))
         {
             // specs/033 FR-005: a visual of the same three numbers, in any order.

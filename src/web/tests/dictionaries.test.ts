@@ -58,6 +58,7 @@ describe("dictionaries", () => {
     const timeCodes = ["correct", "same", "wrongWay", "decimal", "generic"].map((c) => `time.${c}`); // specs/029
     const volumeCodes = ["correct", "same", "wrongWay", "factor", "generic"].map((c) => `volume.${c}`); // specs/030
     const massCodes = ["correct", "same", "wrongWay", "factor", "generic"].map((c) => `mass.${c}`); // specs/031
+    const cuboidCodes = ["correct", "face", "added", "surface", "generic"].map((c) => `cuboid.${c}`); // specs/034
     const meanCodes = ["correct", "sum", "half", "middle", "range", "generic"].map((c) => `mean.${c}`); // specs/033
     const angleCodes = ["correct", "total", "one", "added", "same", "generic"].map((c) => `angle.${c}`); // specs/032
     const roundCodes = ["correct", "half", "chained", "wrongWay", "place", "generic"].map((c) => `round.${c}`); // specs/026
@@ -66,7 +67,7 @@ describe("dictionaries", () => {
     const lineqCodes = ["correct", "sign", "addend", "multiplied", "order", "generic"].map((c) => `lineq.${c}`); // specs/023
     const unlikeCodes = ["usum", "udiff"].flatMap((p) => ["correct", "count", "parts", "numerators", "generic"].map((c) => `${p}.${c}`)); // specs/022
     expect([...codes.feedback].sort()).toEqual(
-      [...registered, ...equation, ...product, ...twoStep, ...bothSides, ...bond, ...integers, ...fractionCodes, ...percentCodes, ...shapeCodes, ...powerCodes, ...productCodes, ...signedCodes, ...unlikeCodes, ...lineqCodes, ...orderCodes, ...commonCodes, ...roundCodes, ...placeCodes, ...lengthCodes, ...timeCodes, ...volumeCodes, ...massCodes, ...angleCodes, ...meanCodes, "addtimes.correct", "subtimes.correct", "brackets.correct", "correct", "eq.correct", "fac.correct", "two.correct", "both.correct", "bond.correct", "invalid.empty", "invalid.notAnInteger", "invalid.notAFraction", "invalid.zeroDenominator"].sort(),
+      [...registered, ...equation, ...product, ...twoStep, ...bothSides, ...bond, ...integers, ...fractionCodes, ...percentCodes, ...shapeCodes, ...powerCodes, ...productCodes, ...signedCodes, ...unlikeCodes, ...lineqCodes, ...orderCodes, ...commonCodes, ...roundCodes, ...placeCodes, ...lengthCodes, ...timeCodes, ...volumeCodes, ...massCodes, ...angleCodes, ...meanCodes, ...cuboidCodes, "addtimes.correct", "subtimes.correct", "brackets.correct", "correct", "eq.correct", "fac.correct", "two.correct", "both.correct", "bond.correct", "invalid.empty", "invalid.notAnInteger", "invalid.notAFraction", "invalid.zeroDenominator"].sort(),
     );
   });
 });
