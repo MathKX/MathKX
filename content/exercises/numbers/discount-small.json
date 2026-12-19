@@ -1,0 +1,40 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.discount.discount-small",
+  "version": 1,
+  "skill": "numbers.discount",
+  "source": "generated",
+  "validator": {
+    "name": "discount-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "discount",
+    "version": 1,
+    "parameters": {
+      "price": {
+        "min": 10,
+        "max": 200
+      },
+      "percent": {
+        "min": 10,
+        "max": 50
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "discount-bar"
+    ],
+    "explanation": [
+      "discount-bar"
+    ]
+  },
+  "misconceptionCodes": [
+    "discount.cut",
+    "discount.raised",
+    "discount.minus",
+    "discount.generic"
+  ]
+}

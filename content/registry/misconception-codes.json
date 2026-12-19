@@ -1002,6 +1002,22 @@
     {
       "code": "ratio.generic",
       "validator": "ratio-share-answer"
+    },
+    {
+      "code": "discount.cut",
+      "validator": "discount-answer"
+    },
+    {
+      "code": "discount.raised",
+      "validator": "discount-answer"
+    },
+    {
+      "code": "discount.minus",
+      "validator": "discount-answer"
+    },
+    {
+      "code": "discount.generic",
+      "validator": "discount-answer"
     }
   ]
 }

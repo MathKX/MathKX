@@ -165,6 +165,16 @@ public sealed class SignedGenerator : IGenerator
         select new Operands(g, h));
 
     /// <summary>
+    /// A price cut by a percent (specs/039): <c>discount@1</c>, with the parameters <c>price</c> (<c>a</c>) and
+    /// <c>percent</c> (<c>b</c>), enumerated in that order, keeping only the prices and percents it supports.
+    /// </summary>
+    public static SignedGenerator Discount() => new(QuestionForms.Discount, [("price", Explanations.Discount.MaxPrice), ("percent", 90)], given =>
+        from price in Range(given.Parameters["price"])
+        from percent in Range(given.Parameters["percent"])
+        where Explanations.Discount.Supports(price, percent)
+        select new Operands(price, percent));
+
+    /// <summary>
     /// Going through one (specs/037): <c>unit-rate@1</c>, with the parameters <c>count</c> (<c>a</c>), <c>price</c>, the
     /// price of one, and <c>asked</c> (<c>c</c>), enumerated in that order; <c>b</c> is the count times the price.
     /// </summary>

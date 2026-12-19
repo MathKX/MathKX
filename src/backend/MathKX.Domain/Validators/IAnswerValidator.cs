@@ -172,6 +172,9 @@ public static class QuestionForms
     /// <summary>Ada and Ben share <c>c</c> kr in the ratio <c>a : b</c>; what does Ada get (specs/038)? The answer is <c>a · c : (a + b)</c> kr.</summary>
     public const string RatioShare = "ratio-share";
 
+    /// <summary>A price of <c>a</c> kr cut by <c>b</c> %; what is the new price (specs/039)? The answer is <c>a − a · b : 100</c> kr.</summary>
+    public const string Discount = "discount";
+
     /// <summary><c>a/b − c/d</c> with <c>b ≠ d</c>: the answer is the difference, above 0 (specs/022).</summary>
     public const string UnlikeFractionDifference = "unlike-fraction-difference";
 
@@ -279,6 +282,7 @@ public sealed class ValidatorRegistry
         registry.Register(SignedAnswerValidator.TriangleArea());
         registry.Register(SignedAnswerValidator.UnitRate());
         registry.Register(SignedAnswerValidator.RatioShare());
+        registry.Register(SignedAnswerValidator.Discount());
         return registry;
     }
 

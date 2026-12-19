@@ -1166,6 +1166,30 @@
           "max": 50
         }
       }
+    },
+    {
+      "name": "discount-bar",
+      "role": [
+        "help",
+        "explanation"
+      ],
+      "forms": [
+        "discount"
+      ],
+      "reads": [
+        "a",
+        "b"
+      ],
+      "supports": {
+        "price": {
+          "min": 10,
+          "max": 1000
+        },
+        "percent": {
+          "min": 10,
+          "max": 90
+        }
+      }
     }
   ]
 }

@@ -1156,6 +1156,27 @@
         "b",
         "c"
       ]
+    },
+    {
+      "name": "discount",
+      "version": 1,
+      "relation": "discount",
+      "parameters": {
+        "price": {
+          "quantity": "price",
+          "min": 10,
+          "max": 1000
+        },
+        "percent": {
+          "quantity": "percent",
+          "min": 10,
+          "max": 90
+        }
+      },
+      "produces": [
+        "a",
+        "b"
+      ]
     }
   ]
 }

@@ -224,6 +224,13 @@ public sealed class CheckQuestionsTests
     }
 
     [Fact]
+    public void The_discount_check_resolves_to_the_reviewed_questions()
+    {
+        // specs/039: no question its lesson works through or leaves to try.
+        Assert.Equal(["discount(120, 10)", "discount(350, 40)", "discount(750, 20)", "discount(900, 30)"], Instances(Catalog, Catalog.Checks["numbers.discount.check@1"]).Select(i => i.Prompt));
+    }
+
+    [Fact]
     public void The_mean_check_resolves_to_the_reviewed_questions()
     {
         // specs/033: no numbers its lesson steps through, each with a middle number other than its mean.

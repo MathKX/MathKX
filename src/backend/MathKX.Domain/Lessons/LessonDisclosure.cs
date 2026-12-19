@@ -69,6 +69,36 @@ public static partial class LessonDisclosure
             return shown ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No;
         }
 
+        if (instance.Form == QuestionForms.Discount && Discount.Supports(instance.A, instance.B))
+        {
+            // specs/039 FR-005: a visual of the same question, or the cut and then the new price, each written with its
+            // result, as 400 · 25 : 100 = 100 and 400 − 100 = 300; or the part kept, as 400 · 75 : 100 = 300 or
+            // 75 % · 400 = 300.
+            var shown = facts.Visuals.Any(v => v.Type == QuestionForms.Discount
+                && v.Attributes.TryGetValue("a", out var va) && va == instance.A
+                && v.Attributes.TryGetValue("b", out var vb) && vb == instance.B);
+            if (shown)
+            {
+                return new DisclosureDecision(true, DisclosureSource.Visual);
+            }
+
+            var (price, percent) = (instance.A, instance.B);
+            var cut = Discount.Cut(price, percent);
+            var now = Discount.Answer(price, percent);
+            string[] Of(int share) =>
+            [
+                Text($"{price}·{share}÷100"), Text($"{share}·{price}÷100"), Text($"{price}·{share}/100"), Text($"{share}·{price}/100"),
+                Text($"{price}÷100·{share}"), Text($"{price}/100·{share}"),
+                Text($"{share}%·{price}"), Text($"{price}·{share}%"), Text($"{share}\\%·{price}"), Text($"{price}·{share}\\%"),
+            ];
+            var cutWritten = Written(facts, Of(percent), cut);
+            var newWritten = Written(facts, [Text($"{price}−{cut}"), Text($"{price}-{cut}")], now);
+            var keptWritten = Written(facts, Of(100 - percent), now);
+            return (cutWritten && (newWritten || cut == now)) || keptWritten
+                ? new DisclosureDecision(true, DisclosureSource.Expression)
+                : DisclosureDecision.No;
+        }
+
         if (instance.Form == QuestionForms.RatioShare && instance.C is int ratioWhole && RatioShare.Supports(instance.A, instance.B, ratioWhole))
         {
             // specs/038 FR-005: a visual of the same question, or one part and then Ada's share, each written with its
