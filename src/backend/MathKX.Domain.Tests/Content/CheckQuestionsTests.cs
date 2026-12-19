@@ -189,6 +189,13 @@ public sealed class CheckQuestionsTests
     }
 
     [Fact]
+    public void The_cuboid_volume_check_resolves_to_the_reviewed_questions()
+    {
+        // specs/034: no box its lesson steps through, whichever way it stands.
+        Assert.Equal(["cuboid(2, 4, 4)", "cuboid(3, 5, 4)", "cuboid(8, 3, 6)", "cuboid(7, 5, 2)"], Instances(Catalog, Catalog.Checks["geometry.cuboid-volume.check@1"]).Select(i => i.Prompt));
+    }
+
+    [Fact]
     public void The_mean_check_resolves_to_the_reviewed_questions()
     {
         // specs/033: no numbers its lesson steps through, each with a middle number other than its mean.

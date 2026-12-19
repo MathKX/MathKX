@@ -184,6 +184,9 @@ public static class FeedbackCodes
     /// <summary>specs/031: units of mass.</summary>
     public static readonly IReadOnlyList<string> MassMisconceptions = ["mass.same", "mass.wrongWay", "mass.factor", "mass.generic"];
 
+    /// <summary>specs/034: the volume of a box.</summary>
+    public static readonly IReadOnlyList<string> CuboidMisconceptions = ["cuboid.face", "cuboid.added", "cuboid.surface", "cuboid.generic"];
+
     /// <summary>specs/033: the mean.</summary>
     public static readonly IReadOnlyList<string> MeanMisconceptions = ["mean.sum", "mean.half", "mean.middle", "mean.range", "mean.generic"];
 

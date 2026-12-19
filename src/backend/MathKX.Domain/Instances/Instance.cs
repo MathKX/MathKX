@@ -87,6 +87,8 @@ public sealed record Instance(
         // specs/029: the time A in the unit B, written in the unit C.
         // specs/031: the mass A in the unit B, written in the unit C.
         QuestionForms.MassUnit => string.Create(CultureInfo.InvariantCulture, $"mass({A}, {B}, {C})"),
+        // specs/034: a box A long, B wide, and C high.
+        QuestionForms.CuboidVolume => string.Create(CultureInfo.InvariantCulture, $"cuboid({A}, {B}, {C})"),
         // specs/033: the mean of A, B, and C.
         QuestionForms.Mean => string.Create(CultureInfo.InvariantCulture, $"mean({A}, {B}, {C})"),
         // specs/032: the angles A and B of the figure C, a line, a triangle, or a point.

@@ -1027,6 +1027,33 @@
         "b",
         "c"
       ]
+    },
+    {
+      "name": "cuboid-volume",
+      "version": 1,
+      "relation": "cuboid",
+      "parameters": {
+        "length": {
+          "quantity": "length",
+          "min": 1,
+          "max": 10
+        },
+        "width": {
+          "quantity": "width",
+          "min": 1,
+          "max": 10
+        },
+        "height": {
+          "quantity": "height",
+          "min": 1,
+          "max": 10
+        }
+      },
+      "produces": [
+        "a",
+        "b",
+        "c"
+      ]
     }
   ]
 }

@@ -1,0 +1,44 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "geometry.cuboid-volume.cuboid-medium",
+  "version": 1,
+  "skill": "geometry.cuboid-volume",
+  "source": "generated",
+  "validator": {
+    "name": "cuboid-volume-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "cuboid-volume",
+    "version": 1,
+    "parameters": {
+      "length": {
+        "min": 2,
+        "max": 6
+      },
+      "width": {
+        "min": 2,
+        "max": 6
+      },
+      "height": {
+        "min": 2,
+        "max": 6
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "cuboid-layers"
+    ],
+    "explanation": [
+      "cuboid-layers"
+    ]
+  },
+  "misconceptionCodes": [
+    "cuboid.face",
+    "cuboid.added",
+    "cuboid.surface",
+    "cuboid.generic"
+  ]
+}

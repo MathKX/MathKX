@@ -212,6 +212,10 @@ public static class StepModels
         "explain.meanBars.start",
         "explain.meanBars.sum",
         "explain.meanBars.solved",
+        "explain.cuboid.start",
+        "explain.cuboid.base",
+        "explain.cuboid.oneLayer",
+        "explain.cuboid.solved",
         "explain.timeLadder.find",
         "explain.timeLadder.down",
         "explain.timeLadder.up",
@@ -225,7 +229,7 @@ public static class StepModels
     ];
 
     /// <summary>The representations that read a third number without a fourth: one of them alone would explain another question.</summary>
-    private static readonly HashSet<string> ReadThird = new(StringComparer.Ordinal) { "balance-two-step", "fraction-cut", "fraction-parts", "part-bar", "inverse-steps", "order-steps", "place-table", "unit-ladder", "time-ladder", "volume-ladder", "mass-ladder", "angle-figure", "mean-bars" };
+    private static readonly HashSet<string> ReadThird = new(StringComparer.Ordinal) { "balance-two-step", "fraction-cut", "fraction-parts", "part-bar", "inverse-steps", "order-steps", "place-table", "unit-ladder", "time-ladder", "volume-ladder", "mass-ladder", "angle-figure", "mean-bars", "cuboid-layers" };
 
     public static bool TryParseKind(string? text, out StepKind kind)
     {
@@ -318,6 +322,7 @@ public static class StepModels
             ("inverse-steps", _) when form == QuestionForms.SignedEquation && c is int added && SignedEquation.Supports(a, added, b) => InverseSteps(a, added, b),
             ("time-ladder", _) when form == QuestionForms.TimeUnit && c is int timeUnit && TimeUnits.Supports(a, b, timeUnit) => TimeLadder(a, b, timeUnit),
             ("unit-ladder", _) when form == QuestionForms.LengthUnit && c is int unit && LengthUnits.Supports(a, b, unit) => UnitLadder(a, b, unit, LengthUnits.Ladder, LengthUnits.Symbol),
+            ("cuboid-layers", _) when form == QuestionForms.CuboidVolume && c is int high && Cuboid.Supports(a, b, high) => CuboidLayers(a, b, high),
             ("mean-bars", _) when form == QuestionForms.Mean && c is int third && Mean.Supports(a, b, third) => MeanBars(a, b, third),
             ("angle-figure", _) when form == QuestionForms.MissingAngle && c is int figure && Angles.Supports(a, b, figure) => AngleFigure(a, b, figure),
             ("mass-ladder", _) when form == QuestionForms.MassUnit && c is int massUnit && MassUnits.Supports(a, b, massUnit) => UnitLadder(a, b, massUnit, MassUnits.Ladder, MassUnits.Symbol),
@@ -378,6 +383,29 @@ public static class StepModels
             new(false, V(("units", units), ("edges", edges), ("from", b), ("to", c)), new StepText("explain.timeLadder.find", V(("from", from), ("to", to)))),
             new(false, V(("units", units), ("edges", edges), ("from", b), ("to", c), ("factor", factor)), new StepText(down ? "explain.timeLadder.down" : "explain.timeLadder.up", V(("from", from), ("to", to), ("factor", factor)))),
             new(true, V(("units", units), ("edges", edges), ("from", b), ("to", c), ("factor", factor), ("x", x)), new StepText(down ? "explain.timeLadder.times" : "explain.timeLadder.divided", V(("a", a), ("from", from), ("to", to), ("factor", factor), ("x", x)))),
+        ];
+    }
+
+    /// <summary>
+    /// The volume of a box (specs/034 FR-003): the box, <c>length</c>, <c>width</c>, and <c>height</c>; then the cubes in
+    /// its bottom layer, <c>base</c>; then, on the last step only, a layer for each centimetre of height, the volume
+    /// <c>x</c>. The app draws the box from these and computes nothing.
+    /// </summary>
+    private static List<Raw> CuboidLayers(int a, int b, int c)
+    {
+        var layer = Cuboid.Base(a, b);
+        var x = Cuboid.Answer(a, b, c);
+        var box = new[] { ("length", (object)a), ("width", b), ("height", c) };
+        // A box one layer high holds just its bottom layer, so the cubes in that layer are the answer: the second step
+        // marks the layer and leaves the multiplying to the last (PR 115 review).
+        Raw second = c == 1
+            ? new(false, V([.. box, ("layer", true)]), new StepText("explain.cuboid.oneLayer", V(("a", a), ("b", b))))
+            : new(false, V([.. box, ("base", layer)]), new StepText("explain.cuboid.base", V(("a", a), ("b", b), ("base", layer))));
+        return
+        [
+            new(false, V(box), new StepText("explain.cuboid.start", V())),
+            second,
+            new(true, V([.. box, ("base", layer), ("x", x)]), new StepText("explain.cuboid.solved", V(("base", layer), ("c", c), ("x", x)))),
         ];
     }
 

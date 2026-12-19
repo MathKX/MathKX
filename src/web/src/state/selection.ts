@@ -11,7 +11,8 @@ export const WINDOW = 8;
  * (specs/011) tells `2x + 3 = 11` from `2x + 1 = 11`, and a fourth (specs/012) tells `4x + 1 = 2x + 9` from
  * `3x + 1 = x + 9`, so each is part of the key when present. `1/5 + 2/5` and `2/5 + 1/5` are one question again
  * (specs/016), while `5/8 − 2/8` has only one order. `40 %` of 60 and `60 %` of 40 are two questions (specs/017). The
- * mean of 2, 3, and 10 and of 10, 2, and 3 are one question (specs/033, PR 114 review).
+ * mean of 2, 3, and 10 and of 10, 2, and 3 are one question (specs/033, PR 114 review), and so are a box 2 by 3 by 4
+ * and one 4 by 2 by 3, the same box standing another way (specs/034, PR 115 review).
  */
 export const pairKey = (
   a: number,
@@ -20,8 +21,8 @@ export const pairKey = (
   d?: number,
   form?: QuestionForm,
 ) =>
-  form === "mean"
-    ? `mean(${[a, b, c ?? 0].sort((p, q) => p - q).join(",")})`
+  form === "mean" || form === "cuboid-volume"
+    ? `${form}(${[a, b, c ?? 0].sort((p, q) => p - q).join(",")})`
     : form === "unlike-fraction-sum" || form === "unlike-fraction-difference"
       ? unlikeKey(a, b, c ?? 0, d ?? 0, form === "unlike-fraction-sum")
       : form === "percent-of"

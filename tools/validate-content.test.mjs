@@ -2213,3 +2213,36 @@ test("rejects questions on the mean that are not such questions", async (t) => {
     expectFailure(f.run(), pattern);
   }
 });
+
+async function addCuboid(f, file, mutate = (d) => d) {
+  const skill = "geometry.cuboid-volume";
+  await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Volum.", en: "Volume." } }] });
+  await f.definition(file, mutate(await json(`content/exercises/geometry/${file}.json`)));
+}
+
+test("accepts each family of the volume of a box, generated and fixed", async (t) => {
+  const cases = [
+    ["cuboid-small", (d) => d],
+    ["cuboid-medium", (d) => d],
+    ["cuboid-large", (d) => d],
+    ["cuboid-small", fixedAs({ a: 3, b: 2, c: 4 }, 24)],
+  ];
+  for (const [file, mutate] of cases) {
+    const f = await fixture(t);
+    await addCuboid(f, file, mutate);
+    expectPass(f.run());
+  }
+});
+
+test("rejects questions on the volume of a box that are not such questions", async (t) => {
+  const cases = [
+    ["cuboid-small", fixedAs({ a: 1, b: 1, c: 1 }, 1), /a question on a box's volume needs .* but a is 1, b is 1, and c is 1/], // a single cube
+    ["cuboid-small", fixedAs({ a: 11, b: 2, c: 2 }, 44), /but a is 11, b is 2, and c is 2/],
+    ["cuboid-small", withParameters({ length: { min: 1, max: 1 }, width: { min: 1, max: 1 }, height: { min: 1, max: 1 } }), /no .* give a box/],
+  ];
+  for (const [file, mutate, pattern] of cases) {
+    const f = await fixture(t);
+    await addCuboid(f, file, mutate);
+    expectFailure(f.run(), pattern);
+  }
+});

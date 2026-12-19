@@ -808,6 +808,22 @@
         "mean.range",
         "mean.generic"
       ]
+    },
+    {
+      "name": "cuboid-volume-answer",
+      "version": 1,
+      "form": "cuboid-volume",
+      "artifact": {
+        "type": "integer",
+        "min": -1000000,
+        "max": 1000000
+      },
+      "emits": [
+        "cuboid.face",
+        "cuboid.added",
+        "cuboid.surface",
+        "cuboid.generic"
+      ]
     }
   ]
 }

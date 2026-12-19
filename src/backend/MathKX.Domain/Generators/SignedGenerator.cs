@@ -140,6 +140,17 @@ public sealed class SignedGenerator : IGenerator
         select new Operands(a, up ? little : big, up ? big : little));
 
     /// <summary>
+    /// The volume of a box (specs/034): <c>cuboid-volume@1</c>, with the parameters <c>length</c>, <c>width</c>, and
+    /// <c>height</c>, enumerated in that order; <c>a</c>, <c>b</c>, and <c>c</c> are the three.
+    /// </summary>
+    public static SignedGenerator CuboidVolume() => new(QuestionForms.CuboidVolume, [("length", Cuboid.MaxSide), ("width", Cuboid.MaxSide), ("height", Cuboid.MaxSide)], given =>
+        from length in Range(given.Parameters["length"])
+        from width in Range(given.Parameters["width"])
+        from height in Range(given.Parameters["height"])
+        where Cuboid.Supports(length, width, height)
+        select new Operands(length, width, height));
+
+    /// <summary>
     /// The mean (specs/033): <c>mean@1</c>, with the parameters <c>step</c>, which the numbers are multiples of, and
     /// <c>first</c>, <c>second</c>, and <c>third</c>, the numbers, enumerated in that order. A question that more than one
     /// step gives is kept where it first comes. Ranges that give more than <see cref="Explanations.Mean.PoolLimit"/>

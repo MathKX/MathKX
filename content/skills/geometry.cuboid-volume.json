@@ -1,0 +1,38 @@
+{
+  "$schema": "../../schemas/skill.schema.json",
+  "schemaVersion": "0.1",
+  "id": "geometry.cuboid-volume",
+  "name": {
+    "nb": "Volum av en boks",
+    "en": "The volume of a box"
+  },
+  "prerequisites": [
+    "geometry.area"
+  ],
+  "ladder": [
+    {
+      "definition": "geometry.cuboid-volume.cuboid-small",
+      "version": 1,
+      "description": {
+        "nb": "Bokser med sider opp til 4 cm.",
+        "en": "Boxes with sides up to 4 cm."
+      }
+    },
+    {
+      "definition": "geometry.cuboid-volume.cuboid-medium",
+      "version": 1,
+      "description": {
+        "nb": "Bokser med sider fra 2 til 6 cm.",
+        "en": "Boxes with sides from 2 to 6 cm."
+      }
+    },
+    {
+      "definition": "geometry.cuboid-volume.cuboid-large",
+      "version": 1,
+      "description": {
+        "nb": "Bokser med sider opp til 10 cm.",
+        "en": "Boxes with sides up to 10 cm."
+      }
+    }
+  ]
+}

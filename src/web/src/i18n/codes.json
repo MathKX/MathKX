@@ -282,7 +282,12 @@
     "mean.half",
     "mean.middle",
     "mean.range",
-    "mean.generic"
+    "mean.generic",
+    "cuboid.correct",
+    "cuboid.face",
+    "cuboid.added",
+    "cuboid.surface",
+    "cuboid.generic"
   ],
   "status": [
     "correct",
@@ -491,6 +496,10 @@
     "explain.meanBars.start",
     "explain.meanBars.sum",
     "explain.meanBars.solved",
+    "explain.cuboid.start",
+    "explain.cuboid.base",
+    "explain.cuboid.oneLayer",
+    "explain.cuboid.solved",
     "explain.timeLadder.find",
     "explain.timeLadder.down",
     "explain.timeLadder.up",

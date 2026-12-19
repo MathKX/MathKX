@@ -154,4 +154,8 @@ curl -fsS "http://127.0.0.1:$port/api/visuals/missing-angle?a=60&b=70&c=1" | gre
 curl -fsS "http://127.0.0.1:$port/api/lessons/mean" | grep -q '"id":"mean"' || { echo "the mean lesson did not resolve"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/instances/statistics.mean.mean-large/1/377/answer" | grep -q '"value":60' || { echo "the mean practice did not answer 60"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/visuals/mean?a=2&b=3&c=10" | grep -q '"x":5' || { echo "the mean working did not resolve"; exit 1; }
+# specs/034: the package carries the lesson on the volume of a box, its practice, and its working.
+curl -fsS "http://127.0.0.1:$port/api/lessons/cuboid-volume" | grep -q '"id":"cuboid-volume"' || { echo "the box volume lesson did not resolve"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/instances/geometry.cuboid-volume.cuboid-large/1/756/answer" | grep -q '"value":70' || { echo "the box volume practice did not answer 70"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/visuals/cuboid-volume?a=5&b=2&c=3" | grep -q '"x":30' || { echo "the box volume working did not resolve"; exit 1; }
 echo "published service resolved content outside the checkout: ok"

@@ -41,6 +41,7 @@ Specifications follow the backlog order recorded in the decision log (feature ve
 | [031-mass-units](031-mass-units/spec.md) | Owner, 2026-12-18 | Units of mass: changing a mass between grams, hectograms, kilograms, and tonnes on a ladder, with one skill, one lesson, three exercise families, and one self-check |
 | [032-angles](032-angles/spec.md) | Owner, 2026-12-19 | Angles: the missing angle on a straight line, in a triangle, and around a point, with one skill, one lesson, three exercise families, and one self-check |
 | [033-mean](033-mean/spec.md) | Owner, 2026-12-19 | The mean: the mean of three whole numbers as bars evened out, with one skill, one lesson, three exercise families, and one self-check |
+| [034-cuboid-volume](034-cuboid-volume/spec.md) | Owner, 2026-12-19 | The volume of a box: length times width times height, as layers of centimetre cubes, with one skill, one lesson, three exercise families, and one self-check |
 
 ## Working on a checked-in specification
 

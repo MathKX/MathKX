@@ -922,6 +922,22 @@
     {
       "code": "mean.generic",
       "validator": "mean-answer"
+    },
+    {
+      "code": "cuboid.face",
+      "validator": "cuboid-volume-answer"
+    },
+    {
+      "code": "cuboid.added",
+      "validator": "cuboid-volume-answer"
+    },
+    {
+      "code": "cuboid.surface",
+      "validator": "cuboid-volume-answer"
+    },
+    {
+      "code": "cuboid.generic",
+      "validator": "cuboid-volume-answer"
     }
   ]
 }

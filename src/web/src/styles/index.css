@@ -402,6 +402,14 @@
   .mkx-mean__bar { fill: var(--ds-color-accent-surface-active, #c9dcf5); stroke: var(--ds-color-accent-text-default, #1a4f8f); stroke-width: 1.5; }
   .mkx-mean__level { stroke: var(--ds-color-neutral-text-default, #222); stroke-width: 2.5; stroke-dasharray: 6 4; }
   .mkx-mean__working { font-size: 1.25rem; font-weight: 600; margin: 0.5rem 0; }
+  /* specs/034: the box, its faces told apart by shade, the bottom layer marked, and the cubes' lines. */
+  .mkx-cuboid { max-width: 22rem; }
+  .mkx-cuboid__front { fill: var(--ds-color-accent-surface-tinted, #e8f0fb); }
+  .mkx-cuboid__top { fill: var(--ds-color-neutral-surface-tinted, #f1f3f5); }
+  .mkx-cuboid__side { fill: var(--ds-color-accent-surface-hover, #d6e4f7); }
+  .mkx-cuboid__layer { fill: var(--ds-color-ochre-surface-tinted, #fbefd5); }
+  .mkx-cuboid__grid { stroke: var(--ds-color-neutral-border-default, #8a96a3); stroke-width: 1; }
+  .mkx-cuboid__working { font-size: 1.25rem; font-weight: 600; margin: 0.5rem 0; }
   @media (max-width: 30rem) {
     .mkx-shape__length, .mkx-shape__areas text { font-size: 22px; }
   }
@@ -416,6 +424,9 @@
     .mkx-angles__arc, .mkx-angles__arc--asked { fill: Canvas; stroke: CanvasText; }
     .mkx-mean__bar { fill: Canvas; stroke: CanvasText; }
     .mkx-mean__level { stroke: CanvasText; }
+    .mkx-cuboid__front, .mkx-cuboid__top, .mkx-cuboid__side { fill: Canvas; }
+    .mkx-cuboid__layer { fill: Highlight; }
+    .mkx-cuboid__grid { stroke: CanvasText; }
   }
   .mkx-explorer .mkx-ten-frame { justify-self: start; }
   .mkx-lesson-footer a { display: inline-flex; align-items: center; min-height: var(--mkx-target); }
