@@ -995,6 +995,38 @@
         "b",
         "c"
       ]
+    },
+    {
+      "name": "mean",
+      "version": 1,
+      "relation": "mean",
+      "parameters": {
+        "step": {
+          "quantity": "step",
+          "min": 1,
+          "max": 100
+        },
+        "first": {
+          "quantity": "first",
+          "min": 1,
+          "max": 1000
+        },
+        "second": {
+          "quantity": "second",
+          "min": 1,
+          "max": 1000
+        },
+        "third": {
+          "quantity": "third",
+          "min": 1,
+          "max": 1000
+        }
+      },
+      "produces": [
+        "a",
+        "b",
+        "c"
+      ]
     }
   ]
 }

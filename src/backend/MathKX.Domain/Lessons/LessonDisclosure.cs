@@ -49,6 +49,16 @@ public static partial class LessonDisclosure
             return ForSignedEquation(facts, instance.A, addend, instance.B);
         }
 
+        if (instance.Form == QuestionForms.Mean && instance.C is int meanThird && Mean.Supports(instance.A, instance.B, meanThird))
+        {
+            // specs/033 FR-005: a visual of the same three numbers, in any order.
+            int[] asked = [.. new[] { instance.A, instance.B, meanThird }.Order()];
+            var shown = facts.Visuals.Any(v => v.Type == QuestionForms.Mean
+                && v.Attributes.TryGetValue("a", out var va) && v.Attributes.TryGetValue("b", out var vb) && v.Attributes.TryGetValue("c", out var vc)
+                && Mean.Supports(va, vb, vc) && new[] { va, vb, vc }.Order().SequenceEqual(asked));
+            return shown ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No;
+        }
+
         if (instance.Form == QuestionForms.MissingAngle && instance.C is int figure && Angles.Supports(instance.A, instance.B, figure))
         {
             // specs/032 FR-005: a visual of the same figure with the same angles, whichever of them it asks for.

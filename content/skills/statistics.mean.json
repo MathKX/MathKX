@@ -1,0 +1,38 @@
+{
+  "$schema": "../../schemas/skill.schema.json",
+  "schemaVersion": "0.1",
+  "id": "statistics.mean",
+  "name": {
+    "nb": "Gjennomsnitt",
+    "en": "The mean"
+  },
+  "prerequisites": [
+    "numbers.division"
+  ],
+  "ladder": [
+    {
+      "definition": "statistics.mean.mean-small",
+      "version": 1,
+      "description": {
+        "nb": "Gjennomsnittet av tre tall fra 1 til 10.",
+        "en": "The mean of three numbers from 1 to 10."
+      }
+    },
+    {
+      "definition": "statistics.mean.mean-twenty",
+      "version": 1,
+      "description": {
+        "nb": "Gjennomsnittet av tre tall fra 1 til 20.",
+        "en": "The mean of three numbers from 1 to 20."
+      }
+    },
+    {
+      "definition": "statistics.mean.mean-large",
+      "version": 1,
+      "description": {
+        "nb": "Gjennomsnittet av tre tall opp til 100.",
+        "en": "The mean of three numbers up to 100."
+      }
+    }
+  ]
+}

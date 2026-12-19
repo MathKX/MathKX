@@ -140,6 +140,29 @@ public sealed class SignedGenerator : IGenerator
         select new Operands(a, up ? little : big, up ? big : little));
 
     /// <summary>
+    /// The mean (specs/033): <c>mean@1</c>, with the parameters <c>step</c>, which the numbers are multiples of, and
+    /// <c>first</c>, <c>second</c>, and <c>third</c>, the numbers, enumerated in that order. A question that more than one
+    /// step gives is kept where it first comes. Ranges that give more than <see cref="Explanations.Mean.PoolLimit"/>
+    /// questions are refused as soon as the one past the limit comes, so a definition the content tool has not checked
+    /// cannot make the service hold millions of them (PR 114 review).
+    /// </summary>
+    public static SignedGenerator Mean() => new(QuestionForms.Mean, [("step", 100), ("first", Explanations.Mean.MaxValue), ("second", Explanations.Mean.MaxValue), ("third", Explanations.Mean.MaxValue)], given =>
+    {
+        var questions = (from step in Range(given.Parameters["step"])
+            where step > 0
+            from first in Range(given.Parameters["first"])
+            where first % step == 0
+            from second in Range(given.Parameters["second"])
+            where second % step == 0
+            from third in Range(given.Parameters["third"])
+            where third % step == 0 && Explanations.Mean.Supports(first, second, third)
+            select new Operands(first, second, third)).Distinct().Take(Explanations.Mean.PoolLimit + 1).ToList();
+        return questions.Count <= Explanations.Mean.PoolLimit
+            ? questions
+            : throw new InvalidOperationException($"the ranges give more than the {Explanations.Mean.PoolLimit} questions on the mean the service's seeds cover.");
+    });
+
+    /// <summary>
     /// Angles (specs/032): <c>missing-angle@1</c>, with the parameters <c>kind</c>, the figure (0 a line, 1 a triangle, 2 a
     /// point), <c>step</c>, which the angles given are multiples of, and <c>first</c> and <c>second</c>, the angles given,
     /// enumerated in that order. A line gives one angle, so only its <c>second</c> of 0 is kept. <c>a</c> and <c>b</c> are
@@ -264,7 +287,15 @@ public sealed class SignedGenerator : IGenerator
         }
 
         var spec = definition.Generator;
-        return _enumerations.GetValue(definition, _ => _questions(spec).ToList().AsReadOnly());
+        try
+        {
+            return _enumerations.GetValue(definition, _ => _questions(spec).ToList().AsReadOnly());
+        }
+        catch (InvalidOperationException refused)
+        {
+            // A generator that refuses its ranges says why; the definition is named here.
+            throw new InvalidOperationException($"{definition.Key}: {refused.Message}", refused);
+        }
     }
 
     private static IEnumerable<int> Range(Bounds bounds) => Enumerable.Range(bounds.Min, Math.Max(0, bounds.Max - bounds.Min + 1));

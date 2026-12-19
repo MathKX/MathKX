@@ -902,6 +902,26 @@
     {
       "code": "angle.generic",
       "validator": "missing-angle-answer"
+    },
+    {
+      "code": "mean.sum",
+      "validator": "mean-answer"
+    },
+    {
+      "code": "mean.half",
+      "validator": "mean-answer"
+    },
+    {
+      "code": "mean.middle",
+      "validator": "mean-answer"
+    },
+    {
+      "code": "mean.range",
+      "validator": "mean-answer"
+    },
+    {
+      "code": "mean.generic",
+      "validator": "mean-answer"
     }
   ]
 }

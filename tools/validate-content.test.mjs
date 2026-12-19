@@ -2179,3 +2179,37 @@ test("rejects questions on angles that are not such questions", async (t) => {
     expectFailure(f.run(), pattern);
   }
 });
+
+async function addMean(f, file, mutate = (d) => d) {
+  const skill = "statistics.mean";
+  await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Gjennomsnitt.", en: "The mean." } }] });
+  await f.definition(file, mutate(await json(`content/exercises/statistics/${file}.json`)));
+}
+
+test("accepts each family of the mean, generated and fixed", async (t) => {
+  const cases = [
+    ["mean-small", (d) => d],
+    ["mean-twenty", (d) => d],
+    ["mean-large", (d) => d],
+    ["mean-small", fixedAs({ a: 2, b: 3, c: 10 }, 5)],
+  ];
+  for (const [file, mutate] of cases) {
+    const f = await fixture(t);
+    await addMean(f, file, mutate);
+    expectPass(f.run());
+  }
+});
+
+test("rejects questions on the mean that are not such questions", async (t) => {
+  const cases = [
+    ["mean-small", fixedAs({ a: 4, b: 8, c: 7 }, 6), /a question on the mean needs .* but a is 4, b is 8, and c is 7/], // a mean of 19/3
+    ["mean-small", fixedAs({ a: 5, b: 5, c: 5 }, 5), /but a is 5, b is 5, and c is 5/], // all the same
+    ["mean-small", withParameters({ first: { min: 4, max: 4 }, second: { min: 4, max: 4 }, third: { min: 4, max: 4 } }), /no .* give three numbers/],
+    ["mean-twenty", withParameters({ first: { min: 1, max: 100 } }), /more than the 4500 questions on the mean/],
+  ];
+  for (const [file, mutate, pattern] of cases) {
+    const f = await fixture(t);
+    await addMean(f, file, mutate);
+    expectFailure(f.run(), pattern);
+  }
+});

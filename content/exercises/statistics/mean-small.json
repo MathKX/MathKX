@@ -1,0 +1,49 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "statistics.mean.mean-small",
+  "version": 1,
+  "skill": "statistics.mean",
+  "source": "generated",
+  "validator": {
+    "name": "mean-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "mean",
+    "version": 1,
+    "parameters": {
+      "step": {
+        "min": 1,
+        "max": 1
+      },
+      "first": {
+        "min": 1,
+        "max": 10
+      },
+      "second": {
+        "min": 1,
+        "max": 10
+      },
+      "third": {
+        "min": 1,
+        "max": 10
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "mean-bars"
+    ],
+    "explanation": [
+      "mean-bars"
+    ]
+  },
+  "misconceptionCodes": [
+    "mean.sum",
+    "mean.half",
+    "mean.middle",
+    "mean.range",
+    "mean.generic"
+  ]
+}

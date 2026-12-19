@@ -189,6 +189,13 @@ public sealed class CheckQuestionsTests
     }
 
     [Fact]
+    public void The_mean_check_resolves_to_the_reviewed_questions()
+    {
+        // specs/033: no numbers its lesson steps through, each with a middle number other than its mean.
+        Assert.Equal(["mean(2, 9, 4)", "mean(3, 18, 12)", "mean(15, 90, 45)", "mean(30, 55, 95)"], Instances(Catalog, Catalog.Checks["statistics.mean.check@1"]).Select(i => i.Prompt));
+    }
+
+    [Fact]
     public void The_angles_check_resolves_to_the_reviewed_questions()
     {
         // specs/032: no figure its lesson steps through, a line, two triangles, and a point.

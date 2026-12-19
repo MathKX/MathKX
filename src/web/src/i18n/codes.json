@@ -276,7 +276,13 @@
     "angle.one",
     "angle.added",
     "angle.same",
-    "angle.generic"
+    "angle.generic",
+    "mean.correct",
+    "mean.sum",
+    "mean.half",
+    "mean.middle",
+    "mean.range",
+    "mean.generic"
   ],
   "status": [
     "correct",
@@ -482,6 +488,9 @@
     "explain.angleFigure.point",
     "explain.angleFigure.sum",
     "explain.angleFigure.solved",
+    "explain.meanBars.start",
+    "explain.meanBars.sum",
+    "explain.meanBars.solved",
     "explain.timeLadder.find",
     "explain.timeLadder.down",
     "explain.timeLadder.up",
