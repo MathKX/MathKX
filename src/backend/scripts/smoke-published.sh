@@ -199,3 +199,8 @@ curl -fsS "http://127.0.0.1:$port/api/visuals/area-side?a=24&b=6" | grep -q '"x"
 curl -fsS "http://127.0.0.1:$port/api/lessons/box-height" | grep -q '"id":"box-height"' || { echo "the box-height lesson did not resolve"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/instances/geometry.box-height.box-height-large/1/141/answer" | grep -q '"value":8' || { echo "the box-height practice did not answer 8"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/visuals/box-height?a=60&b=5&c=3" | grep -q '"x":4' || { echo "the box-height working did not resolve"; exit 1; }
+
+# specs/043: and the lesson on the missing number from the mean.
+curl -fsS "http://127.0.0.1:$port/api/lessons/mean-missing" | grep -q '"id":"mean-missing"' || { echo "the mean-missing lesson did not resolve"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/instances/statistics.mean-missing.mean-missing-large/1/1081/answer" | grep -q '"value":65' || { echo "the mean-missing practice did not answer 65"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/visuals/mean-missing?a=6&b=3&c=5" | grep -q '"x":10' || { echo "the mean-missing working did not resolve"; exit 1; }

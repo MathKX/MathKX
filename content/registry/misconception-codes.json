@@ -1078,6 +1078,30 @@
     {
       "code": "height.generic",
       "validator": "box-height-answer"
+    },
+    {
+      "code": "missing.total",
+      "validator": "mean-missing-answer"
+    },
+    {
+      "code": "missing.known",
+      "validator": "mean-missing-answer"
+    },
+    {
+      "code": "missing.mean",
+      "validator": "mean-missing-answer"
+    },
+    {
+      "code": "missing.pair",
+      "validator": "mean-missing-answer"
+    },
+    {
+      "code": "missing.given",
+      "validator": "mean-missing-answer"
+    },
+    {
+      "code": "missing.generic",
+      "validator": "mean-missing-answer"
     }
   ]
 }

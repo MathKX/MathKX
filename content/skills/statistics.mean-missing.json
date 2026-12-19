@@ -1,0 +1,38 @@
+{
+  "$schema": "../../schemas/skill.schema.json",
+  "schemaVersion": "0.1",
+  "id": "statistics.mean-missing",
+  "name": {
+    "nb": "Det manglende tallet fra gjennomsnittet",
+    "en": "The missing number from the mean"
+  },
+  "prerequisites": [
+    "statistics.mean"
+  ],
+  "ladder": [
+    {
+      "definition": "statistics.mean-missing.mean-missing-small",
+      "version": 1,
+      "description": {
+        "nb": "Tre tall fra 1 til 10. Du vet gjennomsnittet og to av tallene.",
+        "en": "Three numbers from 1 to 10. You know the mean and two of the numbers."
+      }
+    },
+    {
+      "definition": "statistics.mean-missing.mean-missing-medium",
+      "version": 1,
+      "description": {
+        "nb": "Tre tall fra 1 til 20. Du vet gjennomsnittet og to av tallene.",
+        "en": "Three numbers from 1 to 20. You know the mean and two of the numbers."
+      }
+    },
+    {
+      "definition": "statistics.mean-missing.mean-missing-large",
+      "version": 1,
+      "description": {
+        "nb": "Tre tall i femmergangen opp til 100. Du vet gjennomsnittet og to av tallene.",
+        "en": "Three multiples of 5 up to 100. You know the mean and two of the numbers."
+      }
+    }
+  ]
+}

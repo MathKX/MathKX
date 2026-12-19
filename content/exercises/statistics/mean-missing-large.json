@@ -1,0 +1,50 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "statistics.mean-missing.mean-missing-large",
+  "version": 1,
+  "skill": "statistics.mean-missing",
+  "source": "generated",
+  "validator": {
+    "name": "mean-missing-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "mean-missing",
+    "version": 1,
+    "parameters": {
+      "step": {
+        "min": 5,
+        "max": 5
+      },
+      "first": {
+        "min": 10,
+        "max": 100
+      },
+      "second": {
+        "min": 10,
+        "max": 100
+      },
+      "missing": {
+        "min": 10,
+        "max": 100
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "mean-missing-bars"
+    ],
+    "explanation": [
+      "mean-missing-bars"
+    ]
+  },
+  "misconceptionCodes": [
+    "missing.total",
+    "missing.known",
+    "missing.mean",
+    "missing.pair",
+    "missing.given",
+    "missing.generic"
+  ]
+}

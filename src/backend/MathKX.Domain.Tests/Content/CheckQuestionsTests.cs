@@ -252,6 +252,13 @@ public sealed class CheckQuestionsTests
     }
 
     [Fact]
+    public void The_mean_missing_check_resolves_to_the_reviewed_questions()
+    {
+        // specs/043: no question its lesson works through or leaves to try.
+        Assert.Equal(["mean(2, 3, ?) = 4", "mean(8, 13, ?) = 12", "mean(20, 35, ?) = 40", "mean(45, 50, ?) = 60"], Instances(Catalog, Catalog.Checks["statistics.mean-missing.check@1"]).Select(i => i.Prompt));
+    }
+
+    [Fact]
     public void The_mean_check_resolves_to_the_reviewed_questions()
     {
         // specs/033: no numbers its lesson steps through, each with a middle number other than its mean.

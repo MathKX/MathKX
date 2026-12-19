@@ -2510,3 +2510,37 @@ test("rejects questions on a box's height that would show the answer early or ha
     expectFailure(f.run(), pattern);
   }
 });
+
+async function addMeanMissing(f, file, mutate = (d) => d) {
+  const skill = "statistics.mean-missing";
+  await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Tre tall.", en: "Three numbers." } }] });
+  await f.definition(file, mutate(await json(`content/exercises/statistics/${file}.json`)));
+}
+
+test("accepts each family of the missing number from the mean, generated and fixed", async (t) => {
+  const cases = [
+    ["mean-missing-small", (d) => d],
+    ["mean-missing-medium", (d) => d],
+    ["mean-missing-large", (d) => d],
+    ["mean-missing-small", fixedAs({ a: 6, b: 3, c: 5 }, 10)],
+  ];
+  for (const [file, mutate] of cases) {
+    const f = await fixture(t);
+    await addMeanMissing(f, file, mutate);
+    expectPass(f.run());
+  }
+});
+
+test("rejects questions on the missing number from the mean that would show the answer early, have none, or are too many", async (t) => {
+  const cases = [
+    ["mean-missing-small", fixedAs({ a: 6, b: 4, c: 5 }, 9), /a question on the missing number from the mean needs .* but a is 6, b is 4, and c is 5/], // the third is the sum of the two
+    ["mean-missing-small", fixedAs({ a: 3, b: 5, c: 6 }, -2), /but a is 3, b is 5, and c is 6/], // no third above 0
+    ["mean-missing-small", withParameters({ step: { min: 1, max: 1 }, first: { min: 4, max: 4 }, second: { min: 5, max: 5 }, missing: { min: 9, max: 9 } }), /no .* give two numbers and a third/],
+    ["mean-missing-small", withParameters({ step: { min: 1, max: 1 }, first: { min: 1, max: 100 }, second: { min: 1, max: 100 }, missing: { min: 1, max: 100 } }), /more than the 4500 questions on the missing number from the mean/],
+  ];
+  for (const [file, mutate, pattern] of cases) {
+    const f = await fixture(t);
+    await addMeanMissing(f, file, mutate);
+    expectFailure(f.run(), pattern);
+  }
+});

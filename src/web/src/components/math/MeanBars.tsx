@@ -19,20 +19,33 @@ const TOP = 30;
 const SIDE = 12;
 const RIGHT = 64;
 
-/** The bars; with `label` an image with that description, without it hidden. */
+/**
+ * The bars; with `label` an image with that description, without it hidden. A value of `null` is a bar not yet known
+ * (specs/043): it is drawn as a "?" on the baseline, so no height gives it away. `x` is the height of the dashed line.
+ */
 export function MeanBars({
   values,
   x,
   label,
 }: {
-  values: number[];
+  values: readonly (number | null)[];
   x?: number | undefined;
   label?: string | undefined;
 }) {
-  const tallest = Math.max(...values, 1);
+  const known = values.filter((n): n is number => n !== null);
+  const tallest = Math.max(...known, x ?? 1, 1);
   const height = (n: number) => (n / tallest) * HEIGHT;
   const width = SIDE + values.length * BAR + (values.length - 1) * GAP + RIGHT;
   const base = TOP + HEIGHT;
+  // A number sits above its bar, or just inside its top when the dashed line runs where it would stand (specs/043).
+  const labelY = (n: number | null) => {
+    const above = base - (n === null ? 0 : height(n)) - 10;
+    const near =
+      n !== null &&
+      x !== undefined &&
+      Math.abs(above - (base - height(x))) < 22;
+    return near && height(n) > 30 ? base - height(n) + 18 : above;
+  };
   const role =
     label === undefined
       ? { "aria-hidden": true as const }
@@ -43,7 +56,7 @@ export function MeanBars({
       viewBox={`0 0 ${width} ${base + 8}`}
       {...role}
       data-testid="mean-bars"
-      data-values={values.join(" ")}
+      data-values={values.map((n) => n ?? "?").join(" ")}
     >
       <line
         className="mkx-shape__edge"
@@ -52,16 +65,18 @@ export function MeanBars({
         x2={width - RIGHT + 8}
         y2={base}
       />
-      {values.map((n, i) => (
-        <rect
-          key={i}
-          className="mkx-mean__bar"
-          x={SIDE + i * (BAR + GAP)}
-          y={base - height(n)}
-          width={BAR}
-          height={height(n)}
-        />
-      ))}
+      {values.map((n, i) =>
+        n === null ? null : (
+          <rect
+            key={i}
+            className="mkx-mean__bar"
+            x={SIDE + i * (BAR + GAP)}
+            y={base - height(n)}
+            width={BAR}
+            height={height(n)}
+          />
+        ),
+      )}
       {x === undefined ? null : (
         <g data-testid="mean-level">
           <line
@@ -88,11 +103,11 @@ export function MeanBars({
           key={i}
           className="mkx-shape__length mkx-shape__length--inside"
           x={SIDE + i * (BAR + GAP) + BAR / 2}
-          y={base - height(n) - 10}
+          y={labelY(n)}
           textAnchor="middle"
-          data-testid={`mean-value-${i}`}
+          data-testid={n === null ? "mean-unknown" : `mean-value-${i}`}
         >
-          {n}
+          {n ?? "?"}
         </text>
       ))}
     </svg>

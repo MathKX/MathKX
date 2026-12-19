@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../schemas/self-check.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "statistics.mean-missing.check",
+  "version": 1,
+  "skill": "statistics.mean-missing",
+  "title": {
+    "nb": "Det manglende tallet fra gjennomsnittet",
+    "en": "The missing number from the mean"
+  },
+  "scope": {
+    "nb": "Du vet gjennomsnittet av tre tall og to av dem. Finn det tredje tallet.",
+    "en": "You know the mean of three numbers and two of them. Find the third number."
+  },
+  "questions": [
+    {
+      "definition": "statistics.mean-missing.mean-missing-small",
+      "version": 1,
+      "seed": "228"
+    },
+    {
+      "definition": "statistics.mean-missing.mean-missing-medium",
+      "version": 1,
+      "seed": "717"
+    },
+    {
+      "definition": "statistics.mean-missing.mean-missing-large",
+      "version": 1,
+      "seed": "1081"
+    },
+    {
+      "definition": "statistics.mean-missing.mean-missing-large",
+      "version": 1,
+      "seed": "4084"
+    }
+  ]
+}

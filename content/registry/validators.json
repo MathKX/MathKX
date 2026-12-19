@@ -955,6 +955,24 @@
         "height.given",
         "height.generic"
       ]
+    },
+    {
+      "name": "mean-missing-answer",
+      "version": 1,
+      "form": "mean-missing",
+      "artifact": {
+        "type": "integer",
+        "min": -1000000,
+        "max": 1000000
+      },
+      "emits": [
+        "missing.total",
+        "missing.known",
+        "missing.mean",
+        "missing.pair",
+        "missing.given",
+        "missing.generic"
+      ]
     }
   ]
 }

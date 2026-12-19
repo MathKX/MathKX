@@ -277,6 +277,8 @@ export function LessonPage({ id, api = practiceApi }: { id: string; api?: Practi
           // specs/032: the angles a and b of the figure c.
         case "mean":
           // specs/033: the three numbers a, b, and c.
+        case "mean-missing":
+          // specs/043: the mean a, and two numbers b and c of three.
         case "cuboid-volume":
           // specs/034: a box a long, b wide, and c high.
         case "cuboid-surface":

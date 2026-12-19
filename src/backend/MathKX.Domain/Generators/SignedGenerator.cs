@@ -177,6 +177,30 @@ public sealed class SignedGenerator : IGenerator
         select new Operands(length * width * height, length, width));
 
     /// <summary>
+    /// The missing number from the mean (specs/043): <c>mean-missing@1</c>, with the parameters <c>step</c>, which the
+    /// numbers are multiples of, <c>first</c> and <c>second</c>, the numbers given (<c>b</c> and <c>c</c>), and
+    /// <c>missing</c>, the answer, enumerated in that order; <c>a</c> is the mean. The first given is never more than the
+    /// second, so the same two numbers are asked once. Ranges that give more than
+    /// <see cref="Explanations.MeanMissing.PoolLimit"/> questions are refused, as for the mean (PR 114 review).
+    /// </summary>
+    public static SignedGenerator MeanMissing() => new(QuestionForms.MeanMissing, [("step", 100), ("first", Explanations.MeanMissing.MaxValue), ("second", Explanations.MeanMissing.MaxValue), ("missing", Explanations.MeanMissing.MaxValue)], given =>
+    {
+        var questions = (from step in Range(given.Parameters["step"])
+            where step > 0
+            from first in Range(given.Parameters["first"])
+            where first % step == 0
+            from second in Range(given.Parameters["second"])
+            where second % step == 0 && first <= second
+            from missing in Range(given.Parameters["missing"])
+            where missing % step == 0 && (first + second + missing) % 3 == 0
+                && Explanations.MeanMissing.Supports((first + second + missing) / 3, first, second)
+            select new Operands((first + second + missing) / 3, first, second)).Distinct().Take(Explanations.MeanMissing.PoolLimit + 1).ToList();
+        return questions.Count <= Explanations.MeanMissing.PoolLimit
+            ? questions
+            : throw new InvalidOperationException($"the ranges give more than the {Explanations.MeanMissing.PoolLimit} questions on the missing number from the mean the service's seeds cover.");
+    });
+
+    /// <summary>
     /// A side from the area (specs/041): <c>area-side@1</c>, with the parameters <c>side</c>, the side given
     /// (<c>b</c>), and <c>other</c>, the side asked for, enumerated in that order; <c>a</c> is the area,
     /// <c>side · other</c>.

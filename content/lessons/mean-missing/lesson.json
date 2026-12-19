@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../schemas/lesson.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "mean-missing",
+  "version": 1,
+  "status": "draft",
+  "skills": [
+    "statistics.mean-missing"
+  ],
+  "prerequisites": [
+    "statistics.mean"
+  ],
+  "relatedLessons": [
+    "mean"
+  ],
+  "practice": [
+    {
+      "definition": "statistics.mean-missing.mean-missing-small",
+      "version": 1
+    },
+    {
+      "definition": "statistics.mean-missing.mean-missing-medium",
+      "version": 1
+    },
+    {
+      "definition": "statistics.mean-missing.mean-missing-large",
+      "version": 1
+    }
+  ],
+  "visuals": [
+    "mean-missing"
+  ],
+  "translations": {
+    "nb": "nb.md",
+    "en": "en.md"
+  }
+}

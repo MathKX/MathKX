@@ -152,6 +152,10 @@ public sealed class SignedAnswerValidator : IAnswerValidator
     public static SignedAnswerValidator BoxHeight() => new(QuestionForms.BoxHeight, "height", q => q.C is int c && Explanations.BoxHeight.Supports(q.A, q.B, c) ? Explanations.BoxHeight.Answer(q.A, q.B, c) : null, (q, v, _) =>
         Explanations.BoxHeight.Slip(q.A, q.B, q.C!.Value, v), ShapeAnswerValidator.Centimetres);
 
+    /// <summary>The missing number from the mean (specs/043): <c>mean-missing-answer@1</c>, with the codes <c>missing.total</c>, <c>missing.known</c>, <c>missing.mean</c>, <c>missing.pair</c>, <c>missing.given</c>, and <c>missing.generic</c>.</summary>
+    public static SignedAnswerValidator MeanMissing() => new(QuestionForms.MeanMissing, "missing", q => q.C is int c && Explanations.MeanMissing.Supports(q.A, q.B, c) ? Explanations.MeanMissing.Answer(q.A, q.B, c) : null, (q, v, _) =>
+        Explanations.MeanMissing.Slip(q.A, q.B, q.C!.Value, v));
+
     public static SignedAnswerValidator CuboidVolume() => new(QuestionForms.CuboidVolume, "cuboid", q => q.C is int c && Cuboid.Supports(q.A, q.B, c) ? Cuboid.Answer(q.A, q.B, c) : null, (q, v, _) =>
         Cuboid.Slip(q.A, q.B, q.C!.Value, v), ShapeAnswerValidator.CubicCentimetres);
 
