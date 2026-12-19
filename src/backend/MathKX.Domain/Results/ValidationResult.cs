@@ -187,6 +187,9 @@ public static class FeedbackCodes
     /// <summary>specs/034: the volume of a box.</summary>
     public static readonly IReadOnlyList<string> CuboidMisconceptions = ["cuboid.face", "cuboid.added", "cuboid.surface", "cuboid.generic"];
 
+    /// <summary>specs/035: the surface area of a box.</summary>
+    public static readonly IReadOnlyList<string> SurfaceMisconceptions = ["surface.half", "surface.volume", "surface.face", "surface.pair", "surface.generic"];
+
     /// <summary>specs/033: the mean.</summary>
     public static readonly IReadOnlyList<string> MeanMisconceptions = ["mean.sum", "mean.half", "mean.middle", "mean.range", "mean.generic"];
 

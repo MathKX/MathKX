@@ -216,6 +216,11 @@ public static class StepModels
         "explain.cuboid.base",
         "explain.cuboid.oneLayer",
         "explain.cuboid.solved",
+        "explain.surface.start",
+        "explain.surface.top",
+        "explain.surface.front",
+        "explain.surface.side",
+        "explain.surface.solved",
         "explain.timeLadder.find",
         "explain.timeLadder.down",
         "explain.timeLadder.up",
@@ -229,7 +234,7 @@ public static class StepModels
     ];
 
     /// <summary>The representations that read a third number without a fourth: one of them alone would explain another question.</summary>
-    private static readonly HashSet<string> ReadThird = new(StringComparer.Ordinal) { "balance-two-step", "fraction-cut", "fraction-parts", "part-bar", "inverse-steps", "order-steps", "place-table", "unit-ladder", "time-ladder", "volume-ladder", "mass-ladder", "angle-figure", "mean-bars", "cuboid-layers" };
+    private static readonly HashSet<string> ReadThird = new(StringComparer.Ordinal) { "balance-two-step", "fraction-cut", "fraction-parts", "part-bar", "inverse-steps", "order-steps", "place-table", "unit-ladder", "time-ladder", "volume-ladder", "mass-ladder", "angle-figure", "mean-bars", "cuboid-layers", "cuboid-faces" };
 
     public static bool TryParseKind(string? text, out StepKind kind)
     {
@@ -323,6 +328,7 @@ public static class StepModels
             ("time-ladder", _) when form == QuestionForms.TimeUnit && c is int timeUnit && TimeUnits.Supports(a, b, timeUnit) => TimeLadder(a, b, timeUnit),
             ("unit-ladder", _) when form == QuestionForms.LengthUnit && c is int unit && LengthUnits.Supports(a, b, unit) => UnitLadder(a, b, unit, LengthUnits.Ladder, LengthUnits.Symbol),
             ("cuboid-layers", _) when form == QuestionForms.CuboidVolume && c is int high && Cuboid.Supports(a, b, high) => CuboidLayers(a, b, high),
+            ("cuboid-faces", _) when form == QuestionForms.CuboidSurface && c is int tall && CuboidSurface.Supports(a, b, tall) => CuboidFaces(a, b, tall),
             ("mean-bars", _) when form == QuestionForms.Mean && c is int third && Mean.Supports(a, b, third) => MeanBars(a, b, third),
             ("angle-figure", _) when form == QuestionForms.MissingAngle && c is int figure && Angles.Supports(a, b, figure) => AngleFigure(a, b, figure),
             ("mass-ladder", _) when form == QuestionForms.MassUnit && c is int massUnit && MassUnits.Supports(a, b, massUnit) => UnitLadder(a, b, massUnit, MassUnits.Ladder, MassUnits.Symbol),
@@ -406,6 +412,29 @@ public static class StepModels
             new(false, V(box), new StepText("explain.cuboid.start", V())),
             second,
             new(true, V([.. box, ("base", layer), ("x", x)]), new StepText("explain.cuboid.solved", V(("base", layer), ("c", c), ("x", x)))),
+        ];
+    }
+
+    /// <summary>
+    /// The surface area of a box (specs/035 FR-003): the box, <c>length</c>, <c>width</c>, and <c>height</c>; then each
+    /// pair of faces in turn, marked by <c>face</c>, with the area of one of them: the top and the bottom, <c>top</c>; the
+    /// front and the back, <c>front</c>; the two ends, <c>side</c>; then, on the last step only, the three pairs added, the
+    /// surface area <c>x</c>. The app draws the box from these and computes nothing.
+    /// </summary>
+    private static List<Raw> CuboidFaces(int a, int b, int c)
+    {
+        var top = CuboidSurface.Face(a, b);
+        var front = CuboidSurface.Face(a, c);
+        var end = CuboidSurface.Face(b, c);
+        var x = CuboidSurface.Answer(a, b, c);
+        var box = new[] { ("length", (object)a), ("width", b), ("height", c) };
+        return
+        [
+            new(false, V(box), new StepText("explain.surface.start", V())),
+            new(false, V([.. box, ("face", "top"), ("top", top)]), new StepText("explain.surface.top", V(("a", a), ("b", b), ("area", top), ("pair", 2 * top)))),
+            new(false, V([.. box, ("face", "front"), ("top", top), ("front", front)]), new StepText("explain.surface.front", V(("a", a), ("c", c), ("area", front), ("pair", 2 * front)))),
+            new(false, V([.. box, ("face", "side"), ("top", top), ("front", front), ("side", end)]), new StepText("explain.surface.side", V(("b", b), ("c", c), ("area", end), ("pair", 2 * end)))),
+            new(true, V([.. box, ("top", top), ("front", front), ("side", end), ("x", x)]), new StepText("explain.surface.solved", V(("top", 2 * top), ("front", 2 * front), ("side", 2 * end), ("x", x)))),
         ];
     }
 

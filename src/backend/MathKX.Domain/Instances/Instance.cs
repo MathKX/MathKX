@@ -89,6 +89,8 @@ public sealed record Instance(
         QuestionForms.MassUnit => string.Create(CultureInfo.InvariantCulture, $"mass({A}, {B}, {C})"),
         // specs/034: a box A long, B wide, and C high.
         QuestionForms.CuboidVolume => string.Create(CultureInfo.InvariantCulture, $"cuboid({A}, {B}, {C})"),
+        // specs/035: the surface of a box A long, B wide, and C high.
+        QuestionForms.CuboidSurface => string.Create(CultureInfo.InvariantCulture, $"surface({A}, {B}, {C})"),
         // specs/033: the mean of A, B, and C.
         QuestionForms.Mean => string.Create(CultureInfo.InvariantCulture, $"mean({A}, {B}, {C})"),
         // specs/032: the angles A and B of the figure C, a line, a triangle, or a point.

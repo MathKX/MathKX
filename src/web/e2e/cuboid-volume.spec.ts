@@ -84,9 +84,13 @@ test("2. help draws the box, then the bottom layer, and the volume on the last s
   await expect(panel.getByTestId("cuboid-layer")).toHaveCount(0);
   await panel.getByTestId("help-next").click();
   await expect(panel.getByTestId("cuboid-layer")).toHaveCount(1);
-  await expect(panel.getByTestId("cuboid-working")).toHaveText(
-    `${asked.a} · ${asked.b} = ${asked.a * asked.b}`,
-  );
+  // A box 1 cm high marks its one layer without counting it, since that count is the answer (PR 115 review).
+  if (asked.c === 1)
+    await expect(panel.getByTestId("cuboid-working")).toHaveCount(0);
+  else
+    await expect(panel.getByTestId("cuboid-working")).toHaveText(
+      `${asked.a} · ${asked.b} = ${asked.a * asked.b}`,
+    );
   await expect(panel.getByTestId("help-revealed")).toHaveCount(0);
   await panel.getByTestId("help-next").click();
   await expect(panel.getByTestId("help-revealed")).toBeVisible();

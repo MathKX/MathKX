@@ -2246,3 +2246,36 @@ test("rejects questions on the volume of a box that are not such questions", asy
     expectFailure(f.run(), pattern);
   }
 });
+
+async function addSurface(f, file, mutate = (d) => d) {
+  const skill = "geometry.cuboid-surface-area";
+  await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Overflate.", en: "Surface area." } }] });
+  await f.definition(file, mutate(await json(`content/exercises/geometry/${file}.json`)));
+}
+
+test("accepts each family of the surface area of a box, generated and fixed", async (t) => {
+  const cases = [
+    ["surface-small", (d) => d],
+    ["surface-medium", (d) => d],
+    ["surface-large", (d) => d],
+    ["surface-small", fixedAs({ a: 3, b: 2, c: 4 }, 52)],
+  ];
+  for (const [file, mutate] of cases) {
+    const f = await fixture(t);
+    await addSurface(f, file, mutate);
+    expectPass(f.run());
+  }
+});
+
+test("rejects questions on the surface area of a box that are not such questions", async (t) => {
+  const cases = [
+    ["surface-small", fixedAs({ a: 1, b: 1, c: 1 }, 6), /a question on a box's surface area needs .* but a is 1, b is 1, and c is 1/], // a single cube
+    ["surface-small", fixedAs({ a: 2, b: 0, c: 2 }, 8), /but a is 2, b is 0, and c is 2/],
+    ["surface-small", withParameters({ length: { min: 1, max: 1 }, width: { min: 1, max: 1 }, height: { min: 1, max: 1 } }), /no .* give a box/],
+  ];
+  for (const [file, mutate, pattern] of cases) {
+    const f = await fixture(t);
+    await addSurface(f, file, mutate);
+    expectFailure(f.run(), pattern);
+  }
+});

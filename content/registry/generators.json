@@ -1054,6 +1054,33 @@
         "b",
         "c"
       ]
+    },
+    {
+      "name": "cuboid-surface",
+      "version": 1,
+      "relation": "cuboid-surface",
+      "parameters": {
+        "length": {
+          "quantity": "length",
+          "min": 1,
+          "max": 10
+        },
+        "width": {
+          "quantity": "width",
+          "min": 1,
+          "max": 10
+        },
+        "height": {
+          "quantity": "height",
+          "min": 1,
+          "max": 10
+        }
+      },
+      "produces": [
+        "a",
+        "b",
+        "c"
+      ]
     }
   ]
 }

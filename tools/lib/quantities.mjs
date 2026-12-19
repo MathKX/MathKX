@@ -1078,6 +1078,17 @@ RELATIONS.cuboid = {
   },
 };
 
+/** specs/035: the surface area of the same boxes. */
+RELATIONS["cuboid-surface"] = {
+  ...RELATIONS.cuboid,
+  unsolvable({ a, b, c }) {
+    const missing = integers("a question on a box's surface area", { a, b, c });
+    if (missing) return missing;
+    if (cuboidSupports(a, b, c)) return undefined;
+    return `a question on a box's surface area needs a length a, a width b, and a height c from 1 to 10 cm, more than one cube in all, but a is ${a}, b is ${b}, and c is ${c}`;
+  },
+};
+
 export const FORM_LIMITS = {
   "grid-perimeter": { width: [1, 10], height: [1, 10] },
   "grid-area": { width: [1, 10], height: [1, 10] },
@@ -1123,6 +1134,7 @@ export const FORM_LIMITS = {
   "missing-angle": { kind: [0, 2], step: [1, 90], first: [30, 300], second: [0, 300] },
   mean: { step: [1, 100], first: [1, MEAN_MAX], second: [1, MEAN_MAX], third: [1, MEAN_MAX] },
   "cuboid-volume": { length: [1, CUBOID_MAX], width: [1, CUBOID_MAX], height: [1, CUBOID_MAX] },
+  "cuboid-surface": { length: [1, CUBOID_MAX], width: [1, CUBOID_MAX], height: [1, CUBOID_MAX] },
   // specs/022: every bar has 2 to 12 parts.
   "unlike-fraction-sum": { first: PARTS, second: PARTS },
   "unlike-fraction-difference": { first: PARTS, second: PARTS },
@@ -1181,6 +1193,7 @@ export const FORM_RELATIONS = {
   "missing-angle": "missing-angle",
   mean: "mean",
   "cuboid-volume": "cuboid",
+  "cuboid-surface": "cuboid-surface",
   "unlike-fraction-sum": "unlike-fraction-sum",
   "unlike-fraction-difference": "unlike-fraction-difference",
 };

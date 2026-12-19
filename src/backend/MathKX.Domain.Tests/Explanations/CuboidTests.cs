@@ -94,6 +94,10 @@ public sealed class CuboidTests
     [InlineData(4, 2, 3, "9", "cuboid.added")]
     [InlineData(5, 2, 3, "62", "cuboid.surface")] // 2 · (10 + 6 + 15)
     [InlineData(5, 2, 3, "31", "cuboid.generic")]
+    [InlineData(5, 2, 3, "30 cm³", "cuboid.correct")] // the unit the field asks for (PR 116 review)
+    [InlineData(5, 2, 3, "30cm^3", "cuboid.correct")]
+    [InlineData(5, 2, 3, "30 cm3", "cuboid.correct")]
+    [InlineData(5, 2, 3, "30 cm²", "invalid.notAnInteger")] // an area's unit
     public void A_wrong_answer_gets_one_code(int a, int b, int c, string text, string code)
     {
         var result = Judge(Question(a, b, c), text);

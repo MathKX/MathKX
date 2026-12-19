@@ -3,6 +3,9 @@
 // height. On the help's second step, the bottom layer is shaded; the working writes the cubes in a layer, `base`, then
 // the layer times the height, the volume `x`. The service supplies every number; this only draws them. The box is
 // described in words, so the drawing never carries the meaning alone.
+//
+// specs/035: the surface area of the same box. The help marks one visible face of each pair in turn, the top, the
+// front, and the right end, and writes its area; the last step adds the three pairs, the surface area `x`.
 import { translate, type Lang } from "../../i18n";
 
 export interface CuboidState {
@@ -13,6 +16,23 @@ export interface CuboidState {
   base?: number;
   /** The bottom layer marked without its count, for a box one layer high, where that count is the answer. */
   layer?: boolean;
+  /** Only on the step that names the answer. */
+  x?: number;
+}
+
+/** Which face of a pair the surface area's working marks: the one of it that can be seen. */
+export type CuboidFace = "top" | "front" | "side";
+
+export interface SurfaceState {
+  length?: number;
+  width?: number;
+  height?: number;
+  /** The pair of faces this step finds. */
+  face?: CuboidFace;
+  /** The area of one face of each pair found so far. */
+  top?: number;
+  front?: number;
+  side?: number;
   /** Only on the step that names the answer. */
   x?: number;
 }
@@ -32,12 +52,14 @@ export function CuboidFigure({
   b,
   c,
   layer = false,
+  face,
   label,
 }: {
   a: number;
   b: number;
   c: number;
   layer?: boolean;
+  face?: CuboidFace | undefined;
   label?: string | undefined;
 }) {
   const across = a + b * DEPTH[0];
@@ -99,6 +121,14 @@ export function CuboidFigure({
           )}
           {polygon(
             [at([a, 0]), at([a, 0], b), at([a, 1], b), at([a, 1])],
+            "mkx-cuboid__layer",
+          )}
+        </g>
+      ) : null}
+      {face ? (
+        <g data-testid="cuboid-face" data-face={face}>
+          {polygon(
+            face === "top" ? top : face === "front" ? front : side,
             "mkx-cuboid__layer",
           )}
         </g>
@@ -218,6 +248,101 @@ export function CuboidStep({
           className="mkx-cuboid__working"
           data-testid="cuboid-working"
         >{`${length} · ${width} = ${state.base}`}</p>
+      ) : null}
+    </div>
+  );
+}
+
+export function describeSurface(
+  lang: Lang,
+  a: number,
+  b: number,
+  c: number,
+  state: SurfaceState,
+) {
+  const marked =
+    state.face === "top" && state.top !== undefined
+      ? [translate(lang, "a11y.surfaceTop", { area: state.top })]
+      : state.face === "front" && state.front !== undefined
+        ? [translate(lang, "a11y.surfaceFront", { area: state.front })]
+        : state.face === "side" && state.side !== undefined
+          ? [translate(lang, "a11y.surfaceSide", { area: state.side })]
+          : [];
+  return [
+    translate(lang, "a11y.surface", { a, b, c }),
+    ...marked,
+    ...(state.x === undefined
+      ? []
+      : [translate(lang, "a11y.surfaceSolved", { x: state.x })]),
+  ].join(" ");
+}
+
+/**
+ * One step of the surface area's working; before the first step, the question's own box. The working lists the area
+ * of one face of each pair found so far, then, on the last step, the three pairs added.
+ */
+export function SurfaceStep({
+  a,
+  b,
+  c,
+  state,
+  lang,
+}: {
+  a: number;
+  b: number;
+  c: number | undefined;
+  state: SurfaceState;
+  lang: Lang;
+}) {
+  const length = state.length ?? a;
+  const width = state.width ?? b;
+  const height = state.height ?? c ?? 1;
+  // Two pairs can have the same working, as the top and the front of a box as wide as it is high. The sum keeps its
+  // answer and unit together, so a narrow screen breaks the line before "=" rather than before "cm²".
+  const lines: { key: string; text: string; tail?: string }[] = [];
+  if (state.top !== undefined)
+    lines.push({ key: "top", text: `${length} · ${width} = ${state.top}` });
+  if (state.front !== undefined)
+    lines.push({
+      key: "front",
+      text: `${length} · ${height} = ${state.front}`,
+    });
+  if (state.side !== undefined)
+    lines.push({ key: "side", text: `${width} · ${height} = ${state.side}` });
+  if (
+    state.x !== undefined &&
+    state.top !== undefined &&
+    state.front !== undefined &&
+    state.side !== undefined
+  )
+    lines.push({
+      key: "x",
+      text: `2 · ${state.top} + 2 · ${state.front} + 2 · ${state.side}`,
+      tail: `= ${state.x} cm²`,
+    });
+  return (
+    <div className="mkx-cuboid-step" data-testid="surface-step">
+      <CuboidFigure
+        a={length}
+        b={width}
+        c={height}
+        face={state.x === undefined ? state.face : undefined}
+        label={describeSurface(lang, length, width, height, state)}
+      />
+      {lines.length > 0 ? (
+        <ul className="mkx-cuboid__lines" data-testid="surface-working">
+          {lines.map(({ key, text, tail }) => (
+            <li key={key} className="mkx-cuboid__working">
+              {text}
+              {tail === undefined ? null : (
+                <>
+                  {" "}
+                  <span className="mkx-cuboid__total">{tail}</span>
+                </>
+              )}
+            </li>
+          ))}
+        </ul>
       ) : null}
     </div>
   );

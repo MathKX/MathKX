@@ -1,0 +1,38 @@
+{
+  "$schema": "../../../schemas/lesson.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "cuboid-surface-area",
+  "version": 1,
+  "status": "draft",
+  "skills": [
+    "geometry.cuboid-surface-area"
+  ],
+  "prerequisites": [
+    "geometry.area"
+  ],
+  "relatedLessons": [
+    "area",
+    "cuboid-volume"
+  ],
+  "practice": [
+    {
+      "definition": "geometry.cuboid-surface-area.surface-small",
+      "version": 1
+    },
+    {
+      "definition": "geometry.cuboid-surface-area.surface-medium",
+      "version": 1
+    },
+    {
+      "definition": "geometry.cuboid-surface-area.surface-large",
+      "version": 1
+    }
+  ],
+  "visuals": [
+    "cuboid-surface"
+  ],
+  "translations": {
+    "nb": "nb.md",
+    "en": "en.md"
+  }
+}

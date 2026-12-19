@@ -16,9 +16,11 @@ public sealed class SignedAnswerValidator : IAnswerValidator
     private readonly string _codes;
     private readonly Func<Instance, int?> _answer;
     private readonly Func<Instance, long, int, string> _slip;
+    private readonly IReadOnlyList<string> _units;
 
-    private SignedAnswerValidator(string form, string codes, Func<Instance, int?> answer, Func<Instance, long, int, string> slip)
+    private SignedAnswerValidator(string form, string codes, Func<Instance, int?> answer, Func<Instance, long, int, string> slip, IReadOnlyList<string>? units = null)
     {
+        _units = units ?? [];
         Identity = new NamedVersion($"{form}-answer", 1);
         Form = form;
         _codes = codes;
@@ -115,8 +117,12 @@ public sealed class SignedAnswerValidator : IAnswerValidator
         Explanations.Mean.Slip(q.A, q.B, q.C!.Value, v));
 
     /// <summary>The volume of a box (specs/034): <c>cuboid-volume-answer@1</c>, with the codes <c>cuboid.face</c>, <c>cuboid.added</c>, <c>cuboid.surface</c>, and <c>cuboid.generic</c>.</summary>
+    /// <summary>The surface area of a box (specs/035): <c>cuboid-surface-answer@1</c>, with the codes <c>surface.half</c>, <c>surface.volume</c>, <c>surface.face</c>, <c>surface.pair</c>, and <c>surface.generic</c>.</summary>
+    public static SignedAnswerValidator CuboidSurface() => new(QuestionForms.CuboidSurface, "surface", q => q.C is int c && Explanations.CuboidSurface.Supports(q.A, q.B, c) ? Explanations.CuboidSurface.Answer(q.A, q.B, c) : null, (q, v, _) =>
+        Explanations.CuboidSurface.Slip(q.A, q.B, q.C!.Value, v), ShapeAnswerValidator.SquareCentimetres);
+
     public static SignedAnswerValidator CuboidVolume() => new(QuestionForms.CuboidVolume, "cuboid", q => q.C is int c && Cuboid.Supports(q.A, q.B, c) ? Cuboid.Answer(q.A, q.B, c) : null, (q, v, _) =>
-        Cuboid.Slip(q.A, q.B, q.C!.Value, v));
+        Cuboid.Slip(q.A, q.B, q.C!.Value, v), ShapeAnswerValidator.CubicCentimetres);
 
     public static SignedAnswerValidator PlaceValue() => new(QuestionForms.PlaceValue, "place", q => Explanations.PlaceValue.Supports(q.A, q.B) ? Explanations.PlaceValue.Answer(q.A, q.B) : null, (q, v, _) =>
         Explanations.PlaceValue.Slip(q.A, q.B, v));
@@ -127,7 +133,8 @@ public sealed class SignedAnswerValidator : IAnswerValidator
     public int ExpectedAnswer(Instance instance) => _answer(instance)
         ?? throw new InvalidOperationException($"{instance.Identity.DefinitionKey}: {instance.Prompt} is no question these validators judge.");
 
-    public ResponseArtifact Read(string? text) => ResponseArtifact.ReadInteger(text);
+    /// <summary>A whole number, after a unit when the answer has one, as a box's volume in cm³ or its surface area in cm² (PR 116 review).</summary>
+    public ResponseArtifact Read(string? text) => _units.Count > 0 ? ResponseArtifact.ReadMeasure(text, _units) : ResponseArtifact.ReadInteger(text);
 
     public ValidationResult Validate(Instance instance, ResponseArtifact artifact)
     {

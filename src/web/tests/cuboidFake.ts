@@ -100,7 +100,14 @@ export function judgeCuboid(
   const { a, b, validator } = instance;
   const c = instance.c ?? 1;
   const base = { validator, submissionId };
-  const trimmed = text.trim().replace(/^[−–]/, "-");
+  // The answer may end in its unit (PR 116 review).
+  const measured = text.trim();
+  const unit = ["cm^3", "cm³", "cm3"].find((u) => measured.endsWith(u));
+  const trimmed = (
+    unit === undefined ? measured : measured.slice(0, -unit.length)
+  )
+    .trim()
+    .replace(/^[−–]/, "-");
   if (
     !/^-?\d+$/.test(trimmed) ||
     Number(trimmed) < -2147483648 ||

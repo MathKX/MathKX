@@ -158,4 +158,9 @@ curl -fsS "http://127.0.0.1:$port/api/visuals/mean?a=2&b=3&c=10" | grep -q '"x":
 curl -fsS "http://127.0.0.1:$port/api/lessons/cuboid-volume" | grep -q '"id":"cuboid-volume"' || { echo "the box volume lesson did not resolve"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/instances/geometry.cuboid-volume.cuboid-large/1/756/answer" | grep -q '"value":70' || { echo "the box volume practice did not answer 70"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/visuals/cuboid-volume?a=5&b=2&c=3" | grep -q '"x":30' || { echo "the box volume working did not resolve"; exit 1; }
+
+# specs/035: and the lesson on the surface area of a box.
+curl -fsS "http://127.0.0.1:$port/api/lessons/cuboid-surface-area" | grep -q '"id":"cuboid-surface-area"' || { echo "the box surface lesson did not resolve"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/instances/geometry.cuboid-surface-area.surface-large/1/690/answer" | grep -q '"value":172' || { echo "the box surface practice did not answer 172"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/visuals/cuboid-surface?a=5&b=2&c=3" | grep -q '"x":62' || { echo "the box surface working did not resolve"; exit 1; }
 echo "published service resolved content outside the checkout: ok"

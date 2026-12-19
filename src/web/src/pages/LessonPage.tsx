@@ -279,6 +279,8 @@ export function LessonPage({ id, api = practiceApi }: { id: string; api?: Practi
           // specs/033: the three numbers a, b, and c.
         case "cuboid-volume":
           // specs/034: a box a long, b wide, and c high.
+        case "cuboid-surface":
+          // specs/035: and its surface area.
           return [n("a"), n("b"), n("c")].some(Number.isNaN) ? <Placeholder key={key} lang={lang} /> : <StepVisual key={key} type={attributes.type} a={n("a")} b={n("b")} c={n("c")} lang={lang} api={api} />;
         case "unlike-fraction-sum":
         case "unlike-fraction-difference":

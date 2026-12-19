@@ -19,6 +19,9 @@ public sealed class ShapeAnswerValidator : IAnswerValidator
     /// <summary>What may follow an area in cm², longest first, so <c>cm2</c> is not read as <c>cm</c> after 2.</summary>
     public static readonly IReadOnlyList<string> SquareCentimetres = ["cm^2", "cm²", "cm2"];
 
+    /// <summary>The ways to write cm³ after a volume (specs/034, PR 116 review).</summary>
+    public static readonly IReadOnlyList<string> CubicCentimetres = ["cm^3", "cm³", "cm3"];
+
     private readonly string _codes;
     private readonly IReadOnlyList<string> _units;
     private readonly Func<Instance, long?> _answer;
