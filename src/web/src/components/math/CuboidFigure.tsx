@@ -43,16 +43,23 @@ const WIDTH = 220;
 const HEIGHT = 170;
 /** Room beside the box for the widest side label, "10 cm", at the phone font size (PR 115 review). */
 const MARGIN = 76;
+/** specs/042: how high a box whose height is the answer is drawn, a sketch between whole layers. */
+const SKETCH = 2.5;
 
 type Point = [number, number];
 
-/** The box `a` long, `b` wide, and `c` high; with `label` an image with that description, without it hidden. */
+/**
+ * The box `a` long, `b` wide, and `c` high; with `label` an image with that description, without it hidden. With
+ * `unknownHeight` (specs/042) the height is a dashed sketch labelled "?", with no layers drawn but the bottom one when
+ * it is marked, so the drawing never shows a height that is the answer.
+ */
 export function CuboidFigure({
   a,
   b,
-  c,
+  c: high,
   layer = false,
   face,
+  unknownHeight = false,
   label,
 }: {
   a: number;
@@ -60,8 +67,10 @@ export function CuboidFigure({
   c: number;
   layer?: boolean;
   face?: CuboidFace | undefined;
+  unknownHeight?: boolean;
   label?: string | undefined;
 }) {
+  const c = unknownHeight ? SKETCH : high;
   const across = a + b * DEPTH[0];
   const up = c + b * DEPTH[1];
   const unit = Math.min(WIDTH / across, HEIGHT / up, 44);
@@ -90,6 +99,9 @@ export function CuboidFigure({
     />
   );
   const range = (n: number) => Array.from({ length: n + 1 }, (_, i) => i);
+  // The layers drawn, and how high the upright grid lines go: all of them, or for a sketch only the bottom layer's.
+  const rows = unknownHeight ? (layer ? [0, 1] : [0]) : range(c);
+  const gridTop = unknownHeight ? (layer ? 1 : 0) : c;
   const front = [at([0, 0]), at([a, 0]), at([a, c]), at([0, c])];
   const top = [at([0, c]), at([a, c]), at([a, c], b), at([0, c], b)];
   const side = [at([a, 0]), at([a, 0], b), at([a, c], b), at([a, c])];
@@ -104,11 +116,15 @@ export function CuboidFigure({
   const left = -MARGIN - (span - right) / 2;
   return (
     <svg
-      className="mkx-shape mkx-cuboid"
+      className={
+        unknownHeight
+          ? "mkx-shape mkx-cuboid mkx-cuboid--sketch"
+          : "mkx-shape mkx-cuboid"
+      }
       viewBox={`${left} ${topY - 24} ${span + 2 * MARGIN} ${-topY + 64}`}
       {...role}
       data-testid="cuboid-figure"
-      data-sides={`${a} ${b} ${c}`}
+      data-sides={`${a} ${b} ${unknownHeight ? "?" : high}`}
     >
       {polygon(front, "mkx-cuboid__front")}
       {polygon(top, "mkx-cuboid__top")}
@@ -133,12 +149,14 @@ export function CuboidFigure({
           )}
         </g>
       ) : null}
-      {range(a).map((i) => line(at([i, 0]), at([i, c]), `fv${i}`))}
-      {range(c).map((j) => line(at([0, j]), at([a, j]), `fh${j}`))}
+      {gridTop > 0 &&
+        range(a).map((i) => line(at([i, 0]), at([i, gridTop]), `fv${i}`))}
+      {rows.map((j) => line(at([0, j]), at([a, j]), `fh${j}`))}
       {range(b).map((k) => line(at([0, c], k), at([a, c], k), `tx${k}`))}
       {range(a).map((i) => line(at([i, c]), at([i, c], b), `td${i}`))}
-      {range(b).map((k) => line(at([a, 0], k), at([a, c], k), `sv${k}`))}
-      {range(c).map((j) => line(at([a, j]), at([a, j], b), `sd${j}`))}
+      {gridTop > 0 &&
+        range(b).map((k) => line(at([a, 0], k), at([a, gridTop], k), `sv${k}`))}
+      {rows.map((j) => line(at([a, j]), at([a, j], b), `sd${j}`))}
       {polygon(
         [
           at([0, 0]),
@@ -170,7 +188,7 @@ export function CuboidFigure({
         dominantBaseline="middle"
         data-testid="cuboid-height"
       >
-        {`${c} cm`}
+        {unknownHeight ? "?" : `${high} cm`}
       </text>
       <text
         className="mkx-shape__length"

@@ -1,0 +1,45 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "geometry.box-height.box-height-large",
+  "version": 1,
+  "skill": "geometry.box-height",
+  "source": "generated",
+  "validator": {
+    "name": "box-height-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "box-height",
+    "version": 1,
+    "parameters": {
+      "length": {
+        "min": 2,
+        "max": 10
+      },
+      "width": {
+        "min": 2,
+        "max": 10
+      },
+      "height": {
+        "min": 2,
+        "max": 10
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "box-height-layers"
+    ],
+    "explanation": [
+      "box-height-layers"
+    ]
+  },
+  "misconceptionCodes": [
+    "height.base",
+    "height.oneSide",
+    "height.minus",
+    "height.given",
+    "height.generic"
+  ]
+}

@@ -203,6 +203,9 @@ public static class FeedbackCodes
     public static readonly IReadOnlyList<string> DiscountMisconceptions = ["discount.cut", "discount.raised", "discount.minus", "discount.generic"];
 
     /// <summary>specs/040: a side from the perimeter.</summary>
+    /// <summary>specs/042: the height of a box from its volume.</summary>
+    public static readonly IReadOnlyList<string> BoxHeightMisconceptions = ["height.base", "height.oneSide", "height.minus", "height.given", "height.generic"];
+
     /// <summary>specs/041: a side from the area.</summary>
     public static readonly IReadOnlyList<string> AreaSideMisconceptions = ["width.minus", "width.perimeter", "width.times", "width.given", "width.generic"];
 

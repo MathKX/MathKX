@@ -1,0 +1,39 @@
+{
+  "$schema": "../../schemas/skill.schema.json",
+  "schemaVersion": "0.1",
+  "id": "geometry.box-height",
+  "name": {
+    "nb": "Finn høyden fra volumet",
+    "en": "A box's height from its volume"
+  },
+  "prerequisites": [
+    "geometry.cuboid-volume",
+    "numbers.division"
+  ],
+  "ladder": [
+    {
+      "definition": "geometry.box-height.box-height-small",
+      "version": 1,
+      "description": {
+        "nb": "Sider fra 2 til 5 cm.",
+        "en": "Sides from 2 to 5 cm."
+      }
+    },
+    {
+      "definition": "geometry.box-height.box-height-medium",
+      "version": 1,
+      "description": {
+        "nb": "Sider fra 2 til 6 cm.",
+        "en": "Sides from 2 to 6 cm."
+      }
+    },
+    {
+      "definition": "geometry.box-height.box-height-large",
+      "version": 1,
+      "description": {
+        "nb": "Sider fra 2 til 10 cm.",
+        "en": "Sides from 2 to 10 cm."
+      }
+    }
+  ]
+}

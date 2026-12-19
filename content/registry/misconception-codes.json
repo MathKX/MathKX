@@ -1058,6 +1058,26 @@
     {
       "code": "width.generic",
       "validator": "area-side-answer"
+    },
+    {
+      "code": "height.base",
+      "validator": "box-height-answer"
+    },
+    {
+      "code": "height.oneSide",
+      "validator": "box-height-answer"
+    },
+    {
+      "code": "height.minus",
+      "validator": "box-height-answer"
+    },
+    {
+      "code": "height.given",
+      "validator": "box-height-answer"
+    },
+    {
+      "code": "height.generic",
+      "validator": "box-height-answer"
     }
   ]
 }

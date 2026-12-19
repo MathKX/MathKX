@@ -245,6 +245,13 @@ public sealed class CheckQuestionsTests
     }
 
     [Fact]
+    public void The_box_height_check_resolves_to_the_reviewed_questions()
+    {
+        // specs/042: no question its lesson works through or leaves to try.
+        Assert.Equal(["height(36, 3, 3)", "height(120, 6, 4)", "height(504, 9, 7)", "height(180, 10, 6)"], Instances(Catalog, Catalog.Checks["geometry.box-height.check@1"]).Select(i => i.Prompt));
+    }
+
+    [Fact]
     public void The_mean_check_resolves_to_the_reviewed_questions()
     {
         // specs/033: no numbers its lesson steps through, each with a middle number other than its mean.

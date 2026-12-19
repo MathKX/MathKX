@@ -2477,3 +2477,36 @@ test("rejects questions on a side from the area that are not such questions", as
     expectFailure(f.run(), pattern);
   }
 });
+
+async function addBoxHeight(f, file, mutate = (d) => d) {
+  const skill = "geometry.box-height";
+  await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Bokser.", en: "Boxes." } }] });
+  await f.definition(file, mutate(await json(`content/exercises/geometry/${file}.json`)));
+}
+
+test("accepts each family of a box's height, generated and fixed", async (t) => {
+  const cases = [
+    ["box-height-small", (d) => d],
+    ["box-height-medium", (d) => d],
+    ["box-height-large", (d) => d],
+    ["box-height-small", fixedAs({ a: 60, b: 5, c: 3 }, 4)],
+  ];
+  for (const [file, mutate] of cases) {
+    const f = await fixture(t);
+    await addBoxHeight(f, file, mutate);
+    expectPass(f.run());
+  }
+});
+
+test("rejects questions on a box's height that would show the answer early or have none", async (t) => {
+  const cases = [
+    ["box-height-small", fixedAs({ a: 45, b: 5, c: 3 }, 3), /a question on a box's height needs .* but a is 45, b is 5, and c is 3/], // the height is the width
+    ["box-height-small", fixedAs({ a: 61, b: 5, c: 3 }, 4), /but a is 61, b is 5, and c is 3/], // not a whole height
+    ["box-height-small", withParameters({ length: { min: 2, max: 2 }, width: { min: 2, max: 2 }, height: { min: 4, max: 4 } }), /no .* give a box with a height from 2 to 10 cm/],
+  ];
+  for (const [file, mutate, pattern] of cases) {
+    const f = await fixture(t);
+    await addBoxHeight(f, file, mutate);
+    expectFailure(f.run(), pattern);
+  }
+});

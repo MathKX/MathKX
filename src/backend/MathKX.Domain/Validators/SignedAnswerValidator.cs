@@ -148,6 +148,10 @@ public sealed class SignedAnswerValidator : IAnswerValidator
     public static SignedAnswerValidator CuboidSurface() => new(QuestionForms.CuboidSurface, "surface", q => q.C is int c && Explanations.CuboidSurface.Supports(q.A, q.B, c) ? Explanations.CuboidSurface.Answer(q.A, q.B, c) : null, (q, v, _) =>
         Explanations.CuboidSurface.Slip(q.A, q.B, q.C!.Value, v), ShapeAnswerValidator.SquareCentimetres);
 
+    /// <summary>The height of a box from its volume (specs/042): <c>box-height-answer@1</c>, with the codes <c>height.base</c>, <c>height.oneSide</c>, <c>height.minus</c>, <c>height.given</c>, and <c>height.generic</c>.</summary>
+    public static SignedAnswerValidator BoxHeight() => new(QuestionForms.BoxHeight, "height", q => q.C is int c && Explanations.BoxHeight.Supports(q.A, q.B, c) ? Explanations.BoxHeight.Answer(q.A, q.B, c) : null, (q, v, _) =>
+        Explanations.BoxHeight.Slip(q.A, q.B, q.C!.Value, v), ShapeAnswerValidator.Centimetres);
+
     public static SignedAnswerValidator CuboidVolume() => new(QuestionForms.CuboidVolume, "cuboid", q => q.C is int c && Cuboid.Supports(q.A, q.B, c) ? Cuboid.Answer(q.A, q.B, c) : null, (q, v, _) =>
         Cuboid.Slip(q.A, q.B, q.C!.Value, v), ShapeAnswerValidator.CubicCentimetres);
 

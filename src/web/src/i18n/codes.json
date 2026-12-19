@@ -324,7 +324,13 @@
     "width.perimeter",
     "width.times",
     "width.given",
-    "width.generic"
+    "width.generic",
+    "height.correct",
+    "height.base",
+    "height.oneSide",
+    "height.minus",
+    "height.given",
+    "height.generic"
   ],
   "status": [
     "correct",
@@ -560,6 +566,9 @@
     "explain.side.start",
     "explain.side.half",
     "explain.side.solved",
+    "explain.height.start",
+    "explain.height.base",
+    "explain.height.solved",
     "explain.width.start",
     "explain.width.row",
     "explain.width.solved",

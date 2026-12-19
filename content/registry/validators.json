@@ -938,6 +938,23 @@
         "width.given",
         "width.generic"
       ]
+    },
+    {
+      "name": "box-height-answer",
+      "version": 1,
+      "form": "box-height",
+      "artifact": {
+        "type": "integer",
+        "min": -1000000,
+        "max": 1000000
+      },
+      "emits": [
+        "height.base",
+        "height.oneSide",
+        "height.minus",
+        "height.given",
+        "height.generic"
+      ]
     }
   ]
 }
