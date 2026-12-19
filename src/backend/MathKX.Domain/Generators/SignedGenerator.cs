@@ -165,6 +165,18 @@ public sealed class SignedGenerator : IGenerator
         select new Operands(g, h));
 
     /// <summary>
+    /// The height of a box from its volume (specs/042): <c>box-height@1</c>, with the parameters <c>length</c> and
+    /// <c>width</c>, the bottom (<c>b</c> and <c>c</c>), and <c>height</c>, the answer, enumerated in that order; <c>a</c>
+    /// is the volume. The length is never less than the width, so a box with its bottom turned is asked once.
+    /// </summary>
+    public static SignedGenerator BoxHeight() => new(QuestionForms.BoxHeight, [("length", Explanations.BoxHeight.MaxSide), ("width", Explanations.BoxHeight.MaxSide), ("height", Explanations.BoxHeight.MaxSide)], given =>
+        from length in Range(given.Parameters["length"])
+        from width in Range(given.Parameters["width"])
+        from height in Range(given.Parameters["height"])
+        where length >= width && width >= 1 && Explanations.BoxHeight.Supports(length * width * height, length, width)
+        select new Operands(length * width * height, length, width));
+
+    /// <summary>
     /// A side from the area (specs/041): <c>area-side@1</c>, with the parameters <c>side</c>, the side given
     /// (<c>b</c>), and <c>other</c>, the side asked for, enumerated in that order; <c>a</c> is the area,
     /// <c>side · other</c>.

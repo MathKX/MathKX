@@ -1219,6 +1219,33 @@
         "a",
         "b"
       ]
+    },
+    {
+      "name": "box-height",
+      "version": 1,
+      "relation": "box-height",
+      "parameters": {
+        "length": {
+          "quantity": "length",
+          "min": 1,
+          "max": 10
+        },
+        "width": {
+          "quantity": "width",
+          "min": 1,
+          "max": 10
+        },
+        "height": {
+          "quantity": "height",
+          "min": 2,
+          "max": 10
+        }
+      },
+      "produces": [
+        "a",
+        "b",
+        "c"
+      ]
     }
   ]
 }

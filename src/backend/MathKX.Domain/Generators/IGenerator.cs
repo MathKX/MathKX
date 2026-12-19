@@ -94,6 +94,7 @@ public sealed class GeneratorRegistry
         registry.Register(SignedGenerator.Discount());
         registry.Register(SignedGenerator.PerimeterSide());
         registry.Register(SignedGenerator.AreaSide());
+        registry.Register(SignedGenerator.BoxHeight());
         return registry;
     }
 

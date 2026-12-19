@@ -239,6 +239,9 @@ public static class StepModels
         "explain.side.start",
         "explain.side.half",
         "explain.side.solved",
+        "explain.height.start",
+        "explain.height.base",
+        "explain.height.solved",
         "explain.width.start",
         "explain.width.row",
         "explain.width.solved",
@@ -255,7 +258,7 @@ public static class StepModels
     ];
 
     /// <summary>The representations that read a third number without a fourth: one of them alone would explain another question.</summary>
-    private static readonly HashSet<string> ReadThird = new(StringComparer.Ordinal) { "balance-two-step", "fraction-cut", "fraction-parts", "part-bar", "inverse-steps", "order-steps", "place-table", "unit-ladder", "time-ladder", "volume-ladder", "mass-ladder", "angle-figure", "mean-bars", "cuboid-layers", "cuboid-faces", "rate-table", "ratio-bar" };
+    private static readonly HashSet<string> ReadThird = new(StringComparer.Ordinal) { "balance-two-step", "fraction-cut", "fraction-parts", "part-bar", "inverse-steps", "order-steps", "place-table", "unit-ladder", "time-ladder", "volume-ladder", "mass-ladder", "angle-figure", "mean-bars", "cuboid-layers", "cuboid-faces", "rate-table", "ratio-bar", "box-height-layers" };
 
     public static bool TryParseKind(string? text, out StepKind kind)
     {
@@ -350,6 +353,7 @@ public static class StepModels
             ("unit-ladder", _) when form == QuestionForms.LengthUnit && c is int unit && LengthUnits.Supports(a, b, unit) => UnitLadder(a, b, unit, LengthUnits.Ladder, LengthUnits.Symbol),
             ("cuboid-layers", _) when form == QuestionForms.CuboidVolume && c is int high && Cuboid.Supports(a, b, high) => CuboidLayers(a, b, high),
             ("cuboid-faces", _) when form == QuestionForms.CuboidSurface && c is int tall && CuboidSurface.Supports(a, b, tall) => CuboidFaces(a, b, tall),
+            ("box-height-layers", _) when form == QuestionForms.BoxHeight && c is int wide && BoxHeight.Supports(a, b, wide) => BoxHeightLayers(a, b, wide),
             ("area-side-grid", _) when form == QuestionForms.AreaSide && AreaSide.Supports(a, b) => AreaSideGrid(a, b),
             ("perimeter-side-figure", _) when form == QuestionForms.PerimeterSide && PerimeterSide.Supports(a, b) => PerimeterSideFigure(a, b),
             ("discount-bar", _) when form == QuestionForms.Discount && Discount.Supports(a, b) => DiscountBar(a, b),
@@ -480,6 +484,24 @@ public static class StepModels
             new(false, V(("values", values)), new StepText("explain.meanBars.start", V())),
             new(false, V(("values", values), ("sum", sum)), new StepText("explain.meanBars.sum", V(("a", a), ("b", b), ("c", c), ("s", sum)))),
             new(true, V(("values", values), ("sum", sum), ("x", x)), new StepText("explain.meanBars.solved", V(("s", sum), ("x", x)))),
+        ];
+    }
+
+    /// <summary>
+    /// The height of a box from its volume (specs/042 FR-003): the box, <c>volume</c>, <c>length</c>, and <c>width</c>;
+    /// then the cubes in its bottom layer, <c>base</c>; then, on the last step only, the height, <c>x</c>, as that many
+    /// layers. The app draws the box from these and computes nothing.
+    /// </summary>
+    private static List<Raw> BoxHeightLayers(int a, int b, int c)
+    {
+        var layer = BoxHeight.Base(b, c);
+        var x = BoxHeight.Answer(a, b, c);
+        var box = new[] { ("volume", (object)a), ("length", b), ("width", c) };
+        return
+        [
+            new(false, V(box), new StepText("explain.height.start", V(("a", a), ("b", b), ("c", c)))),
+            new(false, V([.. box, ("base", layer)]), new StepText("explain.height.base", V(("b", b), ("c", c), ("base", layer)))),
+            new(true, V([.. box, ("base", layer), ("x", x)]), new StepText("explain.height.solved", V(("a", a), ("base", layer), ("x", x)))),
         ];
     }
 

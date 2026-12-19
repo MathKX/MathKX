@@ -413,6 +413,8 @@
   /* specs/035: the surface area's working, a line for each pair of faces. */
   .mkx-cuboid__lines { list-style: none; padding: 0; margin: 0; }
   .mkx-cuboid__total { white-space: nowrap; }
+  /* specs/042: a box whose height is still a sketch. */
+  .mkx-cuboid--sketch .mkx-shape__edge { stroke-dasharray: 6 4; }
   /* specs/041: a rectangle filled row by row with squares of 1 cm²; dashed while its height is a sketch. */
   .mkx-width__shape { fill: none; stroke: var(--ds-color-neutral-text-default, #222); stroke-width: 2; }
   .mkx-width__shape--sketch { stroke-dasharray: 6 4; }

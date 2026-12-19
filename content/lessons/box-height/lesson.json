@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../schemas/lesson.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "box-height",
+  "version": 1,
+  "status": "draft",
+  "skills": [
+    "geometry.box-height"
+  ],
+  "prerequisites": [
+    "geometry.cuboid-volume"
+  ],
+  "relatedLessons": [
+    "area-side"
+  ],
+  "practice": [
+    {
+      "definition": "geometry.box-height.box-height-small",
+      "version": 1
+    },
+    {
+      "definition": "geometry.box-height.box-height-medium",
+      "version": 1
+    },
+    {
+      "definition": "geometry.box-height.box-height-large",
+      "version": 1
+    }
+  ],
+  "visuals": [
+    "box-height"
+  ],
+  "translations": {
+    "nb": "nb.md",
+    "en": "en.md"
+  }
+}

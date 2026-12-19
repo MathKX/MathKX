@@ -281,6 +281,8 @@ export function LessonPage({ id, api = practiceApi }: { id: string; api?: Practi
           // specs/034: a box a long, b wide, and c high.
         case "cuboid-surface":
           // specs/035: and its surface area.
+        case "box-height":
+          // specs/042: a box with volume a and a bottom b by c.
         case "unit-rate":
           // specs/037: a things for b kr, and c things to price.
         case "ratio-share":

@@ -194,3 +194,8 @@ curl -fsS "http://127.0.0.1:$port/api/visuals/perimeter-side?a=30&b=6" | grep -q
 curl -fsS "http://127.0.0.1:$port/api/lessons/area-side" | grep -q '"id":"area-side"' || { echo "the area-side lesson did not resolve"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/instances/geometry.area-side.area-side-large/1/29/answer" | grep -q '"value":12' || { echo "the area-side practice did not answer 12"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/visuals/area-side?a=24&b=6" | grep -q '"x":4' || { echo "the area-side working did not resolve"; exit 1; }
+
+# specs/042: and the lesson on the height of a box from its volume.
+curl -fsS "http://127.0.0.1:$port/api/lessons/box-height" | grep -q '"id":"box-height"' || { echo "the box-height lesson did not resolve"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/instances/geometry.box-height.box-height-large/1/141/answer" | grep -q '"value":8' || { echo "the box-height practice did not answer 8"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/visuals/box-height?a=60&b=5&c=3" | grep -q '"x":4' || { echo "the box-height working did not resolve"; exit 1; }

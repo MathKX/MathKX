@@ -372,6 +372,8 @@ public static class ContentLoader
                 "a fixed question on units of time needs units b and c of 1, 60, 3600, or 86400 seconds, next to each other, and a time a that is whole in both, from 2 to 100 in the larger",
             QuestionForms.CuboidVolume when !(a is int s && b is int t && c is int u && Cuboid.Supports(s, t, u)) =>
                 "a fixed question on a box's volume needs a length a, a width b, and a height c from 1 to 10 cm, more than one cube in all",
+            QuestionForms.BoxHeight when !(a is int v && b is int l && c is int w && BoxHeight.Supports(v, l, w)) =>
+                "a fixed question on a box's height needs a volume a and a bottom b by c from 1 to 10 cm that leave a whole height from 2 to 10, unlike b, c, and b · c",
             QuestionForms.AreaSide when !(a is int p && b is int q && AreaSide.Supports(p, q)) =>
                 "a fixed question on a side from the area needs an area a and a side b from 1 to 12 that leave another whole side from 1 to 12, unlike b",
             QuestionForms.PerimeterSide when !(a is int p && b is int q && PerimeterSide.Supports(p, q)) =>

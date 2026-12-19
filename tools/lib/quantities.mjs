@@ -1256,6 +1256,41 @@ RELATIONS["area-side"] = {
   },
 };
 
+/**
+ * specs/042: the height of a box from its volume. A box with whole sides from 1 to 10 cm; a is its volume and b by c its
+ * bottom. The height is from 2 to 10 and differs from b, c, and b · c.
+ */
+const BOX_HEIGHT = { side: 10 };
+const boxHeightSupports = (a, b, c) => {
+  if (!(b >= 1 && b <= BOX_HEIGHT.side && c >= 1 && c <= BOX_HEIGHT.side && a >= 1)) return false;
+  const layer = b * c;
+  if (layer < 2 || a % layer !== 0) return false;
+  const x = a / layer;
+  return x >= 2 && x <= BOX_HEIGHT.side && x !== b && x !== c && x !== layer;
+};
+RELATIONS["box-height"] = {
+  derive({ a, b, c }) {
+    const x = a / (b * c);
+    return { length: [b, b], width: [c, c], height: [x, x] };
+  },
+  feasible({ length = [1, BOX_HEIGHT.side], width = [1, BOX_HEIGHT.side], height = [1, BOX_HEIGHT.side] }) {
+    for (let l = Math.max(length[0], 1); l <= Math.min(length[1], BOX_HEIGHT.side); l++)
+      for (let w = Math.max(width[0], 1); w <= Math.min(width[1], l); w++)
+        for (let h = Math.max(height[0], 1); h <= Math.min(height[1], BOX_HEIGHT.side); h++)
+          if (boxHeightSupports(l * w * h, l, w)) return true;
+    return false;
+  },
+  infeasible(box) {
+    return `no ${signedBounds(box, ["length", "width", "height"])} give a box with a height from 2 to 10 cm, unlike its length, its width, and the cubes in its bottom layer`;
+  },
+  unsolvable({ a, b, c }) {
+    const missing = integers("a question on a box's height", { a, b, c });
+    if (missing) return missing;
+    if (boxHeightSupports(a, b, c)) return undefined;
+    return `a question on a box's height needs a volume a and a bottom b by c from 1 to 10 cm that leave a whole height from 2 to 10, unlike b, c, and b · c, but a is ${a}, b is ${b}, and c is ${c}`;
+  },
+};
+
 export const FORM_LIMITS = {
   "grid-perimeter": { width: [1, 10], height: [1, 10] },
   "grid-area": { width: [1, 10], height: [1, 10] },
@@ -1308,6 +1343,7 @@ export const FORM_LIMITS = {
   discount: { price: [10, DISCOUNT.price], percent: [10, 90] },
   "perimeter-side": { side: [1, PERIMETER_SIDE.side], other: [1, PERIMETER_SIDE.side] },
   "area-side": { side: [1, AREA_SIDE.side], other: [1, AREA_SIDE.side] },
+  "box-height": { length: [1, BOX_HEIGHT.side], width: [1, BOX_HEIGHT.side], height: [2, BOX_HEIGHT.side] },
   // specs/022: every bar has 2 to 12 parts.
   "unlike-fraction-sum": { first: PARTS, second: PARTS },
   "unlike-fraction-difference": { first: PARTS, second: PARTS },
@@ -1373,6 +1409,7 @@ export const FORM_RELATIONS = {
   discount: "discount",
   "perimeter-side": "perimeter-side",
   "area-side": "area-side",
+  "box-height": "box-height",
   "unlike-fraction-sum": "unlike-fraction-sum",
   "unlike-fraction-difference": "unlike-fraction-difference",
 };

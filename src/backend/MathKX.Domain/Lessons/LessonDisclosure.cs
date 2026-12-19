@@ -69,6 +69,32 @@ public static partial class LessonDisclosure
             return shown ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No;
         }
 
+        if (instance.Form == QuestionForms.BoxHeight && instance.C is int bottomWidth && BoxHeight.Supports(instance.A, instance.B, bottomWidth))
+        {
+            // specs/042 FR-005: a visual of the same box, whichever way it stands, as a box-height or cuboid-volume
+            // visual; or the volume divided by the bottom layer, written with its result, as 60 : 15 = 4, or with the layer
+            // as its two sides multiplied, either way round, as 60 : (5 · 3) = 4 (PR 123 review).
+            var (volume, length) = (instance.A, instance.B);
+            var layer = BoxHeight.Base(length, bottomWidth);
+            var high = BoxHeight.Answer(volume, length, bottomWidth);
+            int[] sides = [.. new[] { length, bottomWidth, high }.Order()];
+            bool Same(int p, int q, int r) => new[] { p, q, r }.Order().SequenceEqual(sides);
+            var boxed = facts.Visuals.Any(v =>
+                v.Attributes.TryGetValue("a", out var va) && v.Attributes.TryGetValue("b", out var vb) && v.Attributes.TryGetValue("c", out var vc)
+                && (v.Type == QuestionForms.CuboidVolume ? Cuboid.Supports(va, vb, vc) && Same(va, vb, vc)
+                    : v.Type == QuestionForms.BoxHeight && BoxHeight.Supports(va, vb, vc) && Same(vb, vc, BoxHeight.Answer(va, vb, vc))));
+            if (boxed)
+            {
+                return new DisclosureDecision(true, DisclosureSource.Visual);
+            }
+
+            string[] Over(string by) => [Text($"{volume}÷{by}"), Text($"{volume}/{by}"), Text($"\\frac{{{volume}}}{{{by.Trim('(', ')')}}}")];
+            string[] divided = [.. Over($"{layer}"), .. Over($"({length}·{bottomWidth})"), .. Over($"({bottomWidth}·{length})")];
+            return Written(facts, divided, high)
+                ? new DisclosureDecision(true, DisclosureSource.Expression)
+                : DisclosureDecision.No;
+        }
+
         if (instance.Form == QuestionForms.AreaSide && AreaSide.Supports(instance.A, instance.B))
         {
             // specs/041 FR-005: a visual of the same rectangle, whichever of its sides it gives, or the area divided by

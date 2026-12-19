@@ -27,6 +27,7 @@ import { RatioStep, type RatioState } from "./math/RatioBar";
 import { DiscountStep, type DiscountState } from "./math/DiscountBar";
 import { PerimeterSideStep, type PerimeterSideState } from "./math/PerimeterSideFigure";
 import { AreaSideStep, type AreaSideState } from "./math/AreaSideFigure";
+import { BoxHeightStep, type BoxHeightState } from "./math/BoxHeightFigure";
 import { TimeLadderStep, stepValues, type TimeLadderState } from "./math/TimeLadder";
 import { RoundingLineStep, type RoundingLineState } from "./math/RoundingLine";
 import { NumberLineStep, type NumberLineState } from "./math/NumberLine";
@@ -67,6 +68,8 @@ export function StepPanel({ kind, instance, steps, currentIndex, lang, onNext }:
         <CuboidStep a={instance.a} b={instance.b} c={instance.c} state={visual as CuboidState} lang={lang} />
       ) : representation === "cuboid-faces" ? (
         <SurfaceStep a={instance.a} b={instance.b} c={instance.c} state={visual as SurfaceState} lang={lang} />
+      ) : representation === "box-height-layers" ? (
+        <BoxHeightStep a={instance.a} b={instance.b} c={instance.c} state={visual as BoxHeightState} lang={lang} />
       ) : representation === "area-side-grid" ? (
         <AreaSideStep a={instance.a} b={instance.b} state={visual as AreaSideState} lang={lang} />
       ) : representation === "perimeter-side-figure" ? (
