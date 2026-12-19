@@ -148,6 +148,12 @@ public static class QuestionForms
     /// <summary>The mass <c>a</c> in the unit <c>b</c>, written in the unit <c>c</c>, units in grams (specs/031).</summary>
     public const string MassUnit = "mass-unit";
 
+    /// <summary>
+    /// The missing angle of a figure <c>c</c>, a line, a triangle, or a point, with the angles <c>a</c> and <c>b</c> given
+    /// (specs/032): the answer is the total less <c>a</c> and <c>b</c>.
+    /// </summary>
+    public const string MissingAngle = "missing-angle";
+
     /// <summary><c>a/b − c/d</c> with <c>b ≠ d</c>: the answer is the difference, above 0 (specs/022).</summary>
     public const string UnlikeFractionDifference = "unlike-fraction-difference";
 
@@ -163,7 +169,7 @@ public static class QuestionForms
     /// review).
     /// </summary>
     public static int? ThirdNumber(string form, IReadOnlyDictionary<string, int> prompt) =>
-        form is TwoStep or SignedEquation or PlusTimes or MinusTimes or BracketsTimes or BothSides or EqualFraction or FractionSum or FractionDifference or FractionOf or LArea or LPerimeter or UnlikeFractionSum or UnlikeFractionDifference or PlaceValue or LengthUnit or TimeUnit or VolumeUnit or MassUnit && prompt.TryGetValue("c", out var c) ? c : null;
+        form is TwoStep or SignedEquation or PlusTimes or MinusTimes or BracketsTimes or BothSides or EqualFraction or FractionSum or FractionDifference or FractionOf or LArea or LPerimeter or UnlikeFractionSum or UnlikeFractionDifference or PlaceValue or LengthUnit or TimeUnit or VolumeUnit or MassUnit or MissingAngle && prompt.TryGetValue("c", out var c) ? c : null;
 
     /// <summary>The fourth number of a fixed prompt: <c>d</c> for a both-sides equation (specs/012 FR-001), an L-shape (specs/018), and fractions with different denominators (specs/022) only, as for <see cref="ThirdNumber"/>.</summary>
     public static int? FourthNumber(string form, IReadOnlyDictionary<string, int> prompt) =>
@@ -248,6 +254,7 @@ public sealed class ValidatorRegistry
         registry.Register(SignedAnswerValidator.TimeUnit());
         registry.Register(SignedAnswerValidator.VolumeUnit());
         registry.Register(SignedAnswerValidator.MassUnit());
+        registry.Register(SignedAnswerValidator.MissingAngle());
         return registry;
     }
 

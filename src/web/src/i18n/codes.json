@@ -270,7 +270,13 @@
     "mass.same",
     "mass.wrongWay",
     "mass.factor",
-    "mass.generic"
+    "mass.generic",
+    "angle.correct",
+    "angle.total",
+    "angle.one",
+    "angle.added",
+    "angle.same",
+    "angle.generic"
   ],
   "status": [
     "correct",
@@ -471,6 +477,11 @@
     "explain.unitLadder.up",
     "explain.unitLadder.times",
     "explain.unitLadder.divided",
+    "explain.angleFigure.line",
+    "explain.angleFigure.triangle",
+    "explain.angleFigure.point",
+    "explain.angleFigure.sum",
+    "explain.angleFigure.solved",
     "explain.timeLadder.find",
     "explain.timeLadder.down",
     "explain.timeLadder.up",

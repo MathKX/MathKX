@@ -184,6 +184,9 @@ public static class FeedbackCodes
     /// <summary>specs/031: units of mass.</summary>
     public static readonly IReadOnlyList<string> MassMisconceptions = ["mass.same", "mass.wrongWay", "mass.factor", "mass.generic"];
 
+    /// <summary>specs/032: angles.</summary>
+    public static readonly IReadOnlyList<string> AngleMisconceptions = ["angle.total", "angle.one", "angle.added", "angle.same", "angle.generic"];
+
     /// <summary>specs/030: units of volume.</summary>
     public static readonly IReadOnlyList<string> VolumeMisconceptions = ["volume.same", "volume.wrongWay", "volume.factor", "volume.generic"];
 

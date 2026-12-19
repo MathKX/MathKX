@@ -140,6 +140,22 @@ public sealed class SignedGenerator : IGenerator
         select new Operands(a, up ? little : big, up ? big : little));
 
     /// <summary>
+    /// Angles (specs/032): <c>missing-angle@1</c>, with the parameters <c>kind</c>, the figure (0 a line, 1 a triangle, 2 a
+    /// point), <c>step</c>, which the angles given are multiples of, and <c>first</c> and <c>second</c>, the angles given,
+    /// enumerated in that order. A line gives one angle, so only its <c>second</c> of 0 is kept. <c>a</c> and <c>b</c> are
+    /// the angles, <c>c</c> the figure. A question that more than one step gives is kept where it first comes.
+    /// </summary>
+    public static SignedGenerator MissingAngle() => new(QuestionForms.MissingAngle, [("kind", Angles.Point), ("step", 90), ("first", Angles.MaxAngle), ("second", Angles.MaxAngle)], given =>
+        (from kind in Range(given.Parameters["kind"])
+        from step in Range(given.Parameters["step"])
+        where step > 0
+        from first in Range(given.Parameters["first"])
+        where first % step == 0
+        from second in Range(given.Parameters["second"])
+        where second % step == 0 && Angles.Supports(first, second, kind)
+        select new Operands(first, second, kind)).Distinct()); // steps 1 and 2 both give 30°: each question once (PR 113 review)
+
+    /// <summary>
     /// Units of volume (specs/030): <c>volume-unit@1</c>, with the parameters of <see cref="LengthUnit"/>: <c>direction</c>,
     /// the exponents <c>large</c> and <c>small</c> of the two units in millilitres, 0 to 3, and <c>amount</c>, the volume in
     /// the larger unit, enumerated in that order.

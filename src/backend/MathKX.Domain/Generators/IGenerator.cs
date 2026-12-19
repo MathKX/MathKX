@@ -84,6 +84,7 @@ public sealed class GeneratorRegistry
         registry.Register(SignedGenerator.TimeUnit());
         registry.Register(SignedGenerator.VolumeUnit());
         registry.Register(SignedGenerator.MassUnit());
+        registry.Register(SignedGenerator.MissingAngle());
         return registry;
     }
 

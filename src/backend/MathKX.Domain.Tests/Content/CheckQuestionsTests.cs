@@ -189,6 +189,13 @@ public sealed class CheckQuestionsTests
     }
 
     [Fact]
+    public void The_angles_check_resolves_to_the_reviewed_questions()
+    {
+        // specs/032: no figure its lesson steps through, a line, two triangles, and a point.
+        Assert.Equal(["angle(35, 0, 0)", "angle(75, 40, 1)", "angle(140, 95, 2)", "angle(40, 105, 1)"], Instances(Catalog, Catalog.Checks["geometry.angles.check@1"]).Select(i => i.Prompt));
+    }
+
+    [Fact]
     public void The_volume_units_check_resolves_to_the_reviewed_questions()
     {
         // specs/030: no volume its lesson steps through, both ways on the ladder, one and three steps apart.

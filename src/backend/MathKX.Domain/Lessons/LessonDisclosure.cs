@@ -49,6 +49,16 @@ public static partial class LessonDisclosure
             return ForSignedEquation(facts, instance.A, addend, instance.B);
         }
 
+        if (instance.Form == QuestionForms.MissingAngle && instance.C is int figure && Angles.Supports(instance.A, instance.B, figure))
+        {
+            // specs/032 FR-005: a visual of the same figure with the same angles, whichever of them it asks for.
+            var asked = AngleSet(instance.A, instance.B, figure);
+            var shown = facts.Visuals.Any(v => v.Type == QuestionForms.MissingAngle
+                && v.Attributes.TryGetValue("a", out var va) && v.Attributes.TryGetValue("b", out var vb) && v.Attributes.TryGetValue("c", out var vc)
+                && vc == figure && Angles.Supports(va, vb, vc) && AngleSet(va, vb, vc).SequenceEqual(asked));
+            return shown ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No;
+        }
+
         if (instance.Form == QuestionForms.MassUnit && instance.C is int massUnit && MassUnits.Supports(instance.A, instance.B, massUnit))
         {
             // specs/031 FR-005: as for lengths, a visual of the same two masses, either way round.
@@ -1256,6 +1266,10 @@ public static partial class LessonDisclosure
     /// Units of length (specs/028 FR-005): a visual that shows the same two lengths, either way round, so the ladder from
     /// 3 m to 300 cm answers both 3 m in cm and 300 cm in m. The lesson grammar has no units, so no expression shows a length.
     /// </summary>
+    /// <summary>Every angle of a figure, the missing one too, smallest first: a line has two, a triangle and a point three.</summary>
+    private static int[] AngleSet(int a, int b, int figure) =>
+        (figure == Angles.Line ? new[] { a, Angles.Answer(a, b, figure) } : [a, b, Angles.Answer(a, b, figure)]).Order().ToArray();
+
     private static DisclosureDecision ForTime(LessonFacts facts, int a, int b, int c)
     {
         // specs/029 FR-005: as for lengths, a visual of the same two times, either way round.

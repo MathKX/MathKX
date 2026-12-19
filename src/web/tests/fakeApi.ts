@@ -20,6 +20,7 @@ import { isPlaceForm, judgePlace, placeAnswer, placeInstance, placeSteps } from 
 import { isLengthForm, judgeLength, lengthAnswer, lengthInstance, lengthSteps } from "./lengthFake";
 import { isVolumeForm, judgeVolume, volumeAnswer, volumeInstance, volumeSteps } from "./volumeFake";
 import { isMassForm, judgeMass, massAnswer, massInstance, massSteps } from "./massFake";
+import { angleAnswer, angleInstance, angleSteps, isAngleForm, judgeAngle } from "./angleFake";
 import { isTimeForm, judgeTime, timeAnswer, timeInstance, timeSteps } from "./timeFake";
 import { isRoundForm, judgeRounding, roundingAnswer, roundingInstance, roundingSteps } from "./roundingFake";
 import { answerKindOf, formOf } from "../src/state/observations";
@@ -337,6 +338,8 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
     if (length) return length;
     const mass = massInstance(identity); // specs/031
     if (mass) return mass;
+    const angle = angleInstance(identity); // specs/032
+    if (angle) return angle;
     const volume = volumeInstance(identity); // specs/030
     if (volume) return volume;
     const time = timeInstance(identity); // specs/029
@@ -388,6 +391,7 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
     if (isLengthForm(instance.form)) return lengthSteps(a, b, instance.c ?? 0, kind);
     if (isVolumeForm(instance.form)) return volumeSteps(a, b, instance.c ?? 0, kind);
     if (isMassForm(instance.form)) return massSteps(a, b, instance.c ?? 0, kind);
+    if (isAngleForm(instance.form)) return angleSteps(a, b, instance.c ?? 1, kind);
     if (isTimeForm(instance.form)) return timeSteps(a, b, instance.c ?? 1, kind);
     if (isOrderForm(instance.form)) return orderSteps(instance.form, [a, b, instance.c ?? 0], kind);
     if (isUnlikeForm(instance.form)) return unlikeSteps(instance.form, [a, b, instance.c ?? 1, instance.d ?? 2], kind);
@@ -492,6 +496,7 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
     if (isLengthForm(asked.form) && trimmed) return judgeLength(asked, originalText, submissionId);
     if (isVolumeForm(asked.form) && trimmed) return judgeVolume(asked, originalText, submissionId);
     if (isMassForm(asked.form) && trimmed) return judgeMass(asked, originalText, submissionId);
+    if (isAngleForm(asked.form) && trimmed) return judgeAngle(asked, originalText, submissionId);
     if (isTimeForm(asked.form) && trimmed) return judgeTime(asked, originalText, submissionId);
     if (isFraction(asked) && trimmed) return judgeFraction(asked, originalText, submissionId);
     const equation = isEquation(identity.definitionId);
@@ -787,6 +792,7 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
       if (isLengthForm(type)) return { type, a, b, c: c ?? 0, steps: lengthSteps(a, b, c ?? 0, "explanation") };
       if (isVolumeForm(type)) return { type, a, b, c: c ?? 0, steps: volumeSteps(a, b, c ?? 0, "explanation") };
       if (isMassForm(type)) return { type, a, b, c: c ?? 0, steps: massSteps(a, b, c ?? 0, "explanation") };
+      if (isAngleForm(type)) return { type, a, b, c: c ?? 1, steps: angleSteps(a, b, c ?? 1, "explanation") };
       if (isTimeForm(type)) return { type, a, b, c: c ?? 1, steps: timeSteps(a, b, c ?? 1, "explanation") };
       if (isUnlikeForm(type)) return { type, a, b, c: c ?? 1, d: d ?? 2, steps: unlikeSteps(type, [a, b, c ?? 1, d ?? 2], "explanation") };
       if (isShapeForm(type)) return { type, a, b, ...(c === undefined ? {} : { c }), ...(d === undefined ? {} : { d }), steps: shapeSteps(type, [a, b, c, d], "explanation") };
@@ -910,7 +916,7 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
       const instance = instanceOf(identity);
       const { a, b, c = 0, d = 0 } = instance;
       const form = instance.form ?? "addition";
-      const value = isPercentForm(form) ? percentAnswer(instance) : isShapeForm(form) ? shapeAnswer(instance) : isPowerForm(form) ? powerAnswer(instance) : isMultiplicationForm(form) ? multiplicationAnswer(instance) : isSignedForm(form) ? signedAnswer(instance) : isEquationForm(form) ? equationAnswer(instance) : isCommonForm(form) ? commonAnswer(instance) : isRoundForm(form) ? roundingAnswer(instance) : isPlaceForm(form) ? placeAnswer(instance) : isLengthForm(form) ? lengthAnswer(instance) : isVolumeForm(form) ? volumeAnswer(instance) : isMassForm(form) ? massAnswer(instance) : isTimeForm(form) ? timeAnswer(instance) : isOrderForm(form) ? orderAnswer(instance) : operationOf(instance) ? integerAnswer(instance) : form === "both-sides" ? (b - c) / (a - d) : form === "two-step" ? (b - c) / a : form === "unknown-factor" ? b / a : form === "unknown-addend" || form === "missing-part" ? b - a : a + b;
+      const value = isPercentForm(form) ? percentAnswer(instance) : isShapeForm(form) ? shapeAnswer(instance) : isPowerForm(form) ? powerAnswer(instance) : isMultiplicationForm(form) ? multiplicationAnswer(instance) : isSignedForm(form) ? signedAnswer(instance) : isEquationForm(form) ? equationAnswer(instance) : isCommonForm(form) ? commonAnswer(instance) : isRoundForm(form) ? roundingAnswer(instance) : isPlaceForm(form) ? placeAnswer(instance) : isLengthForm(form) ? lengthAnswer(instance) : isVolumeForm(form) ? volumeAnswer(instance) : isMassForm(form) ? massAnswer(instance) : isAngleForm(form) ? angleAnswer(instance) : isTimeForm(form) ? timeAnswer(instance) : isOrderForm(form) ? orderAnswer(instance) : operationOf(instance) ? integerAnswer(instance) : form === "both-sides" ? (b - c) / (a - d) : form === "two-step" ? (b - c) / a : form === "unknown-factor" ? b / a : form === "unknown-addend" || form === "missing-part" ? b - a : a + b;
       const answer: AnswerDto = { identity, a, b, form, answer: isUnlikeForm(form) ? unlikeAnswer(form, [a, b, c, d]) : isFraction(instance) ? fractionAnswer(instance) : { kind: "integer", value } };
       if (instance.c !== undefined) answer.c = instance.c;
       if (instance.d !== undefined) answer.d = instance.d;

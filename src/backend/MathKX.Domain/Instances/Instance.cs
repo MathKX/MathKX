@@ -87,6 +87,8 @@ public sealed record Instance(
         // specs/029: the time A in the unit B, written in the unit C.
         // specs/031: the mass A in the unit B, written in the unit C.
         QuestionForms.MassUnit => string.Create(CultureInfo.InvariantCulture, $"mass({A}, {B}, {C})"),
+        // specs/032: the angles A and B of the figure C, a line, a triangle, or a point.
+        QuestionForms.MissingAngle => string.Create(CultureInfo.InvariantCulture, $"angle({A}, {B}, {C})"),
         // specs/030: the volume A in the unit B, written in the unit C.
         QuestionForms.VolumeUnit => string.Create(CultureInfo.InvariantCulture, $"volume({A}, {B}, {C})"),
         QuestionForms.TimeUnit => string.Create(CultureInfo.InvariantCulture, $"time({A}, {B}, {C})"),

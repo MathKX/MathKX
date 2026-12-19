@@ -960,6 +960,39 @@
           "max": 1000
         }
       }
+    },
+    {
+      "name": "angle-figure",
+      "role": [
+        "help",
+        "explanation"
+      ],
+      "forms": [
+        "missing-angle"
+      ],
+      "reads": [
+        "a",
+        "b",
+        "c"
+      ],
+      "supports": {
+        "kind": {
+          "min": 0,
+          "max": 2
+        },
+        "step": {
+          "min": 1,
+          "max": 90
+        },
+        "first": {
+          "min": 30,
+          "max": 300
+        },
+        "second": {
+          "min": 0,
+          "max": 300
+        }
+      }
     }
   ]
 }

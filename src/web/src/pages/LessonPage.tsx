@@ -273,6 +273,8 @@ export function LessonPage({ id, api = practiceApi }: { id: string; api?: Practi
           // specs/030: and for volume.
         case "mass-unit":
           // specs/031: and for mass.
+        case "missing-angle":
+          // specs/032: the angles a and b of the figure c.
           return [n("a"), n("b"), n("c")].some(Number.isNaN) ? <Placeholder key={key} lang={lang} /> : <StepVisual key={key} type={attributes.type} a={n("a")} b={n("b")} c={n("c")} lang={lang} api={api} />;
         case "unlike-fraction-sum":
         case "unlike-fraction-difference":

@@ -1,0 +1,49 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "geometry.angles.angle-all",
+  "version": 1,
+  "skill": "geometry.angles",
+  "source": "generated",
+  "validator": {
+    "name": "missing-angle-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "missing-angle",
+    "version": 1,
+    "parameters": {
+      "kind": {
+        "min": 0,
+        "max": 2
+      },
+      "step": {
+        "min": 5,
+        "max": 5
+      },
+      "first": {
+        "min": 30,
+        "max": 300
+      },
+      "second": {
+        "min": 0,
+        "max": 300
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "angle-figure"
+    ],
+    "explanation": [
+      "angle-figure"
+    ]
+  },
+  "misconceptionCodes": [
+    "angle.total",
+    "angle.one",
+    "angle.added",
+    "angle.same",
+    "angle.generic"
+  ]
+}

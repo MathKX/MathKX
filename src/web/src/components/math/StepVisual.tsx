@@ -18,12 +18,13 @@ import { OrderStepsStep, isOrderForm, type OrderStepsState } from "./OrderSteps"
 import { CommonListsStep, isCommonForm, type CommonListsState } from "./CommonLists";
 import { PlaceTableStep, type PlaceTableState } from "./PlaceTable";
 import { UnitLadderStep, type UnitLadderState } from "./UnitLadder";
+import { AngleStep, type AngleState } from "./AngleFigure";
 import { TimeLadderStep, stepValues, type TimeLadderState } from "./TimeLadder";
 import { RoundingLineStep, type RoundingLineState } from "./RoundingLine";
 import { NumberLineStep, type NumberLineState } from "./NumberLine";
 import { MakeTen, type MakeTenState } from "./MakeTen";
 
-export type StepVisualType = "make-ten" | "groups" | "number-line-sum" | "number-line-difference" | "equal-fraction" | "fraction-sum" | "fraction-difference" | "fraction-of" | "fraction-percent" | "percent-of" | "grid-perimeter" | "side-perimeter" | "grid-area" | "side-area" | "l-area" | "l-perimeter" | "square-number" | "power" | "square-root" | "hypotenuse" | "leg" | "groups-of" | "times" | "quotient" | "signed-product" | "signed-quotient" | "unlike-fraction-sum" | "unlike-fraction-difference" | "signed-equation" | "plus-times" | "minus-times" | "brackets-times" | "common-factor" | "common-multiple" | "round" | "place-value" | "length-unit" | "time-unit" | "volume-unit" | "mass-unit";
+export type StepVisualType = "make-ten" | "groups" | "number-line-sum" | "number-line-difference" | "equal-fraction" | "fraction-sum" | "fraction-difference" | "fraction-of" | "fraction-percent" | "percent-of" | "grid-perimeter" | "side-perimeter" | "grid-area" | "side-area" | "l-area" | "l-perimeter" | "square-number" | "power" | "square-root" | "hypotenuse" | "leg" | "groups-of" | "times" | "quotient" | "signed-product" | "signed-quotient" | "unlike-fraction-sum" | "unlike-fraction-difference" | "signed-equation" | "plus-times" | "minus-times" | "brackets-times" | "common-factor" | "common-multiple" | "round" | "place-value" | "length-unit" | "time-unit" | "volume-unit" | "mass-unit" | "missing-angle";
 
 export function StepVisual({ type, a, b, c, d, lang, api }: { type: StepVisualType; a: number; b: number; c?: number; d?: number; lang: Lang; api: PracticeApi }) {
   const [model, setModel] = useState<VisualStepsDto | null>(null);
@@ -65,6 +66,8 @@ export function StepVisual({ type, a, b, c, d, lang, api }: { type: StepVisualTy
         <Groups a={a} b={b} state={visual as GroupsState} lang={lang} />
       ) : step.representation === "time-ladder" ? (
         <TimeLadderStep a={a} b={b} c={c} state={visual as TimeLadderState} lang={lang} />
+      ) : step.representation === "angle-figure" ? (
+        <AngleStep a={a} b={b} c={c} state={visual as AngleState} lang={lang} />
       ) : step.representation === "unit-ladder" || step.representation === "volume-ladder" || step.representation === "mass-ladder" ? (
         <UnitLadderStep a={a} b={b} c={c} state={visual as UnitLadderState} lang={lang} kind={step.representation === "volume-ladder" ? "volume" : step.representation === "mass-ladder" ? "mass" : "length"} />
       ) : step.representation === "place-table" ? (

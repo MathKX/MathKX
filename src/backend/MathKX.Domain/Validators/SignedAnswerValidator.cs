@@ -103,6 +103,13 @@ public sealed class SignedAnswerValidator : IAnswerValidator
     public static SignedAnswerValidator MassUnit() => new(QuestionForms.MassUnit, "mass", q => q.C is int c && MassUnits.Supports(q.A, q.B, c) ? MassUnits.Answer(q.A, q.B, c) : null, (q, v, _) =>
         MassUnits.Slip(q.A, q.B, q.C!.Value, v));
 
+    /// <summary>
+    /// Angles (specs/032): <c>missing-angle-answer@1</c>. A wrong answer takes the angles from the wrong total, takes away
+    /// only one of them, adds them, or is one of them.
+    /// </summary>
+    public static SignedAnswerValidator MissingAngle() => new(QuestionForms.MissingAngle, "angle", q => q.C is int c && Angles.Supports(q.A, q.B, c) ? Angles.Answer(q.A, q.B, c) : null, (q, v, _) =>
+        Angles.Slip(q.A, q.B, q.C!.Value, v));
+
     public static SignedAnswerValidator PlaceValue() => new(QuestionForms.PlaceValue, "place", q => Explanations.PlaceValue.Supports(q.A, q.B) ? Explanations.PlaceValue.Answer(q.A, q.B) : null, (q, v, _) =>
         Explanations.PlaceValue.Slip(q.A, q.B, v));
 

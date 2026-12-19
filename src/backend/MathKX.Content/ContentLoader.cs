@@ -370,6 +370,8 @@ public static class ContentLoader
                 "a fixed least common multiple needs a and b with 2 ≤ a < b ≤ 12",
             QuestionForms.TimeUnit when !(a is int p && b is int q && c is int r && TimeUnits.Supports(p, q, r)) =>
                 "a fixed question on units of time needs units b and c of 1, 60, 3600, or 86400 seconds, next to each other, and a time a that is whole in both, from 2 to 100 in the larger",
+            QuestionForms.MissingAngle when !(a is int s && b is int t && c is int u && Angles.Supports(s, t, u)) =>
+                "a fixed question on angles needs a figure c of 0 (a line), 1 (a triangle), or 2 (a point), an angle a, and an angle b of 0 on a line, every angle, the missing one too, at least 30°",
             QuestionForms.MassUnit when !(a is int s && b is int t && c is int u && MassUnits.Supports(s, t, u)) =>
                 "a fixed question on units of mass needs units b and c of 1, 100, 1000, or 1000000 grams, 10, 100, or 1000 apart, and a mass a that is whole in both, from 2 to 1000 in the larger",
             QuestionForms.VolumeUnit when !(a is int s && b is int t && c is int u && VolumeUnits.Supports(s, t, u)) =>
