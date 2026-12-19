@@ -22,12 +22,13 @@ import { AngleStep, type AngleState } from "./AngleFigure";
 import { MeanStep, type MeanState } from "./MeanBars";
 import { CuboidStep, SurfaceStep, type CuboidState, type SurfaceState } from "./CuboidFigure";
 import { TriangleAreaStep, type TriangleAreaState } from "./TriangleAreaFigure";
+import { RateStep, type RateState } from "./RateTable";
 import { TimeLadderStep, stepValues, type TimeLadderState } from "./TimeLadder";
 import { RoundingLineStep, type RoundingLineState } from "./RoundingLine";
 import { NumberLineStep, type NumberLineState } from "./NumberLine";
 import { MakeTen, type MakeTenState } from "./MakeTen";
 
-export type StepVisualType = "make-ten" | "groups" | "number-line-sum" | "number-line-difference" | "equal-fraction" | "fraction-sum" | "fraction-difference" | "fraction-of" | "fraction-percent" | "percent-of" | "grid-perimeter" | "side-perimeter" | "grid-area" | "side-area" | "l-area" | "l-perimeter" | "square-number" | "power" | "square-root" | "hypotenuse" | "leg" | "groups-of" | "times" | "quotient" | "signed-product" | "signed-quotient" | "unlike-fraction-sum" | "unlike-fraction-difference" | "signed-equation" | "plus-times" | "minus-times" | "brackets-times" | "common-factor" | "common-multiple" | "round" | "place-value" | "length-unit" | "time-unit" | "volume-unit" | "mass-unit" | "missing-angle" | "mean" | "cuboid-volume" | "cuboid-surface" | "triangle-area";
+export type StepVisualType = "make-ten" | "groups" | "number-line-sum" | "number-line-difference" | "equal-fraction" | "fraction-sum" | "fraction-difference" | "fraction-of" | "fraction-percent" | "percent-of" | "grid-perimeter" | "side-perimeter" | "grid-area" | "side-area" | "l-area" | "l-perimeter" | "square-number" | "power" | "square-root" | "hypotenuse" | "leg" | "groups-of" | "times" | "quotient" | "signed-product" | "signed-quotient" | "unlike-fraction-sum" | "unlike-fraction-difference" | "signed-equation" | "plus-times" | "minus-times" | "brackets-times" | "common-factor" | "common-multiple" | "round" | "place-value" | "length-unit" | "time-unit" | "volume-unit" | "mass-unit" | "missing-angle" | "mean" | "cuboid-volume" | "cuboid-surface" | "triangle-area" | "unit-rate";
 
 export function StepVisual({ type, a, b, c, d, lang, api }: { type: StepVisualType; a: number; b: number; c?: number; d?: number; lang: Lang; api: PracticeApi }) {
   const [model, setModel] = useState<VisualStepsDto | null>(null);
@@ -77,6 +78,8 @@ export function StepVisual({ type, a, b, c, d, lang, api }: { type: StepVisualTy
         <CuboidStep a={a} b={b} c={c} state={visual as CuboidState} lang={lang} />
       ) : step.representation === "cuboid-faces" ? (
         <SurfaceStep a={a} b={b} c={c} state={visual as SurfaceState} lang={lang} />
+      ) : step.representation === "rate-table" ? (
+        <RateStep a={a} b={b} c={c} state={visual as RateState} lang={lang} />
       ) : step.representation === "triangle-half" ? (
         <TriangleAreaStep a={a} b={b} state={visual as TriangleAreaState} lang={lang} />
       ) : step.representation === "unit-ladder" || step.representation === "volume-ladder" || step.representation === "mass-ladder" ? (

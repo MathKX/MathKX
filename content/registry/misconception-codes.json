@@ -970,6 +970,22 @@
     {
       "code": "triangle.generic",
       "validator": "triangle-area-answer"
+    },
+    {
+      "code": "rate.unit",
+      "validator": "unit-rate-answer"
+    },
+    {
+      "code": "rate.times",
+      "validator": "unit-rate-answer"
+    },
+    {
+      "code": "rate.added",
+      "validator": "unit-rate-answer"
+    },
+    {
+      "code": "rate.generic",
+      "validator": "unit-rate-answer"
     }
   ]
 }

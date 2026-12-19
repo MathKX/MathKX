@@ -856,6 +856,22 @@
         "triangle.sum",
         "triangle.generic"
       ]
+    },
+    {
+      "name": "unit-rate-answer",
+      "version": 1,
+      "form": "unit-rate",
+      "artifact": {
+        "type": "integer",
+        "min": -1000000,
+        "max": 1000000
+      },
+      "emits": [
+        "rate.unit",
+        "rate.times",
+        "rate.added",
+        "rate.generic"
+      ]
     }
   ]
 }

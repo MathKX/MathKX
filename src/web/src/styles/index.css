@@ -413,6 +413,11 @@
   /* specs/035: the surface area's working, a line for each pair of faces. */
   .mkx-cuboid__lines { list-style: none; padding: 0; margin: 0; }
   .mkx-cuboid__total { white-space: nowrap; }
+  /* specs/037: the table of numbers and prices, the row for one marked. */
+  .mkx-rate { border-collapse: collapse; font-size: 1.25rem; margin: 0.5rem 0; }
+  .mkx-rate th, .mkx-rate td { border: 1px solid var(--ds-color-neutral-border-default, #8a96a3); padding: 0.35rem 1rem; text-align: right; }
+  .mkx-rate th { font-weight: 600; text-align: left; }
+  .mkx-rate__one td { background: var(--ds-color-ochre-surface-tinted, #fbefd5); font-weight: 600; }
   /* specs/036: the triangle on its grid, the parts of the rectangle outside it shaded when the help marks the halves. */
   .mkx-triangle-area { max-width: 22rem; }
   .mkx-triangle-area__grid line { stroke: var(--ds-color-neutral-border-default, #8a96a3); stroke-width: 1; }
@@ -436,6 +441,7 @@
     .mkx-cuboid__layer { fill: Highlight; }
     .mkx-cuboid__grid { stroke: CanvasText; }
     .mkx-triangle-area__grid line { stroke: CanvasText; }
+    .mkx-rate__one td { background: Highlight; color: HighlightText; }
     .mkx-triangle-area__inside { fill: Canvas; }
     .mkx-triangle-area__outside { fill: Highlight; }
   }

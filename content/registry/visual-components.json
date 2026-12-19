@@ -1219,6 +1219,31 @@
       },
       "representation": "triangle-half",
       "form": "triangle-area"
+    },
+    {
+      "type": "unit-rate",
+      "attributes": {
+        "a": {
+          "type": "integer",
+          "min": 2,
+          "max": 10,
+          "required": true
+        },
+        "b": {
+          "type": "integer",
+          "min": 2,
+          "max": 500,
+          "required": true
+        },
+        "c": {
+          "type": "integer",
+          "min": 2,
+          "max": 12,
+          "required": true
+        }
+      },
+      "representation": "rate-table",
+      "form": "unit-rate"
     }
   ]
 }

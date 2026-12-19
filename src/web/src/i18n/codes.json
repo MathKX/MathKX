@@ -297,7 +297,12 @@
     "triangle.correct",
     "triangle.whole",
     "triangle.sum",
-    "triangle.generic"
+    "triangle.generic",
+    "rate.correct",
+    "rate.unit",
+    "rate.times",
+    "rate.added",
+    "rate.generic"
   ],
   "status": [
     "correct",
@@ -519,6 +524,9 @@
     "explain.triangle.rectangle",
     "explain.triangle.halves",
     "explain.triangle.solved",
+    "explain.rate.start",
+    "explain.rate.one",
+    "explain.rate.solved",
     "explain.timeLadder.find",
     "explain.timeLadder.down",
     "explain.timeLadder.up",

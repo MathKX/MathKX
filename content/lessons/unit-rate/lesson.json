@@ -1,0 +1,38 @@
+{
+  "$schema": "../../../schemas/lesson.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "unit-rate",
+  "version": 1,
+  "status": "draft",
+  "skills": [
+    "numbers.unit-rate"
+  ],
+  "prerequisites": [
+    "numbers.multiplication-tables",
+    "numbers.division"
+  ],
+  "relatedLessons": [
+    "division"
+  ],
+  "practice": [
+    {
+      "definition": "numbers.unit-rate.rate-small",
+      "version": 1
+    },
+    {
+      "definition": "numbers.unit-rate.rate-medium",
+      "version": 1
+    },
+    {
+      "definition": "numbers.unit-rate.rate-large",
+      "version": 1
+    }
+  ],
+  "visuals": [
+    "unit-rate"
+  ],
+  "translations": {
+    "nb": "nb.md",
+    "en": "en.md"
+  }
+}

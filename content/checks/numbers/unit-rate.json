@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../schemas/self-check.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.unit-rate.check",
+  "version": 1,
+  "skill": "numbers.unit-rate",
+  "title": {
+    "nb": "Gå veien om én",
+    "en": "Going through one"
+  },
+  "scope": {
+    "nb": "Finn hva et antall ting koster når du vet hva et annet antall koster. Svaret er i kroner.",
+    "en": "Find what a number of things cost when you know what another number of them cost. The answer is in kroner."
+  },
+  "questions": [
+    {
+      "definition": "numbers.unit-rate.rate-small",
+      "version": 1,
+      "seed": "268"
+    },
+    {
+      "definition": "numbers.unit-rate.rate-medium",
+      "version": 1,
+      "seed": "3577"
+    },
+    {
+      "definition": "numbers.unit-rate.rate-large",
+      "version": 1,
+      "seed": "180"
+    },
+    {
+      "definition": "numbers.unit-rate.rate-large",
+      "version": 1,
+      "seed": "1207"
+    }
+  ]
+}

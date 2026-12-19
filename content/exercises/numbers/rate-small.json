@@ -1,0 +1,44 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.unit-rate.rate-small",
+  "version": 1,
+  "skill": "numbers.unit-rate",
+  "source": "generated",
+  "validator": {
+    "name": "unit-rate-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "unit-rate",
+    "version": 1,
+    "parameters": {
+      "count": {
+        "min": 2,
+        "max": 5
+      },
+      "price": {
+        "min": 1,
+        "max": 10
+      },
+      "asked": {
+        "min": 2,
+        "max": 10
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "rate-table"
+    ],
+    "explanation": [
+      "rate-table"
+    ]
+  },
+  "misconceptionCodes": [
+    "rate.unit",
+    "rate.times",
+    "rate.added",
+    "rate.generic"
+  ]
+}
