@@ -1137,6 +1137,35 @@
           "max": 12
         }
       }
+    },
+    {
+      "name": "ratio-bar",
+      "role": [
+        "help",
+        "explanation"
+      ],
+      "forms": [
+        "ratio-share"
+      ],
+      "reads": [
+        "a",
+        "b",
+        "c"
+      ],
+      "supports": {
+        "first": {
+          "min": 1,
+          "max": 7
+        },
+        "second": {
+          "min": 1,
+          "max": 7
+        },
+        "part": {
+          "min": 1,
+          "max": 50
+        }
+      }
     }
   ]
 }

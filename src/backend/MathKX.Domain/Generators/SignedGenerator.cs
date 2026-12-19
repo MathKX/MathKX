@@ -175,6 +175,18 @@ public sealed class SignedGenerator : IGenerator
         where Explanations.UnitRate.Supports(count, count * price, asked)
         select new Operands(count, count * price, asked));
 
+    /// <summary>
+    /// Sharing in a ratio (specs/038): <c>ratio-share@1</c>, with the parameters <c>first</c> (<c>a</c>), <c>second</c>
+    /// (<c>b</c>), and <c>part</c>, one part in kroner, enumerated in that order; <c>c</c> is the number of parts times
+    /// the part.
+    /// </summary>
+    public static SignedGenerator RatioShare() => new(QuestionForms.RatioShare, [("first", Explanations.RatioShare.MaxShare), ("second", Explanations.RatioShare.MaxShare), ("part", Explanations.RatioShare.MaxPart)], given =>
+        from first in Range(given.Parameters["first"])
+        from second in Range(given.Parameters["second"])
+        from part in Range(given.Parameters["part"])
+        where Explanations.RatioShare.Supports(first, second, (first + second) * part)
+        select new Operands(first, second, (first + second) * part));
+
     public static SignedGenerator CuboidVolume() => new(QuestionForms.CuboidVolume, [("length", Cuboid.MaxSide), ("width", Cuboid.MaxSide), ("height", Cuboid.MaxSide)], given =>
         from length in Range(given.Parameters["length"])
         from width in Range(given.Parameters["width"])

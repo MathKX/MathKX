@@ -69,6 +69,29 @@ public static partial class LessonDisclosure
             return shown ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No;
         }
 
+        if (instance.Form == QuestionForms.RatioShare && instance.C is int ratioWhole && RatioShare.Supports(instance.A, instance.B, ratioWhole))
+        {
+            // specs/038 FR-005: a visual of the same question, or one part and then Ada's share, each written with its
+            // result, as 30 : 5 = 6 (or \frac{30}{5} = 6) and 2 · 6 = 12.
+            var shown = facts.Visuals.Any(v => v.Type == QuestionForms.RatioShare
+                && v.Attributes.TryGetValue("a", out var va) && va == instance.A
+                && v.Attributes.TryGetValue("b", out var vb) && vb == instance.B
+                && v.Attributes.TryGetValue("c", out var vc) && vc == ratioWhole);
+            if (shown)
+            {
+                return new DisclosureDecision(true, DisclosureSource.Visual);
+            }
+
+            var ratioParts = instance.A + instance.B;
+            var ratioPart = ratioWhole / ratioParts;
+            var ratioShare = (long)instance.A * ratioPart;
+            var partWritten = Written(facts, [Text($"{ratioWhole}÷{ratioParts}"), Text($"{ratioWhole}/{ratioParts}"), Text($"{ratioWhole}÷({instance.A}+{instance.B})")], ratioPart);
+            var shareWritten = instance.A == 1 || Written(facts, [Text($"{instance.A}·{ratioPart}"), Text($"{ratioPart}·{instance.A}")], ratioShare);
+            return partWritten && shareWritten
+                ? new DisclosureDecision(true, DisclosureSource.Expression)
+                : DisclosureDecision.No;
+        }
+
         if (instance.Form == QuestionForms.UnitRate && instance.C is int rateAsked && UnitRate.Supports(instance.A, instance.B, rateAsked))
         {
             // specs/037 FR-005: a visual of the same question, or the price of one and then the price asked about, each

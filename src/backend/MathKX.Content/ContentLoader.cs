@@ -372,6 +372,8 @@ public static class ContentLoader
                 "a fixed question on units of time needs units b and c of 1, 60, 3600, or 86400 seconds, next to each other, and a time a that is whole in both, from 2 to 100 in the larger",
             QuestionForms.CuboidVolume when !(a is int s && b is int t && c is int u && Cuboid.Supports(s, t, u)) =>
                 "a fixed question on a box's volume needs a length a, a width b, and a height c from 1 to 10 cm, more than one cube in all",
+            QuestionForms.RatioShare when !(a is int r && b is int s && c is int w && RatioShare.Supports(r, s, w)) =>
+                "a fixed question on sharing in a ratio needs different numbers a and b from 1 to 7 with no common factor and a whole c that a + b divides into 1 to 50 kr a part",
             QuestionForms.UnitRate when !(a is int n && b is int p && c is int m && UnitRate.Supports(n, p, m)) =>
                 "a fixed question on going through one needs a number a from 2 to 10, a price b that a divides into 1 to 50 kr each, and a number c from 2 to 12 other than a",
             QuestionForms.TriangleArea when !(a is int g && b is int h && TriangleArea.Supports(g, h)) =>

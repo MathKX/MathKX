@@ -1,0 +1,44 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.ratio.ratio-large",
+  "version": 1,
+  "skill": "numbers.ratio",
+  "source": "generated",
+  "validator": {
+    "name": "ratio-share-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "ratio-share",
+    "version": 1,
+    "parameters": {
+      "first": {
+        "min": 1,
+        "max": 7
+      },
+      "second": {
+        "min": 1,
+        "max": 7
+      },
+      "part": {
+        "min": 5,
+        "max": 50
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "ratio-bar"
+    ],
+    "explanation": [
+      "ratio-bar"
+    ]
+  },
+  "misconceptionCodes": [
+    "ratio.other",
+    "ratio.part",
+    "ratio.half",
+    "ratio.generic"
+  ]
+}

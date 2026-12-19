@@ -90,6 +90,7 @@ public sealed class GeneratorRegistry
         registry.Register(SignedGenerator.CuboidSurface());
         registry.Register(SignedGenerator.TriangleArea());
         registry.Register(SignedGenerator.UnitRate());
+        registry.Register(SignedGenerator.RatioShare());
         return registry;
     }
 

@@ -1,0 +1,39 @@
+{
+  "$schema": "../../schemas/skill.schema.json",
+  "schemaVersion": "0.1",
+  "id": "numbers.ratio",
+  "name": {
+    "nb": "Dele i et forhold",
+    "en": "Sharing in a ratio"
+  },
+  "prerequisites": [
+    "numbers.multiplication-tables",
+    "numbers.division"
+  ],
+  "ladder": [
+    {
+      "definition": "numbers.ratio.ratio-small",
+      "version": 1,
+      "description": {
+        "nb": "Forhold med tall opp til 3, opp til 10 kr i hver del.",
+        "en": "Ratios with numbers up to 3, up to 10 kr a part."
+      }
+    },
+    {
+      "definition": "numbers.ratio.ratio-medium",
+      "version": 1,
+      "description": {
+        "nb": "Forhold med tall opp til 5, opp til 20 kr i hver del.",
+        "en": "Ratios with numbers up to 5, up to 20 kr a part."
+      }
+    },
+    {
+      "definition": "numbers.ratio.ratio-large",
+      "version": 1,
+      "description": {
+        "nb": "Forhold med tall opp til 7, fra 5 til 50 kr i hver del.",
+        "en": "Ratios with numbers up to 7, from 5 to 50 kr a part."
+      }
+    }
+  ]
+}

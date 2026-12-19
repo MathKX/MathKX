@@ -228,6 +228,10 @@ public static class StepModels
         "explain.rate.start",
         "explain.rate.one",
         "explain.rate.solved",
+        "explain.ratio.start",
+        "explain.ratio.part",
+        "explain.ratio.solved",
+        "explain.ratio.single",
         "explain.timeLadder.find",
         "explain.timeLadder.down",
         "explain.timeLadder.up",
@@ -241,7 +245,7 @@ public static class StepModels
     ];
 
     /// <summary>The representations that read a third number without a fourth: one of them alone would explain another question.</summary>
-    private static readonly HashSet<string> ReadThird = new(StringComparer.Ordinal) { "balance-two-step", "fraction-cut", "fraction-parts", "part-bar", "inverse-steps", "order-steps", "place-table", "unit-ladder", "time-ladder", "volume-ladder", "mass-ladder", "angle-figure", "mean-bars", "cuboid-layers", "cuboid-faces", "rate-table" };
+    private static readonly HashSet<string> ReadThird = new(StringComparer.Ordinal) { "balance-two-step", "fraction-cut", "fraction-parts", "part-bar", "inverse-steps", "order-steps", "place-table", "unit-ladder", "time-ladder", "volume-ladder", "mass-ladder", "angle-figure", "mean-bars", "cuboid-layers", "cuboid-faces", "rate-table", "ratio-bar" };
 
     public static bool TryParseKind(string? text, out StepKind kind)
     {
@@ -336,6 +340,7 @@ public static class StepModels
             ("unit-ladder", _) when form == QuestionForms.LengthUnit && c is int unit && LengthUnits.Supports(a, b, unit) => UnitLadder(a, b, unit, LengthUnits.Ladder, LengthUnits.Symbol),
             ("cuboid-layers", _) when form == QuestionForms.CuboidVolume && c is int high && Cuboid.Supports(a, b, high) => CuboidLayers(a, b, high),
             ("cuboid-faces", _) when form == QuestionForms.CuboidSurface && c is int tall && CuboidSurface.Supports(a, b, tall) => CuboidFaces(a, b, tall),
+            ("ratio-bar", _) when form == QuestionForms.RatioShare && c is int whole && RatioShare.Supports(a, b, whole) => RatioBar(a, b, whole),
             ("rate-table", _) when form == QuestionForms.UnitRate && c is int asked && UnitRate.Supports(a, b, asked) => RateTable(a, b, asked),
             ("triangle-half", _) when form == QuestionForms.TriangleArea && TriangleArea.Supports(a, b) => TriangleHalf(a, b),
             ("mean-bars", _) when form == QuestionForms.Mean && c is int third && Mean.Supports(a, b, third) => MeanBars(a, b, third),
@@ -462,6 +467,31 @@ public static class StepModels
             new(false, V(("values", values)), new StepText("explain.meanBars.start", V())),
             new(false, V(("values", values), ("sum", sum)), new StepText("explain.meanBars.sum", V(("a", a), ("b", b), ("c", c), ("s", sum)))),
             new(true, V(("values", values), ("sum", sum), ("x", x)), new StepText("explain.meanBars.solved", V(("s", sum), ("x", x)))),
+        ];
+    }
+
+    /// <summary>
+    /// Sharing in a ratio (specs/038 FR-003): a bar of <c>first + second</c> equal parts, Ada's <c>first</c> and Ben's
+    /// <c>second</c>, the whole <c>whole</c> kr; then each part's size, <c>part</c>; then, on the last step only, Ada's
+    /// share, <c>x</c>. When Ada has one part, that part is her share, so the part and the share come on one last step.
+    /// The app draws the bar from these and computes nothing.
+    /// </summary>
+    private static List<Raw> RatioBar(int a, int b, int c)
+    {
+        var part = RatioShare.Part(a, b, c);
+        var x = RatioShare.Answer(a, b, c);
+        var bar = new[] { ("first", (object)a), ("second", b), ("whole", c) };
+        var start = new Raw(false, V(bar), new StepText("explain.ratio.start", V(("a", a), ("b", b), ("c", c), ("n", a + b))));
+        if (a == 1)
+        {
+            return [start, new(true, V([.. bar, ("part", part), ("x", x)]), new StepText("explain.ratio.single", V(("c", c), ("n", a + b), ("p", part), ("x", x))))];
+        }
+
+        return
+        [
+            start,
+            new(false, V([.. bar, ("part", part)]), new StepText("explain.ratio.part", V(("c", c), ("n", a + b), ("p", part)))),
+            new(true, V([.. bar, ("part", part), ("x", x)]), new StepText("explain.ratio.solved", V(("a", a), ("p", part), ("x", x)))),
         ];
     }
 

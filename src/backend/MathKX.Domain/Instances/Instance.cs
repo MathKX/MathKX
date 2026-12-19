@@ -95,6 +95,8 @@ public sealed record Instance(
         QuestionForms.TriangleArea => string.Create(CultureInfo.InvariantCulture, $"triangle({A}, {B})"),
         // specs/037: A things cost B kr; what do C cost?
         QuestionForms.UnitRate => string.Create(CultureInfo.InvariantCulture, $"rate({A}, {B}, {C})"),
+        // specs/038: C kr shared in the ratio A : B; what does the first get?
+        QuestionForms.RatioShare => string.Create(CultureInfo.InvariantCulture, $"ratio({A}, {B}, {C})"),
         // specs/033: the mean of A, B, and C.
         QuestionForms.Mean => string.Create(CultureInfo.InvariantCulture, $"mean({A}, {B}, {C})"),
         // specs/032: the angles A and B of the figure C, a line, a triangle, or a point.

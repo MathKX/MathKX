@@ -217,6 +217,13 @@ public sealed class CheckQuestionsTests
     }
 
     [Fact]
+    public void The_ratio_check_resolves_to_the_reviewed_questions()
+    {
+        // specs/038: no question its lesson works through or leaves to try.
+        Assert.Equal(["ratio(1, 2, 24)", "ratio(3, 4, 56)", "ratio(5, 3, 240)", "ratio(2, 7, 450)"], Instances(Catalog, Catalog.Checks["numbers.ratio.check@1"]).Select(i => i.Prompt));
+    }
+
+    [Fact]
     public void The_mean_check_resolves_to_the_reviewed_questions()
     {
         // specs/033: no numbers its lesson steps through, each with a middle number other than its mean.
