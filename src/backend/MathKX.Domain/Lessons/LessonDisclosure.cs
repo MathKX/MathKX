@@ -69,6 +69,33 @@ public static partial class LessonDisclosure
             return shown ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No;
         }
 
+        if (instance.Form == QuestionForms.AreaSide && AreaSide.Supports(instance.A, instance.B))
+        {
+            // specs/041 FR-005: a visual of the same rectangle, whichever of its sides it gives, or the area divided by
+            // either side, written with its result, as 24 : 6 = 4 or 24 : 4 = 6. A rectangle with both sides shown, as an
+            // area visual or the sides multiplied out, shows the other side as well.
+            var squares = facts.Visuals.Any(v => v.Type == QuestionForms.AreaSide
+                && v.Attributes.TryGetValue("a", out var va) && va == instance.A
+                && v.Attributes.TryGetValue("b", out var vb) && vb > 0 && (vb == instance.B || va / vb == instance.B));
+            if (squares)
+            {
+                return new DisclosureDecision(true, DisclosureSource.Visual);
+            }
+
+            var (area, known) = (instance.A, instance.B);
+            var unknown = AreaSide.Answer(area, known);
+            var rectangle = ForArea(facts, known, unknown);
+            if (rectangle.Discloses)
+            {
+                return rectangle;
+            }
+
+            string[] Divided(int by) => [Text($"{area}÷{by}"), Text($"{area}/{by}"), Text($"\\frac{{{area}}}{{{by}}}")];
+            return Written(facts, Divided(known), unknown) || Written(facts, Divided(unknown), known)
+                ? new DisclosureDecision(true, DisclosureSource.Expression)
+                : DisclosureDecision.No;
+        }
+
         if (instance.Form == QuestionForms.PerimeterSide && PerimeterSide.Supports(instance.A, instance.B))
         {
             // specs/040 FR-005: a visual of the same rectangle, whichever of its sides it gives, or half the perimeter and

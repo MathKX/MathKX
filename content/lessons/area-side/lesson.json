@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../schemas/lesson.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "area-side",
+  "version": 1,
+  "status": "draft",
+  "skills": [
+    "geometry.area-side"
+  ],
+  "prerequisites": [
+    "geometry.area"
+  ],
+  "relatedLessons": [
+    "perimeter-side"
+  ],
+  "practice": [
+    {
+      "definition": "geometry.area-side.area-side-small",
+      "version": 1
+    },
+    {
+      "definition": "geometry.area-side.area-side-medium",
+      "version": 1
+    },
+    {
+      "definition": "geometry.area-side.area-side-large",
+      "version": 1
+    }
+  ],
+  "visuals": [
+    "area-side"
+  ],
+  "translations": {
+    "nb": "nb.md",
+    "en": "en.md"
+  }
+}

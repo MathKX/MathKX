@@ -413,6 +413,11 @@
   /* specs/035: the surface area's working, a line for each pair of faces. */
   .mkx-cuboid__lines { list-style: none; padding: 0; margin: 0; }
   .mkx-cuboid__total { white-space: nowrap; }
+  /* specs/041: a rectangle filled row by row with squares of 1 cm²; dashed while its height is a sketch. */
+  .mkx-width__shape { fill: none; stroke: var(--ds-color-neutral-text-default, #222); stroke-width: 2; }
+  .mkx-width__shape--sketch { stroke-dasharray: 6 4; }
+  .mkx-width__cell { fill: var(--ds-color-accent-surface-tinted, #eaf2fb); stroke: var(--ds-color-accent-text-default, #1a4f8f); stroke-width: 1; }
+  .mkx-width__cell--row { fill: var(--ds-color-accent-surface-active, #c9dcf5); }
   /* specs/040: the sketch of a rectangle, with one side of each length marked as half the perimeter. */
   .mkx-side { max-width: 20rem; }
   .mkx-side__shape { fill: var(--ds-color-accent-surface-tinted, #eaf2fb); stroke: var(--ds-color-neutral-text-default, #222); stroke-width: 2; }
@@ -467,6 +472,9 @@
     .mkx-discount__split { stroke: CanvasText; }
     .mkx-side__shape { fill: Canvas; stroke: CanvasText; }
     .mkx-side__half { stroke: Highlight; }
+    .mkx-width__shape { stroke: CanvasText; }
+    .mkx-width__cell { fill: Canvas; stroke: CanvasText; }
+    .mkx-width__cell--row { fill: Highlight; }
     .mkx-ratio__split, .mkx-ratio__brace { stroke: CanvasText; }
     .mkx-ratio__name { fill: CanvasText; }
     .mkx-triangle-area__inside { fill: Canvas; }

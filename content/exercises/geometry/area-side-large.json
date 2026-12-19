@@ -1,0 +1,41 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "geometry.area-side.area-side-large",
+  "version": 1,
+  "skill": "geometry.area-side",
+  "source": "generated",
+  "validator": {
+    "name": "area-side-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "area-side",
+    "version": 1,
+    "parameters": {
+      "side": {
+        "min": 3,
+        "max": 12
+      },
+      "other": {
+        "min": 3,
+        "max": 12
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "area-side-grid"
+    ],
+    "explanation": [
+      "area-side-grid"
+    ]
+  },
+  "misconceptionCodes": [
+    "width.minus",
+    "width.perimeter",
+    "width.times",
+    "width.given",
+    "width.generic"
+  ]
+}

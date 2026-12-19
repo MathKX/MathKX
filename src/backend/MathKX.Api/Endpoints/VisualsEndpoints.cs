@@ -165,9 +165,12 @@ public static class VisualsEndpoints
         }
 
         if (component.Form is QuestionForms.EqualFraction or QuestionForms.FractionSum or QuestionForms.FractionDifference or QuestionForms.FractionOf or QuestionForms.FractionPercent or QuestionForms.PercentOf
-            or QuestionForms.SignedEquation or QuestionForms.PlusTimes or QuestionForms.MinusTimes or QuestionForms.BracketsTimes or QuestionForms.LengthUnit or QuestionForms.TimeUnit or QuestionForms.VolumeUnit or QuestionForms.MassUnit or QuestionForms.MissingAngle or QuestionForms.Mean or QuestionForms.CuboidVolume or QuestionForms.CuboidSurface or QuestionForms.TriangleArea or QuestionForms.UnitRate or QuestionForms.RatioShare or QuestionForms.Discount or QuestionForms.PerimeterSide)
+            or QuestionForms.SignedEquation or QuestionForms.PlusTimes or QuestionForms.MinusTimes or QuestionForms.BracketsTimes or QuestionForms.LengthUnit or QuestionForms.TimeUnit or QuestionForms.VolumeUnit or QuestionForms.MassUnit or QuestionForms.MissingAngle or QuestionForms.Mean or QuestionForms.CuboidVolume or QuestionForms.CuboidSurface or QuestionForms.TriangleArea or QuestionForms.UnitRate or QuestionForms.RatioShare or QuestionForms.Discount or QuestionForms.PerimeterSide or QuestionForms.AreaSide)
         {
-            return FractionSteps(type, a, b, c, component, representation);
+            // None of these reads a fourth number, so one given is refused rather than ignored.
+            return d is null
+                ? FractionSteps(type, a, b, c, component, representation)
+                : Problems.BadRequest("unsupported-values", $"{type} cannot show a fourth number, {d}.");
         }
 
         if (component.Form is QuestionForms.GridPerimeter or QuestionForms.SidePerimeter or QuestionForms.GridArea or QuestionForms.SideArea or QuestionForms.LArea or QuestionForms.LPerimeter

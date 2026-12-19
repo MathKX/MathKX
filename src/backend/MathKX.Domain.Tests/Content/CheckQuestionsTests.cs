@@ -238,6 +238,13 @@ public sealed class CheckQuestionsTests
     }
 
     [Fact]
+    public void The_area_side_check_resolves_to_the_reviewed_questions()
+    {
+        // specs/041: no question its lesson works through or leaves to try.
+        Assert.Equal(["width(15, 3)", "width(56, 8)", "width(72, 9)", "width(132, 11)"], Instances(Catalog, Catalog.Checks["geometry.area-side.check@1"]).Select(i => i.Prompt));
+    }
+
+    [Fact]
     public void The_mean_check_resolves_to_the_reviewed_questions()
     {
         // specs/033: no numbers its lesson steps through, each with a middle number other than its mean.

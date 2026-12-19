@@ -239,6 +239,9 @@ public static class StepModels
         "explain.side.start",
         "explain.side.half",
         "explain.side.solved",
+        "explain.width.start",
+        "explain.width.row",
+        "explain.width.solved",
         "explain.timeLadder.find",
         "explain.timeLadder.down",
         "explain.timeLadder.up",
@@ -347,6 +350,7 @@ public static class StepModels
             ("unit-ladder", _) when form == QuestionForms.LengthUnit && c is int unit && LengthUnits.Supports(a, b, unit) => UnitLadder(a, b, unit, LengthUnits.Ladder, LengthUnits.Symbol),
             ("cuboid-layers", _) when form == QuestionForms.CuboidVolume && c is int high && Cuboid.Supports(a, b, high) => CuboidLayers(a, b, high),
             ("cuboid-faces", _) when form == QuestionForms.CuboidSurface && c is int tall && CuboidSurface.Supports(a, b, tall) => CuboidFaces(a, b, tall),
+            ("area-side-grid", _) when form == QuestionForms.AreaSide && AreaSide.Supports(a, b) => AreaSideGrid(a, b),
             ("perimeter-side-figure", _) when form == QuestionForms.PerimeterSide && PerimeterSide.Supports(a, b) => PerimeterSideFigure(a, b),
             ("discount-bar", _) when form == QuestionForms.Discount && Discount.Supports(a, b) => DiscountBar(a, b),
             ("ratio-bar", _) when form == QuestionForms.RatioShare && c is int whole && RatioShare.Supports(a, b, whole) => RatioBar(a, b, whole),
@@ -476,6 +480,23 @@ public static class StepModels
             new(false, V(("values", values)), new StepText("explain.meanBars.start", V())),
             new(false, V(("values", values), ("sum", sum)), new StepText("explain.meanBars.sum", V(("a", a), ("b", b), ("c", c), ("s", sum)))),
             new(true, V(("values", values), ("sum", sum), ("x", x)), new StepText("explain.meanBars.solved", V(("s", sum), ("x", x)))),
+        ];
+    }
+
+    /// <summary>
+    /// A side from the area (specs/041 FR-003): the rectangle with its area, <c>area</c>, and the side given,
+    /// <c>side</c>; then one row of 1 cm² squares along that side, <c>row</c>; then, on the last step only, the other
+    /// side, <c>x</c>, as that many rows. The app draws the squares from these and computes nothing.
+    /// </summary>
+    private static List<Raw> AreaSideGrid(int a, int b)
+    {
+        var x = AreaSide.Answer(a, b);
+        var given = new[] { ("area", (object)a), ("side", b) };
+        return
+        [
+            new(false, V(given), new StepText("explain.width.start", V(("a", a), ("b", b)))),
+            new(false, V([.. given, ("row", b)]), new StepText("explain.width.row", V(("b", b)))),
+            new(true, V([.. given, ("row", b), ("x", x)]), new StepText("explain.width.solved", V(("a", a), ("b", b), ("x", x)))),
         ];
     }
 

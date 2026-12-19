@@ -101,6 +101,8 @@ public sealed record Instance(
         QuestionForms.Discount => string.Create(CultureInfo.InvariantCulture, $"discount({A}, {B})"),
         // specs/040: a rectangle with perimeter A and one side B; the other side.
         QuestionForms.PerimeterSide => string.Create(CultureInfo.InvariantCulture, $"side({A}, {B})"),
+        // specs/041: a rectangle with area A and one side B; the other side.
+        QuestionForms.AreaSide => string.Create(CultureInfo.InvariantCulture, $"width({A}, {B})"),
         // specs/033: the mean of A, B, and C.
         QuestionForms.Mean => string.Create(CultureInfo.InvariantCulture, $"mean({A}, {B}, {C})"),
         // specs/032: the angles A and B of the figure C, a line, a triangle, or a point.

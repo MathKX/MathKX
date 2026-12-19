@@ -165,6 +165,17 @@ public sealed class SignedGenerator : IGenerator
         select new Operands(g, h));
 
     /// <summary>
+    /// A side from the area (specs/041): <c>area-side@1</c>, with the parameters <c>side</c>, the side given
+    /// (<c>b</c>), and <c>other</c>, the side asked for, enumerated in that order; <c>a</c> is the area,
+    /// <c>side · other</c>.
+    /// </summary>
+    public static SignedGenerator AreaSide() => new(QuestionForms.AreaSide, [("side", Explanations.AreaSide.MaxSide), ("other", Explanations.AreaSide.MaxSide)], given =>
+        from side in Range(given.Parameters["side"])
+        from other in Range(given.Parameters["other"])
+        where side >= 1 && Explanations.AreaSide.Supports(side * other, side)
+        select new Operands(side * other, side));
+
+    /// <summary>
     /// A side from the perimeter (specs/040): <c>perimeter-side@1</c>, with the parameters <c>side</c>, the side given
     /// (<c>b</c>), and <c>other</c>, the side asked for, enumerated in that order; <c>a</c> is the perimeter,
     /// <c>2 · (side + other)</c>.

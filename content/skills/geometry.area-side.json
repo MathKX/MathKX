@@ -1,0 +1,39 @@
+{
+  "$schema": "../../schemas/skill.schema.json",
+  "schemaVersion": "0.1",
+  "id": "geometry.area-side",
+  "name": {
+    "nb": "Finn en side fra arealet",
+    "en": "A side from the area"
+  },
+  "prerequisites": [
+    "geometry.area",
+    "numbers.division"
+  ],
+  "ladder": [
+    {
+      "definition": "geometry.area-side.area-side-small",
+      "version": 1,
+      "description": {
+        "nb": "Sider fra 2 til 5 cm.",
+        "en": "Sides from 2 to 5 cm."
+      }
+    },
+    {
+      "definition": "geometry.area-side.area-side-medium",
+      "version": 1,
+      "description": {
+        "nb": "Sider fra 2 til 10 cm.",
+        "en": "Sides from 2 to 10 cm."
+      }
+    },
+    {
+      "definition": "geometry.area-side.area-side-large",
+      "version": 1,
+      "description": {
+        "nb": "Sider fra 3 til 12 cm.",
+        "en": "Sides from 3 to 12 cm."
+      }
+    }
+  ]
+}

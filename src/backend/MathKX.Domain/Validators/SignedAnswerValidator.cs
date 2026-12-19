@@ -141,6 +141,10 @@ public sealed class SignedAnswerValidator : IAnswerValidator
     public static SignedAnswerValidator PerimeterSide() => new(QuestionForms.PerimeterSide, "side", q => Explanations.PerimeterSide.Supports(q.A, q.B) ? Explanations.PerimeterSide.Answer(q.A, q.B) : null, (q, v, _) =>
         Explanations.PerimeterSide.Slip(q.A, q.B, v), ShapeAnswerValidator.Centimetres);
 
+    /// <summary>A side from the area (specs/041): <c>area-side-answer@1</c>, with the codes <c>width.minus</c>, <c>width.perimeter</c>, <c>width.times</c>, <c>width.given</c>, and <c>width.generic</c>.</summary>
+    public static SignedAnswerValidator AreaSide() => new(QuestionForms.AreaSide, "width", q => Explanations.AreaSide.Supports(q.A, q.B) ? Explanations.AreaSide.Answer(q.A, q.B) : null, (q, v, _) =>
+        Explanations.AreaSide.Slip(q.A, q.B, v), ShapeAnswerValidator.Centimetres);
+
     public static SignedAnswerValidator CuboidSurface() => new(QuestionForms.CuboidSurface, "surface", q => q.C is int c && Explanations.CuboidSurface.Supports(q.A, q.B, c) ? Explanations.CuboidSurface.Answer(q.A, q.B, c) : null, (q, v, _) =>
         Explanations.CuboidSurface.Slip(q.A, q.B, q.C!.Value, v), ShapeAnswerValidator.SquareCentimetres);
 

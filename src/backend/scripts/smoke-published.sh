@@ -189,3 +189,8 @@ curl -fsS "http://127.0.0.1:$port/api/visuals/discount?a=400&b=25" | grep -q '"x
 curl -fsS "http://127.0.0.1:$port/api/lessons/perimeter-side" | grep -q '"id":"perimeter-side"' || { echo "the perimeter-side lesson did not resolve"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/instances/geometry.perimeter-side.perimeter-side-large/1/1470/answer" | grep -q '"value":16' || { echo "the perimeter-side practice did not answer 16"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/visuals/perimeter-side?a=30&b=6" | grep -q '"x":9' || { echo "the perimeter-side working did not resolve"; exit 1; }
+
+# specs/041: and the lesson on a side from the area.
+curl -fsS "http://127.0.0.1:$port/api/lessons/area-side" | grep -q '"id":"area-side"' || { echo "the area-side lesson did not resolve"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/instances/geometry.area-side.area-side-large/1/29/answer" | grep -q '"value":12' || { echo "the area-side practice did not answer 12"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/visuals/area-side?a=24&b=6" | grep -q '"x":4' || { echo "the area-side working did not resolve"; exit 1; }

@@ -1038,6 +1038,26 @@
     {
       "code": "side.generic",
       "validator": "perimeter-side-answer"
+    },
+    {
+      "code": "width.minus",
+      "validator": "area-side-answer"
+    },
+    {
+      "code": "width.perimeter",
+      "validator": "area-side-answer"
+    },
+    {
+      "code": "width.times",
+      "validator": "area-side-answer"
+    },
+    {
+      "code": "width.given",
+      "validator": "area-side-answer"
+    },
+    {
+      "code": "width.generic",
+      "validator": "area-side-answer"
     }
   ]
 }
