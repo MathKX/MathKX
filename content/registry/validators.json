@@ -774,6 +774,23 @@
         "mass.factor",
         "mass.generic"
       ]
+    },
+    {
+      "name": "missing-angle-answer",
+      "version": 1,
+      "form": "missing-angle",
+      "artifact": {
+        "type": "integer",
+        "min": -1000000,
+        "max": 1000000
+      },
+      "emits": [
+        "angle.total",
+        "angle.one",
+        "angle.added",
+        "angle.same",
+        "angle.generic"
+      ]
     }
   ]
 }

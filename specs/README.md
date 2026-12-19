@@ -39,6 +39,7 @@ Specifications follow the backlog order recorded in the decision log (feature ve
 | [029-time-units](029-time-units/spec.md) | Owner, 2026-12-18 | Units of time: changing a time between seconds, minutes, hours, and days on a ladder, with one skill, one lesson, three exercise families, and one self-check |
 | [030-volume-units](030-volume-units/spec.md) | Owner, 2026-12-18 | Units of volume: changing a volume between litres, decilitres, centilitres, and millilitres on a ladder, with one skill, one lesson, three exercise families, and one self-check |
 | [031-mass-units](031-mass-units/spec.md) | Owner, 2026-12-18 | Units of mass: changing a mass between grams, hectograms, kilograms, and tonnes on a ladder, with one skill, one lesson, three exercise families, and one self-check |
+| [032-angles](032-angles/spec.md) | Owner, 2026-12-19 | Angles: the missing angle on a straight line, in a triangle, and around a point, with one skill, one lesson, three exercise families, and one self-check |
 
 ## Working on a checked-in specification
 

@@ -204,6 +204,11 @@ public static class StepModels
         "explain.unitLadder.up",
         "explain.unitLadder.times",
         "explain.unitLadder.divided",
+        "explain.angleFigure.line",
+        "explain.angleFigure.triangle",
+        "explain.angleFigure.point",
+        "explain.angleFigure.sum",
+        "explain.angleFigure.solved",
         "explain.timeLadder.find",
         "explain.timeLadder.down",
         "explain.timeLadder.up",
@@ -217,7 +222,7 @@ public static class StepModels
     ];
 
     /// <summary>The representations that read a third number without a fourth: one of them alone would explain another question.</summary>
-    private static readonly HashSet<string> ReadThird = new(StringComparer.Ordinal) { "balance-two-step", "fraction-cut", "fraction-parts", "part-bar", "inverse-steps", "order-steps", "place-table", "unit-ladder", "time-ladder", "volume-ladder", "mass-ladder" };
+    private static readonly HashSet<string> ReadThird = new(StringComparer.Ordinal) { "balance-two-step", "fraction-cut", "fraction-parts", "part-bar", "inverse-steps", "order-steps", "place-table", "unit-ladder", "time-ladder", "volume-ladder", "mass-ladder", "angle-figure" };
 
     public static bool TryParseKind(string? text, out StepKind kind)
     {
@@ -310,6 +315,7 @@ public static class StepModels
             ("inverse-steps", _) when form == QuestionForms.SignedEquation && c is int added && SignedEquation.Supports(a, added, b) => InverseSteps(a, added, b),
             ("time-ladder", _) when form == QuestionForms.TimeUnit && c is int timeUnit && TimeUnits.Supports(a, b, timeUnit) => TimeLadder(a, b, timeUnit),
             ("unit-ladder", _) when form == QuestionForms.LengthUnit && c is int unit && LengthUnits.Supports(a, b, unit) => UnitLadder(a, b, unit, LengthUnits.Ladder, LengthUnits.Symbol),
+            ("angle-figure", _) when form == QuestionForms.MissingAngle && c is int figure && Angles.Supports(a, b, figure) => AngleFigure(a, b, figure),
             ("mass-ladder", _) when form == QuestionForms.MassUnit && c is int massUnit && MassUnits.Supports(a, b, massUnit) => UnitLadder(a, b, massUnit, MassUnits.Ladder, MassUnits.Symbol),
             ("volume-ladder", _) when form == QuestionForms.VolumeUnit && c is int volumeUnit && VolumeUnits.Supports(a, b, volumeUnit) => UnitLadder(a, b, volumeUnit, VolumeUnits.Ladder, VolumeUnits.Symbol),
             ("place-table", _) when form == QuestionForms.PlaceValue && PlaceValue.Supports(a, b) && (c is null || c == PlaceValue.Digit(a, b)) => PlaceTable(a, b),
@@ -369,6 +375,37 @@ public static class StepModels
             new(false, V(("units", units), ("edges", edges), ("from", b), ("to", c), ("factor", factor)), new StepText(down ? "explain.timeLadder.down" : "explain.timeLadder.up", V(("from", from), ("to", to), ("factor", factor)))),
             new(true, V(("units", units), ("edges", edges), ("from", b), ("to", c), ("factor", factor), ("x", x)), new StepText(down ? "explain.timeLadder.times" : "explain.timeLadder.divided", V(("a", a), ("from", from), ("to", to), ("factor", factor), ("x", x)))),
         ];
+    }
+
+    /// <summary>
+    /// Angles (specs/032 FR-003): the figure, <c>kind</c>, with the angles given, <c>angles</c>, and what all its angles make,
+    /// <c>full</c>; then, but on a line, the angles given added, <c>sum</c>; then, on the last step only, the missing angle,
+    /// <c>x</c>. The app draws the figure from these and computes nothing.
+    /// </summary>
+    private static List<Raw> AngleFigure(int a, int b, int kind)
+    {
+        var total = Angles.Total(kind);
+        var line = kind == Angles.Line;
+        int[] given = line ? [a] : [a, b];
+        var known = line ? a : a + b;
+        var x = Angles.Answer(a, b, kind);
+        var opening = kind switch
+        {
+            Angles.Line => "explain.angleFigure.line",
+            Angles.Triangle => "explain.angleFigure.triangle",
+            _ => "explain.angleFigure.point",
+        };
+        var steps = new List<Raw>
+        {
+            new(false, V(("kind", kind), ("angles", given), ("full", total)), new StepText(opening, V(("total", total)))),
+        };
+        if (!line)
+        {
+            steps.Add(new(false, V(("kind", kind), ("angles", given), ("full", total), ("sum", known)), new StepText("explain.angleFigure.sum", V(("a", a), ("b", b), ("s", known)))));
+        }
+
+        steps.Add(new(true, V(("kind", kind), ("angles", given), ("full", total), ("sum", known), ("x", x)), new StepText("explain.angleFigure.solved", V(("total", total), ("s", known), ("x", x)))));
+        return steps;
     }
 
     /// <summary>

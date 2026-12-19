@@ -882,6 +882,26 @@
     {
       "code": "mass.generic",
       "validator": "mass-unit-answer"
+    },
+    {
+      "code": "angle.total",
+      "validator": "missing-angle-answer"
+    },
+    {
+      "code": "angle.one",
+      "validator": "missing-angle-answer"
+    },
+    {
+      "code": "angle.added",
+      "validator": "missing-angle-answer"
+    },
+    {
+      "code": "angle.same",
+      "validator": "missing-angle-answer"
+    },
+    {
+      "code": "angle.generic",
+      "validator": "missing-angle-answer"
     }
   ]
 }

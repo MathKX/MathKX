@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../schemas/lesson.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "angles",
+  "version": 1,
+  "status": "draft",
+  "skills": [
+    "geometry.angles"
+  ],
+  "prerequisites": [
+    "numbers.place-value"
+  ],
+  "relatedLessons": [
+    "pythagoras"
+  ],
+  "practice": [
+    {
+      "definition": "geometry.angles.angle-line",
+      "version": 1
+    },
+    {
+      "definition": "geometry.angles.angle-triangle",
+      "version": 1
+    },
+    {
+      "definition": "geometry.angles.angle-all",
+      "version": 1
+    }
+  ],
+  "visuals": [
+    "missing-angle"
+  ],
+  "translations": {
+    "nb": "nb.md",
+    "en": "en.md"
+  }
+}

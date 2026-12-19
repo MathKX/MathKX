@@ -958,6 +958,52 @@ RELATIONS["mass-unit"] = {
   },
 };
 
+/**
+ * specs/032: the missing angle of a figure c, 0 a line, 1 a triangle, or 2 a point, with the angles a and b given; a line
+ * gives one angle, so its b is 0. The angles make 180, or 360 around a point, and every one, the missing one too, is at
+ * least 30, so the figure has room for each size. The generator's angles are multiples of its step; a question two
+ * steps both give counts once.
+ */
+const ANGLE_MIN = 30;
+const ANGLE_POOL_LIMIT = 4500;
+const angleTotal = (kind) => (kind === 2 ? 360 : 180);
+const angleSupports = (a, b, kind) =>
+  [0, 1, 2].includes(kind) && Number.isInteger(a) && Number.isInteger(b) && a >= ANGLE_MIN && (kind === 0 ? b === 0 : b >= ANGLE_MIN) && angleTotal(kind) - a - b >= ANGLE_MIN;
+const anglePool = ({ kind = [0, 2], step = [1, 90], first = [30, 300], second = [0, 300] }) => {
+  const seen = new Set();
+  for (let k = Math.max(kind[0], 0); k <= Math.min(kind[1], 2); k++)
+    for (let s = Math.max(step[0], 1); s <= Math.min(step[1], 90); s++)
+      // Only the multiples of the step, and only angles that can be given, so an oversized range is counted, not walked.
+      for (let a = Math.ceil(Math.max(first[0], ANGLE_MIN) / s) * s; a <= Math.min(first[1], 300); a += s)
+        for (let b = Math.ceil(Math.max(second[0], 0) / s) * s; b <= Math.min(second[1], 300); b += s) {
+          if (angleSupports(a, b, k)) seen.add(`${a} ${b} ${k}`);
+          if (seen.size > ANGLE_POOL_LIMIT) return seen.size;
+        }
+  return seen.size;
+};
+RELATIONS["missing-angle"] = {
+  derive({ a, b, c }) {
+    return Number.isInteger(c) ? { kind: [c, c], step: [1, 1], first: [a, a], second: [b, b] } : { first: [a, a], second: [b, b] };
+  },
+  feasible(box) {
+    const size = anglePool(box);
+    return size > 0 && size <= ANGLE_POOL_LIMIT;
+  },
+  infeasible(box) {
+    const names = ["kind", "step", "first", "second"];
+    const size = anglePool(box);
+    if (size > ANGLE_POOL_LIMIT) return `${signedBounds(box, names)} give more than the ${ANGLE_POOL_LIMIT} questions on angles the service's seeds cover; narrow first, second, or kind, or raise step`;
+    return `no ${signedBounds(box, names)} give a figure, 0 a line, 1 a triangle, or 2 a point, with angles that are multiples of step, a line's second angle 0, and every angle, the missing one too, at least 30`;
+  },
+  // A visual and a fixed question both give the three numbers.
+  unsolvable({ a, b, c }) {
+    const missing = integers("a question on angles", { a, b, c });
+    if (missing) return missing;
+    if (angleSupports(a, b, c)) return undefined;
+    return `a question on angles needs a figure c of 0 (a line), 1 (a triangle), or 2 (a point), an angle a, and an angle b of 0 on a line, every angle, the missing one too, at least 30, but a is ${a}, b is ${b}, and c is ${c}`;
+  },
+};
+
 export const FORM_LIMITS = {
   "grid-perimeter": { width: [1, 10], height: [1, 10] },
   "grid-area": { width: [1, 10], height: [1, 10] },
@@ -999,6 +1045,8 @@ export const FORM_LIMITS = {
   "volume-unit": { direction: [0, 1], large: [0, 3], small: [0, 3], amount: [1, 1000] },
   // specs/029: two units of time next to each other, and from 2 to 100 of the larger.
   "time-unit": { direction: [0, 1], large: [1, 3], amount: [2, 100] },
+  // specs/032: whole degrees, from 30 to 300 for an angle given.
+  "missing-angle": { kind: [0, 2], step: [1, 90], first: [30, 300], second: [0, 300] },
   // specs/022: every bar has 2 to 12 parts.
   "unlike-fraction-sum": { first: PARTS, second: PARTS },
   "unlike-fraction-difference": { first: PARTS, second: PARTS },
@@ -1054,6 +1102,7 @@ export const FORM_RELATIONS = {
   "time-unit": "time-unit",
   "volume-unit": "volume-unit",
   "mass-unit": "mass-unit",
+  "missing-angle": "missing-angle",
   "unlike-fraction-sum": "unlike-fraction-sum",
   "unlike-fraction-difference": "unlike-fraction-difference",
 };

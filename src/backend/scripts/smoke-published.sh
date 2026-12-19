@@ -145,4 +145,9 @@ curl -fsS "http://127.0.0.1:$port/api/visuals/volume-unit?a=2&b=1000&c=100" | gr
 curl -fsS "http://127.0.0.1:$port/api/lessons/mass-units" | grep -q '"id":"mass-units"' || { echo "the mass-units lesson did not resolve"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/instances/geometry.mass-units.mass-both-ways/1/261/answer" | grep -q '"value":5000' || { echo "the mass practice did not answer 5000"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/visuals/mass-unit?a=3&b=1000&c=100" | grep -q '"x":30' || { echo "the mass working did not resolve"; exit 1; }
+
+# specs/032: the package carries the lesson on angles, its practice, and its working.
+curl -fsS "http://127.0.0.1:$port/api/lessons/angles" | grep -q '"id":"angles"' || { echo "the angles lesson did not resolve"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/instances/geometry.angles.angle-all/1/2753/answer" | grep -q '"value":125' || { echo "the angle practice did not answer 125"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/visuals/missing-angle?a=60&b=70&c=1" | grep -q '"x":50' || { echo "the angle working did not resolve"; exit 1; }
 echo "published service resolved content outside the checkout: ok"

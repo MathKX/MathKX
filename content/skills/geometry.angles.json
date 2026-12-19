@@ -1,0 +1,38 @@
+{
+  "$schema": "../../schemas/skill.schema.json",
+  "schemaVersion": "0.1",
+  "id": "geometry.angles",
+  "name": {
+    "nb": "Vinkler",
+    "en": "Angles"
+  },
+  "prerequisites": [
+    "numbers.place-value"
+  ],
+  "ladder": [
+    {
+      "definition": "geometry.angles.angle-line",
+      "version": 1,
+      "description": {
+        "nb": "Den ukjente vinkelen på en rett linje.",
+        "en": "The missing angle on a straight line."
+      }
+    },
+    {
+      "definition": "geometry.angles.angle-triangle",
+      "version": 1,
+      "description": {
+        "nb": "Den ukjente vinkelen i en trekant.",
+        "en": "The missing angle in a triangle."
+      }
+    },
+    {
+      "definition": "geometry.angles.angle-all",
+      "version": 1,
+      "description": {
+        "nb": "På en linje, i en trekant og rundt et punkt.",
+        "en": "On a line, in a triangle, and around a point."
+      }
+    }
+  ]
+}

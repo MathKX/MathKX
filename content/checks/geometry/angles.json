@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../schemas/self-check.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "geometry.angles.check",
+  "version": 1,
+  "skill": "geometry.angles",
+  "title": {
+    "nb": "Vinkler",
+    "en": "Angles"
+  },
+  "scope": {
+    "nb": "Finn den ukjente vinkelen på en rett linje, i en trekant og rundt et punkt. Svaret er et helt antall grader.",
+    "en": "Find the missing angle on a straight line, in a triangle, and around a point. The answer is a whole number of degrees."
+  },
+  "questions": [
+    {
+      "definition": "geometry.angles.angle-line",
+      "version": 1,
+      "seed": "32"
+    },
+    {
+      "definition": "geometry.angles.angle-triangle",
+      "version": 1,
+      "seed": "79"
+    },
+    {
+      "definition": "geometry.angles.angle-all",
+      "version": 1,
+      "seed": "2753"
+    },
+    {
+      "definition": "geometry.angles.angle-all",
+      "version": 1,
+      "seed": "1370"
+    }
+  ]
+}

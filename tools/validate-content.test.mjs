@@ -2142,3 +2142,40 @@ test("rejects questions on units of mass that are not such questions", async (t)
     expectFailure(f.run(), pattern);
   }
 });
+
+// specs/032: angles.
+async function addAngle(f, file, mutate = (d) => d) {
+  const skill = "geometry.angles";
+  await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Vinkler.", en: "Angles." } }] });
+  await f.definition(file, mutate(await json(`content/exercises/geometry/${file}.json`)));
+}
+
+test("accepts each family of angles, generated and fixed", async (t) => {
+  const cases = [
+    ["angle-line", (d) => d],
+    ["angle-triangle", (d) => d],
+    ["angle-all", (d) => d],
+    ["angle-line", fixedAs({ a: 130, b: 0, c: 0 }, 50)],
+    ["angle-all", fixedAs({ a: 150, b: 120, c: 2 }, 90)],
+  ];
+  for (const [file, mutate] of cases) {
+    const f = await fixture(t);
+    await addAngle(f, file, mutate);
+    expectPass(f.run());
+  }
+});
+
+test("rejects questions on angles that are not such questions", async (t) => {
+  const cases = [
+    ["angle-triangle", fixedAs({ a: 100, b: 75, c: 1 }, 5), /a question on angles needs .* but a is 100, b is 75, and c is 1/], // the third angle would be 5°
+    ["angle-line", fixedAs({ a: 130, b: 20, c: 0 }, 30), /but a is 130, b is 20, and c is 0/], // a line gives one angle
+    ["angle-triangle", fixedAs({ a: 60, b: 70, c: 3 }, 50), /but a is 60, b is 70, and c is 3/], // no such figure
+    ["angle-line", withParameters({ second: { min: 10, max: 20 } }), /second/], // a line's second angle is 0
+    ["angle-all", withParameters({ step: { min: 1, max: 1 } }), /more than the 4500 questions on angles/],
+  ];
+  for (const [file, mutate, pattern] of cases) {
+    const f = await fixture(t);
+    await addAngle(f, file, mutate);
+    expectFailure(f.run(), pattern);
+  }
+});

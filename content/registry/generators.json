@@ -963,6 +963,38 @@
         "b",
         "c"
       ]
+    },
+    {
+      "name": "missing-angle",
+      "version": 1,
+      "relation": "missing-angle",
+      "parameters": {
+        "kind": {
+          "quantity": "kind",
+          "min": 0,
+          "max": 2
+        },
+        "step": {
+          "quantity": "step",
+          "min": 1,
+          "max": 90
+        },
+        "first": {
+          "quantity": "first",
+          "min": 30,
+          "max": 300
+        },
+        "second": {
+          "quantity": "second",
+          "min": 0,
+          "max": 300
+        }
+      },
+      "produces": [
+        "a",
+        "b",
+        "c"
+      ]
     }
   ]
 }

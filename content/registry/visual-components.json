@@ -1100,6 +1100,31 @@
       },
       "representation": "mass-ladder",
       "form": "mass-unit"
+    },
+    {
+      "type": "missing-angle",
+      "attributes": {
+        "a": {
+          "type": "integer",
+          "min": 30,
+          "max": 300,
+          "required": true
+        },
+        "b": {
+          "type": "integer",
+          "min": 0,
+          "max": 300,
+          "required": true
+        },
+        "c": {
+          "type": "integer",
+          "min": 0,
+          "max": 2,
+          "required": true
+        }
+      },
+      "representation": "angle-figure",
+      "form": "missing-angle"
     }
   ]
 }
