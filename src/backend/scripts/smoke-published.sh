@@ -150,4 +150,8 @@ curl -fsS "http://127.0.0.1:$port/api/visuals/mass-unit?a=3&b=1000&c=100" | grep
 curl -fsS "http://127.0.0.1:$port/api/lessons/angles" | grep -q '"id":"angles"' || { echo "the angles lesson did not resolve"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/instances/geometry.angles.angle-all/1/2753/answer" | grep -q '"value":125' || { echo "the angle practice did not answer 125"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/visuals/missing-angle?a=60&b=70&c=1" | grep -q '"x":50' || { echo "the angle working did not resolve"; exit 1; }
+# specs/033: the package carries the lesson on the mean, its practice, and its working.
+curl -fsS "http://127.0.0.1:$port/api/lessons/mean" | grep -q '"id":"mean"' || { echo "the mean lesson did not resolve"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/instances/statistics.mean.mean-large/1/377/answer" | grep -q '"value":60' || { echo "the mean practice did not answer 60"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/visuals/mean?a=2&b=3&c=10" | grep -q '"x":5' || { echo "the mean working did not resolve"; exit 1; }
 echo "published service resolved content outside the checkout: ok"

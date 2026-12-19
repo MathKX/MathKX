@@ -209,6 +209,9 @@ public static class StepModels
         "explain.angleFigure.point",
         "explain.angleFigure.sum",
         "explain.angleFigure.solved",
+        "explain.meanBars.start",
+        "explain.meanBars.sum",
+        "explain.meanBars.solved",
         "explain.timeLadder.find",
         "explain.timeLadder.down",
         "explain.timeLadder.up",
@@ -222,7 +225,7 @@ public static class StepModels
     ];
 
     /// <summary>The representations that read a third number without a fourth: one of them alone would explain another question.</summary>
-    private static readonly HashSet<string> ReadThird = new(StringComparer.Ordinal) { "balance-two-step", "fraction-cut", "fraction-parts", "part-bar", "inverse-steps", "order-steps", "place-table", "unit-ladder", "time-ladder", "volume-ladder", "mass-ladder", "angle-figure" };
+    private static readonly HashSet<string> ReadThird = new(StringComparer.Ordinal) { "balance-two-step", "fraction-cut", "fraction-parts", "part-bar", "inverse-steps", "order-steps", "place-table", "unit-ladder", "time-ladder", "volume-ladder", "mass-ladder", "angle-figure", "mean-bars" };
 
     public static bool TryParseKind(string? text, out StepKind kind)
     {
@@ -315,6 +318,7 @@ public static class StepModels
             ("inverse-steps", _) when form == QuestionForms.SignedEquation && c is int added && SignedEquation.Supports(a, added, b) => InverseSteps(a, added, b),
             ("time-ladder", _) when form == QuestionForms.TimeUnit && c is int timeUnit && TimeUnits.Supports(a, b, timeUnit) => TimeLadder(a, b, timeUnit),
             ("unit-ladder", _) when form == QuestionForms.LengthUnit && c is int unit && LengthUnits.Supports(a, b, unit) => UnitLadder(a, b, unit, LengthUnits.Ladder, LengthUnits.Symbol),
+            ("mean-bars", _) when form == QuestionForms.Mean && c is int third && Mean.Supports(a, b, third) => MeanBars(a, b, third),
             ("angle-figure", _) when form == QuestionForms.MissingAngle && c is int figure && Angles.Supports(a, b, figure) => AngleFigure(a, b, figure),
             ("mass-ladder", _) when form == QuestionForms.MassUnit && c is int massUnit && MassUnits.Supports(a, b, massUnit) => UnitLadder(a, b, massUnit, MassUnits.Ladder, MassUnits.Symbol),
             ("volume-ladder", _) when form == QuestionForms.VolumeUnit && c is int volumeUnit && VolumeUnits.Supports(a, b, volumeUnit) => UnitLadder(a, b, volumeUnit, VolumeUnits.Ladder, VolumeUnits.Symbol),
@@ -374,6 +378,24 @@ public static class StepModels
             new(false, V(("units", units), ("edges", edges), ("from", b), ("to", c)), new StepText("explain.timeLadder.find", V(("from", from), ("to", to)))),
             new(false, V(("units", units), ("edges", edges), ("from", b), ("to", c), ("factor", factor)), new StepText(down ? "explain.timeLadder.down" : "explain.timeLadder.up", V(("from", from), ("to", to), ("factor", factor)))),
             new(true, V(("units", units), ("edges", edges), ("from", b), ("to", c), ("factor", factor), ("x", x)), new StepText(down ? "explain.timeLadder.times" : "explain.timeLadder.divided", V(("a", a), ("from", from), ("to", to), ("factor", factor), ("x", x)))),
+        ];
+    }
+
+    /// <summary>
+    /// The mean (specs/033 FR-003): three bars, <c>values</c>; then their sum, <c>sum</c>; then, on the last step only, the
+    /// sum shared among three, the height all three bars have when evened out, <c>x</c>. The app draws the bars from these
+    /// and computes nothing.
+    /// </summary>
+    private static List<Raw> MeanBars(int a, int b, int c)
+    {
+        int[] values = [a, b, c];
+        var sum = Mean.Sum(a, b, c);
+        var x = Mean.Answer(a, b, c);
+        return
+        [
+            new(false, V(("values", values)), new StepText("explain.meanBars.start", V())),
+            new(false, V(("values", values), ("sum", sum)), new StepText("explain.meanBars.sum", V(("a", a), ("b", b), ("c", c), ("s", sum)))),
+            new(true, V(("values", values), ("sum", sum), ("x", x)), new StepText("explain.meanBars.solved", V(("s", sum), ("x", x)))),
         ];
     }
 

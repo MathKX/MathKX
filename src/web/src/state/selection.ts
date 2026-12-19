@@ -10,51 +10,87 @@ export const WINDOW = 8;
  * A question's two numbers regardless of order: `3 + 7` and `7 + 3` are the same question to a learner. A third number
  * (specs/011) tells `2x + 3 = 11` from `2x + 1 = 11`, and a fourth (specs/012) tells `4x + 1 = 2x + 9` from
  * `3x + 1 = x + 9`, so each is part of the key when present. `1/5 + 2/5` and `2/5 + 1/5` are one question again
- * (specs/016), while `5/8 − 2/8` has only one order. `40 %` of 60 and `60 %` of 40 are two questions (specs/017).
+ * (specs/016), while `5/8 − 2/8` has only one order. `40 %` of 60 and `60 %` of 40 are two questions (specs/017). The
+ * mean of 2, 3, and 10 and of 10, 2, and 3 are one question (specs/033, PR 114 review).
  */
-export const pairKey = (a: number, b: number, c?: number, d?: number, form?: QuestionForm) =>
-  form === "unlike-fraction-sum" || form === "unlike-fraction-difference"
-    ? unlikeKey(a, b, c ?? 0, d ?? 0, form === "unlike-fraction-sum")
-    : form === "percent-of"
-      ? `${a}%${b}`
-      : form === "fraction-sum"
-        ? `${Math.min(a, b)}/${c}+${Math.max(a, b)}/${c}`
-        : d !== undefined
-          ? `${a}x+${c ?? 0}=${d}x+${b}`
-          : c !== undefined
-            ? `${a}x+${c}=${b}`
-            : a <= b
-              ? `${a}+${b}`
-              : `${b}+${a}`;
+export const pairKey = (
+  a: number,
+  b: number,
+  c?: number,
+  d?: number,
+  form?: QuestionForm,
+) =>
+  form === "mean"
+    ? `mean(${[a, b, c ?? 0].sort((p, q) => p - q).join(",")})`
+    : form === "unlike-fraction-sum" || form === "unlike-fraction-difference"
+      ? unlikeKey(a, b, c ?? 0, d ?? 0, form === "unlike-fraction-sum")
+      : form === "percent-of"
+        ? `${a}%${b}`
+        : form === "fraction-sum"
+          ? `${Math.min(a, b)}/${c}+${Math.max(a, b)}/${c}`
+          : d !== undefined
+            ? `${a}x+${c ?? 0}=${d}x+${b}`
+            : c !== undefined
+              ? `${a}x+${c}=${b}`
+              : a <= b
+                ? `${a}+${b}`
+                : `${b}+${a}`;
 
 /** specs/022: a/b + c/d and c/d + a/b are one question; a/b − c/d keeps its order. */
 function unlikeKey(a: number, b: number, c: number, d: number, sum: boolean) {
-  const [first, second] = sum && (c < a || (c === a && d < b)) ? [`${c}/${d}`, `${a}/${b}`] : [`${a}/${b}`, `${c}/${d}`];
+  const [first, second] =
+    sum && (c < a || (c === a && d < b))
+      ? [`${c}/${d}`, `${a}/${b}`]
+      : [`${a}/${b}`, `${c}/${d}`];
   return `${first}${sum ? "+" : "-"}${second}`;
 }
 
 /** The key of a question as shown or recorded. */
-export const questionKey = (q: ShownQuestion) => pairKey(q.a, q.b, q.c, q.d, q.form);
+export const questionKey = (q: ShownQuestion) =>
+  pairKey(q.a, q.b, q.c, q.d, q.form);
 
 /** The last eight deliveries of one variation, oldest first, by start time and then record order, whatever their outcome. */
-export function recentWindow(deliveries: Delivery[], definitionId: string, version: number): Delivery[] {
+export function recentWindow(
+  deliveries: Delivery[],
+  definitionId: string,
+  version: number,
+): Delivery[] {
   return deliveries
     .map((d, index) => ({ d, index }))
-    .filter(({ d }) => d.instance.definitionId === definitionId && d.instance.version === version)
-    .sort((x, y) => (x.d.startedAt < y.d.startedAt ? -1 : x.d.startedAt > y.d.startedAt ? 1 : x.index - y.index))
+    .filter(
+      ({ d }) =>
+        d.instance.definitionId === definitionId &&
+        d.instance.version === version,
+    )
+    .sort((x, y) =>
+      x.d.startedAt < y.d.startedAt
+        ? -1
+        : x.d.startedAt > y.d.startedAt
+          ? 1
+          : x.index - y.index,
+    )
     .slice(-WINDOW)
     .map(({ d }) => d);
 }
 
-export type Choice = { kind: "fresh" } | { kind: "chosen"; seed: string | null; a: number; b: number } | { kind: "exhausted" };
+export type Choice =
+  | { kind: "fresh" }
+  | { kind: "chosen"; seed: string | null; a: number; b: number }
+  | { kind: "exhausted" };
 
 /**
  * Keeps the first draw when it is not recent; otherwise picks, at `seed mod n`, one of the `n` pool questions outside
  * the window (in pool order); when there are none, the pool is exhausted for now and the first draw repeats.
  */
-export function choose(firstDraw: ShownQuestion & { seed: string | null }, window: Set<string>, pool: PoolDto["questions"]): Choice {
+export function choose(
+  firstDraw: ShownQuestion & { seed: string | null },
+  window: Set<string>,
+  pool: PoolDto["questions"],
+): Choice {
   if (!window.has(questionKey(firstDraw))) return { kind: "fresh" };
-  const outside = pool.filter((q) => !window.has(questionKey({ ...q, form: firstDraw.form })));
+  const outside = pool.filter(
+    (q) => !window.has(questionKey({ ...q, form: firstDraw.form })),
+  );
   if (outside.length === 0) return { kind: "exhausted" };
   const index = Number(BigInt(firstDraw.seed ?? "0") % BigInt(outside.length));
   const chosen = outside[index]!;

@@ -1125,6 +1125,31 @@
       },
       "representation": "angle-figure",
       "form": "missing-angle"
+    },
+    {
+      "type": "mean",
+      "attributes": {
+        "a": {
+          "type": "integer",
+          "min": 1,
+          "max": 1000,
+          "required": true
+        },
+        "b": {
+          "type": "integer",
+          "min": 1,
+          "max": 1000,
+          "required": true
+        },
+        "c": {
+          "type": "integer",
+          "min": 1,
+          "max": 1000,
+          "required": true
+        }
+      },
+      "representation": "mean-bars",
+      "form": "mean"
     }
   ]
 }

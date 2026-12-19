@@ -1004,6 +1004,53 @@ RELATIONS["missing-angle"] = {
   },
 };
 
+/**
+ * specs/033: the mean of three whole numbers a, b, and c, each from 1 to 1000, not all the same, whose sum 3 divides. The
+ * generator's numbers are multiples of its step; a question two steps both give counts once.
+ */
+const MEAN_MAX = 1000;
+const MEAN_POOL_LIMIT = 4500;
+const meanSupports = (a, b, c) =>
+  [a, b, c].every((n) => Number.isInteger(n) && n >= 1 && n <= MEAN_MAX) && !(a === b && b === c) && (a + b + c) % 3 === 0;
+const meanPool = ({ step = [1, 100], first = [1, MEAN_MAX], second = [1, MEAN_MAX], third = [1, MEAN_MAX] }) => {
+  const seen = new Set();
+  const multiples = ([lo, hi], s) => {
+    const out = [];
+    for (let n = Math.ceil(Math.max(lo, 1) / s) * s; n <= Math.min(hi, MEAN_MAX); n += s) out.push(n);
+    return out;
+  };
+  for (let s = Math.max(step[0], 1); s <= Math.min(step[1], 100); s++)
+    for (const a of multiples(first, s))
+      for (const b of multiples(second, s))
+        for (const c of multiples(third, s)) {
+          if (meanSupports(a, b, c)) seen.add(`${a} ${b} ${c}`);
+          if (seen.size > MEAN_POOL_LIMIT) return seen.size;
+        }
+  return seen.size;
+};
+RELATIONS.mean = {
+  derive({ a, b, c }) {
+    return { step: [1, 1], first: [a, a], second: [b, b], third: [c, c] };
+  },
+  feasible(box) {
+    const size = meanPool(box);
+    return size > 0 && size <= MEAN_POOL_LIMIT;
+  },
+  infeasible(box) {
+    const names = ["step", "first", "second", "third"];
+    const size = meanPool(box);
+    if (size > MEAN_POOL_LIMIT) return `${signedBounds(box, names)} give more than the ${MEAN_POOL_LIMIT} questions on the mean the service's seeds cover; narrow first, second, or third, or raise step`;
+    return `no ${signedBounds(box, names)} give three numbers that are multiples of step, from 1 to 1000, not all the same, with a whole mean`;
+  },
+  // A visual and a fixed question both give the three numbers.
+  unsolvable({ a, b, c }) {
+    const missing = integers("a question on the mean", { a, b, c });
+    if (missing) return missing;
+    if (meanSupports(a, b, c)) return undefined;
+    return `a question on the mean needs three numbers a, b, and c from 1 to 1000, not all the same, whose sum 3 divides, but a is ${a}, b is ${b}, and c is ${c}`;
+  },
+};
+
 export const FORM_LIMITS = {
   "grid-perimeter": { width: [1, 10], height: [1, 10] },
   "grid-area": { width: [1, 10], height: [1, 10] },
@@ -1047,6 +1094,7 @@ export const FORM_LIMITS = {
   "time-unit": { direction: [0, 1], large: [1, 3], amount: [2, 100] },
   // specs/032: whole degrees, from 30 to 300 for an angle given.
   "missing-angle": { kind: [0, 2], step: [1, 90], first: [30, 300], second: [0, 300] },
+  mean: { step: [1, 100], first: [1, MEAN_MAX], second: [1, MEAN_MAX], third: [1, MEAN_MAX] },
   // specs/022: every bar has 2 to 12 parts.
   "unlike-fraction-sum": { first: PARTS, second: PARTS },
   "unlike-fraction-difference": { first: PARTS, second: PARTS },
@@ -1103,6 +1151,7 @@ export const FORM_RELATIONS = {
   "volume-unit": "volume-unit",
   "mass-unit": "mass-unit",
   "missing-angle": "missing-angle",
+  mean: "mean",
   "unlike-fraction-sum": "unlike-fraction-sum",
   "unlike-fraction-difference": "unlike-fraction-difference",
 };

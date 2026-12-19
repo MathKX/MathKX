@@ -165,7 +165,7 @@ public static class VisualsEndpoints
         }
 
         if (component.Form is QuestionForms.EqualFraction or QuestionForms.FractionSum or QuestionForms.FractionDifference or QuestionForms.FractionOf or QuestionForms.FractionPercent or QuestionForms.PercentOf
-            or QuestionForms.SignedEquation or QuestionForms.PlusTimes or QuestionForms.MinusTimes or QuestionForms.BracketsTimes or QuestionForms.LengthUnit or QuestionForms.TimeUnit or QuestionForms.VolumeUnit or QuestionForms.MassUnit or QuestionForms.MissingAngle)
+            or QuestionForms.SignedEquation or QuestionForms.PlusTimes or QuestionForms.MinusTimes or QuestionForms.BracketsTimes or QuestionForms.LengthUnit or QuestionForms.TimeUnit or QuestionForms.VolumeUnit or QuestionForms.MassUnit or QuestionForms.MissingAngle or QuestionForms.Mean)
         {
             return FractionSteps(type, a, b, c, component, representation);
         }

@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../schemas/lesson.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "mean",
+  "version": 1,
+  "status": "draft",
+  "skills": [
+    "statistics.mean"
+  ],
+  "prerequisites": [
+    "numbers.division"
+  ],
+  "relatedLessons": [
+    "division"
+  ],
+  "practice": [
+    {
+      "definition": "statistics.mean.mean-small",
+      "version": 1
+    },
+    {
+      "definition": "statistics.mean.mean-twenty",
+      "version": 1
+    },
+    {
+      "definition": "statistics.mean.mean-large",
+      "version": 1
+    }
+  ],
+  "visuals": [
+    "mean"
+  ],
+  "translations": {
+    "nb": "nb.md",
+    "en": "en.md"
+  }
+}

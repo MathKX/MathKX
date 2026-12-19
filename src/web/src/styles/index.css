@@ -397,6 +397,11 @@
   .mkx-angles__arc { fill: var(--ds-color-accent-surface-active, #c9dcf5); stroke: var(--ds-color-accent-text-default, #1a4f8f); stroke-width: 1.5; }
   .mkx-angles__arc--asked { fill: var(--ds-color-ochre-surface-tinted, #fbefd5); stroke: var(--ds-color-neutral-text-default, #222); stroke-dasharray: 4 3; }
   .mkx-angles__working { font-size: 1.25rem; font-weight: 600; margin: 0.5rem 0; }
+  /* specs/033: the bars of the mean, and the dashed line where they even out, told apart by its number as well as by colour. */
+  .mkx-mean { max-width: 20rem; }
+  .mkx-mean__bar { fill: var(--ds-color-accent-surface-active, #c9dcf5); stroke: var(--ds-color-accent-text-default, #1a4f8f); stroke-width: 1.5; }
+  .mkx-mean__level { stroke: var(--ds-color-neutral-text-default, #222); stroke-width: 2.5; stroke-dasharray: 6 4; }
+  .mkx-mean__working { font-size: 1.25rem; font-weight: 600; margin: 0.5rem 0; }
   @media (max-width: 30rem) {
     .mkx-shape__length, .mkx-shape__areas text { font-size: 22px; }
   }
@@ -409,6 +414,8 @@
     .mkx-triangle__square, .mkx-triangle__square--across, .mkx-triangle__square--up, .mkx-triangle__square--long { fill: Canvas; stroke: CanvasText; }
     .mkx-triangle__right { stroke: CanvasText; }
     .mkx-angles__arc, .mkx-angles__arc--asked { fill: Canvas; stroke: CanvasText; }
+    .mkx-mean__bar { fill: Canvas; stroke: CanvasText; }
+    .mkx-mean__level { stroke: CanvasText; }
   }
   .mkx-explorer .mkx-ten-frame { justify-self: start; }
   .mkx-lesson-footer a { display: inline-flex; align-items: center; min-height: var(--mkx-target); }

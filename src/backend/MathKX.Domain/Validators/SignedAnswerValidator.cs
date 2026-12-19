@@ -110,6 +110,10 @@ public sealed class SignedAnswerValidator : IAnswerValidator
     public static SignedAnswerValidator MissingAngle() => new(QuestionForms.MissingAngle, "angle", q => q.C is int c && Angles.Supports(q.A, q.B, c) ? Angles.Answer(q.A, q.B, c) : null, (q, v, _) =>
         Angles.Slip(q.A, q.B, q.C!.Value, v));
 
+    /// <summary>The mean (specs/033): <c>mean-answer@1</c>, with the codes <c>mean.sum</c>, <c>mean.half</c>, <c>mean.middle</c>, <c>mean.range</c>, and <c>mean.generic</c>.</summary>
+    public static SignedAnswerValidator Mean() => new(QuestionForms.Mean, "mean", q => q.C is int c && Explanations.Mean.Supports(q.A, q.B, c) ? Explanations.Mean.Answer(q.A, q.B, c) : null, (q, v, _) =>
+        Explanations.Mean.Slip(q.A, q.B, q.C!.Value, v));
+
     public static SignedAnswerValidator PlaceValue() => new(QuestionForms.PlaceValue, "place", q => Explanations.PlaceValue.Supports(q.A, q.B) ? Explanations.PlaceValue.Answer(q.A, q.B) : null, (q, v, _) =>
         Explanations.PlaceValue.Slip(q.A, q.B, v));
 
