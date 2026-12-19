@@ -938,6 +938,26 @@
     {
       "code": "cuboid.generic",
       "validator": "cuboid-volume-answer"
+    },
+    {
+      "code": "surface.half",
+      "validator": "cuboid-surface-answer"
+    },
+    {
+      "code": "surface.volume",
+      "validator": "cuboid-surface-answer"
+    },
+    {
+      "code": "surface.face",
+      "validator": "cuboid-surface-answer"
+    },
+    {
+      "code": "surface.pair",
+      "validator": "cuboid-surface-answer"
+    },
+    {
+      "code": "surface.generic",
+      "validator": "cuboid-surface-answer"
     }
   ]
 }

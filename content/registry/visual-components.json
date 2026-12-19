@@ -1175,6 +1175,31 @@
       },
       "representation": "cuboid-layers",
       "form": "cuboid-volume"
+    },
+    {
+      "type": "cuboid-surface",
+      "attributes": {
+        "a": {
+          "type": "integer",
+          "min": 1,
+          "max": 10,
+          "required": true
+        },
+        "b": {
+          "type": "integer",
+          "min": 1,
+          "max": 10,
+          "required": true
+        },
+        "c": {
+          "type": "integer",
+          "min": 1,
+          "max": 10,
+          "required": true
+        }
+      },
+      "representation": "cuboid-faces",
+      "form": "cuboid-surface"
     }
   ]
 }

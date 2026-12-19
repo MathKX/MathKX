@@ -196,6 +196,13 @@ public sealed class CheckQuestionsTests
     }
 
     [Fact]
+    public void The_cuboid_surface_area_check_resolves_to_the_reviewed_questions()
+    {
+        // specs/035: no box its lesson steps through or asks about, whichever way it stands.
+        Assert.Equal(["surface(2, 1, 3)", "surface(4, 5, 2)", "surface(6, 4, 5)", "surface(8, 2, 7)"], Instances(Catalog, Catalog.Checks["geometry.cuboid-surface-area.check@1"]).Select(i => i.Prompt));
+    }
+
+    [Fact]
     public void The_mean_check_resolves_to_the_reviewed_questions()
     {
         // specs/033: no numbers its lesson steps through, each with a middle number other than its mean.

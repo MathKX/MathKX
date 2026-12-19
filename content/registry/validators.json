@@ -824,6 +824,23 @@
         "cuboid.surface",
         "cuboid.generic"
       ]
+    },
+    {
+      "name": "cuboid-surface-answer",
+      "version": 1,
+      "form": "cuboid-surface",
+      "artifact": {
+        "type": "integer",
+        "min": -1000000,
+        "max": 1000000
+      },
+      "emits": [
+        "surface.half",
+        "surface.volume",
+        "surface.face",
+        "surface.pair",
+        "surface.generic"
+      ]
     }
   ]
 }

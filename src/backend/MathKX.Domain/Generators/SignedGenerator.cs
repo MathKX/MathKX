@@ -143,6 +143,17 @@ public sealed class SignedGenerator : IGenerator
     /// The volume of a box (specs/034): <c>cuboid-volume@1</c>, with the parameters <c>length</c>, <c>width</c>, and
     /// <c>height</c>, enumerated in that order; <c>a</c>, <c>b</c>, and <c>c</c> are the three.
     /// </summary>
+    /// <summary>
+    /// The surface area of a box (specs/035): <c>cuboid-surface@1</c>, with the same parameters as the volume's,
+    /// <c>length</c>, <c>width</c>, and <c>height</c>.
+    /// </summary>
+    public static SignedGenerator CuboidSurface() => new(QuestionForms.CuboidSurface, [("length", Cuboid.MaxSide), ("width", Cuboid.MaxSide), ("height", Cuboid.MaxSide)], given =>
+        from length in Range(given.Parameters["length"])
+        from width in Range(given.Parameters["width"])
+        from height in Range(given.Parameters["height"])
+        where Explanations.CuboidSurface.Supports(length, width, height)
+        select new Operands(length, width, height));
+
     public static SignedGenerator CuboidVolume() => new(QuestionForms.CuboidVolume, [("length", Cuboid.MaxSide), ("width", Cuboid.MaxSide), ("height", Cuboid.MaxSide)], given =>
         from length in Range(given.Parameters["length"])
         from width in Range(given.Parameters["width"])

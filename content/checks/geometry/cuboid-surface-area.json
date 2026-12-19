@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../schemas/self-check.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "geometry.cuboid-surface-area.check",
+  "version": 1,
+  "skill": "geometry.cuboid-surface-area",
+  "title": {
+    "nb": "Overflaten av en boks",
+    "en": "The surface area of a box"
+  },
+  "scope": {
+    "nb": "Finn overflaten av en boks når du kjenner lengden, bredden og høyden. Svaret er i cm².",
+    "en": "Find the surface area of a box when you know its length, width, and height. The answer is in cm²."
+  },
+  "questions": [
+    {
+      "definition": "geometry.cuboid-surface-area.surface-small",
+      "version": 1,
+      "seed": "5"
+    },
+    {
+      "definition": "geometry.cuboid-surface-area.surface-medium",
+      "version": 1,
+      "seed": "107"
+    },
+    {
+      "definition": "geometry.cuboid-surface-area.surface-large",
+      "version": 1,
+      "seed": "38"
+    },
+    {
+      "definition": "geometry.cuboid-surface-area.surface-large",
+      "version": 1,
+      "seed": "690"
+    }
+  ]
+}

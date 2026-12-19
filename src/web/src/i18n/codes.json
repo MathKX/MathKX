@@ -287,7 +287,13 @@
     "cuboid.face",
     "cuboid.added",
     "cuboid.surface",
-    "cuboid.generic"
+    "cuboid.generic",
+    "surface.correct",
+    "surface.half",
+    "surface.volume",
+    "surface.face",
+    "surface.pair",
+    "surface.generic"
   ],
   "status": [
     "correct",
@@ -500,6 +506,11 @@
     "explain.cuboid.base",
     "explain.cuboid.oneLayer",
     "explain.cuboid.solved",
+    "explain.surface.start",
+    "explain.surface.top",
+    "explain.surface.front",
+    "explain.surface.side",
+    "explain.surface.solved",
     "explain.timeLadder.find",
     "explain.timeLadder.down",
     "explain.timeLadder.up",

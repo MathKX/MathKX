@@ -1,0 +1,45 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "geometry.cuboid-surface-area.surface-large",
+  "version": 1,
+  "skill": "geometry.cuboid-surface-area",
+  "source": "generated",
+  "validator": {
+    "name": "cuboid-surface-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "cuboid-surface",
+    "version": 1,
+    "parameters": {
+      "length": {
+        "min": 2,
+        "max": 10
+      },
+      "width": {
+        "min": 2,
+        "max": 10
+      },
+      "height": {
+        "min": 2,
+        "max": 10
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "cuboid-faces"
+    ],
+    "explanation": [
+      "cuboid-faces"
+    ]
+  },
+  "misconceptionCodes": [
+    "surface.half",
+    "surface.volume",
+    "surface.face",
+    "surface.pair",
+    "surface.generic"
+  ]
+}
