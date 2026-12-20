@@ -62,7 +62,8 @@ export function RisePercentStrip({
       : { role: "img", "aria-label": label };
   // The labels under the strip stand on two rows, the new price from the left end and the rise from the right end, so
   // however narrow the rise is, they never meet or run out of the figure. On the last step the rise's percent stands
-  // above its right end, beside the old price's 100 %, so no label grows wide enough to run out (PR 130 CI).
+  // above its right end, and the old price's 100 % stands from the left end, so no label grows wide enough to run out
+  // or meets another (PR 130 CI).
   return (
     <svg
       className="mkx-shape mkx-find-percent"
@@ -73,9 +74,9 @@ export function RisePercentStrip({
     >
       <text
         className="mkx-shape__length"
-        x={(SIDE + split) / 2}
+        x={SIDE}
         y={TOP}
-        textAnchor="middle"
+        textAnchor="start"
         data-testid="rise-percent-old"
       >
         {translate(lang, "a11y.risePercentOld", { a: price })}

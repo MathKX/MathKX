@@ -150,6 +150,10 @@ for (const [seed, words, rise, share, lines] of [
       expect(box!.x).toBeGreaterThanOrEqual(figure!.x);
       expect(box!.x + box!.width).toBeLessThanOrEqual(figure!.x + figure!.width);
     }
+    // The old price's 100 % and the answer's percent share the top row and never meet.
+    const old = await panel.getByTestId("rise-percent-old").boundingBox();
+    const percent = await panel.getByTestId("rise-percent-share").boundingBox();
+    expect(old!.x + old!.width).toBeLessThan(percent!.x);
     for (const part of [
       panel.getByTestId("rise-percent-strip"),
       panel.getByTestId("rise-percent-working"),
