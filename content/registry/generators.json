@@ -1104,6 +1104,27 @@
       ]
     },
     {
+      "name": "parallelogram-area",
+      "version": 1,
+      "relation": "parallelogram-area",
+      "parameters": {
+        "base": {
+          "quantity": "base",
+          "min": 2,
+          "max": 12
+        },
+        "height": {
+          "quantity": "height",
+          "min": 2,
+          "max": 10
+        }
+      },
+      "produces": [
+        "a",
+        "b"
+      ]
+    },
+    {
       "name": "unit-rate",
       "version": 1,
       "relation": "unit-rate",

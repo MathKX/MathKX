@@ -858,6 +858,21 @@
       ]
     },
     {
+      "name": "parallelogram-area-answer",
+      "version": 1,
+      "form": "parallelogram-area",
+      "artifact": {
+        "type": "integer",
+        "min": -1000000,
+        "max": 1000000
+      },
+      "emits": [
+        "para.half",
+        "para.sum",
+        "para.generic"
+      ]
+    },
+    {
       "name": "unit-rate-answer",
       "version": 1,
       "form": "unit-rate",

@@ -972,6 +972,18 @@
       "validator": "triangle-area-answer"
     },
     {
+      "code": "para.half",
+      "validator": "parallelogram-area-answer"
+    },
+    {
+      "code": "para.sum",
+      "validator": "parallelogram-area-answer"
+    },
+    {
+      "code": "para.generic",
+      "validator": "parallelogram-area-answer"
+    },
+    {
       "code": "rate.unit",
       "validator": "unit-rate-answer"
     },

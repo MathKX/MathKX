@@ -165,6 +165,16 @@ public sealed class SignedGenerator : IGenerator
         select new Operands(g, h));
 
     /// <summary>
+    /// The area of a parallelogram (specs/049): <c>parallelogram-area@1</c>, with the parameters <c>base</c> (<c>a</c>) and
+    /// <c>height</c> (<c>b</c>), enumerated in that order, keeping only an even product.
+    /// </summary>
+    public static SignedGenerator ParallelogramArea() => new(QuestionForms.ParallelogramArea, [("base", Explanations.ParallelogramArea.MaxBase), ("height", Explanations.ParallelogramArea.MaxHeight)], given =>
+        from g in Range(given.Parameters["base"])
+        from h in Range(given.Parameters["height"])
+        where Explanations.ParallelogramArea.Supports(g, h)
+        select new Operands(g, h));
+
+    /// <summary>
     /// The height of a box from its volume (specs/042): <c>box-height@1</c>, with the parameters <c>length</c> and
     /// <c>width</c>, the bottom (<c>b</c> and <c>c</c>), and <c>height</c>, the answer, enumerated in that order; <c>a</c>
     /// is the volume. The length is never less than the width, so a box with its bottom turned is asked once.

@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../schemas/self-check.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "geometry.parallelogram-area.check",
+  "version": 1,
+  "skill": "geometry.parallelogram-area",
+  "title": {
+    "nb": "Arealet av et parallellogram",
+    "en": "The area of a parallelogram"
+  },
+  "scope": {
+    "nb": "Finn arealet av et parallellogram når du kjenner grunnlinjen og høyden. Svaret er i cm².",
+    "en": "Find the area of a parallelogram when you know its base and height. The answer is in cm²."
+  },
+  "questions": [
+    {
+      "definition": "geometry.parallelogram-area.parallelogram-small",
+      "version": 1,
+      "seed": "10"
+    },
+    {
+      "definition": "geometry.parallelogram-area.parallelogram-medium",
+      "version": 1,
+      "seed": "78"
+    },
+    {
+      "definition": "geometry.parallelogram-area.parallelogram-large",
+      "version": 1,
+      "seed": "8"
+    },
+    {
+      "definition": "geometry.parallelogram-area.parallelogram-large",
+      "version": 1,
+      "seed": "37"
+    }
+  ]
+}

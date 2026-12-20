@@ -56,6 +56,7 @@ Specifications follow the backlog order recorded in the decision log (feature ve
 | [046-whole-from-percent](046-whole-from-percent/spec.md) | Owner, 2026-12-20 | The whole from a part and its percent: the percent as a fraction in lowest terms, one part, then all the parts, with one skill, one lesson, three exercise families, and one self-check |
 | [047-cut-percent](047-cut-percent/spec.md) | Owner, 2026-12-20 | The percentage a price is cut by: the cut in kroner as a fraction of the old price in lowest terms, then in hundredths, with one skill, one lesson, three exercise families, and one self-check |
 | [048-rise-percent](048-rise-percent/spec.md) | Owner, 2026-12-20 | The percentage a price is raised by: the rise in kroner as a fraction of the old price in lowest terms, then in hundredths, with one skill, one lesson, three exercise families, and one self-check |
+| [049-parallelogram-area](049-parallelogram-area/spec.md) | Owner, 2026-12-20 | The area of a parallelogram: the triangle the height cuts off moved to make a rectangle, base times height, with one skill, one lesson, three exercise families, and one self-check |
 
 ## Working on a checked-in specification
 

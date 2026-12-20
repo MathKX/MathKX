@@ -398,6 +398,8 @@ public static class ContentLoader
                 "a fixed question on going through one needs a number a from 2 to 10, a price b that a divides into 1 to 50 kr each, and a number c from 2 to 12 other than a",
             QuestionForms.TriangleArea when !(a is int g && b is int h && TriangleArea.Supports(g, h)) =>
                 "a fixed question on a triangle's area needs a base a from 2 to 12 cm and a height b from 2 to 10 cm whose product is even",
+            QuestionForms.ParallelogramArea when !(a is int g && b is int h && ParallelogramArea.Supports(g, h)) =>
+                "a fixed question on a parallelogram's area needs a base a from 2 to 12 cm and a height b from 2 to 10 cm",
             QuestionForms.CuboidSurface when !(a is int s && b is int t && c is int u && CuboidSurface.Supports(s, t, u)) =>
                 "a fixed question on a box's surface area needs a length a, a width b, and a height c from 1 to 10 cm, more than one cube in all",
             QuestionForms.Mean when !(a is int s && b is int t && c is int u && Mean.Supports(s, t, u)) =>

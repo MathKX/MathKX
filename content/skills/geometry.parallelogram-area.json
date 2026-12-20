@@ -1,0 +1,38 @@
+{
+  "$schema": "../../schemas/skill.schema.json",
+  "schemaVersion": "0.1",
+  "id": "geometry.parallelogram-area",
+  "name": {
+    "nb": "Arealet av et parallellogram",
+    "en": "The area of a parallelogram"
+  },
+  "prerequisites": [
+    "geometry.area"
+  ],
+  "ladder": [
+    {
+      "definition": "geometry.parallelogram-area.parallelogram-small",
+      "version": 1,
+      "description": {
+        "nb": "Parallellogrammer med grunnlinje og høyde opp til 6 cm.",
+        "en": "Parallelograms with a base and height up to 6 cm."
+      }
+    },
+    {
+      "definition": "geometry.parallelogram-area.parallelogram-medium",
+      "version": 1,
+      "description": {
+        "nb": "Parallellogrammer med grunnlinje og høyde opp til 10 cm.",
+        "en": "Parallelograms with a base and height up to 10 cm."
+      }
+    },
+    {
+      "definition": "geometry.parallelogram-area.parallelogram-large",
+      "version": 1,
+      "description": {
+        "nb": "Parallellogrammer med grunnlinje fra 6 til 12 cm og høyde fra 4 til 10 cm.",
+        "en": "Parallelograms with a base from 6 to 12 cm and a height from 4 to 10 cm."
+      }
+    }
+  ]
+}

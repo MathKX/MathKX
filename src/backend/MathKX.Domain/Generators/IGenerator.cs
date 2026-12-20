@@ -89,6 +89,7 @@ public sealed class GeneratorRegistry
         registry.Register(SignedGenerator.CuboidVolume());
         registry.Register(SignedGenerator.CuboidSurface());
         registry.Register(SignedGenerator.TriangleArea());
+        registry.Register(SignedGenerator.ParallelogramArea());
         registry.Register(SignedGenerator.UnitRate());
         registry.Register(SignedGenerator.RatioShare());
         registry.Register(SignedGenerator.Discount());
