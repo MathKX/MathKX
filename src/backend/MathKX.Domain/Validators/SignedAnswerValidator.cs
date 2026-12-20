@@ -141,6 +141,13 @@ public sealed class SignedAnswerValidator : IAnswerValidator
     public static SignedAnswerValidator Markup() => new(QuestionForms.Markup, "markup", q => Explanations.Markup.Supports(q.A, q.B) ? Explanations.Markup.Answer(q.A, q.B) : null, (q, v, _) =>
         Explanations.Markup.Slip(q.A, q.B, v), Kroner);
 
+    /// <summary>The ways to write percent after a percentage (specs/045), longest first.</summary>
+    public static readonly IReadOnlyList<string> Percent = ["prosent", "percent", "%"];
+
+    /// <summary>Finding the percent (specs/045): <c>find-percent-answer@1</c>, with the codes <c>portion.count</c>, <c>portion.other</c>, <c>portion.flipped</c>, and <c>portion.generic</c>.</summary>
+    public static SignedAnswerValidator FindPercent() => new(QuestionForms.FindPercent, "portion", q => Explanations.FindPercent.Supports(q.A, q.B) ? Explanations.FindPercent.Answer(q.A, q.B) : null, (q, v, _) =>
+        Explanations.FindPercent.Slip(q.A, q.B, v), Percent);
+
     /// <summary>A side from the perimeter (specs/040): <c>perimeter-side-answer@1</c>, with the codes <c>side.oneSide</c>, <c>side.notHalved</c>, <c>side.half</c>, <c>side.given</c>, and <c>side.generic</c>.</summary>
     public static SignedAnswerValidator PerimeterSide() => new(QuestionForms.PerimeterSide, "side", q => Explanations.PerimeterSide.Supports(q.A, q.B) ? Explanations.PerimeterSide.Answer(q.A, q.B) : null, (q, v, _) =>
         Explanations.PerimeterSide.Slip(q.A, q.B, v), ShapeAnswerValidator.Centimetres);

@@ -435,6 +435,11 @@
   .mkx-markup__rise { fill: var(--ds-color-ochre-surface-tinted, #fbefd5); stroke: var(--ds-color-neutral-text-default, #222); stroke-width: 1.5; stroke-dasharray: 5 3; }
   .mkx-markup__split { stroke: var(--ds-color-neutral-text-default, #222); stroke-width: 3; }
   .mkx-markup__bracket { fill: none; stroke: var(--ds-color-neutral-text-default, #222); stroke-width: 1.5; }
+  /* specs/045: the strip for finding the percent, the part coloured from the left and the equal parts cut across it. */
+  .mkx-find-percent { max-width: 24rem; }
+  .mkx-find-percent__rest { fill: var(--ds-color-neutral-surface-default, #fff); stroke: var(--ds-color-neutral-text-default, #222); stroke-width: 1.5; }
+  .mkx-find-percent__part { fill: var(--ds-color-accent-surface-active, #c9dcf5); stroke: var(--ds-color-accent-text-default, #1a4f8f); stroke-width: 1.5; }
+  .mkx-find-percent__cut { stroke: var(--ds-color-neutral-text-default, #222); stroke-width: 1.5; }
   /* specs/038: the strip of equal parts, Ada's tinted, Ben's plain. */
   .mkx-ratio { max-width: 34rem; }
   .mkx-ratio__part { fill: var(--ds-color-neutral-surface-default, #fff); stroke: var(--ds-color-neutral-text-default, #222); stroke-width: 1.5; }
@@ -481,6 +486,9 @@
     .mkx-markup__old { fill: Highlight; stroke: CanvasText; }
     .mkx-markup__rise { fill: Canvas; stroke: CanvasText; }
     .mkx-markup__split, .mkx-markup__bracket { stroke: CanvasText; }
+    .mkx-find-percent__rest { fill: Canvas; stroke: CanvasText; }
+    .mkx-find-percent__part { fill: Highlight; stroke: CanvasText; }
+    .mkx-find-percent__cut { stroke: CanvasText; }
     .mkx-side__shape { fill: Canvas; stroke: CanvasText; }
     .mkx-side__half { stroke: Highlight; }
     .mkx-width__shape { stroke: CanvasText; }

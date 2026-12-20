@@ -239,6 +239,11 @@ public static class StepModels
         "explain.markup.start",
         "explain.markup.rise",
         "explain.markup.solved",
+        "explain.findPercent.start",
+        "explain.findPercent.simplify",
+        "explain.findPercent.parts",
+        "explain.findPercent.solved",
+        "explain.findPercent.solvedOne",
         "explain.side.start",
         "explain.side.half",
         "explain.side.solved",
@@ -365,6 +370,7 @@ public static class StepModels
             ("perimeter-side-figure", _) when form == QuestionForms.PerimeterSide && PerimeterSide.Supports(a, b) => PerimeterSideFigure(a, b),
             ("discount-bar", _) when form == QuestionForms.Discount && Discount.Supports(a, b) => DiscountBar(a, b),
             ("markup-bar", _) when form == QuestionForms.Markup && Markup.Supports(a, b) => MarkupBar(a, b),
+            ("find-percent-bar", _) when form == QuestionForms.FindPercent && FindPercent.Supports(a, b) => FindPercentBar(a, b),
             ("ratio-bar", _) when form == QuestionForms.RatioShare && c is int whole && RatioShare.Supports(a, b, whole) => RatioBar(a, b, whole),
             ("rate-table", _) when form == QuestionForms.UnitRate && c is int asked && UnitRate.Supports(a, b, asked) => RateTable(a, b, asked),
             ("triangle-half", _) when form == QuestionForms.TriangleArea && TriangleArea.Supports(a, b) => TriangleHalf(a, b),
@@ -597,6 +603,32 @@ public static class StepModels
     /// part the percent adds, <c>percent</c>, at its end; then that part in kroner, <c>rise</c>; then, on the last step
     /// only, the new price, <c>x</c>. The app draws the bar from these and computes nothing.
     /// </summary>
+    /// <summary>
+    /// Finding the percent (specs/045 FR-003): a bar for the whole, <c>whole</c>, which is 100 %, with the part,
+    /// <c>part</c>, coloured; then the same bar cut into <c>bottom</c> equal parts, <c>top</c> of them coloured, the
+    /// fraction in lowest terms; then, on the last step only, the percent each part is, <c>each</c>, and the answer,
+    /// <c>x</c>. The app draws the bar from these and computes nothing.
+    /// </summary>
+    private static List<Raw> FindPercentBar(int a, int b)
+    {
+        var (p, q) = (FindPercent.Top(a, b), FindPercent.Bottom(a, b));
+        var each = FindPercent.Each(a, b);
+        var x = FindPercent.Answer(a, b);
+        var bar = new[] { ("part", (object)a), ("whole", b) };
+        var cut = p == a
+            ? new StepText("explain.findPercent.parts", V(("a", a), ("b", b)))
+            : new StepText("explain.findPercent.simplify", V(("a", a), ("b", b), ("p", p), ("q", q)));
+        return
+        [
+            new(false, V(bar), new StepText("explain.findPercent.start", V(("a", a), ("b", b)))),
+            new(false, V([.. bar, ("top", p), ("bottom", q)]), cut),
+            new(true, V([.. bar, ("top", p), ("bottom", q), ("each", each), ("x", x)]), p == 1
+                ? new StepText("explain.findPercent.solvedOne", V(("q", q), ("x", x)))
+                : new StepText("explain.findPercent.solved", V(("p", p), ("q", q), ("e", each), ("x", x)))),
+        ];
+    }
+
+
     private static List<Raw> MarkupBar(int a, int b)
     {
         var rise = Markup.Rise(a, b);

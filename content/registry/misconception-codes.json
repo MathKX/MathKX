@@ -1036,6 +1036,22 @@
       "validator": "markup-answer"
     },
     {
+      "code": "portion.count",
+      "validator": "find-percent-answer"
+    },
+    {
+      "code": "portion.other",
+      "validator": "find-percent-answer"
+    },
+    {
+      "code": "portion.flipped",
+      "validator": "find-percent-answer"
+    },
+    {
+      "code": "portion.generic",
+      "validator": "find-percent-answer"
+    },
+    {
       "code": "side.oneSide",
       "validator": "perimeter-side-answer"
     },

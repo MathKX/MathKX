@@ -154,6 +154,39 @@ public static partial class LessonDisclosure
                 : DisclosureDecision.No;
         }
 
+        if (instance.Form == QuestionForms.FindPercent && FindPercent.Supports(instance.A, instance.B))
+        {
+            // specs/045 FR-005: a visual of the same question; the fraction, as given or in lowest terms, written with its
+            // percentage, as 15/60 = 25 % or 1/4 = 25/100, or found through equal parts of 100, as 100 : 4 = 25 and
+            // 1 · 25 = 25; or the whole calculation with its result, as 15 · 100 : 60 = 25.
+            var sameQuestion = facts.Visuals.Any(v => v.Type == QuestionForms.FindPercent
+                && v.Attributes.TryGetValue("a", out var va) && va == instance.A
+                && v.Attributes.TryGetValue("b", out var vb) && vb == instance.B);
+            if (sameQuestion)
+            {
+                return new DisclosureDecision(true, DisclosureSource.Visual);
+            }
+
+            var (cyclists, pupils) = (instance.A, instance.B);
+            foreach (var decision in new[] { ForPercentage(facts, cyclists, pupils), ForPercentage(facts, FindPercent.Top(cyclists, pupils), FindPercent.Bottom(cyclists, pupils)) })
+            {
+                if (decision.Discloses)
+                {
+                    return decision;
+                }
+            }
+
+            string[] hundredfold =
+            [
+                Text($"{cyclists}·100÷{pupils}"), Text($"{cyclists}·100/{pupils}"), Text($"100·{cyclists}÷{pupils}"), Text($"100·{cyclists}/{pupils}"),
+                Text($"{cyclists}÷{pupils}·100"), Text($"{cyclists}/{pupils}·100"),
+                Text($"\\frac{{{cyclists}·100}}{{{pupils}}}"), Text($"\\frac{{100·{cyclists}}}{{{pupils}}}"),
+            ];
+            return Written(facts, hundredfold, FindPercent.Answer(cyclists, pupils))
+                ? new DisclosureDecision(true, DisclosureSource.Expression)
+                : DisclosureDecision.No;
+        }
+
         if (instance.Form == QuestionForms.Markup && Markup.Supports(instance.A, instance.B))
         {
             // specs/044 FR-005: a visual of the same question; or the rise and then the new price, each written with its
@@ -711,7 +744,7 @@ public static partial class LessonDisclosure
     private static DisclosureDecision ForPercentage(LessonFacts facts, int a, int b)
     {
         var (given, percentage) = (Text($"{a}/{b}"), (long)a * PercentParts.Whole / b);
-        string[] sought = [Text($"{percentage}%"), Text($"{percentage}/100")];
+        string[] sought = [Text($"{percentage}%"), Text($"{percentage}\\%"), Text($"{percentage}/100")];
         if (facts.Expressions.Any(e => e.Normalized.Split('=') is var parts && parts.Contains(given, StringComparer.Ordinal) && parts.Intersect(sought, StringComparer.Ordinal).Any())
             || Partitioned(facts, a, b, PercentParts.Whole))
         {
@@ -899,7 +932,7 @@ public static partial class LessonDisclosure
     /// <summary>One of the calculations and then its result, perhaps with steps between. The result may have a percent sign, and so may the numbers of a calculation given without one.</summary>
     private static bool Written(LessonFacts facts, string[] calculations, long result) => facts.Expressions.Any(e =>
     {
-        static string Bare(string part) => part.Replace("%", string.Empty, StringComparison.Ordinal);
+        static string Bare(string part) => part.Replace("\\%", string.Empty, StringComparison.Ordinal).Replace("%", string.Empty, StringComparison.Ordinal);
         // The result may stand on either side of the calculation: 56 = 7·8 answers 7·8 as much as 7·8 = 56 does (PR 101
         // review). A calculation alone, with no result in the same equality, still reveals nothing.
         var parts = e.Normalized.Split('=');

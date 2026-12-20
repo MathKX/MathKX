@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text.RegularExpressions;
 using Markdig;
 using Markdig.Extensions.Mathematics;
+using Markdig.Syntax.Inlines;
 using Markdig.Syntax;
 using MathKX.Domain.Lessons;
 
@@ -30,7 +31,9 @@ public static class LessonFactsReader
             switch (node)
             {
                 case MathInline inline:
-                    expressions.Add(new LessonExpression(inline.Content.ToString()));
+                    // A percent sign written just after the mathematics, as $\frac{15}{60} = 25$ %, belongs to it (PR 127 review).
+                    var percentAfter = inline.NextSibling is LiteralInline after && after.Content.ToString().TrimStart(' ', '\u00a0').StartsWith('%');
+                    expressions.Add(new LessonExpression(inline.Content.ToString() + (percentAfter ? "%" : string.Empty)));
                     break;
                 case MathBlock block:
                     expressions.Add(new LessonExpression(block.Lines.ToString()));

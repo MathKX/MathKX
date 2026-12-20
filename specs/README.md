@@ -52,6 +52,7 @@ Specifications follow the backlog order recorded in the decision log (feature ve
 | [042-box-height](042-box-height/spec.md) | Owner, 2026-12-19 | A box's height from its volume: the bottom layer, then the layers, with one skill, one lesson, three exercise families, and one self-check |
 | [043-mean-missing](043-mean-missing/spec.md) | Owner, 2026-12-19 | The missing number from the mean: the sum of all three, less the two given, with one skill, one lesson, three exercise families, and one self-check |
 | [044-markup](044-markup/spec.md) | Owner, 2026-12-19 | A price raised by a percent: the rise in kroner, then the new price, with one skill, one lesson, three exercise families, and one self-check |
+| [045-find-the-percent](045-find-the-percent/spec.md) | Owner, 2026-12-20 | Finding the percentage: a part of a whole as a fraction in lowest terms, then in hundredths, with one skill, one lesson, three exercise families, and one self-check |
 
 ## Working on a checked-in specification
 

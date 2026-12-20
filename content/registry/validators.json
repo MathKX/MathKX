@@ -922,6 +922,22 @@
       ]
     },
     {
+      "name": "find-percent-answer",
+      "version": 1,
+      "form": "find-percent",
+      "artifact": {
+        "type": "integer",
+        "min": -1000000,
+        "max": 1000000
+      },
+      "emits": [
+        "portion.count",
+        "portion.other",
+        "portion.flipped",
+        "portion.generic"
+      ]
+    },
+    {
       "name": "perimeter-side-answer",
       "version": 1,
       "form": "perimeter-side",

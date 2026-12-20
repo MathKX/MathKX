@@ -1,0 +1,39 @@
+{
+  "$schema": "../../../schemas/lesson.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "find-the-percent",
+  "version": 1,
+  "status": "draft",
+  "skills": [
+    "numbers.find-the-percent"
+  ],
+  "prerequisites": [
+    "numbers.percent",
+    "numbers.division"
+  ],
+  "relatedLessons": [
+    "percent",
+    "percent-of-a-number"
+  ],
+  "practice": [
+    {
+      "definition": "numbers.find-the-percent.find-percent-small",
+      "version": 1
+    },
+    {
+      "definition": "numbers.find-the-percent.find-percent-medium",
+      "version": 1
+    },
+    {
+      "definition": "numbers.find-the-percent.find-percent-large",
+      "version": 1
+    }
+  ],
+  "visuals": [
+    "find-percent"
+  ],
+  "translations": {
+    "nb": "nb.md",
+    "en": "en.md"
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../schemas/self-check.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.find-the-percent.check",
+  "version": 1,
+  "skill": "numbers.find-the-percent",
+  "title": {
+    "nb": "Finn prosenten",
+    "en": "Find the percentage"
+  },
+  "scope": {
+    "nb": "Finn hvor mange prosent en del er av det hele.",
+    "en": "Find what percentage a part is of the whole."
+  },
+  "questions": [
+    {
+      "definition": "numbers.find-the-percent.find-percent-small",
+      "version": 1,
+      "seed": "26"
+    },
+    {
+      "definition": "numbers.find-the-percent.find-percent-medium",
+      "version": 1,
+      "seed": "655"
+    },
+    {
+      "definition": "numbers.find-the-percent.find-percent-large",
+      "version": 1,
+      "seed": "647"
+    },
+    {
+      "definition": "numbers.find-the-percent.find-percent-large",
+      "version": 1,
+      "seed": "634"
+    }
+  ]
+}

@@ -1309,6 +1309,25 @@
       "form": "markup"
     },
     {
+      "type": "find-percent",
+      "attributes": {
+        "a": {
+          "type": "integer",
+          "min": 2,
+          "max": 399,
+          "required": true
+        },
+        "b": {
+          "type": "integer",
+          "min": 3,
+          "max": 400,
+          "required": true
+        }
+      },
+      "representation": "find-percent-bar",
+      "form": "find-percent"
+    },
+    {
       "type": "perimeter-side",
       "attributes": {
         "a": {
