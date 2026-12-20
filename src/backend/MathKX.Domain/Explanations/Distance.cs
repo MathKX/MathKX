@@ -11,7 +11,7 @@ public static class Distance
 {
     public const int MinSpeed = 20;
     public const int MaxSpeed = 120;
-    public const int MaxHours = 8;
+    public const int MaxHours = 6;
 
     public static bool Supports(int a, int b) =>
         a is >= MinSpeed and <= MaxSpeed && a % 5 == 0 && b is >= 2 and <= MaxHours;

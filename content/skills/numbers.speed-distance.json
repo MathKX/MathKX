@@ -30,8 +30,8 @@
       "definition": "numbers.speed-distance.distance-large",
       "version": 1,
       "description": {
-        "nb": "Farter fra 50 til 120 km/t i 3 til 8 timer.",
-        "en": "Speeds from 50 to 120 km/h for 3 to 8 hours."
+        "nb": "Farter fra 50 til 120 km/t i 3 til 6 timer.",
+        "en": "Speeds from 50 to 120 km/h for 3 to 6 hours."
       }
     }
   ]

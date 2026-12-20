@@ -224,7 +224,7 @@ curl -fsS "http://127.0.0.1:$port/api/visuals/substitution?a=3&b=2&c=4" | grep -
 
 # specs/052: and the lesson on speed and distance.
 curl -fsS "http://127.0.0.1:$port/api/lessons/distance" | grep -q '"id":"distance"' || { echo "the distance lesson did not resolve"; exit 1; }
-curl -fsS "http://127.0.0.1:$port/api/instances/numbers.speed-distance.distance-large/1/23/answer" | grep -q '"value":770' || { echo "the distance answer did not resolve"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/instances/numbers.speed-distance.distance-large/1/116/answer" | grep -q '"value":440' || { echo "the distance answer did not resolve"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/visuals/distance?a=60&b=3" | grep -q '"x":180' || { echo "the distance working did not resolve"; exit 1; }
 
 # specs/040: and the lesson on a side from the perimeter.

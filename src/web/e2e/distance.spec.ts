@@ -106,11 +106,11 @@ const overlapping = (boxes: ({ x: number; y: number; width: number; height: numb
     boxes.slice(i + 1).some((q) => p && q && p.x < q.x + q.width + gap && q.x < p.x + p.width + gap && p.y < q.y + q.height && q.y < p.y + p.height),
   );
 
-// Whatever the draw, ask the most parts with the widest numbers, 120 km/h for 8 hours, seed 278 of the largest family,
-// and 50 km/h for 3 hours, seed 135: the instance and its steps both come from the service.
+// Whatever the draw, ask the most parts with the widest numbers, 120 km/h for 6 hours, seed 119 of the largest family,
+// and 50 km/h for 3 hours, seed 75: the instance and its steps both come from the service.
 for (const [seed, words, last] of [
-  ["278", "farten 120 km/t i 8 timer", "960 km"],
-  ["135", "farten 50 km/t i 3 timer", "150 km"],
+  ["119", "farten 120 km/t i 6 timer", "720 km"],
+  ["75", "farten 50 km/t i 3 timer", "150 km"],
 ] as const) {
   test(`4. the help's last step for seed ${seed} fits a phone, its labels apart`, async ({
     page,

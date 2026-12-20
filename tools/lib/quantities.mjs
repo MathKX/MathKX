@@ -1450,10 +1450,10 @@ RELATIONS["markup"] = {
 };
 
 /**
- * specs/052: the distance from a speed and a time. A speed in fives of km/h from 20 to 120 and a time of 2 to 8 whole
+ * specs/052: the distance from a speed and a time. A speed in fives of km/h from 20 to 120 and a time of 2 to 6 whole
  * hours; the distance is their product.
  */
-const DISTANCE = { minSpeed: 20, speed: 120, hours: 8 };
+const DISTANCE = { minSpeed: 20, speed: 120, hours: 6 };
 const distanceSupports = (a, b) => a >= DISTANCE.minSpeed && a <= DISTANCE.speed && a % 5 === 0 && b >= 2 && b <= DISTANCE.hours;
 RELATIONS["distance"] = {
   derive({ a, b }) {
@@ -1465,13 +1465,13 @@ RELATIONS["distance"] = {
     return false;
   },
   infeasible(box) {
-    return `no ${signedBounds(box, ["speed", "hours"])} give a speed in fives of km/h from 20 to 120 and a time of 2 to 8 whole hours`;
+    return `no ${signedBounds(box, ["speed", "hours"])} give a speed in fives of km/h from 20 to 120 and a time of 2 to 6 whole hours`;
   },
   unsolvable({ a, b }) {
     const missing = integers("a question on the distance from a speed and a time", { a, b });
     if (missing) return missing;
     if (distanceSupports(a, b)) return undefined;
-    return `a question on the distance from a speed and a time needs a speed a in fives of km/h from 20 to 120 and a time b of 2 to 8 whole hours, but a is ${a} and b is ${b}`;
+    return `a question on the distance from a speed and a time needs a speed a in fives of km/h from 20 to 120 and a time b of 2 to 6 whole hours, but a is ${a} and b is ${b}`;
   },
 };
 

@@ -46,7 +46,7 @@ public sealed class DistanceTests
     [Theory]
     [InlineData("numbers.speed-distance.distance-small", 27)]
     [InlineData("numbers.speed-distance.distance-medium", 75)]
-    [InlineData("numbers.speed-distance.distance-large", 90)]
+    [InlineData("numbers.speed-distance.distance-large", 60)]
     public void Each_family_has_its_pool(string id, int size)
     {
         Assert.Equal(size, QuestionPool.For(Catalog.Definitions[$"{id}@1"], GeneratorRegistry.Default()).Questions.Count);
@@ -64,7 +64,7 @@ public sealed class DistanceTests
     [InlineData(60, 3, 180)]
     [InlineData(45, 2, 90)]
     [InlineData(20, 2, 40)]
-    [InlineData(120, 8, 960)]
+    [InlineData(120, 6, 720)]
     public void The_distance_is_the_speed_times_the_hours(int a, int b, int x)
     {
         Assert.Equal(x, Distance.Answer(a, b));
@@ -77,8 +77,8 @@ public sealed class DistanceTests
     [InlineData(125, 3)] // faster than 120 km/h
     [InlineData(60, 1)] // one hour: the distance is the speed
     [InlineData(60, 0)]
-    [InlineData(60, 9)] // more than 8 hours
-    public void It_asks_only_fives_of_km_h_and_two_to_eight_hours(int a, int b)
+    [InlineData(60, 7)] // more than 6 hours: the parts would not keep their kilometres apart on a phone
+    public void It_asks_only_fives_of_km_h_and_two_to_six_hours(int a, int b)
     {
         Assert.False(Distance.Supports(a, b));
     }

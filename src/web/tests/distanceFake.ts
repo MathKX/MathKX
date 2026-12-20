@@ -12,7 +12,7 @@ import type {
 const DEFINITIONS: Record<string, [number, number]> = {
   "numbers.speed-distance.distance-small": [40, 3], // 120 km
   "numbers.speed-distance.distance-medium": [60, 4], // the speed divided by the hours is 15
-  "numbers.speed-distance.distance-large": [120, 8], // the longest road: 960 km
+  "numbers.speed-distance.distance-large": [120, 6], // the longest road: 720 km
 };
 
 export const isDistanceForm = (form: string | undefined) => form === "distance";

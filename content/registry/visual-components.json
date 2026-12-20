@@ -1389,7 +1389,7 @@
         "b": {
           "type": "integer",
           "min": 2,
-          "max": 8,
+          "max": 6,
           "required": true
         }
       },

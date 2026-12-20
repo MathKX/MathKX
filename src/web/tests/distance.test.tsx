@@ -29,7 +29,7 @@ afterEach(() => {
 
 const SMALL = "numbers.speed-distance.distance-small"; // 40 km/h for 3 hours
 const MEDIUM = "numbers.speed-distance.distance-medium"; // 60 km/h for 4 hours
-const LARGE = "numbers.speed-distance.distance-large"; // 120 km/h for 8 hours
+const LARGE = "numbers.speed-distance.distance-large"; // 120 km/h for 6 hours
 
 async function practise(definition: string, lang?: "en") {
   if (lang) window.localStorage.setItem("mathkx.language.v1", lang);
@@ -146,17 +146,17 @@ describe("practice", () => {
 
   it("writes the hours as h in English, on the longest road", async () => {
     const user = await practise(LARGE, "en");
-    expect((await answer(user, "128")).textContent).toContain(
+    expect((await answer(user, "126")).textContent).toContain(
       "That is the speed and the hours added.",
     );
     const steps = await helpSteps(user);
     expect(steps[0]?.road.speed).toBe("120 km/h");
-    expect(steps[0]?.road.hours.at(-1)).toBe("8 h");
+    expect(steps[0]?.road.hours.at(-1)).toBe("6 h");
     expect(steps[1]?.text).toContain(
-      "Each part is 120 km, so you multiply the speed by the number of hours: 120\u00a0·\u00a08.",
+      "Each part is 120 km, so you multiply the speed by the number of hours: 120\u00a0·\u00a06.",
     );
-    expect(steps[2]?.text).toContain("The distance is 120\u00a0·\u00a08 = 960\u00a0km.");
-    expect((await answer(user, "960")).dataset.status).toBe("correct");
+    expect(steps[2]?.text).toContain("The distance is 120\u00a0·\u00a06 = 720\u00a0km.");
+    expect((await answer(user, "720")).dataset.status).toBe("correct");
   });
 });
 
@@ -200,10 +200,10 @@ describe("the self-check", () => {
     await user.click(screen.getByTestId("check-save"));
     await waitFor(() =>
       expect(screen.getByTestId("prompt").textContent).toContain(
-        "farten 120 km/t i 8 timer",
+        "farten 120 km/t i 6 timer",
       ),
     );
-    await user.type(screen.getByTestId("answer"), "960");
+    await user.type(screen.getByTestId("answer"), "720");
     await user.click(screen.getByTestId("check-save"));
     const summary = await screen.findByTestId("check-summary");
     expect(summary.textContent).toContain(
@@ -216,7 +216,7 @@ describe("the self-check", () => {
         .map((e) => e.querySelector(".mkx-visually-hidden")?.textContent),
     ).toEqual([
       // The summary groups its questions, the one answered right first.
-      "En bil kjører med farten 120 kilometer i timen i 8 timer. Hvor langt kjører bilen?",
+      "En bil kjører med farten 120 kilometer i timen i 6 timer. Hvor langt kjører bilen?",
       "En bil kjører med farten 40 kilometer i timen i 3 timer. Hvor langt kjører bilen?",
     ]);
   });

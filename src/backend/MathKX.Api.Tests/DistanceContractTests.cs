@@ -9,7 +9,7 @@ public sealed class DistanceContractTests(GuestApiFactory factory) : IClassFixtu
 {
     private const string Small = "numbers.speed-distance.distance-small"; // seed 4 drives 40 km/h for 3 hours
     private const string Medium = "numbers.speed-distance.distance-medium"; // seed 188 drives 55 km/h for 4 hours
-    private const string Large = "numbers.speed-distance.distance-large"; // seed 46 drives 75 km/h for 6 hours; seed 23 110 km/h for 7
+    private const string Large = "numbers.speed-distance.distance-large"; // seed 56 drives 75 km/h for 6 hours; seed 116 110 km/h for 4
 
     private async Task<JsonElement> Get(string url)
     {
@@ -21,8 +21,8 @@ public sealed class DistanceContractTests(GuestApiFactory factory) : IClassFixtu
     [Theory]
     [InlineData(Small, "4", "distance(40, 3)", 40, 3, 120)]
     [InlineData(Medium, "188", "distance(55, 4)", 55, 4, 220)]
-    [InlineData(Large, "46", "distance(75, 6)", 75, 6, 450)]
-    [InlineData(Large, "23", "distance(110, 7)", 110, 7, 770)]
+    [InlineData(Large, "56", "distance(75, 6)", 75, 6, 450)]
+    [InlineData(Large, "116", "distance(110, 4)", 110, 4, 440)]
     public async Task An_instance_carries_the_question_and_its_answer_is_asked_for_separately(string definition, string seed, string prompt, int a, int b, int x)
     {
         var root = await Get($"/api/instances/{definition}/1/{seed}");
@@ -45,7 +45,7 @@ public sealed class DistanceContractTests(GuestApiFactory factory) : IClassFixtu
     public async Task A_wrong_answer_gets_its_code_and_only_a_correct_one_the_answer(string text, string status, string code)
     {
         using var client = factory.CreateClient();
-        var response = await client.PostAsJsonAsync("/api/validations", new { identity = new { definitionId = Large, version = 1, seed = "46" }, artifact = new { kind = "integer", originalText = text } });
+        var response = await client.PostAsJsonAsync("/api/validations", new { identity = new { definitionId = Large, version = 1, seed = "56" }, artifact = new { kind = "integer", originalText = text } });
         response.EnsureSuccessStatusCode();
         using var result = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
         Assert.Equal((status, code), (result.RootElement.GetProperty("status").GetString(), result.RootElement.GetProperty("code").GetString()));
@@ -55,15 +55,15 @@ public sealed class DistanceContractTests(GuestApiFactory factory) : IClassFixtu
     [Fact]
     public async Task The_help_cuts_the_road_into_hours_and_names_the_distance_last()
     {
-        var opening = await Get($"/api/instances/{Large}/1/46/steps/help/0");
+        var opening = await Get($"/api/instances/{Large}/1/56/steps/help/0");
         Assert.Equal(("distance-bar", 3, false), (opening.GetProperty("representation").GetString(), opening.GetProperty("count").GetInt32(), opening.GetProperty("reveals").GetBoolean()));
         var visual = opening.GetProperty("visual");
         Assert.Equal((75, 6), (visual.GetProperty("speed").GetInt32(), visual.GetProperty("hours").GetInt32()));
         Assert.False(visual.TryGetProperty("km", out _));
-        var each = await Get($"/api/instances/{Large}/1/46/steps/help/1");
+        var each = await Get($"/api/instances/{Large}/1/56/steps/help/1");
         Assert.Equal(75, each.GetProperty("visual").GetProperty("km").GetInt32());
         Assert.False(each.GetProperty("visual").TryGetProperty("x", out _));
-        var closing = await Get($"/api/instances/{Large}/1/46/steps/help/2");
+        var closing = await Get($"/api/instances/{Large}/1/56/steps/help/2");
         Assert.True(closing.GetProperty("reveals").GetBoolean());
         Assert.Equal(450, closing.GetProperty("visual").GetProperty("x").GetInt32());
     }

@@ -498,7 +498,7 @@
   .mkx-substitution__answer { font-weight: 600; }
   @media (max-width: 30rem) {
     .mkx-shape__length, .mkx-shape__areas text { font-size: 22px; }
-    .mkx-distance__km { font-size: 19px; }
+    .mkx-distance__km { font-size: 17px; }
     .mkx-distance__hour { font-size: 18px; }
   }
   @media (forced-colors: active) {

@@ -28,10 +28,10 @@ A learner finds how far a car goes when it drives at $a$ km/h for $b$ hours. A s
 
 ### Edge Cases
 
-- The speed $a$ is a whole number of fives of km/h from 20 to 120, and the time $b$ a whole number of hours from 2 to 8. The distance $a \cdot b$ is then larger than the speed, the hours, and every hour's mark, so no step before the last names it.
+- The speed $a$ is a whole number of fives of km/h from 20 to 120, and the time $b$ a whole number of hours from 2 to 6. The distance $a \cdot b$ is then larger than the speed, the hours, and every hour's mark, so no step before the last names it.
 - The codes are judged in order: correct, the two added, the speed, the speed divided by the hours. The last is only named when the hours share the speed in whole kilometres.
 - The answer is a whole number of kilometres, and may end in km or kilometres.
-- The road has up to 8 parts, so each part's kilometres are written on two lines, the number over "km", and the hours are written short, "3 t" / "3 h", to keep apart on a phone.
+- The road has up to 6 parts, so each part's kilometres, written on two lines, the number over "km", and the hours, written short, "3 t" / "3 h", keep apart on a phone. With 8 parts, 120 in bold did not fit a part on a phone (PR 135 CI), and a wider road drew its numbers too small.
 
 ## Requirements
 
@@ -40,7 +40,7 @@ A learner finds how far a car goes when it drives at $a$ km/h for $b$ hours. A s
 - **FR-003**: The representation `distance-bar` MUST draw a road of `hours` equal parts with the hours marked, from `speed` and `hours`; then each part's kilometres, `km`; then, on the last step only, the distance `x`. The road MUST be described in words. The service MUST supply every value; the learner app MUST only draw them.
 - **FR-004**: The visual component MUST be `distance`, with `a` and `b`, stepping through one question.
 - **FR-005**: A lesson MUST be taken to show the answer when it has a visual of the same speed and hours, or writes the distance with its result: the product either way round, with `\cdot`, `·`, `×`, or `\times`, or the speed added once for each hour.
-- **FR-006**: `numbers.speed-distance` MUST come after `numbers.multiplication` and have three rungs: speeds from 20 to 60 km/h for up to 4 hours, from 20 to 90 km/h for up to 6 hours, and from 50 to 120 km/h for 3 to 8 hours.
+- **FR-006**: `numbers.speed-distance` MUST come after `numbers.multiplication` and have three rungs: speeds from 20 to 60 km/h for up to 4 hours, from 20 to 90 km/h for up to 6 hours, and from 50 to 120 km/h for 3 to 6 hours.
 - **FR-007**: Every new learner-visible text MUST exist in both release languages.
 
 ## Success Criteria

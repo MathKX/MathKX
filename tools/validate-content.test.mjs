@@ -2708,7 +2708,7 @@ test("rejects questions on the distance from a speed and a time that are not suc
     ["distance-small", fixedAs({ a: 62, b: 3 }, 186), /a question on the distance from a speed and a time needs .* but a is 62 and b is 3/], // not fives of km/h
     ["distance-small", fixedAs({ a: 60, b: 1 }, 60), /but a is 60 and b is 1/], // one hour: the answer is the speed
     ["distance-small", fixedAs({ a: 15, b: 3 }, 45), /but a is 15 and b is 3/], // slower than 20 km/h
-    ["distance-small", fixedAs({ a: 60, b: 9 }, 540), /but a is 60 and b is 9/], // more than 8 hours
+    ["distance-small", fixedAs({ a: 60, b: 7 }, 420), /but a is 60 and b is 7/], // more than 6 hours
     ["distance-small", withParameters({ speed: { min: 21, max: 24 }, hours: { min: 2, max: 4 } }), /no .* give a speed in fives of km\/h/],
   ];
   for (const [file, mutate, pattern] of cases) {
