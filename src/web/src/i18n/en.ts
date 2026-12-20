@@ -1473,7 +1473,7 @@ export const en = {
     risePercentNow: "Now: {b} kr",
     risePercentUnknown: "Rise: ?",
     risePercentRise: "Rise: {d} kr",
-    risePercentRiseSolved: "Rise: {d} kr = {x}%",
+    risePercentShare: "{x}%",
     sidePerimeterLabel: "Perimeter {a} cm",
     sideSketch: "A sketch of a rectangle with a perimeter of {a} cm. Two opposite sides are {b} cm, and the other two are unknown.",
     sideSketchSolved: "A sketch of a rectangle with a perimeter of {a} cm. Two opposite sides are {b} cm.",

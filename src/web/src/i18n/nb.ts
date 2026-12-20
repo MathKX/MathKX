@@ -1474,7 +1474,7 @@ export const nb = {
     risePercentNow: "Nå: {b} kr",
     risePercentUnknown: "Økning: ?",
     risePercentRise: "Økning: {d} kr",
-    risePercentRiseSolved: "Økning: {d} kr = {x}\u00a0%",
+    risePercentShare: "{x}\u00a0%",
     sidePerimeterLabel: "Omkrets {a} cm",
     sideSketch: "En skisse av et rektangel med omkrets {a} cm. To motsatte sider er {b} cm, og de to andre er ukjente.",
     sideSketchSolved: "En skisse av et rektangel med omkrets {a} cm. To motsatte sider er {b} cm.",

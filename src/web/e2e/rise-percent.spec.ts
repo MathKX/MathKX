@@ -82,7 +82,10 @@ test("2. help finds the rise, cuts the old price into equal parts, and gives the
   }
   await expect(panel.getByTestId("help-revealed")).toBeVisible();
   await expect(panel.getByTestId("rise-percent-rise")).toHaveText(
-    `Økning: ${d} kr = ${x}\u00a0%`,
+    `Økning: ${d} kr`,
+  );
+  await expect(panel.getByTestId("rise-percent-share")).toHaveText(
+    `${x}\u00a0%`,
   );
 });
 
@@ -107,10 +110,10 @@ test("3. the self-check can be answered from what is on the screen", async ({
 // Whatever the draw, ask the most parts with the widest labels, and the narrowest rises: 500 kr to 980 kr, 500 kr to
 // 520 kr, and 800 kr to 840 kr, seeds 70, 206, and 141 of the largest family. The instance and its steps both come from
 // the service.
-for (const [seed, words, rise, lines] of [
-  ["70", "En sykkel kostet 500 kr. Nå koster den 980 kr.", "Økning: 480 kr = 96\u00a0%", 47],
-  ["206", "En sykkel kostet 500 kr. Nå koster den 520 kr.", "Økning: 20 kr = 4\u00a0%", 24],
-  ["141", "En sykkel kostet 800 kr. Nå koster den 840 kr.", "Økning: 40 kr = 5\u00a0%", 19],
+for (const [seed, words, rise, share, lines] of [
+  ["70", "En sykkel kostet 500 kr. Nå koster den 980 kr.", "Økning: 480 kr", "96\u00a0%", 47],
+  ["206", "En sykkel kostet 500 kr. Nå koster den 520 kr.", "Økning: 20 kr", "4\u00a0%", 24],
+  ["141", "En sykkel kostet 800 kr. Nå koster den 840 kr.", "Økning: 40 kr", "5\u00a0%", 19],
 ] as const) {
   test(`4. the help's last step for seed ${seed} fits a phone without sideways scrolling`, async ({
     page,
@@ -138,10 +141,11 @@ for (const [seed, words, rise, lines] of [
       );
     }
     await expect(panel.getByTestId("rise-percent-rise")).toHaveText(rise);
+    await expect(panel.getByTestId("rise-percent-share")).toHaveText(share);
     await expect(panel.getByTestId("rise-percent-line")).toHaveCount(lines);
     // Every label stays inside the strip's own figure, not only inside the page.
     const figure = await panel.getByTestId("rise-percent-strip").boundingBox();
-    for (const label of [panel.getByTestId("rise-percent-old"), panel.getByTestId("rise-percent-now"), panel.getByTestId("rise-percent-rise")]) {
+    for (const label of [panel.getByTestId("rise-percent-old"), panel.getByTestId("rise-percent-now"), panel.getByTestId("rise-percent-rise"), panel.getByTestId("rise-percent-share")]) {
       const box = await label.boundingBox();
       expect(box!.x).toBeGreaterThanOrEqual(figure!.x);
       expect(box!.x + box!.width).toBeLessThanOrEqual(figure!.x + figure!.width);
@@ -167,8 +171,9 @@ test("5. the lesson's strip fits a phone without sideways scrolling", async ({
   const next = page.getByTestId("step-visual-next");
   while (await next.isEnabled()) await next.click();
   await expect(page.getByTestId("rise-percent-rise")).toHaveText(
-    "Økning: 100 kr = 25\u00a0%",
+    "Økning: 100 kr",
   );
+  await expect(page.getByTestId("rise-percent-share")).toHaveText("25\u00a0%");
   expect(await noSidewaysScrolling(page)).toBeLessThanOrEqual(0);
   expect(
     await page.evaluate(() =>

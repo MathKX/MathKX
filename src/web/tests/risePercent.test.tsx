@@ -54,6 +54,7 @@ async function answer(user: ReturnType<typeof userEvent.setup>, text: string) {
 
 const strip = (root: HTMLElement) => ({
   rise: within(root).getByTestId("rise-percent-rise").textContent,
+  share: within(root).queryByTestId("rise-percent-share")?.textContent ?? null,
   lines: within(root).queryAllByTestId("rise-percent-line").length,
   working: within(root).queryByTestId("rise-percent-working")?.textContent ?? null,
 });
@@ -113,10 +114,11 @@ describe("practice", () => {
     );
     const steps = await helpSteps(user);
     expect(steps.map((s) => s.strip)).toEqual([
-      { rise: "Økning: ?", lines: 0, working: null },
-      { rise: "Økning: 120 kr", lines: 5, working: "280 − 160 = 120120/160 = 3/4" },
+      { rise: "Økning: ?", share: null, lines: 0, working: null },
+      { rise: "Økning: 120 kr", share: null, lines: 5, working: "280 − 160 = 120120/160 = 3/4" },
       {
-        rise: "Økning: 120 kr = 75\u00a0%",
+        rise: "Økning: 120 kr",
+        share: "75\u00a0%",
         lines: 5,
         working: "280 − 160 = 120120/160 = 3/4100\u00a0% : 4 = 25\u00a0%3 · 25\u00a0% = 75\u00a0%",
       },
@@ -164,7 +166,8 @@ describe("practice", () => {
     );
     const steps = await helpSteps(user);
     expect(steps[2]?.text).toContain("Each part is 100% ÷ 5 = 20%.");
-    expect(steps[2]?.strip.rise).toBe("Rise: 100 kr = 40%");
+    expect(steps[2]?.strip.rise).toBe("Rise: 100 kr");
+    expect(steps[2]?.strip.share).toBe("40%");
     expect((await answer(user, "40 percent")).dataset.status).toBe("correct");
   });
 });
