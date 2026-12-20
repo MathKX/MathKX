@@ -6,13 +6,15 @@
 // address names a check question (`checkQuestion`) is about that supported check question instead, while it is on
 // screen in its run, with the same rules and the way back to that run (specs/006 research R10).
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Button, Heading, Paragraph } from "@digdir/designsystemet-react";
+import { Button, Paragraph } from "@digdir/designsystemet-react";
 import type { InstanceDto, LessonDetail, PracticeApi, SkillDto } from "../api/types";
 import { practiceApi } from "../api/client";
 import { translate, type Lang } from "../i18n";
 import type { QuestionForm } from "../api/types";
 import { formOf, isPicture, writtenQuestion } from "../components/math/MathExpr";
 import { useRouter } from "../router";
+import { PageHeading } from "../components/PageHeading";
+import { usePageTitle } from "../documentTitle";
 import { useStore } from "../state/store";
 import { currentQuestion, hasCorrect, identityOf, sameQuestion } from "../state/observations";
 import { checkDetourOf } from "../state/checks";
@@ -343,6 +345,10 @@ export function LessonPage({ id, api = practiceApi }: { id: string; api?: Practi
   );
   const components: LessonComponents = useMemo(() => ({ visual, practice: practiceEntry }), [visual, practiceEntry]);
 
+  usePageTitle(lesson ? lesson.titles[lang] : null);
+  // A link to a section (/lessons/x#why) lands on that section (LessonView), so the heading leaves the focus alone then.
+  const [toSection] = useState(() => typeof window !== "undefined" && window.location.hash.length > 1);
+
   if (failed) return <Paragraph>{translate(lang, "lesson.notFound")}</Paragraph>;
   if (!lesson || !visit) return <Paragraph>{translate(lang, "lesson.loading")}</Paragraph>;
 
@@ -351,9 +357,7 @@ export function LessonPage({ id, api = practiceApi }: { id: string; api?: Practi
   return (
     <article className="mkx-prose mkx-lesson" data-testid="lesson-page">
       {visit.detour && visit.question && visit.back ? <ReturnBanner form={visit.question.form} a={visit.question.a} b={visit.question.b} c={visit.question.c} d={visit.question.d} href={visit.back} lang={lang} /> : null}
-      <Heading level={1} data-size="lg">
-        {lesson.titles[lang]}
-      </Heading>
+      <PageHeading stays={toSection}>{lesson.titles[lang]}</PageHeading>
       <Paragraph data-size="lg">{lesson.objectives[lang]}</Paragraph>
       {!visit.gateOpen && visit.question ? (
         <LessonGate

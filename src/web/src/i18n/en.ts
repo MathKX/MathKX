@@ -7,6 +7,12 @@ export const en = {
     record: "My work",
     language: "Language",
   },
+  // The document's title: what the page is, then the app (accessibility walkthrough, 2026-12-17). Never learner data.
+  title: {
+    document: "{page} – MathKX",
+    lesson: "Lesson",
+    replay: "A question from My work",
+  },
   lesson: {
     listTitle: "Lessons",
     loading: "Loading…",

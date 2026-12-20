@@ -6,6 +6,7 @@ import { Button, Heading, Paragraph } from "@digdir/designsystemet-react";
 import { practiceApi } from "../api/client";
 import type { CheckDto, PracticeApi } from "../api/types";
 import { PageHeading } from "../components/PageHeading";
+import { usePageTitle } from "../documentTitle";
 import { translate } from "../i18n";
 import { Link, useRouter } from "../router";
 import { isUnfinished } from "../state/checks";
@@ -40,6 +41,7 @@ export function CheckStartPage({ checkId, api = practiceApi }: { checkId: string
       live = false;
     };
   }, [api, checkId]);
+  usePageTitle(loaded.kind === "found" ? translate(lang, "check.titlePrefix", { title: loaded.check.title[lang] }) : null);
 
   if (loaded.kind === "loading") return <Paragraph>{translate(lang, "lesson.loading")}</Paragraph>;
   if (loaded.kind === "unavailable") {

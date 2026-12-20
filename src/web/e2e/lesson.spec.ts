@@ -230,4 +230,46 @@ test.describe("direct section links (specs/003 review of PR 30)", () => {
     await expect.poll(async () => page.evaluate(() => Math.round(document.getElementById("why")!.getBoundingClientRect().top))).toBeLessThan(120);
     await expect.poll(async () => page.evaluate(() => Math.round(document.getElementById("why")!.getBoundingClientRect().top))).toBeGreaterThanOrEqual(0);
   });
+
+  test("11. going back to a section link inside the app lands on the section, and the heading leaves the focus alone", async ({ page }) => {
+    await page.goto("/");
+    await page.evaluate(() => window.localStorage.clear());
+    await page.goto(`${LESSON}#why`);
+    await expect(page.locator("#why")).toBeVisible();
+    await page.getByRole("navigation").getByRole("link", { name: "Mitt arbeid" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Mitt arbeid" })).toBeFocused();
+    await page.goBack();
+    await expect(page).toHaveURL(/#why$/);
+    await expect(page.locator("#why")).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Tiervenner");
+    await expect(page.getByRole("heading", { level: 1 })).not.toBeFocused();
+    await expect.poll(async () => page.evaluate(() => Math.round(document.getElementById("why")!.getBoundingClientRect().top))).toBeLessThan(120);
+    await expect.poll(async () => page.evaluate(() => Math.round(document.getElementById("why")!.getBoundingClientRect().top))).toBeGreaterThanOrEqual(0);
+  });
+});
+
+test.describe("opening a lesson (profiles keyboard walkthrough, 2026-12-17)", () => {
+  test("12. from the lesson list by keyboard, the lesson's heading has the focus and the title names the lesson", async ({ page }) => {
+    const heading = page.getByRole("heading", { level: 1 });
+    /** The title is the lesson's own, then the app. */
+    const expectNamed = async () => expect(page).toHaveTitle(`${(await heading.textContent())!.trim()} – MathKX`);
+    await page.goto("/");
+    await page.evaluate(() => window.localStorage.clear());
+    // The first load leaves the focus where the browser puts it.
+    await page.goto(LESSON);
+    await expect(heading).toContainText("Tiervenner");
+    await expectNamed();
+    expect(await page.evaluate(() => document.activeElement === document.body)).toBe(true);
+
+    await page.goto("/");
+    await expect(page).toHaveTitle("Leksjoner – MathKX");
+    await page.getByRole("link", { name: "Tiervenner" }).focus();
+    await page.keyboard.press("Enter");
+    await expect(heading).toContainText("Tiervenner");
+    await expect(heading).toBeFocused();
+    await expectNamed();
+    await page.getByTestId("lang-en").click();
+    await expect(heading).toContainText("Number bonds");
+    await expectNamed();
+  });
 });

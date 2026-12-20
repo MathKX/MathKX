@@ -3,6 +3,7 @@ import { Paragraph } from "@digdir/designsystemet-react";
 import type { PracticeApi } from "./api/types";
 import { translate } from "./i18n";
 import { Link, RouterProvider, matchRoute, useRouter } from "./router";
+import { DocumentTitle } from "./documentTitle";
 import { StoreProvider, useStore } from "./state/store";
 import type { Storage } from "./state/storage";
 import type { PersistedState } from "./state/store";
@@ -56,7 +57,7 @@ function Shell({ api }: { api?: PracticeApi }) {
     }
   }, [covered]);
   return (
-    <>
+    <DocumentTitle lang={lang} route={route.name}>
       <a href="#main" className="mkx-skip">
         {translate(lang, "nav.skip")}
       </a>
@@ -131,7 +132,7 @@ function Shell({ api }: { api?: PracticeApi }) {
           </Link>
         </footer>
       ) : null}
-    </>
+    </DocumentTitle>
   );
 }
 
