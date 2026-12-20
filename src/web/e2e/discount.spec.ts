@@ -94,11 +94,11 @@ test("3. the self-check can be answered from what is on the screen", async ({
   ).toHaveCount(0);
 });
 
-// Whatever the draw, ask the deepest cut, 1000 kr by 90 %, seed 1727 of the largest family, and 900 kr by 30 %, seed
-// 445: the instance and its steps both come from the service.
+// Whatever the draw, ask the deepest cut, 800 kr by 90 %, seed 28 of the largest family, and 900 kr by 30 %, seed
+// 213: the instance and its steps both come from the service.
 for (const [seed, words, last] of [
-  ["1727", "En jakke koster 1000 kr.", "100 kr"],
-  ["445", "En jakke koster 900 kr.", "630 kr"],
+  ["28", "En jakke koster 800 kr.", "80 kr"],
+  ["213", "En jakke koster 900 kr.", "630 kr"],
 ] as const) {
   test(`4. the help's last step for seed ${seed} fits a phone without sideways scrolling`, async ({
     page,

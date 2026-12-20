@@ -44,9 +44,9 @@ public sealed class DiscountTests
     // The generator (FR-001, FR-002, FR-006).
 
     [Theory]
-    [InlineData("numbers.discount.discount-small", 110)]
-    [InlineData("numbers.discount.discount-medium", 500)]
-    [InlineData("numbers.discount.discount-large", 911)]
+    [InlineData("numbers.discount.discount-small", 108)]
+    [InlineData("numbers.discount.discount-medium", 492)]
+    [InlineData("numbers.discount.discount-large", 901)]
     public void Each_family_has_its_pool(string id, int size)
     {
         Assert.Equal(size, QuestionPool.For(Catalog.Definitions[$"{id}@1"], GeneratorRegistry.Default()).Questions.Count);
@@ -64,7 +64,7 @@ public sealed class DiscountTests
     [InlineData(400, 25, 100, 300)]
     [InlineData(80, 50, 40, 40)]
     [InlineData(120, 10, 12, 108)]
-    [InlineData(1000, 90, 900, 100)]
+    [InlineData(800, 90, 720, 80)]
     public void The_new_price_is_the_price_less_the_cut(int a, int b, int cut, int x)
     {
         Assert.Equal(cut, Discount.Cut(a, b));
@@ -79,7 +79,12 @@ public sealed class DiscountTests
     [InlineData(125, 20)] // not tens of kroner
     [InlineData(30, 25)] // 7.50 kr
     [InlineData(1010, 10)]
-    public void It_asks_only_whole_kroner(int a, int b)
+    [InlineData(100, 50)] // the new price is the percent, which the working writes
+    [InlineData(900, 90)]
+    [InlineData(1000, 90)] // the new price is 100, which the working writes as 100 %
+    [InlineData(200, 50)]
+    [InlineData(400, 75)]
+    public void It_asks_only_whole_kroner_and_a_price_unlike_the_percent_and_100(int a, int b)
     {
         Assert.False(Discount.Supports(a, b));
     }
