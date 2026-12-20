@@ -463,6 +463,12 @@
   .mkx-parallelogram-area__grid line { stroke: var(--ds-color-neutral-border-default, #8a96a3); stroke-width: 1; }
   .mkx-parallelogram-area__inside { fill: var(--ds-color-accent-surface-tinted, #e8f0fb); fill-opacity: 0.85; }
   .mkx-parallelogram-area__outside { fill: var(--ds-color-ochre-surface-tinted, #fbefd5); fill-opacity: 0.9; }
+  /* specs/050: the trapezoid on its grid, and the copy turned upside down beside it shaded and dashed. */
+  .mkx-trapezoid-area { max-width: 22rem; }
+  .mkx-trapezoid-area__grid line { stroke: var(--ds-color-neutral-border-default, #8a96a3); stroke-width: 1; }
+  .mkx-trapezoid-area__inside { fill: var(--ds-color-accent-surface-tinted, #e8f0fb); fill-opacity: 0.85; }
+  .mkx-trapezoid-area__copy { fill: var(--ds-color-ochre-surface-tinted, #fbefd5); fill-opacity: 0.9; }
+  .mkx-trapezoid-area__copy-edge { stroke-dasharray: 6 4; }
   @media (max-width: 30rem) {
     .mkx-shape__length, .mkx-shape__areas text { font-size: 22px; }
   }
@@ -506,6 +512,9 @@
     .mkx-parallelogram-area__grid line { stroke: CanvasText; }
     .mkx-parallelogram-area__inside { fill: Canvas; }
     .mkx-parallelogram-area__outside { fill: Highlight; }
+    .mkx-trapezoid-area__grid line { stroke: CanvasText; }
+    .mkx-trapezoid-area__inside { fill: Canvas; }
+    .mkx-trapezoid-area__copy { fill: Highlight; }
   }
   .mkx-explorer .mkx-ten-frame { justify-self: start; }
   .mkx-lesson-footer a { display: inline-flex; align-items: center; min-height: var(--mkx-target); }

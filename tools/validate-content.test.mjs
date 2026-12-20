@@ -2346,6 +2346,40 @@ test("rejects questions on the area of a parallelogram that are not such questio
   }
 });
 
+async function addTrapezoid(f, file, mutate = (d) => d) {
+  const skill = "geometry.trapezoid-area";
+  await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Trapes.", en: "Trapezoid." } }] });
+  await f.definition(file, mutate(await json(`content/exercises/geometry/${file}.json`)));
+}
+
+test("accepts each family of the area of a trapezoid, generated and fixed", async (t) => {
+  const cases = [
+    ["trapezoid-small", (d) => d],
+    ["trapezoid-medium", (d) => d],
+    ["trapezoid-large", (d) => d],
+    ["trapezoid-small", fixedAs({ a: 6, b: 2, c: 4 }, 16)],
+  ];
+  for (const [file, mutate] of cases) {
+    const f = await fixture(t);
+    await addTrapezoid(f, file, mutate);
+    expectPass(f.run());
+  }
+});
+
+test("rejects questions on the area of a trapezoid that are not such questions", async (t) => {
+  const cases = [
+    ["trapezoid-small", fixedAs({ a: 5, b: 2, c: 3 }, 10), /a question on a trapezoid's area needs .* but a is 5, b is 2, and c is 3/], // half a square centimetre
+    ["trapezoid-small", fixedAs({ a: 4, b: 6, c: 2 }, 10), /but a is 4, b is 6, and c is 2/], // the top longer than the bottom
+    ["trapezoid-small", fixedAs({ a: 4, b: 2, c: 2 }, 6), /but a is 4, b is 2, and c is 2/], // the area is the two sides added
+    ["trapezoid-small", withParameters({ bottom: { min: 3, max: 3 }, top: { min: 1, max: 2 }, height: { min: 2, max: 2 } }), /no .* give a trapezoid/],
+  ];
+  for (const [file, mutate, pattern] of cases) {
+    const f = await fixture(t);
+    await addTrapezoid(f, file, mutate);
+    expectFailure(f.run(), pattern);
+  }
+});
+
 async function addRate(f, file, mutate = (d) => d) {
   const skill = "numbers.unit-rate";
   await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Billetter.", en: "Tickets." } }] });

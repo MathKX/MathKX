@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../schemas/self-check.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "geometry.trapezoid-area.check",
+  "version": 1,
+  "skill": "geometry.trapezoid-area",
+  "title": {
+    "nb": "Arealet av et trapes",
+    "en": "The area of a trapezoid"
+  },
+  "scope": {
+    "nb": "Finn arealet av et trapes når du kjenner de parallelle sidene og høyden. Svaret er i cm².",
+    "en": "Find the area of a trapezoid when you know its parallel sides and its height. The answer is in cm²."
+  },
+  "questions": [
+    {
+      "definition": "geometry.trapezoid-area.trapezoid-small",
+      "version": 1,
+      "seed": "103"
+    },
+    {
+      "definition": "geometry.trapezoid-area.trapezoid-medium",
+      "version": 1,
+      "seed": "1098"
+    },
+    {
+      "definition": "geometry.trapezoid-area.trapezoid-large",
+      "version": 1,
+      "seed": "52"
+    },
+    {
+      "definition": "geometry.trapezoid-area.trapezoid-large",
+      "version": 1,
+      "seed": "696"
+    }
+  ]
+}

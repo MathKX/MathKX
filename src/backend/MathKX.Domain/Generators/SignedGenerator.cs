@@ -175,6 +175,17 @@ public sealed class SignedGenerator : IGenerator
         select new Operands(g, h));
 
     /// <summary>
+    /// The area of a trapezoid (specs/050): <c>trapezoid-area@1</c>, with the parameters <c>bottom</c> (<c>a</c>),
+    /// <c>top</c> (<c>b</c>), and <c>height</c> (<c>c</c>), enumerated in that order, keeping only questions the help can show.
+    /// </summary>
+    public static SignedGenerator TrapezoidArea() => new(QuestionForms.TrapezoidArea, [("bottom", Explanations.TrapezoidArea.MaxBottom), ("top", Explanations.TrapezoidArea.MaxBottom - 1), ("height", Explanations.TrapezoidArea.MaxHeight)], given =>
+        from bottom in Range(given.Parameters["bottom"])
+        from top in Range(given.Parameters["top"])
+        from height in Range(given.Parameters["height"])
+        where Explanations.TrapezoidArea.Supports(bottom, top, height)
+        select new Operands(bottom, top, height));
+
+    /// <summary>
     /// The height of a box from its volume (specs/042): <c>box-height@1</c>, with the parameters <c>length</c> and
     /// <c>width</c>, the bottom (<c>b</c> and <c>c</c>), and <c>height</c>, the answer, enumerated in that order; <c>a</c>
     /// is the volume. The length is never less than the width, so a box with its bottom turned is asked once.

@@ -1,0 +1,39 @@
+{
+  "$schema": "../../../schemas/lesson.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "trapezoid-area",
+  "version": 1,
+  "status": "draft",
+  "skills": [
+    "geometry.trapezoid-area"
+  ],
+  "prerequisites": [
+    "geometry.parallelogram-area",
+    "numbers.division"
+  ],
+  "relatedLessons": [
+    "parallelogram-area",
+    "triangle-area"
+  ],
+  "practice": [
+    {
+      "definition": "geometry.trapezoid-area.trapezoid-small",
+      "version": 1
+    },
+    {
+      "definition": "geometry.trapezoid-area.trapezoid-medium",
+      "version": 1
+    },
+    {
+      "definition": "geometry.trapezoid-area.trapezoid-large",
+      "version": 1
+    }
+  ],
+  "visuals": [
+    "trapezoid-area"
+  ],
+  "translations": {
+    "nb": "nb.md",
+    "en": "en.md"
+  }
+}

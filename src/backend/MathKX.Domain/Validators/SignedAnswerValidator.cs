@@ -126,6 +126,10 @@ public sealed class SignedAnswerValidator : IAnswerValidator
     public static SignedAnswerValidator ParallelogramArea() => new(QuestionForms.ParallelogramArea, "para", q => Explanations.ParallelogramArea.Supports(q.A, q.B) ? Explanations.ParallelogramArea.Answer(q.A, q.B) : null, (q, v, _) =>
         Explanations.ParallelogramArea.Slip(q.A, q.B, v), ShapeAnswerValidator.SquareCentimetres);
 
+    /// <summary>The area of a trapezoid (specs/050): <c>trapezoid-area-answer@1</c>, with the codes <c>trap.whole</c>, <c>trap.side</c>, <c>trap.height</c>, and <c>trap.generic</c>.</summary>
+    public static SignedAnswerValidator TrapezoidArea() => new(QuestionForms.TrapezoidArea, "trap", q => q.C is int c && Explanations.TrapezoidArea.Supports(q.A, q.B, c) ? Explanations.TrapezoidArea.Answer(q.A, q.B, c) : null, (q, v, _) =>
+        Explanations.TrapezoidArea.Slip(q.A, q.B, q.C ?? 0, v), ShapeAnswerValidator.SquareCentimetres);
+
     /// <summary>The ways to write kroner after a price (specs/037), longest first.</summary>
     public static readonly IReadOnlyList<string> Kroner = ["kroner", "kr.", "kr"];
 

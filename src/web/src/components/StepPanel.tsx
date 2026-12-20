@@ -23,6 +23,7 @@ import { MeanStep, type MeanState } from "./math/MeanBars";
 import { CuboidStep, SurfaceStep, type CuboidState, type SurfaceState } from "./math/CuboidFigure";
 import { TriangleAreaStep, type TriangleAreaState } from "./math/TriangleAreaFigure";
 import { ParallelogramAreaStep, type ParallelogramAreaState } from "./math/ParallelogramAreaFigure";
+import { TrapezoidAreaStep, type TrapezoidAreaState } from "./math/TrapezoidAreaFigure";
 import { RateStep, type RateState } from "./math/RateTable";
 import { RatioStep, type RatioState } from "./math/RatioBar";
 import { DiscountStep, type DiscountState } from "./math/DiscountBar";
@@ -103,6 +104,8 @@ export function StepPanel({ kind, instance, steps, currentIndex, lang, onNext }:
         <TriangleAreaStep a={instance.a} b={instance.b} state={visual as TriangleAreaState} lang={lang} />
       ) : representation === "parallelogram-move" ? (
         <ParallelogramAreaStep a={instance.a} b={instance.b} state={visual as ParallelogramAreaState} lang={lang} />
+      ) : representation === "trapezoid-double" ? (
+        <TrapezoidAreaStep a={instance.a} b={instance.b} c={instance.c ?? 0} state={visual as TrapezoidAreaState} lang={lang} />
       ) : representation === "unit-ladder" || representation === "volume-ladder" || representation === "mass-ladder" ? (
         <UnitLadderStep a={instance.a} b={instance.b} c={instance.c} state={visual as UnitLadderState} lang={lang} kind={representation === "volume-ladder" ? "volume" : representation === "mass-ladder" ? "mass" : "length"} />
       ) : representation === "place-table" ? (

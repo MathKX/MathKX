@@ -984,6 +984,22 @@
       "validator": "parallelogram-area-answer"
     },
     {
+      "code": "trap.whole",
+      "validator": "trapezoid-area-answer"
+    },
+    {
+      "code": "trap.side",
+      "validator": "trapezoid-area-answer"
+    },
+    {
+      "code": "trap.height",
+      "validator": "trapezoid-area-answer"
+    },
+    {
+      "code": "trap.generic",
+      "validator": "trapezoid-area-answer"
+    },
+    {
       "code": "rate.unit",
       "validator": "unit-rate-answer"
     },
