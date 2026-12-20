@@ -54,6 +54,7 @@ Specifications follow the backlog order recorded in the decision log (feature ve
 | [044-markup](044-markup/spec.md) | Owner, 2026-12-19 | A price raised by a percent: the rise in kroner, then the new price, with one skill, one lesson, three exercise families, and one self-check |
 | [045-find-the-percent](045-find-the-percent/spec.md) | Owner, 2026-12-20 | Finding the percentage: a part of a whole as a fraction in lowest terms, then in hundredths, with one skill, one lesson, three exercise families, and one self-check |
 | [046-whole-from-percent](046-whole-from-percent/spec.md) | Owner, 2026-12-20 | The whole from a part and its percent: the percent as a fraction in lowest terms, one part, then all the parts, with one skill, one lesson, three exercise families, and one self-check |
+| [047-cut-percent](047-cut-percent/spec.md) | Owner, 2026-12-20 | The percentage a price is cut by: the cut in kroner as a fraction of the old price in lowest terms, then in hundredths, with one skill, one lesson, three exercise families, and one self-check |
 
 ## Working on a checked-in specification
 

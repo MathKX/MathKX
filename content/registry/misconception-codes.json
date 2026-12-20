@@ -1072,6 +1072,22 @@
       "validator": "percent-whole-answer"
     },
     {
+      "code": "drop.amount",
+      "validator": "cut-percent-answer"
+    },
+    {
+      "code": "drop.left",
+      "validator": "cut-percent-answer"
+    },
+    {
+      "code": "drop.newBase",
+      "validator": "cut-percent-answer"
+    },
+    {
+      "code": "drop.generic",
+      "validator": "cut-percent-answer"
+    },
+    {
       "code": "side.oneSide",
       "validator": "perimeter-side-answer"
     },

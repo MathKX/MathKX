@@ -1,0 +1,40 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.cut-percent.cut-percent-medium",
+  "version": 1,
+  "skill": "numbers.cut-percent",
+  "source": "generated",
+  "validator": {
+    "name": "cut-percent-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "cut-percent",
+    "version": 1,
+    "parameters": {
+      "price": {
+        "min": 100,
+        "max": 500
+      },
+      "now": {
+        "min": 10,
+        "max": 490
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "cut-percent-bar"
+    ],
+    "explanation": [
+      "cut-percent-bar"
+    ]
+  },
+  "misconceptionCodes": [
+    "drop.amount",
+    "drop.left",
+    "drop.newBase",
+    "drop.generic"
+  ]
+}

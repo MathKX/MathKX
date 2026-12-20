@@ -1232,6 +1232,42 @@ RELATIONS["find-percent"] = {
 };
 
 /**
+ * specs/047: the percentage a price is cut by. Prices that are multiples of 10, an old price a from 20 to 1000 and a new
+ * price b from 10 below it, whose cut d = a − b is a whole percent of a with at most 25 parts in lowest terms, p/q; and an
+ * answer unlike a, b, d, p, q, one part's percent when the cut is more than one part, and 100, which the working shows
+ * before its last step.
+ */
+const CUT_PERCENT = { price: 1000, parts: 25 };
+const cutPercentSupports = (a, b) => {
+  if (!(a >= 20 && a <= CUT_PERCENT.price && a % 10 === 0 && b >= 10 && b < a && b % 10 === 0)) return false;
+  const d = a - b;
+  if ((d * 100) % a !== 0) return false;
+  const g = gcdOf(d, a);
+  const [p, q, x] = [d / g, a / g, (d * 100) / a];
+  if (q > CUT_PERCENT.parts) return false;
+  return ![a, b, d, p, q, 100].includes(x) && (p === 1 || x !== 100 / q);
+};
+RELATIONS["cut-percent"] = {
+  derive({ a, b }) {
+    return { price: [a, a], now: [b, b] };
+  },
+  feasible({ price = [20, CUT_PERCENT.price], now = [10, CUT_PERCENT.price - 10] }) {
+    for (let a = Math.max(price[0], 20); a <= Math.min(price[1], CUT_PERCENT.price); a++)
+      for (let b = Math.max(now[0], 10); b <= Math.min(now[1], a - 1); b++) if (cutPercentSupports(a, b)) return true;
+    return false;
+  },
+  infeasible(box) {
+    return `no ${signedBounds(box, ["price", "now"])} give two prices, multiples of 10, whose cut is a whole percent of the old price with at most 25 parts in lowest terms and an answer unlike the numbers the working shows first`;
+  },
+  unsolvable({ a, b }) {
+    const missing = integers("a question on the percentage a price is cut by", { a, b });
+    if (missing) return missing;
+    if (cutPercentSupports(a, b)) return undefined;
+    return `a question on the percentage a price is cut by needs prices that are multiples of 10, an old price a from 20 to 1000 and a new price b from 10 below it, whose cut is a whole percent of a with at most 25 parts in lowest terms, unlike a, b, the cut, the fraction's numbers, one part's percent, and 100, but a is ${a} and b is ${b}`;
+  },
+};
+
+/**
  * specs/046: the whole from a part and its percent. A percent b from 1 to 99 whose fraction in lowest terms has at most 25
  * parts, and a part a from 2 that makes a whole number of pupils up to 400, unlike a, b, the fraction's numbers, one
  * part, and 100, which the working shows before its last step.
@@ -1494,6 +1530,7 @@ export const FORM_LIMITS = {
   markup: { price: [10, MARKUP.price], percent: [10, 100] },
   "find-percent": { whole: [3, FIND_PERCENT.whole], part: [2, FIND_PERCENT.whole - 1] },
   "percent-whole": { percent: [1, 99], part: [2, PERCENT_WHOLE.whole] },
+  "cut-percent": { price: [20, CUT_PERCENT.price], now: [10, CUT_PERCENT.price - 10] },
   "perimeter-side": { side: [1, PERIMETER_SIDE.side], other: [1, PERIMETER_SIDE.side] },
   "area-side": { side: [1, AREA_SIDE.side], other: [1, AREA_SIDE.side] },
   "box-height": { length: [1, BOX_HEIGHT.side], width: [1, BOX_HEIGHT.side], height: [2, BOX_HEIGHT.side] },
@@ -1564,6 +1601,7 @@ export const FORM_RELATIONS = {
   markup: "markup",
   "find-percent": "find-percent",
   "percent-whole": "percent-whole",
+  "cut-percent": "cut-percent",
   "perimeter-side": "perimeter-side",
   "area-side": "area-side",
   "box-height": "box-height",

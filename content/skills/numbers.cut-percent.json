@@ -1,0 +1,39 @@
+{
+  "$schema": "../../schemas/skill.schema.json",
+  "schemaVersion": "0.1",
+  "id": "numbers.cut-percent",
+  "name": {
+    "nb": "Hvor mange prosent er prisen satt ned?",
+    "en": "By what percentage is the price cut?"
+  },
+  "prerequisites": [
+    "numbers.find-the-percent",
+    "numbers.discount"
+  ],
+  "ladder": [
+    {
+      "definition": "numbers.cut-percent.cut-percent-small",
+      "version": 1,
+      "description": {
+        "nb": "Gamle priser opp til 200 kr, som 40 kr satt ned til 10 kr.",
+        "en": "Old prices up to 200 kr, such as 40 kr cut to 10 kr."
+      }
+    },
+    {
+      "definition": "numbers.cut-percent.cut-percent-medium",
+      "version": 1,
+      "description": {
+        "nb": "Gamle priser fra 100 til 500 kr.",
+        "en": "Old prices from 100 to 500 kr."
+      }
+    },
+    {
+      "definition": "numbers.cut-percent.cut-percent-large",
+      "version": 1,
+      "description": {
+        "nb": "Gamle priser fra 200 til 1000 kr.",
+        "en": "Old prices from 200 to 1000 kr."
+      }
+    }
+  ]
+}

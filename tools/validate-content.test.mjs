@@ -2651,3 +2651,38 @@ test("rejects questions on the whole from a percent that would show the answer e
     expectFailure(f.run(), pattern);
   }
 });
+
+async function addCutPercent(f, file, mutate = (d) => d) {
+  const skill = "numbers.cut-percent";
+  await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Avslaget.", en: "The cut." } }] });
+  await f.definition(file, mutate(await json(`content/exercises/numbers/${file}.json`)));
+}
+
+test("accepts each family of the percentage a price is cut by, generated and fixed", async (t) => {
+  const cases = [
+    ["cut-percent-small", (d) => d],
+    ["cut-percent-medium", (d) => d],
+    ["cut-percent-large", (d) => d],
+    ["cut-percent-small", fixedAs({ a: 200, b: 140 }, 30)],
+  ];
+  for (const [file, mutate] of cases) {
+    const f = await fixture(t);
+    await addCutPercent(f, file, mutate);
+    expectPass(f.run());
+  }
+});
+
+test("rejects questions on the percentage a price is cut by that would show the answer early or are not such questions", async (t) => {
+  const cases = [
+    ["cut-percent-small", fixedAs({ a: 150, b: 100 }, 33), /a question on the percentage a price is cut by needs .* but a is 150 and b is 100/], // not a whole percent
+    ["cut-percent-small", fixedAs({ a: 100, b: 90 }, 10), /but a is 100 and b is 90/], // the percent is the cut in kroner
+    ["cut-percent-small", fixedAs({ a: 55, b: 45 }, 18), /but a is 55 and b is 45/], // not multiples of 10
+    ["cut-percent-large", fixedAs({ a: 1000, b: 990 }, 1), /but a is 1000 and b is 990/], // 100 parts
+    ["cut-percent-small", withParameters({ price: { min: 30, max: 30 }, now: { min: 10, max: 20 } }), /no .* give two prices, multiples of 10, whose cut is a whole percent/],
+  ];
+  for (const [file, mutate, pattern] of cases) {
+    const f = await fixture(t);
+    await addCutPercent(f, file, mutate);
+    expectFailure(f.run(), pattern);
+  }
+});

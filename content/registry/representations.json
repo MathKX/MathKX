@@ -1264,6 +1264,30 @@
       }
     },
     {
+      "name": "cut-percent-bar",
+      "role": [
+        "help",
+        "explanation"
+      ],
+      "forms": [
+        "cut-percent"
+      ],
+      "reads": [
+        "a",
+        "b"
+      ],
+      "supports": {
+        "price": {
+          "min": 20,
+          "max": 1000
+        },
+        "now": {
+          "min": 10,
+          "max": 990
+        }
+      }
+    },
+    {
       "name": "perimeter-side-figure",
       "role": [
         "help",

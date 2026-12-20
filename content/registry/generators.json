@@ -1242,6 +1242,27 @@
       ]
     },
     {
+      "name": "cut-percent",
+      "version": 1,
+      "relation": "cut-percent",
+      "parameters": {
+        "price": {
+          "quantity": "price",
+          "min": 20,
+          "max": 1000
+        },
+        "now": {
+          "quantity": "now",
+          "min": 10,
+          "max": 990
+        }
+      },
+      "produces": [
+        "a",
+        "b"
+      ]
+    },
+    {
       "name": "perimeter-side",
       "version": 1,
       "relation": "perimeter-side",

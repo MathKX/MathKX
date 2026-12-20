@@ -1,0 +1,39 @@
+{
+  "$schema": "../../../schemas/lesson.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "cut-percent",
+  "version": 1,
+  "status": "draft",
+  "skills": [
+    "numbers.cut-percent"
+  ],
+  "prerequisites": [
+    "numbers.find-the-percent",
+    "numbers.discount"
+  ],
+  "relatedLessons": [
+    "find-the-percent",
+    "discount"
+  ],
+  "practice": [
+    {
+      "definition": "numbers.cut-percent.cut-percent-small",
+      "version": 1
+    },
+    {
+      "definition": "numbers.cut-percent.cut-percent-medium",
+      "version": 1
+    },
+    {
+      "definition": "numbers.cut-percent.cut-percent-large",
+      "version": 1
+    }
+  ],
+  "visuals": [
+    "cut-percent"
+  ],
+  "translations": {
+    "nb": "nb.md",
+    "en": "en.md"
+  }
+}

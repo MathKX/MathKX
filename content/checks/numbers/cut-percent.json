@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../schemas/self-check.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.cut-percent.check",
+  "version": 1,
+  "skill": "numbers.cut-percent",
+  "title": {
+    "nb": "Hvor mange prosent er prisen satt ned?",
+    "en": "By what percentage is the price cut?"
+  },
+  "scope": {
+    "nb": "Finn hvor mange prosent en pris er satt ned med, ut fra den gamle og den nye prisen.",
+    "en": "Find the percentage a price is cut by, from the old and the new price."
+  },
+  "questions": [
+    {
+      "definition": "numbers.cut-percent.cut-percent-small",
+      "version": 1,
+      "seed": "72"
+    },
+    {
+      "definition": "numbers.cut-percent.cut-percent-medium",
+      "version": 1,
+      "seed": "83"
+    },
+    {
+      "definition": "numbers.cut-percent.cut-percent-large",
+      "version": 1,
+      "seed": "78"
+    },
+    {
+      "definition": "numbers.cut-percent.cut-percent-large",
+      "version": 1,
+      "seed": "448"
+    }
+  ]
+}
