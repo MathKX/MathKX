@@ -1275,6 +1275,27 @@
       ]
     },
     {
+      "name": "distance",
+      "version": 1,
+      "relation": "distance",
+      "parameters": {
+        "speed": {
+          "quantity": "speed",
+          "min": 20,
+          "max": 120
+        },
+        "hours": {
+          "quantity": "hours",
+          "min": 2,
+          "max": 8
+        }
+      },
+      "produces": [
+        "a",
+        "b"
+      ]
+    },
+    {
       "name": "find-percent",
       "version": 1,
       "relation": "find-percent",

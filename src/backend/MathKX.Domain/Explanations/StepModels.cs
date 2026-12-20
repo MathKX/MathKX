@@ -250,6 +250,9 @@ public static class StepModels
         "explain.markup.start",
         "explain.markup.rise",
         "explain.markup.solved",
+        "explain.distance.start",
+        "explain.distance.each",
+        "explain.distance.solved",
         "explain.findPercent.start",
         "explain.findPercent.simplify",
         "explain.findPercent.parts",
@@ -395,6 +398,7 @@ public static class StepModels
             ("perimeter-side-figure", _) when form == QuestionForms.PerimeterSide && PerimeterSide.Supports(a, b) => PerimeterSideFigure(a, b),
             ("discount-bar", _) when form == QuestionForms.Discount && Discount.Supports(a, b) => DiscountBar(a, b),
             ("markup-bar", _) when form == QuestionForms.Markup && Markup.Supports(a, b) => MarkupBar(a, b),
+            ("distance-bar", _) when form == QuestionForms.Distance && Distance.Supports(a, b) => DistanceBar(a, b),
             ("find-percent-bar", _) when form == QuestionForms.FindPercent && FindPercent.Supports(a, b) => FindPercentBar(a, b),
             ("percent-whole-bar", _) when form == QuestionForms.PercentWhole && PercentWhole.Supports(a, b) => PercentWholeBar(a, b),
             ("cut-percent-bar", _) when form == QuestionForms.CutPercent && CutPercent.Supports(a, b) => CutPercentBar(a, b),
@@ -748,6 +752,23 @@ public static class StepModels
             new(false, V(bar), new StepText("explain.markup.start", V(("a", a), ("b", b)))),
             new(false, V([.. bar, ("rise", rise)]), new StepText("explain.markup.rise", V(("a", a), ("b", b), ("r", rise)))),
             new(true, V([.. bar, ("rise", rise), ("x", x)]), new StepText("explain.markup.solved", V(("a", a), ("r", rise), ("x", x)))),
+        ];
+    }
+
+    /// <summary>
+    /// The distance from a speed and a time (specs/052 FR-003): a road cut into <c>hours</c> equal parts, one for each
+    /// hour; then each part's length, <c>km</c>, which is the speed; then, on the last step only, the whole road, <c>x</c>.
+    /// The app draws the road from these and computes nothing.
+    /// </summary>
+    private static List<Raw> DistanceBar(int a, int b)
+    {
+        var x = Distance.Answer(a, b);
+        var road = new[] { ("speed", (object)a), ("hours", b) };
+        return
+        [
+            new(false, V(road), new StepText("explain.distance.start", V(("a", a), ("b", b)))),
+            new(false, V([.. road, ("km", a)]), new StepText("explain.distance.each", V(("a", a), ("b", b)))),
+            new(true, V([.. road, ("km", a), ("x", x)]), new StepText("explain.distance.solved", V(("a", a), ("b", b), ("x", x)))),
         ];
     }
 

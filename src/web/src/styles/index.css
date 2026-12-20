@@ -450,6 +450,13 @@
   .mkx-markup__rise { fill: var(--ds-color-ochre-surface-tinted, #fbefd5); stroke: var(--ds-color-neutral-text-default, #222); stroke-width: 1.5; stroke-dasharray: 5 3; }
   .mkx-markup__split { stroke: var(--ds-color-neutral-text-default, #222); stroke-width: 3; }
   .mkx-markup__bracket { fill: none; stroke: var(--ds-color-neutral-text-default, #222); stroke-width: 1.5; }
+  /* specs/052: the road for the distance from a speed and a time, one equal part for each hour, the hours marked under it. */
+  .mkx-distance { max-width: 24rem; }
+  .mkx-distance__part { fill: var(--ds-color-accent-surface-active, #c9dcf5); stroke: var(--ds-color-accent-text-default, #1a4f8f); stroke-width: 1.5; }
+  .mkx-distance__km { font-size: 16px; font-weight: 700; fill: var(--ds-color-neutral-text-default, #222); }
+  .mkx-distance__hour { font-size: 15px; fill: var(--ds-color-neutral-text-default, #222); }
+  .mkx-distance__tick { stroke: var(--ds-color-neutral-text-default, #222); stroke-width: 1.5; }
+  .mkx-distance__bracket { fill: none; stroke: var(--ds-color-neutral-text-default, #222); stroke-width: 1.5; }
   /* specs/045: the strip for finding the percent, the part coloured from the left and the equal parts cut across it. */
   .mkx-find-percent { max-width: 24rem; }
   .mkx-find-percent__rest { fill: var(--ds-color-neutral-surface-default, #fff); stroke: var(--ds-color-neutral-text-default, #222); stroke-width: 1.5; }
@@ -491,6 +498,8 @@
   .mkx-substitution__answer { font-weight: 600; }
   @media (max-width: 30rem) {
     .mkx-shape__length, .mkx-shape__areas text { font-size: 22px; }
+    .mkx-distance__km { font-size: 19px; }
+    .mkx-distance__hour { font-size: 18px; }
   }
   @media (forced-colors: active) {
     .mkx-shape__square, .mkx-shape__square--row, .mkx-shape__square--bottom, .mkx-shape__square--top, .mkx-shape__face { fill: Canvas; stroke: CanvasText; }
@@ -517,6 +526,9 @@
     .mkx-markup__old { fill: Highlight; stroke: CanvasText; }
     .mkx-markup__rise { fill: Canvas; stroke: CanvasText; }
     .mkx-markup__split, .mkx-markup__bracket { stroke: CanvasText; }
+    .mkx-distance__part { fill: Canvas; stroke: CanvasText; }
+    .mkx-distance__km, .mkx-distance__hour { fill: CanvasText; }
+    .mkx-distance__tick, .mkx-distance__bracket { stroke: CanvasText; }
     .mkx-find-percent__rest { fill: Canvas; stroke: CanvasText; }
     .mkx-find-percent__part { fill: Highlight; stroke: CanvasText; }
     .mkx-find-percent__cut { stroke: CanvasText; }

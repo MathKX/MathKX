@@ -1,0 +1,40 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.speed-distance.distance-medium",
+  "version": 1,
+  "skill": "numbers.speed-distance",
+  "source": "generated",
+  "validator": {
+    "name": "distance-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "distance",
+    "version": 1,
+    "parameters": {
+      "speed": {
+        "min": 20,
+        "max": 90
+      },
+      "hours": {
+        "min": 2,
+        "max": 6
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "distance-bar"
+    ],
+    "explanation": [
+      "distance-bar"
+    ]
+  },
+  "misconceptionCodes": [
+    "distance.added",
+    "distance.speed",
+    "distance.divided",
+    "distance.generic"
+  ]
+}

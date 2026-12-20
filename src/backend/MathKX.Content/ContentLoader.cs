@@ -392,6 +392,8 @@ public static class ContentLoader
                 "a fixed question on finding the percent needs a whole b from 3 to 400 and a part a from 2 below it that is a whole percent of it, with at most 25 parts in lowest terms and a percent unlike a, b, and the fraction's numbers",
             QuestionForms.Markup when !(a is int p && b is int q && Markup.Supports(p, q)) =>
                 "a fixed question on a price raised by a percent needs a price a in tens of kroner from 10 to 1000 and a percent b in tens from 10 to 100, or 25 or 75, that raise it by whole kroner to a price unlike b and 100",
+            QuestionForms.Distance when !(a is int p && b is int q && Distance.Supports(p, q)) =>
+                "a fixed question on the distance from a speed and a time needs a speed a in fives of km/h from 20 to 120 and a time b of 2 to 8 whole hours",
             QuestionForms.RatioShare when !(a is int r && b is int s && c is int w && RatioShare.Supports(r, s, w)) =>
                 "a fixed question on sharing in a ratio needs different numbers a and b from 1 to 7 with no common factor and a whole c that a + b divides into 1 to 50 kr a part",
             QuestionForms.UnitRate when !(a is int n && b is int p && c is int m && UnitRate.Supports(n, p, m)) =>

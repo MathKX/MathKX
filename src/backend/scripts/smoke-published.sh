@@ -222,6 +222,11 @@ curl -fsS "http://127.0.0.1:$port/api/lessons/substitution" | grep -q '"id":"sub
 curl -fsS "http://127.0.0.1:$port/api/instances/algebra.substitution.substitute-large/1/3186/answer" | grep -q '"value":130' || { echo "the substitution answer did not resolve"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/visuals/substitution?a=3&b=2&c=4" | grep -q '"x":14' || { echo "the substitution working did not resolve"; exit 1; }
 
+# specs/052: and the lesson on speed and distance.
+curl -fsS "http://127.0.0.1:$port/api/lessons/distance" | grep -q '"id":"distance"' || { echo "the distance lesson did not resolve"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/instances/numbers.speed-distance.distance-large/1/23/answer" | grep -q '"value":770' || { echo "the distance answer did not resolve"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/visuals/distance?a=60&b=3" | grep -q '"x":180' || { echo "the distance working did not resolve"; exit 1; }
+
 # specs/040: and the lesson on a side from the perimeter.
 curl -fsS "http://127.0.0.1:$port/api/lessons/perimeter-side" | grep -q '"id":"perimeter-side"' || { echo "the perimeter-side lesson did not resolve"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/instances/geometry.perimeter-side.perimeter-side-large/1/1470/answer" | grep -q '"value":16' || { echo "the perimeter-side practice did not answer 16"; exit 1; }

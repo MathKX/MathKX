@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../schemas/self-check.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.speed-distance.check",
+  "version": 1,
+  "skill": "numbers.speed-distance",
+  "title": {
+    "nb": "Fart og strekning",
+    "en": "Speed and distance"
+  },
+  "scope": {
+    "nb": "Finn hvor langt en bil kjører når du vet farten og tiden.",
+    "en": "Find how far a car goes when you know its speed and the time."
+  },
+  "questions": [
+    {
+      "definition": "numbers.speed-distance.distance-small",
+      "version": 1,
+      "seed": "4"
+    },
+    {
+      "definition": "numbers.speed-distance.distance-medium",
+      "version": 1,
+      "seed": "188"
+    },
+    {
+      "definition": "numbers.speed-distance.distance-large",
+      "version": 1,
+      "seed": "46"
+    },
+    {
+      "definition": "numbers.speed-distance.distance-large",
+      "version": 1,
+      "seed": "23"
+    }
+  ]
+}

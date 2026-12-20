@@ -315,6 +315,16 @@ public sealed class SignedGenerator : IGenerator
         select new Operands(price, percent));
 
     /// <summary>
+    /// The distance from a speed and a time (specs/052): <c>distance@1</c>, with the parameters <c>speed</c> (<c>a</c>) and
+    /// <c>hours</c> (<c>b</c>), enumerated in that order, keeping only the speeds and hours it supports.
+    /// </summary>
+    public static SignedGenerator Distance() => new(QuestionForms.Distance, [("speed", Explanations.Distance.MaxSpeed), ("hours", Explanations.Distance.MaxHours)], given =>
+        from speed in Range(given.Parameters["speed"])
+        from hours in Range(given.Parameters["hours"])
+        where Explanations.Distance.Supports(speed, hours)
+        select new Operands(speed, hours));
+
+    /// <summary>
     /// Going through one (specs/037): <c>unit-rate@1</c>, with the parameters <c>count</c> (<c>a</c>), <c>price</c>, the
     /// price of one, and <c>asked</c> (<c>c</c>), enumerated in that order; <c>b</c> is the count times the price.
     /// </summary>

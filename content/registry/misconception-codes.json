@@ -1080,6 +1080,22 @@
       "validator": "markup-answer"
     },
     {
+      "code": "distance.added",
+      "validator": "distance-answer"
+    },
+    {
+      "code": "distance.speed",
+      "validator": "distance-answer"
+    },
+    {
+      "code": "distance.divided",
+      "validator": "distance-answer"
+    },
+    {
+      "code": "distance.generic",
+      "validator": "distance-answer"
+    },
+    {
       "code": "portion.count",
       "validator": "find-percent-answer"
     },

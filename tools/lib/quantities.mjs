@@ -1450,6 +1450,32 @@ RELATIONS["markup"] = {
 };
 
 /**
+ * specs/052: the distance from a speed and a time. A speed in fives of km/h from 20 to 120 and a time of 2 to 8 whole
+ * hours; the distance is their product.
+ */
+const DISTANCE = { minSpeed: 20, speed: 120, hours: 8 };
+const distanceSupports = (a, b) => a >= DISTANCE.minSpeed && a <= DISTANCE.speed && a % 5 === 0 && b >= 2 && b <= DISTANCE.hours;
+RELATIONS["distance"] = {
+  derive({ a, b }) {
+    return { speed: [a, a], hours: [b, b] };
+  },
+  feasible({ speed = [DISTANCE.minSpeed, DISTANCE.speed], hours = [2, DISTANCE.hours] }) {
+    for (let a = Math.max(speed[0], DISTANCE.minSpeed); a <= Math.min(speed[1], DISTANCE.speed); a++)
+      for (let b = Math.max(hours[0], 2); b <= Math.min(hours[1], DISTANCE.hours); b++) if (distanceSupports(a, b)) return true;
+    return false;
+  },
+  infeasible(box) {
+    return `no ${signedBounds(box, ["speed", "hours"])} give a speed in fives of km/h from 20 to 120 and a time of 2 to 8 whole hours`;
+  },
+  unsolvable({ a, b }) {
+    const missing = integers("a question on the distance from a speed and a time", { a, b });
+    if (missing) return missing;
+    if (distanceSupports(a, b)) return undefined;
+    return `a question on the distance from a speed and a time needs a speed a in fives of km/h from 20 to 120 and a time b of 2 to 8 whole hours, but a is ${a} and b is ${b}`;
+  },
+};
+
+/**
  * specs/040: a side from the perimeter. A rectangle with sides from 1 to 25 cm that differ; a is its perimeter and b
  * the side given.
  */
@@ -1652,6 +1678,7 @@ export const FORM_LIMITS = {
   "ratio-share": { first: [1, RATIO.share], second: [1, RATIO.share], part: [1, RATIO.part] },
   discount: { price: [10, DISCOUNT.price], percent: [10, 90] },
   markup: { price: [10, MARKUP.price], percent: [10, 100] },
+  distance: { speed: [DISTANCE.minSpeed, DISTANCE.speed], hours: [2, DISTANCE.hours] },
   "find-percent": { whole: [3, FIND_PERCENT.whole], part: [2, FIND_PERCENT.whole - 1] },
   "percent-whole": { percent: [1, 99], part: [2, PERCENT_WHOLE.whole] },
   "cut-percent": { price: [20, CUT_PERCENT.price], now: [10, CUT_PERCENT.price - 10] },
@@ -1727,6 +1754,7 @@ export const FORM_RELATIONS = {
   "ratio-share": "ratio-share",
   discount: "discount",
   markup: "markup",
+  distance: "distance",
   "find-percent": "find-percent",
   "percent-whole": "percent-whole",
   "cut-percent": "cut-percent",

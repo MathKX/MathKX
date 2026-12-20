@@ -1,0 +1,38 @@
+{
+  "$schema": "../../schemas/skill.schema.json",
+  "schemaVersion": "0.1",
+  "id": "numbers.speed-distance",
+  "name": {
+    "nb": "Fart og strekning",
+    "en": "Speed and distance"
+  },
+  "prerequisites": [
+    "numbers.multiplication"
+  ],
+  "ladder": [
+    {
+      "definition": "numbers.speed-distance.distance-small",
+      "version": 1,
+      "description": {
+        "nb": "Farter fra 20 til 60 km/t i opptil 4 timer.",
+        "en": "Speeds from 20 to 60 km/h for up to 4 hours."
+      }
+    },
+    {
+      "definition": "numbers.speed-distance.distance-medium",
+      "version": 1,
+      "description": {
+        "nb": "Farter fra 20 til 90 km/t i opptil 6 timer.",
+        "en": "Speeds from 20 to 90 km/h for up to 6 hours."
+      }
+    },
+    {
+      "definition": "numbers.speed-distance.distance-large",
+      "version": 1,
+      "description": {
+        "nb": "Farter fra 50 til 120 km/t i 3 til 8 timer.",
+        "en": "Speeds from 50 to 120 km/h for 3 to 8 hours."
+      }
+    }
+  ]
+}
