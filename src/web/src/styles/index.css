@@ -74,6 +74,21 @@
     outline-offset: var(--_ds--focus, var(--ds-border-width-focus));
   }
 
+  /* Text links in the page and the footer look like Designsystemet's links: its link colour and an underline, so they are
+     told from the text around them without hover or focus (profiles keyboard walkthrough, 2026-12-17). Preflight gives
+     every link the text's colour and no underline. :where() keeps this below any link's own class, so the lesson cards
+     and a section's # keep their look; the app bar is outside both. The colour follows an alert's data-color, as
+     Designsystemet's does. */
+  :where(#main, .mkx-footer) :where(a[href]) {
+    color: var(--ds-color-text-subtle);
+    text-decoration-line: underline;
+    text-decoration-thickness: 0.06em;
+    text-underline-offset: 0.24em;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    :where(#main, .mkx-footer) :where(a[href]:hover) { color: var(--ds-color-text-default); text-decoration-thickness: 0.12em; }
+  }
+
   /* Header and navigation */
   .mkx-appbar { background: var(--ds-color-neutral-surface-default); border-bottom: 1px solid var(--ds-color-accent-border-subtle); }
   .mkx-header { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.5rem; padding-block: 0.5rem; }
