@@ -217,6 +217,13 @@ public sealed class CheckQuestionsTests
     }
 
     [Fact]
+    public void The_trapezoid_area_check_resolves_to_the_reviewed_questions()
+    {
+        // specs/050: no trapezoid its lesson steps through or works out, none with the same parallelogram, and none it asks to try.
+        Assert.Equal(["trapezoid(4, 2, 3)", "trapezoid(9, 5, 6)", "trapezoid(11, 7, 8)", "trapezoid(12, 5, 6)"], Instances(Catalog, Catalog.Checks["geometry.trapezoid-area.check@1"]).Select(i => i.Prompt));
+    }
+
+    [Fact]
     public void The_unit_rate_check_resolves_to_the_reviewed_questions()
     {
         // specs/037: no question its lesson works through or leaves to try.

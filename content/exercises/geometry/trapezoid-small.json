@@ -1,0 +1,44 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "geometry.trapezoid-area.trapezoid-small",
+  "version": 1,
+  "skill": "geometry.trapezoid-area",
+  "source": "generated",
+  "validator": {
+    "name": "trapezoid-area-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "trapezoid-area",
+    "version": 1,
+    "parameters": {
+      "bottom": {
+        "min": 3,
+        "max": 6
+      },
+      "top": {
+        "min": 1,
+        "max": 5
+      },
+      "height": {
+        "min": 2,
+        "max": 6
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "trapezoid-double"
+    ],
+    "explanation": [
+      "trapezoid-double"
+    ]
+  },
+  "misconceptionCodes": [
+    "trap.whole",
+    "trap.side",
+    "trap.height",
+    "trap.generic"
+  ]
+}

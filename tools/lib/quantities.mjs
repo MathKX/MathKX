@@ -1138,6 +1138,41 @@ RELATIONS["parallelogram-area"] = {
 };
 
 /**
+ * specs/050: the area of a trapezoid with a bottom a from 3 to 12 cm, a shorter top b from 1 cm, and a height c from 2
+ * to 10 cm, with (a + b) · c even, and an area that is none of the numbers the help gives before its last step: a, b, c,
+ * a + b, or where the top starts, (a − b) : 2 rounded down and at least 1. At most 10 · 11 · 9 questions.
+ */
+const TRAPEZOID_BOTTOM = 12;
+const TRAPEZOID_HEIGHT = 10;
+const trapezoidSupports = (a, b, c) => {
+  if (![a, b, c].every(Number.isInteger) || a < 3 || a > TRAPEZOID_BOTTOM || b < 1 || b >= a || c < 2 || c > TRAPEZOID_HEIGHT || ((a + b) * c) % 2 !== 0) return false;
+  const x = ((a + b) * c) / 2;
+  return ![a, b, c, a + b, Math.max(1, Math.floor((a - b) / 2))].includes(x);
+};
+RELATIONS["trapezoid-area"] = {
+  derive({ a, b, c }) {
+    return { bottom: [a, a], top: [b, b], height: [c, c] };
+  },
+  feasible(box) {
+    if (!["bottom", "top", "height"].every((n) => box[n] && box[n][0] <= box[n][1])) return false;
+    for (let a = Math.max(box.bottom[0], 3); a <= Math.min(box.bottom[1], TRAPEZOID_BOTTOM); a++)
+      for (let b = Math.max(box.top[0], 1); b <= Math.min(box.top[1], a - 1); b++)
+        for (let c = Math.max(box.height[0], 2); c <= Math.min(box.height[1], TRAPEZOID_HEIGHT); c++) if (trapezoidSupports(a, b, c)) return true;
+    return false;
+  },
+  infeasible(box) {
+    return `no ${signedBounds(box, ["bottom", "top", "height"])} give a trapezoid with a bottom from 3 to 12 cm, a shorter top, and a height from 2 to 10 cm whose area the help can show`;
+  },
+  // A visual and a fixed question both give the two parallel sides and the height.
+  unsolvable({ a, b, c }) {
+    const missing = integers("a question on a trapezoid's area", { a, b, c });
+    if (missing) return missing;
+    if (trapezoidSupports(a, b, c)) return undefined;
+    return `a question on a trapezoid's area needs a bottom a from 3 to 12 cm, a shorter top b, and a height c from 2 to 10 cm, with (a + b) · c even and an area that is none of a, b, c, a + b, or where the top starts, but a is ${a}, b is ${b}, and c is ${c}`;
+  },
+};
+
+/**
  * specs/037: going through one. a things cost b kr, a from 2 to 10 and b : a a whole price from 1 to 50 kr; what do c
  * cost, c from 2 to 12 and not a. At most 9 · 50 · 11 questions.
  */
@@ -1584,6 +1619,7 @@ export const FORM_LIMITS = {
   "cuboid-surface": { length: [1, CUBOID_MAX], width: [1, CUBOID_MAX], height: [1, CUBOID_MAX] },
   "triangle-area": { base: [2, TRIANGLE_BASE], height: [2, TRIANGLE_HEIGHT] },
   "parallelogram-area": { base: [2, PARALLELOGRAM_BASE], height: [2, PARALLELOGRAM_HEIGHT] },
+  "trapezoid-area": { bottom: [3, TRAPEZOID_BOTTOM], top: [1, TRAPEZOID_BOTTOM - 1], height: [2, TRAPEZOID_HEIGHT] },
   "unit-rate": { count: [2, RATE.count], price: [1, RATE.price], asked: [2, RATE.asked] },
   "ratio-share": { first: [1, RATIO.share], second: [1, RATIO.share], part: [1, RATIO.part] },
   discount: { price: [10, DISCOUNT.price], percent: [10, 90] },
@@ -1657,6 +1693,7 @@ export const FORM_RELATIONS = {
   "cuboid-surface": "cuboid-surface",
   "triangle-area": "triangle-area",
   "parallelogram-area": "parallelogram-area",
+  "trapezoid-area": "trapezoid-area",
   "unit-rate": "unit-rate",
   "ratio-share": "ratio-share",
   discount: "discount",

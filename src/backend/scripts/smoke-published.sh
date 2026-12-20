@@ -213,6 +213,10 @@ curl -fsS "http://127.0.0.1:$port/api/visuals/rise-percent?a=400&b=500" | grep -
 curl -fsS "http://127.0.0.1:$port/api/lessons/parallelogram-area" | grep -q '"id":"parallelogram-area"' || { echo "the parallelogram-area lesson did not resolve"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/instances/geometry.parallelogram-area.parallelogram-large/1/37/answer" | grep -q '"value":60' || { echo "the parallelogram-area practice did not answer 60"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/visuals/parallelogram-area?a=6&b=4" | grep -q '"x":24' || { echo "the parallelogram-area working did not resolve"; exit 1; }
+# specs/050: and the lesson on the area of a trapezoid.
+curl -fsS "http://127.0.0.1:$port/api/lessons/trapezoid-area" | grep -q '"id":"trapezoid-area"' || { echo "the trapezoid-area lesson did not resolve"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/instances/geometry.trapezoid-area.trapezoid-large/1/696/answer" | grep -q '"value":51' || { echo "the trapezoid-area practice did not answer 51"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/visuals/trapezoid-area?a=6&b=2&c=4" | grep -q '"x":16' || { echo "the trapezoid-area working did not resolve"; exit 1; }
 
 # specs/040: and the lesson on a side from the perimeter.
 curl -fsS "http://127.0.0.1:$port/api/lessons/perimeter-side" | grep -q '"id":"perimeter-side"' || { echo "the perimeter-side lesson did not resolve"; exit 1; }

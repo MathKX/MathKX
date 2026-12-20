@@ -430,6 +430,11 @@ public static partial class LessonDisclosure
             return ForParallelogram(facts, instance.A, instance.B);
         }
 
+        if (instance.Form == QuestionForms.TrapezoidArea && instance.C is int trapezoidHeight && TrapezoidArea.Supports(instance.A, instance.B, trapezoidHeight))
+        {
+            return ForTrapezoid(facts, instance.A, instance.B, trapezoidHeight);
+        }
+
         if (instance.Form == QuestionForms.Mean && instance.C is int meanThird && Mean.Supports(instance.A, instance.B, meanThird))
         {
             // specs/033 FR-005: a visual of the same three numbers, in any order.
@@ -1119,6 +1124,37 @@ public static partial class LessonDisclosure
 
         string[] calculations = [Text($"{g}·{h}"), Text($"{h}·{g}"), Text($"{g}\\times{h}"), Text($"{h}\\times{g}")];
         return Written(facts, calculations, ParallelogramArea.Answer(g, h))
+            ? new DisclosureDecision(true, DisclosureSource.Expression)
+            : DisclosureDecision.No;
+    }
+
+    /// <summary>
+    /// The area of a trapezoid (specs/050 FR-005): a visual of a trapezoid with the same sides and height, which ends on
+    /// the same calculation; or the calculation written with its result, as <c>(6 + 2) · 4 : 2 = 16</c>, the parallel
+    /// sides' mean times the height, as <c>(6 + 2) : 2 · 4 = 16</c>, or the parallelogram halved, as <c>32 : 2 = 16</c>.
+    /// </summary>
+    private static DisclosureDecision ForTrapezoid(LessonFacts facts, int a, int b, int c)
+    {
+        var shown = facts.Visuals.Any(v => v.Type == QuestionForms.TrapezoidArea
+            && v.Attributes.TryGetValue("a", out var va) && v.Attributes.TryGetValue("b", out var vb) && v.Attributes.TryGetValue("c", out var vc)
+            && va == a && vb == b && vc == c);
+        if (shown)
+        {
+            return new DisclosureDecision(true, DisclosureSource.Visual);
+        }
+
+        var whole = TrapezoidArea.Whole(a, b, c);
+        var calculations = new List<string> { Text($"{whole}÷2"), Text($"{whole}/2") };
+        foreach (var sum in new[] { $"({a}+{b})", $"({b}+{a})" })
+        {
+            calculations.AddRange([
+                Text($"{sum}·{c}÷2"), Text($"{c}·{sum}÷2"), Text($"{sum}·{c}/2"), Text($"{c}·{sum}/2"),
+                Text($"\\frac{{{sum}·{c}}}{{2}}"), Text($"\\frac{{{c}·{sum}}}{{2}}"), Text($"{{{sum}·{c}}}/2"), Text($"{{{c}·{sum}}}/2"),
+                Text($"{sum}÷2·{c}"), Text($"{c}·{sum}÷2"), Text($"\\frac{{{sum[1..^1]}}}{{2}}·{c}"), Text($"{{{sum[1..^1]}}}/2·{c}"), Text($"{c}·\\frac{{{sum[1..^1]}}}{{2}}"), Text($"{c}·{{{sum[1..^1]}}}/2"),
+            ]);
+        }
+
+        return Written(facts, [.. calculations], TrapezoidArea.Answer(a, b, c))
             ? new DisclosureDecision(true, DisclosureSource.Expression)
             : DisclosureDecision.No;
     }

@@ -1,0 +1,39 @@
+{
+  "$schema": "../../schemas/skill.schema.json",
+  "schemaVersion": "0.1",
+  "id": "geometry.trapezoid-area",
+  "name": {
+    "nb": "Arealet av et trapes",
+    "en": "The area of a trapezoid"
+  },
+  "prerequisites": [
+    "geometry.parallelogram-area",
+    "numbers.division"
+  ],
+  "ladder": [
+    {
+      "definition": "geometry.trapezoid-area.trapezoid-small",
+      "version": 1,
+      "description": {
+        "nb": "Trapeser med parallelle sider opp til 6 cm og høyde opp til 6 cm.",
+        "en": "Trapezoids with parallel sides up to 6 cm and a height up to 6 cm."
+      }
+    },
+    {
+      "definition": "geometry.trapezoid-area.trapezoid-medium",
+      "version": 1,
+      "description": {
+        "nb": "Trapeser med parallelle sider opp til 10 cm og høyde opp til 8 cm.",
+        "en": "Trapezoids with parallel sides up to 10 cm and a height up to 8 cm."
+      }
+    },
+    {
+      "definition": "geometry.trapezoid-area.trapezoid-large",
+      "version": 1,
+      "description": {
+        "nb": "Trapeser med parallelle sider opp til 12 cm og høyde fra 4 til 10 cm.",
+        "en": "Trapezoids with parallel sides up to 12 cm and a height from 4 to 10 cm."
+      }
+    }
+  ]
+}

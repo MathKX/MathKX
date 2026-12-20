@@ -873,6 +873,22 @@
       ]
     },
     {
+      "name": "trapezoid-area-answer",
+      "version": 1,
+      "form": "trapezoid-area",
+      "artifact": {
+        "type": "integer",
+        "min": -1000000,
+        "max": 1000000
+      },
+      "emits": [
+        "trap.whole",
+        "trap.side",
+        "trap.height",
+        "trap.generic"
+      ]
+    },
+    {
       "name": "unit-rate-answer",
       "version": 1,
       "form": "unit-rate",

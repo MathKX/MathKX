@@ -229,6 +229,10 @@ public static class StepModels
         "explain.parallelogram.cut",
         "explain.parallelogram.moved",
         "explain.parallelogram.solved",
+        "explain.trapezoid.start",
+        "explain.trapezoid.copy",
+        "explain.trapezoid.whole",
+        "explain.trapezoid.solved",
         "explain.rate.start",
         "explain.rate.one",
         "explain.rate.solved",
@@ -287,7 +291,7 @@ public static class StepModels
     ];
 
     /// <summary>The representations that read a third number without a fourth: one of them alone would explain another question.</summary>
-    private static readonly HashSet<string> ReadThird = new(StringComparer.Ordinal) { "balance-two-step", "fraction-cut", "fraction-parts", "part-bar", "inverse-steps", "order-steps", "place-table", "unit-ladder", "time-ladder", "volume-ladder", "mass-ladder", "angle-figure", "mean-bars", "cuboid-layers", "cuboid-faces", "rate-table", "ratio-bar", "box-height-layers", "mean-missing-bars" };
+    private static readonly HashSet<string> ReadThird = new(StringComparer.Ordinal) { "balance-two-step", "fraction-cut", "fraction-parts", "part-bar", "inverse-steps", "order-steps", "place-table", "unit-ladder", "time-ladder", "volume-ladder", "mass-ladder", "angle-figure", "mean-bars", "cuboid-layers", "cuboid-faces", "rate-table", "ratio-bar", "box-height-layers", "mean-missing-bars", "trapezoid-double" };
 
     public static bool TryParseKind(string? text, out StepKind kind)
     {
@@ -396,6 +400,7 @@ public static class StepModels
             ("rate-table", _) when form == QuestionForms.UnitRate && c is int asked && UnitRate.Supports(a, b, asked) => RateTable(a, b, asked),
             ("triangle-half", _) when form == QuestionForms.TriangleArea && TriangleArea.Supports(a, b) => TriangleHalf(a, b),
             ("parallelogram-move", _) when form == QuestionForms.ParallelogramArea && ParallelogramArea.Supports(a, b) => ParallelogramMove(a, b),
+            ("trapezoid-double", _) when form == QuestionForms.TrapezoidArea && c is int high && TrapezoidArea.Supports(a, b, high) => TrapezoidDouble(a, b, high),
             ("mean-bars", _) when form == QuestionForms.Mean && c is int third && Mean.Supports(a, b, third) => MeanBars(a, b, third),
             ("angle-figure", _) when form == QuestionForms.MissingAngle && c is int figure && Angles.Supports(a, b, figure) => AngleFigure(a, b, figure),
             ("mass-ladder", _) when form == QuestionForms.MassUnit && c is int massUnit && MassUnits.Supports(a, b, massUnit) => UnitLadder(a, b, massUnit, MassUnits.Ladder, MassUnits.Symbol),
@@ -821,6 +826,28 @@ public static class StepModels
             new(false, V([.. shape, ("mark", "cut")]), new StepText("explain.parallelogram.cut", V())),
             new(false, V([.. shape, ("mark", "moved")]), new StepText("explain.parallelogram.moved", V(("g", g), ("h", h)))),
             new(true, V([.. shape, ("mark", "moved"), ("x", ParallelogramArea.Answer(g, h))]), new StepText("explain.parallelogram.solved", V(("g", g), ("h", h), ("x", ParallelogramArea.Answer(g, h))))),
+        ];
+    }
+
+    /// <summary>
+    /// The area of a trapezoid (specs/050 FR-003): the trapezoid on a centimetre grid, its <c>bottom</c>, its <c>top</c>,
+    /// its <c>height</c>, and where its top starts, <c>shift</c>; then a copy turned upside down beside it, so the two make
+    /// a parallelogram whose base is the two parallel sides added, <c>sum</c>, <c>mark</c> "copy"; then that
+    /// parallelogram's area, <c>whole</c>; then, on the last step only, half of it, the area <c>x</c>. The app draws the
+    /// figure from these and computes nothing.
+    /// </summary>
+    private static List<Raw> TrapezoidDouble(int a, int b, int c)
+    {
+        var sum = a + b;
+        var whole = TrapezoidArea.Whole(a, b, c);
+        var x = TrapezoidArea.Answer(a, b, c);
+        var shape = new[] { ("bottom", (object)a), ("top", b), ("height", c), ("shift", TrapezoidArea.Shift(a, b)) };
+        return
+        [
+            new(false, V(shape), new StepText("explain.trapezoid.start", V(("a", a), ("b", b), ("h", c)))),
+            new(false, V([.. shape, ("mark", "copy"), ("sum", sum)]), new StepText("explain.trapezoid.copy", V(("a", a), ("b", b), ("s", sum)))),
+            new(false, V([.. shape, ("mark", "copy"), ("sum", sum), ("whole", whole)]), new StepText("explain.trapezoid.whole", V(("s", sum), ("h", c), ("w", whole)))),
+            new(true, V([.. shape, ("sum", sum), ("whole", whole), ("x", x)]), new StepText("explain.trapezoid.solved", V(("w", whole), ("x", x)))),
         ];
     }
 
