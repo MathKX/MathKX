@@ -101,6 +101,8 @@ public sealed record Instance(
         QuestionForms.Discount => string.Create(CultureInfo.InvariantCulture, $"discount({A}, {B})"),
         // specs/044: a price A raised by B %.
         QuestionForms.Markup => string.Create(CultureInfo.InvariantCulture, $"markup({A}, {B})"),
+        // specs/045: of B pupils, A cycle; what percentage?
+        QuestionForms.FindPercent => string.Create(CultureInfo.InvariantCulture, $"find-percent({A}, {B})"),
         // specs/040: a rectangle with perimeter A and one side B; the other side.
         QuestionForms.PerimeterSide => string.Create(CultureInfo.InvariantCulture, $"side({A}, {B})"),
         // specs/041: a rectangle with area A and one side B; the other side.

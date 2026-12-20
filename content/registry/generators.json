@@ -1200,6 +1200,27 @@
       ]
     },
     {
+      "name": "find-percent",
+      "version": 1,
+      "relation": "find-percent",
+      "parameters": {
+        "whole": {
+          "quantity": "whole",
+          "min": 3,
+          "max": 400
+        },
+        "part": {
+          "quantity": "part",
+          "min": 2,
+          "max": 399
+        }
+      },
+      "produces": [
+        "a",
+        "b"
+      ]
+    },
+    {
       "name": "perimeter-side",
       "version": 1,
       "relation": "perimeter-side",

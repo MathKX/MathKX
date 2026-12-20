@@ -1,0 +1,39 @@
+{
+  "$schema": "../../schemas/skill.schema.json",
+  "schemaVersion": "0.1",
+  "id": "numbers.find-the-percent",
+  "name": {
+    "nb": "Finn prosenten",
+    "en": "Find the percentage"
+  },
+  "prerequisites": [
+    "numbers.percent",
+    "numbers.division"
+  ],
+  "ladder": [
+    {
+      "definition": "numbers.find-the-percent.find-percent-small",
+      "version": 1,
+      "description": {
+        "nb": "Opp til 20 elever, som 3 av 4.",
+        "en": "Up to 20 pupils, such as 3 of 4."
+      }
+    },
+    {
+      "definition": "numbers.find-the-percent.find-percent-medium",
+      "version": 1,
+      "description": {
+        "nb": "Fra 20 til 100 elever, som 15 av 60.",
+        "en": "From 20 to 100 pupils, such as 15 of 60."
+      }
+    },
+    {
+      "definition": "numbers.find-the-percent.find-percent-large",
+      "version": 1,
+      "description": {
+        "nb": "Fra 100 til 400 elever, som 72 av 180.",
+        "en": "From 100 to 400 pupils, such as 72 of 180."
+      }
+    }
+  ]
+}

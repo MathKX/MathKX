@@ -178,6 +178,9 @@ public static class QuestionForms
     /// <summary>A price of <c>a</c> kr raised by <c>b</c> %; what is the new price (specs/044)? The answer is <c>a + a · b : 100</c> kr.</summary>
     public const string Markup = "markup";
 
+    /// <summary>Of <c>b</c> pupils, <c>a</c> cycle; what percentage cycle (specs/045)? The answer is <c>a · 100 : b</c> %.</summary>
+    public const string FindPercent = "find-percent";
+
     /// <summary>A rectangle with a perimeter of <c>a</c> cm and one side of <c>b</c> cm; how long is the other side (specs/040)? The answer is <c>a : 2 − b</c> cm.</summary>
     public const string PerimeterSide = "perimeter-side";
 
@@ -299,6 +302,7 @@ public sealed class ValidatorRegistry
         registry.Register(SignedAnswerValidator.RatioShare());
         registry.Register(SignedAnswerValidator.Discount());
         registry.Register(SignedAnswerValidator.Markup());
+        registry.Register(SignedAnswerValidator.FindPercent());
         registry.Register(SignedAnswerValidator.PerimeterSide());
         registry.Register(SignedAnswerValidator.AreaSide());
         registry.Register(SignedAnswerValidator.BoxHeight());

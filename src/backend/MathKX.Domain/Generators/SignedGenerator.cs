@@ -233,6 +233,16 @@ public sealed class SignedGenerator : IGenerator
         select new Operands(price, percent));
 
     /// <summary>
+    /// Finding the percent (specs/045): <c>find-percent@1</c>, with the parameters <c>whole</c> (<c>b</c>) and <c>part</c>
+    /// (<c>a</c>), enumerated in that order, keeping only the wholes and parts it supports.
+    /// </summary>
+    public static SignedGenerator FindPercent() => new(QuestionForms.FindPercent, [("whole", Explanations.FindPercent.MaxWhole), ("part", Explanations.FindPercent.MaxWhole - 1)], given =>
+        from whole in Range(given.Parameters["whole"])
+        from part in Range(given.Parameters["part"])
+        where Explanations.FindPercent.Supports(part, whole)
+        select new Operands(part, whole));
+
+    /// <summary>
     /// A price raised by a percent (specs/044): <c>markup@1</c>, with the parameters <c>price</c> (<c>a</c>) and
     /// <c>percent</c> (<c>b</c>), enumerated in that order, keeping only the prices and percents it supports.
     /// </summary>

@@ -1216,6 +1216,30 @@
       }
     },
     {
+      "name": "find-percent-bar",
+      "role": [
+        "help",
+        "explanation"
+      ],
+      "forms": [
+        "find-percent"
+      ],
+      "reads": [
+        "a",
+        "b"
+      ],
+      "supports": {
+        "part": {
+          "min": 2,
+          "max": 399
+        },
+        "whole": {
+          "min": 3,
+          "max": 400
+        }
+      }
+    },
+    {
       "name": "perimeter-side-figure",
       "role": [
         "help",

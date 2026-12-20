@@ -2581,3 +2581,38 @@ test("rejects questions on a price raised by a percent that are not such questio
     expectFailure(f.run(), pattern);
   }
 });
+
+async function addFindPercent(f, file, mutate = (d) => d) {
+  const skill = "numbers.find-the-percent";
+  await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Prosenten.", en: "The percentage." } }] });
+  await f.definition(file, mutate(await json(`content/exercises/numbers/${file}.json`)));
+}
+
+test("accepts each family of finding the percent, generated and fixed", async (t) => {
+  const cases = [
+    ["find-percent-small", (d) => d],
+    ["find-percent-medium", (d) => d],
+    ["find-percent-large", (d) => d],
+    ["find-percent-small", fixedAs({ a: 9, b: 12 }, 75)],
+  ];
+  for (const [file, mutate] of cases) {
+    const f = await fixture(t);
+    await addFindPercent(f, file, mutate);
+    expectPass(f.run());
+  }
+});
+
+test("rejects questions on finding the percent that would show the answer early or are not such questions", async (t) => {
+  const cases = [
+    ["find-percent-small", fixedAs({ a: 1, b: 3 }, 33), /a question on finding the percent needs .* but a is 1 and b is 3/], // not a whole percent
+    ["find-percent-small", fixedAs({ a: 1, b: 10 }, 10), /but a is 1 and b is 10/], // the percent is the number of parts
+    ["find-percent-small", fixedAs({ a: 4, b: 20 }, 20), /but a is 4 and b is 20/], // the percent is the number of pupils
+    ["find-percent-medium", fixedAs({ a: 25, b: 100 }, 25), /but a is 25 and b is 100/], // the percent is the part
+    ["find-percent-small", withParameters({ whole: { min: 3, max: 3 }, part: { min: 1, max: 2 } }), /no .* give a part that is a whole percent of the whole/],
+  ];
+  for (const [file, mutate, pattern] of cases) {
+    const f = await fixture(t);
+    await addFindPercent(f, file, mutate);
+    expectFailure(f.run(), pattern);
+  }
+});

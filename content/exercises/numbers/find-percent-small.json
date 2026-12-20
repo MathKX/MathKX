@@ -1,0 +1,40 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.find-the-percent.find-percent-small",
+  "version": 1,
+  "skill": "numbers.find-the-percent",
+  "source": "generated",
+  "validator": {
+    "name": "find-percent-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "find-percent",
+    "version": 1,
+    "parameters": {
+      "whole": {
+        "min": 3,
+        "max": 20
+      },
+      "part": {
+        "min": 2,
+        "max": 19
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "find-percent-bar"
+    ],
+    "explanation": [
+      "find-percent-bar"
+    ]
+  },
+  "misconceptionCodes": [
+    "portion.count",
+    "portion.other",
+    "portion.flipped",
+    "portion.generic"
+  ]
+}

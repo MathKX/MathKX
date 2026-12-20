@@ -205,6 +205,9 @@ public static class FeedbackCodes
     /// <summary>specs/044: a price raised by a percent.</summary>
     public static readonly IReadOnlyList<string> MarkupMisconceptions = ["markup.rise", "markup.lowered", "markup.plus", "markup.generic"];
 
+    /// <summary>specs/045: finding the percent.</summary>
+    public static readonly IReadOnlyList<string> FindPercentMisconceptions = ["portion.count", "portion.other", "portion.flipped", "portion.generic"];
+
     /// <summary>specs/040: a side from the perimeter.</summary>
     /// <summary>specs/042: the height of a box from its volume.</summary>
     public static readonly IReadOnlyList<string> BoxHeightMisconceptions = ["height.base", "height.oneSide", "height.minus", "height.given", "height.generic"];
