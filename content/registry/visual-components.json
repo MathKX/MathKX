@@ -1347,6 +1347,25 @@
       "form": "percent-whole"
     },
     {
+      "type": "cut-percent",
+      "attributes": {
+        "a": {
+          "type": "integer",
+          "min": 20,
+          "max": 1000,
+          "required": true
+        },
+        "b": {
+          "type": "integer",
+          "min": 10,
+          "max": 990,
+          "required": true
+        }
+      },
+      "representation": "cut-percent-bar",
+      "form": "cut-percent"
+    },
+    {
       "type": "perimeter-side",
       "attributes": {
         "a": {

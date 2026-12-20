@@ -253,6 +253,16 @@ public sealed class SignedGenerator : IGenerator
         select new Operands(part, percent));
 
     /// <summary>
+    /// The percentage a price is cut by (specs/047): <c>cut-percent@1</c>, with the parameters <c>price</c> (<c>a</c>) and
+    /// <c>now</c> (<c>b</c>), enumerated in that order, keeping only the prices it supports.
+    /// </summary>
+    public static SignedGenerator CutPercent() => new(QuestionForms.CutPercent, [("price", Explanations.CutPercent.MaxPrice), ("now", Explanations.CutPercent.MaxPrice)], given =>
+        from price in Range(given.Parameters["price"])
+        from now in Range(given.Parameters["now"])
+        where Explanations.CutPercent.Supports(price, now)
+        select new Operands(price, now));
+
+    /// <summary>
     /// A price raised by a percent (specs/044): <c>markup@1</c>, with the parameters <c>price</c> (<c>a</c>) and
     /// <c>percent</c> (<c>b</c>), enumerated in that order, keeping only the prices and percents it supports.
     /// </summary>

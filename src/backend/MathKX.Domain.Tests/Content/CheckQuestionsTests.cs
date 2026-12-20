@@ -231,6 +231,13 @@ public sealed class CheckQuestionsTests
     }
 
     [Fact]
+    public void The_cut_percent_check_resolves_to_the_reviewed_questions()
+    {
+        // specs/047: no question its lesson works through or leaves to try.
+        Assert.Equal(["cut-percent(200, 140)", "cut-percent(160, 40)", "cut-percent(250, 150)", "cut-percent(800, 520)"], Instances(Catalog, Catalog.Checks["numbers.cut-percent.check@1"]).Select(i => i.Prompt));
+    }
+
+    [Fact]
     public void The_whole_from_percent_check_resolves_to_the_reviewed_questions()
     {
         // specs/046: no question its lesson works through or leaves to try.

@@ -955,6 +955,22 @@
       ]
     },
     {
+      "name": "cut-percent-answer",
+      "version": 1,
+      "form": "cut-percent",
+      "artifact": {
+        "type": "integer",
+        "min": -1000000,
+        "max": 1000000
+      },
+      "emits": [
+        "drop.amount",
+        "drop.left",
+        "drop.newBase",
+        "drop.generic"
+      ]
+    },
+    {
       "name": "perimeter-side-answer",
       "version": 1,
       "form": "perimeter-side",

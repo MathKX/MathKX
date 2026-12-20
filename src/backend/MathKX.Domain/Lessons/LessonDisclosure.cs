@@ -154,6 +154,50 @@ public static partial class LessonDisclosure
                 : DisclosureDecision.No;
         }
 
+        if (instance.Form == QuestionForms.CutPercent && CutPercent.Supports(instance.A, instance.B))
+        {
+            // specs/047 FR-005: a visual of the same question; the cut as a fraction of the old price, as given or in
+            // lowest terms, written with its percentage, as 100/400 = 25 % or 1/4 = 25/100, or found through equal parts
+            // of 100 %; the whole calculation with its result, as 100 · 100 : 400 = 25; or the new price as a percentage
+            // of the old taken from 100, as 100 − 75 = 25.
+            var sameCut = facts.Visuals.Any(v => v.Type == QuestionForms.CutPercent
+                && v.Attributes.TryGetValue("a", out var va) && va == instance.A
+                && v.Attributes.TryGetValue("b", out var vb) && vb == instance.B);
+            if (sameCut)
+            {
+                return new DisclosureDecision(true, DisclosureSource.Visual);
+            }
+
+            var (oldPrice, newPrice) = (instance.A, instance.B);
+            var cutKr = CutPercent.Cut(oldPrice, newPrice);
+            var cutShare = CutPercent.Answer(oldPrice, newPrice);
+            foreach (var decision in new[] { ForPercentage(facts, cutKr, oldPrice), ForPercentage(facts, CutPercent.Top(oldPrice, newPrice), CutPercent.Bottom(oldPrice, newPrice)) })
+            {
+                if (decision.Discloses)
+                {
+                    return decision;
+                }
+            }
+
+            string[] cutHundredfold =
+            [
+                Text($"{cutKr}·100÷{oldPrice}"), Text($"{cutKr}·100/{oldPrice}"), Text($"100·{cutKr}÷{oldPrice}"), Text($"100·{cutKr}/{oldPrice}"),
+                Text($"{cutKr}÷{oldPrice}·100"), Text($"{cutKr}/{oldPrice}·100"),
+                Text($"\\frac{{{cutKr}·100}}{{{oldPrice}}}"), Text($"\\frac{{100·{cutKr}}}{{{oldPrice}}}"),
+                Text($"\\frac{{{cutKr}}}{{{oldPrice}}}·100"), Text($"100·\\frac{{{cutKr}}}{{{oldPrice}}}"),
+                Text($"100-{100 - cutShare}"),
+                // The cut written as the subtraction of the prices, not yet computed (PR 129 review).
+                Text($"({oldPrice}-{newPrice})·100÷{oldPrice}"), Text($"({oldPrice}-{newPrice})·100/{oldPrice}"),
+                Text($"100·({oldPrice}-{newPrice})÷{oldPrice}"), Text($"100·({oldPrice}-{newPrice})/{oldPrice}"),
+                Text($"({oldPrice}-{newPrice})÷{oldPrice}·100"), Text($"({oldPrice}-{newPrice})/{oldPrice}·100"),
+                Text($"\\frac{{({oldPrice}-{newPrice})·100}}{{{oldPrice}}}"), Text($"\\frac{{100·({oldPrice}-{newPrice})}}{{{oldPrice}}}"),
+                Text($"\\frac{{{oldPrice}-{newPrice}}}{{{oldPrice}}}·100"), Text($"100·\\frac{{{oldPrice}-{newPrice}}}{{{oldPrice}}}"),
+            ];
+            return Written(facts, cutHundredfold, cutShare)
+                ? new DisclosureDecision(true, DisclosureSource.Expression)
+                : DisclosureDecision.No;
+        }
+
         if (instance.Form == QuestionForms.PercentWhole && PercentWhole.Supports(instance.A, instance.B))
         {
             // specs/046 FR-005: a visual of the same question; one part and then all the parts, each written with its
