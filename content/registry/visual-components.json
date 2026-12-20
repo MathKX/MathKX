@@ -1328,6 +1328,25 @@
       "form": "find-percent"
     },
     {
+      "type": "percent-whole",
+      "attributes": {
+        "a": {
+          "type": "integer",
+          "min": 2,
+          "max": 400,
+          "required": true
+        },
+        "b": {
+          "type": "integer",
+          "min": 1,
+          "max": 99,
+          "required": true
+        }
+      },
+      "representation": "percent-whole-bar",
+      "form": "percent-whole"
+    },
+    {
       "type": "perimeter-side",
       "attributes": {
         "a": {

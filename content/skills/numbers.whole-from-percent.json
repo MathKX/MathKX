@@ -1,0 +1,38 @@
+{
+  "$schema": "../../schemas/skill.schema.json",
+  "schemaVersion": "0.1",
+  "id": "numbers.whole-from-percent",
+  "name": {
+    "nb": "Finn det hele fra prosenten",
+    "en": "Find the whole from a percentage"
+  },
+  "prerequisites": [
+    "numbers.find-the-percent"
+  ],
+  "ladder": [
+    {
+      "definition": "numbers.whole-from-percent.whole-from-percent-small",
+      "version": 1,
+      "description": {
+        "nb": "10 til 50 % er opp til 10 elever, som 20 % er 6 elever.",
+        "en": "10 to 50% are up to 10 pupils, such as 20% are 6 pupils."
+      }
+    },
+    {
+      "definition": "numbers.whole-from-percent.whole-from-percent-medium",
+      "version": 1,
+      "description": {
+        "nb": "5 til 95 % er opp til 40 elever.",
+        "en": "5 to 95% are up to 40 pupils."
+      }
+    },
+    {
+      "definition": "numbers.whole-from-percent.whole-from-percent-large",
+      "version": 1,
+      "description": {
+        "nb": "20 til 200 elever, opp til 400 i alt.",
+        "en": "20 to 200 pupils, up to 400 in all."
+      }
+    }
+  ]
+}

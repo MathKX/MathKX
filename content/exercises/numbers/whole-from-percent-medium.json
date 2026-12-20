@@ -1,0 +1,41 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.whole-from-percent.whole-from-percent-medium",
+  "version": 1,
+  "skill": "numbers.whole-from-percent",
+  "source": "generated",
+  "validator": {
+    "name": "percent-whole-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "percent-whole",
+    "version": 1,
+    "parameters": {
+      "percent": {
+        "min": 5,
+        "max": 95
+      },
+      "part": {
+        "min": 2,
+        "max": 40
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "percent-whole-bar"
+    ],
+    "explanation": [
+      "percent-whole-bar"
+    ]
+  },
+  "misconceptionCodes": [
+    "whole.given",
+    "whole.one",
+    "whole.rest",
+    "whole.percentOf",
+    "whole.generic"
+  ]
+}

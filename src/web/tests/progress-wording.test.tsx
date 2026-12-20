@@ -104,9 +104,9 @@ describe("no percentage, ratio, score, streak, or mastery word (SC-002)", () => 
     ["nb", nb],
     ["en", en],
   ] as const)("in the record, progress, replay, and session sections of the %s dictionary, and the new practice wording", (_language, dictionary) => {
-    // Four questions are about percent (specs/017, specs/039, specs/044): their sign belongs to the mathematics asked, not to how
+    // Five questions are about percent (specs/017, specs/039, specs/044, specs/046): their sign belongs to the mathematics asked, not to how
     // the learner did.
-    const { fractionPercent: _fractionPercent, percentOf: _percentOf, discount: _discount, markup: _markup, ...record } = dictionary.record;
+    const { fractionPercent: _fractionPercent, percentOf: _percentOf, discount: _discount, markup: _markup, percentWhole: _percentWhole, ...record } = dictionary.record;
     const sections = [record, dictionary.progress, dictionary.replay, dictionary.session];
     const practice = [dictionary.practice.poolExhausted, dictionary.practice.repeat, dictionary.practice.finish];
     const texts = [...sections.flatMap((section) => Object.values(section as Record<string, string>)), ...practice];

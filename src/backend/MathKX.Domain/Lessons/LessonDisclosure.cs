@@ -154,6 +154,42 @@ public static partial class LessonDisclosure
                 : DisclosureDecision.No;
         }
 
+        if (instance.Form == QuestionForms.PercentWhole && PercentWhole.Supports(instance.A, instance.B))
+        {
+            // specs/046 FR-005: a visual of the same question; one part and then all the parts, each written with its
+            // result, as 12 : 3 = 4 and 10 · 4 = 40, or, when the pupils are one part, all the parts alone, as
+            // 4 · 12 = 48; or the whole calculation with its result, as 12 · 100 : 30 = 40.
+            var sameQuestion = facts.Visuals.Any(v => v.Type == QuestionForms.PercentWhole
+                && v.Attributes.TryGetValue("a", out var va) && va == instance.A
+                && v.Attributes.TryGetValue("b", out var vb) && vb == instance.B);
+            if (sameQuestion)
+            {
+                return new DisclosureDecision(true, DisclosureSource.Visual);
+            }
+
+            var (riders, share) = (instance.A, instance.B);
+            var (ridingParts, allParts, onePart) = (PercentWhole.Top(share), PercentWhole.Bottom(share), PercentWhole.Each(riders, share));
+            var allPupils = PercentWhole.Answer(riders, share);
+            var decimalPoint = (share / 100m).ToString(CultureInfo.InvariantCulture);
+            var decimalComma = decimalPoint.Replace('.', ',');
+            var oneWritten = ridingParts == 1 || Written(facts, [Text($"{riders}÷{ridingParts}"), Text($"{riders}/{ridingParts}"), Text($"\\frac{{{riders}}}{{{ridingParts}}}")], onePart);
+            var allWritten = Written(facts, [Text($"{allParts}·{onePart}"), Text($"{onePart}·{allParts}")], allPupils);
+            string[] hundredfold =
+            [
+                Text($"{riders}·100÷{share}"), Text($"{riders}·100/{share}"), Text($"100·{riders}÷{share}"), Text($"100·{riders}/{share}"),
+                Text($"{riders}÷{share}·100"), Text($"{riders}/{share}·100"),
+                Text($"\\frac{{{riders}·100}}{{{share}}}"), Text($"\\frac{{100·{riders}}}{{{share}}}"),
+                Text($"\\frac{{{riders}}}{{{share}}}·100"), Text($"100·\\frac{{{riders}}}{{{share}}}"),
+                // Divided by the percent itself, with the sign, which Written strips, or as a decimal (PR 128 review).
+                Text($"{riders}÷{share}"), Text($"{riders}/{share}"), Text($"\\frac{{{riders}}}{{{share}}}"),
+                Text($"{riders}÷{decimalComma}"), Text($"{riders}÷{decimalPoint}"), Text($"{riders}/{decimalComma}"), Text($"{riders}/{decimalPoint}"),
+                Text($"\\frac{{{riders}}}{{{decimalComma}}}"), Text($"\\frac{{{riders}}}{{{decimalPoint}}}"),
+            ];
+            return (oneWritten && allWritten) || Written(facts, hundredfold, allPupils)
+                ? new DisclosureDecision(true, DisclosureSource.Expression)
+                : DisclosureDecision.No;
+        }
+
         if (instance.Form == QuestionForms.FindPercent && FindPercent.Supports(instance.A, instance.B))
         {
             // specs/045 FR-005: a visual of the same question; the fraction, as given or in lowest terms, written with its

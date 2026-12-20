@@ -148,6 +148,13 @@ public sealed class SignedAnswerValidator : IAnswerValidator
     public static SignedAnswerValidator FindPercent() => new(QuestionForms.FindPercent, "portion", q => Explanations.FindPercent.Supports(q.A, q.B) ? Explanations.FindPercent.Answer(q.A, q.B) : null, (q, v, _) =>
         Explanations.FindPercent.Slip(q.A, q.B, v), Percent);
 
+    /// <summary>The ways to write pupils after a number of them (specs/046).</summary>
+    public static readonly IReadOnlyList<string> Pupils = ["elever", "pupils"];
+
+    /// <summary>The whole from a part and its percent (specs/046): <c>percent-whole-answer@1</c>, with the codes <c>whole.given</c>, <c>whole.one</c>, <c>whole.rest</c>, <c>whole.percentOf</c>, and <c>whole.generic</c>.</summary>
+    public static SignedAnswerValidator PercentWhole() => new(QuestionForms.PercentWhole, "whole", q => Explanations.PercentWhole.Supports(q.A, q.B) ? Explanations.PercentWhole.Answer(q.A, q.B) : null, (q, v, _) =>
+        Explanations.PercentWhole.Slip(q.A, q.B, v), Pupils);
+
     /// <summary>A side from the perimeter (specs/040): <c>perimeter-side-answer@1</c>, with the codes <c>side.oneSide</c>, <c>side.notHalved</c>, <c>side.half</c>, <c>side.given</c>, and <c>side.generic</c>.</summary>
     public static SignedAnswerValidator PerimeterSide() => new(QuestionForms.PerimeterSide, "side", q => Explanations.PerimeterSide.Supports(q.A, q.B) ? Explanations.PerimeterSide.Answer(q.A, q.B) : null, (q, v, _) =>
         Explanations.PerimeterSide.Slip(q.A, q.B, v), ShapeAnswerValidator.Centimetres);
