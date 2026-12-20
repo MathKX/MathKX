@@ -1110,6 +1110,30 @@
       }
     },
     {
+      "name": "parallelogram-move",
+      "role": [
+        "help",
+        "explanation"
+      ],
+      "forms": [
+        "parallelogram-area"
+      ],
+      "reads": [
+        "a",
+        "b"
+      ],
+      "supports": {
+        "base": {
+          "min": 2,
+          "max": 12
+        },
+        "height": {
+          "min": 2,
+          "max": 10
+        }
+      }
+    },
+    {
       "name": "rate-table",
       "role": [
         "help",

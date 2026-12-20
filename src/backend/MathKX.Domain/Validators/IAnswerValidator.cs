@@ -166,6 +166,9 @@ public static class QuestionForms
     /// <summary>The area of a triangle with base <c>a</c> and height <c>b</c>, in cm (specs/036): the answer is <c>a · b : 2</c> cm².</summary>
     public const string TriangleArea = "triangle-area";
 
+    /// <summary>The area of a parallelogram with base <c>a</c> and height <c>b</c>, in cm (specs/049): the answer is <c>a · b</c> cm².</summary>
+    public const string ParallelogramArea = "parallelogram-area";
+
     /// <summary><c>a</c> things cost <c>b</c> kr; what do <c>c</c> of them cost (specs/037)? The answer is <c>c · (b : a)</c> kr.</summary>
     public const string UnitRate = "unit-rate";
 
@@ -307,6 +310,7 @@ public sealed class ValidatorRegistry
         registry.Register(SignedAnswerValidator.CuboidVolume());
         registry.Register(SignedAnswerValidator.CuboidSurface());
         registry.Register(SignedAnswerValidator.TriangleArea());
+        registry.Register(SignedAnswerValidator.ParallelogramArea());
         registry.Register(SignedAnswerValidator.UnitRate());
         registry.Register(SignedAnswerValidator.RatioShare());
         registry.Register(SignedAnswerValidator.Discount());

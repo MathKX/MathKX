@@ -425,6 +425,11 @@ public static partial class LessonDisclosure
             return ForTriangle(facts, instance.A, instance.B);
         }
 
+        if (instance.Form == QuestionForms.ParallelogramArea && ParallelogramArea.Supports(instance.A, instance.B))
+        {
+            return ForParallelogram(facts, instance.A, instance.B);
+        }
+
         if (instance.Form == QuestionForms.Mean && instance.C is int meanThird && Mean.Supports(instance.A, instance.B, meanThird))
         {
             // specs/033 FR-005: a visual of the same three numbers, in any order.
@@ -1094,6 +1099,26 @@ public static partial class LessonDisclosure
             Text($"{{{g}·{h}}}/2"), Text($"{{{h}·{g}}}/2"),
         ];
         return Written(facts, calculations, TriangleArea.Answer(g, h))
+            ? new DisclosureDecision(true, DisclosureSource.Expression)
+            : DisclosureDecision.No;
+    }
+
+    /// <summary>
+    /// The area of a parallelogram (specs/049 FR-005): a visual of a parallelogram with the same base and height, either
+    /// way round, which ends on the same calculation; or the calculation written with its result, as <c>6 · 4 = 24</c>.
+    /// </summary>
+    private static DisclosureDecision ForParallelogram(LessonFacts facts, int g, int h)
+    {
+        var shown = facts.Visuals.Any(v => v.Type == QuestionForms.ParallelogramArea
+            && v.Attributes.TryGetValue("a", out var va) && v.Attributes.TryGetValue("b", out var vb)
+            && ((va == g && vb == h) || (va == h && vb == g)));
+        if (shown)
+        {
+            return new DisclosureDecision(true, DisclosureSource.Visual);
+        }
+
+        string[] calculations = [Text($"{g}·{h}"), Text($"{h}·{g}"), Text($"{g}\\times{h}"), Text($"{h}\\times{g}")];
+        return Written(facts, calculations, ParallelogramArea.Answer(g, h))
             ? new DisclosureDecision(true, DisclosureSource.Expression)
             : DisclosureDecision.No;
     }

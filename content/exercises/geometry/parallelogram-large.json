@@ -1,0 +1,39 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "geometry.parallelogram-area.parallelogram-large",
+  "version": 1,
+  "skill": "geometry.parallelogram-area",
+  "source": "generated",
+  "validator": {
+    "name": "parallelogram-area-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "parallelogram-area",
+    "version": 1,
+    "parameters": {
+      "base": {
+        "min": 6,
+        "max": 12
+      },
+      "height": {
+        "min": 4,
+        "max": 10
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "parallelogram-move"
+    ],
+    "explanation": [
+      "parallelogram-move"
+    ]
+  },
+  "misconceptionCodes": [
+    "para.half",
+    "para.sum",
+    "para.generic"
+  ]
+}

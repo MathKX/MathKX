@@ -1114,6 +1114,29 @@ RELATIONS["triangle-area"] = {
   },
 };
 
+/** specs/049: the area of a parallelogram with base a from 2 to 12 cm and height b from 2 to 10 cm. */
+const PARALLELOGRAM_BASE = 12;
+const PARALLELOGRAM_HEIGHT = 10;
+const parallelogramSupports = (a, b) => a >= 2 && a <= PARALLELOGRAM_BASE && b >= 2 && b <= PARALLELOGRAM_HEIGHT;
+RELATIONS["parallelogram-area"] = {
+  derive({ a, b }) {
+    return { base: [a, a], height: [b, b] };
+  },
+  feasible({ base = [2, PARALLELOGRAM_BASE], height = [2, PARALLELOGRAM_HEIGHT] }) {
+    // Every base and height in the domain gives a parallelogram; bounds outside it are reported apart.
+    return Math.max(base[0], 2) <= Math.min(base[1], PARALLELOGRAM_BASE) && Math.max(height[0], 2) <= Math.min(height[1], PARALLELOGRAM_HEIGHT);
+  },
+  infeasible(box) {
+    return `no ${signedBounds(box, ["base", "height"])} give a parallelogram with a base from 2 to 12 cm and a height from 2 to 10 cm`;
+  },
+  unsolvable({ a, b }) {
+    const missing = integers("a question on a parallelogram's area", { a, b });
+    if (missing) return missing;
+    if (parallelogramSupports(a, b)) return undefined;
+    return `a question on a parallelogram's area needs a base a from 2 to 12 cm and a height b from 2 to 10 cm, but a is ${a} and b is ${b}`;
+  },
+};
+
 /**
  * specs/037: going through one. a things cost b kr, a from 2 to 10 and b : a a whole price from 1 to 50 kr; what do c
  * cost, c from 2 to 12 and not a. At most 9 · 50 · 11 questions.
@@ -1560,6 +1583,7 @@ export const FORM_LIMITS = {
   "cuboid-volume": { length: [1, CUBOID_MAX], width: [1, CUBOID_MAX], height: [1, CUBOID_MAX] },
   "cuboid-surface": { length: [1, CUBOID_MAX], width: [1, CUBOID_MAX], height: [1, CUBOID_MAX] },
   "triangle-area": { base: [2, TRIANGLE_BASE], height: [2, TRIANGLE_HEIGHT] },
+  "parallelogram-area": { base: [2, PARALLELOGRAM_BASE], height: [2, PARALLELOGRAM_HEIGHT] },
   "unit-rate": { count: [2, RATE.count], price: [1, RATE.price], asked: [2, RATE.asked] },
   "ratio-share": { first: [1, RATIO.share], second: [1, RATIO.share], part: [1, RATIO.part] },
   discount: { price: [10, DISCOUNT.price], percent: [10, 90] },
@@ -1632,6 +1656,7 @@ export const FORM_RELATIONS = {
   "cuboid-volume": "cuboid",
   "cuboid-surface": "cuboid-surface",
   "triangle-area": "triangle-area",
+  "parallelogram-area": "parallelogram-area",
   "unit-rate": "unit-rate",
   "ratio-share": "ratio-share",
   discount: "discount",

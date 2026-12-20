@@ -1221,6 +1221,25 @@
       "form": "triangle-area"
     },
     {
+      "type": "parallelogram-area",
+      "attributes": {
+        "a": {
+          "type": "integer",
+          "min": 2,
+          "max": 12,
+          "required": true
+        },
+        "b": {
+          "type": "integer",
+          "min": 2,
+          "max": 10,
+          "required": true
+        }
+      },
+      "representation": "parallelogram-move",
+      "form": "parallelogram-area"
+    },
+    {
       "type": "unit-rate",
       "attributes": {
         "a": {

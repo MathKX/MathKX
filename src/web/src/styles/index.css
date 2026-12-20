@@ -458,6 +458,11 @@
   .mkx-triangle-area__grid line { stroke: var(--ds-color-neutral-border-default, #8a96a3); stroke-width: 1; }
   .mkx-triangle-area__inside { fill: var(--ds-color-accent-surface-tinted, #e8f0fb); fill-opacity: 0.85; }
   .mkx-triangle-area__outside { fill: var(--ds-color-ochre-surface-tinted, #fbefd5); fill-opacity: 0.9; }
+  /* specs/049: the parallelogram on its grid, the triangle the help cuts off and moves shaded. */
+  .mkx-parallelogram-area { max-width: 22rem; }
+  .mkx-parallelogram-area__grid line { stroke: var(--ds-color-neutral-border-default, #8a96a3); stroke-width: 1; }
+  .mkx-parallelogram-area__inside { fill: var(--ds-color-accent-surface-tinted, #e8f0fb); fill-opacity: 0.85; }
+  .mkx-parallelogram-area__outside { fill: var(--ds-color-ochre-surface-tinted, #fbefd5); fill-opacity: 0.9; }
   @media (max-width: 30rem) {
     .mkx-shape__length, .mkx-shape__areas text { font-size: 22px; }
   }
@@ -498,6 +503,9 @@
     .mkx-ratio__name { fill: CanvasText; }
     .mkx-triangle-area__inside { fill: Canvas; }
     .mkx-triangle-area__outside { fill: Highlight; }
+    .mkx-parallelogram-area__grid line { stroke: CanvasText; }
+    .mkx-parallelogram-area__inside { fill: Canvas; }
+    .mkx-parallelogram-area__outside { fill: Highlight; }
   }
   .mkx-explorer .mkx-ten-frame { justify-self: start; }
   .mkx-lesson-footer a { display: inline-flex; align-items: center; min-height: var(--mkx-target); }

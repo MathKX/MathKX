@@ -225,6 +225,10 @@ public static class StepModels
         "explain.triangle.rectangle",
         "explain.triangle.halves",
         "explain.triangle.solved",
+        "explain.parallelogram.start",
+        "explain.parallelogram.cut",
+        "explain.parallelogram.moved",
+        "explain.parallelogram.solved",
         "explain.rate.start",
         "explain.rate.one",
         "explain.rate.solved",
@@ -391,6 +395,7 @@ public static class StepModels
             ("ratio-bar", _) when form == QuestionForms.RatioShare && c is int whole && RatioShare.Supports(a, b, whole) => RatioBar(a, b, whole),
             ("rate-table", _) when form == QuestionForms.UnitRate && c is int asked && UnitRate.Supports(a, b, asked) => RateTable(a, b, asked),
             ("triangle-half", _) when form == QuestionForms.TriangleArea && TriangleArea.Supports(a, b) => TriangleHalf(a, b),
+            ("parallelogram-move", _) when form == QuestionForms.ParallelogramArea && ParallelogramArea.Supports(a, b) => ParallelogramMove(a, b),
             ("mean-bars", _) when form == QuestionForms.Mean && c is int third && Mean.Supports(a, b, third) => MeanBars(a, b, third),
             ("angle-figure", _) when form == QuestionForms.MissingAngle && c is int figure && Angles.Supports(a, b, figure) => AngleFigure(a, b, figure),
             ("mass-ladder", _) when form == QuestionForms.MassUnit && c is int massUnit && MassUnits.Supports(a, b, massUnit) => UnitLadder(a, b, massUnit, MassUnits.Ladder, MassUnits.Symbol),
@@ -797,6 +802,25 @@ public static class StepModels
             new(false, V([.. shape, ("rectangle", rectangle)]), new StepText("explain.triangle.rectangle", V(("g", g), ("h", h), ("r", rectangle)))),
             new(false, V([.. shape, ("rectangle", rectangle), ("mark", "halves")]), new StepText("explain.triangle.halves", V())),
             new(true, V([.. shape, ("rectangle", rectangle), ("x", x)]), new StepText("explain.triangle.solved", V(("g", g), ("h", h), ("r", rectangle), ("x", x)))),
+        ];
+    }
+
+    /// <summary>
+    /// The area of a parallelogram (specs/049 FR-003): the parallelogram on a centimetre grid, its <c>base</c>, its
+    /// <c>height</c>, and how far its top side stands to the right, <c>shift</c>; then the triangle left of the height
+    /// marked, <c>mark</c> "cut"; then that triangle moved to the right end, where the figure is a rectangle as long as the
+    /// base and as high as the height, <c>mark</c> "moved"; then, on the last step only, base times height, the area
+    /// <c>x</c>. The app draws the figure from these and computes nothing.
+    /// </summary>
+    private static List<Raw> ParallelogramMove(int g, int h)
+    {
+        var shape = new[] { ("base", (object)g), ("height", h), ("shift", ParallelogramArea.Shift(g)) };
+        return
+        [
+            new(false, V(shape), new StepText("explain.parallelogram.start", V(("g", g), ("h", h)))),
+            new(false, V([.. shape, ("mark", "cut")]), new StepText("explain.parallelogram.cut", V())),
+            new(false, V([.. shape, ("mark", "moved")]), new StepText("explain.parallelogram.moved", V(("g", g), ("h", h)))),
+            new(true, V([.. shape, ("mark", "moved"), ("x", ParallelogramArea.Answer(g, h))]), new StepText("explain.parallelogram.solved", V(("g", g), ("h", h), ("x", ParallelogramArea.Answer(g, h))))),
         ];
     }
 

@@ -193,6 +193,9 @@ public static class FeedbackCodes
     /// <summary>specs/036: the area of a triangle.</summary>
     public static readonly IReadOnlyList<string> TriangleMisconceptions = ["triangle.whole", "triangle.sum", "triangle.generic"];
 
+    /// <summary>specs/049: the area of a parallelogram.</summary>
+    public static readonly IReadOnlyList<string> ParallelogramMisconceptions = ["para.half", "para.sum", "para.generic"];
+
     /// <summary>specs/037: going through one.</summary>
     public static readonly IReadOnlyList<string> RateMisconceptions = ["rate.unit", "rate.times", "rate.added", "rate.generic"];
 

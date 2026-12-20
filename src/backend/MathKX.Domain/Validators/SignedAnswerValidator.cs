@@ -122,6 +122,10 @@ public sealed class SignedAnswerValidator : IAnswerValidator
     public static SignedAnswerValidator TriangleArea() => new(QuestionForms.TriangleArea, "triangle", q => Explanations.TriangleArea.Supports(q.A, q.B) ? Explanations.TriangleArea.Answer(q.A, q.B) : null, (q, v, _) =>
         Explanations.TriangleArea.Slip(q.A, q.B, v), ShapeAnswerValidator.SquareCentimetres);
 
+    /// <summary>The area of a parallelogram (specs/049): <c>parallelogram-area-answer@1</c>, with the codes <c>para.half</c>, <c>para.sum</c>, and <c>para.generic</c>.</summary>
+    public static SignedAnswerValidator ParallelogramArea() => new(QuestionForms.ParallelogramArea, "para", q => Explanations.ParallelogramArea.Supports(q.A, q.B) ? Explanations.ParallelogramArea.Answer(q.A, q.B) : null, (q, v, _) =>
+        Explanations.ParallelogramArea.Slip(q.A, q.B, v), ShapeAnswerValidator.SquareCentimetres);
+
     /// <summary>The ways to write kroner after a price (specs/037), longest first.</summary>
     public static readonly IReadOnlyList<string> Kroner = ["kroner", "kr.", "kr"];
 

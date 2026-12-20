@@ -1,0 +1,38 @@
+{
+  "$schema": "../../../schemas/lesson.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "parallelogram-area",
+  "version": 1,
+  "status": "draft",
+  "skills": [
+    "geometry.parallelogram-area"
+  ],
+  "prerequisites": [
+    "geometry.area"
+  ],
+  "relatedLessons": [
+    "area",
+    "triangle-area"
+  ],
+  "practice": [
+    {
+      "definition": "geometry.parallelogram-area.parallelogram-small",
+      "version": 1
+    },
+    {
+      "definition": "geometry.parallelogram-area.parallelogram-medium",
+      "version": 1
+    },
+    {
+      "definition": "geometry.parallelogram-area.parallelogram-large",
+      "version": 1
+    }
+  ],
+  "visuals": [
+    "parallelogram-area"
+  ],
+  "translations": {
+    "nb": "nb.md",
+    "en": "en.md"
+  }
+}

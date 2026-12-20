@@ -2313,6 +2313,39 @@ test("rejects questions on the area of a triangle that are not such questions", 
   }
 });
 
+async function addParallelogram(f, file, mutate = (d) => d) {
+  const skill = "geometry.parallelogram-area";
+  await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Parallellogram.", en: "Parallelogram." } }] });
+  await f.definition(file, mutate(await json(`content/exercises/geometry/${file}.json`)));
+}
+
+test("accepts each family of the area of a parallelogram, generated and fixed", async (t) => {
+  const cases = [
+    ["parallelogram-small", (d) => d],
+    ["parallelogram-medium", (d) => d],
+    ["parallelogram-large", (d) => d],
+    ["parallelogram-small", fixedAs({ a: 6, b: 4 }, 24)],
+    ["parallelogram-small", fixedAs({ a: 3, b: 3 }, 9)], // an odd area, which a triangle's question cannot have
+  ];
+  for (const [file, mutate] of cases) {
+    const f = await fixture(t);
+    await addParallelogram(f, file, mutate);
+    expectPass(f.run());
+  }
+});
+
+test("rejects questions on the area of a parallelogram that are not such questions", async (t) => {
+  const cases = [
+    ["parallelogram-small", fixedAs({ a: 1, b: 3 }, 3), /a question on a parallelogram's area needs .* but a is 1 and b is 3/],
+    ["parallelogram-small", fixedAs({ a: 13, b: 2 }, 26), /but a is 13 and b is 2/],
+  ];
+  for (const [file, mutate, pattern] of cases) {
+    const f = await fixture(t);
+    await addParallelogram(f, file, mutate);
+    expectFailure(f.run(), pattern);
+  }
+});
+
 async function addRate(f, file, mutate = (d) => d) {
   const skill = "numbers.unit-rate";
   await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Billetter.", en: "Tickets." } }] });

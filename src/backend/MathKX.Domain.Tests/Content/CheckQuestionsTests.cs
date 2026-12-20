@@ -210,6 +210,13 @@ public sealed class CheckQuestionsTests
     }
 
     [Fact]
+    public void The_parallelogram_area_check_resolves_to_the_reviewed_questions()
+    {
+        // specs/049: no parallelogram its lesson steps through or works out, either way round, and none it asks to try.
+        Assert.Equal(["parallelogram(5, 3)", "parallelogram(9, 6)", "parallelogram(11, 8)", "parallelogram(12, 5)"], Instances(Catalog, Catalog.Checks["geometry.parallelogram-area.check@1"]).Select(i => i.Prompt));
+    }
+
+    [Fact]
     public void The_unit_rate_check_resolves_to_the_reviewed_questions()
     {
         // specs/037: no question its lesson works through or leaves to try.
