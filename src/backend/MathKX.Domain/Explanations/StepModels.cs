@@ -253,6 +253,11 @@ public static class StepModels
         "explain.cutPercent.parts",
         "explain.cutPercent.solved",
         "explain.cutPercent.solvedOne",
+        "explain.risePercent.start",
+        "explain.risePercent.simplify",
+        "explain.risePercent.parts",
+        "explain.risePercent.solved",
+        "explain.risePercent.solvedOne",
         "explain.side.start",
         "explain.side.half",
         "explain.side.solved",
@@ -382,6 +387,7 @@ public static class StepModels
             ("find-percent-bar", _) when form == QuestionForms.FindPercent && FindPercent.Supports(a, b) => FindPercentBar(a, b),
             ("percent-whole-bar", _) when form == QuestionForms.PercentWhole && PercentWhole.Supports(a, b) => PercentWholeBar(a, b),
             ("cut-percent-bar", _) when form == QuestionForms.CutPercent && CutPercent.Supports(a, b) => CutPercentBar(a, b),
+            ("rise-percent-bar", _) when form == QuestionForms.RisePercent && RisePercent.Supports(a, b) => RisePercentBar(a, b),
             ("ratio-bar", _) when form == QuestionForms.RatioShare && c is int whole && RatioShare.Supports(a, b, whole) => RatioBar(a, b, whole),
             ("rate-table", _) when form == QuestionForms.UnitRate && c is int asked && UnitRate.Supports(a, b, asked) => RateTable(a, b, asked),
             ("triangle-half", _) when form == QuestionForms.TriangleArea && TriangleArea.Supports(a, b) => TriangleHalf(a, b),
@@ -667,6 +673,34 @@ public static class StepModels
             new(true, V([.. bar, ("cut", d), ("top", p), ("bottom", q), ("each", each), ("x", x)]), p == 1
                 ? new StepText("explain.cutPercent.solvedOne", V(("q", q), ("x", x)))
                 : new StepText("explain.cutPercent.solved", V(("p", p), ("q", q), ("e", each), ("x", x)))),
+        ];
+    }
+
+    /// <summary>
+    /// The percentage a price is raised by (specs/048 FR-003): a strip for the new price, <c>now</c> kr, with the old
+    /// price, <c>price</c> kr, 100 %, from its left end and the rise coloured at its right end; then the rise, <c>rise</c>
+    /// kr, as a fraction of the old price in lowest terms, the old price cut into <c>bottom</c> equal parts and the rise
+    /// into <c>top</c> parts of the same size; then, on the
+    /// last step only, the percent of one part, <c>each</c>, and the answer, <c>x</c>. The app draws the strip from these
+    /// and computes nothing.
+    /// </summary>
+    private static List<Raw> RisePercentBar(int a, int b)
+    {
+        var d = RisePercent.Rise(a, b);
+        var (p, q) = (RisePercent.Top(a, b), RisePercent.Bottom(a, b));
+        var each = RisePercent.Each(a, b);
+        var x = RisePercent.Answer(a, b);
+        var bar = new[] { ("price", (object)a), ("now", b) };
+        var rise = p == d
+            ? new StepText("explain.risePercent.parts", V(("a", a), ("b", b), ("d", d)))
+            : new StepText("explain.risePercent.simplify", V(("a", a), ("b", b), ("d", d), ("p", p), ("q", q)));
+        return
+        [
+            new(false, V(bar), new StepText("explain.risePercent.start", V(("a", a), ("b", b)))),
+            new(false, V([.. bar, ("rise", d), ("top", p), ("bottom", q)]), rise),
+            new(true, V([.. bar, ("rise", d), ("top", p), ("bottom", q), ("each", each), ("x", x)]), p == 1
+                ? new StepText("explain.risePercent.solvedOne", V(("q", q), ("x", x)))
+                : new StepText("explain.risePercent.solved", V(("p", p), ("q", q), ("e", each), ("x", x)))),
         ];
     }
 

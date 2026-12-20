@@ -1088,6 +1088,22 @@
       "validator": "cut-percent-answer"
     },
     {
+      "code": "rise.amount",
+      "validator": "rise-percent-answer"
+    },
+    {
+      "code": "rise.total",
+      "validator": "rise-percent-answer"
+    },
+    {
+      "code": "rise.newBase",
+      "validator": "rise-percent-answer"
+    },
+    {
+      "code": "rise.generic",
+      "validator": "rise-percent-answer"
+    },
+    {
       "code": "side.oneSide",
       "validator": "perimeter-side-answer"
     },

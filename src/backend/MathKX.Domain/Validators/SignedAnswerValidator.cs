@@ -159,6 +159,10 @@ public sealed class SignedAnswerValidator : IAnswerValidator
     public static SignedAnswerValidator CutPercent() => new(QuestionForms.CutPercent, "drop", q => Explanations.CutPercent.Supports(q.A, q.B) ? Explanations.CutPercent.Answer(q.A, q.B) : null, (q, v, _) =>
         Explanations.CutPercent.Slip(q.A, q.B, v), Percent);
 
+    /// <summary>The percentage a price is raised by (specs/048): <c>rise-percent-answer@1</c>, with the codes <c>rise.amount</c>, <c>rise.total</c>, <c>rise.newBase</c>, and <c>rise.generic</c>.</summary>
+    public static SignedAnswerValidator RisePercent() => new(QuestionForms.RisePercent, "rise", q => Explanations.RisePercent.Supports(q.A, q.B) ? Explanations.RisePercent.Answer(q.A, q.B) : null, (q, v, _) =>
+        Explanations.RisePercent.Slip(q.A, q.B, v), Percent);
+
     /// <summary>A side from the perimeter (specs/040): <c>perimeter-side-answer@1</c>, with the codes <c>side.oneSide</c>, <c>side.notHalved</c>, <c>side.half</c>, <c>side.given</c>, and <c>side.generic</c>.</summary>
     public static SignedAnswerValidator PerimeterSide() => new(QuestionForms.PerimeterSide, "side", q => Explanations.PerimeterSide.Supports(q.A, q.B) ? Explanations.PerimeterSide.Answer(q.A, q.B) : null, (q, v, _) =>
         Explanations.PerimeterSide.Slip(q.A, q.B, v), ShapeAnswerValidator.Centimetres);

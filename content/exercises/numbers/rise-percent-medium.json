@@ -1,0 +1,40 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.rise-percent.rise-percent-medium",
+  "version": 1,
+  "skill": "numbers.rise-percent",
+  "source": "generated",
+  "validator": {
+    "name": "rise-percent-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "rise-percent",
+    "version": 1,
+    "parameters": {
+      "price": {
+        "min": 100,
+        "max": 500
+      },
+      "now": {
+        "min": 110,
+        "max": 990
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "rise-percent-bar"
+    ],
+    "explanation": [
+      "rise-percent-bar"
+    ]
+  },
+  "misconceptionCodes": [
+    "rise.amount",
+    "rise.total",
+    "rise.newBase",
+    "rise.generic"
+  ]
+}

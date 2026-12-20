@@ -1,0 +1,39 @@
+{
+  "$schema": "../../schemas/skill.schema.json",
+  "schemaVersion": "0.1",
+  "id": "numbers.rise-percent",
+  "name": {
+    "nb": "Hvor mange prosent er prisen satt opp?",
+    "en": "By what percentage is the price raised?"
+  },
+  "prerequisites": [
+    "numbers.find-the-percent",
+    "numbers.markup"
+  ],
+  "ladder": [
+    {
+      "definition": "numbers.rise-percent.rise-percent-small",
+      "version": 1,
+      "description": {
+        "nb": "Gamle priser opp til 200 kr, som 40 kr satt opp til 70 kr.",
+        "en": "Old prices up to 200 kr, such as 40 kr raised to 70 kr."
+      }
+    },
+    {
+      "definition": "numbers.rise-percent.rise-percent-medium",
+      "version": 1,
+      "description": {
+        "nb": "Gamle priser fra 100 til 500 kr.",
+        "en": "Old prices from 100 to 500 kr."
+      }
+    },
+    {
+      "definition": "numbers.rise-percent.rise-percent-large",
+      "version": 1,
+      "description": {
+        "nb": "Gamle priser fra 200 til 900 kr.",
+        "en": "Old prices from 200 to 900 kr."
+      }
+    }
+  ]
+}

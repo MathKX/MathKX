@@ -1366,6 +1366,25 @@
       "form": "cut-percent"
     },
     {
+      "type": "rise-percent",
+      "attributes": {
+        "a": {
+          "type": "integer",
+          "min": 20,
+          "max": 990,
+          "required": true
+        },
+        "b": {
+          "type": "integer",
+          "min": 30,
+          "max": 1000,
+          "required": true
+        }
+      },
+      "representation": "rise-percent-bar",
+      "form": "rise-percent"
+    },
+    {
       "type": "perimeter-side",
       "attributes": {
         "a": {

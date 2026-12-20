@@ -1268,6 +1268,42 @@ RELATIONS["cut-percent"] = {
 };
 
 /**
+ * specs/048: the percentage a price is raised by. Prices that are multiples of 10, an old price a from 20 and a new price
+ * b from 10 above it to below 2a and at most 1000, whose rise d = b − a is a whole percent of a with at most 25 parts in
+ * lowest terms, p/q; and an answer unlike a, b, d, p, q, one part's percent when the rise is more than one part, and 100,
+ * which the working shows before its last step.
+ */
+const RISE_PERCENT = { price: 1000, parts: 25 };
+const risePercentSupports = (a, b) => {
+  if (!(a >= 20 && a % 10 === 0 && b > a && b < 2 * a && b <= RISE_PERCENT.price && b % 10 === 0)) return false;
+  const d = b - a;
+  if ((d * 100) % a !== 0) return false;
+  const g = gcdOf(d, a);
+  const [p, q, x] = [d / g, a / g, (d * 100) / a];
+  if (q > RISE_PERCENT.parts) return false;
+  return ![a, b, d, p, q, 100].includes(x) && (p === 1 || x !== 100 / q);
+};
+RELATIONS["rise-percent"] = {
+  derive({ a, b }) {
+    return { price: [a, a], now: [b, b] };
+  },
+  feasible({ price = [20, RISE_PERCENT.price - 10], now = [30, RISE_PERCENT.price] }) {
+    for (let a = Math.max(price[0], 20); a <= Math.min(price[1], RISE_PERCENT.price - 10); a++)
+      for (let b = Math.max(now[0], a + 1); b <= Math.min(now[1], 2 * a - 1, RISE_PERCENT.price); b++) if (risePercentSupports(a, b)) return true;
+    return false;
+  },
+  infeasible(box) {
+    return `no ${signedBounds(box, ["price", "now"])} give two prices, multiples of 10, whose rise is a whole percent of the old price with at most 25 parts in lowest terms and an answer unlike the numbers the working shows first`;
+  },
+  unsolvable({ a, b }) {
+    const missing = integers("a question on the percentage a price is raised by", { a, b });
+    if (missing) return missing;
+    if (risePercentSupports(a, b)) return undefined;
+    return `a question on the percentage a price is raised by needs prices that are multiples of 10, an old price a from 20 and a new price b from 10 above it to below 2a and at most 1000, whose rise is a whole percent of a with at most 25 parts in lowest terms, unlike a, b, the rise, the fraction's numbers, one part's percent, and 100, but a is ${a} and b is ${b}`;
+  },
+};
+
+/**
  * specs/046: the whole from a part and its percent. A percent b from 1 to 99 whose fraction in lowest terms has at most 25
  * parts, and a part a from 2 that makes a whole number of pupils up to 400, unlike a, b, the fraction's numbers, one
  * part, and 100, which the working shows before its last step.
@@ -1531,6 +1567,7 @@ export const FORM_LIMITS = {
   "find-percent": { whole: [3, FIND_PERCENT.whole], part: [2, FIND_PERCENT.whole - 1] },
   "percent-whole": { percent: [1, 99], part: [2, PERCENT_WHOLE.whole] },
   "cut-percent": { price: [20, CUT_PERCENT.price], now: [10, CUT_PERCENT.price - 10] },
+  "rise-percent": { price: [20, RISE_PERCENT.price - 10], now: [30, RISE_PERCENT.price] },
   "perimeter-side": { side: [1, PERIMETER_SIDE.side], other: [1, PERIMETER_SIDE.side] },
   "area-side": { side: [1, AREA_SIDE.side], other: [1, AREA_SIDE.side] },
   "box-height": { length: [1, BOX_HEIGHT.side], width: [1, BOX_HEIGHT.side], height: [2, BOX_HEIGHT.side] },
@@ -1602,6 +1639,7 @@ export const FORM_RELATIONS = {
   "find-percent": "find-percent",
   "percent-whole": "percent-whole",
   "cut-percent": "cut-percent",
+  "rise-percent": "rise-percent",
   "perimeter-side": "perimeter-side",
   "area-side": "area-side",
   "box-height": "box-height",

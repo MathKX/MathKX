@@ -205,6 +205,11 @@ curl -fsS "http://127.0.0.1:$port/api/lessons/cut-percent" | grep -q '"id":"cut-
 curl -fsS "http://127.0.0.1:$port/api/instances/numbers.cut-percent.cut-percent-large/1/448/answer" | grep -q '"value":35' || { echo "the cut-percent practice did not answer 35"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/visuals/cut-percent?a=400&b=300" | grep -q '"x":25' || { echo "the cut-percent working did not resolve"; exit 1; }
 
+# specs/048: and the lesson on the percentage a price is raised by.
+curl -fsS "http://127.0.0.1:$port/api/lessons/rise-percent" | grep -q '"id":"rise-percent"' || { echo "the rise-percent lesson did not resolve"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/instances/numbers.rise-percent.rise-percent-large/1/5/answer" | grep -q '"value":80' || { echo "the rise-percent practice did not answer 80"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/visuals/rise-percent?a=400&b=500" | grep -q '"x":25' || { echo "the rise-percent working did not resolve"; exit 1; }
+
 # specs/040: and the lesson on a side from the perimeter.
 curl -fsS "http://127.0.0.1:$port/api/lessons/perimeter-side" | grep -q '"id":"perimeter-side"' || { echo "the perimeter-side lesson did not resolve"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/instances/geometry.perimeter-side.perimeter-side-large/1/1470/answer" | grep -q '"value":16' || { echo "the perimeter-side practice did not answer 16"; exit 1; }

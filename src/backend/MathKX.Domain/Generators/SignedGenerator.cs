@@ -263,6 +263,16 @@ public sealed class SignedGenerator : IGenerator
         select new Operands(price, now));
 
     /// <summary>
+    /// The percentage a price is raised by (specs/048): <c>rise-percent@1</c>, with the parameters <c>price</c> (<c>a</c>) and
+    /// <c>now</c> (<c>b</c>), enumerated in that order, keeping only the prices it supports.
+    /// </summary>
+    public static SignedGenerator RisePercent() => new(QuestionForms.RisePercent, [("price", Explanations.RisePercent.MaxPrice), ("now", Explanations.RisePercent.MaxPrice)], given =>
+        from price in Range(given.Parameters["price"])
+        from now in Range(given.Parameters["now"])
+        where Explanations.RisePercent.Supports(price, now)
+        select new Operands(price, now));
+
+    /// <summary>
     /// A price raised by a percent (specs/044): <c>markup@1</c>, with the parameters <c>price</c> (<c>a</c>) and
     /// <c>percent</c> (<c>b</c>), enumerated in that order, keeping only the prices and percents it supports.
     /// </summary>
