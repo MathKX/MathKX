@@ -2686,3 +2686,39 @@ test("rejects questions on the percentage a price is cut by that would show the 
     expectFailure(f.run(), pattern);
   }
 });
+
+async function addRisePercent(f, file, mutate = (d) => d) {
+  const skill = "numbers.rise-percent";
+  await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Økningen.", en: "The rise." } }] });
+  await f.definition(file, mutate(await json(`content/exercises/numbers/${file}.json`)));
+}
+
+test("accepts each family of the percentage a price is raised by, generated and fixed", async (t) => {
+  const cases = [
+    ["rise-percent-small", (d) => d],
+    ["rise-percent-medium", (d) => d],
+    ["rise-percent-large", (d) => d],
+    ["rise-percent-small", fixedAs({ a: 80, b: 140 }, 75)],
+  ];
+  for (const [file, mutate] of cases) {
+    const f = await fixture(t);
+    await addRisePercent(f, file, mutate);
+    expectPass(f.run());
+  }
+});
+
+test("rejects questions on the percentage a price is raised by that would show the answer early or are not such questions", async (t) => {
+  const cases = [
+    ["rise-percent-small", fixedAs({ a: 150, b: 200 }, 33), /a question on the percentage a price is raised by needs .* but a is 150 and b is 200/], // not a whole percent
+    ["rise-percent-small", fixedAs({ a: 100, b: 110 }, 10), /but a is 100 and b is 110/], // the percent is the rise in kroner
+    ["rise-percent-small", fixedAs({ a: 55, b: 65 }, 18), /but a is 55 and b is 65/], // not multiples of 10
+    ["rise-percent-small", fixedAs({ a: 100, b: 200 }, 100), /but a is 100 and b is 200/], // a rise of 100 %
+    ["rise-percent-large", fixedAs({ a: 500, b: 510 }, 2), /but a is 500 and b is 510/], // 50 parts
+    ["rise-percent-small", withParameters({ price: { min: 30, max: 30 }, now: { min: 40, max: 50 } }), /no .* give two prices, multiples of 10, whose rise is a whole percent/],
+  ];
+  for (const [file, mutate, pattern] of cases) {
+    const f = await fixture(t);
+    await addRisePercent(f, file, mutate);
+    expectFailure(f.run(), pattern);
+  }
+});

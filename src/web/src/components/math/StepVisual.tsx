@@ -29,6 +29,7 @@ import { MarkupStep, type MarkupState } from "./MarkupBar";
 import { FindPercentStep, type FindPercentState } from "./FindPercentBar";
 import { PercentWholeStep, type PercentWholeState } from "./PercentWholeBar";
 import { CutPercentStep, type CutPercentState } from "./CutPercentBar";
+import { RisePercentStep, type RisePercentState } from "./RisePercentBar";
 import { PerimeterSideStep, type PerimeterSideState } from "./PerimeterSideFigure";
 import { AreaSideStep, type AreaSideState } from "./AreaSideFigure";
 import { BoxHeightStep, type BoxHeightState } from "./BoxHeightFigure";
@@ -38,7 +39,7 @@ import { RoundingLineStep, type RoundingLineState } from "./RoundingLine";
 import { NumberLineStep, type NumberLineState } from "./NumberLine";
 import { MakeTen, type MakeTenState } from "./MakeTen";
 
-export type StepVisualType = "make-ten" | "groups" | "number-line-sum" | "number-line-difference" | "equal-fraction" | "fraction-sum" | "fraction-difference" | "fraction-of" | "fraction-percent" | "percent-of" | "grid-perimeter" | "side-perimeter" | "grid-area" | "side-area" | "l-area" | "l-perimeter" | "square-number" | "power" | "square-root" | "hypotenuse" | "leg" | "groups-of" | "times" | "quotient" | "signed-product" | "signed-quotient" | "unlike-fraction-sum" | "unlike-fraction-difference" | "signed-equation" | "plus-times" | "minus-times" | "brackets-times" | "common-factor" | "common-multiple" | "round" | "place-value" | "length-unit" | "time-unit" | "volume-unit" | "mass-unit" | "missing-angle" | "mean" | "cuboid-volume" | "cuboid-surface" | "triangle-area" | "unit-rate" | "ratio-share" | "discount" | "markup" | "find-percent" | "percent-whole" | "cut-percent" | "perimeter-side" | "area-side" | "box-height" | "mean-missing";
+export type StepVisualType = "make-ten" | "groups" | "number-line-sum" | "number-line-difference" | "equal-fraction" | "fraction-sum" | "fraction-difference" | "fraction-of" | "fraction-percent" | "percent-of" | "grid-perimeter" | "side-perimeter" | "grid-area" | "side-area" | "l-area" | "l-perimeter" | "square-number" | "power" | "square-root" | "hypotenuse" | "leg" | "groups-of" | "times" | "quotient" | "signed-product" | "signed-quotient" | "unlike-fraction-sum" | "unlike-fraction-difference" | "signed-equation" | "plus-times" | "minus-times" | "brackets-times" | "common-factor" | "common-multiple" | "round" | "place-value" | "length-unit" | "time-unit" | "volume-unit" | "mass-unit" | "missing-angle" | "mean" | "cuboid-volume" | "cuboid-surface" | "triangle-area" | "unit-rate" | "ratio-share" | "discount" | "markup" | "find-percent" | "percent-whole" | "cut-percent" | "rise-percent" | "perimeter-side" | "area-side" | "box-height" | "mean-missing";
 
 export function StepVisual({ type, a, b, c, d, lang, api }: { type: StepVisualType; a: number; b: number; c?: number; d?: number; lang: Lang; api: PracticeApi }) {
   const [model, setModel] = useState<VisualStepsDto | null>(null);
@@ -106,6 +107,8 @@ export function StepVisual({ type, a, b, c, d, lang, api }: { type: StepVisualTy
         <PercentWholeStep a={a} b={b} state={visual as PercentWholeState} lang={lang} />
       ) : step.representation === "cut-percent-bar" ? (
         <CutPercentStep a={a} b={b} state={visual as CutPercentState} lang={lang} />
+      ) : step.representation === "rise-percent-bar" ? (
+        <RisePercentStep a={a} b={b} state={visual as RisePercentState} lang={lang} />
       ) : step.representation === "ratio-bar" ? (
         <RatioStep a={a} b={b} c={c} state={visual as RatioState} lang={lang} />
       ) : step.representation === "rate-table" ? (

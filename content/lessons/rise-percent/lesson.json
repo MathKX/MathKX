@@ -1,0 +1,40 @@
+{
+  "$schema": "../../../schemas/lesson.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "rise-percent",
+  "version": 1,
+  "status": "draft",
+  "skills": [
+    "numbers.rise-percent"
+  ],
+  "prerequisites": [
+    "numbers.find-the-percent",
+    "numbers.markup"
+  ],
+  "relatedLessons": [
+    "find-the-percent",
+    "markup",
+    "cut-percent"
+  ],
+  "practice": [
+    {
+      "definition": "numbers.rise-percent.rise-percent-small",
+      "version": 1
+    },
+    {
+      "definition": "numbers.rise-percent.rise-percent-medium",
+      "version": 1
+    },
+    {
+      "definition": "numbers.rise-percent.rise-percent-large",
+      "version": 1
+    }
+  ],
+  "visuals": [
+    "rise-percent"
+  ],
+  "translations": {
+    "nb": "nb.md",
+    "en": "en.md"
+  }
+}

@@ -1288,6 +1288,30 @@
       }
     },
     {
+      "name": "rise-percent-bar",
+      "role": [
+        "help",
+        "explanation"
+      ],
+      "forms": [
+        "rise-percent"
+      ],
+      "reads": [
+        "a",
+        "b"
+      ],
+      "supports": {
+        "price": {
+          "min": 20,
+          "max": 990
+        },
+        "now": {
+          "min": 30,
+          "max": 1000
+        }
+      }
+    },
+    {
       "name": "perimeter-side-figure",
       "role": [
         "help",

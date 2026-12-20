@@ -238,6 +238,13 @@ public sealed class CheckQuestionsTests
     }
 
     [Fact]
+    public void The_rise_percent_check_resolves_to_the_reviewed_questions()
+    {
+        // specs/048: no question its lesson works through or leaves to try.
+        Assert.Equal(["rise-percent(80, 140)", "rise-percent(300, 390)", "rise-percent(400, 680)", "rise-percent(500, 900)"], Instances(Catalog, Catalog.Checks["numbers.rise-percent.check@1"]).Select(i => i.Prompt));
+    }
+
+    [Fact]
     public void The_whole_from_percent_check_resolves_to_the_reviewed_questions()
     {
         // specs/046: no question its lesson works through or leaves to try.

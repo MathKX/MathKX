@@ -198,6 +198,54 @@ public static partial class LessonDisclosure
                 : DisclosureDecision.No;
         }
 
+        if (instance.Form == QuestionForms.RisePercent && RisePercent.Supports(instance.A, instance.B))
+        {
+            // specs/048 FR-005: a visual of the same question; the rise as a fraction of the old price, as given or in
+            // lowest terms, written with its percentage, as 100/400 = 25 % or 1/4 = 25/100, or found through equal parts
+            // of 100 %; the whole calculation with its result, as 100 · 100 : 400 = 25, also from both prices, as
+            // (500 − 400) · 100 : 400 = 25; or 100 taken from the new price as a percentage of the old, as 125 − 100 = 25.
+            var sameRise = facts.Visuals.Any(v => v.Type == QuestionForms.RisePercent
+                && v.Attributes.TryGetValue("a", out var va) && va == instance.A
+                && v.Attributes.TryGetValue("b", out var vb) && vb == instance.B);
+            if (sameRise)
+            {
+                return new DisclosureDecision(true, DisclosureSource.Visual);
+            }
+
+            var (oldPrice, newPrice) = (instance.A, instance.B);
+            var riseKr = RisePercent.Rise(oldPrice, newPrice);
+            var riseShare = RisePercent.Answer(oldPrice, newPrice);
+            foreach (var decision in new[] { ForPercentage(facts, riseKr, oldPrice), ForPercentage(facts, RisePercent.Top(oldPrice, newPrice), RisePercent.Bottom(oldPrice, newPrice)) })
+            {
+                if (decision.Discloses)
+                {
+                    return decision;
+                }
+            }
+
+            string[] riseHundredfold =
+            [
+                Text($"{riseKr}·100÷{oldPrice}"), Text($"{riseKr}·100/{oldPrice}"), Text($"100·{riseKr}÷{oldPrice}"), Text($"100·{riseKr}/{oldPrice}"),
+                Text($"{riseKr}÷{oldPrice}·100"), Text($"{riseKr}/{oldPrice}·100"),
+                Text($"\\frac{{{riseKr}·100}}{{{oldPrice}}}"), Text($"\\frac{{100·{riseKr}}}{{{oldPrice}}}"),
+                Text($"\\frac{{{riseKr}}}{{{oldPrice}}}·100"), Text($"100·\\frac{{{riseKr}}}{{{oldPrice}}}"),
+                Text($"{100 + riseShare}-100"),
+                // The rise written as the subtraction of the prices, not yet computed.
+                Text($"({newPrice}-{oldPrice})·100÷{oldPrice}"), Text($"({newPrice}-{oldPrice})·100/{oldPrice}"),
+                Text($"100·({newPrice}-{oldPrice})÷{oldPrice}"), Text($"100·({newPrice}-{oldPrice})/{oldPrice}"),
+                Text($"({newPrice}-{oldPrice})÷{oldPrice}·100"), Text($"({newPrice}-{oldPrice})/{oldPrice}·100"),
+                Text($"\\frac{{({newPrice}-{oldPrice})·100}}{{{oldPrice}}}"), Text($"\\frac{{100·({newPrice}-{oldPrice})}}{{{oldPrice}}}"),
+                Text($"\\frac{{{newPrice}-{oldPrice}}}{{{oldPrice}}}·100"), Text($"100·\\frac{{{newPrice}-{oldPrice}}}{{{oldPrice}}}"),
+                // The same fractions with a grouped slash, which renders as the same fraction bar (PR 130 review).
+                Text($"{{{newPrice}-{oldPrice}}}/{oldPrice}·100"), Text($"100·{{{newPrice}-{oldPrice}}}/{oldPrice}"),
+                Text($"{{({newPrice}-{oldPrice})·100}}/{oldPrice}"), Text($"{{100·({newPrice}-{oldPrice})}}/{oldPrice}"),
+                Text($"{{{riseKr}·100}}/{oldPrice}"), Text($"{{100·{riseKr}}}/{oldPrice}"),
+            ];
+            return Written(facts, riseHundredfold, riseShare)
+                ? new DisclosureDecision(true, DisclosureSource.Expression)
+                : DisclosureDecision.No;
+        }
+
         if (instance.Form == QuestionForms.PercentWhole && PercentWhole.Supports(instance.A, instance.B))
         {
             // specs/046 FR-005: a visual of the same question; one part and then all the parts, each written with its

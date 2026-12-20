@@ -1263,6 +1263,27 @@
       ]
     },
     {
+      "name": "rise-percent",
+      "version": 1,
+      "relation": "rise-percent",
+      "parameters": {
+        "price": {
+          "quantity": "price",
+          "min": 20,
+          "max": 990
+        },
+        "now": {
+          "quantity": "now",
+          "min": 30,
+          "max": 1000
+        }
+      },
+      "produces": [
+        "a",
+        "b"
+      ]
+    },
+    {
       "name": "perimeter-side",
       "version": 1,
       "relation": "perimeter-side",

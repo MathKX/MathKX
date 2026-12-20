@@ -971,6 +971,22 @@
       ]
     },
     {
+      "name": "rise-percent-answer",
+      "version": 1,
+      "form": "rise-percent",
+      "artifact": {
+        "type": "integer",
+        "min": -1000000,
+        "max": 1000000
+      },
+      "emits": [
+        "rise.amount",
+        "rise.total",
+        "rise.newBase",
+        "rise.generic"
+      ]
+    },
+    {
       "name": "perimeter-side-answer",
       "version": 1,
       "form": "perimeter-side",

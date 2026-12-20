@@ -384,6 +384,8 @@ public static class ContentLoader
                 "a fixed question on a price cut by a percent needs a price a in tens of kroner from 10 to 1000 and a percent b in tens from 10 to 90, or 25 or 75, that cuts a whole number of kroner",
             QuestionForms.CutPercent when !(a is int p && b is int q && CutPercent.Supports(p, q)) =>
                 "a fixed question on the percentage a price is cut by needs prices that are multiples of 10, an old price a from 20 to 1000 and a new price b from 10 below it, whose cut is a whole percent of a with at most 25 parts in lowest terms, unlike a, b, the cut, the fraction's numbers, one part's percent, and 100",
+            QuestionForms.RisePercent when !(a is int p && b is int q && RisePercent.Supports(p, q)) =>
+                "a fixed question on the percentage a price is raised by needs prices that are multiples of 10, an old price a from 20 and a new price b from 10 above it to below 2a and at most 1000, whose rise is a whole percent of a with at most 25 parts in lowest terms, unlike a, b, the rise, the fraction's numbers, one part's percent, and 100",
             QuestionForms.PercentWhole when !(a is int p && b is int q && PercentWhole.Supports(p, q)) =>
                 "a fixed question on the whole from a percent needs a percent b from 1 to 99 with at most 25 parts in lowest terms and a part a from 2 that makes a whole number of pupils up to 400, unlike a, b, the fraction's numbers, one part, and 100",
             QuestionForms.FindPercent when !(a is int p && b is int q && FindPercent.Supports(p, q)) =>

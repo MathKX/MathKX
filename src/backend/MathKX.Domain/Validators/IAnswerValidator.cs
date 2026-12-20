@@ -187,6 +187,9 @@ public static class QuestionForms
     /// <summary>A price was <c>a</c> kr and is now <c>b</c> kr; how many percent is it cut by (specs/047)? The answer is <c>(a − b) · 100 : a</c>.</summary>
     public const string CutPercent = "cut-percent";
 
+    /// <summary>A price was <c>a</c> kr and is now <c>b</c> kr; how many percent is it raised by (specs/048)? The answer is <c>(b − a) · 100 : a</c>.</summary>
+    public const string RisePercent = "rise-percent";
+
     /// <summary>A rectangle with a perimeter of <c>a</c> cm and one side of <c>b</c> cm; how long is the other side (specs/040)? The answer is <c>a : 2 − b</c> cm.</summary>
     public const string PerimeterSide = "perimeter-side";
 
@@ -311,6 +314,7 @@ public sealed class ValidatorRegistry
         registry.Register(SignedAnswerValidator.FindPercent());
         registry.Register(SignedAnswerValidator.PercentWhole());
         registry.Register(SignedAnswerValidator.CutPercent());
+        registry.Register(SignedAnswerValidator.RisePercent());
         registry.Register(SignedAnswerValidator.PerimeterSide());
         registry.Register(SignedAnswerValidator.AreaSide());
         registry.Register(SignedAnswerValidator.BoxHeight());
