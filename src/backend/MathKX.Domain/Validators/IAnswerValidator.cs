@@ -181,6 +181,9 @@ public static class QuestionForms
     /// <summary>Of <c>b</c> pupils, <c>a</c> cycle; what percentage cycle (specs/045)? The answer is <c>a · 100 : b</c> %.</summary>
     public const string FindPercent = "find-percent";
 
+    /// <summary><c>b</c> % of the pupils cycle, which is <c>a</c> pupils; how many pupils are there in all (specs/046)? The answer is <c>a · 100 : b</c>.</summary>
+    public const string PercentWhole = "percent-whole";
+
     /// <summary>A rectangle with a perimeter of <c>a</c> cm and one side of <c>b</c> cm; how long is the other side (specs/040)? The answer is <c>a : 2 − b</c> cm.</summary>
     public const string PerimeterSide = "perimeter-side";
 
@@ -303,6 +306,7 @@ public sealed class ValidatorRegistry
         registry.Register(SignedAnswerValidator.Discount());
         registry.Register(SignedAnswerValidator.Markup());
         registry.Register(SignedAnswerValidator.FindPercent());
+        registry.Register(SignedAnswerValidator.PercentWhole());
         registry.Register(SignedAnswerValidator.PerimeterSide());
         registry.Register(SignedAnswerValidator.AreaSide());
         registry.Register(SignedAnswerValidator.BoxHeight());

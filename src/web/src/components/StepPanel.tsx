@@ -27,6 +27,7 @@ import { RatioStep, type RatioState } from "./math/RatioBar";
 import { DiscountStep, type DiscountState } from "./math/DiscountBar";
 import { MarkupStep, type MarkupState } from "./math/MarkupBar";
 import { FindPercentStep, type FindPercentState } from "./math/FindPercentBar";
+import { PercentWholeStep, type PercentWholeState } from "./math/PercentWholeBar";
 import { PerimeterSideStep, type PerimeterSideState } from "./math/PerimeterSideFigure";
 import { AreaSideStep, type AreaSideState } from "./math/AreaSideFigure";
 import { BoxHeightStep, type BoxHeightState } from "./math/BoxHeightFigure";
@@ -85,6 +86,8 @@ export function StepPanel({ kind, instance, steps, currentIndex, lang, onNext }:
         <MarkupStep a={instance.a} b={instance.b} state={visual as MarkupState} lang={lang} />
       ) : representation === "find-percent-bar" ? (
         <FindPercentStep a={instance.a} b={instance.b} state={visual as FindPercentState} lang={lang} />
+      ) : representation === "percent-whole-bar" ? (
+        <PercentWholeStep a={instance.a} b={instance.b} state={visual as PercentWholeState} lang={lang} />
       ) : representation === "ratio-bar" ? (
         <RatioStep a={instance.a} b={instance.b} c={instance.c} state={visual as RatioState} lang={lang} />
       ) : representation === "rate-table" ? (

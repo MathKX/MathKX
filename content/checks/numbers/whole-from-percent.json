@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../schemas/self-check.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.whole-from-percent.check",
+  "version": 1,
+  "skill": "numbers.whole-from-percent",
+  "title": {
+    "nb": "Finn det hele fra prosenten",
+    "en": "Find the whole from a percentage"
+  },
+  "scope": {
+    "nb": "Finn hvor mange det er i alt når du vet hvor mange en gitt prosentandel av dem er.",
+    "en": "Find how many there are in all when you know how many a percentage of them is."
+  },
+  "questions": [
+    {
+      "definition": "numbers.whole-from-percent.whole-from-percent-small",
+      "version": 1,
+      "seed": "51"
+    },
+    {
+      "definition": "numbers.whole-from-percent.whole-from-percent-medium",
+      "version": 1,
+      "seed": "72"
+    },
+    {
+      "definition": "numbers.whole-from-percent.whole-from-percent-large",
+      "version": 1,
+      "seed": "899"
+    },
+    {
+      "definition": "numbers.whole-from-percent.whole-from-percent-large",
+      "version": 1,
+      "seed": "556"
+    }
+  ]
+}

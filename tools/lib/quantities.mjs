@@ -1232,6 +1232,39 @@ RELATIONS["find-percent"] = {
 };
 
 /**
+ * specs/046: the whole from a part and its percent. A percent b from 1 to 99 whose fraction in lowest terms has at most 25
+ * parts, and a part a from 2 that makes a whole number of pupils up to 400, unlike a, b, the fraction's numbers, one
+ * part, and 100, which the working shows before its last step.
+ */
+const PERCENT_WHOLE = { whole: 400, parts: 25 };
+const percentWholeSupports = (a, b) => {
+  if (!(b >= 1 && b <= 99 && a >= 2 && (a * 100) % b === 0)) return false;
+  const g = gcdOf(b, 100);
+  const [p, q, x] = [b / g, 100 / g, (a * 100) / b];
+  if (x > PERCENT_WHOLE.whole || q > PERCENT_WHOLE.parts || a % p !== 0) return false;
+  return ![a, b, p, q, a / p, 100].includes(x);
+};
+RELATIONS["percent-whole"] = {
+  derive({ a, b }) {
+    return { percent: [b, b], part: [a, a] };
+  },
+  feasible({ percent = [1, 99], part = [2, PERCENT_WHOLE.whole] }) {
+    for (let b = Math.max(percent[0], 1); b <= Math.min(percent[1], 99); b++)
+      for (let a = Math.max(part[0], 2); a <= Math.min(part[1], PERCENT_WHOLE.whole); a++) if (percentWholeSupports(a, b)) return true;
+    return false;
+  },
+  infeasible(box) {
+    return `no ${signedBounds(box, ["percent", "part"])} give a part that is a whole percent of a whole number of pupils up to 400, with at most 25 parts in lowest terms and a whole unlike the numbers the working shows first`;
+  },
+  unsolvable({ a, b }) {
+    const missing = integers("a question on the whole from a percent", { a, b });
+    if (missing) return missing;
+    if (percentWholeSupports(a, b)) return undefined;
+    return `a question on the whole from a percent needs a percent b from 1 to 99 with at most 25 parts in lowest terms and a part a from 2 that makes a whole number of pupils up to 400, unlike a, b, the fraction's numbers, one part, and 100, but a is ${a} and b is ${b}`;
+  },
+};
+
+/**
  * specs/044: a price raised by a percent. A price in tens of kroner from 10 to 1000 and a percent in tens from 10 to
  * 100, or 25 or 75, that raise it by whole kroner to a new price unlike the percent and unlike 100.
  */
@@ -1460,6 +1493,7 @@ export const FORM_LIMITS = {
   discount: { price: [10, DISCOUNT.price], percent: [10, 90] },
   markup: { price: [10, MARKUP.price], percent: [10, 100] },
   "find-percent": { whole: [3, FIND_PERCENT.whole], part: [2, FIND_PERCENT.whole - 1] },
+  "percent-whole": { percent: [1, 99], part: [2, PERCENT_WHOLE.whole] },
   "perimeter-side": { side: [1, PERIMETER_SIDE.side], other: [1, PERIMETER_SIDE.side] },
   "area-side": { side: [1, AREA_SIDE.side], other: [1, AREA_SIDE.side] },
   "box-height": { length: [1, BOX_HEIGHT.side], width: [1, BOX_HEIGHT.side], height: [2, BOX_HEIGHT.side] },
@@ -1529,6 +1563,7 @@ export const FORM_RELATIONS = {
   discount: "discount",
   markup: "markup",
   "find-percent": "find-percent",
+  "percent-whole": "percent-whole",
   "perimeter-side": "perimeter-side",
   "area-side": "area-side",
   "box-height": "box-height",

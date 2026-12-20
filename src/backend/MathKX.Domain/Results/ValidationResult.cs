@@ -208,6 +208,9 @@ public static class FeedbackCodes
     /// <summary>specs/045: finding the percent.</summary>
     public static readonly IReadOnlyList<string> FindPercentMisconceptions = ["portion.count", "portion.other", "portion.flipped", "portion.generic"];
 
+    /// <summary>specs/046: the whole from a part and its percent.</summary>
+    public static readonly IReadOnlyList<string> PercentWholeMisconceptions = ["whole.given", "whole.one", "whole.rest", "whole.percentOf", "whole.generic"];
+
     /// <summary>specs/040: a side from the perimeter.</summary>
     /// <summary>specs/042: the height of a box from its volume.</summary>
     public static readonly IReadOnlyList<string> BoxHeightMisconceptions = ["height.base", "height.oneSide", "height.minus", "height.given", "height.generic"];

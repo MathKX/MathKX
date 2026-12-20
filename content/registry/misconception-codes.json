@@ -1052,6 +1052,26 @@
       "validator": "find-percent-answer"
     },
     {
+      "code": "whole.given",
+      "validator": "percent-whole-answer"
+    },
+    {
+      "code": "whole.one",
+      "validator": "percent-whole-answer"
+    },
+    {
+      "code": "whole.rest",
+      "validator": "percent-whole-answer"
+    },
+    {
+      "code": "whole.percentOf",
+      "validator": "percent-whole-answer"
+    },
+    {
+      "code": "whole.generic",
+      "validator": "percent-whole-answer"
+    },
+    {
       "code": "side.oneSide",
       "validator": "perimeter-side-answer"
     },

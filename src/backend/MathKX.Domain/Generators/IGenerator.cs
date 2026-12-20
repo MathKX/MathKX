@@ -94,6 +94,7 @@ public sealed class GeneratorRegistry
         registry.Register(SignedGenerator.Discount());
         registry.Register(SignedGenerator.Markup());
         registry.Register(SignedGenerator.FindPercent());
+        registry.Register(SignedGenerator.PercentWhole());
         registry.Register(SignedGenerator.PerimeterSide());
         registry.Register(SignedGenerator.AreaSide());
         registry.Register(SignedGenerator.BoxHeight());

@@ -1240,6 +1240,30 @@
       }
     },
     {
+      "name": "percent-whole-bar",
+      "role": [
+        "help",
+        "explanation"
+      ],
+      "forms": [
+        "percent-whole"
+      ],
+      "reads": [
+        "a",
+        "b"
+      ],
+      "supports": {
+        "part": {
+          "min": 2,
+          "max": 400
+        },
+        "percent": {
+          "min": 1,
+          "max": 99
+        }
+      }
+    },
+    {
       "name": "perimeter-side-figure",
       "role": [
         "help",

@@ -1221,6 +1221,27 @@
       ]
     },
     {
+      "name": "percent-whole",
+      "version": 1,
+      "relation": "percent-whole",
+      "parameters": {
+        "percent": {
+          "quantity": "percent",
+          "min": 1,
+          "max": 99
+        },
+        "part": {
+          "quantity": "part",
+          "min": 2,
+          "max": 400
+        }
+      },
+      "produces": [
+        "a",
+        "b"
+      ]
+    },
+    {
       "name": "perimeter-side",
       "version": 1,
       "relation": "perimeter-side",

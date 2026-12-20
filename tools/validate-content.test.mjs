@@ -2616,3 +2616,38 @@ test("rejects questions on finding the percent that would show the answer early 
     expectFailure(f.run(), pattern);
   }
 });
+
+async function addPercentWhole(f, file, mutate = (d) => d) {
+  const skill = "numbers.whole-from-percent";
+  await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Det hele.", en: "The whole." } }] });
+  await f.definition(file, mutate(await json(`content/exercises/numbers/${file}.json`)));
+}
+
+test("accepts each family of the whole from a percent, generated and fixed", async (t) => {
+  const cases = [
+    ["whole-from-percent-small", (d) => d],
+    ["whole-from-percent-medium", (d) => d],
+    ["whole-from-percent-large", (d) => d],
+    ["whole-from-percent-small", fixedAs({ a: 6, b: 20 }, 30)],
+  ];
+  for (const [file, mutate] of cases) {
+    const f = await fixture(t);
+    await addPercentWhole(f, file, mutate);
+    expectPass(f.run());
+  }
+});
+
+test("rejects questions on the whole from a percent that would show the answer early or are not such questions", async (t) => {
+  const cases = [
+    ["whole-from-percent-small", fixedAs({ a: 5, b: 30 }, 17), /a question on the whole from a percent needs .* but a is 5 and b is 30/], // not a whole number of pupils
+    ["whole-from-percent-small", fixedAs({ a: 25, b: 25 }, 100), /but a is 25 and b is 25/], // the working writes 100 %
+    ["whole-from-percent-small", fixedAs({ a: 2, b: 40 }, 5), /but a is 2 and b is 40/], // as many pupils as parts
+    ["whole-from-percent-large", fixedAs({ a: 300, b: 50 }, 600), /but a is 300 and b is 50/], // more than 400 pupils
+    ["whole-from-percent-small", withParameters({ percent: { min: 3, max: 3 }, part: { min: 2, max: 3 } }), /no .* give a part that is a whole percent of a whole number of pupils/],
+  ];
+  for (const [file, mutate, pattern] of cases) {
+    const f = await fixture(t);
+    await addPercentWhole(f, file, mutate);
+    expectFailure(f.run(), pattern);
+  }
+});

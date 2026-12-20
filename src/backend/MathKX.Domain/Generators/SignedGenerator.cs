@@ -243,6 +243,16 @@ public sealed class SignedGenerator : IGenerator
         select new Operands(part, whole));
 
     /// <summary>
+    /// The whole from a part and its percent (specs/046): <c>percent-whole@1</c>, with the parameters <c>percent</c>
+    /// (<c>b</c>) and <c>part</c> (<c>a</c>), enumerated in that order, keeping only the percents and parts it supports.
+    /// </summary>
+    public static SignedGenerator PercentWhole() => new(QuestionForms.PercentWhole, [("percent", 99), ("part", Explanations.PercentWhole.MaxWhole)], given =>
+        from percent in Range(given.Parameters["percent"])
+        from part in Range(given.Parameters["part"])
+        where Explanations.PercentWhole.Supports(part, percent)
+        select new Operands(part, percent));
+
+    /// <summary>
     /// A price raised by a percent (specs/044): <c>markup@1</c>, with the parameters <c>price</c> (<c>a</c>) and
     /// <c>percent</c> (<c>b</c>), enumerated in that order, keeping only the prices and percents it supports.
     /// </summary>
