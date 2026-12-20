@@ -16,22 +16,22 @@
     {
       "definition": "numbers.discount.discount-small",
       "version": 1,
-      "seed": "213"
+      "seed": "119"
     },
     {
       "definition": "numbers.discount.discount-medium",
       "version": 1,
-      "seed": "46"
+      "seed": "321"
     },
     {
       "definition": "numbers.discount.discount-large",
       "version": 1,
-      "seed": "1307"
+      "seed": "318"
     },
     {
       "definition": "numbers.discount.discount-large",
       "version": 1,
-      "seed": "445"
+      "seed": "213"
     }
   ]
 }

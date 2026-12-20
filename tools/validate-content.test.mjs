@@ -2403,6 +2403,8 @@ test("rejects questions on a price cut by a percent that are not such questions"
   const cases = [
     ["discount-small", fixedAs({ a: 120, b: 15 }, 102), /a question on a price cut by a percent needs .* but a is 120 and b is 15/], // not a percent it asks
     ["discount-small", fixedAs({ a: 30, b: 25 }, 22), /but a is 30 and b is 25/], // 7.50 kr
+    ["discount-small", fixedAs({ a: 100, b: 50 }, 50), /but a is 100 and b is 50/], // the new price is the percent
+    ["discount-small", fixedAs({ a: 200, b: 50 }, 100), /but a is 200 and b is 50/], // the new price is 100
     ["discount-small", withParameters({ price: { min: 11, max: 19 }, percent: { min: 10, max: 50 } }), /no .* give a price in tens of kroner/],
   ];
   for (const [file, mutate, pattern] of cases) {

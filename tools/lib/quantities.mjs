@@ -1176,7 +1176,8 @@ RELATIONS["ratio-share"] = {
  */
 const DISCOUNT = { price: 1000 };
 const discountPercent = (b) => b >= 10 && b <= 90 && (b % 10 === 0 || b === 25 || b === 75);
-const discountSupports = (a, b) => a >= 10 && a <= DISCOUNT.price && a % 10 === 0 && discountPercent(b) && (a * b) % 100 === 0;
+const discountSupports = (a, b) =>
+  a >= 10 && a <= DISCOUNT.price && a % 10 === 0 && discountPercent(b) && (a * b) % 100 === 0 && a - (a * b) / 100 !== b && a - (a * b) / 100 !== 100;
 RELATIONS["discount"] = {
   derive({ a, b }) {
     return { price: [a, a], percent: [b, b] };
@@ -1187,13 +1188,13 @@ RELATIONS["discount"] = {
     return false;
   },
   infeasible(box) {
-    return `no ${signedBounds(box, ["price", "percent"])} give a price in tens of kroner and a percent in tens, or 25 or 75, that cuts a whole number of kroner`;
+    return `no ${signedBounds(box, ["price", "percent"])} give a price in tens of kroner and a percent in tens, or 25 or 75, that cut it by whole kroner to a price unlike the percent and 100`;
   },
   unsolvable({ a, b }) {
     const missing = integers("a question on a price cut by a percent", { a, b });
     if (missing) return missing;
     if (discountSupports(a, b)) return undefined;
-    return `a question on a price cut by a percent needs a price a in tens of kroner from 10 to 1000 and a percent b in tens from 10 to 90, or 25 or 75, that cuts a whole number of kroner, but a is ${a} and b is ${b}`;
+    return `a question on a price cut by a percent needs a price a in tens of kroner from 10 to 1000 and a percent b in tens from 10 to 90, or 25 or 75, that cut it by whole kroner to a price unlike b and 100, but a is ${a} and b is ${b}`;
   },
 };
 

@@ -7,9 +7,9 @@ namespace MathKX.Api.Tests;
 /// <summary>A price cut by a percent over the service (specs/039): questions, answers, steps, and visuals.</summary>
 public sealed class DiscountContractTests(GuestApiFactory factory) : IClassFixture<GuestApiFactory>
 {
-    private const string Small = "numbers.discount.discount-small"; // seed 213 cuts 120 kr by 10 %
-    private const string Medium = "numbers.discount.discount-medium"; // seed 46 cuts 350 kr by 40 %
-    private const string Large = "numbers.discount.discount-large"; // seed 1307 cuts 750 kr by 20 %; seed 445 900 kr by 30 %
+    private const string Small = "numbers.discount.discount-small"; // seed 119 cuts 120 kr by 10 %
+    private const string Medium = "numbers.discount.discount-medium"; // seed 321 cuts 350 kr by 40 %
+    private const string Large = "numbers.discount.discount-large"; // seed 318 cuts 750 kr by 20 %; seed 213 900 kr by 30 %
 
     private async Task<JsonElement> Get(string url)
     {
@@ -19,10 +19,10 @@ public sealed class DiscountContractTests(GuestApiFactory factory) : IClassFixtu
     }
 
     [Theory]
-    [InlineData(Small, "213", "discount(120, 10)", 120, 10, 108)]
-    [InlineData(Medium, "46", "discount(350, 40)", 350, 40, 210)]
-    [InlineData(Large, "1307", "discount(750, 20)", 750, 20, 600)]
-    [InlineData(Large, "445", "discount(900, 30)", 900, 30, 630)]
+    [InlineData(Small, "119", "discount(120, 10)", 120, 10, 108)]
+    [InlineData(Medium, "321", "discount(350, 40)", 350, 40, 210)]
+    [InlineData(Large, "318", "discount(750, 20)", 750, 20, 600)]
+    [InlineData(Large, "213", "discount(900, 30)", 900, 30, 630)]
     public async Task An_instance_carries_the_question_and_its_answer_is_asked_for_separately(string definition, string seed, string prompt, int a, int b, int x)
     {
         var root = await Get($"/api/instances/{definition}/1/{seed}");
@@ -45,7 +45,7 @@ public sealed class DiscountContractTests(GuestApiFactory factory) : IClassFixtu
     public async Task A_wrong_answer_gets_its_code_and_only_a_correct_one_the_answer(string text, string status, string code)
     {
         using var client = factory.CreateClient();
-        var response = await client.PostAsJsonAsync("/api/validations", new { identity = new { definitionId = Large, version = 1, seed = "445" }, artifact = new { kind = "integer", originalText = text } });
+        var response = await client.PostAsJsonAsync("/api/validations", new { identity = new { definitionId = Large, version = 1, seed = "213" }, artifact = new { kind = "integer", originalText = text } });
         response.EnsureSuccessStatusCode();
         using var result = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
         Assert.Equal((status, code), (result.RootElement.GetProperty("status").GetString(), result.RootElement.GetProperty("code").GetString()));
@@ -55,14 +55,14 @@ public sealed class DiscountContractTests(GuestApiFactory factory) : IClassFixtu
     [Fact]
     public async Task The_help_finds_the_cut_and_names_the_new_price_last()
     {
-        var opening = await Get($"/api/instances/{Large}/1/445/steps/help/0");
+        var opening = await Get($"/api/instances/{Large}/1/213/steps/help/0");
         Assert.Equal(("discount-bar", 3, false), (opening.GetProperty("representation").GetString(), opening.GetProperty("count").GetInt32(), opening.GetProperty("reveals").GetBoolean()));
         var visual = opening.GetProperty("visual");
         Assert.Equal((900, 30), (visual.GetProperty("price").GetInt32(), visual.GetProperty("percent").GetInt32()));
-        var cut = await Get($"/api/instances/{Large}/1/445/steps/help/1");
+        var cut = await Get($"/api/instances/{Large}/1/213/steps/help/1");
         Assert.Equal(270, cut.GetProperty("visual").GetProperty("cut").GetInt32());
         Assert.False(cut.GetProperty("visual").TryGetProperty("x", out _));
-        var closing = await Get($"/api/instances/{Large}/1/445/steps/help/2");
+        var closing = await Get($"/api/instances/{Large}/1/213/steps/help/2");
         Assert.True(closing.GetProperty("reveals").GetBoolean());
         Assert.Equal(630, closing.GetProperty("visual").GetProperty("x").GetInt32());
     }

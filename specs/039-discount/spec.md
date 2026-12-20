@@ -29,6 +29,7 @@ A learner is told that a jacket costs a number of kroner and that its price is c
 ### Edge Cases
 
 - The price is a whole number of tens of kroner from 10 to 1000; the percent is a whole number of tens from 10 to 90, or 25 or 75; the cut is a whole number of kroner.
+- The new price never equals the percent, as 100 kr cut by 50 % would, nor 100, as 1000 kr cut by 90 % would, since the help writes 100 % and : 100; so the help's first steps never show the answer. This was added after the topic shipped, when the same flaw was found in the price raised by a percent ([spec 044](../044-markup/spec.md)). It narrowed `discount@1` and its three definitions in place, so some seeds of version 1 now give other questions, and the self-check asks its four questions with new seeds. The owner chose this over a version 2 while nobody uses the site; the rules for versioning definitions and generators are still open ([exercise format](../../docs/architecture/exercise-format.md)).
 - At 50 % the cut is the answer. A correct answer is judged first, and the help gives the cut on its last step.
 - At 100 kr the price less the percent number is the answer, so that slip cannot be named there.
 - The question is said with "prosent" / "percent" and written with the percent sign, kept with its number in Norwegian by a no-break space.
@@ -38,7 +39,7 @@ A learner is told that a jacket costs a number of kroner and that its price is c
 ## Requirements
 
 - **FR-001**: The content contract MUST register the question form `discount`, a price of $a$ kr cut by $b$ % and the new price asked for, with generator `discount@1`, validator `discount-answer@1`, and codes `discount.cut` (the cut), `discount.raised` (the price with the cut added), `discount.minus` (the price less $b$), and `discount.generic`. The generator takes `price` ($a$) and `percent` ($b$), enumerated in that order. A correct answer gets `discount.correct`.
-- **FR-002**: $a$ MUST be a multiple of 10 from 10 to 1000, $b$ a multiple of 10 from 10 to 90 or 25 or 75, and $a \cdot b$ a multiple of 100. A fixed question and a lesson's visual both give $a$ and $b$.
+- **FR-002**: $a$ MUST be a multiple of 10 from 10 to 1000, $b$ a multiple of 10 from 10 to 90 or 25 or 75, $a \cdot b$ a multiple of 100, and the new price unlike $b$ and unlike 100. A fixed question and a lesson's visual both give $a$ and $b$.
 - **FR-003**: The representation `discount-bar` MUST draw a strip for the price from `price` and `percent`, with the part cut marked; then give the cut, `cut`; then, on the last step only, the new price, `x`. When the cut equals the new price, `cut` and `x` come on one last step. The service MUST supply every value; the learner app MUST only draw and write them, and a screen reader MUST hear the strip, the cut, and, on the last step, the new price.
 - **FR-004**: The visual component MUST be `discount`, with `a` and `b`, stepping through one question.
 - **FR-005**: A lesson MUST be taken to show the answer when it has a visual of the same question, or writes the cut with its result, as $400 \cdot 25 : 100 = 100$, and then the new price with its result, as $400 - 100 = 300$, or writes the part kept with its result, as $400 \cdot 75 : 100 = 300$. At 50 %, the cut written with its result is enough.

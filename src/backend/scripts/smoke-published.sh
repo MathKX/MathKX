@@ -182,7 +182,7 @@ curl -fsS "http://127.0.0.1:$port/api/visuals/ratio-share?a=2&b=3&c=30" | grep -
 
 # specs/039: and the lesson on a price cut by a percent.
 curl -fsS "http://127.0.0.1:$port/api/lessons/discount" | grep -q '"id":"discount"' || { echo "the discount lesson did not resolve"; exit 1; }
-curl -fsS "http://127.0.0.1:$port/api/instances/numbers.discount.discount-large/1/445/answer" | grep -q '"value":630' || { echo "the discount practice did not answer 630"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/instances/numbers.discount.discount-large/1/213/answer" | grep -q '"value":630' || { echo "the discount practice did not answer 630"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/visuals/discount?a=400&b=25" | grep -q '"x":300' || { echo "the discount working did not resolve"; exit 1; }
 
 # specs/044: and the lesson on a price raised by a percent.
