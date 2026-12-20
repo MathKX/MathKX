@@ -889,6 +889,22 @@
       ]
     },
     {
+      "name": "substitution-answer",
+      "version": 1,
+      "form": "substitution",
+      "artifact": {
+        "type": "integer",
+        "min": -1000000,
+        "max": 1000000
+      },
+      "emits": [
+        "subst.joined",
+        "subst.added",
+        "subst.product",
+        "subst.generic"
+      ]
+    },
+    {
       "name": "unit-rate-answer",
       "version": 1,
       "form": "unit-rate",

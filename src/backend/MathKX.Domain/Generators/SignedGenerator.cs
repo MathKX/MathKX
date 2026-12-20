@@ -186,6 +186,17 @@ public sealed class SignedGenerator : IGenerator
         select new Operands(bottom, top, height));
 
     /// <summary>
+    /// Putting a number in an expression (specs/051): <c>substitution@1</c>, with the parameters <c>coefficient</c>
+    /// (<c>a</c>), <c>constant</c> (<c>b</c>), and <c>value</c> (<c>c</c>), enumerated in that order.
+    /// </summary>
+    public static SignedGenerator Substitution() => new(QuestionForms.Substitution, [("coefficient", Explanations.Substitution.MaxCoefficient), ("constant", Explanations.Substitution.MaxConstant), ("value", Explanations.Substitution.MaxValue)], given =>
+        from coefficient in Range(given.Parameters["coefficient"])
+        from constant in Range(given.Parameters["constant"])
+        from value in Range(given.Parameters["value"])
+        where Explanations.Substitution.Supports(coefficient, constant, value)
+        select new Operands(coefficient, constant, value));
+
+    /// <summary>
     /// The height of a box from its volume (specs/042): <c>box-height@1</c>, with the parameters <c>length</c> and
     /// <c>width</c>, the bottom (<c>b</c> and <c>c</c>), and <c>height</c>, the answer, enumerated in that order; <c>a</c>
     /// is the volume. The length is never less than the width, so a box with its bottom turned is asked once.

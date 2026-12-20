@@ -233,6 +233,9 @@ public static class StepModels
         "explain.trapezoid.copy",
         "explain.trapezoid.whole",
         "explain.trapezoid.solved",
+        "explain.substitution.swap",
+        "explain.substitution.times",
+        "explain.substitution.solved",
         "explain.rate.start",
         "explain.rate.one",
         "explain.rate.solved",
@@ -291,7 +294,7 @@ public static class StepModels
     ];
 
     /// <summary>The representations that read a third number without a fourth: one of them alone would explain another question.</summary>
-    private static readonly HashSet<string> ReadThird = new(StringComparer.Ordinal) { "balance-two-step", "fraction-cut", "fraction-parts", "part-bar", "inverse-steps", "order-steps", "place-table", "unit-ladder", "time-ladder", "volume-ladder", "mass-ladder", "angle-figure", "mean-bars", "cuboid-layers", "cuboid-faces", "rate-table", "ratio-bar", "box-height-layers", "mean-missing-bars", "trapezoid-double" };
+    private static readonly HashSet<string> ReadThird = new(StringComparer.Ordinal) { "balance-two-step", "fraction-cut", "fraction-parts", "part-bar", "inverse-steps", "order-steps", "place-table", "unit-ladder", "time-ladder", "volume-ladder", "mass-ladder", "angle-figure", "mean-bars", "cuboid-layers", "cuboid-faces", "rate-table", "ratio-bar", "box-height-layers", "mean-missing-bars", "trapezoid-double", "substitute-steps" };
 
     public static bool TryParseKind(string? text, out StepKind kind)
     {
@@ -401,6 +404,7 @@ public static class StepModels
             ("triangle-half", _) when form == QuestionForms.TriangleArea && TriangleArea.Supports(a, b) => TriangleHalf(a, b),
             ("parallelogram-move", _) when form == QuestionForms.ParallelogramArea && ParallelogramArea.Supports(a, b) => ParallelogramMove(a, b),
             ("trapezoid-double", _) when form == QuestionForms.TrapezoidArea && c is int high && TrapezoidArea.Supports(a, b, high) => TrapezoidDouble(a, b, high),
+            ("substitute-steps", _) when form == QuestionForms.Substitution && c is int high && Substitution.Supports(a, b, high) => SubstituteSteps(a, b, high),
             ("mean-bars", _) when form == QuestionForms.Mean && c is int third && Mean.Supports(a, b, third) => MeanBars(a, b, third),
             ("angle-figure", _) when form == QuestionForms.MissingAngle && c is int figure && Angles.Supports(a, b, figure) => AngleFigure(a, b, figure),
             ("mass-ladder", _) when form == QuestionForms.MassUnit && c is int massUnit && MassUnits.Supports(a, b, massUnit) => UnitLadder(a, b, massUnit, MassUnits.Ladder, MassUnits.Symbol),
@@ -848,6 +852,24 @@ public static class StepModels
             new(false, V([.. shape, ("mark", "copy"), ("sum", sum)]), new StepText("explain.trapezoid.copy", V(("a", a), ("b", b), ("s", sum)))),
             new(false, V([.. shape, ("mark", "copy"), ("sum", sum), ("whole", whole)]), new StepText("explain.trapezoid.whole", V(("s", sum), ("h", c), ("w", whole)))),
             new(true, V([.. shape, ("sum", sum), ("whole", whole), ("x", x)]), new StepText("explain.trapezoid.solved", V(("w", whole), ("x", x)))),
+        ];
+    }
+
+    /// <summary>
+    /// Putting a number in an expression (specs/051 FR-003): the expression with <c>x</c> swapped for its value, <c>a · c + b</c>,
+    /// from <c>coefficient</c>, <c>constant</c>, and <c>value</c>; then the product worked first, <c>product</c>; then, on the
+    /// last step only, the sum, the answer <c>x</c>. The app writes the lines from these and computes nothing.
+    /// </summary>
+    private static List<Raw> SubstituteSteps(int a, int b, int c)
+    {
+        var product = Substitution.Product(a, c);
+        var x = Substitution.Answer(a, b, c);
+        var expression = new[] { ("coefficient", (object)a), ("constant", b), ("value", c) };
+        return
+        [
+            new(false, V(expression), new StepText("explain.substitution.swap", V(("a", a), ("b", b), ("c", c)))),
+            new(false, V([.. expression, ("product", product)]), new StepText("explain.substitution.times", V(("a", a), ("c", c), ("p", product)))),
+            new(true, V([.. expression, ("product", product), ("x", x)]), new StepText("explain.substitution.solved", V(("p", product), ("b", b), ("c", c), ("x", x)))),
         ];
     }
 

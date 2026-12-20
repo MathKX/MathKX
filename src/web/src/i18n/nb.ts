@@ -166,6 +166,9 @@ export const nb = {
     // specs/050: the area of a trapezoid, said in words.
     spokenTrapezoidArea: "Et trapes har parallelle sider {a} cm og {b} cm og høyde {c} cm. Hvor stort er arealet i kvadratcentimeter?",
     questionTrapezoidArea: "Hvor stort er arealet av trapeset?",
+    // specs/051: putting a number in an expression, said in words.
+    spokenSubstitution: "Hva er {a} ganger x pluss {b} når x er {c}?",
+    substitutionWhen: "når",
     // specs/037: going through one, said in words.
     spokenRate: "{a} billetter koster {b} kr. Hva koster {c} billetter?",
     // specs/038: sharing in a ratio, said in words.
@@ -353,6 +356,7 @@ export const nb = {
     triangleArea: "Arealet av en trekant med grunnlinje {a} cm og høyde {b} cm",
     parallelogramArea: "Arealet av et parallellogram med grunnlinje {a} cm og høyde {b} cm",
     trapezoidArea: "Arealet av et trapes med parallelle sider {a} cm og {b} cm og høyde {c} cm",
+    substitution: "{a}x + {b} når x = {c}",
     rate: "{a} billetter koster {b} kr. Hva koster {c} billetter?",
     ratio: "Ada og Ben deler {c} kr i forholdet {a} : {b}. Hvor mye får Ada?",
     discount: "En jakke koster {a} kr. Prisen settes ned med {b}\u00a0%. Hva koster jakka nå?",
@@ -926,6 +930,11 @@ export const nb = {
     "trap.side": "Det er bare den ene parallelle siden ganget med høyden. Bruk begge de parallelle sidene.",
     "trap.height": "Det er de parallelle sidene lagt sammen og delt på 2, uten høyden. Gang også med høyden.",
     "trap.generic": "Ikke riktig ennå. Legg sammen de parallelle sidene, gang med høyden, og del på 2.",
+    "subst.correct": "Riktig. Uttrykket er {x} når x = {c}.",
+    "subst.joined": "Det ser ut som tallet foran x og tallet for x er skrevet ved siden av hverandre. {a}x betyr {a} · x, så gang dem.",
+    "subst.added": "Det er de tre tallene lagt sammen. {a}x betyr {a} · x, ikke {a} + x.",
+    "subst.product": "Det er bare {a} · {c}. Husk å legge til {b} også.",
+    "subst.generic": "Ikke riktig ennå. Bytt ut x med {c}, gang med {a}, og legg til {b}.",
     "rate.correct": "Riktig. Det koster {x} kr.",
     "rate.unit": "Det er prisen for én billett. Gang den med antallet billetter du skal finne prisen for.",
     "rate.times": "Det er hele prisen ganget med antallet. Finn først prisen for én billett ved å dele prisen på antallet.",
@@ -1344,6 +1353,9 @@ export const nb = {
     "explain.trapezoid.copy": "Legg en kopi av trapeset opp ned ved siden av. Sammen blir de et parallellogram med grunnlinje {a} + {b} = {s} cm.",
     "explain.trapezoid.whole": "Parallellogrammet har arealet grunnlinje ganger høyde: {s} · {h} = {w} cm².",
     "explain.trapezoid.solved": "Trapeset er halvparten av parallellogrammet: {w} : 2 = {x}. Arealet av trapeset er {x} cm².",
+    "explain.substitution.swap": "Bytt ut x med {c}. {a}x betyr {a} · x, så uttrykket blir {a} · {c} + {b}.",
+    "explain.substitution.times": "Gang før du legger sammen: {a} · {c} = {p}.",
+    "explain.substitution.solved": "Legg til: {p} + {b} = {x}. Uttrykket er {x} når x = {c}.",
     "explain.rate.start": "{a} billetter koster {b} kr. Vi går veien om én billett for å finne hva {c} billetter koster.",
     "explain.rate.one": "Én billett koster {b} : {a} = {u} kr.",
     "explain.rate.solved": "{c} billetter koster {c} · {u} = {x} kr.",

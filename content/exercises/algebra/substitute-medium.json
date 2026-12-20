@@ -1,0 +1,44 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "algebra.substitution.substitute-medium",
+  "version": 1,
+  "skill": "algebra.substitution",
+  "source": "generated",
+  "validator": {
+    "name": "substitution-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "substitution",
+    "version": 1,
+    "parameters": {
+      "coefficient": {
+        "min": 2,
+        "max": 9
+      },
+      "constant": {
+        "min": 1,
+        "max": 20
+      },
+      "value": {
+        "min": 2,
+        "max": 9
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "substitute-steps"
+    ],
+    "explanation": [
+      "substitute-steps"
+    ]
+  },
+  "misconceptionCodes": [
+    "subst.joined",
+    "subst.added",
+    "subst.product",
+    "subst.generic"
+  ]
+}

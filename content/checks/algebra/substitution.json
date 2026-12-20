@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../schemas/self-check.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "algebra.substitution.check",
+  "version": 1,
+  "skill": "algebra.substitution",
+  "title": {
+    "nb": "Sette inn tall i uttrykk",
+    "en": "Putting numbers in expressions"
+  },
+  "scope": {
+    "nb": "Finn verdien av et uttrykk som 3x + 2 når du vet hva x er.",
+    "en": "Find the value of an expression such as 3x + 2 when you know what x is."
+  },
+  "questions": [
+    {
+      "definition": "algebra.substitution.substitute-small",
+      "version": 1,
+      "seed": "244"
+    },
+    {
+      "definition": "algebra.substitution.substitute-medium",
+      "version": 1,
+      "seed": "505"
+    },
+    {
+      "definition": "algebra.substitution.substitute-large",
+      "version": 1,
+      "seed": "1118"
+    },
+    {
+      "definition": "algebra.substitution.substitute-large",
+      "version": 1,
+      "seed": "3186"
+    }
+  ]
+}

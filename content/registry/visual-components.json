@@ -1265,6 +1265,31 @@
       "form": "trapezoid-area"
     },
     {
+      "type": "substitution",
+      "attributes": {
+        "a": {
+          "type": "integer",
+          "min": 2,
+          "max": 10,
+          "required": true
+        },
+        "b": {
+          "type": "integer",
+          "min": 1,
+          "max": 50,
+          "required": true
+        },
+        "c": {
+          "type": "integer",
+          "min": 2,
+          "max": 10,
+          "required": true
+        }
+      },
+      "representation": "substitute-steps",
+      "form": "substitution"
+    },
+    {
       "type": "unit-rate",
       "attributes": {
         "a": {

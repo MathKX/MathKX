@@ -1000,6 +1000,22 @@
       "validator": "trapezoid-area-answer"
     },
     {
+      "code": "subst.joined",
+      "validator": "substitution-answer"
+    },
+    {
+      "code": "subst.added",
+      "validator": "substitution-answer"
+    },
+    {
+      "code": "subst.product",
+      "validator": "substitution-answer"
+    },
+    {
+      "code": "subst.generic",
+      "validator": "substitution-answer"
+    },
+    {
       "code": "rate.unit",
       "validator": "unit-rate-answer"
     },

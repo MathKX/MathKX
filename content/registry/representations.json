@@ -1163,6 +1163,35 @@
       }
     },
     {
+      "name": "substitute-steps",
+      "role": [
+        "help",
+        "explanation"
+      ],
+      "forms": [
+        "substitution"
+      ],
+      "reads": [
+        "a",
+        "b",
+        "c"
+      ],
+      "supports": {
+        "coefficient": {
+          "min": 2,
+          "max": 10
+        },
+        "constant": {
+          "min": 1,
+          "max": 50
+        },
+        "value": {
+          "min": 2,
+          "max": 10
+        }
+      }
+    },
+    {
       "name": "rate-table",
       "role": [
         "help",

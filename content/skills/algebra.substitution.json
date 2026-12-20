@@ -1,0 +1,38 @@
+{
+  "$schema": "../../schemas/skill.schema.json",
+  "schemaVersion": "0.1",
+  "id": "algebra.substitution",
+  "name": {
+    "nb": "Sette inn tall i uttrykk",
+    "en": "Putting numbers in expressions"
+  },
+  "prerequisites": [
+    "numbers.order-of-operations"
+  ],
+  "ladder": [
+    {
+      "definition": "algebra.substitution.substitute-small",
+      "version": 1,
+      "description": {
+        "nb": "Uttrykk som 3x + 2, med tall opp til 5 for x.",
+        "en": "Expressions such as 3x + 2, with numbers up to 5 for x."
+      }
+    },
+    {
+      "definition": "algebra.substitution.substitute-medium",
+      "version": 1,
+      "description": {
+        "nb": "Gang med opptil 9 og legg til opptil 20.",
+        "en": "Multiply by up to 9 and add up to 20."
+      }
+    },
+    {
+      "definition": "algebra.substitution.substitute-large",
+      "version": 1,
+      "description": {
+        "nb": "Gang med opptil 10 og legg til opptil 50.",
+        "en": "Multiply by up to 10 and add up to 50."
+      }
+    }
+  ]
+}

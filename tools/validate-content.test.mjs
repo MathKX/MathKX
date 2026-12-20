@@ -2380,6 +2380,40 @@ test("rejects questions on the area of a trapezoid that are not such questions",
   }
 });
 
+async function addSubstitution(f, file, mutate = (d) => d) {
+  const skill = "algebra.substitution";
+  await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Sett inn.", en: "Substitute." } }] });
+  await f.definition(file, mutate(await json(`content/exercises/algebra/${file}.json`)));
+}
+
+test("accepts each family of putting a number in an expression, generated and fixed", async (t) => {
+  const cases = [
+    ["substitute-small", (d) => d],
+    ["substitute-medium", (d) => d],
+    ["substitute-large", (d) => d],
+    ["substitute-small", fixedAs({ a: 3, b: 2, c: 4 }, 14)],
+  ];
+  for (const [file, mutate] of cases) {
+    const f = await fixture(t);
+    await addSubstitution(f, file, mutate);
+    expectPass(f.run());
+  }
+});
+
+test("rejects questions on putting a number in an expression that are not such questions", async (t) => {
+  const cases = [
+    ["substitute-small", fixedAs({ a: 1, b: 2, c: 4 }, 6), /a question on putting a number in an expression needs .* but a is 1, b is 2, and c is 4/],
+    ["substitute-small", fixedAs({ a: 3, b: 0, c: 4 }, 12), /but a is 3, b is 0, and c is 4/],
+    ["substitute-small", fixedAs({ a: 3, b: 2, c: 11 }, 35), /but a is 3, b is 2, and c is 11/],
+    ["substitute-small", withParameters({ coefficient: { min: 11, max: 12 }, constant: { min: 1, max: 2 }, value: { min: 2, max: 2 } }), /no .* give an expression/],
+  ];
+  for (const [file, mutate, pattern] of cases) {
+    const f = await fixture(t);
+    await addSubstitution(f, file, mutate);
+    expectFailure(f.run(), pattern);
+  }
+});
+
 async function addRate(f, file, mutate = (d) => d) {
   const skill = "numbers.unit-rate";
   await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Billetter.", en: "Tickets." } }] });

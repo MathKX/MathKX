@@ -97,6 +97,8 @@ public sealed record Instance(
         QuestionForms.ParallelogramArea => string.Create(CultureInfo.InvariantCulture, $"parallelogram({A}, {B})"),
         // specs/050: the area of a trapezoid with parallel sides A and B and height C.
         QuestionForms.TrapezoidArea => string.Create(CultureInfo.InvariantCulture, $"trapezoid({A}, {B}, {C})"),
+        // specs/051: the value of A · x + B when x = C.
+        QuestionForms.Substitution => string.Create(CultureInfo.InvariantCulture, $"substitute({A}, {B}, {C})"),
         // specs/037: A things cost B kr; what do C cost?
         QuestionForms.UnitRate => string.Create(CultureInfo.InvariantCulture, $"rate({A}, {B}, {C})"),
         // specs/038: C kr shared in the ratio A : B; what does the first get?

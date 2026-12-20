@@ -172,6 +172,9 @@ public static class QuestionForms
     /// <summary>The area of a trapezoid with parallel sides <c>a</c> and <c>b</c> and height <c>c</c>, in cm (specs/050): the answer is <c>(a + b) · c : 2</c> cm².</summary>
     public const string TrapezoidArea = "trapezoid-area";
 
+    /// <summary>The value of <c>a · x + b</c> when <c>x = c</c> (specs/051): the answer is <c>a · c + b</c>.</summary>
+    public const string Substitution = "substitution";
+
     /// <summary><c>a</c> things cost <c>b</c> kr; what do <c>c</c> of them cost (specs/037)? The answer is <c>c · (b : a)</c> kr.</summary>
     public const string UnitRate = "unit-rate";
 
@@ -223,7 +226,7 @@ public static class QuestionForms
     /// review).
     /// </summary>
     public static int? ThirdNumber(string form, IReadOnlyDictionary<string, int> prompt) =>
-        form is TwoStep or SignedEquation or PlusTimes or MinusTimes or BracketsTimes or BothSides or EqualFraction or FractionSum or FractionDifference or FractionOf or LArea or LPerimeter or UnlikeFractionSum or UnlikeFractionDifference or PlaceValue or LengthUnit or TimeUnit or VolumeUnit or MassUnit or MissingAngle or Mean or CuboidVolume or CuboidSurface or UnitRate or RatioShare or BoxHeight or MeanMissing or TrapezoidArea && prompt.TryGetValue("c", out var c) ? c : null;
+        form is TwoStep or SignedEquation or PlusTimes or MinusTimes or BracketsTimes or BothSides or EqualFraction or FractionSum or FractionDifference or FractionOf or LArea or LPerimeter or UnlikeFractionSum or UnlikeFractionDifference or PlaceValue or LengthUnit or TimeUnit or VolumeUnit or MassUnit or MissingAngle or Mean or CuboidVolume or CuboidSurface or UnitRate or RatioShare or BoxHeight or MeanMissing or TrapezoidArea or Substitution && prompt.TryGetValue("c", out var c) ? c : null;
 
     /// <summary>The fourth number of a fixed prompt: <c>d</c> for a both-sides equation (specs/012 FR-001), an L-shape (specs/018), and fractions with different denominators (specs/022) only, as for <see cref="ThirdNumber"/>.</summary>
     public static int? FourthNumber(string form, IReadOnlyDictionary<string, int> prompt) =>
@@ -315,6 +318,7 @@ public sealed class ValidatorRegistry
         registry.Register(SignedAnswerValidator.TriangleArea());
         registry.Register(SignedAnswerValidator.ParallelogramArea());
         registry.Register(SignedAnswerValidator.TrapezoidArea());
+        registry.Register(SignedAnswerValidator.Substitution());
         registry.Register(SignedAnswerValidator.UnitRate());
         registry.Register(SignedAnswerValidator.RatioShare());
         registry.Register(SignedAnswerValidator.Discount());
