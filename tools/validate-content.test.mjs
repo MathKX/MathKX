@@ -2683,6 +2683,41 @@ test("rejects questions on a price raised by a percent that are not such questio
   }
 });
 
+async function addDistance(f, file, mutate = (d) => d) {
+  const skill = "numbers.speed-distance";
+  await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Lenger.", en: "Further." } }] });
+  await f.definition(file, mutate(await json(`content/exercises/numbers/${file}.json`)));
+}
+
+test("accepts each family of the distance from a speed and a time, generated and fixed", async (t) => {
+  const cases = [
+    ["distance-small", (d) => d],
+    ["distance-medium", (d) => d],
+    ["distance-large", (d) => d],
+    ["distance-small", fixedAs({ a: 60, b: 3 }, 180)],
+  ];
+  for (const [file, mutate] of cases) {
+    const f = await fixture(t);
+    await addDistance(f, file, mutate);
+    expectPass(f.run());
+  }
+});
+
+test("rejects questions on the distance from a speed and a time that are not such questions", async (t) => {
+  const cases = [
+    ["distance-small", fixedAs({ a: 62, b: 3 }, 186), /a question on the distance from a speed and a time needs .* but a is 62 and b is 3/], // not fives of km/h
+    ["distance-small", fixedAs({ a: 60, b: 1 }, 60), /but a is 60 and b is 1/], // one hour: the answer is the speed
+    ["distance-small", fixedAs({ a: 15, b: 3 }, 45), /but a is 15 and b is 3/], // slower than 20 km/h
+    ["distance-small", fixedAs({ a: 60, b: 7 }, 420), /but a is 60 and b is 7/], // more than 6 hours
+    ["distance-small", withParameters({ speed: { min: 21, max: 24 }, hours: { min: 2, max: 4 } }), /no .* give a speed in fives of km\/h/],
+  ];
+  for (const [file, mutate, pattern] of cases) {
+    const f = await fixture(t);
+    await addDistance(f, file, mutate);
+    expectFailure(f.run(), pattern);
+  }
+});
+
 async function addFindPercent(f, file, mutate = (d) => d) {
   const skill = "numbers.find-the-percent";
   await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Prosenten.", en: "The percentage." } }] });

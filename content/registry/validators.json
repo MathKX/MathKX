@@ -969,6 +969,22 @@
       ]
     },
     {
+      "name": "distance-answer",
+      "version": 1,
+      "form": "distance",
+      "artifact": {
+        "type": "integer",
+        "min": -1000000,
+        "max": 1000000
+      },
+      "emits": [
+        "distance.added",
+        "distance.speed",
+        "distance.divided",
+        "distance.generic"
+      ]
+    },
+    {
       "name": "find-percent-answer",
       "version": 1,
       "form": "find-percent",

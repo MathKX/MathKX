@@ -1298,6 +1298,30 @@
       }
     },
     {
+      "name": "distance-bar",
+      "role": [
+        "help",
+        "explanation"
+      ],
+      "forms": [
+        "distance"
+      ],
+      "reads": [
+        "a",
+        "b"
+      ],
+      "supports": {
+        "speed": {
+          "min": 20,
+          "max": 120
+        },
+        "hours": {
+          "min": 2,
+          "max": 6
+        }
+      }
+    },
+    {
       "name": "find-percent-bar",
       "role": [
         "help",

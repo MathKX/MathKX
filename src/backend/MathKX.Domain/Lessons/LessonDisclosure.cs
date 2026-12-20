@@ -345,6 +345,29 @@ public static partial class LessonDisclosure
                 : DisclosureDecision.No;
         }
 
+        if (instance.Form == QuestionForms.Distance && Distance.Supports(instance.A, instance.B))
+        {
+            // specs/052 FR-005: a visual of the same question; or the distance written with its result, as 60 · 3 = 180,
+            // 3 · 60 = 180, 60 \times 3 = 180, or 60 + 60 + 60 = 180.
+            var driven = facts.Visuals.Any(v => v.Type == QuestionForms.Distance
+                && v.Attributes.TryGetValue("a", out var va) && va == instance.A
+                && v.Attributes.TryGetValue("b", out var vb) && vb == instance.B);
+            if (driven)
+            {
+                return new DisclosureDecision(true, DisclosureSource.Visual);
+            }
+
+            var (speed, hours) = (instance.A, instance.B);
+            string[] drives =
+            [
+                Text($"{speed}·{hours}"), Text($"{hours}·{speed}"), Text($"{speed}\\times{hours}"), Text($"{hours}\\times{speed}"),
+                Text($"{string.Join("+", Enumerable.Repeat(speed, hours))}"),
+            ];
+            return Written(facts, drives, Distance.Answer(speed, hours))
+                ? new DisclosureDecision(true, DisclosureSource.Expression)
+                : DisclosureDecision.No;
+        }
+
         if (instance.Form == QuestionForms.Discount && Discount.Supports(instance.A, instance.B))
         {
             // specs/039 FR-005: a visual of the same question, or the cut and then the new price, each written with its

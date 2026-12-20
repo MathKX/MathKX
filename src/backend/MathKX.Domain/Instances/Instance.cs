@@ -107,6 +107,8 @@ public sealed record Instance(
         QuestionForms.Discount => string.Create(CultureInfo.InvariantCulture, $"discount({A}, {B})"),
         // specs/044: a price A raised by B %.
         QuestionForms.Markup => string.Create(CultureInfo.InvariantCulture, $"markup({A}, {B})"),
+        // specs/052: a car at A km/h for B hours; how far?
+        QuestionForms.Distance => string.Create(CultureInfo.InvariantCulture, $"distance({A}, {B})"),
         // specs/045: of B pupils, A cycle; what percentage?
         QuestionForms.FindPercent => string.Create(CultureInfo.InvariantCulture, $"find-percent({A}, {B})"),
         // specs/046: B % of the pupils are A pupils; how many in all?

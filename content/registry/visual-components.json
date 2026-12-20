@@ -1378,6 +1378,25 @@
       "form": "markup"
     },
     {
+      "type": "distance",
+      "attributes": {
+        "a": {
+          "type": "integer",
+          "min": 20,
+          "max": 120,
+          "required": true
+        },
+        "b": {
+          "type": "integer",
+          "min": 2,
+          "max": 6,
+          "required": true
+        }
+      },
+      "representation": "distance-bar",
+      "form": "distance"
+    },
+    {
       "type": "find-percent",
       "attributes": {
         "a": {

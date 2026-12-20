@@ -287,6 +287,13 @@ public sealed class CheckQuestionsTests
     }
 
     [Fact]
+    public void The_distance_check_resolves_to_the_reviewed_questions()
+    {
+        // specs/052: no question its lesson works through or leaves to try.
+        Assert.Equal(["distance(40, 3)", "distance(55, 4)", "distance(75, 6)", "distance(110, 4)"], Instances(Catalog, Catalog.Checks["numbers.speed-distance.check@1"]).Select(i => i.Prompt));
+    }
+
+    [Fact]
     public void The_perimeter_side_check_resolves_to_the_reviewed_questions()
     {
         // specs/040: no question its lesson works through or leaves to try.

@@ -1,0 +1,38 @@
+{
+  "$schema": "../../../schemas/lesson.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "distance",
+  "version": 1,
+  "status": "draft",
+  "skills": [
+    "numbers.speed-distance"
+  ],
+  "prerequisites": [
+    "numbers.multiplication"
+  ],
+  "relatedLessons": [
+    "unit-rate",
+    "time-units"
+  ],
+  "practice": [
+    {
+      "definition": "numbers.speed-distance.distance-small",
+      "version": 1
+    },
+    {
+      "definition": "numbers.speed-distance.distance-medium",
+      "version": 1
+    },
+    {
+      "definition": "numbers.speed-distance.distance-large",
+      "version": 1
+    }
+  ],
+  "visuals": [
+    "distance"
+  ],
+  "translations": {
+    "nb": "nb.md",
+    "en": "en.md"
+  }
+}

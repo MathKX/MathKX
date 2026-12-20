@@ -187,6 +187,9 @@ public static class QuestionForms
     /// <summary>A price of <c>a</c> kr raised by <c>b</c> %; what is the new price (specs/044)? The answer is <c>a + a · b : 100</c> kr.</summary>
     public const string Markup = "markup";
 
+    /// <summary>A car drives at <c>a</c> km/h for <c>b</c> hours; how far does it go (specs/052)? The answer is <c>a · b</c> km.</summary>
+    public const string Distance = "distance";
+
     /// <summary>Of <c>b</c> pupils, <c>a</c> cycle; what percentage cycle (specs/045)? The answer is <c>a · 100 : b</c> %.</summary>
     public const string FindPercent = "find-percent";
 
@@ -323,6 +326,7 @@ public sealed class ValidatorRegistry
         registry.Register(SignedAnswerValidator.RatioShare());
         registry.Register(SignedAnswerValidator.Discount());
         registry.Register(SignedAnswerValidator.Markup());
+        registry.Register(SignedAnswerValidator.Distance());
         registry.Register(SignedAnswerValidator.FindPercent());
         registry.Register(SignedAnswerValidator.PercentWhole());
         registry.Register(SignedAnswerValidator.CutPercent());

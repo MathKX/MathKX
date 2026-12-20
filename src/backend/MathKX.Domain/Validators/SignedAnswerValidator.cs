@@ -153,6 +153,13 @@ public sealed class SignedAnswerValidator : IAnswerValidator
     public static SignedAnswerValidator Markup() => new(QuestionForms.Markup, "markup", q => Explanations.Markup.Supports(q.A, q.B) ? Explanations.Markup.Answer(q.A, q.B) : null, (q, v, _) =>
         Explanations.Markup.Slip(q.A, q.B, v), Kroner);
 
+    /// <summary>The distance from a speed and a time (specs/052): <c>distance-answer@1</c>, with the codes <c>distance.added</c>, <c>distance.speed</c>, <c>distance.divided</c>, and <c>distance.generic</c>.</summary>
+    public static SignedAnswerValidator Distance() => new(QuestionForms.Distance, "distance", q => Explanations.Distance.Supports(q.A, q.B) ? Explanations.Distance.Answer(q.A, q.B) : null, (q, v, _) =>
+        Explanations.Distance.Slip(q.A, q.B, v), Kilometres);
+
+    /// <summary>The units a distance may be written with (specs/052).</summary>
+    public static readonly IReadOnlyList<string> Kilometres = ["kilometres", "kilometers", "kilometre", "kilometer", "km.", "km"];
+
     /// <summary>The ways to write percent after a percentage (specs/045), longest first.</summary>
     public static readonly IReadOnlyList<string> Percent = ["prosent", "percent", "%"];
 
