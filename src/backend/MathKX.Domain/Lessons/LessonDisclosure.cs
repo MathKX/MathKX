@@ -435,6 +435,11 @@ public static partial class LessonDisclosure
             return ForTrapezoid(facts, instance.A, instance.B, trapezoidHeight);
         }
 
+        if (instance.Form == QuestionForms.Substitution && instance.C is int substitutedValue && Substitution.Supports(instance.A, instance.B, substitutedValue))
+        {
+            return ForSubstitution(facts, instance.A, instance.B, substitutedValue);
+        }
+
         if (instance.Form == QuestionForms.Mean && instance.C is int meanThird && Mean.Supports(instance.A, instance.B, meanThird))
         {
             // specs/033 FR-005: a visual of the same three numbers, in any order.
@@ -1155,6 +1160,34 @@ public static partial class LessonDisclosure
         }
 
         return Written(facts, [.. calculations], TrapezoidArea.Answer(a, b, c))
+            ? new DisclosureDecision(true, DisclosureSource.Expression)
+            : DisclosureDecision.No;
+    }
+
+    /// <summary>
+    /// Putting a number in an expression (specs/051 FR-005): a visual of the same expression and value; or the
+    /// calculation written with its result, with the value in place of <c>x</c>, as <c>3 · 4 + 2 = 14</c>, in either
+    /// order; the product added to the constant, as <c>12 + 2 = 14</c>; or the expression itself, as <c>3x + 2 = 14</c> or
+    /// <c>3 · x + 2 = 14</c>.
+    /// </summary>
+    private static DisclosureDecision ForSubstitution(LessonFacts facts, int a, int b, int c)
+    {
+        var shown = facts.Visuals.Any(v => v.Type == QuestionForms.Substitution
+            && v.Attributes.TryGetValue("a", out var va) && v.Attributes.TryGetValue("b", out var vb) && v.Attributes.TryGetValue("c", out var vc)
+            && va == a && vb == b && vc == c);
+        if (shown)
+        {
+            return new DisclosureDecision(true, DisclosureSource.Visual);
+        }
+
+        var p = Substitution.Product(a, c);
+        var calculations = new List<string> { Text($"{p}+{b}"), Text($"{b}+{p}"), Text($"{a}x+{b}"), Text($"{b}+{a}x"), Text($"{a}·x+{b}"), Text($"{b}+{a}·x"), Text($"x·{a}+{b}"), Text($"{b}+x·{a}") };
+        foreach (var product in new[] { $"{a}·{c}", $"{c}·{a}", $"{a}\\times{c}", $"{c}\\times{a}", $"{a}·({c})", $"{a}({c})" })
+        {
+            calculations.AddRange([Text($"{product}+{b}"), Text($"{b}+{product}")]);
+        }
+
+        return Written(facts, [.. calculations], Substitution.Answer(a, b, c))
             ? new DisclosureDecision(true, DisclosureSource.Expression)
             : DisclosureDecision.No;
     }

@@ -1,0 +1,38 @@
+{
+  "$schema": "../../../schemas/lesson.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "substitution",
+  "version": 1,
+  "status": "draft",
+  "skills": [
+    "algebra.substitution"
+  ],
+  "prerequisites": [
+    "numbers.order-of-operations"
+  ],
+  "relatedLessons": [
+    "order-of-operations",
+    "one-step-equations"
+  ],
+  "practice": [
+    {
+      "definition": "algebra.substitution.substitute-small",
+      "version": 1
+    },
+    {
+      "definition": "algebra.substitution.substitute-medium",
+      "version": 1
+    },
+    {
+      "definition": "algebra.substitution.substitute-large",
+      "version": 1
+    }
+  ],
+  "visuals": [
+    "substitution"
+  ],
+  "translations": {
+    "nb": "nb.md",
+    "en": "en.md"
+  }
+}

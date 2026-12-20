@@ -1173,6 +1173,33 @@ RELATIONS["trapezoid-area"] = {
 };
 
 /**
+ * specs/051: putting a number in an expression, the value of a · x + b when x = c, with a from 2 to 10, b from 1 to 50,
+ * and c from 2 to 10. At most 9 · 50 · 9 questions.
+ */
+const SUBSTITUTION = { coefficient: 10, constant: 50, value: 10 };
+const substitutionSupports = (a, b, c) =>
+  [a, b, c].every(Number.isInteger) && a >= 2 && a <= SUBSTITUTION.coefficient && b >= 1 && b <= SUBSTITUTION.constant && c >= 2 && c <= SUBSTITUTION.value;
+RELATIONS.substitution = {
+  derive({ a, b, c }) {
+    return { coefficient: [a, a], constant: [b, b], value: [c, c] };
+  },
+  feasible(box) {
+    const limits = { coefficient: [2, SUBSTITUTION.coefficient], constant: [1, SUBSTITUTION.constant], value: [2, SUBSTITUTION.value] };
+    return Object.entries(limits).every(([n, [lo, hi]]) => box[n] && Math.max(box[n][0], lo) <= Math.min(box[n][1], hi));
+  },
+  infeasible(box) {
+    return `no ${signedBounds(box, ["coefficient", "constant", "value"])} give an expression a · x + b with a from 2 to 10, b from 1 to 50, and x from 2 to 10`;
+  },
+  // A visual and a fixed question both give the coefficient, the constant, and the value of x.
+  unsolvable({ a, b, c }) {
+    const missing = integers("a question on putting a number in an expression", { a, b, c });
+    if (missing) return missing;
+    if (substitutionSupports(a, b, c)) return undefined;
+    return `a question on putting a number in an expression needs a coefficient a from 2 to 10, a constant b from 1 to 50, and a value c of x from 2 to 10, but a is ${a}, b is ${b}, and c is ${c}`;
+  },
+};
+
+/**
  * specs/037: going through one. a things cost b kr, a from 2 to 10 and b : a a whole price from 1 to 50 kr; what do c
  * cost, c from 2 to 12 and not a. At most 9 · 50 · 11 questions.
  */
@@ -1620,6 +1647,7 @@ export const FORM_LIMITS = {
   "triangle-area": { base: [2, TRIANGLE_BASE], height: [2, TRIANGLE_HEIGHT] },
   "parallelogram-area": { base: [2, PARALLELOGRAM_BASE], height: [2, PARALLELOGRAM_HEIGHT] },
   "trapezoid-area": { bottom: [3, TRAPEZOID_BOTTOM], top: [1, TRAPEZOID_BOTTOM - 1], height: [2, TRAPEZOID_HEIGHT] },
+  substitution: { coefficient: [2, SUBSTITUTION.coefficient], constant: [1, SUBSTITUTION.constant], value: [2, SUBSTITUTION.value] },
   "unit-rate": { count: [2, RATE.count], price: [1, RATE.price], asked: [2, RATE.asked] },
   "ratio-share": { first: [1, RATIO.share], second: [1, RATIO.share], part: [1, RATIO.part] },
   discount: { price: [10, DISCOUNT.price], percent: [10, 90] },
@@ -1694,6 +1722,7 @@ export const FORM_RELATIONS = {
   "triangle-area": "triangle-area",
   "parallelogram-area": "parallelogram-area",
   "trapezoid-area": "trapezoid-area",
+  substitution: "substitution",
   "unit-rate": "unit-rate",
   "ratio-share": "ratio-share",
   discount: "discount",

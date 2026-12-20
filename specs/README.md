@@ -58,6 +58,7 @@ Specifications follow the backlog order recorded in the decision log (feature ve
 | [048-rise-percent](048-rise-percent/spec.md) | Owner, 2026-12-20 | The percentage a price is raised by: the rise in kroner as a fraction of the old price in lowest terms, then in hundredths, with one skill, one lesson, three exercise families, and one self-check |
 | [049-parallelogram-area](049-parallelogram-area/spec.md) | Owner, 2026-12-20 | The area of a parallelogram: the triangle the height cuts off moved to make a rectangle, base times height, with one skill, one lesson, three exercise families, and one self-check |
 | [050-trapezoid-area](050-trapezoid-area/spec.md) | Owner, 2026-12-20 | The area of a trapezoid: a copy turned upside down makes a parallelogram, the parallel sides added times the height halved. Draft before the educator review (DL-044). |
+| [051-substitution](051-substitution/spec.md) | Owner, 2026-12-20 | Putting numbers in expressions: the value of $a x + b$ when $x$ is a given number, $3x$ read as $3 \cdot x$. Draft before the educator review (DL-044). |
 
 ## Working on a checked-in specification
 

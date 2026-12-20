@@ -224,6 +224,13 @@ public sealed class CheckQuestionsTests
     }
 
     [Fact]
+    public void The_substitution_check_resolves_to_the_reviewed_questions()
+    {
+        // specs/051: no expression its lesson steps through or works out, none with the same product and constant, and none it asks to try.
+        Assert.Equal(["substitute(4, 7, 3)", "substitute(6, 9, 7)", "substitute(8, 25, 6)", "substitute(9, 40, 10)"], Instances(Catalog, Catalog.Checks["algebra.substitution.check@1"]).Select(i => i.Prompt));
+    }
+
+    [Fact]
     public void The_unit_rate_check_resolves_to_the_reviewed_questions()
     {
         // specs/037: no question its lesson works through or leaves to try.

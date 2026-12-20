@@ -1152,6 +1152,33 @@
       ]
     },
     {
+      "name": "substitution",
+      "version": 1,
+      "relation": "substitution",
+      "parameters": {
+        "coefficient": {
+          "quantity": "coefficient",
+          "min": 2,
+          "max": 10
+        },
+        "constant": {
+          "quantity": "constant",
+          "min": 1,
+          "max": 50
+        },
+        "value": {
+          "quantity": "value",
+          "min": 2,
+          "max": 10
+        }
+      },
+      "produces": [
+        "a",
+        "b",
+        "c"
+      ]
+    },
+    {
       "name": "unit-rate",
       "version": 1,
       "relation": "unit-rate",

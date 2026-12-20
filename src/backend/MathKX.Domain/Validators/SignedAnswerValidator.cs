@@ -130,6 +130,10 @@ public sealed class SignedAnswerValidator : IAnswerValidator
     public static SignedAnswerValidator TrapezoidArea() => new(QuestionForms.TrapezoidArea, "trap", q => q.C is int c && Explanations.TrapezoidArea.Supports(q.A, q.B, c) ? Explanations.TrapezoidArea.Answer(q.A, q.B, c) : null, (q, v, _) =>
         Explanations.TrapezoidArea.Slip(q.A, q.B, q.C ?? 0, v), ShapeAnswerValidator.SquareCentimetres);
 
+    /// <summary>Putting a number in an expression (specs/051): <c>substitution-answer@1</c>, with the codes <c>subst.joined</c>, <c>subst.added</c>, <c>subst.product</c>, and <c>subst.generic</c>.</summary>
+    public static SignedAnswerValidator Substitution() => new(QuestionForms.Substitution, "subst", q => q.C is int c && Explanations.Substitution.Supports(q.A, q.B, c) ? Explanations.Substitution.Answer(q.A, q.B, c) : null, (q, v, _) =>
+        Explanations.Substitution.Slip(q.A, q.B, q.C ?? 0, v));
+
     /// <summary>The ways to write kroner after a price (specs/037), longest first.</summary>
     public static readonly IReadOnlyList<string> Kroner = ["kroner", "kr.", "kr"];
 

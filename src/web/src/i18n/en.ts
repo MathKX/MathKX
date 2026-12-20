@@ -165,6 +165,9 @@ export const en = {
     // specs/050: the area of a trapezoid, said in words.
     spokenTrapezoidArea: "A trapezoid has parallel sides of {a} cm and {b} cm and a height of {c} cm. What is its area in square centimetres?",
     questionTrapezoidArea: "What is the area of the trapezoid?",
+    // specs/051: putting a number in an expression, said in words.
+    spokenSubstitution: "What is {a} times x plus {b} when x is {c}?",
+    substitutionWhen: "when",
     // specs/037: going through one, said in words.
     spokenRate: "{a} tickets cost {b} kr. How much do {c} tickets cost?",
     // specs/038: sharing in a ratio, said in words.
@@ -352,6 +355,7 @@ export const en = {
     triangleArea: "The area of a triangle with a base of {a} cm and a height of {b} cm",
     parallelogramArea: "The area of a parallelogram with a base of {a} cm and a height of {b} cm",
     trapezoidArea: "The area of a trapezoid with parallel sides of {a} cm and {b} cm and a height of {c} cm",
+    substitution: "{a}x + {b} when x = {c}",
     rate: "{a} tickets cost {b} kr. How much do {c} tickets cost?",
     ratio: "Ada and Ben share {c} kr in the ratio {a} : {b}. How much does Ada get?",
     discount: "A jacket costs {a} kr. Its price is cut by {b}%. What does the jacket cost now?",
@@ -925,6 +929,11 @@ export const en = {
     "trap.side": "That is just one of the parallel sides times the height. Use both parallel sides.",
     "trap.height": "That is the parallel sides added and divided by 2, without the height. Multiply by the height too.",
     "trap.generic": "Not right yet. Add the parallel sides, multiply by the height, and divide by 2.",
+    "subst.correct": "Correct. The expression is {x} when x = {c}.",
+    "subst.joined": "It looks as if the number in front of x and the number for x are written side by side. {a}x means {a} · x, so multiply them.",
+    "subst.added": "That is the three numbers added. {a}x means {a} · x, not {a} + x.",
+    "subst.product": "That is only {a} · {c}. Remember to add {b} too.",
+    "subst.generic": "Not right yet. Swap x for {c}, multiply by {a}, and add {b}.",
     "rate.correct": "Correct. They cost {x} kr.",
     "rate.unit": "That is the price of one ticket. Multiply it by the number of tickets you are pricing.",
     "rate.times": "That is the whole price times the number. First find the price of one ticket by dividing the price by the number.",
@@ -1343,6 +1352,9 @@ export const en = {
     "explain.trapezoid.copy": "Put a copy of the trapezoid upside down beside it. Together they make a parallelogram with a base of {a} + {b} = {s} cm.",
     "explain.trapezoid.whole": "The parallelogram's area is base times height: {s} · {h} = {w} cm².",
     "explain.trapezoid.solved": "The trapezoid is half the parallelogram: {w} ÷ 2 = {x}. The area of the trapezoid is {x} cm².",
+    "explain.substitution.swap": "Swap x for {c}. {a}x means {a} · x, so the expression becomes {a} · {c} + {b}.",
+    "explain.substitution.times": "Multiply before you add: {a} · {c} = {p}.",
+    "explain.substitution.solved": "Add: {p} + {b} = {x}. The expression is {x} when x = {c}.",
     "explain.rate.start": "{a} tickets cost {b} kr. We go through one ticket to find what {c} tickets cost.",
     "explain.rate.one": "One ticket costs {b} ÷ {a} = {u} kr.",
     "explain.rate.solved": "{c} tickets cost {c} · {u} = {x} kr.",
