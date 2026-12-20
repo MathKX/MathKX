@@ -21,6 +21,7 @@ const TEXT = {
     signIn: "Logg inn",
     record: "Mitt arbeid",
     lessons: "Leksjoner",
+    titles: { settings: "Innstillinger – MathKX", replay: "Oppgave fra Mitt arbeid – MathKX" },
     steps: ["Steg 1 av 4 Velg et passord", "Steg 2 av 4 Ta vare på innloggingen din", "Steg 3 av 4 Vil du legge til en e-postadresse?", "Steg 4 av 4 Profilen er klar"],
     tooShort: "Passordet må ha minst 8 tegn.",
     mismatch: "De to passordene er ikke like.",
@@ -38,6 +39,7 @@ const TEXT = {
     signIn: "Sign in",
     record: "My work",
     lessons: "Lessons",
+    titles: { settings: "Settings – MathKX", replay: "A question from My work – MathKX" },
     steps: ["Step 1 of 4 Choose a password", "Step 2 of 4 Keep your sign-in details", "Step 3 of 4 Do you want to add an email address?", "Step 4 of 4 Your profile is ready"],
     tooShort: "The password must have at least 8 characters.",
     mismatch: "The two passwords are not the same.",
@@ -415,6 +417,10 @@ test.describe("signing out", () => {
       const shown = await leftIn(page, secrets); // so the check below can find them
       for (const value of [learnerId, email, newCodes[0]]) expect(shown).toContain(`${value} in dom`);
       expect(await leftIn(other, secrets)).toEqual(expect.arrayContaining([`${learnerId} in dom`, `${deliveryId} in address`]));
+      // Each title names its page and nothing of the learner's, even while signed in: the browser's history keeps titles.
+      await expect(page).toHaveTitle(TEXT[lang].titles.settings);
+      await expect(other).toHaveTitle(TEXT[lang].titles.replay);
+      for (const tab of [page, other]) expect((await leftIn(tab, secrets)).filter((found) => found.endsWith(" in title"))).toEqual([]);
 
       await other.getByTestId("sign-out").click();
       for (const tab of [other, page]) {

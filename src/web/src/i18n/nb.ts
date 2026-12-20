@@ -8,6 +8,12 @@ export const nb = {
     record: "Mitt arbeid",
     language: "Språk",
   },
+  // The document's title: what the page is, then the app (accessibility walkthrough, 2026-12-17). Never learner data.
+  title: {
+    document: "{page} – MathKX",
+    lesson: "Leksjon",
+    replay: "Oppgave fra Mitt arbeid",
+  },
   lesson: {
     listTitle: "Leksjoner",
     loading: "Laster…",

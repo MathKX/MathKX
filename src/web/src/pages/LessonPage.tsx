@@ -13,6 +13,7 @@ import { translate, type Lang } from "../i18n";
 import type { QuestionForm } from "../api/types";
 import { formOf, isPicture, writtenQuestion } from "../components/math/MathExpr";
 import { useRouter } from "../router";
+import { usePageTitle } from "../documentTitle";
 import { useStore } from "../state/store";
 import { currentQuestion, hasCorrect, identityOf, sameQuestion } from "../state/observations";
 import { checkDetourOf } from "../state/checks";
@@ -338,6 +339,8 @@ export function LessonPage({ id, api = practiceApi }: { id: string; api?: Practi
     [api, lang],
   );
   const components: LessonComponents = useMemo(() => ({ visual, practice: practiceEntry }), [visual, practiceEntry]);
+
+  usePageTitle(lesson ? lesson.titles[lang] : null);
 
   if (failed) return <Paragraph>{translate(lang, "lesson.notFound")}</Paragraph>;
   if (!lesson || !visit) return <Paragraph>{translate(lang, "lesson.loading")}</Paragraph>;
