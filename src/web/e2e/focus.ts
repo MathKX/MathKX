@@ -66,7 +66,12 @@ export async function tabToControl(page: Page, control: Locator) {
   await expect(control).toBeVisible();
   await expect(control).toBeEnabled();
   await recordUnfocused(page);
-  for (let i = 0; i < 60; i++) {
+  // Once round the page and a little more: every lesson adds a link to the front page, so a fixed count runs out as the
+  // content grows (PR 135: the account bar's link lies past the 53 lessons' links from the language switch).
+  const stops = await page.evaluate(
+    () => document.querySelectorAll("a[href], button, input, select, textarea, [tabindex]:not([tabindex='-1'])").length,
+  );
+  for (let i = 0; i < Math.max(60, stops + 10); i++) {
     await page.keyboard.press("Tab");
     if (await control.evaluate((el) => el === document.activeElement)) {
       expect((await focusShows(page)).visible, `${control.toString()} shows focus`).toBe(true);

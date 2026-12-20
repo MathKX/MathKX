@@ -13,7 +13,9 @@ export interface DistanceState {
   x?: number;
 }
 
+/** The road is at least this wide, and wider when it has many parts, so each part's kilometres fit inside it. */
 const WIDTH = 300;
+const PART = 48;
 /** Room at each end, so the hour under the road's first and last mark stays inside the figure. */
 const SIDE = 16;
 const TOP = 18;
@@ -41,8 +43,9 @@ export function DistanceRoad({
   label?: string | undefined;
   lang: Lang;
 }) {
-  const right = SIDE + WIDTH;
-  const part = WIDTH / hours;
+  const width = Math.max(WIDTH, hours * PART);
+  const right = SIDE + width;
+  const part = width / hours;
   const marks = Array.from({ length: hours + 1 }, (_, i) => i);
   const role =
     label === undefined
@@ -51,7 +54,7 @@ export function DistanceRoad({
   return (
     <svg
       className="mkx-shape mkx-distance"
-      viewBox={`0 0 ${WIDTH + 2 * SIDE} ${(x === undefined ? HOURS : LAST) + 8}`}
+      viewBox={`0 0 ${width + 2 * SIDE} ${(x === undefined ? HOURS : LAST) + 8}`}
       {...role}
       data-testid="distance-road"
       data-values={`${speed} ${hours}`}

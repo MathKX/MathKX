@@ -100,10 +100,10 @@ test("3. the self-check can be answered from what is on the screen", async ({
   ).toHaveCount(0);
 });
 
-/** Whether any two of the boxes overlap. */
-const overlapping = (boxes: ({ x: number; y: number; width: number; height: number } | null)[]) =>
+/** Whether any two of the boxes overlap, or come closer than `gap` pixels side by side: a wider font elsewhere (CI runs Linux) has that much room. */
+const overlapping = (boxes: ({ x: number; y: number; width: number; height: number } | null)[], gap = 4) =>
   boxes.some((p, i) =>
-    boxes.slice(i + 1).some((q) => p && q && p.x < q.x + q.width && q.x < p.x + p.width && p.y < q.y + q.height && q.y < p.y + p.height),
+    boxes.slice(i + 1).some((q) => p && q && p.x < q.x + q.width + gap && q.x < p.x + p.width + gap && p.y < q.y + q.height && q.y < p.y + p.height),
   );
 
 // Whatever the draw, ask the most parts with the widest numbers, 120 km/h for 8 hours, seed 278 of the largest family,
