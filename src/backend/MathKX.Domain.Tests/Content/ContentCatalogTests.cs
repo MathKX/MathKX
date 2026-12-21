@@ -20,7 +20,7 @@ public sealed class ContentCatalogTests
         Assert.Equal(2, addition.Ladder!.Count);
         Assert.Equal("numbers.addition.within-10", addition.Ladder[0].Definition);
 
-        Assert.Equal(Files("exercises/numbers") + Files("exercises/algebra") + Files("exercises/geometry") + Files("exercises/statistics"), catalog.Definitions.Count);
+        Assert.Equal(Files("exercises/numbers") + Files("exercises/algebra") + Files("exercises/geometry") + Files("exercises/statistics") + Files("exercises/functions"), catalog.Definitions.Count);
         Assert.True(catalog.Definitions.ContainsKey("numbers.addition.within-10@1"));
         Assert.True(catalog.Definitions.ContainsKey("algebra.one-step.within-10@1"));
         Assert.True(catalog.Definitions.ContainsKey("algebra.one-step.to-15@1"));
@@ -179,7 +179,7 @@ public sealed class ContentCatalogTests
         var catalogs = new ContentCatalog[32];
         Parallel.For(0, catalogs.Length, new ParallelOptions { MaxDegreeOfParallelism = Math.Max(4, Environment.ProcessorCount * 2) }, i => catalogs[i] = ContentLoader.Load(RepositoryContent.Root));
 
-        Assert.All(catalogs, catalog => Assert.Equal(Files("exercises/numbers") + Files("exercises/algebra") + Files("exercises/geometry") + Files("exercises/statistics"), catalog.Definitions.Count));
+        Assert.All(catalogs, catalog => Assert.Equal(Files("exercises/numbers") + Files("exercises/algebra") + Files("exercises/geometry") + Files("exercises/statistics") + Files("exercises/functions"), catalog.Definitions.Count));
     }
 
     [Theory]

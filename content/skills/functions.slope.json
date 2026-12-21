@@ -1,0 +1,39 @@
+{
+  "$schema": "../../schemas/skill.schema.json",
+  "schemaVersion": "0.1",
+  "id": "functions.slope",
+  "name": {
+    "nb": "Stigningstall",
+    "en": "Slope"
+  },
+  "prerequisites": [
+    "numbers.division",
+    "numbers.integer-operations"
+  ],
+  "ladder": [
+    {
+      "definition": "functions.slope.slope-small",
+      "version": 1,
+      "description": {
+        "nb": "Linjer som stiger, med stigningstall 2 eller 3.",
+        "en": "Rising lines with a slope of 2 or 3."
+      }
+    },
+    {
+      "definition": "functions.slope.slope-medium",
+      "version": 1,
+      "description": {
+        "nb": "Linjer som stiger, med stigningstall fra 1 til 5.",
+        "en": "Rising lines with a slope from 1 to 5."
+      }
+    },
+    {
+      "definition": "functions.slope.slope-large",
+      "version": 1,
+      "description": {
+        "nb": "Linjer som stiger eller synker, med stigningstall fra −5 til 5.",
+        "en": "Rising or falling lines with a slope from −5 to 5."
+      }
+    }
+  ]
+}

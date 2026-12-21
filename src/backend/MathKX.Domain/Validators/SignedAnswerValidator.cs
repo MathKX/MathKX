@@ -160,6 +160,10 @@ public sealed class SignedAnswerValidator : IAnswerValidator
     /// <summary>The units a distance may be written with (specs/052).</summary>
     public static readonly IReadOnlyList<string> Kilometres = ["kilometres", "kilometers", "kilometre", "kilometer", "km.", "km"];
 
+    /// <summary>The slope of a line through two points (specs/053): <c>slope-answer@1</c>, with the codes <c>slope.rise</c>, <c>slope.run</c>, <c>slope.sign</c>, <c>slope.point</c>, and <c>slope.generic</c>. The slope has no unit.</summary>
+    public static SignedAnswerValidator Slope() => new(QuestionForms.Slope, "slope", q => q is { C: int c, D: int d } && Explanations.Slope.Supports(q.A, q.B, c, d) ? Explanations.Slope.Answer(q.A, q.B, c, d) : null, (q, v, _) =>
+        Explanations.Slope.Slip(q.A, q.B, q.C ?? 0, q.D ?? 0, v));
+
     /// <summary>The ways to write percent after a percentage (specs/045), longest first.</summary>
     public static readonly IReadOnlyList<string> Percent = ["prosent", "percent", "%"];
 

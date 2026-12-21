@@ -1322,6 +1322,40 @@
       }
     },
     {
+      "name": "slope-grid",
+      "role": [
+        "help",
+        "explanation"
+      ],
+      "forms": [
+        "slope"
+      ],
+      "reads": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "supports": {
+        "x": {
+          "min": 0,
+          "max": 10
+        },
+        "y": {
+          "min": 0,
+          "max": 10
+        },
+        "run": {
+          "min": 2,
+          "max": 5
+        },
+        "slope": {
+          "min": -5,
+          "max": 5
+        }
+      }
+    },
+    {
       "name": "find-percent-bar",
       "role": [
         "help",

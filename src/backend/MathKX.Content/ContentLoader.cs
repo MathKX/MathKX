@@ -394,6 +394,8 @@ public static class ContentLoader
                 "a fixed question on a price raised by a percent needs a price a in tens of kroner from 10 to 1000 and a percent b in tens from 10 to 100, or 25 or 75, that raise it by whole kroner to a price unlike b and 100",
             QuestionForms.Distance when !(a is int p && b is int q && Distance.Supports(p, q)) =>
                 "a fixed question on the distance from a speed and a time needs a speed a in fives of km/h from 20 to 120 and a time b of 2 to 6 whole hours",
+            QuestionForms.Slope when !(a is int p && b is int q && c is int r && d is int s && Slope.Supports(p, q, r, s)) =>
+                "a fixed question on the slope of a line through two points needs points (a, b) and (c, d) on the grid from 0 to 10, with c 2 to 5 more than a, and a whole slope from -5 to 5, not 0, that is none of a, b, c, d, and c - a",
             QuestionForms.RatioShare when !(a is int r && b is int s && c is int w && RatioShare.Supports(r, s, w)) =>
                 "a fixed question on sharing in a ratio needs different numbers a and b from 1 to 7 with no common factor and a whole c that a + b divides into 1 to 50 kr a part",
             QuestionForms.UnitRate when !(a is int n && b is int p && c is int m && UnitRate.Supports(n, p, m)) =>

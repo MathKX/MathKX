@@ -1,0 +1,40 @@
+{
+  "$schema": "../../../schemas/lesson.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "slope",
+  "version": 1,
+  "status": "draft",
+  "skills": [
+    "functions.slope"
+  ],
+  "prerequisites": [
+    "numbers.division",
+    "numbers.integer-operations"
+  ],
+  "relatedLessons": [
+    "division",
+    "multiplying-negative-numbers",
+    "substitution"
+  ],
+  "practice": [
+    {
+      "definition": "functions.slope.slope-small",
+      "version": 1
+    },
+    {
+      "definition": "functions.slope.slope-medium",
+      "version": 1
+    },
+    {
+      "definition": "functions.slope.slope-large",
+      "version": 1
+    }
+  ],
+  "visuals": [
+    "slope"
+  ],
+  "translations": {
+    "nb": "nb.md",
+    "en": "en.md"
+  }
+}

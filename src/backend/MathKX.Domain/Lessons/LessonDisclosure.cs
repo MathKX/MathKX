@@ -368,6 +368,28 @@ public static partial class LessonDisclosure
                 : DisclosureDecision.No;
         }
 
+        if (instance.Form == QuestionForms.Slope && instance.C is int slopeC && instance.D is int slopeD && Slope.Supports(instance.A, instance.B, slopeC, slopeD))
+        {
+            // specs/053 FR-005: a visual of the same two points, in the same order; or the slope written with its result,
+            // as 6 : 3 = 2, 6/3 = 2, \frac{6}{3} = 2, either way round, as -6 : -3 = 2, or the coordinates' differences,
+            // (8 - 2) : (4 - 1) = 2.
+            var (pa, pb) = (instance.A, instance.B);
+            var shown = facts.Visuals.Any(v => v.Type == QuestionForms.Slope
+                && v.Attributes.TryGetValue("a", out var va) && va == pa && v.Attributes.TryGetValue("b", out var vb) && vb == pb
+                && v.Attributes.TryGetValue("c", out var vc) && vc == slopeC && v.Attributes.TryGetValue("d", out var vd) && vd == slopeD);
+            if (shown)
+            {
+                return new DisclosureDecision(true, DisclosureSource.Visual);
+            }
+
+            var (run, rise) = (Slope.Run(pa, slopeC), Slope.Rise(pb, slopeD));
+            var differences = new[] { (Text($"{rise}"), Text($"{run}")), (Text($"{-rise}"), Text($"{-run}")), (Text($"({-rise})"), Text($"({-run})")), (Text($"({slopeD}-{pb})"), Text($"({slopeC}-{pa})")), (Text($"({pb}-{slopeD})"), Text($"({pa}-{slopeC})")) };
+            var shares = differences.SelectMany(p => new[] { $"{p.Item1}÷{p.Item2}", $"{p.Item1}/{p.Item2}", $"\\frac{{{p.Item1.Trim('(', ')')}}}{{{p.Item2.Trim('(', ')')}}}" }).ToArray();
+            return Written(facts, shares, Slope.Answer(pa, pb, slopeC, slopeD))
+                ? new DisclosureDecision(true, DisclosureSource.Expression)
+                : DisclosureDecision.No;
+        }
+
         if (instance.Form == QuestionForms.Discount && Discount.Supports(instance.A, instance.B))
         {
             // specs/039 FR-005: a visual of the same question, or the cut and then the new price, each written with its

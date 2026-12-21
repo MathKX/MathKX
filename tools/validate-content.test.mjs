@@ -2718,6 +2718,43 @@ test("rejects questions on the distance from a speed and a time that are not suc
   }
 });
 
+async function addSlope(f, file, mutate = (d) => d) {
+  const skill = "functions.slope";
+  await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Brattere.", en: "Steeper." } }] });
+  await f.definition(file, mutate(await json(`content/exercises/functions/${file}.json`)));
+}
+
+test("accepts each family of the slope of a line through two points, generated and fixed", async (t) => {
+  const cases = [
+    ["slope-small", (d) => d],
+    ["slope-medium", (d) => d],
+    ["slope-large", (d) => d],
+    ["slope-small", fixedAs({ a: 1, b: 3, c: 4, d: 9 }, 2)],
+    ["slope-large", fixedAs({ a: 2, b: 9, c: 5, d: 3 }, -2)],
+  ];
+  for (const [file, mutate] of cases) {
+    const f = await fixture(t);
+    await addSlope(f, file, mutate);
+    expectPass(f.run());
+  }
+});
+
+test("rejects questions on the slope of a line through two points that are not such questions", async (t) => {
+  const cases = [
+    ["slope-small", fixedAs({ a: 1, b: 3, c: 4, d: 8 }, 2), /a question on the slope of a line through two points needs .* but the points are \(1, 3\) and \(4, 8\)/], // not a whole slope
+    ["slope-small", fixedAs({ a: 1, b: 3, c: 2, d: 5 }, 2), /but the points are \(1, 3\) and \(2, 5\)/], // one step right: the rise is the slope
+    ["slope-small", fixedAs({ a: 1, b: 2, c: 4, d: 8 }, 2), /but the points are \(1, 2\) and \(4, 8\)/], // the slope is a coordinate
+    ["slope-small", fixedAs({ a: 1, b: 3, c: 4, d: 3 }, 0), /but the points are \(1, 3\) and \(4, 3\)/], // a flat line
+    ["slope-small", fixedAs({ a: 1, b: 3, c: 4, d: 12 }, 3), /but the points are \(1, 3\) and \(4, 12\)/], // off the grid
+    ["slope-small", withParameters({ x: { min: 0, max: 10 }, y: { min: 0, max: 10 }, run: { min: 2, max: 2 }, slope: { min: 6, max: 9 } }), /no .* give two points on the grid/],
+  ];
+  for (const [file, mutate, pattern] of cases) {
+    const f = await fixture(t);
+    await addSlope(f, file, mutate);
+    expectFailure(f.run(), pattern);
+  }
+});
+
 async function addFindPercent(f, file, mutate = (d) => d) {
   const skill = "numbers.find-the-percent";
   await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Prosenten.", en: "The percentage." } }] });

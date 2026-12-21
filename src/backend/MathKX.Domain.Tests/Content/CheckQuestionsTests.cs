@@ -294,6 +294,13 @@ public sealed class CheckQuestionsTests
     }
 
     [Fact]
+    public void The_slope_check_resolves_to_the_reviewed_questions()
+    {
+        // specs/053: no question its lesson works through or leaves to try.
+        Assert.Equal(["slope(5, 1, 7, 7)", "slope(1, 0, 3, 10)", "slope(3, 10, 7, 2)", "slope(0, 9, 3, 0)"], Instances(Catalog, Catalog.Checks["functions.slope.check@1"]).Select(i => i.Prompt));
+    }
+
+    [Fact]
     public void The_perimeter_side_check_resolves_to_the_reviewed_questions()
     {
         // specs/040: no question its lesson works through or leaves to try.

@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../schemas/self-check.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "functions.slope.check",
+  "version": 1,
+  "skill": "functions.slope",
+  "title": {
+    "nb": "Stigningstall",
+    "en": "Slope"
+  },
+  "scope": {
+    "nb": "Finn stigningstallet til en linje som går gjennom to punkter.",
+    "en": "Find the slope of a line through two points."
+  },
+  "questions": [
+    {
+      "definition": "functions.slope.slope-small",
+      "version": 1,
+      "seed": "45"
+    },
+    {
+      "definition": "functions.slope.slope-medium",
+      "version": 1,
+      "seed": "53"
+    },
+    {
+      "definition": "functions.slope.slope-large",
+      "version": 1,
+      "seed": "508"
+    },
+    {
+      "definition": "functions.slope.slope-large",
+      "version": 1,
+      "seed": "82"
+    }
+  ]
+}
