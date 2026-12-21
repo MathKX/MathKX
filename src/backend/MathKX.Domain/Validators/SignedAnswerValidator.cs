@@ -164,6 +164,10 @@ public sealed class SignedAnswerValidator : IAnswerValidator
     public static SignedAnswerValidator Slope() => new(QuestionForms.Slope, "slope", q => q is { C: int c, D: int d } && Explanations.Slope.Supports(q.A, q.B, c, d) ? Explanations.Slope.Answer(q.A, q.B, c, d) : null, (q, v, _) =>
         Explanations.Slope.Slip(q.A, q.B, q.C ?? 0, q.D ?? 0, v));
 
+    /// <summary>The range of four numbers (specs/054): <c>range-answer@1</c>, with the codes <c>range.largest</c>, <c>range.sign</c>, <c>range.sum</c>, <c>range.ends</c>, and <c>range.generic</c>. The range has no unit.</summary>
+    public static SignedAnswerValidator DataRange() => new(QuestionForms.DataRange, "range", q => q is { C: int c, D: int d } && Explanations.DataRange.Supports(q.A, q.B, c, d) ? Explanations.DataRange.Answer(q.A, q.B, c, d) : null, (q, v, _) =>
+        Explanations.DataRange.Slip(q.A, q.B, q.C ?? 0, q.D ?? 0, v));
+
     /// <summary>The ways to write percent after a percentage (specs/045), longest first.</summary>
     public static readonly IReadOnlyList<string> Percent = ["prosent", "percent", "%"];
 

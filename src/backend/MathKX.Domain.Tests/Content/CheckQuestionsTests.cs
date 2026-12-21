@@ -301,6 +301,13 @@ public sealed class CheckQuestionsTests
     }
 
     [Fact]
+    public void The_range_check_resolves_to_the_reviewed_questions()
+    {
+        // specs/054: no question its lesson works through or leaves to try.
+        Assert.Equal(["range(5, 2, 4, 9)", "range(50, 25, 20, 35)", "range(2, 0, 8, -4)", "range(-6, -8, 2, 6)"], Instances(Catalog, Catalog.Checks["statistics.range.check@1"]).Select(i => i.Prompt));
+    }
+
+    [Fact]
     public void The_perimeter_side_check_resolves_to_the_reviewed_questions()
     {
         // specs/040: no question its lesson works through or leaves to try.

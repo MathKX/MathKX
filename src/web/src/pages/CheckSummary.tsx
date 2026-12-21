@@ -34,7 +34,7 @@ const answerOf = ({ answer }: AnswerDto): AnswerValue => (answer.denominator ===
 function Expression({ question, lang }: { question: ShownQuestion; lang: Lang }) {
   const form = formOf(question);
   const written = writtenQuestion(lang, form, question.a, question.b, question.c, question.d);
-  if (isOrderForm(form) || form === "length-unit" || form === "volume-unit" || form === "mass-unit" || form === "ratio-share" || form === "discount" || form === "markup" || form === "distance" || form === "slope" || form === "find-percent" || form === "percent-whole" || form === "cut-percent" || form === "rise-percent" || form === "area-side" || form === "box-height") {
+  if (isOrderForm(form) || form === "length-unit" || form === "volume-unit" || form === "mass-unit" || form === "ratio-share" || form === "discount" || form === "markup" || form === "distance" || form === "slope" || form === "range" || form === "find-percent" || form === "percent-whole" || form === "cut-percent" || form === "rise-percent" || form === "area-side" || form === "box-height") {
     // The brackets said, not left to punctuation (specs/024, PR 105 review); the units said in words (specs/028); the
     // ratio's colon said as "til" / "to" (specs/038, PR 119 review).
     return (

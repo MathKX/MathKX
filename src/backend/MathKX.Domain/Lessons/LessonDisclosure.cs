@@ -390,6 +390,26 @@ public static partial class LessonDisclosure
                 : DisclosureDecision.No;
         }
 
+        if (instance.Form == QuestionForms.DataRange && instance.C is int rangeC && instance.D is int rangeD && DataRange.Supports(instance.A, instance.B, rangeC, rangeD))
+        {
+            // specs/054 FR-005: a visual of the same four numbers, in the same order; or the largest less the smallest written
+            // with the result, as 10 - 3 = 7, or 6 - (-4) = 10 and 6 + 4 = 10 when the smallest is below 0.
+            var (ra, rb) = (instance.A, instance.B);
+            var shown = facts.Visuals.Any(v => v.Type == QuestionForms.DataRange
+                && v.Attributes.TryGetValue("a", out var va) && va == ra && v.Attributes.TryGetValue("b", out var vb) && vb == rb
+                && v.Attributes.TryGetValue("c", out var vc) && vc == rangeC && v.Attributes.TryGetValue("d", out var vd) && vd == rangeD);
+            if (shown)
+            {
+                return new DisclosureDecision(true, DisclosureSource.Visual);
+            }
+
+            var (low, high) = (DataRange.Low(ra, rb, rangeC, rangeD), DataRange.High(ra, rb, rangeC, rangeD));
+            string[] spans = low < 0 ? [Text($"{high}-({low})"), Text($"{high}+{-low}"), Text($"{-low}+{high}")] : [Text($"{high}-{low}")];
+            return Written(facts, spans, DataRange.Answer(ra, rb, rangeC, rangeD))
+                ? new DisclosureDecision(true, DisclosureSource.Expression)
+                : DisclosureDecision.No;
+        }
+
         if (instance.Form == QuestionForms.Discount && Discount.Supports(instance.A, instance.B))
         {
             // specs/039 FR-005: a visual of the same question, or the cut and then the new price, each written with its

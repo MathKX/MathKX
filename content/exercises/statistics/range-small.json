@@ -1,0 +1,53 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "statistics.range.range-small",
+  "version": 1,
+  "skill": "statistics.range",
+  "source": "generated",
+  "validator": {
+    "name": "range-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "range",
+    "version": 1,
+    "parameters": {
+      "step": {
+        "min": 1,
+        "max": 1
+      },
+      "first": {
+        "min": 1,
+        "max": 10
+      },
+      "second": {
+        "min": 1,
+        "max": 10
+      },
+      "third": {
+        "min": 1,
+        "max": 10
+      },
+      "fourth": {
+        "min": 1,
+        "max": 10
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "range-line"
+    ],
+    "explanation": [
+      "range-line"
+    ]
+  },
+  "misconceptionCodes": [
+    "range.largest",
+    "range.sign",
+    "range.sum",
+    "range.ends",
+    "range.generic"
+  ]
+}

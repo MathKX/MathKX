@@ -2755,6 +2755,42 @@ test("rejects questions on the slope of a line through two points that are not s
   }
 });
 
+async function addDataRange(f, file, mutate = (d) => d) {
+  const skill = "statistics.range";
+  await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Større tall.", en: "Larger numbers." } }] });
+  await f.definition(file, mutate(await json(`content/exercises/statistics/${file}.json`)));
+}
+
+test("accepts each family of the range, generated and fixed", async (t) => {
+  const cases = [
+    ["range-small", (d) => d],
+    ["range-medium", (d) => d],
+    ["range-large", (d) => d],
+    ["range-small", fixedAs({ a: 5, b: 2, c: 4, d: 9 }, 7)],
+    ["range-large", fixedAs({ a: 2, b: 0, c: 8, d: -4 }, 12)],
+  ];
+  for (const [file, mutate] of cases) {
+    const f = await fixture(t);
+    await addDataRange(f, file, mutate);
+    expectPass(f.run());
+  }
+});
+
+test("rejects questions on the range that are not such questions", async (t) => {
+  const cases = [
+    ["range-small", fixedAs({ a: 7, b: 2, c: 9, d: 4 }, 7), /a question on the range needs .* but they are 7, 2, 9, and 4/], // the range is one of them
+    ["range-small", fixedAs({ a: 3, b: 3, c: 5, d: 10 }, 7), /but they are 3, 3, 5, and 10/], // two the same
+    ["range-small", fixedAs({ a: -21, b: 2, c: 6, d: -2 }, 27), /but they are -21, 2, 6, and -2/], // below -20
+    ["range-small", withParameters({ step: { min: 1, max: 1 }, first: { min: 1, max: 30 }, second: { min: 1, max: 30 }, third: { min: 1, max: 30 }, fourth: { min: 1, max: 30 } }), /more than the 4500 questions on the range/],
+    ["range-small", withParameters({ step: { min: 1, max: 1 }, first: { min: 1, max: 3 }, second: { min: 1, max: 3 }, third: { min: 1, max: 3 }, fourth: { min: 1, max: 3 } }), /no .* give four different numbers/],
+  ];
+  for (const [file, mutate, pattern] of cases) {
+    const f = await fixture(t);
+    await addDataRange(f, file, mutate);
+    expectFailure(f.run(), pattern);
+  }
+});
+
 async function addFindPercent(f, file, mutate = (d) => d) {
   const skill = "numbers.find-the-percent";
   await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Prosenten.", en: "The percentage." } }] });

@@ -1428,6 +1428,37 @@
       "form": "slope"
     },
     {
+      "type": "range",
+      "attributes": {
+        "a": {
+          "type": "integer",
+          "min": -20,
+          "max": 100,
+          "required": true
+        },
+        "b": {
+          "type": "integer",
+          "min": -20,
+          "max": 100,
+          "required": true
+        },
+        "c": {
+          "type": "integer",
+          "min": -20,
+          "max": 100,
+          "required": true
+        },
+        "d": {
+          "type": "integer",
+          "min": -20,
+          "max": 100,
+          "required": true
+        }
+      },
+      "representation": "range-line",
+      "form": "range"
+    },
+    {
       "type": "find-percent",
       "attributes": {
         "a": {

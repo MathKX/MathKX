@@ -61,6 +61,7 @@ Specifications follow the backlog order recorded in the decision log (feature ve
 | [051-substitution](051-substitution/spec.md) | Owner, 2026-12-20 | Putting numbers in expressions: the value of $a x + b$ when $x$ is a given number, $3x$ read as $3 \cdot x$. Draft before the educator review (DL-044). |
 | [052-distance](052-distance/spec.md) | Owner, 2026-12-20 | Speed and distance: how far a car goes at a speed in km/h for a whole number of hours, on a road cut into hours. Draft before the educator review (DL-044). |
 | [053-slope](053-slope/spec.md) | Owner, 2026-12-21 | Slope: the whole-number slope of a line through two points on a grid from 0 to 10, by the steps from one point to the other. The first topic in functions. Draft before the educator review (DL-044). |
+| [054-range](054-range/spec.md) | Owner, 2026-12-21 | Range: the largest less the smallest of four whole numbers, on a number line with the ends marked; negative numbers in the last family. Draft before the educator review (DL-044). |
 
 ## Working on a checked-in specification
 

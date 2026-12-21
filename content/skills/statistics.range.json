@@ -1,0 +1,38 @@
+{
+  "$schema": "../../schemas/skill.schema.json",
+  "schemaVersion": "0.1",
+  "id": "statistics.range",
+  "name": {
+    "nb": "Variasjonsbredde",
+    "en": "Range"
+  },
+  "prerequisites": [
+    "numbers.integer-operations"
+  ],
+  "ladder": [
+    {
+      "definition": "statistics.range.range-small",
+      "version": 1,
+      "description": {
+        "nb": "Fire tall fra 1 til 10.",
+        "en": "Four numbers from 1 to 10."
+      }
+    },
+    {
+      "definition": "statistics.range.range-medium",
+      "version": 1,
+      "description": {
+        "nb": "Fire tall i femmergangen fra 5 til 50.",
+        "en": "Four multiples of 5 from 5 to 50."
+      }
+    },
+    {
+      "definition": "statistics.range.range-large",
+      "version": 1,
+      "description": {
+        "nb": "Fire partall fra −8 til 8, også negative.",
+        "en": "Four even numbers from −8 to 8, negative ones too."
+      }
+    }
+  ]
+}
