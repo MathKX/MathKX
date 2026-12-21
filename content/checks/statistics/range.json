@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../schemas/self-check.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "statistics.range.check",
+  "version": 1,
+  "skill": "statistics.range",
+  "title": {
+    "nb": "Variasjonsbredde",
+    "en": "Range"
+  },
+  "scope": {
+    "nb": "Finn variasjonsbredden til fire tall: det største minus det minste.",
+    "en": "Find the range of four numbers: the largest less the smallest."
+  },
+  "questions": [
+    {
+      "definition": "statistics.range.range-small",
+      "version": 1,
+      "seed": "13"
+    },
+    {
+      "definition": "statistics.range.range-medium",
+      "version": 1,
+      "seed": "3"
+    },
+    {
+      "definition": "statistics.range.range-large",
+      "version": 1,
+      "seed": "4"
+    },
+    {
+      "definition": "statistics.range.range-large",
+      "version": 1,
+      "seed": "2"
+    }
+  ]
+}

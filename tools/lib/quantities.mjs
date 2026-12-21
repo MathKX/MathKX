@@ -1512,6 +1512,56 @@ RELATIONS["slope"] = {
 };
 
 /**
+ * specs/054: the range of four different whole numbers a, b, c, and d, each from -20 to 100, the largest less the
+ * smallest, which is none of the four, so the help's number line never names it before its last step. The generator's
+ * numbers are multiples of its step; a question two steps both give counts once, as for the mean.
+ */
+const RANGE = { min: -20, max: 100, step: 50, pool: 4500 };
+const rangeSupports = (a, b, c, d) => {
+  const numbers = [a, b, c, d];
+  if (!numbers.every((n) => Number.isInteger(n) && n >= RANGE.min && n <= RANGE.max) || new Set(numbers).size !== 4) return false;
+  return !numbers.includes(Math.max(...numbers) - Math.min(...numbers));
+};
+const rangePool = ({ step = [1, RANGE.step], first = [RANGE.min, RANGE.max], second = [RANGE.min, RANGE.max], third = [RANGE.min, RANGE.max], fourth = [RANGE.min, RANGE.max] }) => {
+  const seen = new Set();
+  const multiples = ([lo, hi], s) => {
+    const out = [];
+    for (let n = Math.ceil(Math.max(lo, RANGE.min) / s) * s; n <= Math.min(hi, RANGE.max); n += s) out.push(n);
+    return out;
+  };
+  for (let s = Math.max(step[0], 1); s <= Math.min(step[1], RANGE.step); s++)
+    for (const a of multiples(first, s))
+      for (const b of multiples(second, s))
+        for (const c of multiples(third, s))
+          for (const d of multiples(fourth, s)) {
+            if (rangeSupports(a, b, c, d)) seen.add(`${a} ${b} ${c} ${d}`);
+            if (seen.size > RANGE.pool) return seen.size;
+          }
+  return seen.size;
+};
+RELATIONS["range"] = {
+  derive({ a, b, c, d }) {
+    return { step: [1, 1], first: [a, a], second: [b, b], third: [c, c], fourth: [d, d] };
+  },
+  feasible(box) {
+    const size = rangePool(box);
+    return size > 0 && size <= RANGE.pool;
+  },
+  infeasible(box) {
+    const names = ["step", "first", "second", "third", "fourth"];
+    if (rangePool(box) > RANGE.pool) return `${signedBounds(box, names)} give more than the ${RANGE.pool} questions on the range the service's seeds cover; narrow first, second, third, or fourth, or raise step`;
+    return `no ${signedBounds(box, names)} give four different numbers that are multiples of step, from -20 to 100, whose range is none of them`;
+  },
+  // A visual and a fixed question both give the four numbers.
+  unsolvable({ a, b, c, d }) {
+    const missing = integers("a question on the range", { a, b, c, d });
+    if (missing) return missing;
+    if (rangeSupports(a, b, c, d)) return undefined;
+    return `a question on the range needs four different whole numbers a, b, c, and d from -20 to 100 whose range, the largest less the smallest, is none of them, but they are ${a}, ${b}, ${c}, and ${d}`;
+  },
+};
+
+/**
  * specs/040: a side from the perimeter. A rectangle with sides from 1 to 25 cm that differ; a is its perimeter and b
  * the side given.
  */
@@ -1716,6 +1766,7 @@ export const FORM_LIMITS = {
   markup: { price: [10, MARKUP.price], percent: [10, 100] },
   distance: { speed: [DISTANCE.minSpeed, DISTANCE.speed], hours: [2, DISTANCE.hours] },
   slope: { x: [0, SLOPE.coordinate], y: [0, SLOPE.coordinate], run: SLOPE.run, slope: [-SLOPE.slope, SLOPE.slope] },
+  range: { step: [1, RANGE.step], first: [RANGE.min, RANGE.max], second: [RANGE.min, RANGE.max], third: [RANGE.min, RANGE.max], fourth: [RANGE.min, RANGE.max] },
   "find-percent": { whole: [3, FIND_PERCENT.whole], part: [2, FIND_PERCENT.whole - 1] },
   "percent-whole": { percent: [1, 99], part: [2, PERCENT_WHOLE.whole] },
   "cut-percent": { price: [20, CUT_PERCENT.price], now: [10, CUT_PERCENT.price - 10] },
@@ -1793,6 +1844,7 @@ export const FORM_RELATIONS = {
   markup: "markup",
   distance: "distance",
   slope: "slope",
+  range: "range",
   "find-percent": "find-percent",
   "percent-whole": "percent-whole",
   "cut-percent": "cut-percent",

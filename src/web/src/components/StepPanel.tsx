@@ -31,6 +31,7 @@ import { DiscountStep, type DiscountState } from "./math/DiscountBar";
 import { MarkupStep, type MarkupState } from "./math/MarkupBar";
 import { DistanceStep, type DistanceState } from "./math/DistanceBar";
 import { SlopeStep, type SlopeState } from "./math/SlopeGrid";
+import { DataRangeStep, type DataRangeState } from "./math/RangeLine";
 import { FindPercentStep, type FindPercentState } from "./math/FindPercentBar";
 import { PercentWholeStep, type PercentWholeState } from "./math/PercentWholeBar";
 import { CutPercentStep, type CutPercentState } from "./math/CutPercentBar";
@@ -95,6 +96,8 @@ export function StepPanel({ kind, instance, steps, currentIndex, lang, onNext }:
         <DistanceStep a={instance.a} b={instance.b} state={visual as DistanceState} lang={lang} />
       ) : representation === "slope-grid" ? (
         <SlopeStep a={instance.a} b={instance.b} c={instance.c ?? 0} d={instance.d ?? 0} state={visual as SlopeState} lang={lang} />
+      ) : representation === "range-line" ? (
+        <DataRangeStep a={instance.a} b={instance.b} c={instance.c ?? 0} d={instance.d ?? 0} state={visual as DataRangeState} lang={lang} />
       ) : representation === "find-percent-bar" ? (
         <FindPercentStep a={instance.a} b={instance.b} state={visual as FindPercentState} lang={lang} />
       ) : representation === "percent-whole-bar" ? (

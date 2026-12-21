@@ -1,0 +1,39 @@
+{
+  "$schema": "../../../schemas/lesson.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "range",
+  "version": 1,
+  "status": "draft",
+  "skills": [
+    "statistics.range"
+  ],
+  "prerequisites": [
+    "numbers.integer-operations"
+  ],
+  "relatedLessons": [
+    "mean",
+    "adding-negative-numbers",
+    "negative-numbers"
+  ],
+  "practice": [
+    {
+      "definition": "statistics.range.range-small",
+      "version": 1
+    },
+    {
+      "definition": "statistics.range.range-medium",
+      "version": 1
+    },
+    {
+      "definition": "statistics.range.range-large",
+      "version": 1
+    }
+  ],
+  "visuals": [
+    "range"
+  ],
+  "translations": {
+    "nb": "nb.md",
+    "en": "en.md"
+  }
+}

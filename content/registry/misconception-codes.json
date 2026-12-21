@@ -1116,6 +1116,26 @@
       "validator": "slope-answer"
     },
     {
+      "code": "range.largest",
+      "validator": "range-answer"
+    },
+    {
+      "code": "range.sign",
+      "validator": "range-answer"
+    },
+    {
+      "code": "range.sum",
+      "validator": "range-answer"
+    },
+    {
+      "code": "range.ends",
+      "validator": "range-answer"
+    },
+    {
+      "code": "range.generic",
+      "validator": "range-answer"
+    },
+    {
       "code": "portion.count",
       "validator": "find-percent-answer"
     },

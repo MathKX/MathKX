@@ -339,6 +339,30 @@ public sealed class SignedGenerator : IGenerator
         select new Operands(x, y, x + run, y + slope * run));
 
     /// <summary>
+    /// The range (specs/054): <c>range@1</c>, with the parameters <c>step</c>, which the numbers are multiples of, and
+    /// <c>first</c>, <c>second</c>, <c>third</c>, and <c>fourth</c>, the numbers in the order the question gives them,
+    /// enumerated in that order. A question that more than one step gives is kept where it first comes; ranges that give
+    /// more than <see cref="Explanations.DataRange.PoolLimit"/> questions are refused, as for the mean.
+    /// </summary>
+    public static SignedGenerator DataRange() => new(QuestionForms.DataRange, [("step", 50), ("first", Explanations.DataRange.MaxValue), ("second", Explanations.DataRange.MaxValue), ("third", Explanations.DataRange.MaxValue), ("fourth", Explanations.DataRange.MaxValue)], given =>
+    {
+        var questions = (from step in Range(given.Parameters["step"])
+            where step > 0
+            from first in Range(given.Parameters["first"])
+            where first % step == 0
+            from second in Range(given.Parameters["second"])
+            where second % step == 0
+            from third in Range(given.Parameters["third"])
+            where third % step == 0
+            from fourth in Range(given.Parameters["fourth"])
+            where fourth % step == 0 && Explanations.DataRange.Supports(first, second, third, fourth)
+            select new Operands(first, second, third, fourth)).Distinct().Take(Explanations.DataRange.PoolLimit + 1).ToList();
+        return questions.Count <= Explanations.DataRange.PoolLimit
+            ? questions
+            : throw new InvalidOperationException($"the ranges give more than the {Explanations.DataRange.PoolLimit} questions on the range the service's seeds cover.");
+    });
+
+    /// <summary>
     /// Going through one (specs/037): <c>unit-rate@1</c>, with the parameters <c>count</c> (<c>a</c>), <c>price</c>, the
     /// price of one, and <c>asked</c> (<c>c</c>), enumerated in that order; <c>b</c> is the count times the price.
     /// </summary>

@@ -257,6 +257,9 @@ public static class StepModels
         "explain.slope.up",
         "explain.slope.down",
         "explain.slope.solved",
+        "explain.range.start",
+        "explain.range.ends",
+        "explain.range.solved",
         "explain.findPercent.start",
         "explain.findPercent.simplify",
         "explain.findPercent.parts",
@@ -348,7 +351,7 @@ public static class StepModels
     {
         // Only some representations read c alone, and only the both-sides balance reads d; another representation would
         // explain another equation (PR 65 review, specs/012).
-        if ((c is not null && d is null && !ReadThird.Contains(representation)) || (d is not null && representation is not ("balance-both-sides" or "grid-l-shape" or "common-parts" or "slope-grid")))
+        if ((c is not null && d is null && !ReadThird.Contains(representation)) || (d is not null && representation is not ("balance-both-sides" or "grid-l-shape" or "common-parts" or "slope-grid" or "range-line")))
         {
             throw new UnsupportedStepsException(representation, kind);
         }
@@ -404,6 +407,7 @@ public static class StepModels
             ("markup-bar", _) when form == QuestionForms.Markup && Markup.Supports(a, b) => MarkupBar(a, b),
             ("distance-bar", _) when form == QuestionForms.Distance && Distance.Supports(a, b) => DistanceBar(a, b),
             ("slope-grid", _) when form == QuestionForms.Slope && c is int sc && d is int sd && Slope.Supports(a, b, sc, sd) => SlopeGrid(a, b, sc, sd),
+            ("range-line", _) when form == QuestionForms.DataRange && c is int sc && d is int sd && DataRange.Supports(a, b, sc, sd) => RangeLine(a, b, sc, sd),
             ("find-percent-bar", _) when form == QuestionForms.FindPercent && FindPercent.Supports(a, b) => FindPercentBar(a, b),
             ("percent-whole-bar", _) when form == QuestionForms.PercentWhole && PercentWhole.Supports(a, b) => PercentWholeBar(a, b),
             ("cut-percent-bar", _) when form == QuestionForms.CutPercent && CutPercent.Supports(a, b) => CutPercentBar(a, b),
@@ -794,6 +798,23 @@ public static class StepModels
             new(false, V(points), new StepText("explain.slope.start", V(points))),
             new(false, V([.. points, ("run", run), ("rise", rise)]), steps),
             new(true, V([.. points, ("run", run), ("rise", rise), ("x", x)]), new StepText("explain.slope.solved", V(("run", run), ("rise", rise), ("x", x)))),
+        ];
+    }
+
+    /// <summary>
+    /// The range (specs/054 FR-003): the four numbers on a number line, as the question gives them; then the smallest,
+    /// <c>low</c>, and the largest, <c>high</c>; then, on the last step only, the range, <c>x</c>, the distance between
+    /// them. The app draws the line from these and computes nothing.
+    /// </summary>
+    private static List<Raw> RangeLine(int a, int b, int c, int d)
+    {
+        var (low, high, x) = (DataRange.Low(a, b, c, d), DataRange.High(a, b, c, d), DataRange.Answer(a, b, c, d));
+        var numbers = new[] { ("a", (object)a), ("b", b), ("c", c), ("d", d) };
+        return
+        [
+            new(false, V(numbers), new StepText("explain.range.start", V(numbers))),
+            new(false, V([.. numbers, ("low", low), ("high", high)]), new StepText("explain.range.ends", V(("low", low), ("high", high)))),
+            new(true, V([.. numbers, ("low", low), ("high", high), ("x", x)]), new StepText("explain.range.solved", V(("low", low), ("high", high), ("x", x)))),
         ];
     }
 
