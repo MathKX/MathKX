@@ -1296,6 +1296,39 @@
       ]
     },
     {
+      "name": "slope",
+      "version": 1,
+      "relation": "slope",
+      "parameters": {
+        "x": {
+          "quantity": "x",
+          "min": 0,
+          "max": 10
+        },
+        "y": {
+          "quantity": "y",
+          "min": 0,
+          "max": 10
+        },
+        "run": {
+          "quantity": "run",
+          "min": 2,
+          "max": 5
+        },
+        "slope": {
+          "quantity": "slope",
+          "min": -5,
+          "max": 5
+        }
+      },
+      "produces": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ]
+    },
+    {
       "name": "find-percent",
       "version": 1,
       "relation": "find-percent",

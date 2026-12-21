@@ -217,6 +217,9 @@ public static class FeedbackCodes
     /// <summary>specs/052: the distance from a speed and a time.</summary>
     public static readonly IReadOnlyList<string> DistanceMisconceptions = ["distance.added", "distance.speed", "distance.divided", "distance.generic"];
 
+    /// <summary>specs/053: the slope of a line through two points.</summary>
+    public static readonly IReadOnlyList<string> SlopeMisconceptions = ["slope.rise", "slope.run", "slope.sign", "slope.point", "slope.generic"];
+
     /// <summary>specs/045: finding the percent.</summary>
     public static readonly IReadOnlyList<string> FindPercentMisconceptions = ["portion.count", "portion.other", "portion.flipped", "portion.generic"];
 

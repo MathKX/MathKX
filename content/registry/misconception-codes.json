@@ -1096,6 +1096,26 @@
       "validator": "distance-answer"
     },
     {
+      "code": "slope.rise",
+      "validator": "slope-answer"
+    },
+    {
+      "code": "slope.run",
+      "validator": "slope-answer"
+    },
+    {
+      "code": "slope.sign",
+      "validator": "slope-answer"
+    },
+    {
+      "code": "slope.point",
+      "validator": "slope-answer"
+    },
+    {
+      "code": "slope.generic",
+      "validator": "slope-answer"
+    },
+    {
       "code": "portion.count",
       "validator": "find-percent-answer"
     },

@@ -1,0 +1,49 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "functions.slope.slope-medium",
+  "version": 1,
+  "skill": "functions.slope",
+  "source": "generated",
+  "validator": {
+    "name": "slope-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "slope",
+    "version": 1,
+    "parameters": {
+      "x": {
+        "min": 0,
+        "max": 10
+      },
+      "y": {
+        "min": 0,
+        "max": 10
+      },
+      "run": {
+        "min": 2,
+        "max": 5
+      },
+      "slope": {
+        "min": 1,
+        "max": 5
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "slope-grid"
+    ],
+    "explanation": [
+      "slope-grid"
+    ]
+  },
+  "misconceptionCodes": [
+    "slope.rise",
+    "slope.run",
+    "slope.sign",
+    "slope.point",
+    "slope.generic"
+  ]
+}

@@ -1476,6 +1476,42 @@ RELATIONS["distance"] = {
 };
 
 /**
+ * specs/053: the slope of the line through (a, b) and (c, d). Every coordinate from 0 to 10, the second point 2 to 5
+ * to the right of the first, and a whole slope from -5 to 5, not 0, that is none of the coordinates or the run, so the
+ * help's grid holds both points and no step before the last names the answer.
+ */
+const SLOPE = { coordinate: 10, run: [2, 5], slope: 5 };
+const slopeSupports = (a, b, c, d) => {
+  if (![a, b, c, d].every((n) => Number.isInteger(n) && n >= 0 && n <= SLOPE.coordinate)) return false;
+  const [run, rise] = [c - a, d - b];
+  if (run < SLOPE.run[0] || run > SLOPE.run[1] || rise % run !== 0) return false;
+  const m = rise / run;
+  return m !== 0 && Math.abs(m) <= SLOPE.slope && ![a, b, c, d, run].includes(m);
+};
+RELATIONS["slope"] = {
+  derive({ a, b, c, d }) {
+    return { x: [a, a], y: [b, b], run: [c - a, c - a], slope: [(d - b) / (c - a), (d - b) / (c - a)] };
+  },
+  feasible({ x = [0, SLOPE.coordinate], y = [0, SLOPE.coordinate], run = SLOPE.run, slope = [-SLOPE.slope, SLOPE.slope] }) {
+    for (let a = Math.max(x[0], 0); a <= Math.min(x[1], SLOPE.coordinate); a++)
+      for (let b = Math.max(y[0], 0); b <= Math.min(y[1], SLOPE.coordinate); b++)
+        for (let r = Math.max(run[0], SLOPE.run[0]); r <= Math.min(run[1], SLOPE.run[1]); r++)
+          for (let m = Math.max(slope[0], -SLOPE.slope); m <= Math.min(slope[1], SLOPE.slope); m++) if (slopeSupports(a, b, a + r, b + m * r)) return true;
+    return false;
+  },
+  infeasible(box) {
+    return `no ${signedBounds(box, ["x", "y", "run", "slope"])} give two points on the grid from 0 to 10, the second 2 to 5 to the right, with a whole slope from -5 to 5, not 0, unlike the coordinates and the run`;
+  },
+  // A visual and a fixed question both give the two points.
+  unsolvable({ a, b, c, d }) {
+    const missing = integers("a question on the slope of a line through two points", { a, b, c, d });
+    if (missing) return missing;
+    if (slopeSupports(a, b, c, d)) return undefined;
+    return `a question on the slope of a line through two points needs points (a, b) and (c, d) on the grid from 0 to 10, with c 2 to 5 more than a, and a whole slope from -5 to 5, not 0, unlike a, b, c, d, and c - a, but the points are (${a}, ${b}) and (${c}, ${d})`;
+  },
+};
+
+/**
  * specs/040: a side from the perimeter. A rectangle with sides from 1 to 25 cm that differ; a is its perimeter and b
  * the side given.
  */
@@ -1679,6 +1715,7 @@ export const FORM_LIMITS = {
   discount: { price: [10, DISCOUNT.price], percent: [10, 90] },
   markup: { price: [10, MARKUP.price], percent: [10, 100] },
   distance: { speed: [DISTANCE.minSpeed, DISTANCE.speed], hours: [2, DISTANCE.hours] },
+  slope: { x: [0, SLOPE.coordinate], y: [0, SLOPE.coordinate], run: SLOPE.run, slope: [-SLOPE.slope, SLOPE.slope] },
   "find-percent": { whole: [3, FIND_PERCENT.whole], part: [2, FIND_PERCENT.whole - 1] },
   "percent-whole": { percent: [1, 99], part: [2, PERCENT_WHOLE.whole] },
   "cut-percent": { price: [20, CUT_PERCENT.price], now: [10, CUT_PERCENT.price - 10] },
@@ -1755,6 +1792,7 @@ export const FORM_RELATIONS = {
   discount: "discount",
   markup: "markup",
   distance: "distance",
+  slope: "slope",
   "find-percent": "find-percent",
   "percent-whole": "percent-whole",
   "cut-percent": "cut-percent",

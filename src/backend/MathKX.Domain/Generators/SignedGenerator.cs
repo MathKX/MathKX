@@ -325,6 +325,20 @@ public sealed class SignedGenerator : IGenerator
         select new Operands(speed, hours));
 
     /// <summary>
+    /// The slope of a line through two points (specs/053): <c>slope@1</c>, with the parameters <c>x</c> and <c>y</c>,
+    /// the first point (<c>a</c>, <c>b</c>), <c>run</c>, how far the second point lies to the right, and <c>slope</c>,
+    /// enumerated in that order. The second point is (<c>a + run</c>, <c>b + slope · run</c>); only the points it
+    /// supports are kept.
+    /// </summary>
+    public static SignedGenerator Slope() => new(QuestionForms.Slope, [("x", Explanations.Slope.MaxCoordinate), ("y", Explanations.Slope.MaxCoordinate), ("run", Explanations.Slope.MaxRun), ("slope", Explanations.Slope.MaxSlope)], given =>
+        from x in Range(given.Parameters["x"])
+        from y in Range(given.Parameters["y"])
+        from run in Range(given.Parameters["run"])
+        from slope in Range(given.Parameters["slope"])
+        where Explanations.Slope.Supports(x, y, x + run, y + slope * run)
+        select new Operands(x, y, x + run, y + slope * run));
+
+    /// <summary>
     /// Going through one (specs/037): <c>unit-rate@1</c>, with the parameters <c>count</c> (<c>a</c>), <c>price</c>, the
     /// price of one, and <c>asked</c> (<c>c</c>), enumerated in that order; <c>b</c> is the count times the price.
     /// </summary>

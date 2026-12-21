@@ -253,6 +253,10 @@ public static class StepModels
         "explain.distance.start",
         "explain.distance.each",
         "explain.distance.solved",
+        "explain.slope.start",
+        "explain.slope.up",
+        "explain.slope.down",
+        "explain.slope.solved",
         "explain.findPercent.start",
         "explain.findPercent.simplify",
         "explain.findPercent.parts",
@@ -344,7 +348,7 @@ public static class StepModels
     {
         // Only some representations read c alone, and only the both-sides balance reads d; another representation would
         // explain another equation (PR 65 review, specs/012).
-        if ((c is not null && d is null && !ReadThird.Contains(representation)) || (d is not null && representation is not ("balance-both-sides" or "grid-l-shape" or "common-parts")))
+        if ((c is not null && d is null && !ReadThird.Contains(representation)) || (d is not null && representation is not ("balance-both-sides" or "grid-l-shape" or "common-parts" or "slope-grid")))
         {
             throw new UnsupportedStepsException(representation, kind);
         }
@@ -399,6 +403,7 @@ public static class StepModels
             ("discount-bar", _) when form == QuestionForms.Discount && Discount.Supports(a, b) => DiscountBar(a, b),
             ("markup-bar", _) when form == QuestionForms.Markup && Markup.Supports(a, b) => MarkupBar(a, b),
             ("distance-bar", _) when form == QuestionForms.Distance && Distance.Supports(a, b) => DistanceBar(a, b),
+            ("slope-grid", _) when form == QuestionForms.Slope && c is int sc && d is int sd && Slope.Supports(a, b, sc, sd) => SlopeGrid(a, b, sc, sd),
             ("find-percent-bar", _) when form == QuestionForms.FindPercent && FindPercent.Supports(a, b) => FindPercentBar(a, b),
             ("percent-whole-bar", _) when form == QuestionForms.PercentWhole && PercentWhole.Supports(a, b) => PercentWholeBar(a, b),
             ("cut-percent-bar", _) when form == QuestionForms.CutPercent && CutPercent.Supports(a, b) => CutPercentBar(a, b),
@@ -769,6 +774,26 @@ public static class StepModels
             new(false, V(road), new StepText("explain.distance.start", V(("a", a), ("b", b)))),
             new(false, V([.. road, ("km", a)]), new StepText("explain.distance.each", V(("a", a), ("b", b)))),
             new(true, V([.. road, ("km", a), ("x", x)]), new StepText("explain.distance.solved", V(("a", a), ("b", b), ("x", x)))),
+        ];
+    }
+
+    /// <summary>
+    /// The slope of a line through two points (specs/053 FR-003): the two points on a grid, joined by the line; then
+    /// the steps from the first point to the second, <c>run</c> to the right and <c>rise</c> up, or down when it is
+    /// below 0; then, on the last step only, the slope, <c>x</c>. The app draws the grid from these and computes nothing.
+    /// </summary>
+    private static List<Raw> SlopeGrid(int a, int b, int c, int d)
+    {
+        var (run, rise, x) = (Slope.Run(a, c), Slope.Rise(b, d), Slope.Answer(a, b, c, d));
+        var points = new[] { ("a", (object)a), ("b", b), ("c", c), ("d", d) };
+        var steps = rise > 0
+            ? new StepText("explain.slope.up", V(("run", run), ("rise", rise)))
+            : new StepText("explain.slope.down", V(("run", run), ("fall", -rise)));
+        return
+        [
+            new(false, V(points), new StepText("explain.slope.start", V(points))),
+            new(false, V([.. points, ("run", run), ("rise", rise)]), steps),
+            new(true, V([.. points, ("run", run), ("rise", rise), ("x", x)]), new StepText("explain.slope.solved", V(("run", run), ("rise", rise), ("x", x)))),
         ];
     }
 

@@ -109,6 +109,8 @@ public sealed record Instance(
         QuestionForms.Markup => string.Create(CultureInfo.InvariantCulture, $"markup({A}, {B})"),
         // specs/052: a car at A km/h for B hours; how far?
         QuestionForms.Distance => string.Create(CultureInfo.InvariantCulture, $"distance({A}, {B})"),
+        // specs/053: the slope of the line through (A, B) and (C, D).
+        QuestionForms.Slope => string.Create(CultureInfo.InvariantCulture, $"slope({A}, {B}, {C}, {D})"),
         // specs/045: of B pupils, A cycle; what percentage?
         QuestionForms.FindPercent => string.Create(CultureInfo.InvariantCulture, $"find-percent({A}, {B})"),
         // specs/046: B % of the pupils are A pupils; how many in all?

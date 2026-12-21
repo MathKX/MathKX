@@ -255,6 +255,8 @@ export function LessonPage({ id, api = practiceApi }: { id: string; api?: Practi
           return Number.isNaN(n("side")) ? <Placeholder key={key} lang={lang} /> : <SquareExplorer key={key} side={n("side")} lang={lang} api={api} />;
         case "l-area":
         case "l-perimeter":
+        // specs/053: the line through the points (a, b) and (c, d).
+        case "slope":
           return [n("a"), n("b"), n("c"), n("d")].some(Number.isNaN) ? <Placeholder key={key} lang={lang} /> : <StepVisual key={key} type={attributes.type} a={n("a")} b={n("b")} c={n("c")} d={n("d")} lang={lang} api={api} />;
         case "equal-fraction":
         case "fraction-sum":

@@ -457,6 +457,18 @@
   .mkx-distance__hour { font-size: 15px; fill: var(--ds-color-neutral-text-default, #222); }
   .mkx-distance__tick { stroke: var(--ds-color-neutral-text-default, #222); stroke-width: 1.5; }
   .mkx-distance__bracket { fill: none; stroke: var(--ds-color-neutral-text-default, #222); stroke-width: 1.5; }
+  /* specs/053: the road for the slope from a speed and a time, one equal part for each hour, the hours marked under it. */
+  .mkx-slope { max-width: 20rem; }
+  .mkx-slope__grid { stroke: var(--ds-color-neutral-border-subtle, #d5d9e0); stroke-width: 1; }
+  .mkx-slope__axis { fill: none; stroke: var(--ds-color-neutral-text-default, #222); stroke-width: 1.5; }
+  .mkx-slope__axis-name { font-size: 18px; font-style: italic; fill: var(--ds-color-neutral-text-default, #222); }
+  .mkx-slope__line { stroke: var(--ds-color-accent-text-default, #1a4f8f); stroke-width: 2.5; }
+  .mkx-slope__point { fill: var(--ds-color-accent-text-default, #1a4f8f); }
+  .mkx-slope__steps { fill: none; stroke: var(--ds-color-ochre-border-strong, #8a4b00); stroke-width: 2.5; stroke-dasharray: 6 4; }
+  /* A halo in the background's colour keeps a name or a step readable where the line or the grid runs under it. */
+  .mkx-slope__name, .mkx-slope__step-label { font-size: 15px; font-weight: 700; fill: var(--ds-color-neutral-text-default, #222); paint-order: stroke; stroke: var(--ds-color-neutral-background-default, #fff); stroke-width: 4px; stroke-linejoin: round; }
+  /* The steps are larger than the names, which the question also gives. */
+  .mkx-slope__step-label { font-size: 17px; fill: var(--ds-color-ochre-text-default, #6b3a00); }
   /* specs/045: the strip for finding the percent, the part coloured from the left and the equal parts cut across it. */
   .mkx-find-percent { max-width: 24rem; }
   .mkx-find-percent__rest { fill: var(--ds-color-neutral-surface-default, #fff); stroke: var(--ds-color-neutral-text-default, #222); stroke-width: 1.5; }
@@ -500,6 +512,8 @@
     .mkx-shape__length, .mkx-shape__areas text { font-size: 22px; }
     .mkx-distance__km { font-size: 17px; }
     .mkx-distance__hour { font-size: 18px; }
+    .mkx-slope__name { font-size: 17px; }
+    .mkx-slope__step-label { font-size: 19px; }
   }
   @media (forced-colors: active) {
     .mkx-shape__square, .mkx-shape__square--row, .mkx-shape__square--bottom, .mkx-shape__square--top, .mkx-shape__face { fill: Canvas; stroke: CanvasText; }
@@ -529,6 +543,10 @@
     .mkx-distance__part { fill: Canvas; stroke: CanvasText; }
     .mkx-distance__km, .mkx-distance__hour { fill: CanvasText; }
     .mkx-distance__tick, .mkx-distance__bracket { stroke: CanvasText; }
+    .mkx-slope__grid { stroke: GrayText; }
+    .mkx-slope__axis, .mkx-slope__line, .mkx-slope__steps { stroke: CanvasText; }
+    .mkx-slope__point { fill: CanvasText; }
+    .mkx-slope__axis-name, .mkx-slope__name, .mkx-slope__step-label { fill: CanvasText; stroke: Canvas; }
     .mkx-find-percent__rest { fill: Canvas; stroke: CanvasText; }
     .mkx-find-percent__part { fill: Highlight; stroke: CanvasText; }
     .mkx-find-percent__cut { stroke: CanvasText; }

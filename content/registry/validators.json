@@ -985,6 +985,23 @@
       ]
     },
     {
+      "name": "slope-answer",
+      "version": 1,
+      "form": "slope",
+      "artifact": {
+        "type": "integer",
+        "min": -1000000,
+        "max": 1000000
+      },
+      "emits": [
+        "slope.rise",
+        "slope.run",
+        "slope.sign",
+        "slope.point",
+        "slope.generic"
+      ]
+    },
+    {
       "name": "find-percent-answer",
       "version": 1,
       "form": "find-percent",

@@ -226,6 +226,10 @@ curl -fsS "http://127.0.0.1:$port/api/visuals/substitution?a=3&b=2&c=4" | grep -
 curl -fsS "http://127.0.0.1:$port/api/lessons/distance" | grep -q '"id":"distance"' || { echo "the distance lesson did not resolve"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/instances/numbers.speed-distance.distance-large/1/116/answer" | grep -q '"value":440' || { echo "the distance answer did not resolve"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/visuals/distance?a=60&b=3" | grep -q '"x":180' || { echo "the distance working did not resolve"; exit 1; }
+# specs/053: and the lesson on the slope of a line through two points.
+curl -fsS "http://127.0.0.1:$port/api/lessons/slope" | grep -q '"id":"slope"' || { echo "the slope lesson did not resolve"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/instances/functions.slope.slope-large/1/508/answer" | grep -q '"value":-2' || { echo "the slope answer did not resolve"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/visuals/slope?a=1&b=3&c=4&d=9" | grep -q '"x":2' || { echo "the slope working did not resolve"; exit 1; }
 
 # specs/040: and the lesson on a side from the perimeter.
 curl -fsS "http://127.0.0.1:$port/api/lessons/perimeter-side" | grep -q '"id":"perimeter-side"' || { echo "the perimeter-side lesson did not resolve"; exit 1; }
