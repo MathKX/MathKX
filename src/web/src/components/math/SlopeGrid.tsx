@@ -22,7 +22,7 @@ const N = 10;
 const CELL = 20;
 /** Room for the axes' names and the points' names around the grid, and for the steps up or down on the right. */
 const LEFT = 30;
-const RIGHT = 58;
+const RIGHT = 70;
 const TOP = 70;
 const BOTTOM = 38;
 const WIDTH = LEFT + N * CELL + RIGHT;
@@ -87,12 +87,12 @@ export function SlopeFigure({
           <line className="mkx-slope__grid" x1={X(0)} y1={Y(i)} x2={X(N)} y2={Y(i)} />
         </g>
       ))}
-      <path className="mkx-slope__axis" d={`M ${X(0)} ${Y(0)} H ${X(N) + 32} M ${X(N) + 26} ${Y(0) - 4} L ${X(N) + 32} ${Y(0)} L ${X(N) + 26} ${Y(0) + 4}`} />
+      <path className="mkx-slope__axis" d={`M ${X(0)} ${Y(0)} H ${X(N) + 44} M ${X(N) + 38} ${Y(0) - 4} L ${X(N) + 44} ${Y(0)} L ${X(N) + 38} ${Y(0) + 4}`} />
       <path className="mkx-slope__axis" d={`M ${X(0)} ${Y(0)} V ${Y(N) - 34} M ${X(0) - 4} ${Y(N) - 28} L ${X(0)} ${Y(N) - 34} L ${X(0) + 4} ${Y(N) - 28}`} />
       {/* The axes' names are the same in both languages. */}
       {/* The axes' names lie beyond their arrows, where no point's name or step reaches: right of the widest name at
-          x = 10 and below the steps there, and above the names at y = 10 (Codex review). */}
-      <text className="mkx-slope__axis-name" x={X(N) + 40} y={Y(0) + 12} data-testid="slope-axis-name">{"x"}</text>
+          x = 10, in a wide bold font too, and below the steps there, and above the names at y = 10 (Codex review). */}
+      <text className="mkx-slope__axis-name" x={X(N) + 52} y={Y(0) + 12} data-testid="slope-axis-name">{"x"}</text>
       <text className="mkx-slope__axis-name" x={X(0)} y={Y(N) - 46} textAnchor="middle" data-testid="slope-axis-name">{"y"}</text>
       <line className="mkx-slope__line" x1={X(from.x)} y1={Y(from.y)} x2={X(to.x)} y2={Y(to.y)} />
       {run === undefined || rise === undefined ? null : (

@@ -151,7 +151,9 @@ for (const [seed, words, working] of [
       panel.getByTestId("slope-run"),
       panel.getByTestId("slope-rise"),
     ];
-    expect(overlapping(await Promise.all(labels.map((l) => l.boundingBox())))).toBe(false);
+    const boxes = await Promise.all(labels.map((l) => l.boundingBox()));
+    const texts = await Promise.all(labels.map((l) => l.textContent()));
+    expect(overlapping(boxes), JSON.stringify(texts.map((t, i) => [t, boxes[i]]))).toBe(false);
     const grid = await panel.getByTestId("slope-grid").boundingBox();
     for (const part of [panel.getByTestId("slope-working"), ...labels]) {
       const box = await part.boundingBox();
