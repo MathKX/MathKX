@@ -115,7 +115,11 @@ test("4. the help's last step for the longest sides fits a phone without sideway
   );
   await page.getByTestId("toggle-help").click();
   const panel = page.getByTestId("help-panel");
-  for (let i = 0; i < 3; i++) await panel.getByTestId("help-next").click();
+  for (let i = 0; i < 3; i++) {
+    await panel.getByTestId("help-next").click();
+    // A click while a step loads asks for the same step again: wait for each.
+    await expect(panel.getByTestId("help-step-text")).toContainText(new RegExp(`(Steg|Step) ${i + 1} `));
+  }
   await expect(panel.getByTestId("side-other")).toHaveText("16 cm");
   for (const part of [
     panel.getByTestId("side-sketch"),

@@ -1,0 +1,39 @@
+{
+  "$schema": "../../schemas/skill.schema.json",
+  "schemaVersion": "0.1",
+  "id": "functions.number-sequences",
+  "name": {
+    "nb": "Tallfølger",
+    "en": "Number sequences"
+  },
+  "prerequisites": [
+    "numbers.multiplication",
+    "numbers.order-of-operations"
+  ],
+  "ladder": [
+    {
+      "definition": "functions.number-sequences.sequence-small",
+      "version": 1,
+      "description": {
+        "nb": "Tall nummer 5 til 8 i en følge som øker.",
+        "en": "Term number 5 to 8 of a rising sequence."
+      }
+    },
+    {
+      "definition": "functions.number-sequences.sequence-medium",
+      "version": 1,
+      "description": {
+        "nb": "Tall nummer 10 til 15 i en følge som øker.",
+        "en": "Term number 10 to 15 of a rising sequence."
+      }
+    },
+    {
+      "definition": "functions.number-sequences.sequence-large",
+      "version": 1,
+      "description": {
+        "nb": "Tall nummer 5 til 10 i en følge som synker.",
+        "en": "Term number 5 to 10 of a falling sequence."
+      }
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "$schema": "../../../schemas/lesson.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "number-sequences",
+  "version": 1,
+  "status": "draft",
+  "skills": [
+    "functions.number-sequences"
+  ],
+  "prerequisites": [
+    "numbers.multiplication",
+    "numbers.order-of-operations"
+  ],
+  "relatedLessons": [
+    "order-of-operations",
+    "substitution",
+    "slope"
+  ],
+  "practice": [
+    {
+      "definition": "functions.number-sequences.sequence-small",
+      "version": 1
+    },
+    {
+      "definition": "functions.number-sequences.sequence-medium",
+      "version": 1
+    },
+    {
+      "definition": "functions.number-sequences.sequence-large",
+      "version": 1
+    }
+  ],
+  "visuals": [
+    "sequence"
+  ],
+  "translations": {
+    "nb": "nb.md",
+    "en": "en.md"
+  }
+}

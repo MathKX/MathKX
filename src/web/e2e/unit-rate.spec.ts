@@ -118,7 +118,11 @@ test("4. the help's last step for the largest question fits a phone without side
   );
   await page.getByTestId("toggle-help").click();
   const panel = page.getByTestId("help-panel");
-  for (let i = 0; i < 3; i++) await panel.getByTestId("help-next").click();
+  for (let i = 0; i < 3; i++) {
+    await panel.getByTestId("help-next").click();
+    // A click while a step loads asks for the same step again: wait for each.
+    await expect(panel.getByTestId("help-step-text")).toContainText(new RegExp(`(Steg|Step) ${i + 1} `));
+  }
   await expect(panel.getByTestId("rate-working")).toHaveText(
     "500 : 10 = 5012 · 50 = 600 kr",
   );

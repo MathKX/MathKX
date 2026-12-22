@@ -122,8 +122,11 @@ for (const [seed, words, steps, x] of [
     await expect(page.getByTestId("prompt")).toContainText(words);
     await page.getByTestId("toggle-help").click();
     const panel = page.getByTestId("help-panel");
-    for (let i = 0; i < steps; i++)
+    for (let i = 0; i < steps; i++) {
       await panel.getByTestId("help-next").click();
+      // A click while a step loads asks for the same step again: wait for each.
+      await expect(panel.getByTestId("help-step-text")).toContainText(new RegExp(`(Steg|Step) ${i + 1} `));
+    }
     await expect(panel.getByTestId("ratio-x")).toHaveText(x);
     for (const part of [
       panel.getByTestId("ratio-strip"),

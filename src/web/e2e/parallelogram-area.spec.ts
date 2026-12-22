@@ -129,7 +129,11 @@ for (const [target, sides, last] of [
     ).toHaveAttribute("data-sides", sides);
     await page.getByTestId("toggle-help").click();
     const panel = page.getByTestId("help-panel");
-    for (let i = 0; i < 4; i++) await panel.getByTestId("help-next").click();
+    for (let i = 0; i < 4; i++) {
+      await panel.getByTestId("help-next").click();
+      // A click while a step loads asks for the same step again: wait for each.
+      await expect(panel.getByTestId("help-step-text")).toContainText(new RegExp(`(Steg|Step) ${i + 1} `));
+    }
     const working = panel.getByTestId("parallelogram-area-working");
     await expect(working).toHaveText(last);
     const box = await working.boundingBox();

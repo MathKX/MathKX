@@ -464,6 +464,34 @@ public static partial class LessonDisclosure
                 : DisclosureDecision.No;
         }
 
+        if (instance.Form == QuestionForms.NumberSequence && instance.C is int sequenceC && instance.D is int sequenceD && NumberSequence.Supports(instance.A, instance.B, sequenceC, sequenceD))
+        {
+            // specs/058 FR-005: a visual of the same terms and the same term asked for; or the first term and all the steps
+            // written with the result, as 4 + 7 * 3 = 25, 4 + (8 - 1) * 3 = 25, or 4 + 21 = 25, and with a minus when it falls.
+            var (first, second) = (instance.A, instance.B);
+            var shown = facts.Visuals.Any(v => v.Type == QuestionForms.NumberSequence
+                && v.Attributes.TryGetValue("a", out var va) && va == first && v.Attributes.TryGetValue("b", out var vb) && vb == second
+                && v.Attributes.TryGetValue("c", out var vc) && vc == sequenceC && v.Attributes.TryGetValue("d", out var vd) && vd == sequenceD);
+            if (shown)
+            {
+                return new DisclosureDecision(true, DisclosureSource.Visual);
+            }
+
+            var (size, steps, rising) = (NumberSequence.Size(first, second), NumberSequence.Steps(sequenceD), second > first);
+            string[] counts = [Text($"{steps}"), Text($"({sequenceD}-1)")];
+            string[] walked =
+            [
+                .. counts.SelectMany(k => new[] { $"{k}·{size}", $"{size}·{k}" }).SelectMany(m => new[] { m, $"({m})" }),
+                Text($"{NumberSequence.Moved(first, second, sequenceD)}"),
+            ];
+            string[] calculations = rising
+                ? [.. walked.SelectMany(m => new[] { $"{first}+{m}", $"{m}+{first}" })]
+                : [.. walked.Select(m => $"{first}-{m}"), .. counts.SelectMany(k => new[] { $"{first}+{k}·(-{size})", $"{first}+(-{size})·{k}" })];
+            return Written(facts, calculations, NumberSequence.Answer(first, second, sequenceD))
+                ? new DisclosureDecision(true, DisclosureSource.Expression)
+                : DisclosureDecision.No;
+        }
+
         if (instance.Form == QuestionForms.Median && instance.C is int medianC && instance.D is int medianD && Median.Supports(instance.A, instance.B, medianC, medianD))
         {
             // specs/056 FR-005: a visual of the same four numbers, in the same order; or the two in the middle added and

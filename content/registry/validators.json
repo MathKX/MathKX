@@ -1036,6 +1036,23 @@
       ]
     },
     {
+      "name": "sequence-answer",
+      "version": 1,
+      "form": "sequence",
+      "artifact": {
+        "type": "integer",
+        "min": -1000000,
+        "max": 1000000
+      },
+      "emits": [
+        "sequence.extra",
+        "sequence.start",
+        "sequence.times",
+        "sequence.next",
+        "sequence.generic"
+      ]
+    },
+    {
       "name": "median-answer",
       "version": 1,
       "form": "median",

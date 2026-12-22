@@ -387,6 +387,24 @@ public sealed class SignedGenerator : IGenerator
     });
 
     /// <summary>
+    /// A term of a sequence that changes by the same amount each time (specs/058): <c>sequence@1</c>, with the parameters
+    /// <c>first</c>, <c>change</c>, which is below 0 in a falling sequence, and <c>position</c>, the number of the term asked
+    /// for, enumerated in that order. The question gives the first three terms. Bounds that give more than
+    /// <see cref="Explanations.NumberSequence.PoolLimit"/> questions are refused, as for the mean.
+    /// </summary>
+    public static SignedGenerator NumberSequence() => new(QuestionForms.NumberSequence, [("first", Explanations.NumberSequence.MaxFirst), ("change", Explanations.NumberSequence.MaxChange), ("position", Explanations.NumberSequence.MaxPosition)], given =>
+    {
+        var questions = (from first in Range(given.Parameters["first"])
+            from change in Range(given.Parameters["change"])
+            from position in Range(given.Parameters["position"])
+            where Explanations.NumberSequence.Supports(first, first + change, first + (2 * change), position)
+            select new Operands(first, first + change, first + (2 * change), position)).Take(Explanations.NumberSequence.PoolLimit + 1).ToList();
+        return questions.Count <= Explanations.NumberSequence.PoolLimit
+            ? questions
+            : throw new InvalidOperationException($"the bounds give more than the {Explanations.NumberSequence.PoolLimit} questions on a sequence the service's seeds cover.");
+    });
+
+    /// <summary>
     /// The median (specs/056): <c>median@1</c>, with the parameters <c>step</c>, which the numbers are multiples of, and
     /// <c>first</c>, <c>second</c>, <c>third</c>, and <c>fourth</c>, the numbers in the order the question gives them,
     /// enumerated in that order. A question that more than one step gives is kept where it first comes; ranges that give

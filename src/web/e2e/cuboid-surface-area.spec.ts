@@ -147,7 +147,11 @@ test("4. the largest box's last step of help fits a phone without sideways scrol
   ).toHaveAttribute("data-sides", "10 10 10");
   await page.getByTestId("toggle-help").click();
   const panel = page.getByTestId("help-panel");
-  for (let i = 0; i < 5; i++) await panel.getByTestId("help-next").click();
+  for (let i = 0; i < 5; i++) {
+    await panel.getByTestId("help-next").click();
+    // A click while a step loads asks for the same step again: wait for each.
+    await expect(panel.getByTestId("help-step-text")).toContainText(new RegExp(`(Steg|Step) ${i + 1} `));
+  }
   const total = panel
     .getByTestId("surface-working")
     .getByRole("listitem")
