@@ -1490,6 +1490,37 @@
       "form": "range"
     },
     {
+      "type": "median",
+      "attributes": {
+        "a": {
+          "type": "integer",
+          "min": -20,
+          "max": 100,
+          "required": true
+        },
+        "b": {
+          "type": "integer",
+          "min": -20,
+          "max": 100,
+          "required": true
+        },
+        "c": {
+          "type": "integer",
+          "min": -20,
+          "max": 100,
+          "required": true
+        },
+        "d": {
+          "type": "integer",
+          "min": -20,
+          "max": 100,
+          "required": true
+        }
+      },
+      "representation": "median-line",
+      "form": "median"
+    },
+    {
       "type": "find-percent",
       "attributes": {
         "a": {

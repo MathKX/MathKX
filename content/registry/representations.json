@@ -1428,6 +1428,44 @@
       }
     },
     {
+      "name": "median-line",
+      "role": [
+        "help",
+        "explanation"
+      ],
+      "forms": [
+        "median"
+      ],
+      "reads": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "supports": {
+        "step": {
+          "min": 1,
+          "max": 50
+        },
+        "first": {
+          "min": -20,
+          "max": 100
+        },
+        "second": {
+          "min": -20,
+          "max": 100
+        },
+        "third": {
+          "min": -20,
+          "max": 100
+        },
+        "fourth": {
+          "min": -20,
+          "max": 100
+        }
+      }
+    },
+    {
       "name": "find-percent-bar",
       "role": [
         "help",

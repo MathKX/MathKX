@@ -497,6 +497,20 @@
   .mkx-range__span { font-size: 22px; fill: var(--ds-color-ochre-text-default, #6b3a00); }
   /* A halo in the background's colour keeps a name or a step readable where the line or the grid runs under it. */
   /* The steps are larger than the names, which the question also gives. */
+  /* specs/056: the number line, the four numbers named above it, the ends marked, and the median below. */
+  .mkx-median { max-width: 22rem; }
+  .mkx-median__axis, .mkx-median__tick { stroke: var(--ds-color-neutral-text-default, #222); stroke-width: 1.5; }
+  .mkx-median__point { fill: var(--ds-color-accent-text-default, #1a4f8f); }
+  .mkx-median__point--end { fill: var(--ds-color-ochre-text-default, #6b3a00); stroke: var(--ds-color-neutral-background-default, #fff); stroke-width: 2; }
+  .mkx-median__drop { stroke: var(--ds-color-ochre-border-strong, #8a4b00); stroke-width: 2; stroke-dasharray: 5 4; }
+  .mkx-median__bracket { fill: none; stroke: var(--ds-color-ochre-border-strong, #8a4b00); stroke-width: 2.5; }
+  .mkx-median__mark { fill: var(--ds-color-ochre-text-default, #6b3a00); stroke: var(--ds-color-neutral-background-default, #fff); stroke-width: 2; }
+  .mkx-median__value, .mkx-median__zero, .mkx-median__span { font-weight: 700; paint-order: stroke; stroke: var(--ds-color-neutral-background-default, #fff); stroke-width: 4px; stroke-linejoin: round; }
+  .mkx-median__value { font-size: 20px; fill: var(--ds-color-neutral-text-default, #222); }
+  .mkx-median__zero { font-size: 16px; font-weight: 400; fill: var(--ds-color-neutral-text-subtle, #555); }
+  .mkx-median__span { font-size: 22px; fill: var(--ds-color-ochre-text-default, #6b3a00); }
+  /* A halo in the background's colour keeps a name or a step readable where the line or the grid runs under it. */
+  /* The steps are larger than the names, which the question also gives. */
   /* specs/045: the strip for finding the percent, the part coloured from the left and the equal parts cut across it. */
   .mkx-find-percent { max-width: 24rem; }
   .mkx-find-percent__rest { fill: var(--ds-color-neutral-surface-default, #fff); stroke: var(--ds-color-neutral-text-default, #222); stroke-width: 1.5; }
@@ -547,6 +561,8 @@
     .mkx-intercept__value { font-size: 21px; }
     .mkx-range__value { font-size: 22px; }
     .mkx-range__span { font-size: 24px; }
+    .mkx-median__value { font-size: 22px; }
+    .mkx-median__span { font-size: 24px; }
   }
   @media (forced-colors: active) {
     .mkx-shape__square, .mkx-shape__square--row, .mkx-shape__square--bottom, .mkx-shape__square--top, .mkx-shape__face { fill: Canvas; stroke: CanvasText; }
@@ -588,6 +604,9 @@
     .mkx-range__axis, .mkx-range__tick, .mkx-range__drop, .mkx-range__bracket { stroke: CanvasText; }
     .mkx-range__point, .mkx-range__point--end { fill: CanvasText; }
     .mkx-range__value, .mkx-range__zero, .mkx-range__span { fill: CanvasText; stroke: Canvas; }
+    .mkx-median__axis, .mkx-median__tick, .mkx-median__drop, .mkx-median__bracket { stroke: CanvasText; }
+    .mkx-median__point, .mkx-median__point--end { fill: CanvasText; }
+    .mkx-median__value, .mkx-median__zero, .mkx-median__span { fill: CanvasText; stroke: Canvas; }
     .mkx-find-percent__rest { fill: Canvas; stroke: CanvasText; }
     .mkx-find-percent__part { fill: Highlight; stroke: CanvasText; }
     .mkx-find-percent__cut { stroke: CanvasText; }

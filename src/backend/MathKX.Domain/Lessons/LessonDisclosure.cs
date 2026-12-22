@@ -441,6 +441,29 @@ public static partial class LessonDisclosure
                 : DisclosureDecision.No;
         }
 
+        if (instance.Form == QuestionForms.Median && instance.C is int medianC && instance.D is int medianD && Median.Supports(instance.A, instance.B, medianC, medianD))
+        {
+            // specs/056 FR-005: a visual of the same four numbers, in the same order; or the two in the middle added and
+            // halved, written with the result, as (5 + 9) : 2 = 7, (5 + 9)/2 = 7, \frac{5 + 9}{2} = 7, or 14 : 2 = 7; a negative
+            // number added may stand in brackets, as (-6 + (-4)) : 2 = -5, the way the help writes it (Codex review).
+            var (ra, rb) = (instance.A, instance.B);
+            var shown = facts.Visuals.Any(v => v.Type == QuestionForms.Median
+                && v.Attributes.TryGetValue("a", out var va) && va == ra && v.Attributes.TryGetValue("b", out var vb) && vb == rb
+                && v.Attributes.TryGetValue("c", out var vc) && vc == medianC && v.Attributes.TryGetValue("d", out var vd) && vd == medianD);
+            if (shown)
+            {
+                return new DisclosureDecision(true, DisclosureSource.Visual);
+            }
+
+            var (low, high) = Median.Middle(ra, rb, medianC, medianD);
+            var signed = (int n) => n < 0 ? new[] { Text($"{n}"), Text($"({n})") } : [Text($"{n}")];
+            var sums = new[] { (low, high), (high, low) }.SelectMany(p => signed(p.Item2).Select(second => Text($"{p.Item1}+{second}")));
+            string[] halves = [.. sums.SelectMany(sum => new[] { $"({sum})÷2", $"({sum})/2", $"\\frac{{{sum}}}{{2}}" }), Text($"{low + high}÷2"), Text($"{low + high}/2")];
+            return Written(facts, halves, Median.Answer(ra, rb, medianC, medianD))
+                ? new DisclosureDecision(true, DisclosureSource.Expression)
+                : DisclosureDecision.No;
+        }
+
         if (instance.Form == QuestionForms.Discount && Discount.Supports(instance.A, instance.B))
         {
             // specs/039 FR-005: a visual of the same question, or the cut and then the new price, each written with its

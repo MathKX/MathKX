@@ -1,0 +1,40 @@
+{
+  "$schema": "../../../schemas/lesson.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "median",
+  "version": 1,
+  "status": "draft",
+  "skills": [
+    "statistics.median"
+  ],
+  "prerequisites": [
+    "statistics.mean",
+    "numbers.integer-operations"
+  ],
+  "relatedLessons": [
+    "mean",
+    "range",
+    "negative-numbers"
+  ],
+  "practice": [
+    {
+      "definition": "statistics.median.median-small",
+      "version": 1
+    },
+    {
+      "definition": "statistics.median.median-medium",
+      "version": 1
+    },
+    {
+      "definition": "statistics.median.median-large",
+      "version": 1
+    }
+  ],
+  "visuals": [
+    "median"
+  ],
+  "translations": {
+    "nb": "nb.md",
+    "en": "en.md"
+  }
+}

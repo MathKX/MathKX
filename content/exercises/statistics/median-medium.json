@@ -1,0 +1,53 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "statistics.median.median-medium",
+  "version": 1,
+  "skill": "statistics.median",
+  "source": "generated",
+  "validator": {
+    "name": "median-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "median",
+    "version": 1,
+    "parameters": {
+      "step": {
+        "min": 5,
+        "max": 5
+      },
+      "first": {
+        "min": 5,
+        "max": 50
+      },
+      "second": {
+        "min": 5,
+        "max": 50
+      },
+      "third": {
+        "min": 5,
+        "max": 50
+      },
+      "fourth": {
+        "min": 5,
+        "max": 50
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "median-line"
+    ],
+    "explanation": [
+      "median-line"
+    ]
+  },
+  "misconceptionCodes": [
+    "median.middle",
+    "median.sum",
+    "median.unsorted",
+    "median.mean",
+    "median.generic"
+  ]
+}

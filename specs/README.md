@@ -63,6 +63,7 @@ Specifications follow the backlog order recorded in the decision log (feature ve
 | [053-slope](053-slope/spec.md) | Owner, 2026-12-21 | Slope: the whole-number slope of a line through two points on a grid from 0 to 10, by the steps from one point to the other. The first topic in functions. Draft before the educator review (DL-044). |
 | [054-range](054-range/spec.md) | Owner, 2026-12-21 | Range: the largest less the smallest of four whole numbers, on a number line with the ends marked; negative numbers in the last family. Draft before the educator review (DL-044). |
 | [055-intercept](055-intercept/spec.md) | Owner, 2026-12-22 | The y-intercept: where a line through two points on a grid crosses the y axis, walked back from the first point with the slope. Draft before the educator review (DL-044). |
+| [056-median](056-median/spec.md) | Owner, 2026-12-22 | Median: midway between the two in the middle of four whole numbers, on a number line with the two marked; negative numbers in the last family. Draft before the educator review (DL-044). |
 
 ## Working on a checked-in specification
 

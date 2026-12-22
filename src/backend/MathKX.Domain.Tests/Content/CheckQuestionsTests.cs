@@ -315,6 +315,13 @@ public sealed class CheckQuestionsTests
     }
 
     [Fact]
+    public void The_median_check_resolves_to_the_reviewed_questions()
+    {
+        // specs/056: no question its lesson works through or leaves to try.
+        Assert.Equal(["median(4, 8, 2, 9)", "median(15, 10, 25, 40)", "median(8, -8, -6, 2)", "median(4, -2, -8, 6)"], Instances(Catalog, Catalog.Checks["statistics.median.check@1"]).Select(i => i.Prompt));
+    }
+
+    [Fact]
     public void The_perimeter_side_check_resolves_to_the_reviewed_questions()
     {
         // specs/040: no question its lesson works through or leaves to try.

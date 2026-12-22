@@ -1400,6 +1400,44 @@
       ]
     },
     {
+      "name": "median",
+      "version": 1,
+      "relation": "median",
+      "parameters": {
+        "step": {
+          "quantity": "step",
+          "min": 1,
+          "max": 50
+        },
+        "first": {
+          "quantity": "first",
+          "min": -20,
+          "max": 100
+        },
+        "second": {
+          "quantity": "second",
+          "min": -20,
+          "max": 100
+        },
+        "third": {
+          "quantity": "third",
+          "min": -20,
+          "max": 100
+        },
+        "fourth": {
+          "quantity": "fourth",
+          "min": -20,
+          "max": 100
+        }
+      },
+      "produces": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ]
+    },
+    {
       "name": "find-percent",
       "version": 1,
       "relation": "find-percent",

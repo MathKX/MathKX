@@ -2828,6 +2828,44 @@ test("rejects questions on the range that are not such questions", async (t) => 
   }
 });
 
+async function addMedian(f, file, mutate = (d) => d) {
+  const skill = "statistics.median";
+  await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Større tall.", en: "Larger numbers." } }] });
+  await f.definition(file, mutate(await json(`content/exercises/statistics/${file}.json`)));
+}
+
+test("accepts each family of the median, generated and fixed", async (t) => {
+  const cases = [
+    ["median-small", (d) => d],
+    ["median-medium", (d) => d],
+    ["median-large", (d) => d],
+    ["median-small", fixedAs({ a: 4, b: 8, c: 2, d: 9 }, 6)],
+    ["median-large", fixedAs({ a: 8, b: -8, c: -6, d: 2 }, -2)],
+  ];
+  for (const [file, mutate] of cases) {
+    const f = await fixture(t);
+    await addMedian(f, file, mutate);
+    expectPass(f.run());
+  }
+});
+
+test("rejects questions on the median that are not such questions", async (t) => {
+  const cases = [
+    ["median-small", fixedAs({ a: 1, b: 2, c: 5, d: 10 }, 3), /a question on the median needs .* but they are 1, 2, 5, and 10/], // the median 3.5 is not whole
+    ["median-small", fixedAs({ a: 3, b: 3, c: 5, d: 10 }, 4), /but they are 3, 3, 5, and 10/], // two the same
+    ["median-small", fixedAs({ a: 1, b: 3, c: 5, d: 7 }, 4), /but they are 1, 3, 5, and 7/], // the median is the mean
+    ["median-large", fixedAs({ a: -4, b: -2, c: 2, d: 6 }, 0), /but they are -4, -2, 2, and 6/], // the median 0
+    ["median-small", fixedAs({ a: -22, b: 2, c: 6, d: -2 }, 0), /but they are -22, 2, 6, and -2/], // below -20
+    ["median-small", withParameters({ step: { min: 1, max: 1 }, first: { min: 1, max: 30 }, second: { min: 1, max: 30 }, third: { min: 1, max: 30 }, fourth: { min: 1, max: 30 } }), /more than the 4500 questions on the median/],
+    ["median-small", withParameters({ step: { min: 1, max: 1 }, first: { min: 1, max: 3 }, second: { min: 1, max: 3 }, third: { min: 1, max: 3 }, fourth: { min: 1, max: 3 } }), /no .* give four different numbers/],
+  ];
+  for (const [file, mutate, pattern] of cases) {
+    const f = await fixture(t);
+    await addMedian(f, file, mutate);
+    expectFailure(f.run(), pattern);
+  }
+});
+
 async function addFindPercent(f, file, mutate = (d) => d) {
   const skill = "numbers.find-the-percent";
   await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Prosenten.", en: "The percentage." } }] });

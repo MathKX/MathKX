@@ -226,6 +226,9 @@ public static class FeedbackCodes
     /// <summary>specs/054: the range of four numbers.</summary>
     public static readonly IReadOnlyList<string> DataRangeMisconceptions = ["range.largest", "range.sign", "range.sum", "range.ends", "range.generic"];
 
+    /// <summary>specs/056: the median of four numbers.</summary>
+    public static readonly IReadOnlyList<string> MedianMisconceptions = ["median.middle", "median.sum", "median.unsorted", "median.mean", "median.generic"];
+
     /// <summary>specs/045: finding the percent.</summary>
     public static readonly IReadOnlyList<string> FindPercentMisconceptions = ["portion.count", "portion.other", "portion.flipped", "portion.generic"];
 
