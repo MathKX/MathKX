@@ -35,6 +35,7 @@ import { InterceptStep, type InterceptState } from "./math/InterceptGrid";
 import { DataRangeStep, type DataRangeState } from "./math/RangeLine";
 import { MedianStep, type MedianState } from "./math/MedianLine";
 import { FindPercentStep, type FindPercentState } from "./math/FindPercentBar";
+import { ProbabilityStep, type ProbabilityState } from "./math/ProbabilityBalls";
 import { PercentWholeStep, type PercentWholeState } from "./math/PercentWholeBar";
 import { CutPercentStep, type CutPercentState } from "./math/CutPercentBar";
 import { RisePercentStep, type RisePercentState } from "./math/RisePercentBar";
@@ -106,6 +107,8 @@ export function StepPanel({ kind, instance, steps, currentIndex, lang, onNext }:
         <MedianStep a={instance.a} b={instance.b} c={instance.c ?? 0} d={instance.d ?? 0} state={visual as MedianState} lang={lang} />
       ) : representation === "find-percent-bar" ? (
         <FindPercentStep a={instance.a} b={instance.b} state={visual as FindPercentState} lang={lang} />
+      ) : representation === "probability-balls" ? (
+        <ProbabilityStep a={instance.a} b={instance.b} state={visual as ProbabilityState} lang={lang} />
       ) : representation === "percent-whole-bar" ? (
         <PercentWholeStep a={instance.a} b={instance.b} state={visual as PercentWholeState} lang={lang} />
       ) : representation === "cut-percent-bar" ? (

@@ -1317,6 +1317,34 @@ RELATIONS["find-percent"] = {
 };
 
 /**
+ * specs/057: the probability of one draw. A bag holds a red and b blue balls, at least 2 of each and at most 20 together,
+ * and one is drawn; the generator gives all the balls, total, and the red ones.
+ */
+const PROBABILITY = { least: 2, total: 20 };
+const probabilitySupports = (a, b) => Number.isInteger(a) && Number.isInteger(b) && a >= PROBABILITY.least && b >= PROBABILITY.least && a + b <= PROBABILITY.total;
+const someProbability = ({ total = [0, PROBABILITY.total], red = [0, PROBABILITY.total] }) => {
+  for (let t = Math.max(total[0], 0); t <= Math.min(total[1], PROBABILITY.total); t++)
+    for (let a = Math.max(red[0], 0); a <= Math.min(red[1], t); a++) if (probabilitySupports(a, t - a)) return true;
+  return false;
+};
+RELATIONS["probability"] = {
+  derive({ a, b }) {
+    return { total: [a + b, a + b], red: [a, a] };
+  },
+  feasible: someProbability,
+  infeasible(box) {
+    return `no ${signedBounds(box, ["total", "red"])} give a bag with at least 2 red and 2 blue balls and at most 20 together`;
+  },
+  // A visual and a fixed question both give the red and the blue balls.
+  unsolvable({ a, b }) {
+    const missing = integers("a question on the probability of a draw", { a, b });
+    if (missing) return missing;
+    if (probabilitySupports(a, b)) return undefined;
+    return `a question on the probability of a draw needs a red and b blue balls, at least 2 of each and at most 20 together, but a is ${a} and b is ${b}`;
+  },
+};
+
+/**
  * specs/047: the percentage a price is cut by. Prices that are multiples of 10, an old price a from 20 to 1000 and a new
  * price b from 10 below it, whose cut d = a − b is a whole percent of a with at most 25 parts in lowest terms, p/q; and an
  * answer unlike a, b, d, p, q, one part's percent when the cut is more than one part, and 100, which the working shows
@@ -1866,6 +1894,7 @@ export const FORM_LIMITS = {
   range: { step: [1, RANGE.step], first: [RANGE.min, RANGE.max], second: [RANGE.min, RANGE.max], third: [RANGE.min, RANGE.max], fourth: [RANGE.min, RANGE.max] },
   median: { step: [1, MEDIAN.step], first: [MEDIAN.min, MEDIAN.max], second: [MEDIAN.min, MEDIAN.max], third: [MEDIAN.min, MEDIAN.max], fourth: [MEDIAN.min, MEDIAN.max] },
   "find-percent": { whole: [3, FIND_PERCENT.whole], part: [2, FIND_PERCENT.whole - 1] },
+  "probability": { total: [2 * PROBABILITY.least, PROBABILITY.total], red: [PROBABILITY.least, PROBABILITY.total - PROBABILITY.least] },
   "percent-whole": { percent: [1, 99], part: [2, PERCENT_WHOLE.whole] },
   "cut-percent": { price: [20, CUT_PERCENT.price], now: [10, CUT_PERCENT.price - 10] },
   "rise-percent": { price: [20, RISE_PERCENT.price - 10], now: [30, RISE_PERCENT.price] },
@@ -1946,6 +1975,7 @@ export const FORM_RELATIONS = {
   range: "range",
   median: "median",
   "find-percent": "find-percent",
+  "probability": "probability",
   "percent-whole": "percent-whole",
   "cut-percent": "cut-percent",
   "rise-percent": "rise-percent",

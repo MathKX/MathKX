@@ -275,6 +275,16 @@ public sealed class SignedGenerator : IGenerator
         select new Operands(part, whole));
 
     /// <summary>
+    /// The probability of one draw (specs/057): <c>probability@1</c>, with the parameters <c>total</c>, all the balls, and
+    /// <c>red</c> (<c>a</c>), enumerated in that order; the rest are blue (<c>b</c>).
+    /// </summary>
+    public static SignedGenerator Probability() => new(QuestionForms.Probability, [("total", Explanations.Probability.MaxTotal), ("red", Explanations.Probability.MaxTotal - Explanations.Probability.MinBalls)], given =>
+        from total in Range(given.Parameters["total"])
+        from red in Range(given.Parameters["red"])
+        where Explanations.Probability.Supports(red, total - red)
+        select new Operands(red, total - red));
+
+    /// <summary>
     /// The whole from a part and its percent (specs/046): <c>percent-whole@1</c>, with the parameters <c>percent</c>
     /// (<c>b</c>) and <c>part</c> (<c>a</c>), enumerated in that order, keeping only the percents and parts it supports.
     /// </summary>

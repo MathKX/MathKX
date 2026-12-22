@@ -1,0 +1,42 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "statistics.probability.probability-small",
+  "version": 1,
+  "skill": "statistics.probability",
+  "source": "generated",
+  "validator": {
+    "name": "probability-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "probability",
+    "version": 1,
+    "parameters": {
+      "total": {
+        "min": 5,
+        "max": 8
+      },
+      "red": {
+        "min": 2,
+        "max": 6
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "probability-balls"
+    ],
+    "explanation": [
+      "probability-balls"
+    ]
+  },
+  "misconceptionCodes": [
+    "chance.count",
+    "chance.toOther",
+    "chance.other",
+    "chance.flipped",
+    "chance.one",
+    "chance.generic"
+  ]
+}

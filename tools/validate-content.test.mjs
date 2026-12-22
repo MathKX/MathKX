@@ -5,7 +5,7 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
-import { feasible } from "./lib/quantities.mjs";
+import { FORM_LIMITS, FORM_RELATIONS, feasible } from "./lib/quantities.mjs";
 
 const repoRoot = fileURLToPath(new URL("../", import.meta.url));
 const validator = path.join(repoRoot, "tools/validate-content.mjs");
@@ -2898,6 +2898,49 @@ test("rejects questions on finding the percent that would show the answer early 
     const f = await fixture(t);
     await addFindPercent(f, file, mutate);
     expectFailure(f.run(), pattern);
+  }
+});
+
+async function addProbability(f, file, mutate = (d) => d) {
+  const skill = "statistics.probability";
+  await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Sannsynlighet.", en: "Probability." } }] });
+  await f.definition(file, mutate(await json(`content/exercises/statistics/${file}.json`)));
+}
+
+test("accepts each family of the probability of a draw, generated and fixed", async (t) => {
+  const cases = [
+    ["probability-small", (d) => d],
+    ["probability-medium", (d) => d],
+    ["probability-large", (d) => d],
+    ["probability-small", fixedAs({ a: 4, b: 2 }, "4/6")],
+  ];
+  for (const [file, mutate] of cases) {
+    const f = await fixture(t);
+    await addProbability(f, file, mutate);
+    expectPass(f.run());
+  }
+});
+
+test("rejects questions on the probability of a draw whose bag the help cannot draw", async (t) => {
+  const cases = [
+    ["probability-small", fixedAs({ a: 1, b: 5 }, "1/6"), /a question on the probability of a draw needs .* but a is 1 and b is 5/],
+    ["probability-small", fixedAs({ a: 5, b: 1 }, "5/6"), /but a is 5 and b is 1/],
+    ["probability-large", fixedAs({ a: 11, b: 10 }, "11/21"), /but a is 11 and b is 10/],
+    ["probability-large", withParameters({ total: { min: 4, max: 4 }, red: { min: 3, max: 3 } }), /no .* give a bag with at least 2 red and 2 blue balls/],
+  ];
+  for (const [file, mutate, pattern] of cases) {
+    const f = await fixture(t);
+    await addProbability(f, file, mutate);
+    expectFailure(f.run(), pattern);
+  }
+});
+
+// A limit on a quantity no generator gives is skipped, and so checks nothing (PR 140 review).
+test("every form's limits are on quantities its generators give", async () => {
+  const { entries } = await json("content/registry/generators.json");
+  for (const [form, limits] of Object.entries(FORM_LIMITS)) {
+    const given = entries.filter((e) => e.relation === FORM_RELATIONS[form]).flatMap((e) => Object.values(e.parameters).map((p) => p.quantity));
+    for (const quantity of Object.keys(limits)) assert.ok(given.includes(quantity), `${form}: no generator gives ${quantity}`);
   }
 });
 

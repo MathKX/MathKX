@@ -280,6 +280,13 @@ public sealed class CheckQuestionsTests
     }
 
     [Fact]
+    public void The_probability_check_resolves_to_the_reviewed_questions()
+    {
+        // specs/057: no question its lesson works through or leaves to try.
+        Assert.Equal(["probability(3, 5)", "probability(9, 3)", "probability(5, 15)", "probability(5, 13)"], Instances(Catalog, Catalog.Checks["statistics.probability.check@1"]).Select(i => i.Prompt));
+    }
+
+    [Fact]
     public void The_markup_check_resolves_to_the_reviewed_questions()
     {
         // specs/044: no question its lesson works through or leaves to try.

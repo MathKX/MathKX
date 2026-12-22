@@ -1,0 +1,38 @@
+{
+  "$schema": "../../schemas/skill.schema.json",
+  "schemaVersion": "0.1",
+  "id": "statistics.probability",
+  "name": {
+    "nb": "Sannsynlighet",
+    "en": "Probability"
+  },
+  "prerequisites": [
+    "numbers.fractions"
+  ],
+  "ladder": [
+    {
+      "definition": "statistics.probability.probability-small",
+      "version": 1,
+      "description": {
+        "nb": "En pose med 5 til 8 kuler.",
+        "en": "A bag with 5 to 8 balls."
+      }
+    },
+    {
+      "definition": "statistics.probability.probability-medium",
+      "version": 1,
+      "description": {
+        "nb": "En pose med 9 til 12 kuler.",
+        "en": "A bag with 9 to 12 balls."
+      }
+    },
+    {
+      "definition": "statistics.probability.probability-large",
+      "version": 1,
+      "description": {
+        "nb": "En pose med 13 til 20 kuler.",
+        "en": "A bag with 13 to 20 balls."
+      }
+    }
+  ]
+}

@@ -205,6 +205,9 @@ public static class QuestionForms
     /// <summary>Of <c>b</c> pupils, <c>a</c> cycle; what percentage cycle (specs/045)? The answer is <c>a · 100 : b</c> %.</summary>
     public const string FindPercent = "find-percent";
 
+    /// <summary>A bag holds <c>a</c> red and <c>b</c> blue balls; how probable is it that one drawn is red (specs/057)? The answer is <c>a/(a + b)</c>.</summary>
+    public const string Probability = "probability";
+
     /// <summary><c>b</c> % of the pupils cycle, which is <c>a</c> pupils; how many pupils are there in all (specs/046)? The answer is <c>a · 100 : b</c>.</summary>
     public const string PercentWhole = "percent-whole";
 
@@ -344,6 +347,7 @@ public sealed class ValidatorRegistry
         registry.Register(SignedAnswerValidator.DataRange());
         registry.Register(SignedAnswerValidator.Median());
         registry.Register(SignedAnswerValidator.FindPercent());
+        registry.Register(FractionAnswerValidator.Probability());
         registry.Register(SignedAnswerValidator.PercentWhole());
         registry.Register(SignedAnswerValidator.CutPercent());
         registry.Register(SignedAnswerValidator.RisePercent());

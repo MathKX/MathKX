@@ -390,6 +390,8 @@ public static class ContentLoader
                 "a fixed question on the whole from a percent needs a percent b from 1 to 99 with at most 25 parts in lowest terms and a part a from 2 that makes a whole number of pupils up to 400, unlike a, b, the fraction's numbers, one part, and 100",
             QuestionForms.FindPercent when !(a is int p && b is int q && FindPercent.Supports(p, q)) =>
                 "a fixed question on finding the percent needs a whole b from 3 to 400 and a part a from 2 below it that is a whole percent of it, with at most 25 parts in lowest terms and a percent unlike a, b, and the fraction's numbers",
+            QuestionForms.Probability when !(a is int p && b is int q && Probability.Supports(p, q)) =>
+                "a fixed question on the probability of a draw needs a red and b blue balls, at least 2 of each and at most 20 together",
             QuestionForms.Markup when !(a is int p && b is int q && Markup.Supports(p, q)) =>
                 "a fixed question on a price raised by a percent needs a price a in tens of kroner from 10 to 1000 and a percent b in tens from 10 to 100, or 25 or 75, that raise it by whole kroner to a price unlike b and 100",
             QuestionForms.Distance when !(a is int p && b is int q && Distance.Supports(p, q)) =>

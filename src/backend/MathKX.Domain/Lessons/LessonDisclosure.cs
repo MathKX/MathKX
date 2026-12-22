@@ -315,6 +315,29 @@ public static partial class LessonDisclosure
                 : DisclosureDecision.No;
         }
 
+        if (instance.Form == QuestionForms.Probability && Probability.Supports(instance.A, instance.B))
+        {
+            // specs/057 FR-005: a visual of the same bag; or the red over all the balls added, written with its result, as
+            // given or in lowest terms: \frac{3}{3 + 5} = \frac{3}{8}, or 4/(4 + 2) = 2/3. A fraction on its own says nothing
+            // of a bag, so it shows no answer.
+            var (red, blue) = (instance.A, instance.B);
+            var sameBag = facts.Visuals.Any(v => v.Type == QuestionForms.Probability
+                && v.Attributes.TryGetValue("a", out var va) && va == red
+                && v.Attributes.TryGetValue("b", out var vb) && vb == blue);
+            if (sameBag)
+            {
+                return new DisclosureDecision(true, DisclosureSource.Visual);
+            }
+
+            var (lowestTop, lowestBottom) = Probability.Lowest(red, blue);
+            string[] sums = [Text($"{red}+{blue}"), Text($"{blue}+{red}")];
+            string[] worked = [.. sums.SelectMany(sum => new[] { $"\\frac{{{red}}}{{{sum}}}", $"{red}/({sum})", $"{red}/{{{sum}}}", $"{red}÷({sum})" })];
+            string[] results = [Text($"{red}/{Probability.Total(red, blue)}"), Text($"{lowestTop}/{lowestBottom}")];
+            return facts.Expressions.Select(e => e.Normalized.Split('=')).Any(parts => parts.Any(worked.Contains) && parts.Any(results.Contains))
+                ? new DisclosureDecision(true, DisclosureSource.Expression)
+                : DisclosureDecision.No;
+        }
+
         if (instance.Form == QuestionForms.Markup && Markup.Supports(instance.A, instance.B))
         {
             // specs/044 FR-005: a visual of the same question; or the rise and then the new price, each written with its

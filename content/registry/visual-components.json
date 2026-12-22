@@ -1540,6 +1540,25 @@
       "form": "find-percent"
     },
     {
+      "type": "probability",
+      "attributes": {
+        "a": {
+          "type": "integer",
+          "min": 2,
+          "max": 18,
+          "required": true
+        },
+        "b": {
+          "type": "integer",
+          "min": 2,
+          "max": 18,
+          "required": true
+        }
+      },
+      "representation": "probability-balls",
+      "form": "probability"
+    },
+    {
       "type": "percent-whole",
       "attributes": {
         "a": {

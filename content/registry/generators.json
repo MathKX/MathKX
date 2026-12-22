@@ -1459,6 +1459,27 @@
       ]
     },
     {
+      "name": "probability",
+      "version": 1,
+      "relation": "probability",
+      "parameters": {
+        "total": {
+          "quantity": "total",
+          "min": 4,
+          "max": 20
+        },
+        "red": {
+          "quantity": "red",
+          "min": 2,
+          "max": 18
+        }
+      },
+      "produces": [
+        "a",
+        "b"
+      ]
+    },
+    {
       "name": "percent-whole",
       "version": 1,
       "relation": "percent-whole",
