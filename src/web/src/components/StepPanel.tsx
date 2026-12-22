@@ -41,6 +41,7 @@ import { ProductGridStep, type ProductGridState } from "./math/ProductGrid";
 import { QuotientBarsStep, type QuotientBarsState } from "./math/QuotientBars";
 import { DecimalAreaStep, type DecimalAreaState } from "./math/DecimalArea";
 import { DecimalBarStep, type DecimalBarState } from "./math/DecimalBar";
+import { DecimalSquareStep, type DecimalSquareState } from "./math/DecimalSquare";
 import { DecimalColumnsStep, type DecimalColumnsState } from "./math/DecimalColumns";
 import { PercentWholeStep, type PercentWholeState } from "./math/PercentWholeBar";
 import { CutPercentStep, type CutPercentState } from "./math/CutPercentBar";
@@ -153,6 +154,8 @@ export function StepPanel({ kind, instance, steps, currentIndex, lang, onNext }:
         <DecimalAreaStep a={instance.a} b={instance.b} state={visual as DecimalAreaState} lang={lang} />
       ) : representation === "decimal-bar" ? (
         <DecimalBarStep a={instance.a} b={instance.b} state={visual as DecimalBarState} lang={lang} />
+      ) : representation === "decimal-square" ? (
+        <DecimalSquareStep a={instance.a} b={instance.b} state={visual as DecimalSquareState} lang={lang} />
       ) : representation === "quotient-bars" ? (
         <QuotientBarsStep a={instance.a} b={instance.b} c={instance.c ?? 1} d={instance.d ?? 2} state={visual as QuotientBarsState} lang={lang} />
       ) : representation === "product-grid" ? (

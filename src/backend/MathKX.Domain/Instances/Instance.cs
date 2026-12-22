@@ -50,6 +50,7 @@ public sealed record Instance(
         QuestionForms.FractionDifference => string.Create(CultureInfo.InvariantCulture, $"{A}/{C} − {B}/{C}"),
         QuestionForms.UnlikeFractionSum => string.Create(CultureInfo.InvariantCulture, $"{A}/{B} + {C}/{D}"),
         QuestionForms.FractionQuotient => string.Create(CultureInfo.InvariantCulture, $"{A}/{B} : {C}/{D}"),
+        QuestionForms.FractionDecimal => string.Create(CultureInfo.InvariantCulture, $"{A}/{B} = ?"),
         QuestionForms.DecimalQuotient => $"{Explanations.DecimalText.OfHundredths(A)} : {Explanations.DecimalText.OfHundredths(B)}",
         QuestionForms.DecimalProduct => $"{Explanations.DecimalText.OfHundredths(A)} · {Explanations.DecimalText.OfHundredths(B)}",
         QuestionForms.DecimalDifference => $"{Explanations.DecimalText.OfHundredths(A)} − {Explanations.DecimalText.OfHundredths(B)}",

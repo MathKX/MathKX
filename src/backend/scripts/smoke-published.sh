@@ -303,3 +303,8 @@ curl -fsS "http://127.0.0.1:$port/api/visuals/decimal-product?a=30&b=60" | grep 
 curl -fsS "http://127.0.0.1:$port/api/lessons/dividing-decimals" | grep -q '"id":"dividing-decimals"' || { echo "the dividing-decimals lesson did not resolve"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/instances/numbers.dividing-decimals.decimal-quotient-small/1/1/answer" | grep -q '"kind":"decimal"' || { echo "the decimal quotient practice did not answer with a decimal"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/visuals/decimal-quotient?a=240&b=400" | grep -q '"x":"0.6"' || { echo "the decimal quotient working did not resolve"; exit 1; }
+
+# specs/065: and the lesson on fractions as decimals.
+curl -fsS "http://127.0.0.1:$port/api/lessons/fractions-as-decimals" | grep -q '"id":"fractions-as-decimals"' || { echo "the fractions-as-decimals lesson did not resolve"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/instances/numbers.fractions-as-decimals.fraction-decimal-small/1/1/answer" | grep -q '"kind":"decimal"' || { echo "the fraction as a decimal practice did not answer with a decimal"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/visuals/fraction-decimal?a=3&b=4" | grep -q '"x":"0.75"' || { echo "the fraction as a decimal working did not resolve"; exit 1; }

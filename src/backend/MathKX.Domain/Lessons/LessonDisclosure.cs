@@ -787,6 +787,11 @@ public static partial class LessonDisclosure
             return ForDecimals(facts, instance.Form, instance.A, instance.B);
         }
 
+        if (instance.Form == QuestionForms.FractionDecimal)
+        {
+            return ForFractionDecimal(facts, instance.A, instance.B);
+        }
+
         if (instance.Form == QuestionForms.FractionProduct && instance.C is int upper && instance.D is int lower)
         {
             return ForFractionProduct(facts, instance.A, instance.B, upper, lower);
@@ -2141,6 +2146,29 @@ public static partial class LessonDisclosure
                 && ((va, vb) == (x, b) || (va, vb) == (b, x)));
         }
 
+        return shown ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No;
+    }
+
+    /// <summary>
+    /// <c>a/b</c> as a decimal (specs/065 FR-005): the lesson writes the fraction, as such, as a division, or as a mixed number,
+    /// equal to its decimal; or the decimal times <c>b</c> equal to <c>a</c>; or has a visual of the same fraction. An equal
+    /// fraction, as 6/8 for 3/4, is another question.
+    /// </summary>
+    private static DisclosureDecision ForFractionDecimal(LessonFacts facts, int a, int b)
+    {
+        static string Bare(string part) => PlainFractions(part).Replace("(", string.Empty, StringComparison.Ordinal).Replace(")", string.Empty, StringComparison.Ordinal);
+        bool Decimal(string part) => DecimalPattern().IsMatch(part) && IsNumber(part, a, b);
+        string[] asked = [Text($"{a}/{b}"), Text($"{a}÷{b}")];
+        bool Checked(string part) => Bare(part).Split('·') is [var p, var q]
+            && ((Decimal(p) && IsNumber(q, b, 1)) || (Decimal(q) && IsNumber(p, b, 1)));
+        if (facts.Expressions.Select(e => LessonFacts.Normalize(Improper(e.Source)).Split('='))
+            .Any(parts => (parts.Any(part => asked.Contains(Bare(part))) && parts.Any(part => Decimal(Bare(part)))) || (parts.Any(Checked) && parts.Any(part => IsNumber(Bare(part), a, 1)))))
+        {
+            return new DisclosureDecision(true, DisclosureSource.Expression);
+        }
+
+        var shown = facts.Visuals.Any(v => v.Type == QuestionForms.FractionDecimal
+            && v.Attributes.TryGetValue("a", out var va) && v.Attributes.TryGetValue("b", out var vb) && (va, vb) == (a, b));
         return shown ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No;
     }
 

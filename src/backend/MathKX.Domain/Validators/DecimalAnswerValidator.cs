@@ -7,9 +7,9 @@ namespace MathKX.Domain.Validators;
 
 /// <summary>
 /// Judges an answer that is a decimal: <c>decimal-sum-answer@1</c> (specs/061 FR-001),
-/// <c>decimal-difference-answer@1</c> (specs/062 FR-001), <c>decimal-product-answer@1</c> (specs/063 FR-001), and
-/// <c>decimal-quotient-answer@1</c> (specs/064 FR-001). The operands are whole numbers of
-/// hundredths, and an answer is compared as an exact number, so 1.2, 1,2, and 1.20 are the same answer. A wrong answer gets
+/// <c>decimal-difference-answer@1</c> (specs/062 FR-001), <c>decimal-product-answer@1</c> (specs/063 FR-001),
+/// <c>decimal-quotient-answer@1</c> (specs/064 FR-001), and <c>fraction-decimal-answer@1</c> (specs/065 FR-001). The operands
+/// are whole numbers of hundredths, except those of a fraction, and an answer is compared as an exact number, so 1.2, 1,2, and 1.20 are the same answer. A wrong answer gets
 /// exactly one code.
 /// </summary>
 public sealed class DecimalAnswerValidator : IAnswerValidator
@@ -17,14 +17,16 @@ public sealed class DecimalAnswerValidator : IAnswerValidator
     private readonly string _codes;
     private readonly Func<Instance, int> _hundredths;
     private readonly Func<Instance, decimal, string> _slip;
+    private readonly Func<int, object> _operand;
 
-    private DecimalAnswerValidator(string form, string codes, Func<Instance, int> hundredths, Func<Instance, decimal, string> slip)
+    private DecimalAnswerValidator(string form, string codes, Func<Instance, int> hundredths, Func<Instance, decimal, string> slip, Func<int, object>? operand = null)
     {
         Identity = new NamedVersion($"{form}-answer", 1);
         Form = form;
         _codes = codes;
         _hundredths = hundredths;
         _slip = slip;
+        _operand = operand ?? DecimalText.OfHundredths;
     }
 
     /// <summary><c>a + b</c> (specs/061).</summary>
@@ -38,6 +40,9 @@ public sealed class DecimalAnswerValidator : IAnswerValidator
 
     /// <summary><c>a : b</c> (specs/064).</summary>
     public static DecimalAnswerValidator Quotient() => new(QuestionForms.DecimalQuotient, "decquot", q => DecimalQuotient.Answer(q.A, q.B), (q, number) => DecimalQuotient.Slip(q.A, q.B, number));
+
+    /// <summary><c>a/b</c> as a decimal (specs/065).</summary>
+    public static DecimalAnswerValidator Fraction() => new(QuestionForms.FractionDecimal, "fdec", q => FractionDecimal.Answer(q.A, q.B), (q, number) => FractionDecimal.Slip(q.A, q.B, number), n => n);
 
     public NamedVersion Identity { get; }
 
@@ -59,7 +64,7 @@ public sealed class DecimalAnswerValidator : IAnswerValidator
         }
 
         var written = DecimalText.Written(number);
-        var values = new Dictionary<string, object> { ["a"] = DecimalText.OfHundredths(instance.A), ["b"] = DecimalText.OfHundredths(instance.B), ["v"] = written };
+        var values = new Dictionary<string, object> { ["a"] = _operand(instance.A), ["b"] = _operand(instance.B), ["v"] = written };
         if (number * DecimalSum.One == _hundredths(instance))
         {
             values["x"] = written; // only a correct result carries the answer, as the learner wrote it

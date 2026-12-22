@@ -315,6 +315,15 @@ public static class StepModels
         "explain.decimalQuotient.cutWhole",
         "explain.decimalQuotient.solved",
         "explain.decimalQuotient.solvedWhole",
+        "explain.fractionDecimal.start",
+        "explain.fractionDecimal.startMore",
+        "explain.fractionDecimal.cutTenths",
+        "explain.fractionDecimal.cutHundredths",
+        "explain.fractionDecimal.cutReady",
+        "explain.fractionDecimal.solvedTenths",
+        "explain.fractionDecimal.solvedReady",
+        "explain.fractionDecimal.solvedHundredths",
+        "explain.fractionDecimal.solvedHundredthsShort",
         "explain.percentWhole.start",
         "explain.percentWhole.parts",
         "explain.percentWhole.partsOne",
@@ -467,6 +476,7 @@ public static class StepModels
             ("decimal-columns", _) when form == QuestionForms.DecimalDifference && DecimalDifference.Supports(a, b) => DecimalColumns(a, b, difference: true),
             ("decimal-area", _) when form == QuestionForms.DecimalProduct && DecimalProduct.Supports(a, b) => DecimalArea(a, b),
             ("decimal-bar", _) when form == QuestionForms.DecimalQuotient && DecimalQuotient.Supports(a, b) => DecimalBar(a, b),
+            ("decimal-square", _) when form == QuestionForms.FractionDecimal && FractionDecimal.Supports(a, b) => DecimalSquare(a, b),
             ("product-grid", _) when form == QuestionForms.FractionProduct && c is int top && d is int bottom && FractionProduct.Supports(a, b, top, bottom) => ProductGrid(a, b, top, bottom),
             ("probability-balls", _) when form == QuestionForms.Probability && Probability.Supports(a, b) => ProbabilityBalls(a, b),
             ("percent-whole-bar", _) when form == QuestionForms.PercentWhole && PercentWhole.Supports(a, b) => PercentWholeBar(a, b),
@@ -1595,6 +1605,33 @@ public static class StepModels
             new(false, V(("tenths", tenths)), new StepText($"explain.decimalQuotient.start{suffix}", V(asked))),
             new(false, V(cut), new StepText($"explain.decimalQuotient.cut{suffix}", V(asked))),
             new(true, V([.. cut, (whole ? "size" : "parts", tenths / by), ("x", x)]), new StepText($"explain.decimalQuotient.solved{suffix}", V([.. asked, ("p", tenths / by), ("x", x)]))),
+        ];
+    }
+
+    /// <summary>
+    /// A fraction as a decimal, on squares that are 1 each (specs/065 FR-003): <c>squares</c> cut into <c>parts</c> each, with
+    /// <c>coloured</c> of the parts coloured; then every square cut into <c>cells</c> tenths or hundredths; then, on the last step
+    /// only, the <c>count</c> of those that are coloured and the decimal <c>x</c>, with <c>shorter</c> when it ends in a zero.
+    /// </summary>
+    private static List<Raw> DecimalSquare(int a, int b)
+    {
+        var (cells, wholes) = (FractionDecimal.Cells(b), a / b);
+        var (each, count) = (cells / b, a * cells / b);
+        var tenths = cells == 10;
+        var x = DecimalText.OfHundredths(FractionDecimal.Answer(a, b), FractionDecimal.Places(b));
+        var shorter = DecimalText.OfHundredths(FractionDecimal.Answer(a, b));
+        var isShort = shorter != x;
+        (string, object)[] drawn = [("squares", wholes + 1), ("parts", b), ("coloured", a)];
+        (string, object)[] asked = [("a", a), ("b", b)];
+        (string, object)[] cut = [.. asked, ("k", each)];
+        (string, object)[] solved = [.. cut, ("n", count), ("x", x), .. isShort ? [("y", shorter)] : Array.Empty<(string, object)>()];
+        (string, object)[] counted = [.. drawn, ("cells", cells), ("count", count), ("x", x), .. isShort ? [("shorter", shorter)] : Array.Empty<(string, object)>()];
+        var solvedCode = each == 1 ? "solvedReady" : tenths ? "solvedTenths" : isShort ? "solvedHundredthsShort" : "solvedHundredths";
+        return
+        [
+            new(false, V(drawn), new StepText($"explain.fractionDecimal.start{(wholes == 0 ? string.Empty : "More")}", V(asked))),
+            new(false, V([.. drawn, ("cells", cells)]), new StepText($"explain.fractionDecimal.cut{(each == 1 ? "Ready" : tenths ? "Tenths" : "Hundredths")}", V(cut))),
+            new(true, V(counted), new StepText($"explain.fractionDecimal.{solvedCode}", V(solved))),
         ];
     }
 

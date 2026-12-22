@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../schemas/self-check.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.fractions-as-decimals.check",
+  "version": 1,
+  "skill": "numbers.fractions-as-decimals",
+  "title": {
+    "nb": "Brøk som desimaltall",
+    "en": "Fractions as decimals"
+  },
+  "scope": {
+    "nb": "Skrive brøker som kan gjøres om til tideler eller hundredeler, som desimaltall, som i 2/5 = 0,4 og 3/4 = 0,75",
+    "en": "Writing fractions that can be turned into tenths or hundredths as decimals, as in 2/5 = 0.4 and 3/4 = 0.75"
+  },
+  "questions": [
+    {
+      "definition": "numbers.fractions-as-decimals.fraction-decimal-small",
+      "version": 1,
+      "seed": "46"
+    },
+    {
+      "definition": "numbers.fractions-as-decimals.fraction-decimal-medium",
+      "version": 1,
+      "seed": "13"
+    },
+    {
+      "definition": "numbers.fractions-as-decimals.fraction-decimal-medium",
+      "version": 1,
+      "seed": "2"
+    },
+    {
+      "definition": "numbers.fractions-as-decimals.fraction-decimal-large",
+      "version": 1,
+      "seed": "36"
+    }
+  ]
+}
