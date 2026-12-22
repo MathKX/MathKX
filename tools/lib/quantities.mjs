@@ -935,6 +935,29 @@ RELATIONS["decimal-round"] = {
   },
 };
 
+/** specs/070: a mixed number, a wholes and b/c, as one fraction. */
+const MIXED = { wholes: [1, 5], bottom: [2, 10] };
+const MIXED_RULE = "a from 1 to 5, c from 2 to 10, and b below c with no common factor with c";
+const sharedFactor = (p, q) => (q === 0 ? p : sharedFactor(q, p % q));
+const mixedSupports = (a, b, c) => [a, b, c].every(isInteger) && within(a, MIXED.wholes) && within(c, MIXED.bottom) && b >= 1 && b < c && sharedFactor(b, c) === 1;
+RELATIONS["mixed-fraction"] = {
+  derive({ a, c }) {
+    return { wholes: [a, a], bottom: [c, c] };
+  },
+  // One part of any number of parts is a fraction in lowest terms.
+  feasible({ wholes = MIXED.wholes, bottom = MIXED.bottom }) {
+    return [[wholes, MIXED.wholes], [bottom, MIXED.bottom]].every(([given, all]) => Math.max(given[0], all[0]) <= Math.min(given[1], all[1]));
+  },
+  infeasible(box) {
+    return `no ${signedBounds(box, ["wholes", "bottom"])} give a mixed number to write as a fraction, with ${MIXED_RULE}`;
+  },
+  unsolvable({ a, b, c }) {
+    const missing = integers("a question on a mixed number as a fraction", { a, b, c });
+    if (missing) return missing;
+    return mixedSupports(a, b, c) ? undefined : `a question on a mixed number as a fraction needs ${MIXED_RULE}, but a is ${a}, b is ${b}, and c is ${c}`;
+  },
+};
+
 RELATIONS["unlike-fraction-sum"] = unlikeRelation("a/b + c/d", false);
 RELATIONS["unlike-fraction-difference"] = unlikeRelation("a/b − c/d", true);
 
@@ -2273,6 +2296,7 @@ export const FORM_LIMITS = {
   "decimal-round": { number: DECIMAL_ROUNDED, kept: [0, 1] },
   "fraction-decimal": { bottom: [2, 50], top: [1, 149] },
   "decimal-fraction": { top: [1, 299], places: [1, 2] },
+  "mixed-fraction": MIXED,
   "fraction-quotient": { first: FACTOR_PARTS, second: FACTOR_PARTS, cuts: QUOTIENT_CUTS },
   "unlike-fraction-difference": { first: PARTS, second: PARTS },
 };
@@ -2366,6 +2390,7 @@ export const FORM_RELATIONS = {
   "decimal-round": "decimal-round",
   "fraction-decimal": "fraction-decimal",
   "decimal-fraction": "decimal-fraction",
+  "mixed-fraction": "mixed-fraction",
   "unlike-fraction-difference": "unlike-fraction-difference",
 };
 

@@ -1818,6 +1818,28 @@
       ]
     },
     {
+      "name": "mixed-fraction",
+      "version": 1,
+      "relation": "mixed-fraction",
+      "parameters": {
+        "wholes": {
+          "quantity": "wholes",
+          "min": 1,
+          "max": 5
+        },
+        "bottom": {
+          "quantity": "bottom",
+          "min": 2,
+          "max": 10
+        }
+      },
+      "produces": [
+        "a",
+        "b",
+        "c"
+      ]
+    },
+    {
       "name": "percent-whole",
       "version": 1,
       "relation": "percent-whole",

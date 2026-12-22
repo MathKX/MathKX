@@ -11,8 +11,8 @@ namespace MathKX.Domain.Validators;
 /// <c>fraction-point-answer@1</c>, <c>fraction-sum-answer@1</c>, and <c>fraction-difference-answer@1</c>, and for
 /// different denominators (specs/022 FR-001) <c>unlike-fraction-sum-answer@1</c> and
 /// <c>unlike-fraction-difference-answer@1</c>, and for a probability (specs/057) <c>probability-answer@1</c>, and for a product
-/// (specs/059) <c>fraction-product-answer@1</c>, for a quotient (specs/060) <c>fraction-quotient-answer@1</c>, and for a decimal (specs/066)
-/// <c>decimal-fraction-answer@1</c>. An answer is compared as an exact number, so every equivalent fraction is correct. A wrong answer gets exactly one code; a slip is
+/// (specs/059) <c>fraction-product-answer@1</c>, for a quotient (specs/060) <c>fraction-quotient-answer@1</c>, for a decimal (specs/066)
+/// <c>decimal-fraction-answer@1</c>, and for a mixed number (specs/070) <c>mixed-fraction-answer@1</c>. An answer is compared as an exact number, so every equivalent fraction is correct. A wrong answer gets exactly one code; a slip is
 /// recognised by the numbers the learner wrote, because 2/8 and 1/4 tell different stories.
 /// </summary>
 public sealed class FractionAnswerValidator : IAnswerValidator
@@ -90,6 +90,10 @@ public sealed class FractionAnswerValidator : IAnswerValidator
     /// <summary>A decimal as a fraction (specs/066); feedback gives <c>a</c> as the decimal the learner sees.</summary>
     public static FractionAnswerValidator Decimal() => new("decimal-fraction-answer", QuestionForms.DecimalFraction, "dfrac", q => (q.A, q.B), (q, p, d) =>
         DecimalFraction.Slip(q.A, q.B, p, d), q => DecimalFraction.Decimal(q.A, q.B));
+
+    /// <summary>A mixed number as one fraction (specs/070); feedback gives <c>a</c> as the mixed number the learner sees.</summary>
+    public static FractionAnswerValidator Mixed() => new("mixed-fraction-answer", QuestionForms.MixedFraction, "mixed", q => MixedFraction.Answer(q.A, q.B, Parts(q)), (q, p, d) =>
+        MixedFraction.Slip(q.A, q.B, Parts(q), p, d), q => MixedFraction.Written(q.A, q.B, Parts(q)));
 
     public NamedVersion Identity { get; }
 

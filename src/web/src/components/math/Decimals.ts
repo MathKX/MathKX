@@ -1,6 +1,7 @@
 // Decimals (specs/061). A question gives them as whole numbers of hundredths, and the service writes one in running text
 // with a point, "1.25"; the dictionaries' `translate` sets the language's decimal mark (i18n/index.ts, localDecimal).
 import { localDecimal, type Lang } from "../../i18n";
+import { mixedText } from "./Fraction";
 import type { QuestionForm } from "../../api/types";
 
 /** The forms whose a and b are hundredths. */
@@ -15,9 +16,12 @@ export function decimalText(value: number, denominator = 100): string {
   return decimals === "" ? whole : `${whole}.${decimals}`;
 }
 
-/** The numbers of a question as its text reads them: decimals for hundredths, and a decimal to write as a fraction (specs/066). */
-export const readNumbers = (form: QuestionForm, a: number, b: number) =>
-  isDecimalForm(form) ? { a: decimalText(a), b: decimalText(b) } : form === "decimal-fraction" ? { a: decimalText(a, b), b } : { a, b };
+/**
+ * The numbers of a question as its text reads them: decimals for hundredths, a decimal to write as a fraction
+ * (specs/066), and a mixed number (specs/070).
+ */
+export const readNumbers = (form: QuestionForm, a: number, b: number, c?: number) =>
+  isDecimalForm(form) ? { a: decimalText(a), b: decimalText(b) } : form === "decimal-fraction" ? { a: decimalText(a, b), b } : form === "mixed-fraction" ? { a: mixedText(a, b, c ?? 1), b } : { a, b };
 
 /** A number of hundredths for the eye, "0,3" or "0.3". */
 export const shownDecimal = (lang: Lang, hundredths: number) => localDecimal(lang, decimalText(hundredths));

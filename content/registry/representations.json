@@ -1801,6 +1801,31 @@
       }
     },
     {
+      "name": "mixed-bars",
+      "role": [
+        "help",
+        "explanation"
+      ],
+      "forms": [
+        "mixed-fraction"
+      ],
+      "reads": [
+        "a",
+        "b",
+        "c"
+      ],
+      "supports": {
+        "wholes": {
+          "min": 1,
+          "max": 5
+        },
+        "bottom": {
+          "min": 2,
+          "max": 10
+        }
+      }
+    },
+    {
       "name": "percent-whole-bar",
       "role": [
         "help",

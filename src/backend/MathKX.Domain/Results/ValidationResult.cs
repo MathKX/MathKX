@@ -272,6 +272,9 @@ public static class FeedbackCodes
     /// <summary>specs/069: a decimal rounded to the nearest tenth or whole number.</summary>
     public static readonly IReadOnlyList<string> DecimalRoundMisconceptions = ["decround.half", "decround.chained", "decround.wrongWay", "decround.unchanged", "decround.place", "decround.point", "decround.generic"];
 
+    /// <summary>specs/070: a mixed number as one fraction.</summary>
+    public static readonly IReadOnlyList<string> MixedFractionMisconceptions = ["mixed.count", "mixed.rest", "mixed.added", "mixed.multiplied", "mixed.joined", "mixed.wholes", "mixed.flipped", "mixed.generic"];
+
     /// <summary>specs/046: the whole from a part and its percent.</summary>
     public static readonly IReadOnlyList<string> PercentWholeMisconceptions = ["whole.given", "whole.one", "whole.rest", "whole.percentOf", "whole.generic"];
 

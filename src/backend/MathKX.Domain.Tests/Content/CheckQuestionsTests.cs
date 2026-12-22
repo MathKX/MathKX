@@ -351,6 +351,13 @@ public sealed class CheckQuestionsTests
     }
 
     [Fact]
+    public void The_mixed_numbers_as_fractions_check_resolves_to_the_reviewed_questions()
+    {
+        // specs/070: no question its lesson works through or leaves to try.
+        Assert.Equal(["1\u00a03/7 = ?", "2\u00a02/5 = ?", "3\u00a02/3 = ?", "4\u00a07/10 = ?"], Instances(Catalog, Catalog.Checks["numbers.mixed-numbers-as-fractions.check@1"]).Select(i => i.Prompt));
+    }
+
+    [Fact]
     public void The_decimals_as_fractions_check_resolves_to_the_reviewed_questions()
     {
         // specs/066: no question its lesson works through or leaves to try; one has a zero in the tenths place, and one is above 1.

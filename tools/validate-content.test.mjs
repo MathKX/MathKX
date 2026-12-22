@@ -3164,6 +3164,44 @@ test("rejects a decimal with nothing to round away, too many digits, or another 
   }
 });
 
+async function addMixedFraction(f, file, mutate = (d) => d) {
+  const skill = "numbers.mixed-numbers-as-fractions";
+  await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Blandede tall som brøk.", en: "Mixed numbers as fractions." } }] });
+  await f.definition(file, mutate(await json(`content/exercises/numbers/${file}.json`)));
+}
+
+test("accepts each family of a mixed number as a fraction, generated and fixed", async (t) => {
+  const cases = [
+    ["mixed-fraction-small", (d) => d],
+    ["mixed-fraction-medium", (d) => d],
+    ["mixed-fraction-large", (d) => d],
+    ["mixed-fraction-medium", fixedAs({ a: 2, b: 3, c: 4 }, "11/4")],
+    ["mixed-fraction-large", fixedAs({ a: 5, b: 9, c: 10 }, "59/10")],
+  ];
+  for (const [file, mutate] of cases) {
+    const f = await fixture(t);
+    await addMixedFraction(f, file, mutate);
+    expectPass(f.run());
+  }
+});
+
+test("rejects a mixed number as a fraction with no wholes, too many, or a fraction that is not proper and in lowest terms", async (t) => {
+  const cases = [
+    ["mixed-fraction-medium", fixedAs({ a: 2, b: 2, c: 4 }, "10/4"), /no common factor with c, but a is 2, b is 2, and c is 4/],
+    ["mixed-fraction-medium", fixedAs({ a: 2, b: 5, c: 4 }, "13/4"), /but a is 2, b is 5, and c is 4/],
+    ["mixed-fraction-medium", fixedAs({ a: 0, b: 3, c: 4 }, "3/4"), /but a is 0, b is 3, and c is 4/],
+    ["mixed-fraction-medium", fixedAs({ a: 6, b: 3, c: 4 }, "27/4"), /but a is 6, b is 3, and c is 4/],
+    ["mixed-fraction-medium", fixedAs({ a: 2, b: 1, c: 11 }, "23/11"), /but a is 2, b is 1, and c is 11/],
+    ["mixed-fraction-medium", fixedAs({ a: 2, b: 3 }, "11/4"), /a mixed number as a fraction .*c/],
+    ["mixed-fraction-small", withParameters({ bottom: { min: 1, max: 1 } }), /no .* give a mixed number to write as a fraction|outside/],
+  ];
+  for (const [file, mutate, pattern] of cases) {
+    const f = await fixture(t);
+    await addMixedFraction(f, file, mutate);
+    expectFailure(f.run(), pattern);
+  }
+});
+
 async function addDecimalFraction(f, file, mutate = (d) => d) {
   const skill = "numbers.decimals-as-fractions";
   await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Desimaltall som brøk.", en: "Decimals as fractions." } }] });

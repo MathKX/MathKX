@@ -3,8 +3,11 @@
 // "3/4" may be read as a date or as "3 slash 4".
 import { translate, type Lang } from "../../i18n";
 
-/** With the signs, spaces, and fraction slash the service accepts too, because a check's summary repeats the learner's own text. */
-const FRACTION = /([-−–]?\d+|\?)\s*[/⁄]\s*(\d+)/g;
+/**
+ * A mixed number, "2 3/4" (specs/070), has a no-break space after its wholes, as the service writes it.
+ * With the signs, spaces, and fraction slash the service accepts too, because a check's summary repeats the learner's own text.
+ */
+const FRACTION = /(?:(\d+)\u00a0)?([-−–]?\d+|\?)\s*[/⁄]\s*(\d+)/g;
 /** A number the learner wrote with a hyphen gets a minus sign, as every other number has (specs/015 FR-007). */
 const HYPHEN = /(^|\s)-(?=\d)/g;
 const NAMED = { from: 2, to: 12 };
@@ -24,14 +27,20 @@ export function fractionWords(lang: Lang, top: string | number, bottom: string |
   return `${negative ? translate(lang, "practice.spokenNegative", { n: size }) : size} ${partsName(lang, n, Number(size) === 1)}`;
 }
 
+/** A mixed number as the service writes it, "2 3/4", with a no-break space (specs/070). */
+export const mixedText = (wholes: number, top: number, bottom: number) => `${wholes}\u00a0${top}/${bottom}`;
+
+/** And in words, "2 og 3 firedeler", so its wholes are not read as part of the numerator. */
+export const mixedWords = (lang: Lang, wholes: string | number, top: string | number, bottom: string | number) => translate(lang, "fraction.mixed", { wholes, rest: fractionWords(lang, top, bottom) });
+
 /** A text from the dictionaries, its fractions written for the eye and in words for a screen reader. */
 export function FractionText({ text: raw, lang }: { text: string; lang: Lang }) {
   const text = raw.replace(HYPHEN, "$1−");
   const parts: (string | { written: string; words: string })[] = [];
   let end = 0;
   for (const match of text.matchAll(FRACTION)) {
-    const [written, top = "", bottom = ""] = match;
-    parts.push(text.slice(end, match.index), { written, words: fractionWords(lang, top, bottom) });
+    const [written, wholes, top = "", bottom = ""] = match;
+    parts.push(text.slice(end, match.index), { written, words: wholes === undefined ? fractionWords(lang, top, bottom) : mixedWords(lang, wholes, top, bottom) });
     end = match.index + written.length;
   }
   parts.push(text.slice(end));
