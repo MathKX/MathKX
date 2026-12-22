@@ -179,6 +179,7 @@ public sealed class FractionProductTests
     [InlineData("\\frac{3 \\cdot 2}{4 \\cdot 3} = \\frac{6}{12}", true)]
     [InlineData("\\frac{1}{2} = \\frac{3}{4} \\times \\frac{2}{3}", true)]
     [InlineData("(3/4) \\cdot (2/3) = 1/2", true)]
+    [InlineData("\\frac{3}{4} \\cdot \\frac{2}{3} = 0,5", true)] // (PR 143 review)
     [InlineData("\\left(\\frac{3}{4}\\right) \\cdot \\left(\\frac{2}{3}\\right) = \\frac{1}{2}", true)]
     [InlineData("(3 \\cdot 2)/(4 \\cdot 3) = 6/12", true)]
     [InlineData("\\frac{3}{4} \\cdot \\frac{2}{3}", false)] // no result

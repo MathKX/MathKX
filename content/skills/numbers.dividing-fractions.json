@@ -1,0 +1,39 @@
+{
+  "$schema": "../../schemas/skill.schema.json",
+  "schemaVersion": "0.1",
+  "id": "numbers.dividing-fractions",
+  "name": {
+    "nb": "Dele brøker",
+    "en": "Dividing fractions"
+  },
+  "prerequisites": [
+    "numbers.unlike-fractions",
+    "numbers.multiplying-fractions"
+  ],
+  "ladder": [
+    {
+      "definition": "numbers.dividing-fractions.fraction-quotient-small",
+      "version": 1,
+      "description": {
+        "nb": "Del to brøker med samme nevner, som i 5/7 : 2/7.",
+        "en": "Divide two fractions with the same denominator, as in 5/7 ÷ 2/7."
+      }
+    },
+    {
+      "definition": "numbers.dividing-fractions.fraction-quotient-medium",
+      "version": 1,
+      "description": {
+        "nb": "Del to brøker der den ene nevneren går opp i den andre, som i 3/4 : 5/8.",
+        "en": "Divide two fractions where one denominator goes into the other, as in 3/4 ÷ 5/8."
+      }
+    },
+    {
+      "definition": "numbers.dividing-fractions.fraction-quotient-large",
+      "version": 1,
+      "description": {
+        "nb": "Del to brøker med ulike nevnere, som i 3/4 : 2/3.",
+        "en": "Divide two fractions with different denominators, as in 3/4 ÷ 2/3."
+      }
+    }
+  ]
+}

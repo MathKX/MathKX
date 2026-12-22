@@ -2972,6 +2972,46 @@ test("rejects questions on the probability of a draw whose bag the help cannot d
   }
 });
 
+async function addFractionQuotient(f, file, mutate = (d) => d) {
+  const skill = "numbers.dividing-fractions";
+  await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Dele brøker.", en: "Dividing fractions." } }] });
+  await f.definition(file, mutate(await json(`content/exercises/numbers/${file}.json`)));
+}
+
+test("accepts each family of a fraction divided by a fraction, generated and fixed", async (t) => {
+  const cases = [
+    ["fraction-quotient-small", (d) => d],
+    ["fraction-quotient-medium", (d) => d],
+    ["fraction-quotient-large", (d) => d],
+    ["fraction-quotient-small", fixedAs({ a: 3, b: 4, c: 2, d: 3 }, "9/8")],
+    ["fraction-quotient-small", fixedAs({ a: 6, b: 7, c: 2, d: 7 }, "3")],
+  ];
+  for (const [file, mutate] of cases) {
+    const f = await fixture(t);
+    await addFractionQuotient(f, file, mutate);
+    expectPass(f.run());
+  }
+});
+
+test("rejects a fraction divided by a fraction the help cannot draw, or would answer too early", async (t) => {
+  const cases = [
+    ["fraction-quotient-small", fixedAs({ a: 3, b: 4, c: 1, d: 8 }, "6"), /a\/b : c\/d needs two different .* but they are 3\/4 and 1\/8/],
+    ["fraction-quotient-small", fixedAs({ a: 1, b: 4, c: 1, d: 2 }, "1/2"), /but they are 1\/4 and 1\/2/],
+    ["fraction-quotient-small", fixedAs({ a: 2, b: 3, c: 2, d: 3 }, "1"), /but they are 2\/3 and 2\/3/],
+    ["fraction-quotient-large", fixedAs({ a: 2, b: 5, c: 3, d: 8 }, "16/15"), /but they are 2\/5 and 3\/8/],
+    ["fraction-quotient-small", fixedAs({ a: 3, b: 4, c: 2 }, "9/8"), /a\/b : c\/d .*d/],
+    ["fraction-quotient-small", fixedAs({ a: 3, b: 4, c: 2, d: 0 }, "9/8"), /but they are 3\/4 and 2\/0/],
+    ["fraction-quotient-large", fixedAs({ a: 5, b: 3, c: 2, d: 5 }, "25/6"), /but they are 5\/3 and 2\/5/],
+    ["fraction-quotient-small", withParameters({ first: { min: 2, max: 2 }, second: { min: 2, max: 2 }, cuts: { min: 1, max: 1 } }), /no .* give two proper fractions to divide/],
+    ["fraction-quotient-large", withParameters({ first: { min: 5, max: 5 }, second: { min: 8, max: 8 }, cuts: { min: 1, max: 24 } }), /no .* give two proper fractions to divide/],
+  ];
+  for (const [file, mutate, pattern] of cases) {
+    const f = await fixture(t);
+    await addFractionQuotient(f, file, mutate);
+    expectFailure(f.run(), pattern);
+  }
+});
+
 async function addFractionProduct(f, file, mutate = (d) => d) {
   const skill = "numbers.multiplying-fractions";
   await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Gange brøker.", en: "Multiplying fractions." } }] });

@@ -241,6 +241,9 @@ public static class FeedbackCodes
     /// <summary>specs/059: a fraction times a fraction.</summary>
     public static readonly IReadOnlyList<string> FractionProductMisconceptions = ["fprod.count", "fprod.denominators", "fprod.parts", "fprod.sum", "fprod.crossed", "fprod.generic"];
 
+    /// <summary>specs/060: a fraction divided by a fraction.</summary>
+    public static readonly IReadOnlyList<string> FractionQuotientMisconceptions = ["fquot.product", "fquot.flipped", "fquot.numerators", "fquot.kept", "fquot.generic"];
+
     /// <summary>specs/046: the whole from a part and its percent.</summary>
     public static readonly IReadOnlyList<string> PercentWholeMisconceptions = ["whole.given", "whole.one", "whole.rest", "whole.percentOf", "whole.generic"];
 

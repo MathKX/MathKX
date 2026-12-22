@@ -1621,6 +1621,37 @@
       "form": "fraction-product"
     },
     {
+      "type": "fraction-quotient",
+      "attributes": {
+        "a": {
+          "type": "integer",
+          "min": 1,
+          "max": 7,
+          "required": true
+        },
+        "b": {
+          "type": "integer",
+          "min": 2,
+          "max": 8,
+          "required": true
+        },
+        "c": {
+          "type": "integer",
+          "min": 1,
+          "max": 7,
+          "required": true
+        },
+        "d": {
+          "type": "integer",
+          "min": 2,
+          "max": 8,
+          "required": true
+        }
+      },
+      "representation": "quotient-bars",
+      "form": "fraction-quotient"
+    },
+    {
       "type": "percent-whole",
       "attributes": {
         "a": {

@@ -1541,6 +1541,34 @@
       ]
     },
     {
+      "name": "fraction-quotient",
+      "version": 1,
+      "relation": "fraction-quotient",
+      "parameters": {
+        "first": {
+          "quantity": "first",
+          "min": 2,
+          "max": 8
+        },
+        "second": {
+          "quantity": "second",
+          "min": 2,
+          "max": 8
+        },
+        "cuts": {
+          "quantity": "cuts",
+          "min": 1,
+          "max": 24
+        }
+      },
+      "produces": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ]
+    },
+    {
       "name": "percent-whole",
       "version": 1,
       "relation": "percent-whole",

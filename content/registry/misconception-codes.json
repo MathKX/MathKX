@@ -1260,6 +1260,26 @@
       "validator": "fraction-product-answer"
     },
     {
+      "code": "fquot.product",
+      "validator": "fraction-quotient-answer"
+    },
+    {
+      "code": "fquot.flipped",
+      "validator": "fraction-quotient-answer"
+    },
+    {
+      "code": "fquot.numerators",
+      "validator": "fraction-quotient-answer"
+    },
+    {
+      "code": "fquot.kept",
+      "validator": "fraction-quotient-answer"
+    },
+    {
+      "code": "fquot.generic",
+      "validator": "fraction-quotient-answer"
+    },
+    {
       "code": "whole.given",
       "validator": "percent-whole-answer"
     },

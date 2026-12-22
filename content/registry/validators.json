@@ -1118,6 +1118,21 @@
       ]
     },
     {
+      "name": "fraction-quotient-answer",
+      "version": 1,
+      "form": "fraction-quotient",
+      "artifact": {
+        "type": "fraction"
+      },
+      "emits": [
+        "fquot.product",
+        "fquot.flipped",
+        "fquot.numerators",
+        "fquot.kept",
+        "fquot.generic"
+      ]
+    },
+    {
       "name": "percent-whole-answer",
       "version": 1,
       "form": "percent-whole",

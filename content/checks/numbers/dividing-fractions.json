@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../schemas/self-check.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.dividing-fractions.check",
+  "version": 1,
+  "skill": "numbers.dividing-fractions",
+  "title": {
+    "nb": "Dele brøker",
+    "en": "Dividing fractions"
+  },
+  "scope": {
+    "nb": "Dele en brøk på en annen, som i 6/7 : 2/7 og 3/4 : 2/3",
+    "en": "Dividing one fraction by another, as in 6/7 ÷ 2/7 and 3/4 ÷ 2/3"
+  },
+  "questions": [
+    {
+      "definition": "numbers.dividing-fractions.fraction-quotient-small",
+      "version": 1,
+      "seed": "1"
+    },
+    {
+      "definition": "numbers.dividing-fractions.fraction-quotient-medium",
+      "version": 1,
+      "seed": "13"
+    },
+    {
+      "definition": "numbers.dividing-fractions.fraction-quotient-large",
+      "version": 1,
+      "seed": "4"
+    },
+    {
+      "definition": "numbers.dividing-fractions.fraction-quotient-large",
+      "version": 1,
+      "seed": "2"
+    }
+  ]
+}

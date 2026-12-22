@@ -285,6 +285,11 @@ public static class StepModels
         "explain.fractionProduct.rows",
         "explain.fractionProduct.solved",
         "explain.fractionProduct.solvedLowest",
+        "explain.fractionQuotient.show",
+        "explain.fractionQuotient.cut",
+        "explain.fractionQuotient.same",
+        "explain.fractionQuotient.solved",
+        "explain.fractionQuotient.solvedLowest",
         "explain.percentWhole.start",
         "explain.percentWhole.parts",
         "explain.percentWhole.partsOne",
@@ -371,7 +376,7 @@ public static class StepModels
     {
         // Only some representations read c alone, and only the both-sides balance reads d; another representation would
         // explain another equation (PR 65 review, specs/012).
-        if ((c is not null && d is null && !ReadThird.Contains(representation)) || (d is not null && representation is not ("balance-both-sides" or "grid-l-shape" or "common-parts" or "product-grid" or "slope-grid" or "intercept-grid" or "range-line" or "sequence-steps" or "median-line")))
+        if ((c is not null && d is null && !ReadThird.Contains(representation)) || (d is not null && representation is not ("balance-both-sides" or "grid-l-shape" or "common-parts" or "product-grid" or "quotient-bars" or "slope-grid" or "intercept-grid" or "range-line" or "sequence-steps" or "median-line")))
         {
             throw new UnsupportedStepsException(representation, kind);
         }
@@ -432,6 +437,7 @@ public static class StepModels
             ("sequence-steps", _) when form == QuestionForms.NumberSequence && c is int sc && d is int sd && NumberSequence.Supports(a, b, sc, sd) => SequenceSteps(a, b, sc, sd),
             ("median-line", _) when form == QuestionForms.Median && c is int sc && d is int sd && Median.Supports(a, b, sc, sd) => MedianLine(a, b, sc, sd),
             ("find-percent-bar", _) when form == QuestionForms.FindPercent && FindPercent.Supports(a, b) => FindPercentBar(a, b),
+            ("quotient-bars", _) when form == QuestionForms.FractionQuotient && c is int top && d is int bottom && FractionQuotient.Supports(a, b, top, bottom) => QuotientBars(a, b, top, bottom),
             ("product-grid", _) when form == QuestionForms.FractionProduct && c is int top && d is int bottom && FractionProduct.Supports(a, b, top, bottom) => ProductGrid(a, b, top, bottom),
             ("probability-balls", _) when form == QuestionForms.Probability && Probability.Supports(a, b) => ProbabilityBalls(a, b),
             ("percent-whole-bar", _) when form == QuestionForms.PercentWhole && PercentWhole.Supports(a, b) => PercentWholeBar(a, b),
@@ -1438,6 +1444,37 @@ public static class StepModels
             new(false, V(columns), new StepText("explain.fractionProduct.columns", V(("a", a), ("b", b)))),
             new(false, V([.. columns, ("rows", d), ("all", all)]), new StepText("explain.fractionProduct.rows", V(("a", a), ("b", b), ("c", c), ("d", d), ("n", all)))),
             new(true, solved, new StepText(bottom == all ? "explain.fractionProduct.solved" : "explain.fractionProduct.solvedLowest", values)),
+        ];
+    }
+
+    /// <summary>
+    /// <c>a/b : c/d</c> (specs/060 FR-003): two bars of one whole each, with <c>first</c> of <c>firstParts</c> and
+    /// <c>second</c> of <c>secondParts</c> coloured; then both in the same equal parts, each old part cut into
+    /// <c>firstCut</c> and <c>secondCut</c>; then, on the last step only, how many whole <c>times</c> the second's parts fit in
+    /// the first's, the parts left, <c>rest</c>, and the quotient <c>x</c>, with the fraction in lowest terms, <c>lowest</c>,
+    /// when it can be simplified. The app draws the bars from these and computes nothing.
+    /// </summary>
+    private static List<Raw> QuotientBars(int a, int b, int c, int d)
+    {
+        var (parts, first, second) = UnlikeFractions.Rewritten(a, b, c, d);
+        var (top, bottom) = FractionQuotient.Answer(a, b, c, d);
+        var x = bottom == 1 ? top.ToString(CultureInfo.InvariantCulture) : Fraction(top, bottom);
+        var shared = UnlikeFractions.Gcd(top, bottom);
+        (string, object)[] asked = [("a", a), ("b", b), ("c", c), ("d", d)];
+        (string, object)[] counted = [.. asked, ("n", parts), ("e", first), ("f", second)];
+        (string, object)[] cut = [("firstParts", parts), ("first", first), ("secondParts", parts), ("second", second), ("firstCut", parts / b), ("secondCut", parts / d)];
+        var solved = V([.. cut, ("times", first / second), ("rest", first % second), ("x", x)]);
+        var values = V([.. counted, ("x", x)]);
+        if (shared > 1)
+        {
+            solved["lowest"] = values["y"] = Fraction(top / shared, bottom / shared);
+        }
+
+        return
+        [
+            new(false, V(("firstParts", b), ("first", a), ("secondParts", d), ("second", c), ("firstCut", 1), ("secondCut", 1)), new StepText("explain.fractionQuotient.show", V(asked))),
+            new(false, V(cut), new StepText(b == d ? "explain.fractionQuotient.same" : "explain.fractionQuotient.cut", V(counted))),
+            new(true, solved, new StepText(shared > 1 ? "explain.fractionQuotient.solvedLowest" : "explain.fractionQuotient.solved", values)),
         ];
     }
 

@@ -777,6 +777,11 @@ public static partial class LessonDisclosure
             return ForUnlikeFractions(facts, instance.A, instance.B, top, bottom, instance.Form == QuestionForms.UnlikeFractionDifference);
         }
 
+        if (instance.Form == QuestionForms.FractionQuotient && instance.C is int over && instance.D is int under)
+        {
+            return ForFractionQuotient(facts, instance.A, instance.B, over, under);
+        }
+
         if (instance.Form == QuestionForms.FractionProduct && instance.C is int upper && instance.D is int lower)
         {
             return ForFractionProduct(facts, instance.A, instance.B, upper, lower);
@@ -1404,8 +1409,7 @@ public static partial class LessonDisclosure
 
         var answer = difference ? (long)a - b : (long)a + b;
         string[] calculations = difference ? [Written(a, '-', b, c)] : [Written(a, '+', b, c), Written(b, '+', a, c)];
-        bool Result(string part) => FractionPattern().Match(part) is { Success: true } match
-            && Number(match.Groups[1].Value) * (long)c == answer * (match.Groups[2].Success ? Number(match.Groups[2].Value) : 1);
+        bool Result(string part) => IsNumber(part, answer, c);
 
         foreach (var expression in facts.Expressions)
         {
@@ -1441,12 +1445,8 @@ public static partial class LessonDisclosure
             Text($"{a}/{b}·{c}/{d}"), Text($"{c}/{d}·{a}/{b}"),
             .. tops.SelectMany(over => bottoms.SelectMany(under => new[] { $"\\frac{{{over}}}{{{under}}}", $"({over})/({under})", $"({over})÷({under})" })),
         ];
-        bool Result(string part) => FractionPattern().Match(part) is { Success: true } match
-            && Number(match.Groups[1].Value) * (long)bottom == (long)top * (match.Groups[2].Success ? Number(match.Groups[2].Value) : 1);
-        // (2/3) · (4/5) is the same calculation (PR 142 review).
-        static string Plain(LessonExpression e) => BracketedFraction().Replace(
-            e.Normalized.Replace("\\times", "·", StringComparison.Ordinal).Replace("\\left(", "(", StringComparison.Ordinal).Replace("\\right)", ")", StringComparison.Ordinal), "$1");
-        if (facts.Expressions.Select(e => Plain(e).Split('=')).Any(parts => parts.Any(calculations.Contains) && parts.Any(Result)))
+        bool Result(string part) => IsNumber(part, top, bottom);
+        if (facts.Expressions.Select(e => PlainFractions(e).Split('=')).Any(parts => parts.Any(calculations.Contains) && parts.Any(Result)))
         {
             return new DisclosureDecision(true, DisclosureSource.Expression);
         }
@@ -1471,8 +1471,7 @@ public static partial class LessonDisclosure
         var (parts, first, second) = UnlikeFractions.Rewritten(a, b, c, d);
         var answer = difference ? (long)first - second : (long)first + second;
         string[] calculations = difference ? [Written(a, b, '-', c, d)] : [Written(a, b, '+', c, d), Written(c, d, '+', a, b)];
-        bool Result(string part) => FractionPattern().Match(part) is { Success: true } match
-            && Number(match.Groups[1].Value) * (long)parts == answer * (match.Groups[2].Success ? Number(match.Groups[2].Value) : 1);
+        bool Result(string part) => IsNumber(part, answer, parts);
 
         foreach (var expression in facts.Expressions)
         {
@@ -2042,6 +2041,68 @@ public static partial class LessonDisclosure
 
     [GeneratedRegex(@"^x\+([0-9]{1,9})=([0-9]{1,9})$", RegexOptions.CultureInvariant)]
     private static partial Regex EquationPattern();
+
+    /// <summary>
+    /// <c>a/b : c/d</c> (specs/060 FR-005), in this order only: the calculation, as <c>3/4 : 2/3</c> or one fraction over the
+    /// other; or the first times the second turned over, as <c>3/4 · 3/2</c>, also with the numbers already brought
+    /// together, as <c>\frac{3 · 3}{4 · 2}</c>; and any number equal to its result in the same equality; or its visual.
+    /// </summary>
+    private static DisclosureDecision ForFractionQuotient(LessonFacts facts, int a, int b, int c, int d)
+    {
+        static string Text(FormattableString text) => text.ToString(CultureInfo.InvariantCulture);
+
+        var (top, bottom) = FractionQuotient.Answer(a, b, c, d);
+        string[] tops = [Text($"{a}·{d}"), Text($"{d}·{a}")];
+        string[] bottoms = [Text($"{b}·{c}"), Text($"{c}·{b}")];
+        string[] calculations =
+        [
+            Text($"{a}/{b}÷{c}/{d}"), Text($"\\frac{{{a}/{b}}}{{{c}/{d}}}"), Text($"{a}/{b}·{d}/{c}"), Text($"{d}/{c}·{a}/{b}"),
+            .. tops.SelectMany(over => bottoms.SelectMany(under => new[] { $"\\frac{{{over}}}{{{under}}}", $"({over})/({under})", $"({over})÷({under})" })),
+        ];
+        if (c == 1)
+        {
+            // Turned over, a half is the whole number 2 (PR 143 review).
+            calculations = [.. calculations, Text($"{a}/{b}·{d}"), Text($"{d}·{a}/{b}"), .. tops.SelectMany(over => new[] { $"\\frac{{{over}}}{{{b}}}", $"({over})/{b}", $"({over})÷{b}" })];
+        }
+
+        // A mixed number loses the space that parts it: 1\frac{1}{8} is read as 11/8.
+        var (whole, rest, shared) = (top / bottom, top % bottom, UnlikeFractions.Gcd(top, bottom));
+        string[] mixed = whole > 0 && rest > 0 ? [Text($"{whole}{rest}/{bottom}"), Text($"{whole}{rest / shared}/{bottom / shared}")] : [];
+        bool Result(string part) => IsNumber(part, top, bottom) || mixed.Contains(part);
+        if (facts.Expressions.Select(e => PlainFractions(e).Split('=')).Any(parts => parts.Any(calculations.Contains) && parts.Any(Result)))
+        {
+            return new DisclosureDecision(true, DisclosureSource.Expression);
+        }
+
+        var shown = facts.Visuals.Any(v => v.Type == QuestionForms.FractionQuotient
+            && v.Attributes.TryGetValue("a", out var va) && v.Attributes.TryGetValue("b", out var vb)
+            && v.Attributes.TryGetValue("c", out var vc) && v.Attributes.TryGetValue("d", out var vd)
+            && (va, vb, vc, vd) == (a, b, c, d));
+        return shown ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No;
+    }
+
+    /// <summary>With one sign for each operation, and no brackets round a fraction: (2/3) · (4/5) is 2/3 · 4/5 (PR 142 review).</summary>
+    private static string PlainFractions(LessonExpression e) => BracketedFraction().Replace(
+        e.Normalized.Replace("\\times", "·", StringComparison.Ordinal).Replace("\\div", "÷", StringComparison.Ordinal).Replace("\\left(", "(", StringComparison.Ordinal).Replace("\\right)", ")", StringComparison.Ordinal), "$1");
+
+    /// <summary>
+    /// Whether the text is <c>top/bottom</c>, as a whole number, as any equal fraction, or as an exact decimal with a point
+    /// or a comma (PR 143 review). A rounded decimal is another number.
+    /// </summary>
+    private static bool IsNumber(string part, long top, long bottom)
+    {
+        if (FractionPattern().Match(part) is { Success: true } match)
+        {
+            return Number(match.Groups[1].Value) * bottom == top * (match.Groups[2].Success ? Number(match.Groups[2].Value) : 1);
+        }
+
+        return DecimalPattern().Match(part) is { Success: true } written
+            && decimal.Parse($"{written.Groups[1].Value}.{written.Groups[2].Value}", CultureInfo.InvariantCulture) * bottom == top;
+    }
+
+    /// <summary>A decimal, <c>1.125</c>, <c>1,125</c>, or as mathematics writes its comma, <c>1{,}125</c>.</summary>
+    [GeneratedRegex(@"^([0-9]{1,9})(?:[.,]|\{,\})([0-9]{1,9})$", RegexOptions.CultureInvariant)]
+    private static partial Regex DecimalPattern();
 
     /// <summary>A fraction in brackets of its own, as in <c>(2/3)·(4/5)</c>.</summary>
     [GeneratedRegex(@"\(([0-9]+/[0-9]+)\)", RegexOptions.CultureInvariant)]

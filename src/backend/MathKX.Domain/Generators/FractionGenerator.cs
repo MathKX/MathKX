@@ -81,6 +81,18 @@ public sealed class FractionGenerator : IGenerator
         where FractionProduct.Supports(a, b, c, d)
         select new Operands(a, b, c, d));
 
+    /// <summary>
+    /// <c>a/b : c/d</c>, both proper and in lowest terms (specs/060): by the first denominator and numerator, then the
+    /// second's, all ascending, keeping those whose <see cref="FractionQuotient.Cuts"/> is among the <c>cuts</c>.
+    /// </summary>
+    public static FractionGenerator Quotient() => new("fraction-quotient", ["first", "second", "cuts"], given =>
+        from b in Range(given["first"])
+        from a in Enumerable.Range(1, b - 1)
+        from d in Range(given["second"])
+        from c in Enumerable.Range(1, d - 1)
+        where FractionQuotient.Supports(a, b, c, d) && FractionQuotient.Cuts(b, d) >= given["cuts"].Min && FractionQuotient.Cuts(b, d) <= given["cuts"].Max
+        select new Operands(a, b, c, d));
+
     /// <summary><c>a/b</c> of <c>c</c>, where <c>c</c> is <c>b</c> parts of the same size (specs/017).</summary>
     public static FractionGenerator Of() => new("fraction-of", ["coloured", "parts", "each"], given =>
         from b in Range(given["parts"])
@@ -158,7 +170,7 @@ public sealed class FractionGenerator : IGenerator
                 throw new ArgumentException($"{definition.Key} must give {name} bounds.", nameof(definition));
             }
 
-            if (name is not ("coloured" or "firstTop" or "secondTop") && bounds.Min < 2)
+            if (name is not ("coloured" or "firstTop" or "secondTop" or "cuts") && bounds.Min < 2)
             {
                 throw new ArgumentException($"{definition.Key}: {name} starts at {bounds.Min}, but it must be at least 2.", nameof(definition));
             }
