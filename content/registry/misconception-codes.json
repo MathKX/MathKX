@@ -1116,6 +1116,26 @@
       "validator": "slope-answer"
     },
     {
+      "code": "intercept.point",
+      "validator": "intercept-answer"
+    },
+    {
+      "code": "intercept.slope",
+      "validator": "intercept-answer"
+    },
+    {
+      "code": "intercept.direction",
+      "validator": "intercept-answer"
+    },
+    {
+      "code": "intercept.onestep",
+      "validator": "intercept-answer"
+    },
+    {
+      "code": "intercept.generic",
+      "validator": "intercept-answer"
+    },
+    {
       "code": "range.largest",
       "validator": "range-answer"
     },

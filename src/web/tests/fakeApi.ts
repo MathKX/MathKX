@@ -34,6 +34,7 @@ import { discountAnswer, discountInstance, discountSteps, isDiscountForm, judgeD
 import { isMarkupForm, judgeMarkup, markupAnswer, markupInstance, markupSteps } from "./markupFake";
 import { isDistanceForm, judgeDistance, distanceAnswer, distanceInstance, distanceSteps } from "./distanceFake";
 import { isSlopeForm, judgeSlope, slopeAnswer, slopeInstance, slopeSteps } from "./slopeFake";
+import { isInterceptForm, judgeIntercept, interceptAnswer, interceptInstance, interceptSteps } from "./interceptFake";
 import { isDataRangeForm, judgeDataRange, rangeAnswer, rangeInstance, rangeSteps } from "./rangeFake";
 import { findPercentAnswer, findPercentInstance, findPercentSteps, isFindPercentForm, judgeFindPercent } from "./findPercentFake";
 import { isPercentWholeForm, judgePercentWhole, percentWholeAnswer, percentWholeInstance, percentWholeSteps } from "./percentWholeFake";
@@ -388,6 +389,8 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
     if (distance) return distance;
     const slope = slopeInstance(identity); // specs/053
     if (slope) return slope;
+    const intercept = interceptInstance(identity); // specs/055
+    if (intercept) return intercept;
     const range = rangeInstance(identity); // specs/054
     if (range) return range;
     const findPercent = findPercentInstance(identity); // specs/045
@@ -471,6 +474,7 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
     if (isMarkupForm(instance.form)) return markupSteps(a, b, kind);
     if (isDistanceForm(instance.form)) return distanceSteps(a, b, kind);
     if (isSlopeForm(instance.form)) return slopeSteps(a, b, instance.c ?? 0, instance.d ?? 0, kind);
+    if (isInterceptForm(instance.form)) return interceptSteps(a, b, instance.c ?? 0, instance.d ?? 0, kind);
     if (isDataRangeForm(instance.form)) return rangeSteps(a, b, instance.c ?? 0, instance.d ?? 0, kind);
     if (isFindPercentForm(instance.form)) return findPercentSteps(a, b, kind);
     if (isPercentWholeForm(instance.form)) return percentWholeSteps(a, b, kind);
@@ -598,6 +602,7 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
     if (isMarkupForm(asked.form) && trimmed) return judgeMarkup(asked, originalText, submissionId);
     if (isDistanceForm(asked.form) && trimmed) return judgeDistance(asked, originalText, submissionId);
     if (isSlopeForm(asked.form) && trimmed) return judgeSlope(asked, originalText, submissionId);
+    if (isInterceptForm(asked.form) && trimmed) return judgeIntercept(asked, originalText, submissionId);
     if (isDataRangeForm(asked.form) && trimmed) return judgeDataRange(asked, originalText, submissionId);
     if (isFindPercentForm(asked.form) && trimmed) return judgeFindPercent(asked, originalText, submissionId);
     if (isPercentWholeForm(asked.form) && trimmed) return judgePercentWhole(asked, originalText, submissionId);
@@ -916,6 +921,7 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
       if (isMarkupForm(type)) return { type, a, b, steps: markupSteps(a, b, "explanation") };
       if (isDistanceForm(type)) return { type, a, b, steps: distanceSteps(a, b, "explanation") };
       if (isSlopeForm(type)) return { type, a, b, c: c ?? 0, d: d ?? 0, steps: slopeSteps(a, b, c ?? 0, d ?? 0, "explanation") };
+      if (isInterceptForm(type)) return { type, a, b, c: c ?? 0, d: d ?? 0, steps: interceptSteps(a, b, c ?? 0, d ?? 0, "explanation") };
       if (isDataRangeForm(type)) return { type, a, b, c: c ?? 0, d: d ?? 0, steps: rangeSteps(a, b, c ?? 0, d ?? 0, "explanation") };
       if (isFindPercentForm(type)) return { type, a, b, steps: findPercentSteps(a, b, "explanation") };
       if (isPercentWholeForm(type)) return { type, a, b, steps: percentWholeSteps(a, b, "explanation") };
@@ -1048,7 +1054,7 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
       const instance = instanceOf(identity);
       const { a, b, c = 0, d = 0 } = instance;
       const form = instance.form ?? "addition";
-      const value = isPercentForm(form) ? percentAnswer(instance) : isShapeForm(form) ? shapeAnswer(instance) : isPowerForm(form) ? powerAnswer(instance) : isMultiplicationForm(form) ? multiplicationAnswer(instance) : isSignedForm(form) ? signedAnswer(instance) : isEquationForm(form) ? equationAnswer(instance) : isCommonForm(form) ? commonAnswer(instance) : isRoundForm(form) ? roundingAnswer(instance) : isPlaceForm(form) ? placeAnswer(instance) : isLengthForm(form) ? lengthAnswer(instance) : isVolumeForm(form) ? volumeAnswer(instance) : isMassForm(form) ? massAnswer(instance) : isAngleForm(form) ? angleAnswer(instance) : isMeanForm(form) ? meanAnswer(instance) : isCuboidForm(form) ? cuboidAnswer(instance) : isSurfaceForm(form) ? surfaceAnswer(instance) : isTriangleAreaForm(form) ? triangleAreaAnswer(instance) : isParallelogramAreaForm(form) ? parallelogramAreaAnswer(instance) : isTrapezoidAreaForm(form) ? trapezoidAreaAnswer(instance) : isSubstitutionForm(form) ? substitutionAnswer(instance) : isRateForm(form) ? rateAnswer(instance) : isRatioForm(form) ? ratioAnswer(instance) : isDiscountForm(form) ? discountAnswer(instance) : isMarkupForm(form) ? markupAnswer(instance) : isDistanceForm(form) ? distanceAnswer(instance) : isSlopeForm(form) ? slopeAnswer(instance) : isDataRangeForm(form) ? rangeAnswer(instance) : isFindPercentForm(form) ? findPercentAnswer(instance) : isPercentWholeForm(form) ? percentWholeAnswer(instance) : isCutPercentForm(form) ? cutPercentAnswer(instance) : isRisePercentForm(form) ? risePercentAnswer(instance) : isPerimeterSideForm(form) ? perimeterSideAnswer(instance) : isAreaSideForm(form) ? areaSideAnswer(instance) : isBoxHeightForm(form) ? boxHeightAnswer(instance) : isMeanMissingForm(form) ? meanMissingAnswer(instance) : isTimeForm(form) ? timeAnswer(instance) : isOrderForm(form) ? orderAnswer(instance) : operationOf(instance) ? integerAnswer(instance) : form === "both-sides" ? (b - c) / (a - d) : form === "two-step" ? (b - c) / a : form === "unknown-factor" ? b / a : form === "unknown-addend" || form === "missing-part" ? b - a : a + b;
+      const value = isPercentForm(form) ? percentAnswer(instance) : isShapeForm(form) ? shapeAnswer(instance) : isPowerForm(form) ? powerAnswer(instance) : isMultiplicationForm(form) ? multiplicationAnswer(instance) : isSignedForm(form) ? signedAnswer(instance) : isEquationForm(form) ? equationAnswer(instance) : isCommonForm(form) ? commonAnswer(instance) : isRoundForm(form) ? roundingAnswer(instance) : isPlaceForm(form) ? placeAnswer(instance) : isLengthForm(form) ? lengthAnswer(instance) : isVolumeForm(form) ? volumeAnswer(instance) : isMassForm(form) ? massAnswer(instance) : isAngleForm(form) ? angleAnswer(instance) : isMeanForm(form) ? meanAnswer(instance) : isCuboidForm(form) ? cuboidAnswer(instance) : isSurfaceForm(form) ? surfaceAnswer(instance) : isTriangleAreaForm(form) ? triangleAreaAnswer(instance) : isParallelogramAreaForm(form) ? parallelogramAreaAnswer(instance) : isTrapezoidAreaForm(form) ? trapezoidAreaAnswer(instance) : isSubstitutionForm(form) ? substitutionAnswer(instance) : isRateForm(form) ? rateAnswer(instance) : isRatioForm(form) ? ratioAnswer(instance) : isDiscountForm(form) ? discountAnswer(instance) : isMarkupForm(form) ? markupAnswer(instance) : isDistanceForm(form) ? distanceAnswer(instance) : isSlopeForm(form) ? slopeAnswer(instance) : isInterceptForm(form) ? interceptAnswer(instance) : isDataRangeForm(form) ? rangeAnswer(instance) : isFindPercentForm(form) ? findPercentAnswer(instance) : isPercentWholeForm(form) ? percentWholeAnswer(instance) : isCutPercentForm(form) ? cutPercentAnswer(instance) : isRisePercentForm(form) ? risePercentAnswer(instance) : isPerimeterSideForm(form) ? perimeterSideAnswer(instance) : isAreaSideForm(form) ? areaSideAnswer(instance) : isBoxHeightForm(form) ? boxHeightAnswer(instance) : isMeanMissingForm(form) ? meanMissingAnswer(instance) : isTimeForm(form) ? timeAnswer(instance) : isOrderForm(form) ? orderAnswer(instance) : operationOf(instance) ? integerAnswer(instance) : form === "both-sides" ? (b - c) / (a - d) : form === "two-step" ? (b - c) / a : form === "unknown-factor" ? b / a : form === "unknown-addend" || form === "missing-part" ? b - a : a + b;
       const answer: AnswerDto = { identity, a, b, form, answer: isUnlikeForm(form) ? unlikeAnswer(form, [a, b, c, d]) : isFraction(instance) ? fractionAnswer(instance) : { kind: "integer", value } };
       if (instance.c !== undefined) answer.c = instance.c;
       if (instance.d !== undefined) answer.d = instance.d;

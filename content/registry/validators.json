@@ -1002,6 +1002,23 @@
       ]
     },
     {
+      "name": "intercept-answer",
+      "version": 1,
+      "form": "intercept",
+      "artifact": {
+        "type": "integer",
+        "min": -1000000,
+        "max": 1000000
+      },
+      "emits": [
+        "intercept.point",
+        "intercept.slope",
+        "intercept.direction",
+        "intercept.onestep",
+        "intercept.generic"
+      ]
+    },
+    {
       "name": "range-answer",
       "version": 1,
       "form": "range",

@@ -469,6 +469,21 @@
   .mkx-slope__name, .mkx-slope__step-label { font-size: 15px; font-weight: 700; fill: var(--ds-color-neutral-text-default, #222); paint-order: stroke; stroke: var(--ds-color-neutral-background-default, #fff); stroke-width: 4px; stroke-linejoin: round; }
   /* The steps are larger than the names, which the question also gives. */
   .mkx-slope__step-label { font-size: 17px; fill: var(--ds-color-ochre-text-default, #6b3a00); }
+  /* specs/055: the road for the intercept from a speed and a time, one equal part for each hour, the hours marked under it. */
+  .mkx-intercept { max-width: 20rem; }
+  .mkx-intercept__grid { stroke: var(--ds-color-neutral-border-subtle, #d5d9e0); stroke-width: 1; }
+  .mkx-intercept__axis { fill: none; stroke: var(--ds-color-neutral-text-default, #222); stroke-width: 1.5; }
+  .mkx-intercept__axis-name { font-size: 18px; font-style: italic; fill: var(--ds-color-neutral-text-default, #222); }
+  .mkx-intercept__line { stroke: var(--ds-color-accent-text-default, #1a4f8f); stroke-width: 2.5; }
+  .mkx-intercept__point { fill: var(--ds-color-accent-text-default, #1a4f8f); }
+  .mkx-intercept__steps { fill: none; stroke: var(--ds-color-ochre-border-strong, #8a4b00); stroke-width: 2.5; stroke-dasharray: 6 4; }
+  /* A halo in the background's colour keeps a name or a step readable where the line or the grid runs under it. */
+  .mkx-intercept__name, .mkx-intercept__step-label { font-size: 15px; font-weight: 700; fill: var(--ds-color-neutral-text-default, #222); paint-order: stroke; stroke: var(--ds-color-neutral-background-default, #fff); stroke-width: 4px; stroke-linejoin: round; }
+  /* The steps are larger than the names, which the question also gives. */
+  .mkx-intercept__step-label { font-size: 17px; fill: var(--ds-color-ochre-text-default, #6b3a00); }
+  .mkx-intercept__back { stroke: var(--ds-color-ochre-border-strong, #8a4b00); stroke-width: 5; stroke-linecap: round; stroke-dasharray: 2 7; }
+  .mkx-intercept__crossing { fill: var(--ds-color-ochre-border-strong, #8a4b00); stroke: var(--ds-color-neutral-background-default, #fff); stroke-width: 2; }
+  .mkx-intercept__value { font-size: 19px; font-weight: 700; fill: var(--ds-color-ochre-text-default, #6b3a00); }
   /* specs/054: the number line, the four numbers named above it, the ends marked, and the range below. */
   .mkx-range { max-width: 22rem; }
   .mkx-range__axis, .mkx-range__tick { stroke: var(--ds-color-neutral-text-default, #222); stroke-width: 1.5; }
@@ -527,6 +542,9 @@
     .mkx-distance__hour { font-size: 18px; }
     .mkx-slope__name { font-size: 17px; }
     .mkx-slope__step-label { font-size: 19px; }
+    .mkx-intercept__name { font-size: 17px; }
+    .mkx-intercept__step-label { font-size: 19px; }
+    .mkx-intercept__value { font-size: 21px; }
     .mkx-range__value { font-size: 22px; }
     .mkx-range__span { font-size: 24px; }
   }
@@ -562,6 +580,11 @@
     .mkx-slope__axis, .mkx-slope__line, .mkx-slope__steps { stroke: CanvasText; }
     .mkx-slope__point { fill: CanvasText; }
     .mkx-slope__axis-name, .mkx-slope__name, .mkx-slope__step-label { fill: CanvasText; stroke: Canvas; }
+    .mkx-intercept__grid { stroke: GrayText; }
+    .mkx-intercept__axis, .mkx-intercept__line, .mkx-intercept__steps, .mkx-intercept__back { stroke: CanvasText; }
+    .mkx-intercept__point, .mkx-intercept__crossing { fill: CanvasText; }
+    .mkx-intercept__axis-name, .mkx-intercept__name, .mkx-intercept__step-label { fill: CanvasText; stroke: Canvas; }
+    .mkx-intercept__value { fill: CanvasText; }
     .mkx-range__axis, .mkx-range__tick, .mkx-range__drop, .mkx-range__bracket { stroke: CanvasText; }
     .mkx-range__point, .mkx-range__point--end { fill: CanvasText; }
     .mkx-range__value, .mkx-range__zero, .mkx-range__span { fill: CanvasText; stroke: Canvas; }

@@ -193,6 +193,9 @@ public static class QuestionForms
     /// <summary>A line goes through (<c>a</c>, <c>b</c>) and (<c>c</c>, <c>d</c>); what is its slope (specs/053)? The answer is <c>(d − b) / (c − a)</c>.</summary>
     public const string Slope = "slope";
 
+    /// <summary>A line goes through (<c>a</c>, <c>b</c>) and (<c>c</c>, <c>d</c>); where does it cross the y axis (specs/055)? The answer is <c>b − a · (d − b) / (c − a)</c>.</summary>
+    public const string Intercept = "intercept";
+
     /// <summary>What is the range of <c>a</c>, <c>b</c>, <c>c</c>, and <c>d</c> (specs/054)? The answer is the largest less the smallest.</summary>
     public const string DataRange = "range";
 
@@ -235,11 +238,11 @@ public static class QuestionForms
     /// review).
     /// </summary>
     public static int? ThirdNumber(string form, IReadOnlyDictionary<string, int> prompt) =>
-        form is TwoStep or SignedEquation or PlusTimes or MinusTimes or BracketsTimes or BothSides or EqualFraction or FractionSum or FractionDifference or FractionOf or LArea or LPerimeter or UnlikeFractionSum or UnlikeFractionDifference or PlaceValue or LengthUnit or TimeUnit or VolumeUnit or MassUnit or MissingAngle or Mean or CuboidVolume or CuboidSurface or UnitRate or RatioShare or BoxHeight or MeanMissing or TrapezoidArea or Substitution or Slope or DataRange && prompt.TryGetValue("c", out var c) ? c : null;
+        form is TwoStep or SignedEquation or PlusTimes or MinusTimes or BracketsTimes or BothSides or EqualFraction or FractionSum or FractionDifference or FractionOf or LArea or LPerimeter or UnlikeFractionSum or UnlikeFractionDifference or PlaceValue or LengthUnit or TimeUnit or VolumeUnit or MassUnit or MissingAngle or Mean or CuboidVolume or CuboidSurface or UnitRate or RatioShare or BoxHeight or MeanMissing or TrapezoidArea or Substitution or Slope or Intercept or DataRange && prompt.TryGetValue("c", out var c) ? c : null;
 
-    /// <summary>The fourth number of a fixed prompt: <c>d</c> for a both-sides equation (specs/012 FR-001), an L-shape (specs/018), fractions with different denominators (specs/022), the second point of a line (specs/053), and the last two numbers of a range (specs/054) only, as for <see cref="ThirdNumber"/>.</summary>
+    /// <summary>The fourth number of a fixed prompt: <c>d</c> for a both-sides equation (specs/012 FR-001), an L-shape (specs/018), fractions with different denominators (specs/022), the second point of a line (specs/053, specs/055), and the last two numbers of a range (specs/054) only, as for <see cref="ThirdNumber"/>.</summary>
     public static int? FourthNumber(string form, IReadOnlyDictionary<string, int> prompt) =>
-        form is BothSides or LArea or LPerimeter or UnlikeFractionSum or UnlikeFractionDifference or Slope or DataRange && prompt.TryGetValue("d", out var d) ? d : null;
+        form is BothSides or LArea or LPerimeter or UnlikeFractionSum or UnlikeFractionDifference or Slope or Intercept or DataRange && prompt.TryGetValue("d", out var d) ? d : null;
 }
 
 /// <summary>A registered, versioned answer validator. The implementation must match its registry entry.</summary>
@@ -334,6 +337,7 @@ public sealed class ValidatorRegistry
         registry.Register(SignedAnswerValidator.Markup());
         registry.Register(SignedAnswerValidator.Distance());
         registry.Register(SignedAnswerValidator.Slope());
+        registry.Register(SignedAnswerValidator.Intercept());
         registry.Register(SignedAnswerValidator.DataRange());
         registry.Register(SignedAnswerValidator.FindPercent());
         registry.Register(SignedAnswerValidator.PercentWhole());

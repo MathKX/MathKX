@@ -257,6 +257,10 @@ public static class StepModels
         "explain.slope.up",
         "explain.slope.down",
         "explain.slope.solved",
+        "explain.intercept.start",
+        "explain.intercept.up",
+        "explain.intercept.down",
+        "explain.intercept.solved",
         "explain.range.start",
         "explain.range.ends",
         "explain.range.solved",
@@ -351,7 +355,7 @@ public static class StepModels
     {
         // Only some representations read c alone, and only the both-sides balance reads d; another representation would
         // explain another equation (PR 65 review, specs/012).
-        if ((c is not null && d is null && !ReadThird.Contains(representation)) || (d is not null && representation is not ("balance-both-sides" or "grid-l-shape" or "common-parts" or "slope-grid" or "range-line")))
+        if ((c is not null && d is null && !ReadThird.Contains(representation)) || (d is not null && representation is not ("balance-both-sides" or "grid-l-shape" or "common-parts" or "slope-grid" or "intercept-grid" or "range-line")))
         {
             throw new UnsupportedStepsException(representation, kind);
         }
@@ -407,6 +411,7 @@ public static class StepModels
             ("markup-bar", _) when form == QuestionForms.Markup && Markup.Supports(a, b) => MarkupBar(a, b),
             ("distance-bar", _) when form == QuestionForms.Distance && Distance.Supports(a, b) => DistanceBar(a, b),
             ("slope-grid", _) when form == QuestionForms.Slope && c is int sc && d is int sd && Slope.Supports(a, b, sc, sd) => SlopeGrid(a, b, sc, sd),
+            ("intercept-grid", _) when form == QuestionForms.Intercept && c is int sc && d is int sd && Intercept.Supports(a, b, sc, sd) => InterceptGrid(a, b, sc, sd),
             ("range-line", _) when form == QuestionForms.DataRange && c is int sc && d is int sd && DataRange.Supports(a, b, sc, sd) => RangeLine(a, b, sc, sd),
             ("find-percent-bar", _) when form == QuestionForms.FindPercent && FindPercent.Supports(a, b) => FindPercentBar(a, b),
             ("percent-whole-bar", _) when form == QuestionForms.PercentWhole && PercentWhole.Supports(a, b) => PercentWholeBar(a, b),
@@ -798,6 +803,27 @@ public static class StepModels
             new(false, V(points), new StepText("explain.slope.start", V(points))),
             new(false, V([.. points, ("run", run), ("rise", rise)]), steps),
             new(true, V([.. points, ("run", run), ("rise", rise), ("x", x)]), new StepText("explain.slope.solved", V(("run", run), ("rise", rise), ("x", x)))),
+        ];
+    }
+
+    /// <summary>
+    /// Where a line through two points crosses the y axis (specs/055 FR-003): the two points on a grid, joined by the
+    /// line; then the steps from the first point to the second, <c>run</c> to the right and <c>rise</c> up, or down when
+    /// it is below 0, and the slope, <c>m</c>; then, on the last step only, the line drawn back to the y axis and the
+    /// intercept, <c>x</c>. The app draws the grid from these and computes nothing.
+    /// </summary>
+    private static List<Raw> InterceptGrid(int a, int b, int c, int d)
+    {
+        var (run, rise, m, x) = (Intercept.Run(a, c), Intercept.Rise(b, d), Intercept.Slope(a, b, c, d), Intercept.Answer(a, b, c, d));
+        var points = new[] { ("a", (object)a), ("b", b), ("c", c), ("d", d) };
+        var steps = rise > 0
+            ? new StepText("explain.intercept.up", V(("run", run), ("rise", rise), ("m", m)))
+            : new StepText("explain.intercept.down", V(("run", run), ("fall", -rise), ("m", m)));
+        return
+        [
+            new(false, V(points), new StepText("explain.intercept.start", V(points))),
+            new(false, V([.. points, ("run", run), ("rise", rise), ("m", m)]), steps),
+            new(true, V([.. points, ("run", run), ("rise", rise), ("m", m), ("x", x)]), new StepText("explain.intercept.solved", V(("a", a), ("b", b), ("m", m), ("x", x)))),
         ];
     }
 

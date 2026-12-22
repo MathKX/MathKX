@@ -1,0 +1,49 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "functions.intercept.intercept-medium",
+  "version": 1,
+  "skill": "functions.intercept",
+  "source": "generated",
+  "validator": {
+    "name": "intercept-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "intercept",
+    "version": 1,
+    "parameters": {
+      "x": {
+        "min": 1,
+        "max": 10
+      },
+      "run": {
+        "min": 2,
+        "max": 5
+      },
+      "slope": {
+        "min": -1,
+        "max": -1
+      },
+      "intercept": {
+        "min": 1,
+        "max": 10
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "intercept-grid"
+    ],
+    "explanation": [
+      "intercept-grid"
+    ]
+  },
+  "misconceptionCodes": [
+    "intercept.point",
+    "intercept.slope",
+    "intercept.direction",
+    "intercept.onestep",
+    "intercept.generic"
+  ]
+}

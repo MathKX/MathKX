@@ -390,6 +390,37 @@ public static partial class LessonDisclosure
                 : DisclosureDecision.No;
         }
 
+        if (instance.Form == QuestionForms.Intercept && instance.C is int interceptC && instance.D is int interceptD && Intercept.Supports(instance.A, instance.B, interceptC, interceptD))
+        {
+            // specs/055 FR-005: a visual of the same two points, in the same order; or the way back to the y axis written
+            // with its result, from either point, as 7 - 2 · 3 = 1, 7 - 3 · 2 = 1, or 7 - 6 = 1, and, for a falling line,
+            // 1 - 2 · (-3) = 7, 1 + 2 · 3 = 7, or 1 + 6 = 7; with \times as well as · (Codex review).
+            var (pa, pb) = (instance.A, instance.B);
+            var shown = facts.Visuals.Any(v => v.Type == QuestionForms.Intercept
+                && v.Attributes.TryGetValue("a", out var va) && va == pa && v.Attributes.TryGetValue("b", out var vb) && vb == pb
+                && v.Attributes.TryGetValue("c", out var vc) && vc == interceptC && v.Attributes.TryGetValue("d", out var vd) && vd == interceptD);
+            if (shown)
+            {
+                return new DisclosureDecision(true, DisclosureSource.Visual);
+            }
+
+            var m = Intercept.Slope(pa, pb, interceptC, interceptD);
+            var ways = new List<string>();
+            foreach (var (px, py) in new[] { (pa, pb), (interceptC, interceptD) })
+            {
+                ways.AddRange([Text($"{py}-{px}·{(m < 0 ? $"({m})" : $"{m}")}"), Text($"{py}-{(m < 0 ? $"({m})" : $"{m}")}·{px}"), Text($"{py}-{(m * px < 0 ? $"({m * px})" : $"{m * px}")}")]);
+                if (m < 0)
+                {
+                    ways.AddRange([Text($"{py}+{px}·{-m}"), Text($"{py}+{-m}·{px}"), Text($"{py}+{-m * px}")]);
+                }
+            }
+
+            ways.AddRange([.. ways.Where(w => w.Contains('·', StringComparison.Ordinal)).Select(w => w.Replace("·", "\\times", StringComparison.Ordinal))]);
+            return Written(facts, [.. ways], Intercept.Answer(pa, pb, interceptC, interceptD))
+                ? new DisclosureDecision(true, DisclosureSource.Expression)
+                : DisclosureDecision.No;
+        }
+
         if (instance.Form == QuestionForms.DataRange && instance.C is int rangeC && instance.D is int rangeD && DataRange.Supports(instance.A, instance.B, rangeC, rangeD))
         {
             // specs/054 FR-005: a visual of the same four numbers, in the same order; or the largest less the smallest written

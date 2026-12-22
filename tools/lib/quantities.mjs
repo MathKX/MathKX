@@ -1512,6 +1512,47 @@ RELATIONS["slope"] = {
 };
 
 /**
+ * specs/055: the intercept of the line through (a, b) and (c, d), where it crosses the y axis. Every coordinate from 0
+ * to 10, the first point at least 1 right of the y axis and the second 2 to 5 to the right of it, a whole slope from -5
+ * to 5, not 0, and a whole intercept from 1 to 10, so the help's grid holds both points and the crossing; and the
+ * intercept is none of the coordinates, the run, the rise, or the slope, so no step before the last names the answer.
+ */
+const INTERCEPT = { coordinate: 10, run: [2, 5], slope: 5 };
+const interceptSupports = (a, b, c, d) => {
+  if (![a, b, c, d].every((n) => Number.isInteger(n) && n >= 0 && n <= INTERCEPT.coordinate) || a < 1) return false;
+  const [run, rise] = [c - a, d - b];
+  if (run < INTERCEPT.run[0] || run > INTERCEPT.run[1] || rise % run !== 0) return false;
+  const m = rise / run;
+  if (m === 0 || Math.abs(m) > INTERCEPT.slope) return false;
+  const n = b - m * a;
+  return n >= 1 && n <= INTERCEPT.coordinate && ![a, b, c, d, run, rise, m].includes(n);
+};
+RELATIONS["intercept"] = {
+  derive({ a, b, c, d }) {
+    const m = (d - b) / (c - a);
+    return { x: [a, a], run: [c - a, c - a], slope: [m, m], intercept: [b - m * a, b - m * a] };
+  },
+  feasible({ x = [1, INTERCEPT.coordinate], run = INTERCEPT.run, slope = [-INTERCEPT.slope, INTERCEPT.slope], intercept = [1, INTERCEPT.coordinate] }) {
+    for (let a = Math.max(x[0], 1); a <= Math.min(x[1], INTERCEPT.coordinate); a++)
+      for (let r = Math.max(run[0], INTERCEPT.run[0]); r <= Math.min(run[1], INTERCEPT.run[1]); r++)
+        for (let m = Math.max(slope[0], -INTERCEPT.slope); m <= Math.min(slope[1], INTERCEPT.slope); m++)
+          for (let n = Math.max(intercept[0], 1); n <= Math.min(intercept[1], INTERCEPT.coordinate); n++)
+            if (interceptSupports(a, n + m * a, a + r, n + m * (a + r))) return true;
+    return false;
+  },
+  infeasible(box) {
+    return `no ${signedBounds(box, ["x", "run", "slope", "intercept"])} give two points on the grid from 0 to 10, the first right of the y axis and the second 2 to 5 to the right of it, with a whole slope from -5 to 5, not 0, and a whole intercept from 1 to 10 unlike the coordinates, the run, the rise, and the slope`;
+  },
+  // A visual and a fixed question both give the two points.
+  unsolvable({ a, b, c, d }) {
+    const missing = integers("a question on where a line crosses the y axis", { a, b, c, d });
+    if (missing) return missing;
+    if (interceptSupports(a, b, c, d)) return undefined;
+    return `a question on where a line crosses the y axis needs points (a, b) and (c, d) on the grid from 0 to 10, with a at least 1 and c 2 to 5 more than a, a whole slope from -5 to 5, not 0, and a whole intercept from 1 to 10, unlike a, b, c, d, c - a, d - b, and the slope, but the points are (${a}, ${b}) and (${c}, ${d})`;
+  },
+};
+
+/**
  * specs/054: the range of four different whole numbers a, b, c, and d, each from -20 to 100, the largest less the
  * smallest, which is none of the four, so the help's number line never names it before its last step. The generator's
  * numbers are multiples of its step; a question two steps both give counts once, as for the mean.
@@ -1766,6 +1807,7 @@ export const FORM_LIMITS = {
   markup: { price: [10, MARKUP.price], percent: [10, 100] },
   distance: { speed: [DISTANCE.minSpeed, DISTANCE.speed], hours: [2, DISTANCE.hours] },
   slope: { x: [0, SLOPE.coordinate], y: [0, SLOPE.coordinate], run: SLOPE.run, slope: [-SLOPE.slope, SLOPE.slope] },
+  intercept: { x: [1, INTERCEPT.coordinate], run: INTERCEPT.run, slope: [-INTERCEPT.slope, INTERCEPT.slope], intercept: [1, INTERCEPT.coordinate] },
   range: { step: [1, RANGE.step], first: [RANGE.min, RANGE.max], second: [RANGE.min, RANGE.max], third: [RANGE.min, RANGE.max], fourth: [RANGE.min, RANGE.max] },
   "find-percent": { whole: [3, FIND_PERCENT.whole], part: [2, FIND_PERCENT.whole - 1] },
   "percent-whole": { percent: [1, 99], part: [2, PERCENT_WHOLE.whole] },
@@ -1844,6 +1886,7 @@ export const FORM_RELATIONS = {
   markup: "markup",
   distance: "distance",
   slope: "slope",
+  intercept: "intercept",
   range: "range",
   "find-percent": "find-percent",
   "percent-whole": "percent-whole",

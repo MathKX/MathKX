@@ -2755,6 +2755,43 @@ test("rejects questions on the slope of a line through two points that are not s
   }
 });
 
+async function addIntercept(f, file, mutate = (d) => d) {
+  const skill = "functions.intercept";
+  await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Linjer.", en: "Lines." } }] });
+  await f.definition(file, mutate(await json(`content/exercises/functions/${file}.json`)));
+}
+
+test("accepts each family of where a line crosses the y axis, generated and fixed", async (t) => {
+  const cases = [
+    ["intercept-small", (d) => d],
+    ["intercept-medium", (d) => d],
+    ["intercept-large", (d) => d],
+    ["intercept-small", fixedAs({ a: 2, b: 6, c: 5, d: 9 }, 4)],
+    ["intercept-large", fixedAs({ a: 1, b: 7, c: 3, d: 3 }, 9)],
+  ];
+  for (const [file, mutate] of cases) {
+    const f = await fixture(t);
+    await addIntercept(f, file, mutate);
+    expectPass(f.run());
+  }
+});
+
+test("rejects questions on where a line crosses the y axis that are not such questions", async (t) => {
+  const cases = [
+    ["intercept-small", fixedAs({ a: 2, b: 6, c: 5, d: 8 }, 4), /a question on where a line crosses the y axis needs .* but the points are \(2, 6\) and \(5, 8\)/], // not a whole slope
+    ["intercept-small", fixedAs({ a: 0, b: 3, c: 2, d: 5 }, 3), /but the points are \(0, 3\) and \(2, 5\)/], // the first point on the y axis
+    ["intercept-small", fixedAs({ a: 1, b: 3, c: 3, d: 5 }, 2), /but the points are \(1, 3\) and \(3, 5\)/], // the intercept is the run
+    ["intercept-small", fixedAs({ a: 2, b: 2, c: 4, d: 6 }, -2), /but the points are \(2, 2\) and \(4, 6\)/], // below the grid
+    ["intercept-small", fixedAs({ a: 1, b: 9, c: 3, d: 5 }, 11), /but the points are \(1, 9\) and \(3, 5\)/], // above it
+    ["intercept-small", withParameters({ x: { min: 1, max: 10 }, run: { min: 2, max: 5 }, slope: { min: 3, max: 5 }, intercept: { min: 1, max: 10 } }), /no .* give two points on the grid/],
+  ];
+  for (const [file, mutate, pattern] of cases) {
+    const f = await fixture(t);
+    await addIntercept(f, file, mutate);
+    expectFailure(f.run(), pattern);
+  }
+});
+
 async function addDataRange(f, file, mutate = (d) => d) {
   const skill = "statistics.range";
   await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Større tall.", en: "Larger numbers." } }] });

@@ -111,6 +111,8 @@ public sealed record Instance(
         QuestionForms.Distance => string.Create(CultureInfo.InvariantCulture, $"distance({A}, {B})"),
         // specs/053: the slope of the line through (A, B) and (C, D).
         QuestionForms.Slope => string.Create(CultureInfo.InvariantCulture, $"slope({A}, {B}, {C}, {D})"),
+        // specs/055: the intercept of the line through (A, B) and (C, D).
+        QuestionForms.Intercept => string.Create(CultureInfo.InvariantCulture, $"intercept({A}, {B}, {C}, {D})"),
         // specs/054: the range of A, B, C, and D.
         QuestionForms.DataRange => string.Create(CultureInfo.InvariantCulture, $"range({A}, {B}, {C}, {D})"),
         // specs/045: of B pupils, A cycle; what percentage?

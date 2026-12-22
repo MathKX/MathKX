@@ -1,0 +1,39 @@
+{
+  "$schema": "../../../schemas/lesson.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "intercept",
+  "version": 1,
+  "status": "draft",
+  "skills": [
+    "functions.intercept"
+  ],
+  "prerequisites": [
+    "functions.slope"
+  ],
+  "relatedLessons": [
+    "slope",
+    "multiplying-negative-numbers",
+    "substitution"
+  ],
+  "practice": [
+    {
+      "definition": "functions.intercept.intercept-small",
+      "version": 1
+    },
+    {
+      "definition": "functions.intercept.intercept-medium",
+      "version": 1
+    },
+    {
+      "definition": "functions.intercept.intercept-large",
+      "version": 1
+    }
+  ],
+  "visuals": [
+    "intercept"
+  ],
+  "translations": {
+    "nb": "nb.md",
+    "en": "en.md"
+  }
+}

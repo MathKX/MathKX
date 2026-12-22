@@ -1,0 +1,38 @@
+{
+  "$schema": "../../schemas/skill.schema.json",
+  "schemaVersion": "0.1",
+  "id": "functions.intercept",
+  "name": {
+    "nb": "Konstantledd",
+    "en": "The y-intercept"
+  },
+  "prerequisites": [
+    "functions.slope"
+  ],
+  "ladder": [
+    {
+      "definition": "functions.intercept.intercept-small",
+      "version": 1,
+      "description": {
+        "nb": "Linjer som stiger, ett opp for hvert steg bortover.",
+        "en": "Rising lines, one up for each step across."
+      }
+    },
+    {
+      "definition": "functions.intercept.intercept-medium",
+      "version": 1,
+      "description": {
+        "nb": "Linjer som synker, ett ned for hvert steg bortover.",
+        "en": "Falling lines, one down for each step across."
+      }
+    },
+    {
+      "definition": "functions.intercept.intercept-large",
+      "version": 1,
+      "description": {
+        "nb": "Linjer som synker brattere, to eller tre ned for hvert steg.",
+        "en": "Steeper falling lines, two or three down for each step."
+      }
+    }
+  ]
+}
