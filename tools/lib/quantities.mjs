@@ -749,31 +749,54 @@ const wholeHundredths = (n) => n % 100 === 0;
 const decimalProductSupports = (a, b) =>
   [a, b].every((n) => isInteger(n) && n >= DECIMAL_FACTORS[0] && n <= DECIMAL_FACTORS[1] && n % 10 === 0) && !wholeHundredths(a) && b !== 100 && a * b !== (a + b) * 100;
 const DECIMAL_PRODUCT_RULE = "both tens from 20 to 500, a not a whole number, b not 1, and a product that is not also their sum";
-RELATIONS["decimal-product"] = {
+/** a and b in hundredths, both tens, with "secondPlaces" 0 when b is whole and 1 when it has tenths. */
+const tenthsRelation = (doing, [firsts, seconds], supports, rule) => ({
   derive({ a, b }) {
     const places = wholeHundredths(b) ? 0 : 1;
     return { first: [a, a], second: [b, b], secondPlaces: [places, places] };
   },
-  feasible({ first = DECIMAL_FACTORS, second = DECIMAL_FACTORS, secondPlaces = [0, 1] }) {
-    for (let a = DECIMAL_FACTORS[0]; a <= DECIMAL_FACTORS[1]; a += 10) {
+  feasible({ first = firsts, second = seconds, secondPlaces = [0, 1] }) {
+    for (let a = firsts[0]; a <= firsts[1]; a += 10) {
       if (a < first[0] || a > first[1]) continue;
-      for (let b = DECIMAL_FACTORS[0]; b <= DECIMAL_FACTORS[1]; b += 10) {
+      for (let b = seconds[0]; b <= seconds[1]; b += 10) {
         const places = wholeHundredths(b) ? 0 : 1;
-        if (b >= second[0] && b <= second[1] && places >= secondPlaces[0] && places <= secondPlaces[1] && decimalProductSupports(a, b)) return true;
+        if (b >= second[0] && b <= second[1] && places >= secondPlaces[0] && places <= secondPlaces[1] && supports(a, b)) return true;
       }
     }
     return false;
   },
   infeasible(box) {
-    return `no ${signedBounds(box, ["first", "second", "secondPlaces"])} give two numbers to multiply in hundredths, ${DECIMAL_PRODUCT_RULE}`;
+    return `no ${signedBounds(box, ["first", "second", "secondPlaces"])} give two numbers for ${doing} decimals in hundredths, ${rule}`;
   },
   unsolvable({ a, b }) {
-    const missing = integers("a question on multiplying decimals", { a, b });
+    const missing = integers(`a question on ${doing} decimals`, { a, b });
     if (missing) return missing;
-    if (decimalProductSupports(a, b)) return undefined;
-    return `a question on multiplying decimals needs two numbers a and b in hundredths, ${DECIMAL_PRODUCT_RULE}, but they are ${a} and ${b}`;
+    if (supports(a, b)) return undefined;
+    return `a question on ${doing} decimals needs two numbers a and b in hundredths, ${rule}, but they are ${a} and ${b}`;
   },
+});
+RELATIONS["decimal-product"] = tenthsRelation("multiplying", [DECIMAL_FACTORS, DECIMAL_FACTORS], decimalProductSupports, DECIMAL_PRODUCT_RULE);
+
+/**
+ * specs/064: a : b in hundredths, both tens. A whole b shares an a with tenths into parts of whole tenths; a b with tenths
+ * goes a whole number of times into a. The answer is neither the number of tenths in b, which the help shows, nor a − b.
+ */
+const DECIMAL_DIVIDED = [40, 990];
+const DECIMAL_DIVISORS = [20, 900];
+const decimalQuotientSupports = (a, b) => {
+  const within = (n, [lo, hi]) => isInteger(n) && n >= lo && n <= hi && n % 10 === 0;
+  if (!within(a, DECIMAL_DIVIDED) || !within(b, DECIMAL_DIVISORS) || b === 100) return false;
+  const whole = wholeHundredths(b);
+  const by = whole ? b / 100 : b / 10;
+  const count = a / 10 / by;
+  return isInteger(count) && count >= 2 && (whole ? !wholeHundredths(a) : count !== by) && a - b !== (a * 100) / b;
 };
+RELATIONS["decimal-quotient"] = tenthsRelation(
+  "dividing",
+  [DECIMAL_DIVIDED, DECIMAL_DIVISORS],
+  decimalQuotientSupports,
+  "both tens, a from 40 to 990 and b from 20 to 900 but not 100, that divide evenly into at least 2 tenths when b is whole and a is not, or at least 2 times when b has tenths, with an answer that is neither the number of tenths in b nor a − b",
+);
 
 RELATIONS["unlike-fraction-sum"] = unlikeRelation("a/b + c/d", false);
 RELATIONS["unlike-fraction-difference"] = unlikeRelation("a/b − c/d", true);
@@ -2107,6 +2130,7 @@ export const FORM_LIMITS = {
   "decimal-sum": { first: DECIMAL_NUMBERS, second: DECIMAL_NUMBERS },
   "decimal-difference": { first: DECIMAL_NUMBERS, second: DECIMAL_NUMBERS },
   "decimal-product": { first: DECIMAL_FACTORS, second: DECIMAL_FACTORS },
+  "decimal-quotient": { first: DECIMAL_DIVIDED, second: DECIMAL_DIVISORS },
   "fraction-quotient": { first: FACTOR_PARTS, second: FACTOR_PARTS, cuts: QUOTIENT_CUTS },
   "unlike-fraction-difference": { first: PARTS, second: PARTS },
 };
@@ -2194,6 +2218,7 @@ export const FORM_RELATIONS = {
   "decimal-sum": "decimal-sum",
   "decimal-difference": "decimal-difference",
   "decimal-product": "decimal-product",
+  "decimal-quotient": "decimal-quotient",
   "unlike-fraction-difference": "unlike-fraction-difference",
 };
 

@@ -1348,6 +1348,34 @@
       "validator": "decimal-product-answer"
     },
     {
+      "code": "decquot.tenths",
+      "validator": "decimal-quotient-answer"
+    },
+    {
+      "code": "decquot.kept",
+      "validator": "decimal-quotient-answer"
+    },
+    {
+      "code": "decquot.turned",
+      "validator": "decimal-quotient-answer"
+    },
+    {
+      "code": "decquot.multiplied",
+      "validator": "decimal-quotient-answer"
+    },
+    {
+      "code": "decquot.subtracted",
+      "validator": "decimal-quotient-answer"
+    },
+    {
+      "code": "decquot.point",
+      "validator": "decimal-quotient-answer"
+    },
+    {
+      "code": "decquot.generic",
+      "validator": "decimal-quotient-answer"
+    },
+    {
       "code": "whole.given",
       "validator": "percent-whole-answer"
     },

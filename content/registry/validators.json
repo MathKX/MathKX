@@ -1180,6 +1180,23 @@
       ]
     },
     {
+      "name": "decimal-quotient-answer",
+      "version": 1,
+      "form": "decimal-quotient",
+      "artifact": {
+        "type": "decimal"
+      },
+      "emits": [
+        "decquot.tenths",
+        "decquot.kept",
+        "decquot.turned",
+        "decquot.multiplied",
+        "decquot.subtracted",
+        "decquot.point",
+        "decquot.generic"
+      ]
+    },
+    {
       "name": "percent-whole-answer",
       "version": 1,
       "form": "percent-whole",

@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../schemas/self-check.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.dividing-decimals.check",
+  "version": 1,
+  "skill": "numbers.dividing-decimals",
+  "title": {
+    "nb": "Dele desimaltall",
+    "en": "Dividing decimals"
+  },
+  "scope": {
+    "nb": "Dele tall med høyst én desimal på et helt tall eller et tall med én desimal, som i 1,2 : 3 og 4,8 : 1,2",
+    "en": "Dividing a number with at most one decimal by a whole number or a number with one decimal, as in 1.2 ÷ 3 and 4.8 ÷ 1.2"
+  },
+  "questions": [
+    {
+      "definition": "numbers.dividing-decimals.decimal-quotient-small",
+      "version": 1,
+      "seed": "1"
+    },
+    {
+      "definition": "numbers.dividing-decimals.decimal-quotient-medium",
+      "version": 1,
+      "seed": "2"
+    },
+    {
+      "definition": "numbers.dividing-decimals.decimal-quotient-medium",
+      "version": 1,
+      "seed": "4"
+    },
+    {
+      "definition": "numbers.dividing-decimals.decimal-quotient-large",
+      "version": 1,
+      "seed": "4"
+    }
+  ]
+}

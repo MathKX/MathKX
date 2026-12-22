@@ -1,0 +1,40 @@
+{
+  "$schema": "../../../schemas/lesson.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "dividing-decimals",
+  "version": 1,
+  "status": "draft",
+  "skills": [
+    "numbers.dividing-decimals"
+  ],
+  "prerequisites": [
+    "numbers.multiplying-decimals",
+    "numbers.division"
+  ],
+  "relatedLessons": [
+    "multiplying-decimals",
+    "division",
+    "dividing-fractions"
+  ],
+  "practice": [
+    {
+      "definition": "numbers.dividing-decimals.decimal-quotient-small",
+      "version": 1
+    },
+    {
+      "definition": "numbers.dividing-decimals.decimal-quotient-medium",
+      "version": 1
+    },
+    {
+      "definition": "numbers.dividing-decimals.decimal-quotient-large",
+      "version": 1
+    }
+  ],
+  "visuals": [
+    "decimal-quotient"
+  ],
+  "translations": {
+    "nb": "nb.md",
+    "en": "en.md"
+  }
+}

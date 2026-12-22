@@ -1709,6 +1709,25 @@
       "form": "decimal-product"
     },
     {
+      "type": "decimal-quotient",
+      "attributes": {
+        "a": {
+          "type": "integer",
+          "min": 40,
+          "max": 990,
+          "required": true
+        },
+        "b": {
+          "type": "integer",
+          "min": 20,
+          "max": 900,
+          "required": true
+        }
+      },
+      "representation": "decimal-bar",
+      "form": "decimal-quotient"
+    },
+    {
       "type": "percent-whole",
       "attributes": {
         "a": {

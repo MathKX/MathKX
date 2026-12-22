@@ -551,6 +551,8 @@
   .mkx-area__part { fill: none; stroke: var(--ds-color-neutral-border-strong, #666); stroke-width: 0.75; }
   .mkx-area__square { fill: none; stroke: var(--ds-color-neutral-text-default, #222); stroke-width: 1.5; }
   .mkx-area__edge { fill: none; stroke: var(--ds-color-neutral-text-default, #222); stroke-width: 4; }
+  .mkx-bar__tick { fill: none; stroke: var(--ds-color-neutral-text-default, #222); stroke-width: 1; }
+  .mkx-bar__cut { fill: none; stroke: var(--ds-color-neutral-text-default, #222); stroke-width: 4; }
   /* specs/060: two bars of one whole, the coloured parts of each, and how often the lower ones fit in the upper. */
   .mkx-quotient { max-width: 28rem; }
   .mkx-quotient__part { stroke: var(--ds-color-neutral-text-default, #222); stroke-width: 1; }
@@ -670,6 +672,7 @@
     .mkx-area__ground, .mkx-area__taken { fill: Canvas; }
     .mkx-area__part, .mkx-area__square { stroke: CanvasText; }
     .mkx-area__edge { stroke: Highlight; }
+    .mkx-bar__tick, .mkx-bar__cut { stroke: CanvasText; }
     .mkx-quotient__part, .mkx-quotient__joint { stroke: CanvasText; }
     .mkx-quotient__part--plain { fill: Canvas; }
     .mkx-quotient__part--first, .mkx-quotient__part--second { fill: Highlight; }

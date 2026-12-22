@@ -782,7 +782,7 @@ public static partial class LessonDisclosure
             return ForFractionQuotient(facts, instance.A, instance.B, over, under);
         }
 
-        if (instance.Form is QuestionForms.DecimalSum or QuestionForms.DecimalDifference or QuestionForms.DecimalProduct)
+        if (instance.Form is QuestionForms.DecimalSum or QuestionForms.DecimalDifference or QuestionForms.DecimalProduct or QuestionForms.DecimalQuotient)
         {
             return ForDecimals(facts, instance.Form, instance.A, instance.B);
         }
@@ -2090,7 +2090,8 @@ public static partial class LessonDisclosure
     /// <c>a + b</c> for two decimals in hundredths (specs/061 FR-006): the two numbers added in either order, each written
     /// in any way, as <c>0,3 + 0,25</c>, <c>(0.30 + 0.25)</c>, or as fractions or mixed numbers, and any number equal to their sum in the same
     /// equality; or a visual for the same two numbers in either order. <c>a − b</c> (specs/062 FR-005) is the same,
-    /// but in its own order only, and <c>a · b</c> (specs/063 FR-005) in either.
+    /// but in its own order only, <c>a · b</c> (specs/063 FR-005) in either, and
+    /// <c>a : b</c> (specs/064 FR-005) in its own, also written as a fraction, <c>\frac{1,2}{0,3}</c> or <c>1,2/0,3</c>, or as the answer times <c>b</c>.
     /// </summary>
     private static DisclosureDecision ForDecimals(LessonFacts facts, string form, int a, int b)
     {
@@ -2100,12 +2101,30 @@ public static partial class LessonDisclosure
         {
             QuestionForms.DecimalDifference => ('-', a - b, DecimalSum.One),
             QuestionForms.DecimalProduct => ('·', a * b, DecimalSum.One * DecimalSum.One),
+            QuestionForms.DecimalQuotient => ('÷', a, b),
             _ => ('+', a + b, DecimalSum.One),
         };
-        var ordered = form == QuestionForms.DecimalDifference;
-        bool Asked(string part) => Bare(part).Split(sign) is [var p, var q]
+        var ordered = form is QuestionForms.DecimalDifference or QuestionForms.DecimalQuotient;
+        var division = form == QuestionForms.DecimalQuotient;
+        string[] Operands(string part)
+        {
+            if (!division)
+            {
+                return Bare(part).Split(sign);
+            }
+
+            var written = Bare(StackedDivision().Replace(BracketedDivision().Replace(part, "÷"), "$1÷$2"));
+            return written.Split(written.Contains(sign, StringComparison.Ordinal) ? sign : '/');
+        }
+
+        bool Asked(string part) => Operands(part) is [var p, var q]
             && ((IsNumber(p, a, DecimalSum.One) && IsNumber(q, b, DecimalSum.One)) || (!ordered && IsNumber(p, b, DecimalSum.One) && IsNumber(q, a, DecimalSum.One)));
-        if (facts.Expressions.Select(e => LessonFacts.Normalize(Improper(e.Source)).Split('=')).Any(parts => parts.Any(Asked) && parts.Any(part => IsNumber(Bare(part), top, bottom))))
+        // As for a : b in whole numbers, the answer times b with its result shows it too.
+        bool Checked(string part) => Bare(part).Split('·') is [var p, var q]
+            && ((IsNumber(p, a, b) && IsNumber(q, b, DecimalSum.One)) || (IsNumber(p, b, DecimalSum.One) && IsNumber(q, a, b)));
+        bool Result(string part) => IsNumber(Bare(part), top, bottom);
+        if (facts.Expressions.Select(e => LessonFacts.Normalize(Improper(e.Source)).Split('='))
+            .Any(parts => (parts.Any(Asked) && parts.Any(Result)) || (division && parts.Any(Checked) && parts.Any(part => IsNumber(Bare(part), a, DecimalSum.One)))))
         {
             return new DisclosureDecision(true, DisclosureSource.Expression);
         }
@@ -2113,8 +2132,25 @@ public static partial class LessonDisclosure
         var shown = facts.Visuals.Any(v => v.Type == form
             && v.Attributes.TryGetValue("a", out var va) && v.Attributes.TryGetValue("b", out var vb)
             && ((va, vb) == (a, b) || (!ordered && (va, vb) == (b, a))));
+        if (division)
+        {
+            // So does an area of the answer times b, the check drawn (PR 147 review).
+            var x = DecimalQuotient.Answer(a, b);
+            shown |= facts.Visuals.Any(v => v.Type == QuestionForms.DecimalProduct
+                && v.Attributes.TryGetValue("a", out var va) && v.Attributes.TryGetValue("b", out var vb)
+                && ((va, vb) == (x, b) || (va, vb) == (b, x)));
+        }
+
         return shown ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No;
     }
+
+    /// <summary>One number over another, each a fraction or a decimal, as in <c>\frac{1{,}2}{0{,}3}</c>.</summary>
+    [GeneratedRegex(@"\\frac\{([0-9]+(?:(?:[.,]|\{,\})[0-9]+)?(?:/[0-9]+)?)\}\{([0-9]+(?:(?:[.,]|\{,\})[0-9]+)?(?:/[0-9]+)?)\}", RegexOptions.CultureInvariant)]
+    private static partial Regex StackedDivision();
+
+    /// <summary>A slash beside a bracket, as in <c>(12/10)/(3/10)</c> or <c>2/(4/10)</c>, which divides what it holds (PR 147 review).</summary>
+    [GeneratedRegex(@"(?<=\))/|/(?=(?:\\left)?\()", RegexOptions.CultureInvariant)]
+    private static partial Regex BracketedDivision();
 
     /// <summary>
     /// Every mixed number as one fraction, <c>2\frac{1}{4}</c> as <c>9/4</c>, before normalizing takes away the space or the

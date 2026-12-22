@@ -322,6 +322,13 @@ public sealed class CheckQuestionsTests
     }
 
     [Fact]
+    public void The_dividing_decimals_check_resolves_to_the_reviewed_questions()
+    {
+        // specs/064: no question its lesson works through or leaves to try; one divides a whole number.
+        Assert.Equal(["3.6 : 4", "2.4 : 0.8", "2 : 0.2", "7.7 : 1.1"], Instances(Catalog, Catalog.Checks["numbers.dividing-decimals.check@1"]).Select(i => i.Prompt));
+    }
+
+    [Fact]
     public void The_multiplying_decimals_check_resolves_to_the_reviewed_questions()
     {
         // specs/063: no question its lesson works through or leaves to try; one has a zero that can be left out.

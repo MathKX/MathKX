@@ -3036,11 +3036,50 @@ test("rejects a decimal times a number that the help cannot draw or adding would
     ["decimal-product-medium", fixedAs({ a: 25, b: 40 }, "0.1"), /but they are 25 and 40/],
     ["decimal-product-medium", fixedAs({ a: 40, b: 100 }, "0.4"), /but they are 40 and 100/],
     ["decimal-product-small", fixedAs({ a: 40 }, "1.2"), /multiplying decimals .*b/],
-    ["decimal-product-small", withParameters({ second: { min: 210, max: 290 } }), /no .* give two numbers to multiply in hundredths/],
+    ["decimal-product-small", withParameters({ second: { min: 210, max: 290 } }), /no .* give two numbers for multiplying decimals in hundredths/],
   ];
   for (const [file, mutate, pattern] of cases) {
     const f = await fixture(t);
     await addDecimalProduct(f, file, mutate);
+    expectFailure(f.run(), pattern);
+  }
+});
+
+async function addDecimalQuotient(f, file, mutate = (d) => d) {
+  const skill = "numbers.dividing-decimals";
+  await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Dele desimaltall.", en: "Dividing decimals." } }] });
+  await f.definition(file, mutate(await json(`content/exercises/numbers/${file}.json`)));
+}
+
+test("accepts each family of a decimal divided by a number, generated and fixed", async (t) => {
+  const cases = [
+    ["decimal-quotient-small", (d) => d],
+    ["decimal-quotient-medium", (d) => d],
+    ["decimal-quotient-large", (d) => d],
+    ["decimal-quotient-small", fixedAs({ a: 120, b: 300 }, "0.4")],
+    ["decimal-quotient-medium", fixedAs({ a: 200, b: 40 }, "5")],
+  ];
+  for (const [file, mutate] of cases) {
+    const f = await fixture(t);
+    await addDecimalQuotient(f, file, mutate);
+    expectPass(f.run());
+  }
+});
+
+test("rejects a decimal divided by a number that does not come out even or subtracting would answer", async (t) => {
+  const cases = [
+    ["decimal-quotient-large", fixedAs({ a: 450, b: 150 }, "3"), /nor a − b, but they are 450 and 150/],
+    ["decimal-quotient-small", fixedAs({ a: 450, b: 300 }, "1.5"), /but they are 450 and 300/],
+    ["decimal-quotient-small", fixedAs({ a: 600, b: 300 }, "2"), /but they are 600 and 300/],
+    ["decimal-quotient-medium", fixedAs({ a: 160, b: 40 }, "4"), /but they are 160 and 40/],
+    ["decimal-quotient-medium", fixedAs({ a: 130, b: 30 }, "4.3"), /but they are 130 and 30/],
+    ["decimal-quotient-small", fixedAs({ a: 120, b: 100 }, "1.2"), /but they are 120 and 100/],
+    ["decimal-quotient-small", fixedAs({ a: 120 }, "0.4"), /dividing decimals .*b/],
+    ["decimal-quotient-small", withParameters({ second: { min: 210, max: 290 } }), /no .* give two numbers for dividing decimals in hundredths/],
+  ];
+  for (const [file, mutate, pattern] of cases) {
+    const f = await fixture(t);
+    await addDecimalQuotient(f, file, mutate);
     expectFailure(f.run(), pattern);
   }
 });

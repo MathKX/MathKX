@@ -1,4 +1,4 @@
-// What the service gives for a decimal plus, minus, or times a decimal (specs/061, specs/062, specs/063), for the fake API:
+// What the service gives for a decimal plus, minus, times, or divided by a decimal (specs/061 to specs/064), for the fake API:
 // instances, steps, judgements, and answers. Every number is a whole number of hundredths.
 import type { AnswerDto, Identity, InstanceDto, SkillDto, StepDto, StepKind, ValidationResponse } from "../src/api/types";
 import { decimalText } from "../src/components/math/Decimals";
@@ -13,12 +13,16 @@ const DEFINITIONS: Record<string, [number, number]> = {
   "numbers.multiplying-decimals.decimal-product-small": [140, 300], // 4.2
   "numbers.multiplying-decimals.decimal-product-medium": [50, 40], // 0.20
   "numbers.multiplying-decimals.decimal-product-large": [130, 170], // 2.21
+  "numbers.dividing-decimals.decimal-quotient-small": [360, 400], // 0.9
+  "numbers.dividing-decimals.decimal-quotient-medium": [240, 80], // 3
+  "numbers.dividing-decimals.decimal-quotient-large": [770, 110], // 7
 };
 
 const KINDS = [
   { form: "decimal-sum", sign: "+", figure: "decimal-columns", name: { nb: "Legge sammen desimaltall", en: "Adding decimals" } },
   { form: "decimal-difference", sign: "−", figure: "decimal-columns", name: { nb: "Trekke fra desimaltall", en: "Subtracting decimals" } },
   { form: "decimal-product", sign: "·", figure: "decimal-area", name: { nb: "Gange desimaltall", en: "Multiplying decimals" } },
+  { form: "decimal-quotient", sign: ":", figure: "decimal-bar", name: { nb: "Dele desimaltall", en: "Dividing decimals" } },
 ] as const;
 const kindOf = (definition: string) => KINDS.find(({ form }) => definition.includes(form)) ?? KINDS[0];
 const skillOf = (definition: string) => definition.split(".").slice(0, 2).join(".");
@@ -34,6 +38,7 @@ export const decimalSkill = (definition: string): SkillDto => ({
 export const isDecimalSumForm = (form: string | undefined) => form === "decimal-sum";
 export const isDecimalDifferenceForm = (form: string | undefined) => form === "decimal-difference";
 export const isDecimalProductForm = (form: string | undefined) => form === "decimal-product";
+export const isDecimalQuotientForm = (form: string | undefined) => form === "decimal-quotient";
 
 export function decimalInstance(identity: Identity): InstanceDto | undefined {
   const known = DEFINITIONS[identity.definitionId];
@@ -208,4 +213,45 @@ export function judgeDecimalProduct(instance: InstanceDto, text: string, submiss
   if (is(product)) return { ...base, status: "correct", code: "decprod.correct", values: { ...values, x: v } };
   const slip = b % 100 !== 0 && is(product * 10) ? "tenths" : is((a + b) / 100) ? "added" : is(product * 100) || is(product * 10) || is(product / 10) ? "point" : "generic";
   return { ...base, status: "incorrect", code: `decprod.${slip}`, values };
+}
+
+/** StepModels.DecimalBar. */
+export function decimalQuotientSteps(a: number, b: number, kind: StepKind): StepDto[] {
+  const whole = b % 100 === 0;
+  const [tenths, by] = [a / 10, whole ? b / 100 : b / 10];
+  const found = tenths / by;
+  const x = decimalText((a * 100) / b);
+  const asked = { a: decimalText(a), b: decimalText(b), m: tenths, n: by };
+  const cut = { tenths, [whole ? "parts" : "size"]: by };
+  const step = (index: number, visual: Record<string, unknown>, code: string, values: Record<string, string | number>): StepDto => ({
+    kind,
+    representation: "decimal-bar",
+    index,
+    count: 3,
+    reveals: "x" in visual,
+    visual,
+    text: { code: `explain.decimalQuotient.${code}${whole ? "Whole" : ""}`, values },
+  });
+  return [step(0, { tenths }, "start", asked), step(1, cut, "cut", asked), step(2, { ...cut, [whole ? "size" : "parts"]: found, x }, "solved", { ...asked, p: found, x })];
+}
+
+/** DecimalAnswerValidator.Quotient, with the answers the tests give; the slips themselves are tested in the service. */
+export function judgeDecimalQuotient(instance: InstanceDto, text: string, submissionId: string): ValidationResponse {
+  const { a, b, validator } = instance;
+  const base = { validator, submissionId };
+  const v = text.trim().replace(",", ".");
+  if (!/^-?\d{1,12}(\.\d{1,6})?$/.test(v)) return { ...base, status: "invalid-response", code: "invalid.notADecimal", values: { text } };
+  const values = { a: decimalText(a), b: decimalText(b), v };
+  const is = (value: number) => Math.abs(Number(v) - value) < 1e-9;
+  if (is(a / b)) return { ...base, status: "correct", code: "decquot.correct", values: { ...values, x: v } };
+  const whole = b % 100 === 0;
+  const slip =
+    whole && is((a / b) * 10) ? "tenths"
+    : !whole && is(a / b / 10) ? "kept"
+    : is(b / a) ? "turned"
+    : is((a * b) / 10000) ? "multiplied"
+    : is((a - b) / 100) ? "subtracted"
+    : is((a / b) * 10) || is(a / b / 10) ? "point"
+    : "generic";
+  return { ...base, status: "incorrect", code: `decquot.${slip}`, values };
 }
