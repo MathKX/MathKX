@@ -1,0 +1,44 @@
+{
+  "$schema": "../../../schemas/lesson.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "decimals-times-ten",
+  "version": 1,
+  "status": "draft",
+  "skills": [
+    "numbers.decimals-times-ten"
+  ],
+  "prerequisites": [
+    "numbers.place-value",
+    "numbers.adding-decimals"
+  ],
+  "relatedLessons": [
+    "place-value",
+    "multiplying-decimals",
+    "adding-decimals"
+  ],
+  "practice": [
+    {
+      "definition": "numbers.decimals-times-ten.decimal-shift-small",
+      "version": 1
+    },
+    {
+      "definition": "numbers.decimals-times-ten.decimal-shift-medium",
+      "version": 1
+    },
+    {
+      "definition": "numbers.decimals-times-ten.decimal-shift-large",
+      "version": 1
+    },
+    {
+      "definition": "numbers.decimals-times-ten.decimal-shift-fill",
+      "version": 1
+    }
+  ],
+  "visuals": [
+    "decimal-shift"
+  ],
+  "translations": {
+    "nb": "nb.md",
+    "en": "en.md"
+  }
+}

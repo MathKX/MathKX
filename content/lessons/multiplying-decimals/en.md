@@ -61,7 +61,7 @@ Check with an estimate. $1.6$ is nearly 2, and $1.2$ is a little more than 1. Th
 
 ## Practise {#practice}
 
-Write the answer with a decimal point, like this: 40.5. If the answer is a whole number, you can write just the number.
+Write the answer with a decimal point, like this: 40.25. If the answer is a whole number, you can write just the number.
 
 :::practice{definition="numbers.multiplying-decimals.decimal-product-small" version="1"}
 :::

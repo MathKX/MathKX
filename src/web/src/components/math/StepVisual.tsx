@@ -40,6 +40,7 @@ import { ProbabilityStep, type ProbabilityState } from "./ProbabilityBalls";
 import { ProductGridStep, type ProductGridState } from "./ProductGrid";
 import { QuotientBarsStep, type QuotientBarsState } from "./QuotientBars";
 import { DecimalAreaStep, type DecimalAreaState } from "./DecimalArea";
+import { PlaceShiftStep, type PlaceShiftState } from "./PlaceShift";
 import { DecimalBarStep, type DecimalBarState } from "./DecimalBar";
 import { DecimalSquareStep, type DecimalSquareState } from "./DecimalSquare";
 import { PlaceSquareStep, type PlaceSquareState } from "./PlaceSquare";
@@ -56,7 +57,7 @@ import { RoundingLineStep, type RoundingLineState } from "./RoundingLine";
 import { NumberLineStep, type NumberLineState } from "./NumberLine";
 import { MakeTen, type MakeTenState } from "./MakeTen";
 
-export type StepVisualType = "make-ten" | "groups" | "number-line-sum" | "number-line-difference" | "equal-fraction" | "fraction-sum" | "fraction-difference" | "fraction-of" | "fraction-percent" | "percent-of" | "grid-perimeter" | "side-perimeter" | "grid-area" | "side-area" | "l-area" | "l-perimeter" | "square-number" | "power" | "square-root" | "hypotenuse" | "leg" | "groups-of" | "times" | "quotient" | "signed-product" | "signed-quotient" | "unlike-fraction-sum" | "unlike-fraction-difference" | "fraction-product" | "fraction-quotient" | "decimal-sum" | "decimal-difference" | "decimal-product" | "decimal-quotient" | "fraction-decimal" | "decimal-fraction" | "signed-equation" | "plus-times" | "minus-times" | "brackets-times" | "common-factor" | "common-multiple" | "round" | "place-value" | "length-unit" | "time-unit" | "volume-unit" | "mass-unit" | "missing-angle" | "mean" | "cuboid-volume" | "cuboid-surface" | "triangle-area" | "parallelogram-area" | "trapezoid-area" | "substitution" | "unit-rate" | "ratio-share" | "discount" | "markup" | "distance" | "slope" | "intercept" | "range" | "sequence" | "median" | "find-percent" | "probability" | "percent-whole" | "cut-percent" | "rise-percent" | "perimeter-side" | "area-side" | "box-height" | "mean-missing";
+export type StepVisualType = "make-ten" | "groups" | "number-line-sum" | "number-line-difference" | "equal-fraction" | "fraction-sum" | "fraction-difference" | "fraction-of" | "fraction-percent" | "percent-of" | "grid-perimeter" | "side-perimeter" | "grid-area" | "side-area" | "l-area" | "l-perimeter" | "square-number" | "power" | "square-root" | "hypotenuse" | "leg" | "groups-of" | "times" | "quotient" | "signed-product" | "signed-quotient" | "unlike-fraction-sum" | "unlike-fraction-difference" | "fraction-product" | "fraction-quotient" | "decimal-sum" | "decimal-difference" | "decimal-product" | "decimal-quotient" | "decimal-shift" | "fraction-decimal" | "decimal-fraction" | "signed-equation" | "plus-times" | "minus-times" | "brackets-times" | "common-factor" | "common-multiple" | "round" | "place-value" | "length-unit" | "time-unit" | "volume-unit" | "mass-unit" | "missing-angle" | "mean" | "cuboid-volume" | "cuboid-surface" | "triangle-area" | "parallelogram-area" | "trapezoid-area" | "substitution" | "unit-rate" | "ratio-share" | "discount" | "markup" | "distance" | "slope" | "intercept" | "range" | "sequence" | "median" | "find-percent" | "probability" | "percent-whole" | "cut-percent" | "rise-percent" | "perimeter-side" | "area-side" | "box-height" | "mean-missing";
 
 export function StepVisual({ type, a, b, c, d, lang, api }: { type: StepVisualType; a: number; b: number; c?: number; d?: number; lang: Lang; api: PracticeApi }) {
   const [model, setModel] = useState<VisualStepsDto | null>(null);
@@ -168,6 +169,8 @@ export function StepVisual({ type, a, b, c, d, lang, api }: { type: StepVisualTy
         <DecimalColumnsStep form={type === "decimal-difference" ? type : "decimal-sum"} a={a} b={b} state={visual as DecimalColumnsState} lang={lang} />
       ) : step.representation === "decimal-area" ? (
         <DecimalAreaStep a={a} b={b} state={visual as DecimalAreaState} lang={lang} />
+      ) : step.representation === "place-shift" ? (
+        <PlaceShiftStep a={a} b={b} state={visual as PlaceShiftState} lang={lang} />
       ) : step.representation === "decimal-bar" ? (
         <DecimalBarStep a={a} b={b} state={visual as DecimalBarState} lang={lang} />
       ) : step.representation === "decimal-square" ? (

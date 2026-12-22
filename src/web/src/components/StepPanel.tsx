@@ -40,6 +40,7 @@ import { ProbabilityStep, type ProbabilityState } from "./math/ProbabilityBalls"
 import { ProductGridStep, type ProductGridState } from "./math/ProductGrid";
 import { QuotientBarsStep, type QuotientBarsState } from "./math/QuotientBars";
 import { DecimalAreaStep, type DecimalAreaState } from "./math/DecimalArea";
+import { PlaceShiftStep, type PlaceShiftState } from "./math/PlaceShift";
 import { DecimalBarStep, type DecimalBarState } from "./math/DecimalBar";
 import { DecimalSquareStep, type DecimalSquareState } from "./math/DecimalSquare";
 import { PlaceSquareStep, type PlaceSquareState } from "./math/PlaceSquare";
@@ -153,6 +154,8 @@ export function StepPanel({ kind, instance, steps, currentIndex, lang, onNext }:
         <DecimalColumnsStep form={instance.form === "decimal-difference" ? instance.form : "decimal-sum"} a={instance.a} b={instance.b} state={visual as DecimalColumnsState} lang={lang} />
       ) : representation === "decimal-area" ? (
         <DecimalAreaStep a={instance.a} b={instance.b} state={visual as DecimalAreaState} lang={lang} />
+      ) : representation === "place-shift" ? (
+        <PlaceShiftStep a={instance.a} b={instance.b} state={visual as PlaceShiftState} lang={lang} />
       ) : representation === "decimal-bar" ? (
         <DecimalBarStep a={instance.a} b={instance.b} state={visual as DecimalBarState} lang={lang} />
       ) : representation === "decimal-square" ? (

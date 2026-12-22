@@ -1683,6 +1683,32 @@
       ]
     },
     {
+      "name": "decimal-shift",
+      "version": 1,
+      "relation": "decimal-shift",
+      "parameters": {
+        "first": {
+          "quantity": "first",
+          "min": 1,
+          "max": 999
+        },
+        "places": {
+          "quantity": "places",
+          "min": 1,
+          "max": 2
+        },
+        "zeros": {
+          "quantity": "zeros",
+          "min": 1,
+          "max": 2
+        }
+      },
+      "produces": [
+        "a",
+        "b"
+      ]
+    },
+    {
       "name": "fraction-decimal",
       "version": 1,
       "relation": "fraction-decimal",

@@ -226,6 +226,9 @@ public static class QuestionForms
     /// <summary><c>a · b</c>, a number with tenths times a whole number or one with tenths, both given as whole numbers of hundredths (specs/063).</summary>
     public const string DecimalProduct = "decimal-product";
 
+    /// <summary><c>a · b</c> for a decimal and 10 or 100, both given as whole numbers of hundredths (specs/067).</summary>
+    public const string DecimalShift = "decimal-shift";
+
     /// <summary><c>a : b</c>, a number with tenths by a whole number, or a number by one with tenths, both given as whole numbers of hundredths (specs/064).</summary>
     public const string DecimalQuotient = "decimal-quotient";
 
@@ -382,6 +385,7 @@ public sealed class ValidatorRegistry
         registry.Register(DecimalAnswerValidator.Difference());
         registry.Register(DecimalAnswerValidator.Product());
         registry.Register(DecimalAnswerValidator.Quotient());
+        registry.Register(DecimalAnswerValidator.Shift());
         registry.Register(DecimalAnswerValidator.Fraction());
         registry.Register(FractionAnswerValidator.Decimal());
         registry.Register(SignedAnswerValidator.PercentWhole());

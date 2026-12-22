@@ -313,3 +313,8 @@ curl -fsS "http://127.0.0.1:$port/api/visuals/fraction-decimal?a=3&b=4" | grep -
 curl -fsS "http://127.0.0.1:$port/api/lessons/decimals-as-fractions" | grep -q '"id":"decimals-as-fractions"' || { echo "the decimals-as-fractions lesson did not resolve"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/instances/numbers.decimals-as-fractions.decimal-fraction-small/1/1/answer" | grep -q '"kind":"fraction"' || { echo "the decimal as a fraction practice did not answer with a fraction"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/visuals/decimal-fraction?a=35&b=100" | grep -q '"lowest":"7/20"' || { echo "the decimal as a fraction working did not resolve"; exit 1; }
+
+# specs/067: and the lesson on decimals times 10 and 100.
+curl -fsS "http://127.0.0.1:$port/api/lessons/decimals-times-ten" | grep -q '"id":"decimals-times-ten"' || { echo "the decimals-times-ten lesson did not resolve"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/instances/numbers.decimals-times-ten.decimal-shift-small/1/1/answer" | grep -q '"kind":"decimal"' || { echo "the decimal times 10 practice did not answer with a decimal"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/visuals/decimal-shift?a=135&b=1000" | grep -q '"x":"13.5"' || { echo "the decimal times 10 working did not resolve"; exit 1; }

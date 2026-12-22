@@ -3045,6 +3045,44 @@ test("rejects a decimal times a number that the help cannot draw or adding would
   }
 });
 
+async function addDecimalShift(f, file, mutate = (d) => d) {
+  const skill = "numbers.decimals-times-ten";
+  await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Gange med 10.", en: "Multiplying by 10." } }] });
+  await f.definition(file, mutate(await json(`content/exercises/numbers/${file}.json`)));
+}
+
+test("accepts each family of a decimal times 10 or 100, generated and fixed", async (t) => {
+  const cases = [
+    ["decimal-shift-small", (d) => d],
+    ["decimal-shift-medium", (d) => d],
+    ["decimal-shift-large", (d) => d],
+    ["decimal-shift-fill", (d) => d],
+    ["decimal-shift-small", fixedAs({ a: 350, b: 1000 }, "35")],
+    ["decimal-shift-large", fixedAs({ a: 7, b: 10000 }, "7")],
+  ];
+  for (const [file, mutate] of cases) {
+    const f = await fixture(t);
+    await addDecimalShift(f, file, mutate);
+    expectPass(f.run());
+  }
+});
+
+test("rejects a decimal times anything but 10 or 100, and a whole number times them", async (t) => {
+  const cases = [
+    ["decimal-shift-small", fixedAs({ a: 300, b: 1000 }, "30"), /not a whole number, .* but a is 300 and b is 1000/],
+    ["decimal-shift-small", fixedAs({ a: 350, b: 10 }, "0.35"), /but a is 350 and b is 10/],
+    ["decimal-shift-small", fixedAs({ a: 1001, b: 1000 }, "100.1"), /but a is 1001 and b is 1000/],
+    ["decimal-shift-small", fixedAs({ a: 350 }, "35"), /a decimal times 10 or 100 .*b/],
+    ["decimal-shift-small", withParameters({ first: { min: 100, max: 100 } }), /no .* give a decimal to multiply by 10 or 100/],
+    ["decimal-shift-small", withParameters({ first: { min: 11, max: 19 } }), /no .* give a decimal to multiply by 10 or 100/],
+  ];
+  for (const [file, mutate, pattern] of cases) {
+    const f = await fixture(t);
+    await addDecimalShift(f, file, mutate);
+    expectFailure(f.run(), pattern);
+  }
+});
+
 async function addDecimalFraction(f, file, mutate = (d) => d) {
   const skill = "numbers.decimals-as-fractions";
   await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Desimaltall som brøk.", en: "Decimals as fractions." } }] });

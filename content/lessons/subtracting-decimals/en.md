@@ -58,7 +58,7 @@ After an exchange there is **one less** in the column you exchanged from. Rememb
 
 ## Practise {#practice}
 
-Write the answer with a decimal point, like this: 40.5. If the answer is a whole number, you can write just the number.
+Write the answer with a decimal point, like this: 40.25. If the answer is a whole number, you can write just the number.
 
 :::practice{definition="numbers.subtracting-decimals.decimal-difference-small" version="1"}
 :::

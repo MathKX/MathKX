@@ -147,9 +147,9 @@ public sealed class DecimalQuotientTests
     [Fact]
     public void The_example_beside_the_answer_is_never_an_answer()
     {
-        // The app shows how to write a decimal with 40,5 or 40.5 (specs/063 FR-007).
+        // The app shows how to write a decimal with 40,25 or 40.25 (specs/063 FR-007).
         var quotients = from a in Enumerable.Range(1, DecimalQuotient.MaxFirst) from b in Enumerable.Range(1, DecimalQuotient.MaxSecond) where DecimalQuotient.Supports(a, b) select DecimalQuotient.Answer(a, b);
-        Assert.DoesNotContain(4050, quotients);
+        Assert.DoesNotContain(4025, quotients);
     }
 
     [Fact]

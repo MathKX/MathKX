@@ -63,7 +63,7 @@ $$0.6 \cdot 4 = 2.4$$
 
 ## Practise {#practice}
 
-Write the answer with a decimal point, like this: 40.5. If the answer is a whole number, you can write just the number.
+Write the answer with a decimal point, like this: 40.25. If the answer is a whole number, you can write just the number.
 
 :::practice{definition="numbers.dividing-decimals.decimal-quotient-small" version="1"}
 :::

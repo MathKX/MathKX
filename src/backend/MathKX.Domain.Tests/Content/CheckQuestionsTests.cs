@@ -330,6 +330,13 @@ public sealed class CheckQuestionsTests
     }
 
     [Fact]
+    public void The_decimals_times_ten_check_resolves_to_the_reviewed_questions()
+    {
+        // specs/067: one from each family, and no question its lesson works through or leaves to try.
+        Assert.Equal(["0.9 · 10", "0.25 · 10", "4.06 · 100", "7.1 · 100"], Instances(Catalog, Catalog.Checks["numbers.decimals-times-ten.check@1"]).Select(i => i.Prompt));
+    }
+
+    [Fact]
     public void The_decimals_as_fractions_check_resolves_to_the_reviewed_questions()
     {
         // specs/066: no question its lesson works through or leaves to try; one has a zero in the tenths place, and one is above 1.

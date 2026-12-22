@@ -1,0 +1,47 @@
+{
+  "$schema": "../../schemas/skill.schema.json",
+  "schemaVersion": "0.1",
+  "id": "numbers.decimals-times-ten",
+  "name": {
+    "nb": "Gange desimaltall med 10 og 100",
+    "en": "Multiplying decimals by 10 and 100"
+  },
+  "prerequisites": [
+    "numbers.place-value",
+    "numbers.adding-decimals"
+  ],
+  "ladder": [
+    {
+      "definition": "numbers.decimals-times-ten.decimal-shift-small",
+      "version": 1,
+      "description": {
+        "nb": "Gang tideler med 10, som i 3,5 · 10.",
+        "en": "Multiply tenths by 10, as in 3.5 · 10."
+      }
+    },
+    {
+      "definition": "numbers.decimals-times-ten.decimal-shift-medium",
+      "version": 1,
+      "description": {
+        "nb": "Gang hundredeler med 10, som i 0,47 · 10.",
+        "en": "Multiply hundredths by 10, as in 0.47 · 10."
+      }
+    },
+    {
+      "definition": "numbers.decimals-times-ten.decimal-shift-large",
+      "version": 1,
+      "description": {
+        "nb": "Gang hundredeler med 100, som i 1,25 · 100.",
+        "en": "Multiply hundredths by 100, as in 1.25 · 100."
+      }
+    },
+    {
+      "definition": "numbers.decimals-times-ten.decimal-shift-fill",
+      "version": 1,
+      "description": {
+        "nb": "Gang tideler med 100, og fyll inn en null, som i 6,2 · 100.",
+        "en": "Multiply tenths by 100, and fill in a zero, as in 6.2 · 100."
+      }
+    }
+  ]
+}

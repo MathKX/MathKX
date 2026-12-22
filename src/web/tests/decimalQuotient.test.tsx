@@ -62,7 +62,7 @@ describe("a question", () => {
     expect(spokenQuestion("nb", "decimal-quotient", 120, 30)).toBe("1,2 delt på 0,3. Hva blir det?");
     expect(spokenQuestion("en", "decimal-quotient", 120, 30)).toContain("1.2 divided by 0.3");
     expect(answerInputMode("decimal-quotient")).toBe("decimal");
-    expect(answerHint("nb", "decimal-quotient")).toBe("Skriv svaret med komma, slik: 40,5");
+    expect(answerHint("nb", "decimal-quotient")).toBe("Skriv svaret med komma, slik: 40,25");
   });
 });
 

@@ -586,6 +586,20 @@ public sealed class SignedGenerator : IGenerator
             where a / b >= given.Parameters["wholes"].Min && a / b <= given.Parameters["wholes"].Max
             select new Operands(a, b));
 
+    /// <summary>
+    /// A decimal times 10 or 100 (specs/067): <c>decimal-shift@1</c>, with the parameters <c>first</c> (<c>a</c>, in
+    /// hundredths), <c>places</c>, how many decimals it has, and <c>zeros</c>, 1 for 10 and 2 for 100, enumerated by
+    /// <c>zeros</c> and then <c>a</c>. There are never more than 1980 questions.
+    /// </summary>
+    public static SignedGenerator DecimalShift() => new(QuestionForms.DecimalShift, [("first", Explanations.DecimalShift.MaxFirst), ("places", 2), ("zeros", 2)], given =>
+        from zeros in Range(given.Parameters["zeros"])
+        where zeros is 1 or 2
+        let b = zeros == 1 ? Explanations.DecimalShift.Ten : Explanations.DecimalShift.Hundred
+        from a in Range(given.Parameters["first"])
+        let places = Explanations.DecimalSum.Places(a)
+        where places >= given.Parameters["places"].Min && places <= given.Parameters["places"].Max && Explanations.DecimalShift.Supports(a, b)
+        select new Operands(a, b));
+
     private static SignedGenerator Tenths(string form, int maxFirst, int maxSecond, Func<int, int, bool> supports) => new(form, [("first", maxFirst), ("second", maxSecond), ("secondPlaces", 1)], given =>
         from a in Range(given.Parameters["first"])
         from b in Range(given.Parameters["second"])

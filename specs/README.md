@@ -74,6 +74,7 @@ Specifications follow the backlog order recorded in the decision log (feature ve
 | [064-dividing-decimals](064-dividing-decimals/spec.md) | Owner, 2026-12-22 | A number with tenths divided by a whole number, or a number by one with tenths, as a bar. Draft before the educator review (DL-044). |
 | [065-fractions-as-decimals](065-fractions-as-decimals/spec.md) | Owner, 2026-12-22 | A fraction as a decimal, in tenths or hundredths, on squares. Draft before the educator review (DL-044). |
 | [066-decimals-as-fractions](066-decimals-as-fractions/spec.md) | Owner, 2026-12-22 | A decimal with tenths or hundredths as a fraction, on squares. Draft before the educator review (DL-044). |
+| [067-decimals-times-ten](067-decimals-times-ten/spec.md) | Owner, 2026-12-22 | A decimal times 10 or 100, in a table of places. Draft before the educator review (DL-044). |
 
 ## Working on a checked-in specification
 

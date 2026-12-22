@@ -1681,6 +1681,30 @@
       }
     },
     {
+      "name": "place-shift",
+      "role": [
+        "help",
+        "explanation"
+      ],
+      "forms": [
+        "decimal-shift"
+      ],
+      "reads": [
+        "a",
+        "b"
+      ],
+      "supports": {
+        "first": {
+          "min": 1,
+          "max": 999
+        },
+        "zeros": {
+          "min": 1,
+          "max": 2
+        }
+      }
+    },
+    {
       "name": "decimal-square",
       "role": [
         "help",
