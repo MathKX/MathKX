@@ -1,5 +1,6 @@
 // specs/033: the mean, against the real service and the built app.
 import { expect, test, type Page } from "@playwright/test";
+import { nextStep } from "./help";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
@@ -70,19 +71,19 @@ test("2. help draws the bars, then the sum, and the mean on the last step only",
   const asked = await question(page);
   await page.getByTestId("toggle-help").click();
   const panel = page.getByTestId("help-panel");
-  await panel.getByTestId("help-next").click();
+  await nextStep(panel);
   await expect(panel.getByTestId("mean-bars")).toHaveAttribute("role", "img");
   await expect(panel.getByTestId("mean-bars")).toHaveAttribute(
     "data-values",
     `${asked.a} ${asked.b} ${asked.c}`,
   );
   await expect(panel.getByTestId("mean-x")).toHaveCount(0);
-  await panel.getByTestId("help-next").click();
+  await nextStep(panel);
   await expect(panel.getByTestId("mean-working")).toHaveText(
     `${asked.a} + ${asked.b} + ${asked.c} = ${asked.a + asked.b + asked.c}`,
   );
   await expect(panel.getByTestId("help-revealed")).toHaveCount(0);
-  await panel.getByTestId("help-next").click();
+  await nextStep(panel);
   await expect(panel.getByTestId("help-revealed")).toBeVisible();
   await expect(panel.getByTestId("mean-x")).toHaveText(`${asked.x}`);
 });

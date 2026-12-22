@@ -318,3 +318,8 @@ curl -fsS "http://127.0.0.1:$port/api/visuals/decimal-fraction?a=35&b=100" | gre
 curl -fsS "http://127.0.0.1:$port/api/lessons/decimals-times-ten" | grep -q '"id":"decimals-times-ten"' || { echo "the decimals-times-ten lesson did not resolve"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/instances/numbers.decimals-times-ten.decimal-shift-small/1/1/answer" | grep -q '"kind":"decimal"' || { echo "the decimal times 10 practice did not answer with a decimal"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/visuals/decimal-shift?a=135&b=1000" | grep -q '"x":"13.5"' || { echo "the decimal times 10 working did not resolve"; exit 1; }
+
+# specs/068: and the lesson on dividing by 10 and 100.
+curl -fsS "http://127.0.0.1:$port/api/lessons/dividing-by-ten" | grep -q '"id":"dividing-by-ten"' || { echo "the dividing-by-ten lesson did not resolve"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/instances/numbers.dividing-by-ten.place-quotient-small/1/1/answer" | grep -q '"kind":"decimal"' || { echo "the dividing by 10 practice did not answer with a decimal"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/visuals/place-quotient?a=800&b=10000" | grep -q '"x":"0.08"' || { echo "the dividing by 100 working did not resolve"; exit 1; }

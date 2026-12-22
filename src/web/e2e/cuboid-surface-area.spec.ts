@@ -1,5 +1,6 @@
 // specs/035: the surface area of a box, against the real service and the built app.
 import { expect, test, type Page } from "@playwright/test";
+import { nextStep } from "./help";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
@@ -78,7 +79,7 @@ test("2. help marks each pair of faces in turn and adds them on the last step on
   await page.getByTestId("toggle-help").click();
   const panel = page.getByTestId("help-panel");
   const working = panel.getByTestId("surface-working").getByRole("listitem");
-  await panel.getByTestId("help-next").click();
+  await nextStep(panel);
   await expect(panel.getByTestId("cuboid-figure")).toHaveAttribute(
     "role",
     "img",
@@ -90,7 +91,7 @@ test("2. help marks each pair of faces in turn and adds them on the last step on
     `${b} · ${c} = ${b * c}`,
   ];
   for (const [i, face] of (["top", "front", "side"] as const).entries()) {
-    await panel.getByTestId("help-next").click();
+    await nextStep(panel);
     await expect(panel.getByTestId("cuboid-face")).toHaveAttribute(
       "data-face",
       face,
@@ -98,7 +99,7 @@ test("2. help marks each pair of faces in turn and adds them on the last step on
     await expect(working).toHaveText(lines.slice(0, i + 1));
     await expect(panel.getByTestId("help-revealed")).toHaveCount(0);
   }
-  await panel.getByTestId("help-next").click();
+  await nextStep(panel);
   await expect(panel.getByTestId("help-revealed")).toBeVisible();
   await expect(panel.getByTestId("cuboid-face")).toHaveCount(0);
   await expect(working.last()).toHaveText(
@@ -148,7 +149,7 @@ test("4. the largest box's last step of help fits a phone without sideways scrol
   await page.getByTestId("toggle-help").click();
   const panel = page.getByTestId("help-panel");
   for (let i = 0; i < 5; i++) {
-    await panel.getByTestId("help-next").click();
+    await nextStep(panel);
     // A click while a step loads asks for the same step again: wait for each.
     await expect(panel.getByTestId("help-step-text")).toContainText(new RegExp(`(Steg|Step) ${i + 1} `));
   }

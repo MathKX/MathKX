@@ -877,6 +877,37 @@ RELATIONS["decimal-shift"] = {
   },
 };
 
+/** specs/068: a whole number divided by 10 or 100, or one with tenths by 10, in hundredths, with at most three digits and no zero last. */
+const PLACE_DIVIDED = [10, 99900];
+const placeQuotientSupports = (a, b) => {
+  if (!isInteger(a) || a < PLACE_DIVIDED[0] || a > PLACE_DIVIDED[1] || a % 10 !== 0) return false;
+  const digits = wholeHundredths(a) ? a / 100 : a / 10;
+  return digits <= 999 && digits % 10 !== 0 && (b === 1000 || (b === 10000 && wholeHundredths(a)));
+};
+const PLACE_QUOTIENT_RULE = "a and b in hundredths: a number a of at most three digits, whole or with one decimal, whose last digit is not a zero, and b to be 1000 or 10000, which is 10 or 100, but only 10 when a has a decimal";
+RELATIONS["place-quotient"] = {
+  derive({ a, b }) {
+    const zeros = b === 1000 ? 1 : 2;
+    const places = wholeHundredths(a) ? 0 : 1;
+    return { first: [a, a], places: [places, places], zeros: [zeros, zeros] };
+  },
+  feasible({ first = PLACE_DIVIDED, places = [0, 1], zeros = [1, 2] }) {
+    return [1000, 10000].some((b, i) => {
+      if (!within(i + 1, zeros)) return false;
+      for (let a = Math.max(PLACE_DIVIDED[0], first[0]); a <= Math.min(PLACE_DIVIDED[1], first[1]); a++) if (placeQuotientSupports(a, b) && within(wholeHundredths(a) ? 0 : 1, places)) return true;
+      return false;
+    });
+  },
+  infeasible(box) {
+    return `no ${signedBounds(box, ["first", "places", "zeros"])} give a number to divide by 10 or 100, with ${PLACE_QUOTIENT_RULE}`;
+  },
+  unsolvable({ a, b }) {
+    const missing = integers("a question on dividing by 10 or 100", { a, b });
+    if (missing) return missing;
+    return placeQuotientSupports(a, b) ? undefined : `a question on dividing by 10 or 100 needs ${PLACE_QUOTIENT_RULE}; here a is ${a} and b is ${b}`;
+  },
+};
+
 RELATIONS["unlike-fraction-sum"] = unlikeRelation("a/b + c/d", false);
 RELATIONS["unlike-fraction-difference"] = unlikeRelation("a/b − c/d", true);
 
@@ -2211,6 +2242,7 @@ export const FORM_LIMITS = {
   "decimal-product": { first: DECIMAL_FACTORS, second: DECIMAL_FACTORS },
   "decimal-quotient": { first: DECIMAL_DIVIDED, second: DECIMAL_DIVISORS },
   "decimal-shift": { first: DECIMAL_SHIFTED, zeros: [1, 2] },
+  "place-quotient": { first: PLACE_DIVIDED, zeros: [1, 2] },
   "fraction-decimal": { bottom: [2, 50], top: [1, 149] },
   "decimal-fraction": { top: [1, 299], places: [1, 2] },
   "fraction-quotient": { first: FACTOR_PARTS, second: FACTOR_PARTS, cuts: QUOTIENT_CUTS },
@@ -2302,6 +2334,7 @@ export const FORM_RELATIONS = {
   "decimal-product": "decimal-product",
   "decimal-quotient": "decimal-quotient",
   "decimal-shift": "decimal-shift",
+  "place-quotient": "place-quotient",
   "fraction-decimal": "fraction-decimal",
   "decimal-fraction": "decimal-fraction",
   "unlike-fraction-difference": "unlike-fraction-difference",

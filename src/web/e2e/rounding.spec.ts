@@ -1,5 +1,6 @@
 // specs/026: rounding, against the real service and the built app.
 import { expect, test, type Page } from "@playwright/test";
+import { nextStep } from "./help";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
@@ -38,14 +39,14 @@ test("2. help draws the line, then halfway, and marks the answer on its last ste
   await page.getByTestId("toggle-help").click();
   const panel = page.getByTestId("help-panel");
   await expect(panel.getByTestId("rounding-question")).toBeVisible();
-  await panel.getByTestId("help-next").click();
+  await nextStep(panel);
   await expect(panel.getByTestId("rounding-line")).toHaveAttribute("data-lower", `${Math.floor(asked.a / asked.b) * asked.b}`);
   await expect(panel.getByTestId("rounding-half")).toHaveCount(0);
-  await panel.getByTestId("help-next").click();
+  await nextStep(panel);
   await expect(panel.getByTestId("rounding-half")).toHaveCount(1);
   await expect(panel.getByTestId("rounding-answer")).toHaveCount(0);
   await expect(panel.getByTestId("help-revealed")).toHaveCount(0);
-  await panel.getByTestId("help-next").click();
+  await nextStep(panel);
   await expect(panel.getByTestId("help-revealed")).toBeVisible();
   await expect(panel.getByTestId("rounding-line")).toHaveAttribute("aria-label", new RegExp(`ringen på ${asked.x}\\.$`));
 });

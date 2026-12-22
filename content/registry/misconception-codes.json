@@ -1400,6 +1400,34 @@
       "validator": "decimal-shift-answer"
     },
     {
+      "code": "placequot.unchanged",
+      "validator": "place-quotient-answer"
+    },
+    {
+      "code": "placequot.greater",
+      "validator": "place-quotient-answer"
+    },
+    {
+      "code": "placequot.places",
+      "validator": "place-quotient-answer"
+    },
+    {
+      "code": "placequot.zero",
+      "validator": "place-quotient-answer"
+    },
+    {
+      "code": "placequot.dropped",
+      "validator": "place-quotient-answer"
+    },
+    {
+      "code": "placequot.subtracted",
+      "validator": "place-quotient-answer"
+    },
+    {
+      "code": "placequot.generic",
+      "validator": "place-quotient-answer"
+    },
+    {
       "code": "fdec.digits",
       "validator": "fraction-decimal-answer"
     },

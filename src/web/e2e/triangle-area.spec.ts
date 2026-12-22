@@ -1,5 +1,6 @@
 // specs/036: the area of a triangle, against the real service and the built app.
 import { expect, test, type Page } from "@playwright/test";
+import { nextStep } from "./help";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
@@ -57,21 +58,21 @@ test("2. help draws the rectangle, marks its halves, and halves it on the last s
   const { g, h, x } = await question(page);
   await page.getByTestId("toggle-help").click();
   const panel = page.getByTestId("help-panel");
-  await panel.getByTestId("help-next").click();
+  await nextStep(panel);
   await expect(panel.getByTestId("triangle-area-figure")).toHaveAttribute(
     "role",
     "img",
   );
   await expect(panel.getByTestId("triangle-area-rectangle")).toHaveCount(0);
-  await panel.getByTestId("help-next").click();
+  await nextStep(panel);
   await expect(panel.getByTestId("triangle-area-rectangle")).toBeVisible();
   await expect(panel.getByTestId("triangle-area-working")).toHaveText(
     `${g} · ${h} = ${g * h} cm²`,
   );
-  await panel.getByTestId("help-next").click();
+  await nextStep(panel);
   await expect(panel.getByTestId("triangle-area-halves")).toBeVisible();
   await expect(panel.getByTestId("help-revealed")).toHaveCount(0);
-  await panel.getByTestId("help-next").click();
+  await nextStep(panel);
   await expect(panel.getByTestId("help-revealed")).toBeVisible();
   await expect(panel.getByTestId("triangle-area-working")).toHaveText(
     `${g} · ${h} : 2 = ${x} cm²`,
@@ -124,7 +125,7 @@ for (const [target, sides, last] of [
     await page.getByTestId("toggle-help").click();
     const panel = page.getByTestId("help-panel");
     for (let i = 0; i < 4; i++) {
-      await panel.getByTestId("help-next").click();
+      await nextStep(panel);
       // A click while a step loads asks for the same step again: wait for each.
       await expect(panel.getByTestId("help-step-text")).toContainText(new RegExp(`(Steg|Step) ${i + 1} `));
     }

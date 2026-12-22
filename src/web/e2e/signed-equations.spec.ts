@@ -1,5 +1,6 @@
 // specs/023: equations with negative numbers, against the real service and the built app.
 import { expect, test, type Page } from "@playwright/test";
+import { nextStep } from "./help";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
@@ -41,9 +42,9 @@ test("2. help writes the working line by line, and x on its last step only", asy
   await page.getByTestId("toggle-help").click();
   const panel = page.getByTestId("help-panel");
   await expect(panel.getByTestId("equation-line")).toHaveCount(1);
-  await panel.getByTestId("help-next").click();
+  await nextStep(panel);
   await expect(panel.getByTestId("help-revealed")).toHaveCount(0);
-  await panel.getByTestId("help-next").click(); // x + c = b takes two steps
+  await nextStep(panel); // x + c = b takes two steps
   await expect(panel.getByTestId("help-revealed")).toBeVisible();
   await expect(panel.getByTestId("equation-line").last()).toHaveAttribute("data-equation", `x = ${asked.x < 0 ? `−${-asked.x}` : asked.x}`);
 });

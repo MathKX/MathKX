@@ -1,5 +1,6 @@
 // specs/022: fractions with different denominators, against the real service and the built app.
 import { expect, test, type Page } from "@playwright/test";
+import { nextStep } from "./help";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
@@ -40,14 +41,14 @@ test("2. help cuts both bars into the same parts, and names the answer on its la
   const asked = await question(page);
   await page.getByTestId("toggle-help").click();
   const panel = page.getByTestId("help-panel");
-  await panel.getByTestId("help-next").click();
+  await nextStep(panel);
   await expect(panel.getByTestId("fraction-bar")).toHaveCount(2);
-  await panel.getByTestId("help-next").click();
+  await nextStep(panel);
   await expect(panel.getByTestId("fraction-bar").first()).toHaveAttribute("data-parts", `${asked.parts}`);
   await expect(panel.getByTestId("fraction-bar").last()).toHaveAttribute("data-parts", `${asked.parts}`);
   await expect(panel.getByTestId("fraction-name")).toHaveCount(0);
   await expect(panel.getByTestId("help-revealed")).toHaveCount(0);
-  await panel.getByTestId("help-next").click();
+  await nextStep(panel);
   await expect(panel.getByTestId("fraction-bar")).toHaveCount(1);
   await expect(panel.getByTestId("help-revealed")).toBeVisible();
 });

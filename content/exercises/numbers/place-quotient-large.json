@@ -1,0 +1,47 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.dividing-by-ten.place-quotient-large",
+  "version": 1,
+  "skill": "numbers.dividing-by-ten",
+  "source": "generated",
+  "validator": {
+    "name": "place-quotient-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "place-quotient",
+    "version": 1,
+    "parameters": {
+      "first": {
+        "min": 10100,
+        "max": 99900
+      },
+      "places": {
+        "min": 0,
+        "max": 0
+      },
+      "zeros": {
+        "min": 2,
+        "max": 2
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "place-shift-right"
+    ],
+    "explanation": [
+      "place-shift-right"
+    ]
+  },
+  "misconceptionCodes": [
+    "placequot.unchanged",
+    "placequot.greater",
+    "placequot.places",
+    "placequot.zero",
+    "placequot.dropped",
+    "placequot.subtracted",
+    "placequot.generic"
+  ]
+}

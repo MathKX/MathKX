@@ -600,6 +600,21 @@ public sealed class SignedGenerator : IGenerator
         where places >= given.Parameters["places"].Min && places <= given.Parameters["places"].Max && Explanations.DecimalShift.Supports(a, b)
         select new Operands(a, b));
 
+    /// <summary>
+    /// A number divided by 10 or 100 (specs/068): <c>place-quotient@1</c>, with the parameters <c>first</c> (<c>a</c>, in
+    /// hundredths), <c>places</c>, how many decimals it has, none or one, and <c>zeros</c>, 1 for 10 and 2 for 100,
+    /// enumerated by <c>zeros</c> and then <c>a</c>. There are never more than 2700 questions.
+    /// </summary>
+    public static SignedGenerator PlaceQuotient() => new(QuestionForms.PlaceQuotient, [("first", Explanations.PlaceQuotient.MaxFirst), ("places", 1), ("zeros", 2)], given =>
+        from zeros in Range(given.Parameters["zeros"])
+        where zeros is 1 or 2
+        let b = zeros == 1 ? Explanations.DecimalShift.Ten : Explanations.DecimalShift.Hundred
+        from a in Range(given.Parameters["first"])
+        where Explanations.PlaceQuotient.Supports(a, b)
+        let places = Explanations.PlaceQuotient.Decimals(a)
+        where places >= given.Parameters["places"].Min && places <= given.Parameters["places"].Max
+        select new Operands(a, b));
+
     private static SignedGenerator Tenths(string form, int maxFirst, int maxSecond, Func<int, int, bool> supports) => new(form, [("first", maxFirst), ("second", maxSecond), ("secondPlaces", 1)], given =>
         from a in Range(given.Parameters["first"])
         from b in Range(given.Parameters["second"])

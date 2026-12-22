@@ -1,5 +1,6 @@
 // specs/028: units of length, against the real service and the built app.
 import { expect, test, type Page } from "@playwright/test";
+import { nextStep } from "./help";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
@@ -64,14 +65,14 @@ test("2. help marks both units, then the steps between, and the length on the la
   await page.getByTestId("toggle-help").click();
   const panel = page.getByTestId("help-panel");
   await expect(panel.getByTestId("length-question")).toBeVisible();
-  await panel.getByTestId("help-next").click();
+  await nextStep(panel);
   await expect(panel.getByTestId("length-marked")).toHaveCount(2);
   await expect(panel.getByTestId("length-working")).toHaveCount(0);
-  await panel.getByTestId("help-next").click();
+  await nextStep(panel);
   await expect(panel.getByTestId("length-working")).toBeVisible();
   await expect(panel.getByTestId("length-working")).not.toContainText("=");
   await expect(panel.getByTestId("help-revealed")).toHaveCount(0);
-  await panel.getByTestId("help-next").click();
+  await nextStep(panel);
   await expect(panel.getByTestId("help-revealed")).toBeVisible();
   await expect(panel.getByTestId("length-working")).toContainText(
     `= ${asked.x}\u00a0`,

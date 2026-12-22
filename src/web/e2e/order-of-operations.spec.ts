@@ -1,5 +1,6 @@
 // specs/024: the order of operations, against the real service and the built app.
 import { expect, test, type Page } from "@playwright/test";
+import { nextStep } from "./help";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
@@ -42,11 +43,11 @@ test("2. help marks the part worked first, and gives the answer on its last step
   await page.getByTestId("toggle-help").click();
   const panel = page.getByTestId("help-panel");
   await expect(panel.getByTestId("order-line")).toHaveCount(1);
-  await panel.getByTestId("help-next").click();
+  await nextStep(panel);
   await expect(panel.getByTestId("order-first")).toHaveCount(1);
   await expect(panel.getByTestId("order-line")).toHaveCount(2);
   await expect(panel.getByTestId("help-revealed")).toHaveCount(0);
-  await panel.getByTestId("help-next").click();
+  await nextStep(panel);
   await expect(panel.getByTestId("help-revealed")).toBeVisible();
   await expect(panel.getByTestId("order-line").last()).toHaveAttribute("data-line", `= ${asked.x}`);
 });

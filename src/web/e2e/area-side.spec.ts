@@ -1,5 +1,6 @@
 // specs/041: a side from the area, against the real service and the built app.
 import { expect, test, type Page } from "@playwright/test";
+import { nextStep } from "./help";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
@@ -59,17 +60,17 @@ test("2. help lays one row, and fills the rows and names the other side on the l
   const { a, b, x } = await question(page);
   await page.getByTestId("toggle-help").click();
   const panel = page.getByTestId("help-panel");
-  await panel.getByTestId("help-next").click();
+  await nextStep(panel);
   await expect(panel.getByTestId("width-rectangle")).toHaveAttribute(
     "data-values",
     `${a} ${b}`,
   );
   await expect(panel.getByTestId("width-other")).toHaveText("?");
-  await panel.getByTestId("help-next").click();
+  await nextStep(panel);
   await expect(panel.getByTestId("width-row-cell")).toHaveCount(b);
   await expect(panel.getByTestId("width-cell")).toHaveCount(0);
   await expect(panel.getByTestId("help-revealed")).toHaveCount(0);
-  await panel.getByTestId("help-next").click();
+  await nextStep(panel);
   await expect(panel.getByTestId("help-revealed")).toBeVisible();
   await expect(panel.getByTestId("width-cell")).toHaveCount(a - b);
   await expect(panel.getByTestId("width-other")).toHaveText(`${x} cm`);
@@ -117,7 +118,7 @@ test("4. the help's last step for the largest rectangle fits a phone without sid
   await page.getByTestId("toggle-help").click();
   const panel = page.getByTestId("help-panel");
   for (let i = 0; i < 3; i++) {
-    await panel.getByTestId("help-next").click();
+    await nextStep(panel);
     // A click while a step loads asks for the same step again: wait for each.
     await expect(panel.getByTestId("help-step-text")).toContainText(new RegExp(`(Steg|Step) ${i + 1} `));
   }

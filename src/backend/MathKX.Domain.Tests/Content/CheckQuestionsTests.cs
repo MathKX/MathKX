@@ -330,6 +330,13 @@ public sealed class CheckQuestionsTests
     }
 
     [Fact]
+    public void The_dividing_by_ten_check_resolves_to_the_reviewed_questions()
+    {
+        // specs/068: one from each family, and no question its lesson works through or leaves to try.
+        Assert.Equal(["45 : 10", "2.5 : 10", "406 : 100", "9 : 100"], Instances(Catalog, Catalog.Checks["numbers.dividing-by-ten.check@1"]).Select(i => i.Prompt));
+    }
+
+    [Fact]
     public void The_decimals_times_ten_check_resolves_to_the_reviewed_questions()
     {
         // specs/067: one from each family, and no question its lesson works through or leaves to try.

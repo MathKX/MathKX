@@ -154,8 +154,8 @@ export function StepPanel({ kind, instance, steps, currentIndex, lang, onNext }:
         <DecimalColumnsStep form={instance.form === "decimal-difference" ? instance.form : "decimal-sum"} a={instance.a} b={instance.b} state={visual as DecimalColumnsState} lang={lang} />
       ) : representation === "decimal-area" ? (
         <DecimalAreaStep a={instance.a} b={instance.b} state={visual as DecimalAreaState} lang={lang} />
-      ) : representation === "place-shift" ? (
-        <PlaceShiftStep a={instance.a} b={instance.b} state={visual as PlaceShiftState} lang={lang} />
+      ) : representation === "place-shift" || representation === "place-shift-right" ? (
+        <PlaceShiftStep form={representation === "place-shift" ? "decimal-shift" : "place-quotient"} a={instance.a} b={instance.b} state={visual as PlaceShiftState} lang={lang} />
       ) : representation === "decimal-bar" ? (
         <DecimalBarStep a={instance.a} b={instance.b} state={visual as DecimalBarState} lang={lang} />
       ) : representation === "decimal-square" ? (

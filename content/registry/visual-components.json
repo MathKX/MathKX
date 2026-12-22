@@ -1747,6 +1747,25 @@
       "form": "decimal-shift"
     },
     {
+      "type": "place-quotient",
+      "attributes": {
+        "a": {
+          "type": "integer",
+          "min": 10,
+          "max": 99900,
+          "required": true
+        },
+        "b": {
+          "type": "integer",
+          "min": 1000,
+          "max": 10000,
+          "required": true
+        }
+      },
+      "representation": "place-shift-right",
+      "form": "place-quotient"
+    },
+    {
       "type": "fraction-decimal",
       "attributes": {
         "a": {

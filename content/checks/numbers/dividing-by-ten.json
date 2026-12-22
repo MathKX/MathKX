@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../schemas/self-check.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.dividing-by-ten.check",
+  "version": 1,
+  "skill": "numbers.dividing-by-ten",
+  "title": {
+    "nb": "Dele på 10 og 100",
+    "en": "Dividing by 10 and 100"
+  },
+  "scope": {
+    "nb": "Dele hele tall under 1000 på 10 og 100, og tall med én desimal på 10, som i 47 : 10 og 6,3 : 10",
+    "en": "Dividing whole numbers below 1000 by 10 and 100, and numbers with one decimal by 10, as in 47 ÷ 10 and 6.3 ÷ 10"
+  },
+  "questions": [
+    {
+      "definition": "numbers.dividing-by-ten.place-quotient-small",
+      "version": 1,
+      "seed": "2"
+    },
+    {
+      "definition": "numbers.dividing-by-ten.place-quotient-medium",
+      "version": 1,
+      "seed": "8"
+    },
+    {
+      "definition": "numbers.dividing-by-ten.place-quotient-large",
+      "version": 1,
+      "seed": "1"
+    },
+    {
+      "definition": "numbers.dividing-by-ten.place-quotient-fill",
+      "version": 1,
+      "seed": "5"
+    }
+  ]
+}

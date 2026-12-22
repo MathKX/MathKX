@@ -321,6 +321,12 @@ public static class StepModels
         "explain.decimalShift.solved",
         "explain.decimalShift.solvedWhole",
         "explain.decimalShift.solvedZero",
+        "explain.placeQuotient.start",
+        "explain.placeQuotient.moveOne",
+        "explain.placeQuotient.moveTwo",
+        "explain.placeQuotient.solved",
+        "explain.placeQuotient.solvedOnes",
+        "explain.placeQuotient.solvedTenths",
         "explain.fractionDecimal.start",
         "explain.fractionDecimal.startMore",
         "explain.fractionDecimal.cutTenths",
@@ -491,6 +497,7 @@ public static class StepModels
             ("decimal-area", _) when form == QuestionForms.DecimalProduct && DecimalProduct.Supports(a, b) => DecimalArea(a, b),
             ("decimal-bar", _) when form == QuestionForms.DecimalQuotient && DecimalQuotient.Supports(a, b) => DecimalBar(a, b),
             ("place-shift", _) when form == QuestionForms.DecimalShift && DecimalShift.Supports(a, b) => PlaceShift(a, b),
+            ("place-shift-right", _) when form == QuestionForms.PlaceQuotient && PlaceQuotient.Supports(a, b) => PlaceShiftRight(a, b),
             ("decimal-square", _) when form == QuestionForms.FractionDecimal && FractionDecimal.Supports(a, b) => DecimalSquare(a, b),
             ("place-square", _) when form == QuestionForms.DecimalFraction && DecimalFraction.Supports(a, b) => PlaceSquare(a, b),
             ("product-grid", _) when form == QuestionForms.FractionProduct && c is int top && d is int bottom && FractionProduct.Supports(a, b, top, bottom) => ProductGrid(a, b, top, bottom),
@@ -1642,6 +1649,26 @@ public static class StepModels
             new(false, V(drawn), new StepText("explain.decimalShift.start", V(asked))),
             new(false, V([.. drawn, ("moves", moves)]), new StepText($"explain.decimalShift.move{(moves == 1 ? "One" : "Two")}", V(asked))),
             new(true, V([.. drawn, ("moves", moves), ("second", DecimalShift.Digits(answer, top, places, Math.Max(places - moves, 0))), ("x", x)]), new StepText($"explain.decimalShift.solved{solved}", V([.. asked, ("x", x)]))),
+        ];
+    }
+
+    /// <summary>
+    /// A number divided by 10 or 100 in the same table (specs/068 FR-003), whose columns end with the last decimal of the
+    /// answer: the digits move to the right, and the ones, and also the tenths, may be left empty and get a zero.
+    /// </summary>
+    private static List<Raw> PlaceShiftRight(int a, int b)
+    {
+        var (top, moves, before) = (PlaceQuotient.Top(a), DecimalShift.Moves(b), PlaceQuotient.Decimals(a));
+        var (places, answer) = (before + moves, PlaceQuotient.Answer(a, b));
+        var x = DecimalText.OfHundredths(answer);
+        (string, object)[] asked = [("a", DecimalText.OfHundredths(a)), ("b", DecimalText.OfHundredths(b))];
+        (string, object)[] drawn = [("top", top), ("first", DecimalShift.Digits(a, top, places, before))];
+        var solved = answer >= DecimalSum.One ? string.Empty : answer >= 10 ? "Ones" : "Tenths";
+        return
+        [
+            new(false, V(drawn), new StepText("explain.placeQuotient.start", V(asked))),
+            new(false, V([.. drawn, ("moves", moves)]), new StepText($"explain.placeQuotient.move{(moves == 1 ? "One" : "Two")}", V(asked))),
+            new(true, V([.. drawn, ("moves", moves), ("second", DecimalShift.Digits(answer, top, places, places)), ("x", x)]), new StepText($"explain.placeQuotient.solved{solved}", V([.. asked, ("x", x)]))),
         ];
     }
 

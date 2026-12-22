@@ -52,7 +52,7 @@ public sealed record Instance(
         QuestionForms.FractionQuotient => string.Create(CultureInfo.InvariantCulture, $"{A}/{B} : {C}/{D}"),
         QuestionForms.DecimalFraction => string.Create(CultureInfo.InvariantCulture, $"{Explanations.DecimalFraction.Decimal(A, B)} = ?"),
         QuestionForms.FractionDecimal => string.Create(CultureInfo.InvariantCulture, $"{A}/{B} = ?"),
-        QuestionForms.DecimalQuotient => $"{Explanations.DecimalText.OfHundredths(A)} : {Explanations.DecimalText.OfHundredths(B)}",
+        QuestionForms.PlaceQuotient or QuestionForms.DecimalQuotient => $"{Explanations.DecimalText.OfHundredths(A)} : {Explanations.DecimalText.OfHundredths(B)}",
         QuestionForms.DecimalShift or QuestionForms.DecimalProduct => $"{Explanations.DecimalText.OfHundredths(A)} · {Explanations.DecimalText.OfHundredths(B)}",
         QuestionForms.DecimalDifference => $"{Explanations.DecimalText.OfHundredths(A)} − {Explanations.DecimalText.OfHundredths(B)}",
         QuestionForms.DecimalSum => $"{Explanations.DecimalText.OfHundredths(A)} + {Explanations.DecimalText.OfHundredths(B)}",

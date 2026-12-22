@@ -1,0 +1,47 @@
+{
+  "$schema": "../../schemas/skill.schema.json",
+  "schemaVersion": "0.1",
+  "id": "numbers.dividing-by-ten",
+  "name": {
+    "nb": "Dele på 10 og 100",
+    "en": "Dividing by 10 and 100"
+  },
+  "prerequisites": [
+    "numbers.decimals-times-ten",
+    "numbers.division"
+  ],
+  "ladder": [
+    {
+      "definition": "numbers.dividing-by-ten.place-quotient-small",
+      "version": 1,
+      "description": {
+        "nb": "Del et helt tall på 10, som i 47 : 10.",
+        "en": "Divide a whole number by 10, as in 47 ÷ 10."
+      }
+    },
+    {
+      "definition": "numbers.dividing-by-ten.place-quotient-medium",
+      "version": 1,
+      "description": {
+        "nb": "Del et tall med én desimal på 10, som i 6,3 : 10.",
+        "en": "Divide a number with one decimal by 10, as in 6.3 ÷ 10."
+      }
+    },
+    {
+      "definition": "numbers.dividing-by-ten.place-quotient-large",
+      "version": 1,
+      "description": {
+        "nb": "Del et tall over 100 på 100, som i 235 : 100.",
+        "en": "Divide a number above 100 by 100, as in 235 ÷ 100."
+      }
+    },
+    {
+      "definition": "numbers.dividing-by-ten.place-quotient-fill",
+      "version": 1,
+      "description": {
+        "nb": "Del et tall under 100 på 100, og fyll inn nuller, som i 6 : 100.",
+        "en": "Divide a number below 100 by 100, and fill in zeros, as in 6 ÷ 100."
+      }
+    }
+  ]
+}
