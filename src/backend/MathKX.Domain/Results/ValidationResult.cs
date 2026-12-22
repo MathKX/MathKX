@@ -260,6 +260,9 @@ public static class FeedbackCodes
     /// <summary>specs/065: a fraction as a decimal.</summary>
     public static readonly IReadOnlyList<string> FractionDecimalMisconceptions = ["fdec.digits", "fdec.rest", "fdec.part", "fdec.flipped", "fdec.point", "fdec.generic"];
 
+    /// <summary>specs/066: a decimal as a fraction.</summary>
+    public static readonly IReadOnlyList<string> DecimalFractionMisconceptions = ["dfrac.count", "dfrac.digits", "dfrac.whole", "dfrac.flipped", "dfrac.place", "dfrac.generic"];
+
     /// <summary>specs/046: the whole from a part and its percent.</summary>
     public static readonly IReadOnlyList<string> PercentWholeMisconceptions = ["whole.given", "whole.one", "whole.rest", "whole.percentOf", "whole.generic"];
 

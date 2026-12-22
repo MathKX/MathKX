@@ -787,6 +787,11 @@ public static partial class LessonDisclosure
             return ForDecimals(facts, instance.Form, instance.A, instance.B);
         }
 
+        if (instance.Form == QuestionForms.DecimalFraction)
+        {
+            return ForDecimalFraction(facts, instance.A, instance.B);
+        }
+
         if (instance.Form == QuestionForms.FractionDecimal)
         {
             return ForFractionDecimal(facts, instance.A, instance.B);
@@ -2151,8 +2156,8 @@ public static partial class LessonDisclosure
 
     /// <summary>
     /// <c>a/b</c> as a decimal (specs/065 FR-005): the lesson writes the fraction, as such, as a division, or as a mixed number,
-    /// equal to its decimal; or the decimal times <c>b</c> equal to <c>a</c>; or has a visual of the same fraction. An equal
-    /// fraction, as 6/8 for 3/4, is another question.
+    /// equal to its decimal; or the decimal times <c>b</c> equal to <c>a</c>; or has a visual of the same fraction, or of the
+    /// decimal that names it (specs/066). An equal fraction, as 6/8 for 3/4, is another question.
     /// </summary>
     private static DisclosureDecision ForFractionDecimal(LessonFacts facts, int a, int b)
     {
@@ -2167,8 +2172,28 @@ public static partial class LessonDisclosure
             return new DisclosureDecision(true, DisclosureSource.Expression);
         }
 
-        var shown = facts.Visuals.Any(v => v.Type == QuestionForms.FractionDecimal
-            && v.Attributes.TryGetValue("a", out var va) && v.Attributes.TryGetValue("b", out var vb) && (va, vb) == (a, b));
+        var shown = facts.Visuals.Any(v => v.Attributes.TryGetValue("a", out var va) && v.Attributes.TryGetValue("b", out var vb)
+            && ((v.Type == QuestionForms.FractionDecimal && (va, vb) == (a, b))
+                || (v.Type == QuestionForms.DecimalFraction && ((va, vb) == (a, b) || DecimalFraction.Lowest(va, vb) == (a, b)))));
+        return shown ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No;
+    }
+
+    /// <summary>
+    /// A decimal as a fraction (specs/066 FR-005): the lesson writes the decimal equal to a fraction, a division, or a mixed
+    /// number of the same value, in lowest terms or not; or has a visual of the same decimal, or of a fraction equal to it.
+    /// </summary>
+    private static DisclosureDecision ForDecimalFraction(LessonFacts facts, int a, int b)
+    {
+        static string Bare(string part) => PlainFractions(part).Replace("(", string.Empty, StringComparison.Ordinal).Replace(")", string.Empty, StringComparison.Ordinal).Replace('÷', '/');
+        bool Same(string part, bool fraction) => part.Contains('/', StringComparison.Ordinal) == fraction && IsNumber(part, a, b);
+        if (facts.Expressions.Select(e => LessonFacts.Normalize(Improper(e.Source)).Split('=').Select(Bare).ToArray())
+            .Any(parts => parts.Any(part => Same(part, fraction: false)) && parts.Any(part => Same(part, fraction: true))))
+        {
+            return new DisclosureDecision(true, DisclosureSource.Expression);
+        }
+
+        var shown = facts.Visuals.Any(v => v.Attributes.TryGetValue("a", out var va) && v.Attributes.TryGetValue("b", out var vb)
+            && v.Type is QuestionForms.DecimalFraction or QuestionForms.FractionDecimal && (long)va * b == (long)a * vb);
         return shown ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No;
     }
 

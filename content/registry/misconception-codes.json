@@ -1400,6 +1400,30 @@
       "validator": "fraction-decimal-answer"
     },
     {
+      "code": "dfrac.count",
+      "validator": "decimal-fraction-answer"
+    },
+    {
+      "code": "dfrac.digits",
+      "validator": "decimal-fraction-answer"
+    },
+    {
+      "code": "dfrac.whole",
+      "validator": "decimal-fraction-answer"
+    },
+    {
+      "code": "dfrac.flipped",
+      "validator": "decimal-fraction-answer"
+    },
+    {
+      "code": "dfrac.place",
+      "validator": "decimal-fraction-answer"
+    },
+    {
+      "code": "dfrac.generic",
+      "validator": "decimal-fraction-answer"
+    },
+    {
       "code": "whole.given",
       "validator": "percent-whole-answer"
     },

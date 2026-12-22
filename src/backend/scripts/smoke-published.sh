@@ -308,3 +308,8 @@ curl -fsS "http://127.0.0.1:$port/api/visuals/decimal-quotient?a=240&b=400" | gr
 curl -fsS "http://127.0.0.1:$port/api/lessons/fractions-as-decimals" | grep -q '"id":"fractions-as-decimals"' || { echo "the fractions-as-decimals lesson did not resolve"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/instances/numbers.fractions-as-decimals.fraction-decimal-small/1/1/answer" | grep -q '"kind":"decimal"' || { echo "the fraction as a decimal practice did not answer with a decimal"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/visuals/fraction-decimal?a=3&b=4" | grep -q '"x":"0.75"' || { echo "the fraction as a decimal working did not resolve"; exit 1; }
+
+# specs/066: and the lesson on decimals as fractions.
+curl -fsS "http://127.0.0.1:$port/api/lessons/decimals-as-fractions" | grep -q '"id":"decimals-as-fractions"' || { echo "the decimals-as-fractions lesson did not resolve"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/instances/numbers.decimals-as-fractions.decimal-fraction-small/1/1/answer" | grep -q '"kind":"fraction"' || { echo "the decimal as a fraction practice did not answer with a fraction"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/visuals/decimal-fraction?a=35&b=100" | grep -q '"lowest":"7/20"' || { echo "the decimal as a fraction working did not resolve"; exit 1; }

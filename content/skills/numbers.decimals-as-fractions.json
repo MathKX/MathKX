@@ -1,0 +1,38 @@
+{
+  "$schema": "../../schemas/skill.schema.json",
+  "schemaVersion": "0.1",
+  "id": "numbers.decimals-as-fractions",
+  "name": {
+    "nb": "Desimaltall som brøk",
+    "en": "Decimals as fractions"
+  },
+  "prerequisites": [
+    "numbers.fractions-as-decimals"
+  ],
+  "ladder": [
+    {
+      "definition": "numbers.decimals-as-fractions.decimal-fraction-small",
+      "version": 1,
+      "description": {
+        "nb": "Skriv et desimaltall med tideler som en brøk.",
+        "en": "Write a decimal with tenths as a fraction."
+      }
+    },
+    {
+      "definition": "numbers.decimals-as-fractions.decimal-fraction-medium",
+      "version": 1,
+      "description": {
+        "nb": "Skriv et desimaltall med hundredeler som en brøk.",
+        "en": "Write a decimal with hundredths as a fraction."
+      }
+    },
+    {
+      "definition": "numbers.decimals-as-fractions.decimal-fraction-large",
+      "version": 1,
+      "description": {
+        "nb": "Skriv et desimaltall større enn 1 som en brøk.",
+        "en": "Write a decimal greater than 1 as a fraction."
+      }
+    }
+  ]
+}

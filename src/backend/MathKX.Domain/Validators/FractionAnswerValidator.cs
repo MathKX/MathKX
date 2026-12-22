@@ -1,5 +1,6 @@
 using System.Globalization;
 using MathKX.Domain.Content;
+using MathKX.Domain.Explanations;
 using MathKX.Domain.Instances;
 using MathKX.Domain.Results;
 
@@ -10,8 +11,8 @@ namespace MathKX.Domain.Validators;
 /// <c>fraction-point-answer@1</c>, <c>fraction-sum-answer@1</c>, and <c>fraction-difference-answer@1</c>, and for
 /// different denominators (specs/022 FR-001) <c>unlike-fraction-sum-answer@1</c> and
 /// <c>unlike-fraction-difference-answer@1</c>, and for a probability (specs/057) <c>probability-answer@1</c>, and for a product
-/// (specs/059) <c>fraction-product-answer@1</c>, and for a quotient (specs/060) <c>fraction-quotient-answer@1</c>. An answer is
-/// compared as an exact number, so every equivalent fraction is correct. A wrong answer gets exactly one code; a slip is
+/// (specs/059) <c>fraction-product-answer@1</c>, for a quotient (specs/060) <c>fraction-quotient-answer@1</c>, and for a decimal (specs/066)
+/// <c>decimal-fraction-answer@1</c>. An answer is compared as an exact number, so every equivalent fraction is correct. A wrong answer gets exactly one code; a slip is
 /// recognised by the numbers the learner wrote, because 2/8 and 1/4 tell different stories.
 /// </summary>
 public sealed class FractionAnswerValidator : IAnswerValidator
@@ -19,14 +20,16 @@ public sealed class FractionAnswerValidator : IAnswerValidator
     private readonly string _codes;
     private readonly Func<Instance, (long Numerator, int Denominator)> _answer;
     private readonly Func<Instance, long, int?, string> _slip;
+    private readonly Func<Instance, object> _first;
 
-    private FractionAnswerValidator(string name, string form, string codes, Func<Instance, (long, int)> answer, Func<Instance, long, int?, string> slip)
+    private FractionAnswerValidator(string name, string form, string codes, Func<Instance, (long, int)> answer, Func<Instance, long, int?, string> slip, Func<Instance, object>? first = null)
     {
         Identity = new NamedVersion(name, 1);
         Form = form;
         _codes = codes;
         _answer = answer;
         _slip = slip;
+        _first = first ?? (q => q.A);
     }
 
     public static FractionAnswerValidator Part() => new("fraction-part-answer", QuestionForms.FractionPart, "part", q => (q.A, q.B), (q, p, d) =>
@@ -84,6 +87,10 @@ public sealed class FractionAnswerValidator : IAnswerValidator
     public static FractionAnswerValidator Quotient() => new("fraction-quotient-answer", QuestionForms.FractionQuotient, "fquot", q => Explanations.FractionQuotient.Answer(q.A, q.B, Second(q).Numerator, Second(q).Denominator), (q, p, d) =>
         Explanations.FractionQuotient.Slip(q.A, q.B, Second(q).Numerator, Second(q).Denominator, p, d));
 
+    /// <summary>A decimal as a fraction (specs/066); feedback gives <c>a</c> as the decimal the learner sees.</summary>
+    public static FractionAnswerValidator Decimal() => new("decimal-fraction-answer", QuestionForms.DecimalFraction, "dfrac", q => (q.A, q.B), (q, p, d) =>
+        DecimalFraction.Slip(q.A, q.B, p, d), q => DecimalFraction.Decimal(q.A, q.B));
+
     public NamedVersion Identity { get; }
 
     public string Form { get; }
@@ -106,7 +113,7 @@ public sealed class FractionAnswerValidator : IAnswerValidator
 
         var (numerator, denominator) = _answer(instance);
         var written = Written(p, artifact.Denominator);
-        var values = new Dictionary<string, object> { ["a"] = instance.A, ["b"] = instance.B, ["v"] = written };
+        var values = new Dictionary<string, object> { ["a"] = _first(instance), ["b"] = instance.B, ["v"] = written };
         if (instance.C is int c)
         {
             values["c"] = c;

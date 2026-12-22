@@ -1,0 +1,39 @@
+{
+  "$schema": "../../../schemas/lesson.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "decimals-as-fractions",
+  "version": 1,
+  "status": "draft",
+  "skills": [
+    "numbers.decimals-as-fractions"
+  ],
+  "prerequisites": [
+    "numbers.fractions-as-decimals"
+  ],
+  "relatedLessons": [
+    "fractions-as-decimals",
+    "equal-fractions",
+    "place-value"
+  ],
+  "practice": [
+    {
+      "definition": "numbers.decimals-as-fractions.decimal-fraction-small",
+      "version": 1
+    },
+    {
+      "definition": "numbers.decimals-as-fractions.decimal-fraction-medium",
+      "version": 1
+    },
+    {
+      "definition": "numbers.decimals-as-fractions.decimal-fraction-large",
+      "version": 1
+    }
+  ],
+  "visuals": [
+    "decimal-fraction"
+  ],
+  "translations": {
+    "nb": "nb.md",
+    "en": "en.md"
+  }
+}

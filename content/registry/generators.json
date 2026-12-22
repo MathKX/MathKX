@@ -1714,6 +1714,32 @@
       ]
     },
     {
+      "name": "decimal-fraction",
+      "version": 1,
+      "relation": "decimal-fraction",
+      "parameters": {
+        "top": {
+          "quantity": "top",
+          "min": 1,
+          "max": 299
+        },
+        "places": {
+          "quantity": "places",
+          "min": 1,
+          "max": 2
+        },
+        "wholes": {
+          "quantity": "wholes",
+          "min": 0,
+          "max": 2
+        }
+      },
+      "produces": [
+        "a",
+        "b"
+      ]
+    },
+    {
       "name": "percent-whole",
       "version": 1,
       "relation": "percent-whole",

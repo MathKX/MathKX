@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../schemas/self-check.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.decimals-as-fractions.check",
+  "version": 1,
+  "skill": "numbers.decimals-as-fractions",
+  "title": {
+    "nb": "Desimaltall som brøk",
+    "en": "Decimals as fractions"
+  },
+  "scope": {
+    "nb": "Skrive desimaltall med tideler eller hundredeler som brøk, som i 0,4 = 4/10 og 0,35 = 35/100",
+    "en": "Writing decimals with tenths or hundredths as fractions, as in 0.4 = 4/10 and 0.35 = 35/100"
+  },
+  "questions": [
+    {
+      "definition": "numbers.decimals-as-fractions.decimal-fraction-small",
+      "version": 1,
+      "seed": "2"
+    },
+    {
+      "definition": "numbers.decimals-as-fractions.decimal-fraction-medium",
+      "version": 1,
+      "seed": "8"
+    },
+    {
+      "definition": "numbers.decimals-as-fractions.decimal-fraction-medium",
+      "version": 1,
+      "seed": "1"
+    },
+    {
+      "definition": "numbers.decimals-as-fractions.decimal-fraction-large",
+      "version": 1,
+      "seed": "30"
+    }
+  ]
+}

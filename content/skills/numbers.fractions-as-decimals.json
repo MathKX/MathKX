@@ -15,24 +15,24 @@
       "definition": "numbers.fractions-as-decimals.fraction-decimal-small",
       "version": 1,
       "description": {
-        "nb": "Skriv en brøk som tideler, som i 2/5 = 0,4.",
-        "en": "Write a fraction as tenths, as in 2/5 = 0.4."
+        "nb": "Gjør en brøk om til tideler, og skriv den som desimaltall.",
+        "en": "Turn a fraction into tenths, and write it as a decimal."
       }
     },
     {
       "definition": "numbers.fractions-as-decimals.fraction-decimal-medium",
       "version": 1,
       "description": {
-        "nb": "Skriv en brøk som hundredeler, som i 3/4 = 0,75.",
-        "en": "Write a fraction as hundredths, as in 3/4 = 0.75."
+        "nb": "Gjør en brøk om til hundredeler, og skriv den som desimaltall.",
+        "en": "Turn a fraction into hundredths, and write it as a decimal."
       }
     },
     {
       "definition": "numbers.fractions-as-decimals.fraction-decimal-large",
       "version": 1,
       "description": {
-        "nb": "Skriv en brøk større enn 1, som i 7/5 = 1,4.",
-        "en": "Write a fraction greater than 1, as in 7/5 = 1.4."
+        "nb": "Skriv en brøk større enn 1 som desimaltall.",
+        "en": "Write a fraction greater than 1 as a decimal."
       }
     }
   ]

@@ -324,6 +324,14 @@ public static class StepModels
         "explain.fractionDecimal.solvedReady",
         "explain.fractionDecimal.solvedHundredths",
         "explain.fractionDecimal.solvedHundredthsShort",
+        "explain.decimalFraction.start",
+        "explain.decimalFraction.startMore",
+        "explain.decimalFraction.cutTenths",
+        "explain.decimalFraction.cutHundredths",
+        "explain.decimalFraction.solvedTenths",
+        "explain.decimalFraction.solvedTenthsLowest",
+        "explain.decimalFraction.solvedHundredths",
+        "explain.decimalFraction.solvedHundredthsLowest",
         "explain.percentWhole.start",
         "explain.percentWhole.parts",
         "explain.percentWhole.partsOne",
@@ -477,6 +485,7 @@ public static class StepModels
             ("decimal-area", _) when form == QuestionForms.DecimalProduct && DecimalProduct.Supports(a, b) => DecimalArea(a, b),
             ("decimal-bar", _) when form == QuestionForms.DecimalQuotient && DecimalQuotient.Supports(a, b) => DecimalBar(a, b),
             ("decimal-square", _) when form == QuestionForms.FractionDecimal && FractionDecimal.Supports(a, b) => DecimalSquare(a, b),
+            ("place-square", _) when form == QuestionForms.DecimalFraction && DecimalFraction.Supports(a, b) => PlaceSquare(a, b),
             ("product-grid", _) when form == QuestionForms.FractionProduct && c is int top && d is int bottom && FractionProduct.Supports(a, b, top, bottom) => ProductGrid(a, b, top, bottom),
             ("probability-balls", _) when form == QuestionForms.Probability && Probability.Supports(a, b) => ProbabilityBalls(a, b),
             ("percent-whole-bar", _) when form == QuestionForms.PercentWhole && PercentWhole.Supports(a, b) => PercentWholeBar(a, b),
@@ -1632,6 +1641,29 @@ public static class StepModels
             new(false, V(drawn), new StepText($"explain.fractionDecimal.start{(wholes == 0 ? string.Empty : "More")}", V(asked))),
             new(false, V([.. drawn, ("cells", cells)]), new StepText($"explain.fractionDecimal.cut{(each == 1 ? "Ready" : tenths ? "Tenths" : "Hundredths")}", V(cut))),
             new(true, V(counted), new StepText($"explain.fractionDecimal.{solvedCode}", V(solved))),
+        ];
+    }
+
+    /// <summary>
+    /// A decimal as a fraction, on squares that are 1 each (specs/066 FR-003): <c>coloured</c> of the <c>parts</c> in each of the
+    /// <c>squares</c> are the <c>decimal</c>; then every square is cut into its <c>cells</c>, tenths or hundredths; then, on the
+    /// last step only, the fraction <c>x</c>, and the same fraction in <c>lowest</c> terms when that is another.
+    /// </summary>
+    private static List<Raw> PlaceSquare(int a, int b)
+    {
+        var shown = DecimalFraction.Decimal(a, b);
+        var (top, bottom) = DecimalFraction.Lowest(a, b);
+        var (x, lowest) = (FractionAnswerValidator.Written(a, b), FractionAnswerValidator.Written(top, bottom));
+        var simpler = bottom != b;
+        var unit = b == 10 ? "Tenths" : "Hundredths";
+        (string, object)[] drawn = [("squares", (a / b) + 1), ("parts", b), ("coloured", a), ("decimal", shown)];
+        (string, object)[] solved = [("n", a), ("d", shown), ("x", x), .. simpler ? [("y", lowest)] : Array.Empty<(string, object)>()];
+        (string, object)[] named = [.. drawn, ("cells", b), ("x", x), .. simpler ? [("lowest", lowest)] : Array.Empty<(string, object)>()];
+        return
+        [
+            new(false, V(drawn), new StepText($"explain.decimalFraction.start{(a < b ? string.Empty : "More")}", V(("d", shown)))),
+            new(false, V([.. drawn, ("cells", b)]), new StepText($"explain.decimalFraction.cut{unit}", V(("d", shown)))),
+            new(true, V(named), new StepText($"explain.decimalFraction.solved{unit}{(simpler ? "Lowest" : string.Empty)}", V(solved))),
         ];
     }
 
