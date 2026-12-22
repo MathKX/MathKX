@@ -569,6 +569,23 @@ public sealed class SignedGenerator : IGenerator
             where a / b >= given.Parameters["wholes"].Min && a / b <= given.Parameters["wholes"].Max
             select new Operands(a, b));
 
+    /// <summary>
+    /// A decimal as a fraction (specs/066): <c>decimal-fraction@1</c>, with the parameters <c>top</c> (<c>a</c>), <c>places</c>,
+    /// 1 for tenths and 2 for hundredths, and <c>wholes</c>, 0 for a decimal below 1, enumerated by <c>places</c> and then
+    /// <c>a</c>.
+    /// </summary>
+    public static SignedGenerator DecimalFraction() => new(
+        QuestionForms.DecimalFraction,
+        [("top", Explanations.DecimalFraction.MaxTop), ("places", 2), ("wholes", Explanations.DecimalFraction.MaxWholes)],
+        given =>
+            from places in Range(given.Parameters["places"])
+            where places is 1 or 2
+            let b = places == 1 ? 10 : Explanations.DecimalSum.One
+            from a in Range(given.Parameters["top"])
+            where Explanations.DecimalFraction.Supports(a, b)
+            where a / b >= given.Parameters["wholes"].Min && a / b <= given.Parameters["wholes"].Max
+            select new Operands(a, b));
+
     private static SignedGenerator Tenths(string form, int maxFirst, int maxSecond, Func<int, int, bool> supports) => new(form, [("first", maxFirst), ("second", maxSecond), ("secondPlaces", 1)], given =>
         from a in Range(given.Parameters["first"])
         from b in Range(given.Parameters["second"])

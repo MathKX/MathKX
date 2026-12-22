@@ -15,5 +15,9 @@ export function decimalText(value: number, denominator = 100): string {
   return decimals === "" ? whole : `${whole}.${decimals}`;
 }
 
+/** The numbers of a question as its text reads them: decimals for hundredths, and a decimal to write as a fraction (specs/066). */
+export const readNumbers = (form: QuestionForm, a: number, b: number) =>
+  isDecimalForm(form) ? { a: decimalText(a), b: decimalText(b) } : form === "decimal-fraction" ? { a: decimalText(a, b), b } : { a, b };
+
 /** A number of hundredths for the eye, "0,3" or "0.3". */
 export const shownDecimal = (lang: Lang, hundredths: number) => localDecimal(lang, decimalText(hundredths));

@@ -1213,6 +1213,22 @@
       ]
     },
     {
+      "name": "decimal-fraction-answer",
+      "version": 1,
+      "form": "decimal-fraction",
+      "artifact": {
+        "type": "fraction"
+      },
+      "emits": [
+        "dfrac.count",
+        "dfrac.digits",
+        "dfrac.whole",
+        "dfrac.flipped",
+        "dfrac.place",
+        "dfrac.generic"
+      ]
+    },
+    {
       "name": "percent-whole-answer",
       "version": 1,
       "form": "percent-whole",

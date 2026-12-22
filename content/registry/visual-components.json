@@ -1747,6 +1747,25 @@
       "form": "fraction-decimal"
     },
     {
+      "type": "decimal-fraction",
+      "attributes": {
+        "a": {
+          "type": "integer",
+          "min": 1,
+          "max": 299,
+          "required": true
+        },
+        "b": {
+          "type": "integer",
+          "min": 10,
+          "max": 100,
+          "required": true
+        }
+      },
+      "representation": "place-square",
+      "form": "decimal-fraction"
+    },
+    {
       "type": "percent-whole",
       "attributes": {
         "a": {

@@ -826,6 +826,32 @@ RELATIONS["fraction-decimal"] = {
   },
 };
 
+/** specs/066: a decimal below 3 as a fraction, a tenths or hundredths whose last digit is not a zero. */
+const decimalFractionSupports = (a, b) => isInteger(a) && (b === 10 || b === 100) && a >= 1 && a < b * (FRACTION_WHOLES + 1) && a % 10 !== 0;
+const placesAfterPoint = (b) => (b === 10 ? 1 : 2);
+const DECIMAL_FRACTION_RULE = "b to be 10 or 100, and a below 3 · b and not a multiple of 10";
+RELATIONS["decimal-fraction"] = {
+  derive({ a, b }) {
+    const wholes = Math.floor(a / b);
+    return { top: [a, a], places: [placesAfterPoint(b), placesAfterPoint(b)], wholes: [wholes, wholes] };
+  },
+  feasible({ top = [1, 299], places = [1, 2], wholes = [0, FRACTION_WHOLES] }) {
+    return [10, 100].some((b) => {
+      if (!within(placesAfterPoint(b), places)) return false;
+      for (let a = Math.max(1, top[0]); a <= Math.min(top[1], b * (FRACTION_WHOLES + 1)); a++) if (decimalFractionSupports(a, b) && within(Math.floor(a / b), wholes)) return true;
+      return false;
+    });
+  },
+  infeasible(box) {
+    return `no ${signedBounds(box, ["top", "places", "wholes"])} give a decimal to write as a fraction, with ${DECIMAL_FRACTION_RULE}`;
+  },
+  unsolvable({ a, b }) {
+    const missing = integers("a question on a decimal as a fraction", { a, b });
+    if (missing) return missing;
+    return decimalFractionSupports(a, b) ? undefined : `a question on a decimal as a fraction needs ${DECIMAL_FRACTION_RULE}, but a is ${a} and b is ${b}`;
+  },
+};
+
 RELATIONS["unlike-fraction-sum"] = unlikeRelation("a/b + c/d", false);
 RELATIONS["unlike-fraction-difference"] = unlikeRelation("a/b − c/d", true);
 
@@ -2160,6 +2186,7 @@ export const FORM_LIMITS = {
   "decimal-product": { first: DECIMAL_FACTORS, second: DECIMAL_FACTORS },
   "decimal-quotient": { first: DECIMAL_DIVIDED, second: DECIMAL_DIVISORS },
   "fraction-decimal": { bottom: [2, 50], top: [1, 149] },
+  "decimal-fraction": { top: [1, 299], places: [1, 2] },
   "fraction-quotient": { first: FACTOR_PARTS, second: FACTOR_PARTS, cuts: QUOTIENT_CUTS },
   "unlike-fraction-difference": { first: PARTS, second: PARTS },
 };
@@ -2249,6 +2276,7 @@ export const FORM_RELATIONS = {
   "decimal-product": "decimal-product",
   "decimal-quotient": "decimal-quotient",
   "fraction-decimal": "fraction-decimal",
+  "decimal-fraction": "decimal-fraction",
   "unlike-fraction-difference": "unlike-fraction-difference",
 };
 

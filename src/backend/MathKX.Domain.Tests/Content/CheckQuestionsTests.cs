@@ -322,6 +322,21 @@ public sealed class CheckQuestionsTests
     }
 
     [Fact]
+    public void A_ladder_description_never_solves_its_example()
+    {
+        // Practice shows it above the question, which may be the example (PR 149 review). An unknown is written ? or x.
+        var descriptions = Catalog.Skills.Values.SelectMany(s => s.Ladder ?? []).SelectMany(r => new[] { r.Description.Nb, r.Description.En });
+        Assert.DoesNotContain(descriptions, text => text.Contains('=', StringComparison.Ordinal) && !text.Contains('?', StringComparison.Ordinal) && !text.Contains('x', StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void The_decimals_as_fractions_check_resolves_to_the_reviewed_questions()
+    {
+        // specs/066: no question its lesson works through or leaves to try; one has a zero in the tenths place, and one is above 1.
+        Assert.Equal(["0.5 = ?", "0.25 = ?", "0.06 = ?", "1.3 = ?"], Instances(Catalog, Catalog.Checks["numbers.decimals-as-fractions.check@1"]).Select(i => i.Prompt));
+    }
+
+    [Fact]
     public void The_fractions_as_decimals_check_resolves_to_the_reviewed_questions()
     {
         // specs/065: no question its lesson works through or leaves to try; one is above 1.

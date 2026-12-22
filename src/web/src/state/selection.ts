@@ -14,7 +14,7 @@ export const WINDOW = 8;
  * mean of 2, 3, and 10 and of 10, 2, and 3 are one question (specs/033, PR 114 review), and so are a box 2 by 3 by 4
  * and one 4 by 2 by 3, the same box standing another way (specs/034, PR 115 review), for its volume or its surface
  * area (specs/035). A bag with 2 red and 3 blue balls and one with 3 red and 2 blue are two questions (specs/057, PR 140
- * review).
+ * review), and so are 4/5 and 5/4 as decimals (specs/066).
  */
 export const pairKey = (
   a: number,
@@ -32,7 +32,7 @@ export const pairKey = (
       ? pairedKey(a, b, c ?? 0, d ?? 0, form)
       : form === "percent-of"
         ? `${a}%${b}`
-        : form === "probability"
+        : form === "probability" || form === "fraction-decimal" // 4/5 and 5/4 are two questions
           ? `${a}:${b}`
           : form === "fraction-sum"
             ? `${Math.min(a, b)}/${c}+${Math.max(a, b)}/${c}`
