@@ -1,0 +1,44 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.fractions-as-mixed-numbers.fraction-mixed-medium",
+  "version": 1,
+  "skill": "numbers.fractions-as-mixed-numbers",
+  "source": "generated",
+  "validator": {
+    "name": "fraction-mixed-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "fraction-mixed",
+    "version": 1,
+    "parameters": {
+      "wholes": {
+        "min": 2,
+        "max": 3
+      },
+      "bottom": {
+        "min": 2,
+        "max": 6
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "whole-bars"
+    ],
+    "explanation": [
+      "whole-bars"
+    ]
+  },
+  "misconceptionCodes": [
+    "fmix.improper",
+    "fmix.rest",
+    "fmix.wholes",
+    "fmix.swapped",
+    "fmix.parts",
+    "fmix.remainder",
+    "fmix.count",
+    "fmix.generic"
+  ]
+}

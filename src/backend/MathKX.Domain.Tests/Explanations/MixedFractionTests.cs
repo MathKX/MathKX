@@ -198,6 +198,7 @@ public sealed class MixedFractionTests
     [InlineData("2\\frac{3}{4} = \\frac{11}{4}", true)]
     [InlineData("\\frac{11}{4} = 2\\frac{3}{4}", true)]
     [InlineData("2 3/4 = 11/4", true)]
+    [InlineData("2 3 / 4 = 11 / 4", true)] // spaces round the slash (PR 154 review)
     [InlineData("2 \\frac{3}{4} = \\frac{8}{4} + \\frac{3}{4} = \\frac{11}{4}", true)]
     [InlineData("2\\frac{3}{4} = \\frac{22}{8}", true)] // any equal fraction is a right answer
     [InlineData("2\\frac{6}{8} = \\frac{11}{4}", true)]

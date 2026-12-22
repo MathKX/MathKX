@@ -8,14 +8,14 @@ import { useEffect, useRef, useState } from "react";
 import { Button, Heading, Paragraph } from "@digdir/designsystemet-react";
 import type { AnswerDto, Identity, InstanceDto, PracticeApi, StepDto } from "../api/types";
 import { StepPanel } from "../components/StepPanel";
-import { FractionText } from "../components/math/Fraction";
+import { FractionText, mixedText, typedMixed } from "../components/math/Fraction";
 import { accessibleQuestion, formOf, writtenQuestion } from "../components/math/MathExpr";
 import { isOrderForm } from "../components/math/OrderSteps";
 import { formatDate, translate, translateCode, type Lang } from "../i18n";
 import { Link, hasNavigatedInApp } from "../router";
 import { summarizeRun, type CheckQuestionRef, type CheckRun } from "../state/checks";
 import { decimalText } from "../components/math/Decimals";
-import { identityOf, listAnswers, sameQuestion, type AnswerValue, type Delivery, type ShownQuestion } from "../state/observations";
+import { answerKindOf, identityOf, listAnswers, sameQuestion, type AnswerValue, type Delivery, type ShownQuestion } from "../state/observations";
 import { derive } from "../state/outcomes";
 
 type Group = "correct" | "revisit" | "skipped";
@@ -28,9 +28,9 @@ const GROUPS: { group: Group; key: string }[] = [
 /** A fetched value: still loading, the confirmed value, or unavailable (failed, or for other operands). */
 type Fetched<T> = { kind: "loading" } | { kind: "matched"; value: T } | { kind: "unavailable" };
 
-/** The service's answer, as a learner's answer is recorded: a fraction is "3/4" (specs/016). */
+/** The service's answer, as a learner's answer is recorded: a fraction is "3/4" (specs/016), and a mixed number "2 3/4" (specs/071). */
 const answerOf = ({ answer }: AnswerDto): AnswerValue =>
-  answer.kind === "decimal" ? decimalText(answer.value, answer.denominator) : answer.denominator === undefined ? answer.value : `${answer.value}/${answer.denominator}`;
+  answer.kind === "decimal" ? decimalText(answer.value, answer.denominator) : answer.denominator === undefined ? answer.value : answer.kind === "mixed" ? mixedText(answer.wholes ?? 0, answer.value, answer.denominator) : `${answer.value}/${answer.denominator}`;
 
 /** The question as My work writes it, in its own form (specs/013 FR-001). */
 function Expression({ question, lang }: { question: ShownQuestion; lang: Lang }) {
@@ -132,7 +132,8 @@ function CorrectAnswer({ delivery, lang, api }: { delivery: Delivery; lang: Lang
 /** The learner's answers: every submission in order (a supported question can have several), the skip, or none. */
 function yourAnswer(delivery: Delivery, lang: Lang): string {
   const answers = delivery.events.flatMap((e) => (e.type === "submission" ? [e.originalText.trim()] : []));
-  if (answers.length > 0) return translate(lang, "check.yourAnswer", { text: listAnswers(formOf(delivery.instance), answers) });
+  const form = formOf(delivery.instance);
+  if (answers.length > 0) return translate(lang, "check.yourAnswer", { text: listAnswers(form, answerKindOf(form) === "mixed" ? answers.map(typedMixed) : answers) });
   return translate(lang, delivery.events.some((e) => e.type === "skipped") ? "check.skippedAnswer" : "check.noAnswer");
 }
 

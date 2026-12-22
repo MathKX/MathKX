@@ -23,10 +23,10 @@ export interface Identity {
  * with its sides in cm, and of an L-shape on a grid (specs/018). The last five ask for a², a^b, √a, and the hypotenuse
  * or a leg of a right triangle (specs/019). The last three ask how many there are in a groups of b, a · b, and a : b
  * (specs/020). signed-product and signed-quotient ask a · b and a : b with a negative number (specs/021). */
-export type QuestionForm = "addition" | "unknown-addend" | "unknown-factor" | "two-step" | "both-sides" | "missing-part" | "integer-sum" | "integer-difference" | "fraction-part" | "fraction-point" | "equal-fraction" | "fraction-sum" | "fraction-difference" | "fraction-of" | "hundred-grid" | "fraction-percent" | "percent-of" | "grid-perimeter" | "side-perimeter" | "grid-area" | "side-area" | "l-area" | "l-perimeter" | "square-number" | "power" | "square-root" | "hypotenuse" | "leg" | "groups-of" | "times" | "quotient" | "signed-product" | "signed-quotient" | "unlike-fraction-sum" | "unlike-fraction-difference" | "fraction-product" | "fraction-quotient" | "decimal-sum" | "decimal-difference" | "decimal-product" | "decimal-quotient" | "decimal-shift" | "place-quotient" | "decimal-round" | "fraction-decimal" | "decimal-fraction" | "mixed-fraction" | "signed-equation" | "plus-times" | "minus-times" | "brackets-times" | "common-factor" | "common-multiple" | "round" | "place-value" | "length-unit" | "time-unit" | "volume-unit" | "mass-unit" | "missing-angle" | "mean" | "cuboid-volume" | "cuboid-surface" | "triangle-area" | "parallelogram-area" | "trapezoid-area" | "substitution" | "unit-rate" | "ratio-share" | "discount" | "markup" | "distance" | "slope" | "intercept" | "range" | "sequence" | "median" | "find-percent" | "probability" | "percent-whole" | "cut-percent" | "rise-percent" | "perimeter-side" | "area-side" | "box-height" | "mean-missing";
+export type QuestionForm = "addition" | "unknown-addend" | "unknown-factor" | "two-step" | "both-sides" | "missing-part" | "integer-sum" | "integer-difference" | "fraction-part" | "fraction-point" | "equal-fraction" | "fraction-sum" | "fraction-difference" | "fraction-of" | "hundred-grid" | "fraction-percent" | "percent-of" | "grid-perimeter" | "side-perimeter" | "grid-area" | "side-area" | "l-area" | "l-perimeter" | "square-number" | "power" | "square-root" | "hypotenuse" | "leg" | "groups-of" | "times" | "quotient" | "signed-product" | "signed-quotient" | "unlike-fraction-sum" | "unlike-fraction-difference" | "fraction-product" | "fraction-quotient" | "decimal-sum" | "decimal-difference" | "decimal-product" | "decimal-quotient" | "decimal-shift" | "place-quotient" | "decimal-round" | "fraction-decimal" | "decimal-fraction" | "mixed-fraction" | "fraction-mixed" | "signed-equation" | "plus-times" | "minus-times" | "brackets-times" | "common-factor" | "common-multiple" | "round" | "place-value" | "length-unit" | "time-unit" | "volume-unit" | "mass-unit" | "missing-angle" | "mean" | "cuboid-volume" | "cuboid-surface" | "triangle-area" | "parallelogram-area" | "trapezoid-area" | "substitution" | "unit-rate" | "ratio-share" | "discount" | "markup" | "distance" | "slope" | "intercept" | "range" | "sequence" | "median" | "find-percent" | "probability" | "percent-whole" | "cut-percent" | "rise-percent" | "perimeter-side" | "area-side" | "box-height" | "mean-missing";
 
-/** How an answer is written: a whole number, a fraction such as 3/4 (specs/016 FR-002), or a decimal such as 1.25 (specs/061 FR-003). */
-export type AnswerKind = "integer" | "fraction" | "decimal";
+/** How an answer is written: a whole number, a fraction such as 3/4 (specs/016 FR-002), a decimal such as 1.25 (specs/061 FR-003), or a mixed number such as 2 3/4 (specs/071 FR-003). */
+export type AnswerKind = "integer" | "fraction" | "decimal" | "mixed";
 
 export interface InstanceDto {
   identity: Identity;
@@ -303,7 +303,7 @@ export interface AnswerDto {
   d?: number;
   /** The question's form, so a check's summary can write a question its run never reached (specs/013 FR-002). */
   form?: QuestionForm;
-  answer: { kind: AnswerKind; value: number; /** Only for a fraction. */ denominator?: number };
+  answer: { kind: AnswerKind; value: number; /** Not for a whole number. */ denominator?: number; /** Only for a mixed number, before its fraction (specs/071). */ wholes?: number };
 }
 
 export class ApiError extends Error {

@@ -325,6 +325,8 @@ export function LessonPage({ id, api = practiceApi }: { id: string; api?: Practi
           // specs/065: a/b as a decimal.
         case "decimal-fraction":
           // specs/066: a tenths or hundredths, a decimal, as a fraction.
+        case "fraction-mixed":
+          // specs/071: a/b, above 1, as a mixed number.
         case "percent-of":
         case "grid-perimeter":
         case "side-perimeter":

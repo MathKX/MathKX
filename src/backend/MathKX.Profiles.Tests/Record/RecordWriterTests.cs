@@ -255,6 +255,23 @@ public sealed class RecordWriterTests(ProfilesDatabase database) : IClassFixture
         Assert.Equal(text, stored.GetProperty("originalText").GetString());
     }
 
+    [Theory]
+    [InlineData(" 1  7/8", "correct", "1\u00a07/8")]
+    [InlineData("7/8", "incorrect", "7/8")]
+    [InlineData("1", "incorrect", "1")]
+    public async Task A_mixed_number_is_stored_with_a_space_that_never_breaks(string text, string status, string value)
+    {
+        var profile = await database.NewProfileAsync();
+        await AppliedAsync(profile, new DeliveryWrite("w-d1", "d1", "practice", "numbers.fractions-as-mixed-numbers.fraction-mixed-small", 1, "1", Start)); // 15/8
+
+        Assert.IsType<SubmissionOutcome.Recorded>(await SubmitAsync(profile, "d1", "s1", text));
+
+        var stored = Assert.Single(await EventsAsync(profile, "d1"));
+        Assert.Equal((status, value), (stored.GetProperty("status").GetString(), stored.GetProperty("value").GetString()));
+        Assert.Equal(value, stored.GetProperty("response").GetProperty("values").GetProperty("v").GetString()); // the two agree
+        Assert.Equal(text, stored.GetProperty("originalText").GetString());
+    }
+
     [Fact]
     public async Task An_answer_that_cannot_be_read_is_stored_as_guidance_without_a_status()
     {

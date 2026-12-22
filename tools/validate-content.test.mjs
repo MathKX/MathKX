@@ -3164,6 +3164,49 @@ test("rejects a decimal with nothing to round away, too many digits, or another 
   }
 });
 
+async function addFractionMixed(f, file, mutate = (d) => d) {
+  const skill = "numbers.fractions-as-mixed-numbers";
+  await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Brøk som blandet tall.", en: "Fractions as mixed numbers." } }] });
+  await f.definition(file, mutate(await json(`content/exercises/numbers/${file}.json`)));
+}
+
+test("accepts each family of a fraction as a mixed number, generated and fixed", async (t) => {
+  const cases = [
+    ["fraction-mixed-small", (d) => d],
+    ["fraction-mixed-medium", (d) => d],
+    ["fraction-mixed-large", (d) => d],
+    ["fraction-mixed-medium", fixedAs({ a: 11, b: 4 }, "2 3/4")],
+    ["fraction-mixed-medium", fixedAs({ a: 11, b: 4 }, "2 6/8")],
+    ["fraction-mixed-large", fixedAs({ a: 59, b: 10 }, "5 9/10")],
+  ];
+  for (const [file, mutate] of cases) {
+    const f = await fixture(t);
+    await addFractionMixed(f, file, mutate);
+    expectPass(f.run());
+  }
+});
+
+test("rejects a fraction as a mixed number that is whole, below 1, too large, or not in lowest terms, and an answer of another kind", async (t) => {
+  const cases = [
+    ["fraction-mixed-medium", fixedAs({ a: 10, b: 4 }, "2 2/4"), /no common factor with b, but a is 10 and b is 4/],
+    ["fraction-mixed-medium", fixedAs({ a: 8, b: 4 }, "2 0/4"), /but a is 8 and b is 4/],
+    ["fraction-mixed-medium", fixedAs({ a: 3, b: 4 }, "0 3/4"), /but a is 3 and b is 4/],
+    ["fraction-mixed-medium", fixedAs({ a: 27, b: 4 }, "6 3/4"), /but a is 27 and b is 4/],
+    ["fraction-mixed-medium", fixedAs({ a: 11, b: 0 }, "2 3/4"), /but a is 11 and b is 0/],
+    ["fraction-mixed-medium", fixedAs({ a: 11 }, "2 3/4"), /a fraction as a mixed number .*b/],
+    ["fraction-mixed-medium", fixedAs({ a: 11, b: 4 }, "11/4"), /expected a mixed number for validator fraction-mixed-answer@1/],
+    ["fraction-mixed-medium", fixedAs({ a: 11, b: 4 }, "2 3/0"), /expected a mixed number for validator fraction-mixed-answer@1/],
+    ["fraction-mixed-medium", fixedAs({ a: 11, b: 4 }, "1 7/4"), /expected a mixed number for validator fraction-mixed-answer@1/],
+    ["fraction-mixed-medium", fixedAs({ a: 11, b: 4 }, "0 11/4"), /expected a mixed number for validator fraction-mixed-answer@1/],
+    ["fraction-mixed-medium", fixedAs({ a: 11, b: 4 }, "2 0/4"), /expected a mixed number for validator fraction-mixed-answer@1/],
+  ];
+  for (const [file, mutate, pattern] of cases) {
+    const f = await fixture(t);
+    await addFractionMixed(f, file, mutate);
+    expectFailure(f.run(), pattern);
+  }
+});
+
 async function addMixedFraction(f, file, mutate = (d) => d) {
   const skill = "numbers.mixed-numbers-as-fractions";
   await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Blandede tall som brøk.", en: "Mixed numbers as fractions." } }] });

@@ -1,0 +1,40 @@
+{
+  "$schema": "../../../schemas/lesson.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "fractions-as-mixed-numbers",
+  "version": 1,
+  "status": "draft",
+  "skills": [
+    "numbers.fractions-as-mixed-numbers"
+  ],
+  "prerequisites": [
+    "numbers.mixed-numbers-as-fractions",
+    "numbers.division"
+  ],
+  "relatedLessons": [
+    "mixed-numbers-as-fractions",
+    "division",
+    "fractions-as-decimals"
+  ],
+  "practice": [
+    {
+      "definition": "numbers.fractions-as-mixed-numbers.fraction-mixed-small",
+      "version": 1
+    },
+    {
+      "definition": "numbers.fractions-as-mixed-numbers.fraction-mixed-medium",
+      "version": 1
+    },
+    {
+      "definition": "numbers.fractions-as-mixed-numbers.fraction-mixed-large",
+      "version": 1
+    }
+  ],
+  "visuals": [
+    "fraction-mixed"
+  ],
+  "translations": {
+    "nb": "nb.md",
+    "en": "en.md"
+  }
+}

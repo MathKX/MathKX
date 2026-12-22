@@ -792,6 +792,11 @@ public static partial class LessonDisclosure
             return ForMixedFraction(facts, instance.A, instance.B, mixedParts);
         }
 
+        if (instance.Form == QuestionForms.FractionMixed && FractionMixed.Supports(instance.A, instance.B))
+        {
+            return ForFractionMixed(facts, instance.A, instance.B);
+        }
+
         if (instance.Form == QuestionForms.DecimalFraction)
         {
             return ForDecimalFraction(facts, instance.A, instance.B);
@@ -2235,7 +2240,7 @@ public static partial class LessonDisclosure
 
     /// <summary>
     /// A mixed number as one fraction (specs/070 FR-005): the lesson writes the mixed number, the sum it stands for, or the
-    /// calculation of all its parts, equal to a fraction or a division of the same value; or has a visual of the same number.
+    /// calculation of all its parts, equal to a fraction or a division of the same value; or has a visual of the same number, either way.
     /// </summary>
     private static DisclosureDecision ForMixedFraction(LessonFacts facts, int a, int b, int c)
     {
@@ -2262,10 +2267,38 @@ public static partial class LessonDisclosure
             return new DisclosureDecision(true, DisclosureSource.Expression);
         }
 
-        var shown = facts.Visuals.Any(v => v.Type == QuestionForms.MixedFraction
-            && v.Attributes.TryGetValue("a", out var va) && v.Attributes.TryGetValue("b", out var vb) && v.Attributes.TryGetValue("c", out var vc) && (va, vb, vc) == (a, b, c));
-        return shown ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No;
+        return ShowsMixed(facts, a, b, c) ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No;
     }
+
+    /// <summary>
+    /// A fraction as a mixed number (specs/071 FR-005): the lesson writes the fraction, or a division of the same value, equal to
+    /// a mixed number whose fraction is less than 1, or to the sum it stands for; or has a visual of the same number, either way.
+    /// </summary>
+    private static DisclosureDecision ForFractionMixed(LessonFacts facts, int a, int b)
+    {
+        static string Bare(string part) => part.Replace("(", string.Empty, StringComparison.Ordinal).Replace(")", string.Empty, StringComparison.Ordinal).Replace('÷', '/');
+        static string Plain(string part) => Bare(PlainFractions(LessonFacts.Normalize(part)));
+        static bool Proper(Match mixed) => mixed.Success && int.Parse(mixed.Groups["top"].Value, CultureInfo.InvariantCulture) < int.Parse(mixed.Groups["bottom"].Value, CultureInfo.InvariantCulture);
+
+        var (w, r) = FractionMixed.Answer(a, b);
+        bool Fraction(string text) => text.Contains('/', StringComparison.Ordinal) && IsNumber(text, a, b);
+        bool Asked(string part) => !MixedNumber().IsMatch(part) && Fraction(Plain(part));
+        bool Wholes(string text) => !text.Contains('/', StringComparison.Ordinal) && IsNumber(text, w, 1); // 8/4 names no wholes yet
+        bool Sum(string part) => Plain(part).Split('+') is [var one, var other] && ((Wholes(one) && IsNumber(other, r, b)) || (IsNumber(one, r, b) && Wholes(other)));
+        bool Answer(string part) => MixedNumber().IsMatch(part) ? Proper(MixedNumber().Match(part)) && Fraction(Plain(Improper(part))) : Sum(part);
+        if (facts.Expressions.Select(e => e.Source.Split('=')).Any(parts => parts.Any(Asked) && parts.Any(Answer)))
+        {
+            return new DisclosureDecision(true, DisclosureSource.Expression);
+        }
+
+        return ShowsMixed(facts, w, r, b) ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No;
+    }
+
+    /// <summary>Whether a visual steps through <c>a</c> wholes and <c>b/c</c>, to one fraction (specs/070) or from one (specs/071).</summary>
+    private static bool ShowsMixed(LessonFacts facts, int a, int b, int c) => facts.Visuals.Any(v =>
+        v.Attributes.TryGetValue("a", out var va) && v.Attributes.TryGetValue("b", out var vb)
+        && ((v.Type == QuestionForms.MixedFraction && v.Attributes.TryGetValue("c", out var vc) && (va, vb, vc) == (a, b, c))
+            || (v.Type == QuestionForms.FractionMixed && (va, vb) == (MixedFraction.Answer(a, b, c).Numerator, c))));
 
     /// <summary>
     /// Every mixed number as one fraction, <c>2\frac{1}{4}</c> as <c>9/4</c>, before normalizing takes away the space or the
@@ -2277,7 +2310,7 @@ public static partial class LessonDisclosure
         return string.Create(CultureInfo.InvariantCulture, $"{(Part("whole") * Part("bottom")) + Part("top")}/{Part("bottom")}");
     });
 
-    [GeneratedRegex(@"(?<![0-9.,}])(?<whole>[0-9]{1,4})(?:\s*\\frac\s*\{\s*(?<top>[0-9]{1,4})\s*\}\s*\{\s*(?<bottom>[0-9]{1,4})\s*\}|\s+(?<top>[0-9]{1,4})/(?<bottom>[0-9]{1,4}))", RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"(?<![0-9.,}])(?<whole>[0-9]{1,4})(?:\s*\\frac\s*\{\s*(?<top>[0-9]{1,4})\s*\}\s*\{\s*(?<bottom>[0-9]{1,4})\s*\}|\s+(?<top>[0-9]{1,4})\s*/\s*(?<bottom>[0-9]{1,4}))", RegexOptions.CultureInvariant)]
     private static partial Regex MixedNumber();
 
     /// <summary>With one sign for each operation, and no brackets round a fraction: (2/3) · (4/5) is 2/3 · 4/5 (PR 142 review).</summary>

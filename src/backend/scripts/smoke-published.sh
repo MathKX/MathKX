@@ -333,3 +333,8 @@ curl -fsS "http://127.0.0.1:$port/api/visuals/decimal-round?a=296&b=10" | grep -
 curl -fsS "http://127.0.0.1:$port/api/lessons/mixed-numbers-as-fractions" | grep -q '"id":"mixed-numbers-as-fractions"' || { echo "the mixed-numbers-as-fractions lesson did not resolve"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/instances/numbers.mixed-numbers-as-fractions.mixed-fraction-small/1/1/answer" | grep -q '"kind":"fraction"' || { echo "the mixed number practice did not answer with a fraction"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/visuals/mixed-fraction?a=2&b=3&c=4" | grep -q '"x":"11/4"' || { echo "the mixed number working did not resolve"; exit 1; }
+
+# specs/071: and the lesson on fractions as mixed numbers, whose answers are mixed numbers.
+curl -fsS "http://127.0.0.1:$port/api/lessons/fractions-as-mixed-numbers" | grep -q '"id":"fractions-as-mixed-numbers"' || { echo "the fractions-as-mixed-numbers lesson did not resolve"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/instances/numbers.fractions-as-mixed-numbers.fraction-mixed-small/1/1/answer" | grep -q '"kind":"mixed"' || { echo "the improper fraction practice did not answer with a mixed number"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/visuals/fraction-mixed?a=11&b=4" | grep -q '"taken":8' || { echo "the improper fraction working did not resolve"; exit 1; }
