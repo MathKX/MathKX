@@ -40,6 +40,12 @@ const isDevelopment = import.meta.env.MODE !== "production";
 export const formatNumber = (n: number): string => String(n).replace("-", "−");
 
 /**
+ * A decimal as the service writes it, "1.25", with the language's decimal mark, "1,25" in Norwegian (specs/061 FR-008). Any
+ * other text is left as it is.
+ */
+export const localDecimal = (lang: Lang, text: string): string => (lang === "nb" && /^[-−]?\d+\.\d+$/.test(text) ? text.replace(".", ",") : text);
+
+/**
  * Resolves a dictionary key with `{name}` placeholders. `{(name)}` puts a negative number in brackets, for a number after
  * an operator: "{a} − {(b)}" gives "4 − (−2)" (specs/015). A missing key throws in development and tests
  * (dictionary parity is a build-time contract) and returns the key with a console error in production.
@@ -53,9 +59,11 @@ export function translate(lang: Lang, key: string, params?: Params): string {
     return key;
   }
   return text.replace(/\{(?:(\w+)|\((\w+)\))\}/g, (match, plain?: string, bracketed?: string) => {
-    const value = params?.[plain ?? bracketed ?? ""];
+    const name = plain ?? bracketed ?? "";
+    const value = params?.[name];
     if (value === undefined) return match;
-    if (typeof value === "string") return value;
+    // What the learner wrote, {text}, is quoted as it is; a decimal from the service gets the language's mark.
+    if (typeof value === "string") return name === "text" ? value : localDecimal(lang, value);
     return bracketed && value < 0 ? `(${formatNumber(value)})` : formatNumber(value);
   });
 }

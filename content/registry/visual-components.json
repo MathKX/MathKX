@@ -1652,6 +1652,25 @@
       "form": "fraction-quotient"
     },
     {
+      "type": "decimal-sum",
+      "attributes": {
+        "a": {
+          "type": "integer",
+          "min": 1,
+          "max": 998,
+          "required": true
+        },
+        "b": {
+          "type": "integer",
+          "min": 1,
+          "max": 998,
+          "required": true
+        }
+      },
+      "representation": "decimal-columns",
+      "form": "decimal-sum"
+    },
+    {
       "type": "percent-whole",
       "attributes": {
         "a": {

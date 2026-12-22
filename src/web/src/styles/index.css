@@ -318,6 +318,11 @@
   .mkx-place__unit { display: block; font-weight: 400; white-space: nowrap; color: var(--ds-color-neutral-text-subtle, #555); }
   .mkx-place__marked { background: var(--ds-color-accent-surface-active, rgba(0, 120, 120, 0.2)); border-inline: 3px solid var(--ds-color-accent-border-strong, currentColor) !important; }
   .mkx-place__worth { font-weight: 700; }
+  /* specs/061: decimals in columns; a narrow first column holds the signs, and the mark stands after the ones. */
+  .mkx-decimal__sign { width: 1.75rem; }
+  .mkx-place td { position: relative; }
+  .mkx-decimal__mark { position: absolute; inset-inline-end: 0.15em; bottom: 0.2rem; font-weight: 700; }
+  .mkx-decimal__carried td { font-size: 1rem; font-weight: 600; }
   .mkx-place__question { margin: 0; font-size: 1.125rem; }
   /* specs/028: the ladder of units, km at the top. Each unit steps in from the one above; the marked units have a thick
      border, which survives forced colors, and the steps on the way between them are bold. */

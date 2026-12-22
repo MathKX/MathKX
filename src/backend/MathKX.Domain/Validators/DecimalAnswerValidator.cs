@@ -1,0 +1,60 @@
+using MathKX.Domain.Content;
+using MathKX.Domain.Explanations;
+using MathKX.Domain.Instances;
+using MathKX.Domain.Results;
+
+namespace MathKX.Domain.Validators;
+
+/// <summary>
+/// Judges an answer that is a decimal (specs/061 FR-001): <c>decimal-sum-answer@1</c>. The operands are whole numbers of
+/// hundredths, and an answer is compared as an exact number, so 1.2, 1,2, and 1.20 are the same answer. A wrong answer gets
+/// exactly one code.
+/// </summary>
+public sealed class DecimalAnswerValidator : IAnswerValidator
+{
+    private readonly string _codes;
+    private readonly Func<Instance, int> _hundredths;
+    private readonly Func<Instance, decimal, string> _slip;
+
+    private DecimalAnswerValidator(string form, string codes, Func<Instance, int> hundredths, Func<Instance, decimal, string> slip)
+    {
+        Identity = new NamedVersion($"{form}-answer", 1);
+        Form = form;
+        _codes = codes;
+        _hundredths = hundredths;
+        _slip = slip;
+    }
+
+    /// <summary><c>a + b</c> (specs/061).</summary>
+    public static DecimalAnswerValidator Sum() => new(QuestionForms.DecimalSum, "decsum", q => q.A + q.B, (q, number) => DecimalSum.Slip(q.A, q.B, number));
+
+    public NamedVersion Identity { get; }
+
+    public string Form { get; }
+
+    public string AnswerKind => ResponseArtifact.Decimal;
+
+    public int ExpectedAnswer(Instance instance) => _hundredths(instance);
+
+    public int? ExpectedDenominator(Instance instance) => DecimalSum.One;
+
+    public ResponseArtifact Read(string? text) => ResponseArtifact.ReadDecimal(text);
+
+    public ValidationResult Validate(Instance instance, ResponseArtifact artifact)
+    {
+        if (artifact.Number is not decimal number)
+        {
+            return new ValidationResult(ValidationStatus.InvalidResponse, artifact.IsEmpty ? FeedbackCodes.InvalidEmpty : FeedbackCodes.InvalidNotADecimal, new Dictionary<string, object> { ["text"] = artifact.OriginalText }, Identity);
+        }
+
+        var written = DecimalText.Written(number);
+        var values = new Dictionary<string, object> { ["a"] = DecimalText.OfHundredths(instance.A), ["b"] = DecimalText.OfHundredths(instance.B), ["v"] = written };
+        if (number * DecimalSum.One == _hundredths(instance))
+        {
+            values["x"] = written; // only a correct result carries the answer, as the learner wrote it
+            return new ValidationResult(ValidationStatus.Correct, $"{_codes}.correct", values, Identity);
+        }
+
+        return new ValidationResult(ValidationStatus.Incorrect, $"{_codes}.{_slip(instance, number)}", values, Identity);
+    }
+}

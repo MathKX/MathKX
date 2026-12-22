@@ -68,6 +68,7 @@ Specifications follow the backlog order recorded in the decision log (feature ve
 | [058-number-sequences](058-number-sequences/spec.md) | Owner, 2026-12-22 | Number sequences: a term far along a sequence that changes by the same amount each time, by the steps from the first term. The first topic in sequences. Draft before the educator review (DL-044). |
 | [059-multiplying-fractions](059-multiplying-fractions/spec.md) | Owner, 2026-12-22 | Multiplying two proper fractions, as a part of a part of one rectangle. Draft before the educator review (DL-044). |
 | [060-dividing-fractions](060-dividing-fractions/spec.md) | Owner, 2026-12-22 | Dividing one proper fraction by another, as how many times the second fits in the first. Draft before the educator review (DL-044). |
+| [061-adding-decimals](061-adding-decimals/spec.md) | Owner, 2026-12-22 | Adding two decimals in columns, and answers that are decimals. Draft before the educator review (DL-044). |
 
 ## Working on a checked-in specification
 

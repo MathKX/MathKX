@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../schemas/self-check.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.adding-decimals.check",
+  "version": 1,
+  "skill": "numbers.adding-decimals",
+  "title": {
+    "nb": "Legge sammen desimaltall",
+    "en": "Adding decimals"
+  },
+  "scope": {
+    "nb": "Legge sammen desimaltall med én eller to desimaler, som i 0,7 + 0,5 og 1,75 + 2,6",
+    "en": "Adding decimals with one or two decimals, as in 0.7 + 0.5 and 1.75 + 2.6"
+  },
+  "questions": [
+    {
+      "definition": "numbers.adding-decimals.decimal-sum-small",
+      "version": 1,
+      "seed": "5"
+    },
+    {
+      "definition": "numbers.adding-decimals.decimal-sum-medium",
+      "version": 1,
+      "seed": "2"
+    },
+    {
+      "definition": "numbers.adding-decimals.decimal-sum-large",
+      "version": 1,
+      "seed": "3"
+    },
+    {
+      "definition": "numbers.adding-decimals.decimal-sum-large",
+      "version": 1,
+      "seed": "4"
+    }
+  ]
+}

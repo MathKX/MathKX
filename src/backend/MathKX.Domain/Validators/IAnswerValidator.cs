@@ -217,6 +217,9 @@ public static class QuestionForms
     /// <summary><c>a/b : c/d</c>, two proper fractions (specs/060).</summary>
     public const string FractionQuotient = "fraction-quotient";
 
+    /// <summary><c>a + b</c>, two decimals given as whole numbers of hundredths (specs/061).</summary>
+    public const string DecimalSum = "decimal-sum";
+
     /// <summary><c>b</c> % of the pupils cycle, which is <c>a</c> pupils; how many pupils are there in all (specs/046)? The answer is <c>a · 100 : b</c>.</summary>
     public const string PercentWhole = "percent-whole";
 
@@ -274,7 +277,7 @@ public interface IAnswerValidator
     /// <summary>The kind of answer this validator reads: a whole number unless it says otherwise (specs/016 FR-002).</summary>
     string AnswerKind => ResponseArtifact.Integer;
 
-    /// <summary>For a fraction, the denominator under <see cref="ExpectedAnswer"/>; null for a whole number (specs/016).</summary>
+    /// <summary>For a fraction, the denominator under <see cref="ExpectedAnswer"/>, and for a decimal the power of ten (specs/061); null for a whole number (specs/016).</summary>
     int? ExpectedDenominator(Instance instance) => null;
 
     /// <summary>Reads what the learner wrote as this validator's kind of answer.</summary>
@@ -360,6 +363,7 @@ public sealed class ValidatorRegistry
         registry.Register(FractionAnswerValidator.Probability());
         registry.Register(FractionAnswerValidator.Product());
         registry.Register(FractionAnswerValidator.Quotient());
+        registry.Register(DecimalAnswerValidator.Sum());
         registry.Register(SignedAnswerValidator.PercentWhole());
         registry.Register(SignedAnswerValidator.CutPercent());
         registry.Register(SignedAnswerValidator.RisePercent());

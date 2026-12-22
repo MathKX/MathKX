@@ -696,6 +696,46 @@ RELATIONS["fraction-quotient"] = {
   },
 };
 
+/**
+ * specs/061: a + b, two decimals as whole numbers of hundredths, 0.3 as 30, neither of them a whole number, with a sum below
+ * 10. "firstPlaces" and "secondPlaces" say how many decimals each is written with: 1 for 0.3 and 2 for 0.25.
+ */
+const DECIMAL = { max: 998, sum: 999, pool: 4500 };
+const DECIMAL_NUMBERS = [1, DECIMAL.max];
+const DECIMAL_PLACES = [1, 2];
+const decimalPlaces = (n) => (n % 10 === 0 ? 1 : 2);
+const decimalSumSupports = (a, b) => [a, b].every((n) => isInteger(n) && n >= 1 && n <= DECIMAL.max && n % 100 !== 0) && a + b <= DECIMAL.sum;
+const decimalSumPool = ({ first = DECIMAL_NUMBERS, second = DECIMAL_NUMBERS, firstPlaces = DECIMAL_PLACES, secondPlaces = DECIMAL_PLACES }) => {
+  const within = (n, [lo, hi]) => decimalPlaces(n) >= lo && decimalPlaces(n) <= hi;
+  let size = 0;
+  for (let a = Math.max(first[0], 1); a <= Math.min(first[1], DECIMAL.max); a++) {
+    if (!within(a, firstPlaces)) continue;
+    for (let b = Math.max(second[0], 1); b <= Math.min(second[1], DECIMAL.max); b++)
+      if (within(b, secondPlaces) && decimalSumSupports(a, b) && ++size > DECIMAL.pool) return size;
+  }
+  return size;
+};
+RELATIONS["decimal-sum"] = {
+  derive({ a, b }) {
+    return { first: [a, a], second: [b, b], firstPlaces: [decimalPlaces(a), decimalPlaces(a)], secondPlaces: [decimalPlaces(b), decimalPlaces(b)] };
+  },
+  feasible(box) {
+    const size = decimalSumPool(box);
+    return size > 0 && size <= DECIMAL.pool;
+  },
+  infeasible(box) {
+    const names = ["first", "second", "firstPlaces", "secondPlaces"];
+    if (decimalSumPool(box) > DECIMAL.pool) return `${signedBounds(box, names)} give more than the ${DECIMAL.pool} questions on adding decimals the service's seeds cover; narrow first or second`;
+    return `no ${signedBounds(box, names)} give two decimals in hundredths, neither a whole number, with a sum of at most ${DECIMAL.sum}`;
+  },
+  unsolvable({ a, b }) {
+    const missing = integers("a question on adding decimals", { a, b });
+    if (missing) return missing;
+    if (decimalSumSupports(a, b)) return undefined;
+    return `a question on adding decimals needs two numbers a and b in hundredths, from 1 to ${DECIMAL.max}, neither a whole number, with a sum of at most ${DECIMAL.sum}, but they are ${a} and ${b}`;
+  },
+};
+
 RELATIONS["unlike-fraction-sum"] = unlikeRelation("a/b + c/d", false);
 RELATIONS["unlike-fraction-difference"] = unlikeRelation("a/b − c/d", true);
 
@@ -2025,6 +2065,7 @@ export const FORM_LIMITS = {
   // specs/022: every bar has 2 to 12 parts.
   "unlike-fraction-sum": { first: PARTS, second: PARTS },
   "fraction-product": { firstTop: FACTOR_TOPS, first: FACTOR_PARTS, secondTop: FACTOR_TOPS, second: FACTOR_PARTS },
+  "decimal-sum": { first: DECIMAL_NUMBERS, second: DECIMAL_NUMBERS },
   "fraction-quotient": { first: FACTOR_PARTS, second: FACTOR_PARTS, cuts: QUOTIENT_CUTS },
   "unlike-fraction-difference": { first: PARTS, second: PARTS },
 };
@@ -2109,6 +2150,7 @@ export const FORM_RELATIONS = {
   "unlike-fraction-sum": "unlike-fraction-sum",
   "fraction-product": "fraction-product",
   "fraction-quotient": "fraction-quotient",
+  "decimal-sum": "decimal-sum",
   "unlike-fraction-difference": "unlike-fraction-difference",
 };
 

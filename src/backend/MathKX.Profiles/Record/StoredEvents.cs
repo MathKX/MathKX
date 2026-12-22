@@ -50,8 +50,14 @@ internal static class StoredEvents
         };
         if (!guidance)
         {
-            // A fraction is stored as text, "6/8", which is how the validator's values write it (specs/016).
-            answer["value"] = artifact is { Kind: ResponseArtifact.Fraction, Value: int top } ? FractionAnswerValidator.Written(top, artifact.Denominator) : artifact.Value;
+            // A fraction is stored as text, "6/8", which is how the validator's values write it (specs/016), and a decimal as
+            // "1.25" (specs/061).
+            answer["value"] = artifact switch
+            {
+                { Kind: ResponseArtifact.Fraction, Value: int top } => FractionAnswerValidator.Written(top, artifact.Denominator),
+                { Kind: ResponseArtifact.Decimal, Number: decimal number } => DecimalText.Written(number),
+                _ => artifact.Value,
+            };
             answer["status"] = result.Status.ToWire();
         }
 

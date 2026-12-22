@@ -82,6 +82,7 @@ public sealed class GeneratorRegistry
         registry.Register(SignedGenerator.Common(QuestionForms.CommonMultiple));
         registry.Register(SignedGenerator.Round());
         registry.Register(SignedGenerator.PlaceValue());
+        registry.Register(SignedGenerator.DecimalSum());
         registry.Register(SignedGenerator.LengthUnit());
         registry.Register(SignedGenerator.TimeUnit());
         registry.Register(SignedGenerator.VolumeUnit());

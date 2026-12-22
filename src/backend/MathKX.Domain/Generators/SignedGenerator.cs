@@ -516,6 +516,25 @@ public sealed class SignedGenerator : IGenerator
         select new Operands(a, up ? little : big, up ? big : little));
 
     /// <summary>
+    /// A decimal plus a decimal (specs/061): <c>decimal-sum@1</c>, with the parameters <c>first</c> and <c>second</c>, both in
+    /// hundredths, and <c>firstPlaces</c> and <c>secondPlaces</c>, how many decimals each is written with, enumerated by the
+    /// first number, then the second. Bounds that give more than <see cref="Explanations.DecimalSum.PoolLimit"/> questions
+    /// are refused, as for the mean.
+    /// </summary>
+    public static SignedGenerator DecimalSum() => new(QuestionForms.DecimalSum, [("first", Explanations.DecimalSum.MaxNumber), ("second", Explanations.DecimalSum.MaxNumber), ("firstPlaces", 2), ("secondPlaces", 2)], given =>
+    {
+        static bool Within(Bounds places, int n) => Explanations.DecimalSum.Places(n) >= places.Min && Explanations.DecimalSum.Places(n) <= places.Max;
+        var questions = (from a in Range(given.Parameters["first"])
+            where Within(given.Parameters["firstPlaces"], a)
+            from b in Range(given.Parameters["second"])
+            where Within(given.Parameters["secondPlaces"], b) && Explanations.DecimalSum.Supports(a, b)
+            select new Operands(a, b)).Take(Explanations.DecimalSum.PoolLimit + 1).ToList();
+        return questions.Count <= Explanations.DecimalSum.PoolLimit
+            ? questions
+            : throw new InvalidOperationException($"the bounds give more than the {Explanations.DecimalSum.PoolLimit} questions on adding decimals the service's seeds cover.");
+    });
+
+    /// <summary>
     /// Units of time (specs/029): <c>time-unit@1</c>, with the parameters <c>direction</c> (0 down the ladder to the smaller
     /// unit, 1 up to the larger), <c>large</c>, the larger unit (1 a minute, 2 an hour, 3 a day) over the one below it, and
     /// <c>amount</c>, the time in the larger unit, enumerated in that order. <c>a</c> is the time in the unit <c>b</c>

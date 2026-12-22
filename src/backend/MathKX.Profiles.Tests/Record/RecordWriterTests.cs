@@ -238,6 +238,23 @@ public sealed class RecordWriterTests(ProfilesDatabase database) : IClassFixture
         Assert.Equal(value, stored.GetProperty("response").GetProperty("values").GetProperty("v").GetString()); // the two agree
     }
 
+    [Theory]
+    [InlineData(" 1,10", "correct", "1.10")]
+    [InlineData("0.11", "incorrect", "0.11")]
+    [InlineData("11", "incorrect", "11")]
+    public async Task A_decimal_is_stored_with_a_point_and_the_learners_decimals(string text, string status, string value)
+    {
+        var profile = await database.NewProfileAsync();
+        await AppliedAsync(profile, new DeliveryWrite("w-d1", "d1", "practice", "numbers.adding-decimals.decimal-sum-small", 1, "5", Start)); // 0.2 + 0.9
+
+        Assert.IsType<SubmissionOutcome.Recorded>(await SubmitAsync(profile, "d1", "s1", text));
+
+        var stored = Assert.Single(await EventsAsync(profile, "d1"));
+        Assert.Equal((status, value), (stored.GetProperty("status").GetString(), stored.GetProperty("value").GetString()));
+        Assert.Equal(value, stored.GetProperty("response").GetProperty("values").GetProperty("v").GetString()); // the two agree
+        Assert.Equal(text, stored.GetProperty("originalText").GetString());
+    }
+
     [Fact]
     public async Task An_answer_that_cannot_be_read_is_stored_as_guidance_without_a_status()
     {

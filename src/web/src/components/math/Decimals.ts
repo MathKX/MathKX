@@ -1,0 +1,19 @@
+// Decimals (specs/061). A question gives them as whole numbers of hundredths, and the service writes one in running text
+// with a point, "1.25"; the dictionaries' `translate` sets the language's decimal mark (i18n/index.ts, localDecimal).
+import { localDecimal, type Lang } from "../../i18n";
+import type { QuestionForm } from "../../api/types";
+
+/** The forms whose a and b are hundredths. */
+export const isDecimalForm = (form: QuestionForm) => form === "decimal-sum";
+
+/** `value` over a power of ten, as the service writes it: 125 over 100 is "1.25", 30 is "0.3", and 100 is "1". */
+export function decimalText(value: number, denominator = 100): string {
+  const places = String(denominator).length - 1;
+  const digits = String(value).padStart(places + 1, "0");
+  const decimals = digits.slice(digits.length - places).replace(/0+$/, "");
+  const whole = digits.slice(0, digits.length - places);
+  return decimals === "" ? whole : `${whole}.${decimals}`;
+}
+
+/** A number of hundredths for the eye, "0,3" or "0.3". */
+export const shownDecimal = (lang: Lang, hundredths: number) => localDecimal(lang, decimalText(hundredths));

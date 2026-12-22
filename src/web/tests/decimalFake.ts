@@ -1,0 +1,106 @@
+// What the service gives for a decimal plus a decimal (specs/061), for the fake API: instances, steps, judgements, and
+// answers. Every number is a whole number of hundredths.
+import type { AnswerDto, Identity, InstanceDto, SkillDto, StepDto, StepKind, ValidationResponse } from "../src/api/types";
+import { decimalText } from "../src/components/math/Decimals";
+
+const DEFINITIONS: Record<string, [number, number]> = {
+  "numbers.adding-decimals.decimal-sum-small": [70, 50], // 1.2
+  "numbers.adding-decimals.decimal-sum-medium": [30, 25], // 0.55
+  "numbers.adding-decimals.decimal-sum-large": [246, 180], // 4.26
+};
+
+/** A skill whose practice starts on the one definition named. */
+export const decimalSkill = (definition: string): SkillDto => ({
+  id: "numbers.adding-decimals",
+  name: { nb: "Legge sammen desimaltall", en: "Adding decimals" },
+  prerequisites: [],
+  ladder: [{ definition, version: 1, description: { nb: "Legge sammen desimaltall", en: "Adding decimals" } }],
+  definitions: [`${definition}@1`],
+});
+
+export const isDecimalSumForm = (form: string | undefined) => form === "decimal-sum";
+
+export function decimalInstance(identity: Identity): InstanceDto | undefined {
+  const known = DEFINITIONS[identity.definitionId];
+  if (!known) return undefined;
+  const [a, b] = known;
+  return {
+    identity,
+    skill: "numbers.adding-decimals",
+    a,
+    b,
+    prompt: `${decimalText(a)} + ${decimalText(b)}`,
+    form: "decimal-sum",
+    representations: { help: ["decimal-columns"], explanation: ["decimal-columns"] },
+    generator: { name: "decimal-sum", version: 1 },
+    validator: { name: "decimal-sum-answer", version: 1 },
+    lessons: [],
+  };
+}
+
+export const decimalAnswer = (a: number, b: number): AnswerDto["answer"] => ({ kind: "decimal", value: a + b, denominator: 100 });
+
+const placesOf = (n: number) => (n % 10 === 0 ? 1 : 2);
+const digitsOf = (n: number) => [Math.floor(n / 100), Math.floor(n / 10) % 10, n % 10];
+
+/** StepModels.DecimalColumns. */
+export function decimalSteps(a: number, b: number, kind: StepKind): StepDto[] {
+  const places = Math.max(placesOf(a), placesOf(b));
+  const row = (n: number, decimals: number) => digitsOf(n).slice(0, places + 1).map((digit, i) => (i <= decimals ? digit : null));
+  const full = (n: number) => (n / 100).toFixed(places);
+  const tenths = Math.floor(((a % 10) + (b % 10)) / 10);
+  const ones = Math.floor(((a % 100) + (b % 100)) / 100);
+  const carried = [ones, tenths, 0].slice(0, places + 1);
+  const x = full(a + b);
+  const shorter = decimalText(a + b);
+  const asked = { a: decimalText(a), b: decimalText(b) };
+  const lone = placesOf(a) < placesOf(b) ? a : b;
+  const step = (index: number, visual: Record<string, unknown>, code: string, values: Record<string, string>): StepDto => ({
+    kind,
+    representation: "decimal-columns",
+    index,
+    count: 3,
+    reveals: "x" in visual,
+    visual,
+    text: { code: `explain.decimalColumns.${code}`, values },
+  });
+  const both = { first: row(a, places), second: row(b, places) };
+  return [
+    step(0, { first: row(a, placesOf(a)), second: row(b, placesOf(b)) }, "line", asked),
+    placesOf(a) === placesOf(b) ? step(1, both, "same", asked) : step(1, both, "fill", { ...asked, e: decimalText(lone), f: full(lone) }),
+    step(
+      2,
+      { ...both, carried, sum: row(a + b, places), x, ...(x === shorter ? {} : { shorter }) },
+      `solved${ones + tenths > 0 ? "Carry" : ""}${x === shorter ? "" : "Short"}`,
+      { ...asked, x, ...(x === shorter ? {} : { y: shorter }) },
+    ),
+  ];
+}
+
+/** DecimalAnswerValidator.Sum and DecimalSum.Slip. */
+export function judgeDecimalSum(instance: InstanceDto, text: string, submissionId: string): ValidationResponse {
+  const { a, b, validator } = instance;
+  const base = { validator, submissionId };
+  const match = /^(-?\d+)(?:[.,](\d{1,6}))?$/.exec(text.trim());
+  if (!match) return { ...base, status: "invalid-response", code: "invalid.notADecimal", values: { text } };
+  const v = match[2] === undefined ? `${match[1]}` : `${match[1]}.${match[2]}`;
+  const is = (value: number) => Math.abs(Number(v) - value) < 1e-9;
+  const values = { a: decimalText(a), b: decimalText(b), v };
+  if (is((a + b) / 100)) return { ...base, status: "correct", code: "decsum.correct", values: { ...values, x: v } };
+  const decimals = (n: number) => (placesOf(n) === 1 ? (n % 100) / 10 : n % 100);
+  const whole = (n: number) => (placesOf(n) === 1 ? n / 10 : n);
+  const joined = decimals(a) + decimals(b);
+  const wholes = is(Math.floor(a / 100) + Math.floor(b / 100) + joined / 10 ** `${joined}`.length);
+  const alike = placesOf(a) === placesOf(b);
+  const [x, y] = [digitsOf(a), digitsOf(b)] as const;
+  const at = (i: number) => (x[i] ?? 0) + (y[i] ?? 0);
+  // Every sum with one or both exchanges lost; the right one was judged above.
+  const lost = [Math.floor(at(2) / 10), 0].flatMap((kept) => [Math.floor((at(1) + kept) / 10), 0].map((ones) => at(0) + ones + ((at(1) + kept) % 10) / 10 + (at(2) % 10) / 100));
+  const slip =
+    alike && wholes ? "wholes"
+    : !alike && (wholes || is((whole(a) + whole(b)) / 100) || is((whole(a) + whole(b)) / 10)) ? "lined"
+    : lost.some(is) ? "carry"
+    : [1, 10, 1000, 10000].some((by) => is((a + b) / by)) ? "point"
+    : "generic";
+  return { ...base, status: "incorrect", code: `decsum.${slip}`, values };
+}

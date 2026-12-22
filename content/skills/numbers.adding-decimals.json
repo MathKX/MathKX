@@ -1,0 +1,38 @@
+{
+  "$schema": "../../schemas/skill.schema.json",
+  "schemaVersion": "0.1",
+  "id": "numbers.adding-decimals",
+  "name": {
+    "nb": "Legge sammen desimaltall",
+    "en": "Adding decimals"
+  },
+  "prerequisites": [
+    "numbers.place-value"
+  ],
+  "ladder": [
+    {
+      "definition": "numbers.adding-decimals.decimal-sum-small",
+      "version": 1,
+      "description": {
+        "nb": "Legg sammen to tall med tideler, som i 0,7 + 0,5.",
+        "en": "Add two numbers with tenths, as in 0.7 + 0.5."
+      }
+    },
+    {
+      "definition": "numbers.adding-decimals.decimal-sum-medium",
+      "version": 1,
+      "description": {
+        "nb": "Legg sammen tideler og hundredeler, som i 0,3 + 0,25.",
+        "en": "Add tenths and hundredths, as in 0.3 + 0.25."
+      }
+    },
+    {
+      "definition": "numbers.adding-decimals.decimal-sum-large",
+      "version": 1,
+      "description": {
+        "nb": "Legg sammen desimaltall større enn 1, som i 1,75 + 2,6.",
+        "en": "Add decimals greater than 1, as in 1.75 + 2.6."
+      }
+    }
+  ]
+}

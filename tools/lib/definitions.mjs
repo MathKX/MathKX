@@ -168,6 +168,9 @@ function checkValidationArtifact(file, validation, validator, validatorKey, diag
   if (artifact.type === "fraction" && !(typeof answer === "string" && /^\d+(?:\/0*[1-9]\d*)?$/.test(answer))) {
     diagnostics.error(file, `expected a fraction for validator ${validatorKey}`, { field: "instance.validation.answer", expected: 'text such as "3/4"' });
   }
+  if (artifact.type === "decimal" && !(typeof answer === "string" && /^\d{1,12}(?:\.\d{1,6})?$/.test(answer))) {
+    diagnostics.error(file, `expected a decimal for validator ${validatorKey}`, { field: "instance.validation.answer", expected: 'text such as "1.25"' });
+  }
   if (artifact.type === "integer") {
     if (!isInteger(answer)) {
       diagnostics.error(file, `expected integer for validator ${validatorKey}`, { field: "instance.validation.answer" });

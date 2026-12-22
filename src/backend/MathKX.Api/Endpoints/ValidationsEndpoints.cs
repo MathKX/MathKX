@@ -20,9 +20,9 @@ public static class ValidationsEndpoints
             return Problems.BadRequest("invalid-artifact", "The request needs identity { definitionId, version, seed } and artifact { kind, originalText }.");
         }
 
-        if (request.Artifact.Kind is not (ResponseArtifact.Integer or ResponseArtifact.Fraction))
+        if (request.Artifact.Kind is not (ResponseArtifact.Integer or ResponseArtifact.Fraction or ResponseArtifact.Decimal))
         {
-            return Problems.BadRequest("invalid-artifact", $"Artifact kind '{request.Artifact.Kind}' is not supported; the pilot accepts 'integer' and 'fraction'.");
+            return Problems.BadRequest("invalid-artifact", $"Artifact kind '{request.Artifact.Kind}' is not supported; the pilot accepts 'integer', 'fraction', and 'decimal'.");
         }
 
         if (!InstancesEndpoints.TryParseSeed(request.Identity.Seed, out var seed, out var problem))

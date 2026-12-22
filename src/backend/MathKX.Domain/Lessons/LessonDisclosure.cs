@@ -782,6 +782,11 @@ public static partial class LessonDisclosure
             return ForFractionQuotient(facts, instance.A, instance.B, over, under);
         }
 
+        if (instance.Form == QuestionForms.DecimalSum)
+        {
+            return ForDecimalSum(facts, instance.A, instance.B);
+        }
+
         if (instance.Form == QuestionForms.FractionProduct && instance.C is int upper && instance.D is int lower)
         {
             return ForFractionProduct(facts, instance.A, instance.B, upper, lower);
@@ -2081,9 +2086,33 @@ public static partial class LessonDisclosure
         return shown ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No;
     }
 
+    /// <summary>
+    /// <c>a + b</c> for two decimals in hundredths (specs/061 FR-006): the two numbers added in either order, each written
+    /// in any way, as <c>0,3 + 0,25</c>, <c>(0.30 + 0.25)</c>, or as fractions, and any number equal to their sum in the same
+    /// equality; or a visual for the same two numbers in either order.
+    /// </summary>
+    private static DisclosureDecision ForDecimalSum(LessonFacts facts, int a, int b)
+    {
+        // With nothing but an addition in a part, its brackets change nothing (PR 144 review).
+        static string Bare(string part) => PlainFractions(part).Replace("(", string.Empty, StringComparison.Ordinal).Replace(")", string.Empty, StringComparison.Ordinal);
+        bool Added(string part) => Bare(part).Split('+') is [var p, var q]
+            && ((IsNumber(p, a, DecimalSum.One) && IsNumber(q, b, DecimalSum.One)) || (IsNumber(p, b, DecimalSum.One) && IsNumber(q, a, DecimalSum.One)));
+        if (facts.Expressions.Select(e => e.Normalized.Split('=')).Any(parts => parts.Any(Added) && parts.Any(part => IsNumber(Bare(part), a + b, DecimalSum.One))))
+        {
+            return new DisclosureDecision(true, DisclosureSource.Expression);
+        }
+
+        var shown = facts.Visuals.Any(v => v.Type == QuestionForms.DecimalSum
+            && v.Attributes.TryGetValue("a", out var va) && v.Attributes.TryGetValue("b", out var vb)
+            && ((va, vb) == (a, b) || (va, vb) == (b, a)));
+        return shown ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No;
+    }
+
     /// <summary>With one sign for each operation, and no brackets round a fraction: (2/3) · (4/5) is 2/3 · 4/5 (PR 142 review).</summary>
-    private static string PlainFractions(LessonExpression e) => BracketedFraction().Replace(
-        e.Normalized.Replace("\\times", "·", StringComparison.Ordinal).Replace("\\div", "÷", StringComparison.Ordinal).Replace("\\left(", "(", StringComparison.Ordinal).Replace("\\right)", ")", StringComparison.Ordinal), "$1");
+    private static string PlainFractions(LessonExpression e) => PlainFractions(e.Normalized);
+
+    private static string PlainFractions(string normalized) => BracketedFraction().Replace(
+        normalized.Replace("\\times", "·", StringComparison.Ordinal).Replace("\\div", "÷", StringComparison.Ordinal).Replace("\\left(", "(", StringComparison.Ordinal).Replace("\\right)", ")", StringComparison.Ordinal), "$1");
 
     /// <summary>
     /// Whether the text is <c>top/bottom</c>, as a whole number, as any equal fraction, or as an exact decimal with a point
