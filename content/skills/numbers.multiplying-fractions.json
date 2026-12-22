@@ -1,0 +1,39 @@
+{
+  "$schema": "../../schemas/skill.schema.json",
+  "schemaVersion": "0.1",
+  "id": "numbers.multiplying-fractions",
+  "name": {
+    "nb": "Gange brøker",
+    "en": "Multiplying fractions"
+  },
+  "prerequisites": [
+    "numbers.fraction-of-a-number",
+    "numbers.equal-fractions"
+  ],
+  "ladder": [
+    {
+      "definition": "numbers.multiplying-fractions.fraction-product-small",
+      "version": 1,
+      "description": {
+        "nb": "Gang to brøker som har 1 over brøkstreken, som i 1/3 · 1/4.",
+        "en": "Multiply two fractions with 1 above the line, as in 1/3 · 1/4."
+      }
+    },
+    {
+      "definition": "numbers.multiplying-fractions.fraction-product-medium",
+      "version": 1,
+      "description": {
+        "nb": "Gang en brøk med 1 over brøkstreken med en annen brøk, som i 1/2 · 3/5.",
+        "en": "Multiply a fraction with 1 above the line by another fraction, as in 1/2 · 3/5."
+      }
+    },
+    {
+      "definition": "numbers.multiplying-fractions.fraction-product-large",
+      "version": 1,
+      "description": {
+        "nb": "Gang to brøker, som i 2/3 · 4/5.",
+        "en": "Multiply any two fractions, as in 2/3 · 4/5."
+      }
+    }
+  ]
+}

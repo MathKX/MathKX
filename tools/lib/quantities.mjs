@@ -621,6 +621,39 @@ function unlikeRelation(form, difference) {
     },
   };
 }
+/**
+ * specs/059: a/b · c/d, both proper and in lowest terms, with denominators from 2 to 8, not both 2, since a half times a
+ * half is right by chance when the denominators are added.
+ */
+const FACTOR_PARTS = [2, 8];
+const FACTOR_TOPS = [1, FACTOR_PARTS[1] - 1];
+const factorFraction = (top, bottom) => bottom >= FACTOR_PARTS[0] && bottom <= FACTOR_PARTS[1] && top >= 1 && top < bottom && divisor(top, bottom) === 1;
+const productSupports = (a, b, c, d) => factorFraction(a, b) && factorFraction(c, d) && !(b === 2 && d === 2);
+RELATIONS["fraction-product"] = {
+  derive({ a, b, c, d }) {
+    return { firstTop: [a, a], first: [b, b], secondTop: [c, c], second: [d, d] };
+  },
+  feasible({ firstTop = FACTOR_TOPS, first = FACTOR_PARTS, secondTop = FACTOR_TOPS, second = FACTOR_PARTS }) {
+    const fractions = (tops, bottoms) => {
+      const found = [];
+      for (let q = Math.max(bottoms[0], FACTOR_PARTS[0]); q <= Math.min(bottoms[1], FACTOR_PARTS[1]); q++)
+        for (let p = Math.max(tops[0], 1); p <= Math.min(tops[1], q - 1); p++) if (factorFraction(p, q)) found.push([p, q]);
+      return found;
+    };
+    const others = fractions(secondTop, second);
+    return fractions(firstTop, first).some(([a, b]) => others.some(([c, d]) => productSupports(a, b, c, d)));
+  },
+  infeasible(box) {
+    return `no ${signedBounds(box, ["firstTop", "first", "secondTop", "second"])} give two proper fractions in lowest terms with denominators from 2 to 8, not both 2`;
+  },
+  unsolvable({ a, b, c, d }) {
+    const missing = integers("a/b · c/d", { a, b, c, d });
+    if (missing) return missing;
+    if (productSupports(a, b, c, d)) return undefined;
+    return `a/b · c/d needs two proper fractions in lowest terms with denominators from 2 to 8, not both 2, but they are ${a}/${b} and ${c}/${d}`;
+  },
+};
+
 RELATIONS["unlike-fraction-sum"] = unlikeRelation("a/b + c/d", false);
 RELATIONS["unlike-fraction-difference"] = unlikeRelation("a/b − c/d", true);
 
@@ -1949,6 +1982,7 @@ export const FORM_LIMITS = {
   "mean-missing": { step: [1, 100], first: [1, MEAN_MISSING.max], second: [1, MEAN_MISSING.max], missing: [1, MEAN_MISSING.max] },
   // specs/022: every bar has 2 to 12 parts.
   "unlike-fraction-sum": { first: PARTS, second: PARTS },
+  "fraction-product": { firstTop: FACTOR_TOPS, first: FACTOR_PARTS, secondTop: FACTOR_TOPS, second: FACTOR_PARTS },
   "unlike-fraction-difference": { first: PARTS, second: PARTS },
 };
 
@@ -2030,6 +2064,7 @@ export const FORM_RELATIONS = {
   "box-height": "box-height",
   "mean-missing": "mean-missing",
   "unlike-fraction-sum": "unlike-fraction-sum",
+  "fraction-product": "fraction-product",
   "unlike-fraction-difference": "unlike-fraction-difference",
 };
 

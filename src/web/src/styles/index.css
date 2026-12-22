@@ -531,6 +531,15 @@
   .mkx-probability__ball--red { fill: #b3261e; }
   .mkx-probability__ball--blue { fill: #1f4e9c; }
   .mkx-probability__letter { font-size: 17px; font-weight: 700; fill: #fff; }
+  /* specs/059: the whole as a rectangle, its shaded columns, and with a dot the parts taken. */
+  .mkx-product { max-width: 24rem; }
+  .mkx-product__part { stroke: var(--ds-color-neutral-text-default, #222); stroke-width: 1.5; }
+  .mkx-product__part--plain { fill: var(--ds-color-neutral-background-default, #fff); }
+  .mkx-product__part--shaded { fill: var(--ds-color-ochre-surface-active); }
+  .mkx-product__part--taken { fill: var(--ds-color-accent-base-default); }
+  .mkx-product__dot { fill: var(--ds-color-accent-base-contrast-default, #fff); }
+  .mkx-product__span { fill: none; stroke: var(--ds-color-neutral-text-default, #222); stroke-width: 2; }
+  .mkx-product__name { font-size: 21px; font-weight: 700; fill: var(--ds-color-neutral-text-default, #222); }
   /* specs/038: the strip of equal parts, Ada's tinted, Ben's plain. */
   .mkx-ratio { max-width: 34rem; }
   .mkx-ratio__part { fill: var(--ds-color-neutral-surface-default, #fff); stroke: var(--ds-color-neutral-text-default, #222); stroke-width: 1.5; }
@@ -633,6 +642,11 @@
     .mkx-probability__ball--blue { fill: Canvas; }
     .mkx-probability__letter { fill: CanvasText; }
     .mkx-probability__letter--red { fill: HighlightText; }
+    .mkx-product__part, .mkx-product__span { stroke: CanvasText; }
+    .mkx-product__part--plain, .mkx-product__part--shaded { fill: Canvas; }
+    .mkx-product__part--taken { fill: Highlight; }
+    .mkx-product__dot { fill: HighlightText; }
+    .mkx-product__name { fill: CanvasText; }
     .mkx-side__shape { fill: Canvas; stroke: CanvasText; }
     .mkx-side__half { stroke: Highlight; }
     .mkx-width__shape { stroke: CanvasText; }

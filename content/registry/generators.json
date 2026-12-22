@@ -1508,6 +1508,39 @@
       ]
     },
     {
+      "name": "fraction-product",
+      "version": 1,
+      "relation": "fraction-product",
+      "parameters": {
+        "firstTop": {
+          "quantity": "firstTop",
+          "min": 1,
+          "max": 7
+        },
+        "first": {
+          "quantity": "first",
+          "min": 2,
+          "max": 8
+        },
+        "secondTop": {
+          "quantity": "secondTop",
+          "min": 1,
+          "max": 7
+        },
+        "second": {
+          "quantity": "second",
+          "min": 2,
+          "max": 8
+        }
+      },
+      "produces": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ]
+    },
+    {
       "name": "percent-whole",
       "version": 1,
       "relation": "percent-whole",

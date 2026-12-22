@@ -309,6 +309,8 @@ export function LessonPage({ id, api = practiceApi }: { id: string; api?: Practi
         case "unlike-fraction-sum":
         case "unlike-fraction-difference":
           // specs/022: two fractions, a/b and c/d.
+        case "fraction-product":
+          // specs/059: and two to multiply.
           return [n("a"), n("b"), n("c"), n("d")].some(Number.isNaN) ? <Placeholder key={key} lang={lang} /> : <StepVisual key={key} type={attributes.type} a={n("a")} b={n("b")} c={n("c")} d={n("d")} lang={lang} api={api} />;
         case "make-ten":
         case "groups":

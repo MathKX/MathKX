@@ -777,6 +777,11 @@ public static partial class LessonDisclosure
             return ForUnlikeFractions(facts, instance.A, instance.B, top, bottom, instance.Form == QuestionForms.UnlikeFractionDifference);
         }
 
+        if (instance.Form == QuestionForms.FractionProduct && instance.C is int upper && instance.D is int lower)
+        {
+            return ForFractionProduct(facts, instance.A, instance.B, upper, lower);
+        }
+
         // With a percent explorer the learner can make every grid, and read its percentage (specs/017 FR-008).
         if (instance.Form == QuestionForms.HundredGrid)
         {
@@ -1420,6 +1425,40 @@ public static partial class LessonDisclosure
     }
 
     /// <summary>
+    /// <c>a/b · c/d</c> (specs/059 FR-005): the calculation in either order, as <c>2/3 · 4/5</c>, or with the numbers already
+    /// brought together, as <c>\frac{2 · 4}{3 · 5}</c>, and any fraction equal to its result in the same equality; or a visual
+    /// for the same two fractions in either order.
+    /// </summary>
+    private static DisclosureDecision ForFractionProduct(LessonFacts facts, int a, int b, int c, int d)
+    {
+        static string Text(FormattableString text) => text.ToString(CultureInfo.InvariantCulture);
+
+        var (top, bottom) = FractionProduct.Answer(a, b, c, d);
+        string[] tops = [Text($"{a}·{c}"), Text($"{c}·{a}")];
+        string[] bottoms = [Text($"{b}·{d}"), Text($"{d}·{b}")];
+        string[] calculations =
+        [
+            Text($"{a}/{b}·{c}/{d}"), Text($"{c}/{d}·{a}/{b}"),
+            .. tops.SelectMany(over => bottoms.SelectMany(under => new[] { $"\\frac{{{over}}}{{{under}}}", $"({over})/({under})", $"({over})÷({under})" })),
+        ];
+        bool Result(string part) => FractionPattern().Match(part) is { Success: true } match
+            && Number(match.Groups[1].Value) * (long)bottom == (long)top * (match.Groups[2].Success ? Number(match.Groups[2].Value) : 1);
+        // (2/3) · (4/5) is the same calculation (PR 142 review).
+        static string Plain(LessonExpression e) => BracketedFraction().Replace(
+            e.Normalized.Replace("\\times", "·", StringComparison.Ordinal).Replace("\\left(", "(", StringComparison.Ordinal).Replace("\\right)", ")", StringComparison.Ordinal), "$1");
+        if (facts.Expressions.Select(e => Plain(e).Split('=')).Any(parts => parts.Any(calculations.Contains) && parts.Any(Result)))
+        {
+            return new DisclosureDecision(true, DisclosureSource.Expression);
+        }
+
+        var shown = facts.Visuals.Any(v => v.Type == QuestionForms.FractionProduct
+            && v.Attributes.TryGetValue("a", out var va) && v.Attributes.TryGetValue("b", out var vb)
+            && v.Attributes.TryGetValue("c", out var vc) && v.Attributes.TryGetValue("d", out var vd)
+            && ((va, vb, vc, vd) == (a, b, c, d) || (va, vb, vc, vd) == (c, d, a, b)));
+        return shown ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No;
+    }
+
+    /// <summary>
     /// <c>a/b ± c/d</c> with different denominators (specs/022 FR-005): the calculation as written, a sum in either order,
     /// and any fraction equal to its result in the same equality, before or after it, perhaps with steps between, as in
     /// <c>1/2 + 1/3 = 3/6 + 2/6 = 5/6</c> or <c>5/6 = 1/2 + 1/3</c>; or a visual for the same calculation, a sum in either order.
@@ -2003,6 +2042,10 @@ public static partial class LessonDisclosure
 
     [GeneratedRegex(@"^x\+([0-9]{1,9})=([0-9]{1,9})$", RegexOptions.CultureInvariant)]
     private static partial Regex EquationPattern();
+
+    /// <summary>A fraction in brackets of its own, as in <c>(2/3)·(4/5)</c>.</summary>
+    [GeneratedRegex(@"\(([0-9]+/[0-9]+)\)", RegexOptions.CultureInvariant)]
+    private static partial Regex BracketedFraction();
 
     /// <summary>A whole number or a fraction alone, as the result of a calculation.</summary>
     [GeneratedRegex("^([0-9]{1,9})(?:/([0-9]{1,9}))?$", RegexOptions.CultureInvariant)]

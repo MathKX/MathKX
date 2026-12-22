@@ -1590,6 +1590,37 @@
       "form": "probability"
     },
     {
+      "type": "fraction-product",
+      "attributes": {
+        "a": {
+          "type": "integer",
+          "min": 1,
+          "max": 7,
+          "required": true
+        },
+        "b": {
+          "type": "integer",
+          "min": 2,
+          "max": 8,
+          "required": true
+        },
+        "c": {
+          "type": "integer",
+          "min": 1,
+          "max": 7,
+          "required": true
+        },
+        "d": {
+          "type": "integer",
+          "min": 2,
+          "max": 8,
+          "required": true
+        }
+      },
+      "representation": "product-grid",
+      "form": "fraction-product"
+    },
+    {
       "type": "percent-whole",
       "attributes": {
         "a": {

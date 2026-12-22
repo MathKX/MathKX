@@ -436,6 +436,8 @@ public static class ContentLoader
                 "a fixed rounding needs a place b of 10 or 100 and a number a from b + 1 to 999 that is no multiple of b",
             QuestionForms.UnlikeFractionSum when !(a is int p && b is int q && c is int r && d is int s && UnlikeFractions.Supports(p, q, r, s, difference: false)) =>
                 "a fixed a/b + c/d needs proper fractions in lowest terms with different denominators from 2 to 12, a common denominator of at most 12, and a sum of at most 1",
+            QuestionForms.FractionProduct when !(a is int p && b is int q && c is int r && d is int s && FractionProduct.Supports(p, q, r, s)) =>
+                "a fixed question on a fraction times a fraction needs two proper fractions a/b and c/d in lowest terms with denominators from 2 to 8, not both 2",
             QuestionForms.UnlikeFractionDifference when !(a is int p && b is int q && c is int r && d is int s && UnlikeFractions.Supports(p, q, r, s, difference: true)) =>
                 "a fixed a/b − c/d needs proper fractions in lowest terms with different denominators from 2 to 12, a common denominator of at most 12, and a difference above 0",
             _ => null,
