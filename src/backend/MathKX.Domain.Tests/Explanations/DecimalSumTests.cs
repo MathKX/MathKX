@@ -253,6 +253,10 @@ public sealed class DecimalSumTests
         Assert.Equal(discloses, LessonDisclosure.For(new LessonFacts([new LessonExpression(written)], []), Question(30, 25)).Discloses);
 
     [Fact]
+    public void A_mixed_number_shows_the_sum() =>
+        Assert.True(LessonDisclosure.For(new LessonFacts([new LessonExpression("1,5 + 0,75 = 2\\frac{1}{4}")], []), Question(150, 75)).Discloses);
+
+    [Fact]
     public void The_check_asks_nothing_the_lesson_has_answered()
     {
         foreach (var lang in new[] { "nb", "en" })

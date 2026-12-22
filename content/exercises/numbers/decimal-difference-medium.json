@@ -1,0 +1,50 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.subtracting-decimals.decimal-difference-medium",
+  "version": 1,
+  "skill": "numbers.subtracting-decimals",
+  "source": "generated",
+  "validator": {
+    "name": "decimal-difference-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "decimal-difference",
+    "version": 1,
+    "parameters": {
+      "first": {
+        "min": 20,
+        "max": 190
+      },
+      "second": {
+        "min": 1,
+        "max": 99
+      },
+      "firstPlaces": {
+        "min": 1,
+        "max": 1
+      },
+      "secondPlaces": {
+        "min": 2,
+        "max": 2
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "decimal-columns"
+    ],
+    "explanation": [
+      "decimal-columns"
+    ]
+  },
+  "misconceptionCodes": [
+    "decdiff.added",
+    "decdiff.turned",
+    "decdiff.lined",
+    "decdiff.exchange",
+    "decdiff.point",
+    "decdiff.generic"
+  ]
+}

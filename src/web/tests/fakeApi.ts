@@ -39,7 +39,7 @@ import { isDataRangeForm, judgeDataRange, rangeAnswer, rangeInstance, rangeSteps
 import { isNumberSequenceForm, judgeNumberSequence, sequenceAnswer, sequenceInstance, sequenceSteps } from "./sequenceFake";
 import { isMedianForm, judgeMedian, medianAnswer, medianInstance, medianSteps } from "./medianFake";
 import { findPercentAnswer, findPercentInstance, findPercentSteps, isFindPercentForm, judgeFindPercent } from "./findPercentFake";
-import { decimalAnswer, decimalInstance, decimalSteps, isDecimalSumForm, judgeDecimalSum } from "./decimalFake";
+import { decimalAnswer, decimalDifferenceSteps, decimalInstance, decimalSteps, isDecimalDifferenceForm, isDecimalSumForm, judgeDecimalDifference, judgeDecimalSum } from "./decimalFake";
 import { isFractionQuotientForm, judgeFractionQuotient, quotientAnswer, quotientInstance, quotientSteps } from "./quotientFake";
 import { isFractionProductForm, judgeFractionProduct, productAnswer, productInstance, productSteps } from "./productFake";
 import { probabilityAnswer, probabilityInstance, probabilitySteps, isProbabilityForm, judgeProbability } from "./probabilityFake";
@@ -508,6 +508,7 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
     if (isTimeForm(instance.form)) return timeSteps(a, b, instance.c ?? 1, kind);
     if (isOrderForm(instance.form)) return orderSteps(instance.form, [a, b, instance.c ?? 0], kind);
     if (isDecimalSumForm(instance.form)) return decimalSteps(a, b, kind);
+    if (isDecimalDifferenceForm(instance.form)) return decimalDifferenceSteps(a, b, kind);
     if (isFractionQuotientForm(instance.form)) return quotientSteps([a, b, instance.c ?? 1, instance.d ?? 2], kind);
     if (isFractionProductForm(instance.form)) return productSteps([a, b, instance.c ?? 1, instance.d ?? 2], kind);
     if (isUnlikeForm(instance.form)) return unlikeSteps(instance.form, [a, b, instance.c ?? 1, instance.d ?? 2], kind);
@@ -604,6 +605,7 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
     if (isMultiplicationForm(asked.form) && trimmed) return judgeMultiplication(asked, originalText, submissionId);
     if (isSignedForm(asked.form) && trimmed) return judgeSigned(asked, originalText, submissionId);
     if (isDecimalSumForm(asked.form) && trimmed) return judgeDecimalSum(asked, originalText, submissionId);
+    if (isDecimalDifferenceForm(asked.form) && trimmed) return judgeDecimalDifference(asked, originalText, submissionId);
     if (isFractionQuotientForm(asked.form) && trimmed) return judgeFractionQuotient(asked, originalText, submissionId);
     if (isFractionProductForm(asked.form) && trimmed) return judgeFractionProduct(asked, originalText, submissionId);
     if (isUnlikeForm(asked.form) && trimmed) return judgeUnlike(asked, originalText, submissionId);
@@ -966,6 +968,7 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
       if (isMeanMissingForm(type)) return { type, a, b, c: c ?? 0, steps: meanMissingSteps(a, b, c ?? 0, "explanation") };
       if (isTimeForm(type)) return { type, a, b, c: c ?? 1, steps: timeSteps(a, b, c ?? 1, "explanation") };
       if (isDecimalSumForm(type)) return { type, a, b, steps: decimalSteps(a, b, "explanation") };
+      if (isDecimalDifferenceForm(type)) return { type, a, b, steps: decimalDifferenceSteps(a, b, "explanation") };
       if (isFractionQuotientForm(type)) return { type, a, b, c: c ?? 1, d: d ?? 2, steps: quotientSteps([a, b, c ?? 1, d ?? 2], "explanation") };
       if (isFractionProductForm(type)) return { type, a, b, c: c ?? 1, d: d ?? 2, steps: productSteps([a, b, c ?? 1, d ?? 2], "explanation") };
       if (isUnlikeForm(type)) return { type, a, b, c: c ?? 1, d: d ?? 2, steps: unlikeSteps(type, [a, b, c ?? 1, d ?? 2], "explanation") };
@@ -1091,7 +1094,7 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
       const { a, b, c = 0, d = 0 } = instance;
       const form = instance.form ?? "addition";
       const value = isPercentForm(form) ? percentAnswer(instance) : isShapeForm(form) ? shapeAnswer(instance) : isPowerForm(form) ? powerAnswer(instance) : isMultiplicationForm(form) ? multiplicationAnswer(instance) : isSignedForm(form) ? signedAnswer(instance) : isEquationForm(form) ? equationAnswer(instance) : isCommonForm(form) ? commonAnswer(instance) : isRoundForm(form) ? roundingAnswer(instance) : isPlaceForm(form) ? placeAnswer(instance) : isLengthForm(form) ? lengthAnswer(instance) : isVolumeForm(form) ? volumeAnswer(instance) : isMassForm(form) ? massAnswer(instance) : isAngleForm(form) ? angleAnswer(instance) : isMeanForm(form) ? meanAnswer(instance) : isCuboidForm(form) ? cuboidAnswer(instance) : isSurfaceForm(form) ? surfaceAnswer(instance) : isTriangleAreaForm(form) ? triangleAreaAnswer(instance) : isParallelogramAreaForm(form) ? parallelogramAreaAnswer(instance) : isTrapezoidAreaForm(form) ? trapezoidAreaAnswer(instance) : isSubstitutionForm(form) ? substitutionAnswer(instance) : isRateForm(form) ? rateAnswer(instance) : isRatioForm(form) ? ratioAnswer(instance) : isDiscountForm(form) ? discountAnswer(instance) : isMarkupForm(form) ? markupAnswer(instance) : isDistanceForm(form) ? distanceAnswer(instance) : isSlopeForm(form) ? slopeAnswer(instance) : isInterceptForm(form) ? interceptAnswer(instance) : isDataRangeForm(form) ? rangeAnswer(instance) : isNumberSequenceForm(form) ? sequenceAnswer(instance) : isMedianForm(form) ? medianAnswer(instance) : isFindPercentForm(form) ? findPercentAnswer(instance) : isPercentWholeForm(form) ? percentWholeAnswer(instance) : isCutPercentForm(form) ? cutPercentAnswer(instance) : isRisePercentForm(form) ? risePercentAnswer(instance) : isPerimeterSideForm(form) ? perimeterSideAnswer(instance) : isAreaSideForm(form) ? areaSideAnswer(instance) : isBoxHeightForm(form) ? boxHeightAnswer(instance) : isMeanMissingForm(form) ? meanMissingAnswer(instance) : isTimeForm(form) ? timeAnswer(instance) : isOrderForm(form) ? orderAnswer(instance) : operationOf(instance) ? integerAnswer(instance) : form === "both-sides" ? (b - c) / (a - d) : form === "two-step" ? (b - c) / a : form === "unknown-factor" ? b / a : form === "unknown-addend" || form === "missing-part" ? b - a : a + b;
-      const answer: AnswerDto = { identity, a, b, form, answer: isDecimalSumForm(form) ? decimalAnswer(a, b) : isFractionQuotientForm(form) ? quotientAnswer([a, b, c, d]) : isFractionProductForm(form) ? productAnswer([a, b, c, d]) : isUnlikeForm(form) ? unlikeAnswer(form, [a, b, c, d]) : isProbabilityForm(form) ? probabilityAnswer(instance) : isFraction(instance) ? fractionAnswer(instance) : { kind: "integer", value } };
+      const answer: AnswerDto = { identity, a, b, form, answer: isDecimalSumForm(form) ? decimalAnswer(a + b) : isDecimalDifferenceForm(form) ? decimalAnswer(a - b) : isFractionQuotientForm(form) ? quotientAnswer([a, b, c, d]) : isFractionProductForm(form) ? productAnswer([a, b, c, d]) : isUnlikeForm(form) ? unlikeAnswer(form, [a, b, c, d]) : isProbabilityForm(form) ? probabilityAnswer(instance) : isFraction(instance) ? fractionAnswer(instance) : { kind: "integer", value } };
       if (instance.c !== undefined) answer.c = instance.c;
       if (instance.d !== undefined) answer.d = instance.d;
       return answer;

@@ -146,7 +146,7 @@ export function StepPanel({ kind, instance, steps, currentIndex, lang, onNext }:
       ) : representation === "inverse-steps" ? (
         <InverseStepsStep a={instance.a} b={instance.b} c={instance.c ?? 0} state={visual as InverseStepsState} lang={lang} />
       ) : representation === "decimal-columns" ? (
-        <DecimalColumnsStep a={instance.a} b={instance.b} state={visual as DecimalColumnsState} lang={lang} />
+        <DecimalColumnsStep form={instance.form === "decimal-difference" ? instance.form : "decimal-sum"} a={instance.a} b={instance.b} state={visual as DecimalColumnsState} lang={lang} />
       ) : representation === "quotient-bars" ? (
         <QuotientBarsStep a={instance.a} b={instance.b} c={instance.c ?? 1} d={instance.d ?? 2} state={visual as QuotientBarsState} lang={lang} />
       ) : representation === "product-grid" ? (

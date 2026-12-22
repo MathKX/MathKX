@@ -782,9 +782,9 @@ public static partial class LessonDisclosure
             return ForFractionQuotient(facts, instance.A, instance.B, over, under);
         }
 
-        if (instance.Form == QuestionForms.DecimalSum)
+        if (instance.Form is QuestionForms.DecimalSum or QuestionForms.DecimalDifference)
         {
-            return ForDecimalSum(facts, instance.A, instance.B);
+            return ForDecimals(facts, instance.A, instance.B, instance.Form == QuestionForms.DecimalDifference);
         }
 
         if (instance.Form == QuestionForms.FractionProduct && instance.C is int upper && instance.D is int lower)
@@ -2088,25 +2088,40 @@ public static partial class LessonDisclosure
 
     /// <summary>
     /// <c>a + b</c> for two decimals in hundredths (specs/061 FR-006): the two numbers added in either order, each written
-    /// in any way, as <c>0,3 + 0,25</c>, <c>(0.30 + 0.25)</c>, or as fractions, and any number equal to their sum in the same
-    /// equality; or a visual for the same two numbers in either order.
+    /// in any way, as <c>0,3 + 0,25</c>, <c>(0.30 + 0.25)</c>, or as fractions or mixed numbers, and any number equal to their sum in the same
+    /// equality; or a visual for the same two numbers in either order. <c>a − b</c> (specs/062 FR-005) is the same,
+    /// but in its own order only.
     /// </summary>
-    private static DisclosureDecision ForDecimalSum(LessonFacts facts, int a, int b)
+    private static DisclosureDecision ForDecimals(LessonFacts facts, int a, int b, bool difference)
     {
-        // With nothing but an addition in a part, its brackets change nothing (PR 144 review).
+        // With nothing but one addition or subtraction in a part, its brackets change nothing (PR 144 review).
         static string Bare(string part) => PlainFractions(part).Replace("(", string.Empty, StringComparison.Ordinal).Replace(")", string.Empty, StringComparison.Ordinal);
-        bool Added(string part) => Bare(part).Split('+') is [var p, var q]
-            && ((IsNumber(p, a, DecimalSum.One) && IsNumber(q, b, DecimalSum.One)) || (IsNumber(p, b, DecimalSum.One) && IsNumber(q, a, DecimalSum.One)));
-        if (facts.Expressions.Select(e => e.Normalized.Split('=')).Any(parts => parts.Any(Added) && parts.Any(part => IsNumber(Bare(part), a + b, DecimalSum.One))))
+        bool Asked(string part) => Bare(part).Split(difference ? '-' : '+') is [var p, var q]
+            && ((IsNumber(p, a, DecimalSum.One) && IsNumber(q, b, DecimalSum.One)) || (!difference && IsNumber(p, b, DecimalSum.One) && IsNumber(q, a, DecimalSum.One)));
+        var answer = difference ? a - b : a + b;
+        if (facts.Expressions.Select(e => LessonFacts.Normalize(Improper(e.Source)).Split('=')).Any(parts => parts.Any(Asked) && parts.Any(part => IsNumber(Bare(part), answer, DecimalSum.One))))
         {
             return new DisclosureDecision(true, DisclosureSource.Expression);
         }
 
-        var shown = facts.Visuals.Any(v => v.Type == QuestionForms.DecimalSum
+        var shown = facts.Visuals.Any(v => v.Type == (difference ? QuestionForms.DecimalDifference : QuestionForms.DecimalSum)
             && v.Attributes.TryGetValue("a", out var va) && v.Attributes.TryGetValue("b", out var vb)
-            && ((va, vb) == (a, b) || (va, vb) == (b, a)));
+            && ((va, vb) == (a, b) || (!difference && (va, vb) == (b, a))));
         return shown ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No;
     }
+
+    /// <summary>
+    /// Every mixed number as one fraction, <c>2\frac{1}{4}</c> as <c>9/4</c>, before normalizing takes away the space or the
+    /// command that parts the whole number from the fraction (PR 145 review).
+    /// </summary>
+    private static string Improper(string source) => MixedNumber().Replace(source, match =>
+    {
+        int Part(string name) => int.Parse(match.Groups[name].Value, CultureInfo.InvariantCulture);
+        return string.Create(CultureInfo.InvariantCulture, $"{(Part("whole") * Part("bottom")) + Part("top")}/{Part("bottom")}");
+    });
+
+    [GeneratedRegex(@"(?<![0-9.,}])(?<whole>[0-9]{1,4})(?:\s*\\frac\s*\{\s*(?<top>[0-9]{1,4})\s*\}\s*\{\s*(?<bottom>[0-9]{1,4})\s*\}|\s+(?<top>[0-9]{1,4})/(?<bottom>[0-9]{1,4}))", RegexOptions.CultureInvariant)]
+    private static partial Regex MixedNumber();
 
     /// <summary>With one sign for each operation, and no brackets round a fraction: (2/3) · (4/5) is 2/3 · 4/5 (PR 142 review).</summary>
     private static string PlainFractions(LessonExpression e) => PlainFractions(e.Normalized);

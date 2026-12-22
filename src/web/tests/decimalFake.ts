@@ -1,4 +1,4 @@
-// What the service gives for a decimal plus a decimal (specs/061), for the fake API: instances, steps, judgements, and
+// What the service gives for a decimal plus or minus a decimal (specs/061, specs/062), for the fake API: instances, steps, judgements, and
 // answers. Every number is a whole number of hundredths.
 import type { AnswerDto, Identity, InstanceDto, SkillDto, StepDto, StepKind, ValidationResponse } from "../src/api/types";
 import { decimalText } from "../src/components/math/Decimals";
@@ -7,38 +7,45 @@ const DEFINITIONS: Record<string, [number, number]> = {
   "numbers.adding-decimals.decimal-sum-small": [70, 50], // 1.2
   "numbers.adding-decimals.decimal-sum-medium": [30, 25], // 0.55
   "numbers.adding-decimals.decimal-sum-large": [246, 180], // 4.26
+  "numbers.subtracting-decimals.decimal-difference-small": [120, 50], // 0.7
+  "numbers.subtracting-decimals.decimal-difference-medium": [150, 73], // 0.77
+  "numbers.subtracting-decimals.decimal-difference-large": [345, 110], // 2.35
 };
 
 /** A skill whose practice starts on the one definition named. */
+const minus = (definition: string) => definition.includes("decimal-difference");
+const skillOf = (definition: string) => (minus(definition) ? "numbers.subtracting-decimals" : "numbers.adding-decimals");
 export const decimalSkill = (definition: string): SkillDto => ({
-  id: "numbers.adding-decimals",
-  name: { nb: "Legge sammen desimaltall", en: "Adding decimals" },
+  id: skillOf(definition),
+  name: minus(definition) ? { nb: "Trekke fra desimaltall", en: "Subtracting decimals" } : { nb: "Legge sammen desimaltall", en: "Adding decimals" },
   prerequisites: [],
   ladder: [{ definition, version: 1, description: { nb: "Legge sammen desimaltall", en: "Adding decimals" } }],
   definitions: [`${definition}@1`],
 });
 
 export const isDecimalSumForm = (form: string | undefined) => form === "decimal-sum";
+export const isDecimalDifferenceForm = (form: string | undefined) => form === "decimal-difference";
 
 export function decimalInstance(identity: Identity): InstanceDto | undefined {
   const known = DEFINITIONS[identity.definitionId];
   if (!known) return undefined;
   const [a, b] = known;
+  const form = minus(identity.definitionId) ? "decimal-difference" : "decimal-sum";
   return {
     identity,
-    skill: "numbers.adding-decimals",
+    skill: skillOf(identity.definitionId),
     a,
     b,
-    prompt: `${decimalText(a)} + ${decimalText(b)}`,
-    form: "decimal-sum",
+    prompt: `${decimalText(a)} ${form === "decimal-sum" ? "+" : "−"} ${decimalText(b)}`,
+    form,
     representations: { help: ["decimal-columns"], explanation: ["decimal-columns"] },
-    generator: { name: "decimal-sum", version: 1 },
-    validator: { name: "decimal-sum-answer", version: 1 },
+    generator: { name: form, version: 1 },
+    validator: { name: `${form}-answer`, version: 1 },
     lessons: [],
   };
 }
 
-export const decimalAnswer = (a: number, b: number): AnswerDto["answer"] => ({ kind: "decimal", value: a + b, denominator: 100 });
+export const decimalAnswer = (hundredths: number): AnswerDto["answer"] => ({ kind: "decimal", value: hundredths, denominator: 100 });
 
 const placesOf = (n: number) => (n % 10 === 0 ? 1 : 2);
 const digitsOf = (n: number) => [Math.floor(n / 100), Math.floor(n / 10) % 10, n % 10];
@@ -103,4 +110,50 @@ export function judgeDecimalSum(instance: InstanceDto, text: string, submissionI
     : [1, 10, 1000, 10000].some((by) => is((a + b) / by)) ? "point"
     : "generic";
   return { ...base, status: "incorrect", code: `decsum.${slip}`, values };
+}
+
+/** DecimalDifference.Exchanged. */
+function exchangedDigits(a: number, b: number) {
+  const [[o = 0, t = 0, h = 0], [, u = 0, i = 0]] = [digitsOf(a), digitsOf(b)];
+  const fromTenths = h < i ? 1 : 0;
+  const fromOnes = t - fromTenths < u ? 1 : 0;
+  return [fromOnes ? o - 1 : null, fromOnes + fromTenths > 0 ? t - fromTenths + 10 * fromOnes : null, fromTenths ? h + 10 : null];
+}
+
+/** StepModels.DecimalColumns for a difference: the first two steps are a sum's. */
+export function decimalDifferenceSteps(a: number, b: number, kind: StepKind): StepDto[] {
+  const [line, middle, solved] = decimalSteps(a, b, kind) as [StepDto, StepDto, StepDto];
+  const places = Math.max(placesOf(a), placesOf(b));
+  const exchanged = exchangedDigits(a, b).slice(0, places + 1);
+  const exchanges = exchanged.some((n) => n !== null);
+  const x = ((a - b) / 100).toFixed(places);
+  const shorter = decimalText(a - b);
+  const short = x === shorter ? {} : { shorter };
+  return [
+    line,
+    middle,
+    {
+      ...solved,
+      visual: { ...middle.visual, ...(exchanges ? { exchanged } : {}), difference: digitsOf(a - b).slice(0, places + 1), x, ...short },
+      text: {
+        code: `explain.decimalDifference.solved${exchanges ? "Exchange" : ""}${x === shorter ? "" : "Short"}`,
+        values: { a: decimalText(a), b: decimalText(b), x, ...(x === shorter ? {} : { y: shorter }) },
+      },
+    },
+  ];
+}
+
+/** DecimalAnswerValidator.Difference, with the answers the tests give; the slips themselves are tested in the service. */
+export function judgeDecimalDifference(instance: InstanceDto, text: string, submissionId: string): ValidationResponse {
+  const { a, b, validator } = instance;
+  const base = { validator, submissionId };
+  const v = text.trim().replace(",", ".");
+  if (!/^-?\d{1,12}(\.\d{1,6})?$/.test(v)) return { ...base, status: "invalid-response", code: "invalid.notADecimal", values: { text } };
+  const values = { a: decimalText(a), b: decimalText(b), v };
+  const is = (hundredths: number) => Math.abs(Number(v) * 100 - hundredths) < 1e-6;
+  if (is(a - b)) return { ...base, status: "correct", code: "decdiff.correct", values: { ...values, x: v } };
+  const [x, y] = [digitsOf(a), digitsOf(b)] as const;
+  const turned = [100, 10, 1].reduce((total, unit, i) => total + unit * Math.abs((x[i] ?? 0) - (y[i] ?? 0)), 0);
+  const slip = is(a + b) ? "added" : is(turned) ? "turned" : is((a - b) * 10) || is((a - b) / 10) ? "point" : "generic";
+  return { ...base, status: "incorrect", code: `decdiff.${slip}`, values };
 }

@@ -297,6 +297,10 @@ public static class StepModels
         "explain.decimalColumns.solvedCarry",
         "explain.decimalColumns.solvedShort",
         "explain.decimalColumns.solvedCarryShort",
+        "explain.decimalDifference.solved",
+        "explain.decimalDifference.solvedExchange",
+        "explain.decimalDifference.solvedShort",
+        "explain.decimalDifference.solvedExchangeShort",
         "explain.percentWhole.start",
         "explain.percentWhole.parts",
         "explain.percentWhole.partsOne",
@@ -445,7 +449,8 @@ public static class StepModels
             ("median-line", _) when form == QuestionForms.Median && c is int sc && d is int sd && Median.Supports(a, b, sc, sd) => MedianLine(a, b, sc, sd),
             ("find-percent-bar", _) when form == QuestionForms.FindPercent && FindPercent.Supports(a, b) => FindPercentBar(a, b),
             ("quotient-bars", _) when form == QuestionForms.FractionQuotient && c is int top && d is int bottom && FractionQuotient.Supports(a, b, top, bottom) => QuotientBars(a, b, top, bottom),
-            ("decimal-columns", _) when form == QuestionForms.DecimalSum && DecimalSum.Supports(a, b) => DecimalColumns(a, b),
+            ("decimal-columns", _) when form == QuestionForms.DecimalSum && DecimalSum.Supports(a, b) => DecimalColumns(a, b, difference: false),
+            ("decimal-columns", _) when form == QuestionForms.DecimalDifference && DecimalDifference.Supports(a, b) => DecimalColumns(a, b, difference: true),
             ("product-grid", _) when form == QuestionForms.FractionProduct && c is int top && d is int bottom && FractionProduct.Supports(a, b, top, bottom) => ProductGrid(a, b, top, bottom),
             ("probability-balls", _) when form == QuestionForms.Probability && Probability.Supports(a, b) => ProbabilityBalls(a, b),
             ("percent-whole-bar", _) when form == QuestionForms.PercentWhole && PercentWhole.Supports(a, b) => PercentWholeBar(a, b),
@@ -1491,18 +1496,25 @@ public static class StepModels
     /// when either has them, hundredths, the point under the point; then a 0 in the column where one number has no digit, or
     /// that both have as many decimals; then, on the last step only, the <c>sum</c> of every column, with what is
     /// <c>carried</c> into it, and the answer <c>x</c>, also without needless zeros, <c>shorter</c>, when that differs. An
-    /// empty place is null.
+    /// empty place is null. <c>a − b</c> (specs/062 FR-003) has the same first two steps, and then its <c>difference</c>, with
+    /// the first number's digits after any exchange, <c>exchanged</c>, null where a digit stays.
     /// </summary>
-    private static List<Raw> DecimalColumns(int a, int b)
+    private static List<Raw> DecimalColumns(int a, int b, bool difference)
     {
         var places = Math.Max(DecimalSum.Places(a), DecimalSum.Places(b));
         int?[] Written(int n, int decimals) => DecimalSum.Digits(n).Take(places + 1).Select((digit, i) => i <= decimals ? digit : (int?)null).ToArray();
         var carried = DecimalSum.Carried(a, b).Take(places + 1).ToArray();
+        var exchanged = DecimalDifference.Exchanged(a, b).Take(places + 1).ToArray();
+        var exchanges = difference ? exchanged.Any(n => n is not null) : carried.Any(n => n > 0);
         var alike = DecimalSum.Places(a) == DecimalSum.Places(b);
-        var (x, shorter) = (DecimalText.OfHundredths(a + b, places), DecimalText.OfHundredths(a + b));
+        var answer = difference ? a - b : a + b;
+        var (x, shorter) = (DecimalText.OfHundredths(answer, places), DecimalText.OfHundredths(answer));
         (string, object)[] asked = [("a", DecimalText.OfHundredths(a)), ("b", DecimalText.OfHundredths(b))];
         (string, object)[] full = [("first", Written(a, places)), ("second", Written(b, places))];
-        var shown = V([.. full, ("carried", carried), ("sum", Written(a + b, places)), ("x", x)]);
+        (string, object)[] solved = difference
+            ? [.. full, .. exchanges ? new (string, object)[] { ("exchanged", exchanged) } : [], ("difference", Written(answer, places)), ("x", x)]
+            : [.. full, ("carried", carried), ("sum", Written(answer, places)), ("x", x)];
+        var shown = V(solved);
         var values = V([.. asked, ("x", x)]);
         if (x != shorter)
         {
@@ -1510,7 +1522,7 @@ public static class StepModels
         }
 
         var lone = Math.Min(DecimalSum.Places(a), DecimalSum.Places(b)) == DecimalSum.Places(a) ? a : b;
-        var closing = $"explain.decimalColumns.solved{(carried.Any(c => c > 0) ? "Carry" : string.Empty)}{(x != shorter ? "Short" : string.Empty)}";
+        var closing = $"explain.{(difference ? "decimalDifference" : "decimalColumns")}.solved{(!exchanges ? string.Empty : difference ? "Exchange" : "Carry")}{(x != shorter ? "Short" : string.Empty)}";
         return
         [
             new(false, V(("first", Written(a, DecimalSum.Places(a))), ("second", Written(b, DecimalSum.Places(b)))), new StepText("explain.decimalColumns.line", V(asked))),

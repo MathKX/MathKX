@@ -1614,7 +1614,8 @@
         "explanation"
       ],
       "forms": [
-        "decimal-sum"
+        "decimal-sum",
+        "decimal-difference"
       ],
       "reads": [
         "a",

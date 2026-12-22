@@ -1600,6 +1600,37 @@
       ]
     },
     {
+      "name": "decimal-difference",
+      "version": 1,
+      "relation": "decimal-difference",
+      "parameters": {
+        "first": {
+          "quantity": "first",
+          "min": 1,
+          "max": 998
+        },
+        "second": {
+          "quantity": "second",
+          "min": 1,
+          "max": 998
+        },
+        "firstPlaces": {
+          "quantity": "firstPlaces",
+          "min": 1,
+          "max": 2
+        },
+        "secondPlaces": {
+          "quantity": "secondPlaces",
+          "min": 1,
+          "max": 2
+        }
+      },
+      "produces": [
+        "a",
+        "b"
+      ]
+    },
+    {
       "name": "percent-whole",
       "version": 1,
       "relation": "percent-whole",

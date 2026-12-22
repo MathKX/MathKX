@@ -220,6 +220,9 @@ public static class QuestionForms
     /// <summary><c>a + b</c>, two decimals given as whole numbers of hundredths (specs/061).</summary>
     public const string DecimalSum = "decimal-sum";
 
+    /// <summary><c>a − b</c>, two decimals given as whole numbers of hundredths (specs/062).</summary>
+    public const string DecimalDifference = "decimal-difference";
+
     /// <summary><c>b</c> % of the pupils cycle, which is <c>a</c> pupils; how many pupils are there in all (specs/046)? The answer is <c>a · 100 : b</c>.</summary>
     public const string PercentWhole = "percent-whole";
 
@@ -364,6 +367,7 @@ public sealed class ValidatorRegistry
         registry.Register(FractionAnswerValidator.Product());
         registry.Register(FractionAnswerValidator.Quotient());
         registry.Register(DecimalAnswerValidator.Sum());
+        registry.Register(DecimalAnswerValidator.Difference());
         registry.Register(SignedAnswerValidator.PercentWhole());
         registry.Register(SignedAnswerValidator.CutPercent());
         registry.Register(SignedAnswerValidator.RisePercent());

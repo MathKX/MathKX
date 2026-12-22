@@ -248,6 +248,9 @@ public static class FeedbackCodes
     /// <summary>specs/061: a decimal added to a decimal.</summary>
     public static readonly IReadOnlyList<string> DecimalSumMisconceptions = ["decsum.wholes", "decsum.lined", "decsum.carry", "decsum.point", "decsum.generic"];
 
+    /// <summary>specs/062: a decimal taken from a decimal.</summary>
+    public static readonly IReadOnlyList<string> DecimalDifferenceMisconceptions = ["decdiff.added", "decdiff.turned", "decdiff.lined", "decdiff.exchange", "decdiff.point", "decdiff.generic"];
+
     /// <summary>specs/046: the whole from a part and its percent.</summary>
     public static readonly IReadOnlyList<string> PercentWholeMisconceptions = ["whole.given", "whole.one", "whole.rest", "whole.percentOf", "whole.generic"];
 

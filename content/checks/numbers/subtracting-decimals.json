@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../schemas/self-check.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.subtracting-decimals.check",
+  "version": 1,
+  "skill": "numbers.subtracting-decimals",
+  "title": {
+    "nb": "Trekke fra desimaltall",
+    "en": "Subtracting decimals"
+  },
+  "scope": {
+    "nb": "Trekke fra desimaltall med én eller to desimaler, som i 1,2 − 0,5 og 3,25 − 1,7",
+    "en": "Subtracting decimals with one or two decimals, as in 1.2 − 0.5 and 3.25 − 1.7"
+  },
+  "questions": [
+    {
+      "definition": "numbers.subtracting-decimals.decimal-difference-small",
+      "version": 1,
+      "seed": "1"
+    },
+    {
+      "definition": "numbers.subtracting-decimals.decimal-difference-medium",
+      "version": 1,
+      "seed": "6"
+    },
+    {
+      "definition": "numbers.subtracting-decimals.decimal-difference-large",
+      "version": 1,
+      "seed": "1"
+    },
+    {
+      "definition": "numbers.subtracting-decimals.decimal-difference-large",
+      "version": 1,
+      "seed": "3"
+    }
+  ]
+}

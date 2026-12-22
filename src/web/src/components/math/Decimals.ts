@@ -4,7 +4,7 @@ import { localDecimal, type Lang } from "../../i18n";
 import type { QuestionForm } from "../../api/types";
 
 /** The forms whose a and b are hundredths. */
-export const isDecimalForm = (form: QuestionForm) => form === "decimal-sum";
+export const isDecimalForm = (form: QuestionForm) => form === "decimal-sum" || form === "decimal-difference";
 
 /** `value` over a power of ten, as the service writes it: 125 over 100 is "1.25", 30 is "0.3", and 100 is "1". */
 export function decimalText(value: number, denominator = 100): string {

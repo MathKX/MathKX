@@ -1671,6 +1671,25 @@
       "form": "decimal-sum"
     },
     {
+      "type": "decimal-difference",
+      "attributes": {
+        "a": {
+          "type": "integer",
+          "min": 1,
+          "max": 998,
+          "required": true
+        },
+        "b": {
+          "type": "integer",
+          "min": 1,
+          "max": 998,
+          "required": true
+        }
+      },
+      "representation": "decimal-columns",
+      "form": "decimal-difference"
+    },
+    {
       "type": "percent-whole",
       "attributes": {
         "a": {

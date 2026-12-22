@@ -2972,6 +2972,42 @@ test("rejects questions on the probability of a draw whose bag the help cannot d
   }
 });
 
+async function addDecimalDifference(f, file, mutate = (d) => d) {
+  const skill = "numbers.subtracting-decimals";
+  await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Trekke fra desimaltall.", en: "Subtracting decimals." } }] });
+  await f.definition(file, mutate(await json(`content/exercises/numbers/${file}.json`)));
+}
+
+test("accepts each family of a decimal taken from a decimal, generated and fixed", async (t) => {
+  const cases = [
+    ["decimal-difference-small", (d) => d],
+    ["decimal-difference-medium", (d) => d],
+    ["decimal-difference-large", (d) => d],
+    ["decimal-difference-small", fixedAs({ a: 50, b: 23 }, "0.27")],
+  ];
+  for (const [file, mutate] of cases) {
+    const f = await fixture(t);
+    await addDecimalDifference(f, file, mutate);
+    expectPass(f.run());
+  }
+});
+
+test("rejects a decimal taken from a decimal that the help cannot write or the question answers", async (t) => {
+  const cases = [
+    ["decimal-difference-small", fixedAs({ a: 50, b: 25 }, "0.25"), /with a greater than b and not twice as great, but they are 50 and 25/],
+    ["decimal-difference-small", fixedAs({ a: 23, b: 50 }, "0.27"), /but they are 23 and 50/],
+    ["decimal-difference-small", fixedAs({ a: 200, b: 25 }, "1.75"), /but they are 200 and 25/],
+    ["decimal-difference-small", fixedAs({ a: 50 }, "0.27"), /subtracting decimals .*b/],
+    ["decimal-difference-small", withParameters({ first: { min: 10, max: 10 } }), /no .* give two decimals in hundredths/],
+    ["decimal-difference-large", withParameters({ first: { min: 201, max: 998 } }), /more than the 4500 questions on subtracting decimals/],
+  ];
+  for (const [file, mutate, pattern] of cases) {
+    const f = await fixture(t);
+    await addDecimalDifference(f, file, mutate);
+    expectFailure(f.run(), pattern);
+  }
+});
+
 async function addDecimalSum(f, file, mutate = (d) => d) {
   const skill = "numbers.adding-decimals";
   await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Legge sammen desimaltall.", en: "Adding decimals." } }] });
