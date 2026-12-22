@@ -782,9 +782,9 @@ public static partial class LessonDisclosure
             return ForFractionQuotient(facts, instance.A, instance.B, over, under);
         }
 
-        if (instance.Form is QuestionForms.DecimalSum or QuestionForms.DecimalDifference)
+        if (instance.Form is QuestionForms.DecimalSum or QuestionForms.DecimalDifference or QuestionForms.DecimalProduct)
         {
-            return ForDecimals(facts, instance.A, instance.B, instance.Form == QuestionForms.DecimalDifference);
+            return ForDecimals(facts, instance.Form, instance.A, instance.B);
         }
 
         if (instance.Form == QuestionForms.FractionProduct && instance.C is int upper && instance.D is int lower)
@@ -2090,23 +2090,29 @@ public static partial class LessonDisclosure
     /// <c>a + b</c> for two decimals in hundredths (specs/061 FR-006): the two numbers added in either order, each written
     /// in any way, as <c>0,3 + 0,25</c>, <c>(0.30 + 0.25)</c>, or as fractions or mixed numbers, and any number equal to their sum in the same
     /// equality; or a visual for the same two numbers in either order. <c>a − b</c> (specs/062 FR-005) is the same,
-    /// but in its own order only.
+    /// but in its own order only, and <c>a · b</c> (specs/063 FR-005) in either.
     /// </summary>
-    private static DisclosureDecision ForDecimals(LessonFacts facts, int a, int b, bool difference)
+    private static DisclosureDecision ForDecimals(LessonFacts facts, string form, int a, int b)
     {
-        // With nothing but one addition or subtraction in a part, its brackets change nothing (PR 144 review).
+        // With nothing but one operation in a part, its brackets change nothing (PR 144 review).
         static string Bare(string part) => PlainFractions(part).Replace("(", string.Empty, StringComparison.Ordinal).Replace(")", string.Empty, StringComparison.Ordinal);
-        bool Asked(string part) => Bare(part).Split(difference ? '-' : '+') is [var p, var q]
-            && ((IsNumber(p, a, DecimalSum.One) && IsNumber(q, b, DecimalSum.One)) || (!difference && IsNumber(p, b, DecimalSum.One) && IsNumber(q, a, DecimalSum.One)));
-        var answer = difference ? a - b : a + b;
-        if (facts.Expressions.Select(e => LessonFacts.Normalize(Improper(e.Source)).Split('=')).Any(parts => parts.Any(Asked) && parts.Any(part => IsNumber(Bare(part), answer, DecimalSum.One))))
+        var (sign, top, bottom) = form switch
+        {
+            QuestionForms.DecimalDifference => ('-', a - b, DecimalSum.One),
+            QuestionForms.DecimalProduct => ('·', a * b, DecimalSum.One * DecimalSum.One),
+            _ => ('+', a + b, DecimalSum.One),
+        };
+        var ordered = form == QuestionForms.DecimalDifference;
+        bool Asked(string part) => Bare(part).Split(sign) is [var p, var q]
+            && ((IsNumber(p, a, DecimalSum.One) && IsNumber(q, b, DecimalSum.One)) || (!ordered && IsNumber(p, b, DecimalSum.One) && IsNumber(q, a, DecimalSum.One)));
+        if (facts.Expressions.Select(e => LessonFacts.Normalize(Improper(e.Source)).Split('=')).Any(parts => parts.Any(Asked) && parts.Any(part => IsNumber(Bare(part), top, bottom))))
         {
             return new DisclosureDecision(true, DisclosureSource.Expression);
         }
 
-        var shown = facts.Visuals.Any(v => v.Type == (difference ? QuestionForms.DecimalDifference : QuestionForms.DecimalSum)
+        var shown = facts.Visuals.Any(v => v.Type == form
             && v.Attributes.TryGetValue("a", out var va) && v.Attributes.TryGetValue("b", out var vb)
-            && ((va, vb) == (a, b) || (!difference && (va, vb) == (b, a))));
+            && ((va, vb) == (a, b) || (!ordered && (va, vb) == (b, a))));
         return shown ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No;
     }
 
@@ -2127,7 +2133,14 @@ public static partial class LessonDisclosure
     private static string PlainFractions(LessonExpression e) => PlainFractions(e.Normalized);
 
     private static string PlainFractions(string normalized) => BracketedFraction().Replace(
-        normalized.Replace("\\times", "·", StringComparison.Ordinal).Replace("\\div", "÷", StringComparison.Ordinal).Replace("\\left(", "(", StringComparison.Ordinal).Replace("\\right)", ")", StringComparison.Ordinal), "$1");
+        Adjacent().Replace(
+            normalized.Replace("\\times", "·", StringComparison.Ordinal).Replace("\\div", "÷", StringComparison.Ordinal).Replace("\\left(", "(", StringComparison.Ordinal).Replace("\\right)", ")", StringComparison.Ordinal),
+            "·"),
+        "$1");
+
+    /// <summary>Between two factors written without a sign, as in <c>(0,3)(0,6)</c> or <c>3(0,4)</c> (PR 146 review).</summary>
+    [GeneratedRegex(@"(?<=\))(?=[(0-9]|\\frac)|(?<=[0-9])(?=\()", RegexOptions.CultureInvariant)]
+    private static partial Regex Adjacent();
 
     /// <summary>
     /// Whether the text is <c>top/bottom</c>, as a whole number, as any equal fraction, or as an exact decimal with a point

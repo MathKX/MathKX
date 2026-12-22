@@ -58,7 +58,7 @@ When the numbers have different numbers of decimals, do not line them up by thei
 
 ## Practise {#practice}
 
-Write the answer with a decimal point, like this: 2.5. If the answer is a whole number, you can write just the number.
+Write the answer with a decimal point, like this: 40.5. If the answer is a whole number, you can write just the number.
 
 :::practice{definition="numbers.adding-decimals.decimal-sum-small" version="1"}
 :::

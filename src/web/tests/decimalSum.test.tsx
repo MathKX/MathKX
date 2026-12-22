@@ -97,7 +97,7 @@ describe("a question", () => {
     expect(spokenQuestion("en", "decimal-sum", 30, 25)).toContain("0.3 plus 0.25");
     expect(accessibleQuestion("nb", "decimal-sum", 30, 25)).toBe("0,3 + 0,25");
     expect(answerInputMode("decimal-sum")).toBe("decimal");
-    expect([answerHint("nb", "decimal-sum"), answerHint("en", "decimal-sum")]).toEqual(["Skriv svaret med komma, slik: 2,5", "Write the answer with a decimal point, like this: 2.5"]);
+    expect([answerHint("nb", "decimal-sum"), answerHint("en", "decimal-sum")]).toEqual(["Skriv svaret med komma, slik: 40,5", "Write the answer with a decimal point, like this: 40.5"]);
   });
 
   it("is the same the other way round", () => {

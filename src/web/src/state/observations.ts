@@ -65,7 +65,7 @@ export const formOf = (instance: { form?: QuestionForm | undefined }): QuestionF
 const FRACTION_ANSWERS: ReadonlySet<QuestionForm> = new Set<QuestionForm>(["fraction-part", "fraction-point", "fraction-sum", "fraction-difference", "unlike-fraction-sum", "unlike-fraction-difference", "probability", "fraction-product", "fraction-quotient"]);
 
 /** What a form asks the learner to write; a/b = ?/c asks for the whole number above the line. */
-export const answerKindOf = (form: QuestionForm): AnswerKind => (FRACTION_ANSWERS.has(form) ? "fraction" : form === "decimal-sum" || form === "decimal-difference" ? "decimal" : "integer");
+export const answerKindOf = (form: QuestionForm): AnswerKind => (FRACTION_ANSWERS.has(form) ? "fraction" : form === "decimal-sum" || form === "decimal-difference" || form === "decimal-product" ? "decimal" : "integer");
 
 /** Several answers in a row; a decimal comma inside them would be lost among commas between them (specs/061 FR-008). */
 export const listAnswers = (form: QuestionForm, answers: string[]) => answers.join(answerKindOf(form) === "decimal" ? "; " : ", ");

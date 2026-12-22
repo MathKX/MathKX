@@ -39,6 +39,7 @@ import { FindPercentStep, type FindPercentState } from "./FindPercentBar";
 import { ProbabilityStep, type ProbabilityState } from "./ProbabilityBalls";
 import { ProductGridStep, type ProductGridState } from "./ProductGrid";
 import { QuotientBarsStep, type QuotientBarsState } from "./QuotientBars";
+import { DecimalAreaStep, type DecimalAreaState } from "./DecimalArea";
 import { DecimalColumnsStep, type DecimalColumnsState } from "./DecimalColumns";
 import { PercentWholeStep, type PercentWholeState } from "./PercentWholeBar";
 import { CutPercentStep, type CutPercentState } from "./CutPercentBar";
@@ -52,7 +53,7 @@ import { RoundingLineStep, type RoundingLineState } from "./RoundingLine";
 import { NumberLineStep, type NumberLineState } from "./NumberLine";
 import { MakeTen, type MakeTenState } from "./MakeTen";
 
-export type StepVisualType = "make-ten" | "groups" | "number-line-sum" | "number-line-difference" | "equal-fraction" | "fraction-sum" | "fraction-difference" | "fraction-of" | "fraction-percent" | "percent-of" | "grid-perimeter" | "side-perimeter" | "grid-area" | "side-area" | "l-area" | "l-perimeter" | "square-number" | "power" | "square-root" | "hypotenuse" | "leg" | "groups-of" | "times" | "quotient" | "signed-product" | "signed-quotient" | "unlike-fraction-sum" | "unlike-fraction-difference" | "fraction-product" | "fraction-quotient" | "decimal-sum" | "decimal-difference" | "signed-equation" | "plus-times" | "minus-times" | "brackets-times" | "common-factor" | "common-multiple" | "round" | "place-value" | "length-unit" | "time-unit" | "volume-unit" | "mass-unit" | "missing-angle" | "mean" | "cuboid-volume" | "cuboid-surface" | "triangle-area" | "parallelogram-area" | "trapezoid-area" | "substitution" | "unit-rate" | "ratio-share" | "discount" | "markup" | "distance" | "slope" | "intercept" | "range" | "sequence" | "median" | "find-percent" | "probability" | "percent-whole" | "cut-percent" | "rise-percent" | "perimeter-side" | "area-side" | "box-height" | "mean-missing";
+export type StepVisualType = "make-ten" | "groups" | "number-line-sum" | "number-line-difference" | "equal-fraction" | "fraction-sum" | "fraction-difference" | "fraction-of" | "fraction-percent" | "percent-of" | "grid-perimeter" | "side-perimeter" | "grid-area" | "side-area" | "l-area" | "l-perimeter" | "square-number" | "power" | "square-root" | "hypotenuse" | "leg" | "groups-of" | "times" | "quotient" | "signed-product" | "signed-quotient" | "unlike-fraction-sum" | "unlike-fraction-difference" | "fraction-product" | "fraction-quotient" | "decimal-sum" | "decimal-difference" | "decimal-product" | "signed-equation" | "plus-times" | "minus-times" | "brackets-times" | "common-factor" | "common-multiple" | "round" | "place-value" | "length-unit" | "time-unit" | "volume-unit" | "mass-unit" | "missing-angle" | "mean" | "cuboid-volume" | "cuboid-surface" | "triangle-area" | "parallelogram-area" | "trapezoid-area" | "substitution" | "unit-rate" | "ratio-share" | "discount" | "markup" | "distance" | "slope" | "intercept" | "range" | "sequence" | "median" | "find-percent" | "probability" | "percent-whole" | "cut-percent" | "rise-percent" | "perimeter-side" | "area-side" | "box-height" | "mean-missing";
 
 export function StepVisual({ type, a, b, c, d, lang, api }: { type: StepVisualType; a: number; b: number; c?: number; d?: number; lang: Lang; api: PracticeApi }) {
   const [model, setModel] = useState<VisualStepsDto | null>(null);
@@ -162,6 +163,8 @@ export function StepVisual({ type, a, b, c, d, lang, api }: { type: StepVisualTy
         <InverseStepsStep a={a} b={b} c={c ?? 0} state={visual as InverseStepsState} lang={lang} />
       ) : step.representation === "decimal-columns" ? (
         <DecimalColumnsStep form={type === "decimal-difference" ? type : "decimal-sum"} a={a} b={b} state={visual as DecimalColumnsState} lang={lang} />
+      ) : step.representation === "decimal-area" ? (
+        <DecimalAreaStep a={a} b={b} state={visual as DecimalAreaState} lang={lang} />
       ) : step.representation === "quotient-bars" ? (
         <QuotientBarsStep a={a} b={b} c={c ?? 1} d={d ?? 2} state={visual as QuotientBarsState} lang={lang} />
       ) : step.representation === "product-grid" ? (

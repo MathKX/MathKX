@@ -322,6 +322,13 @@ public sealed class CheckQuestionsTests
     }
 
     [Fact]
+    public void The_multiplying_decimals_check_resolves_to_the_reviewed_questions()
+    {
+        // specs/063: no question its lesson works through or leaves to try; one has a zero that can be left out.
+        Assert.Equal(["1.8 · 3", "0.3 · 0.8", "0.5 · 0.4", "1.3 · 1.7"], Instances(Catalog, Catalog.Checks["numbers.multiplying-decimals.check@1"]).Select(i => i.Prompt));
+    }
+
+    [Fact]
     public void The_subtracting_decimals_check_resolves_to_the_reviewed_questions()
     {
         // specs/062: no question its lesson works through or leaves to try; three of the four need an exchange, one two.

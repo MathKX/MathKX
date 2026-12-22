@@ -84,6 +84,7 @@ public sealed class GeneratorRegistry
         registry.Register(SignedGenerator.PlaceValue());
         registry.Register(SignedGenerator.DecimalSum());
         registry.Register(SignedGenerator.DecimalDifference());
+        registry.Register(SignedGenerator.DecimalProduct());
         registry.Register(SignedGenerator.LengthUnit());
         registry.Register(SignedGenerator.TimeUnit());
         registry.Register(SignedGenerator.VolumeUnit());

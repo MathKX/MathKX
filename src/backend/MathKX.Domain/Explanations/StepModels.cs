@@ -301,6 +301,14 @@ public static class StepModels
         "explain.decimalDifference.solvedExchange",
         "explain.decimalDifference.solvedShort",
         "explain.decimalDifference.solvedExchangeShort",
+        "explain.decimalProduct.sides",
+        "explain.decimalProduct.sidesWhole",
+        "explain.decimalProduct.cut",
+        "explain.decimalProduct.cutWhole",
+        "explain.decimalProduct.solved",
+        "explain.decimalProduct.solvedShort",
+        "explain.decimalProduct.solvedWhole",
+        "explain.decimalProduct.solvedWholeShort",
         "explain.percentWhole.start",
         "explain.percentWhole.parts",
         "explain.percentWhole.partsOne",
@@ -451,6 +459,7 @@ public static class StepModels
             ("quotient-bars", _) when form == QuestionForms.FractionQuotient && c is int top && d is int bottom && FractionQuotient.Supports(a, b, top, bottom) => QuotientBars(a, b, top, bottom),
             ("decimal-columns", _) when form == QuestionForms.DecimalSum && DecimalSum.Supports(a, b) => DecimalColumns(a, b, difference: false),
             ("decimal-columns", _) when form == QuestionForms.DecimalDifference && DecimalDifference.Supports(a, b) => DecimalColumns(a, b, difference: true),
+            ("decimal-area", _) when form == QuestionForms.DecimalProduct && DecimalProduct.Supports(a, b) => DecimalArea(a, b),
             ("product-grid", _) when form == QuestionForms.FractionProduct && c is int top && d is int bottom && FractionProduct.Supports(a, b, top, bottom) => ProductGrid(a, b, top, bottom),
             ("probability-balls", _) when form == QuestionForms.Probability && Probability.Supports(a, b) => ProbabilityBalls(a, b),
             ("percent-whole-bar", _) when form == QuestionForms.PercentWhole && PercentWhole.Supports(a, b) => PercentWholeBar(a, b),
@@ -1530,6 +1539,35 @@ public static class StepModels
                 ? new StepText("explain.decimalColumns.same", V(asked))
                 : new StepText("explain.decimalColumns.fill", V([.. asked, ("e", DecimalText.OfHundredths(lone)), ("f", DecimalText.OfHundredths(lone, places))]))),
             new(true, shown, new StepText(closing, values)),
+        ];
+    }
+
+    /// <summary>
+    /// A decimal times a whole number or a decimal as an area (specs/063 FR-003): a rectangle <c>a</c> high and <c>b</c> wide
+    /// on squares with sides of 1; then cut into <c>rows</c>, one for each tenth of its height, and <c>columns</c>, one for
+    /// each tenth of its width, or for each square when <c>b</c> is whole; then, on the last step only, the
+    /// <c>count</c> of its parts, hundredths or tenths of a square, and the answer <c>x</c>, also without a needless zero,
+    /// <c>shorter</c>, when that differs.
+    /// </summary>
+    private static List<Raw> DecimalArea(int a, int b)
+    {
+        var (rows, columns, whole) = (DecimalProduct.Rows(a), DecimalProduct.Columns(b), DecimalProduct.IsWhole(b) ? "Whole" : string.Empty);
+        var answer = DecimalProduct.Answer(a, b);
+        var (x, shorter) = (DecimalText.OfHundredths(answer, whole.Length > 0 ? 1 : 2), DecimalText.OfHundredths(answer));
+        (string, object)[] asked = [("a", DecimalText.OfHundredths(a)), ("b", DecimalText.OfHundredths(b)), ("m", rows), ("n", columns)];
+        (string, object)[] cut = [("rows", rows), ("columns", columns)];
+        var shown = V([.. cut, ("count", rows * columns), ("x", x)]);
+        var values = V([.. asked, ("p", rows * columns), ("x", x)]);
+        if (x != shorter)
+        {
+            shown["shorter"] = values["y"] = shorter;
+        }
+
+        return
+        [
+            new(false, V(), new StepText($"explain.decimalProduct.sides{whole}", V(asked))),
+            new(false, V(cut), new StepText($"explain.decimalProduct.cut{whole}", V(asked))),
+            new(true, shown, new StepText($"explain.decimalProduct.solved{whole}{(x != shorter ? "Short" : string.Empty)}", values)),
         ];
     }
 

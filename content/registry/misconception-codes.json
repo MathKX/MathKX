@@ -1324,6 +1324,30 @@
       "validator": "decimal-difference-answer"
     },
     {
+      "code": "decprod.tenths",
+      "validator": "decimal-product-answer"
+    },
+    {
+      "code": "decprod.joined",
+      "validator": "decimal-product-answer"
+    },
+    {
+      "code": "decprod.added",
+      "validator": "decimal-product-answer"
+    },
+    {
+      "code": "decprod.parts",
+      "validator": "decimal-product-answer"
+    },
+    {
+      "code": "decprod.point",
+      "validator": "decimal-product-answer"
+    },
+    {
+      "code": "decprod.generic",
+      "validator": "decimal-product-answer"
+    },
+    {
       "code": "whole.given",
       "validator": "percent-whole-answer"
     },

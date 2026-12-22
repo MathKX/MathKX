@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../schemas/self-check.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.multiplying-decimals.check",
+  "version": 1,
+  "skill": "numbers.multiplying-decimals",
+  "title": {
+    "nb": "Gange desimaltall",
+    "en": "Multiplying decimals"
+  },
+  "scope": {
+    "nb": "Gange tall med én desimal med et helt tall eller et tall med én desimal, som i 0,6 · 3 og 1,4 · 1,2",
+    "en": "Multiplying a number with one decimal by a whole number or a number with one decimal, as in 0.6 · 3 and 1.4 · 1.2"
+  },
+  "questions": [
+    {
+      "definition": "numbers.multiplying-decimals.decimal-product-small",
+      "version": 1,
+      "seed": "7"
+    },
+    {
+      "definition": "numbers.multiplying-decimals.decimal-product-medium",
+      "version": 1,
+      "seed": "2"
+    },
+    {
+      "definition": "numbers.multiplying-decimals.decimal-product-medium",
+      "version": 1,
+      "seed": "5"
+    },
+    {
+      "definition": "numbers.multiplying-decimals.decimal-product-large",
+      "version": 1,
+      "seed": "3"
+    }
+  ]
+}

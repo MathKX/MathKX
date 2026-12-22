@@ -1,0 +1,45 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.multiplying-decimals.decimal-product-small",
+  "version": 1,
+  "skill": "numbers.multiplying-decimals",
+  "source": "generated",
+  "validator": {
+    "name": "decimal-product-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "decimal-product",
+    "version": 1,
+    "parameters": {
+      "first": {
+        "min": 20,
+        "max": 190
+      },
+      "second": {
+        "min": 200,
+        "max": 500
+      },
+      "secondPlaces": {
+        "min": 0,
+        "max": 0
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "decimal-area"
+    ],
+    "explanation": [
+      "decimal-area"
+    ]
+  },
+  "misconceptionCodes": [
+    "decprod.joined",
+    "decprod.added",
+    "decprod.parts",
+    "decprod.point",
+    "decprod.generic"
+  ]
+}

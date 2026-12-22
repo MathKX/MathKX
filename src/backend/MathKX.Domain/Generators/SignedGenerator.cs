@@ -540,6 +540,18 @@ public sealed class SignedGenerator : IGenerator
     });
 
     /// <summary>
+    /// A decimal times a whole number or a decimal (specs/063): <c>decimal-product@1</c>, with the parameters <c>first</c> and
+    /// <c>second</c>, both in hundredths, and <c>secondPlaces</c>, how many decimals the second has: 0 for a whole number and 1
+    /// for tenths. Enumerated by the first number, then the second. There are never more than 2,200 questions.
+    /// </summary>
+    public static SignedGenerator DecimalProduct() => new(QuestionForms.DecimalProduct, [("first", Explanations.DecimalProduct.Max), ("second", Explanations.DecimalProduct.Max), ("secondPlaces", 1)], given =>
+        from a in Range(given.Parameters["first"])
+        from b in Range(given.Parameters["second"])
+        let places = Explanations.DecimalProduct.IsWhole(b) ? 0 : 1
+        where places >= given.Parameters["secondPlaces"].Min && places <= given.Parameters["secondPlaces"].Max && Explanations.DecimalProduct.Supports(a, b)
+        select new Operands(a, b));
+
+    /// <summary>
     /// Units of time (specs/029): <c>time-unit@1</c>, with the parameters <c>direction</c> (0 down the ladder to the smaller
     /// unit, 1 up to the larger), <c>large</c>, the larger unit (1 a minute, 2 an hour, 3 a day) over the one below it, and
     /// <c>amount</c>, the time in the larger unit, enumerated in that order. <c>a</c> is the time in the unit <c>b</c>
