@@ -719,11 +719,11 @@ public static partial class LessonDisclosure
                 : DisclosureDecision.No;
         }
 
-        if (instance.Form == QuestionForms.Round)
+        if (instance.Form is QuestionForms.Round or QuestionForms.DecimalRound)
         {
-            // specs/026 FR-005: rounding is written in words, which the gate does not read, so only a visual of the same
+            // specs/026 FR-005, specs/069 FR-005: rounding is written in words, which the gate does not read, so only a visual of the same
             // question shows the answer.
-            var shown = facts.Visuals.Any(v => v.Type == QuestionForms.Round
+            var shown = facts.Visuals.Any(v => v.Type == instance.Form
                 && v.Attributes.TryGetValue("a", out var va) && va == instance.A
                 && v.Attributes.TryGetValue("b", out var vb) && vb == instance.B);
             return shown ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No;

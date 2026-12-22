@@ -498,6 +498,7 @@ public static class StepModels
             ("decimal-bar", _) when form == QuestionForms.DecimalQuotient && DecimalQuotient.Supports(a, b) => DecimalBar(a, b),
             ("place-shift", _) when form == QuestionForms.DecimalShift && DecimalShift.Supports(a, b) => PlaceShift(a, b),
             ("place-shift-right", _) when form == QuestionForms.PlaceQuotient && PlaceQuotient.Supports(a, b) => PlaceShiftRight(a, b),
+            ("rounding-line-decimal", _) when form == QuestionForms.DecimalRound && DecimalRounding.Supports(a, b) => DecimalRoundingLine(a, b),
             ("decimal-square", _) when form == QuestionForms.FractionDecimal && FractionDecimal.Supports(a, b) => DecimalSquare(a, b),
             ("place-square", _) when form == QuestionForms.DecimalFraction && DecimalFraction.Supports(a, b) => PlaceSquare(a, b),
             ("product-grid", _) when form == QuestionForms.FractionProduct && c is int top && d is int bottom && FractionProduct.Supports(a, b, top, bottom) => ProductGrid(a, b, top, bottom),
@@ -1182,6 +1183,25 @@ public static class StepModels
             new(false, V(("lower", lower), ("upper", upper)), new StepText("explain.roundingLine.between", V(("a", a), ("lower", lower), ("upper", upper)))),
             new(false, V(("lower", lower), ("upper", upper), ("half", half)), new StepText("explain.roundingLine.half", V(("half", half)))),
             new(true, V(("lower", lower), ("upper", upper), ("half", half), ("x", x)), new StepText(closing, V(("a", a), ("x", x), ("place", place)))),
+        ];
+    }
+
+    /// <summary>
+    /// A decimal to round, on the same line (specs/069 FR-003). The two neighbours and the answer have as many decimals as the
+    /// place, so 2.96 lies between 2.9 and 3.0, and halfway has one more.
+    /// </summary>
+    private static List<Raw> DecimalRoundingLine(int a, int b)
+    {
+        var kept = DecimalRounding.Kept(b);
+        string At(int n) => DecimalText.OfHundredths(n, kept);
+        var (number, lower, upper, half) = (DecimalText.OfHundredths(a), At(DecimalRounding.Lower(a, b)), At(DecimalRounding.Upper(a, b)), DecimalText.OfHundredths(DecimalRounding.Half(a, b), kept + 1));
+        var x = At(DecimalRounding.Answer(a, b));
+        var closing = a == DecimalRounding.Half(a, b) ? "halfUp" : x == upper ? "up" : "down";
+        return
+        [
+            new(false, V(("lower", lower), ("upper", upper)), new StepText("explain.roundingLine.between", V(("a", number), ("lower", lower), ("upper", upper)))),
+            new(false, V(("lower", lower), ("upper", upper), ("half", half)), new StepText("explain.roundingLine.half", V(("half", half)))),
+            new(true, V(("lower", lower), ("upper", upper), ("half", half), ("x", x)), new StepText($"explain.roundingLine.{closing}", V(("a", number), ("x", x)))),
         ];
     }
 

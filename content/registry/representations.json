@@ -810,6 +810,30 @@
       }
     },
     {
+      "name": "rounding-line-decimal",
+      "role": [
+        "help",
+        "explanation"
+      ],
+      "forms": [
+        "decimal-round"
+      ],
+      "reads": [
+        "a",
+        "b"
+      ],
+      "supports": {
+        "number": {
+          "min": 11,
+          "max": 9990
+        },
+        "kept": {
+          "min": 0,
+          "max": 1
+        }
+      }
+    },
+    {
       "name": "place-table",
       "role": [
         "help",

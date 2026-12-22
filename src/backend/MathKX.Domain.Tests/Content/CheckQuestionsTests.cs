@@ -330,6 +330,13 @@ public sealed class CheckQuestionsTests
     }
 
     [Fact]
+    public void The_rounding_decimals_check_resolves_to_the_reviewed_questions()
+    {
+        // specs/069: one exactly halfway, one down, one up to a whole number, and one that two steps would get wrong.
+        Assert.Equal(["round(86.5, 1)", "round(1.84, 0.1)", "round(6.96, 0.1)", "round(6.45, 1)"], Instances(Catalog, Catalog.Checks["numbers.rounding-decimals.check@1"]).Select(i => i.Prompt));
+    }
+
+    [Fact]
     public void The_dividing_by_ten_check_resolves_to_the_reviewed_questions()
     {
         // specs/068: one from each family, and no question its lesson works through or leaves to try.

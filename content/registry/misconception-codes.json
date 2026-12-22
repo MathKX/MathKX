@@ -1428,6 +1428,34 @@
       "validator": "place-quotient-answer"
     },
     {
+      "code": "decround.half",
+      "validator": "decimal-round-answer"
+    },
+    {
+      "code": "decround.chained",
+      "validator": "decimal-round-answer"
+    },
+    {
+      "code": "decround.wrongWay",
+      "validator": "decimal-round-answer"
+    },
+    {
+      "code": "decround.unchanged",
+      "validator": "decimal-round-answer"
+    },
+    {
+      "code": "decround.place",
+      "validator": "decimal-round-answer"
+    },
+    {
+      "code": "decround.point",
+      "validator": "decimal-round-answer"
+    },
+    {
+      "code": "decround.generic",
+      "validator": "decimal-round-answer"
+    },
+    {
       "code": "fdec.digits",
       "validator": "fraction-decimal-answer"
     },

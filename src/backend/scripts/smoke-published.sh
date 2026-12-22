@@ -323,3 +323,8 @@ curl -fsS "http://127.0.0.1:$port/api/visuals/decimal-shift?a=135&b=1000" | grep
 curl -fsS "http://127.0.0.1:$port/api/lessons/dividing-by-ten" | grep -q '"id":"dividing-by-ten"' || { echo "the dividing-by-ten lesson did not resolve"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/instances/numbers.dividing-by-ten.place-quotient-small/1/1/answer" | grep -q '"kind":"decimal"' || { echo "the dividing by 10 practice did not answer with a decimal"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/visuals/place-quotient?a=800&b=10000" | grep -q '"x":"0.08"' || { echo "the dividing by 100 working did not resolve"; exit 1; }
+
+# specs/069: and the lesson on rounding decimals.
+curl -fsS "http://127.0.0.1:$port/api/lessons/rounding-decimals" | grep -q '"id":"rounding-decimals"' || { echo "the rounding-decimals lesson did not resolve"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/instances/numbers.rounding-decimals.decimal-round-medium/1/1/answer" | grep -q '"kind":"decimal"' || { echo "the rounding decimals practice did not answer with a decimal"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/visuals/decimal-round?a=296&b=10" | grep -q '"x":"3.0"' || { echo "the rounding decimals working did not resolve"; exit 1; }

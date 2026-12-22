@@ -1,0 +1,46 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.rounding-decimals.decimal-round-medium",
+  "version": 1,
+  "skill": "numbers.rounding-decimals",
+  "source": "generated",
+  "validator": {
+    "name": "decimal-round-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "decimal-round",
+    "version": 1,
+    "parameters": {
+      "number": {
+        "min": 11,
+        "max": 999
+      },
+      "places": {
+        "min": 2,
+        "max": 2
+      },
+      "kept": {
+        "min": 1,
+        "max": 1
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "rounding-line-decimal"
+    ],
+    "explanation": [
+      "rounding-line-decimal"
+    ]
+  },
+  "misconceptionCodes": [
+    "decround.half",
+    "decround.wrongWay",
+    "decround.unchanged",
+    "decround.place",
+    "decround.point",
+    "decround.generic"
+  ]
+}

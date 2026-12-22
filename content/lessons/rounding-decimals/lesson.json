@@ -1,0 +1,40 @@
+{
+  "$schema": "../../../schemas/lesson.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "rounding-decimals",
+  "version": 1,
+  "status": "draft",
+  "skills": [
+    "numbers.rounding-decimals"
+  ],
+  "prerequisites": [
+    "numbers.rounding",
+    "numbers.adding-decimals"
+  ],
+  "relatedLessons": [
+    "rounding",
+    "adding-decimals",
+    "multiplying-decimals"
+  ],
+  "practice": [
+    {
+      "definition": "numbers.rounding-decimals.decimal-round-small",
+      "version": 1
+    },
+    {
+      "definition": "numbers.rounding-decimals.decimal-round-medium",
+      "version": 1
+    },
+    {
+      "definition": "numbers.rounding-decimals.decimal-round-large",
+      "version": 1
+    }
+  ],
+  "visuals": [
+    "decimal-round"
+  ],
+  "translations": {
+    "nb": "nb.md",
+    "en": "en.md"
+  }
+}

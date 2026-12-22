@@ -1766,6 +1766,25 @@
       "form": "place-quotient"
     },
     {
+      "type": "decimal-round",
+      "attributes": {
+        "a": {
+          "type": "integer",
+          "min": 11,
+          "max": 9990,
+          "required": true
+        },
+        "b": {
+          "type": "integer",
+          "min": 10,
+          "max": 100,
+          "required": true
+        }
+      },
+      "representation": "rounding-line-decimal",
+      "form": "decimal-round"
+    },
+    {
       "type": "fraction-decimal",
       "attributes": {
         "a": {
