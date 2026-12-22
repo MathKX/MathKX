@@ -56,7 +56,7 @@ public static class InstancesEndpoints
         {
             var instance = resolver.Resolve(new InstanceIdentity(definitionId, version, parsed));
             var validator = validators.Get(instance.Validator);
-            var answer = new AnswerValueDto(validator.AnswerKind, validator.ExpectedAnswer(instance), validator.ExpectedDenominator(instance));
+            var answer = new AnswerValueDto(validator.AnswerKind, validator.ExpectedAnswer(instance), validator.ExpectedDenominator(instance), validator.ExpectedWholes(instance));
             return Results.Ok(new AnswerDto(IdentityDto.From(instance.Identity), instance.A, instance.B, answer, instance.C, instance.D, instance.Form));
         }
         catch (UnknownDefinitionException error)

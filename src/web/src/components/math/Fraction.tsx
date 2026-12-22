@@ -30,6 +30,9 @@ export function fractionWords(lang: Lang, top: string | number, bottom: string |
 /** A mixed number as the service writes it, "2 3/4", with a no-break space (specs/070). */
 export const mixedText = (wholes: number, top: number, bottom: number) => `${wholes}\u00a0${top}/${bottom}`;
 
+/** A mixed number as a learner types it, "2 3/4", with the no-break space that keeps its wholes and its fraction together (specs/071). */
+export const typedMixed = (text: string) => text.replace(/^(\d+)\s+(?=\d+\s*[/⁄])/, "$1\u00a0");
+
 /** And in words, "2 og 3 firedeler", so its wholes are not read as part of the numerator. */
 export const mixedWords = (lang: Lang, wholes: string | number, top: string | number, bottom: string | number) => translate(lang, "fraction.mixed", { wholes, rest: fractionWords(lang, top, bottom) });
 

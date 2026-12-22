@@ -1536,6 +1536,38 @@
       "validator": "mixed-fraction-answer"
     },
     {
+      "code": "fmix.improper",
+      "validator": "fraction-mixed-answer"
+    },
+    {
+      "code": "fmix.rest",
+      "validator": "fraction-mixed-answer"
+    },
+    {
+      "code": "fmix.wholes",
+      "validator": "fraction-mixed-answer"
+    },
+    {
+      "code": "fmix.swapped",
+      "validator": "fraction-mixed-answer"
+    },
+    {
+      "code": "fmix.parts",
+      "validator": "fraction-mixed-answer"
+    },
+    {
+      "code": "fmix.remainder",
+      "validator": "fraction-mixed-answer"
+    },
+    {
+      "code": "fmix.count",
+      "validator": "fraction-mixed-answer"
+    },
+    {
+      "code": "fmix.generic",
+      "validator": "fraction-mixed-answer"
+    },
+    {
       "code": "whole.given",
       "validator": "percent-whole-answer"
     },

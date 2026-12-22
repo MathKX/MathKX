@@ -247,6 +247,9 @@ public static class QuestionForms
     /// <summary>A mixed number, <c>a</c> wholes and <c>b/c</c>, as one fraction (specs/070).</summary>
     public const string MixedFraction = "mixed-fraction";
 
+    /// <summary><c>a/b</c>, above 1, as a mixed number (specs/071).</summary>
+    public const string FractionMixed = "fraction-mixed";
+
     /// <summary><c>b</c> % of the pupils cycle, which is <c>a</c> pupils; how many pupils are there in all (specs/046)? The answer is <c>a · 100 : b</c>.</summary>
     public const string PercentWhole = "percent-whole";
 
@@ -306,6 +309,9 @@ public interface IAnswerValidator
 
     /// <summary>For a fraction, the denominator under <see cref="ExpectedAnswer"/>, and for a decimal the power of ten (specs/061); null for a whole number (specs/016).</summary>
     int? ExpectedDenominator(Instance instance) => null;
+
+    /// <summary>For a mixed number, the whole number before the fraction (specs/071); null for every other kind.</summary>
+    int? ExpectedWholes(Instance instance) => null;
 
     /// <summary>Reads what the learner wrote as this validator's kind of answer.</summary>
     ResponseArtifact Read(string? text) => ResponseArtifact.ReadInteger(text);
@@ -400,6 +406,7 @@ public sealed class ValidatorRegistry
         registry.Register(DecimalAnswerValidator.Fraction());
         registry.Register(FractionAnswerValidator.Decimal());
         registry.Register(FractionAnswerValidator.Mixed());
+        registry.Register(new MixedAnswerValidator());
         registry.Register(SignedAnswerValidator.PercentWhole());
         registry.Register(SignedAnswerValidator.CutPercent());
         registry.Register(SignedAnswerValidator.RisePercent());

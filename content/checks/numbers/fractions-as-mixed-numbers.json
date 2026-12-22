@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../schemas/self-check.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.fractions-as-mixed-numbers.check",
+  "version": 1,
+  "skill": "numbers.fractions-as-mixed-numbers",
+  "title": {
+    "nb": "Brøk som blandet tall",
+    "en": "Fractions as mixed numbers"
+  },
+  "scope": {
+    "nb": "Skrive brøker mellom 1 og 6 som blandede tall",
+    "en": "Writing fractions between 1 and 6 as mixed numbers"
+  },
+  "questions": [
+    {
+      "definition": "numbers.fractions-as-mixed-numbers.fraction-mixed-small",
+      "version": 1,
+      "seed": "1"
+    },
+    {
+      "definition": "numbers.fractions-as-mixed-numbers.fraction-mixed-medium",
+      "version": 1,
+      "seed": "5"
+    },
+    {
+      "definition": "numbers.fractions-as-mixed-numbers.fraction-mixed-medium",
+      "version": 1,
+      "seed": "1"
+    },
+    {
+      "definition": "numbers.fractions-as-mixed-numbers.fraction-mixed-large",
+      "version": 1,
+      "seed": "1"
+    }
+  ]
+}

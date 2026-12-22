@@ -206,8 +206,8 @@ public sealed record CheckQuestionDto(string Definition, int Version, string? Se
 /// never reached (specs/013 FR-002).</summary>
 public sealed record AnswerDto(IdentityDto Identity, int A, int B, AnswerValueDto Answer, int? C = null, int? D = null, string Form = QuestionForms.Addition);
 
-/// <summary>A whole number, or a fraction with its denominator, which is absent for a whole number (specs/016); a decimal is its number of hundredths, over 100 (specs/061).</summary>
-public sealed record AnswerValueDto(string Kind, int Value, int? Denominator = null);
+/// <summary>A whole number, or a fraction with its denominator, which is absent for a whole number (specs/016); a decimal is its number of hundredths, over 100 (specs/061), and a mixed number is its fraction, with the whole number before it (specs/071).</summary>
+public sealed record AnswerValueDto(string Kind, int Value, int? Denominator = null, int? Wholes = null);
 
 /// <summary>A variation's pool (specs/005 contracts/pool.md): operands and seeds only, never a sum.</summary>
 public sealed record PoolDto(string Definition, int Version, IReadOnlyList<PoolQuestionDto> Questions)

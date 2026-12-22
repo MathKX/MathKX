@@ -44,7 +44,7 @@ import { PlaceShiftStep, type PlaceShiftState } from "./math/PlaceShift";
 import { DecimalBarStep, type DecimalBarState } from "./math/DecimalBar";
 import { DecimalSquareStep, type DecimalSquareState } from "./math/DecimalSquare";
 import { PlaceSquareStep, type PlaceSquareState } from "./math/PlaceSquare";
-import { MixedBarsStep, type MixedBarsState } from "./math/MixedBars";
+import { MixedBarsStep, WholeBarsStep, type MixedBarsState, type WholeBarsState } from "./math/MixedBars";
 import { DecimalColumnsStep, type DecimalColumnsState } from "./math/DecimalColumns";
 import { PercentWholeStep, type PercentWholeState } from "./math/PercentWholeBar";
 import { CutPercentStep, type CutPercentState } from "./math/CutPercentBar";
@@ -165,6 +165,8 @@ export function StepPanel({ kind, instance, steps, currentIndex, lang, onNext }:
         <PlaceSquareStep a={instance.a} b={instance.b} state={visual as PlaceSquareState} lang={lang} />
       ) : representation === "mixed-bars" ? (
         <MixedBarsStep a={instance.a} b={instance.b} c={instance.c ?? 2} state={visual as MixedBarsState} lang={lang} />
+      ) : representation === "whole-bars" ? (
+        <WholeBarsStep a={instance.a} b={instance.b} state={visual as WholeBarsState} lang={lang} />
       ) : representation === "quotient-bars" ? (
         <QuotientBarsStep a={instance.a} b={instance.b} c={instance.c ?? 1} d={instance.d ?? 2} state={visual as QuotientBarsState} lang={lang} />
       ) : representation === "product-grid" ? (

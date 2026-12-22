@@ -51,10 +51,11 @@ internal static class StoredEvents
         if (!guidance)
         {
             // A fraction is stored as text, "6/8", which is how the validator's values write it (specs/016), and a decimal as
-            // "1.25" (specs/061).
+            // "1.25" (specs/061), and a mixed number as "2 3/4" with a no-break space (specs/071).
             answer["value"] = artifact switch
             {
                 { Kind: ResponseArtifact.Fraction, Value: int top } => FractionAnswerValidator.Written(top, artifact.Denominator),
+                { Kind: ResponseArtifact.Mixed, Value: int over } => MixedAnswerValidator.Written(artifact.Wholes, over, artifact.Denominator),
                 { Kind: ResponseArtifact.Decimal, Number: decimal number } => DecimalText.Written(number),
                 _ => artifact.Value,
             };

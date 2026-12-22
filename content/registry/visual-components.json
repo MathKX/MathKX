@@ -1848,6 +1848,25 @@
       "form": "mixed-fraction"
     },
     {
+      "type": "fraction-mixed",
+      "attributes": {
+        "a": {
+          "type": "integer",
+          "min": 3,
+          "max": 59,
+          "required": true
+        },
+        "b": {
+          "type": "integer",
+          "min": 2,
+          "max": 10,
+          "required": true
+        }
+      },
+      "representation": "whole-bars",
+      "form": "fraction-mixed"
+    },
+    {
       "type": "percent-whole",
       "attributes": {
         "a": {

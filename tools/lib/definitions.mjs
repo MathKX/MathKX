@@ -171,6 +171,13 @@ function checkValidationArtifact(file, validation, validator, validatorKey, diag
   if (artifact.type === "decimal" && !(typeof answer === "string" && /^\d{1,12}(?:\.\d{1,6})?$/.test(answer))) {
     diagnostics.error(file, `expected a decimal for validator ${validatorKey}`, { field: "instance.validation.answer", expected: 'text such as "1.25"' });
   }
+  if (artifact.type === "mixed") {
+    // A whole number and a proper fraction: the service takes 1 7/4 for an answer that is not finished (specs/071 FR-001).
+    const [, wholes, top, bottom] = (typeof answer === "string" && /^(\d{1,9}) (\d{1,9})\/(\d{1,9})$/.exec(answer)) || [];
+    if (!(Number(wholes) >= 1 && Number(top) >= 1 && Number(top) < Number(bottom))) {
+      diagnostics.error(file, `expected a mixed number for validator ${validatorKey}`, { field: "instance.validation.answer", expected: 'a whole number and a fraction less than 1, such as "2 3/4"' });
+    }
+  }
   if (artifact.type === "integer") {
     if (!isInteger(answer)) {
       diagnostics.error(file, `expected integer for validator ${validatorKey}`, { field: "instance.validation.answer" });

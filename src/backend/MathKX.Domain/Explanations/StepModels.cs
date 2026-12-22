@@ -347,6 +347,9 @@ public static class StepModels
         "explain.mixedFraction.start",
         "explain.mixedFraction.cut",
         "explain.mixedFraction.solved",
+        "explain.fractionMixed.start",
+        "explain.fractionMixed.wholes",
+        "explain.fractionMixed.solved",
         "explain.percentWhole.start",
         "explain.percentWhole.parts",
         "explain.percentWhole.partsOne",
@@ -505,6 +508,7 @@ public static class StepModels
             ("decimal-square", _) when form == QuestionForms.FractionDecimal && FractionDecimal.Supports(a, b) => DecimalSquare(a, b),
             ("place-square", _) when form == QuestionForms.DecimalFraction && DecimalFraction.Supports(a, b) => PlaceSquare(a, b),
             ("mixed-bars", _) when form == QuestionForms.MixedFraction && c is int cuts && MixedFraction.Supports(a, b, cuts) => MixedBars(a, b, cuts),
+            ("whole-bars", _) when form == QuestionForms.FractionMixed && FractionMixed.Supports(a, b) => WholeBars(a, b),
             ("product-grid", _) when form == QuestionForms.FractionProduct && c is int top && d is int bottom && FractionProduct.Supports(a, b, top, bottom) => ProductGrid(a, b, top, bottom),
             ("probability-balls", _) when form == QuestionForms.Probability && Probability.Supports(a, b) => ProbabilityBalls(a, b),
             ("percent-whole-bar", _) when form == QuestionForms.PercentWhole && PercentWhole.Supports(a, b) => PercentWholeBar(a, b),
@@ -1762,6 +1766,26 @@ public static class StepModels
             new(false, V(drawn), new StepText("explain.mixedFraction.start", V(("d", mixed)))),
             new(false, V([.. drawn, ("cells", c)]), new StepText("explain.mixedFraction.cut", V(("c", c)))),
             new(true, V([.. drawn, ("cells", c), ("count", count), ("x", x)]), new StepText("explain.mixedFraction.solved", V(("w", a), ("c", c), ("b", b), ("n", count), ("d", mixed), ("x", x)))),
+        ];
+    }
+
+    /// <summary>
+    /// A fraction as a mixed number, on bars that are 1 each (specs/071 FR-004): <c>coloured</c> parts, <c>parts</c> to a bar, fill
+    /// <c>wholes</c> bars and <c>top</c> of the last, and are the <c>fraction</c>; then the full bars are counted, and hold
+    /// <c>taken</c> of the parts; then, on the last step only, the rest are named with the answer, <c>x</c>.
+    /// </summary>
+    private static List<Raw> WholeBars(int a, int b)
+    {
+        var (w, r) = FractionMixed.Answer(a, b);
+        var fraction = FractionMixed.Written(a, b);
+        var taken = w * b;
+        var x = MixedFraction.Written(w, r, b);
+        (string, object)[] drawn = [("coloured", a), ("parts", b), ("wholes", w), ("top", r), ("fraction", fraction)];
+        return
+        [
+            new(false, V(drawn), new StepText("explain.fractionMixed.start", V(("f", fraction), ("a", a), ("b", b)))),
+            new(false, V([.. drawn, ("taken", taken)]), new StepText("explain.fractionMixed.wholes", V(("w", w), ("b", b), ("t", taken)))),
+            new(true, V([.. drawn, ("taken", taken), ("x", x)]), new StepText("explain.fractionMixed.solved", V(("a", a), ("t", taken), ("r", r), ("p", $"{r}/{b}"), ("f", fraction), ("x", x)))),
         ];
     }
 

@@ -351,6 +351,13 @@ public sealed class CheckQuestionsTests
     }
 
     [Fact]
+    public void The_fractions_as_mixed_numbers_check_resolves_to_the_reviewed_questions()
+    {
+        // specs/071: no question its lesson works through or leaves to try.
+        Assert.Equal(["15/8 = ?", "10/3 = ?", "13/6 = ?", "41/7 = ?"], Instances(Catalog, Catalog.Checks["numbers.fractions-as-mixed-numbers.check@1"]).Select(i => i.Prompt));
+    }
+
+    [Fact]
     public void The_mixed_numbers_as_fractions_check_resolves_to_the_reviewed_questions()
     {
         // specs/070: no question its lesson works through or leaves to try.

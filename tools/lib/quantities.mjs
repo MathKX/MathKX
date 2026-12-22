@@ -958,6 +958,23 @@ RELATIONS["mixed-fraction"] = {
   },
 };
 
+/** specs/071: a fraction above 1, a/b, as a mixed number: the same numbers the other way. */
+const TO_MIXED_RULE = "b from 2 to 10, and a from b + 1 to 6b - 1 with no common factor with b";
+RELATIONS["fraction-mixed"] = {
+  derive({ a, b }) {
+    return b > 0 ? { wholes: [Math.floor(a / b), Math.floor(a / b)], bottom: [b, b] } : {};
+  },
+  feasible: RELATIONS["mixed-fraction"].feasible,
+  infeasible(box) {
+    return `no ${signedBounds(box, ["wholes", "bottom"])} give a fraction to write as a mixed number, with ${TO_MIXED_RULE}`;
+  },
+  unsolvable({ a, b }) {
+    const missing = integers("a question on a fraction as a mixed number", { a, b });
+    if (missing) return missing;
+    return b > 0 && mixedSupports(Math.floor(a / b), a % b, b) ? undefined : `a question on a fraction as a mixed number needs ${TO_MIXED_RULE}, but a is ${a} and b is ${b}`;
+  },
+};
+
 RELATIONS["unlike-fraction-sum"] = unlikeRelation("a/b + c/d", false);
 RELATIONS["unlike-fraction-difference"] = unlikeRelation("a/b − c/d", true);
 
@@ -2297,6 +2314,7 @@ export const FORM_LIMITS = {
   "fraction-decimal": { bottom: [2, 50], top: [1, 149] },
   "decimal-fraction": { top: [1, 299], places: [1, 2] },
   "mixed-fraction": MIXED,
+  "fraction-mixed": MIXED,
   "fraction-quotient": { first: FACTOR_PARTS, second: FACTOR_PARTS, cuts: QUOTIENT_CUTS },
   "unlike-fraction-difference": { first: PARTS, second: PARTS },
 };
@@ -2391,6 +2409,7 @@ export const FORM_RELATIONS = {
   "fraction-decimal": "fraction-decimal",
   "decimal-fraction": "decimal-fraction",
   "mixed-fraction": "mixed-fraction",
+  "fraction-mixed": "fraction-mixed",
   "unlike-fraction-difference": "unlike-fraction-difference",
 };
 

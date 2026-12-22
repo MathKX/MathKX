@@ -75,6 +75,7 @@ public static class FeedbackCodes
     public const string InvalidNotAnInteger = "invalid.notAnInteger";
     public const string InvalidNotAFraction = "invalid.notAFraction";
     public const string InvalidNotADecimal = "invalid.notADecimal";
+    public const string InvalidNotAMixedNumber = "invalid.notAMixedNumber";
     public const string InvalidZeroDenominator = "invalid.zeroDenominator";
 
     /// <summary>The codes <c>integer-answer@1</c> emits for a wrong answer.</summary>
@@ -275,6 +276,9 @@ public static class FeedbackCodes
     /// <summary>specs/070: a mixed number as one fraction.</summary>
     public static readonly IReadOnlyList<string> MixedFractionMisconceptions = ["mixed.count", "mixed.rest", "mixed.added", "mixed.multiplied", "mixed.joined", "mixed.wholes", "mixed.flipped", "mixed.generic"];
 
+    /// <summary>specs/071: a fraction as a mixed number.</summary>
+    public static readonly IReadOnlyList<string> FractionMixedMisconceptions = ["fmix.improper", "fmix.rest", "fmix.wholes", "fmix.swapped", "fmix.parts", "fmix.remainder", "fmix.count", "fmix.generic"];
+
     /// <summary>specs/046: the whole from a part and its percent.</summary>
     public static readonly IReadOnlyList<string> PercentWholeMisconceptions = ["whole.given", "whole.one", "whole.rest", "whole.percentOf", "whole.generic"];
 
@@ -331,13 +335,15 @@ public static class FeedbackCodes
 /// What the learner submitted. Reading is input guidance, not a mathematical judgement. A fraction has its numerator as
 /// <see cref="Value"/> and its denominator as <see cref="Denominator"/>, which is null when the learner wrote a whole
 /// number; a denominator of 0 is no number, so it leaves <see cref="Value"/> null (specs/016 FR-002). A decimal is a
-/// <see cref="Number"/> instead, exact and with the decimals the learner wrote, so 1,20 stays 1.20 (specs/061 FR-003).
+/// <see cref="Number"/> instead, exact and with the decimals the learner wrote, so 1,20 stays 1.20 (specs/061 FR-003). A mixed number
+/// has its whole number as <see cref="Wholes"/> before the fraction (specs/071 FR-003).
 /// </summary>
-public sealed partial record ResponseArtifact(string Kind, string OriginalText, int? Value, int? Denominator = null, decimal? Number = null)
+public sealed partial record ResponseArtifact(string Kind, string OriginalText, int? Value, int? Denominator = null, decimal? Number = null, int? Wholes = null)
 {
     public const string Integer = "integer";
     public const string Fraction = "fraction";
     public const string Decimal = "decimal";
+    public const string Mixed = "mixed";
 
     /// <summary>A hyphen, a minus sign (U+2212), or an en dash may stand before the digits (specs/015 FR-005).</summary>
     [GeneratedRegex("^[-−–]?[0-9]+$")]
@@ -350,6 +356,10 @@ public sealed partial record ResponseArtifact(string Kind, string OriginalText, 
     /// <summary>A number with a point or a comma before its decimals, or a whole number (specs/061 FR-003).</summary>
     [GeneratedRegex(@"^[-−–]?[0-9]{1,12}(?:[.,][0-9]{1,6})?$")]
     private static partial Regex DecimalPattern();
+
+    /// <summary>A whole number, one or more spaces, and a fraction; or either of them alone (specs/071 FR-003).</summary>
+    [GeneratedRegex(@"^(?:(?<wholes>[0-9]+)\s+)?(?<top>[0-9]+)\s*[/⁄]\s*(?<bottom>[0-9]+)$|^(?<top>[0-9]+)$")]
+    private static partial Regex MixedPattern();
 
     public static ResponseArtifact ReadInteger(string? text)
     {
@@ -414,6 +424,41 @@ public sealed partial record ResponseArtifact(string Kind, string OriginalText, 
             ? decimal.Parse(trimmed.Replace('−', '-').Replace('–', '-').Replace(',', '.'), NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture)
             : (decimal?)null;
         return new ResponseArtifact(Decimal, original, null, Number: number);
+    }
+
+    /// <summary>
+    /// A mixed number, <c>2 3/4</c>: <see cref="Wholes"/>, <see cref="Value"/>, and <see cref="Denominator"/>. A fraction or a whole
+    /// number alone is read too, without <see cref="Wholes"/>, so that half an answer can be told what it lacks (specs/071 FR-003).
+    /// </summary>
+    public static ResponseArtifact ReadMixed(string? text)
+    {
+        var original = text ?? string.Empty;
+        var unread = new ResponseArtifact(Mixed, original, null);
+        var match = MixedPattern().Match(original.Trim());
+        if (!match.Success || !TryNumber(match.Groups["top"].Value, out var top))
+        {
+            return unread;
+        }
+
+        int? wholes = null;
+        if (match.Groups["wholes"].Success)
+        {
+            if (!TryNumber(match.Groups["wholes"].Value, out var before))
+            {
+                return unread;
+            }
+
+            wholes = before;
+        }
+
+        if (!match.Groups["bottom"].Success)
+        {
+            return unread with { Value = top };
+        }
+
+        return TryNumber(match.Groups["bottom"].Value, out var bottom)
+            ? unread with { Value = bottom == 0 ? null : top, Denominator = bottom, Wholes = wholes }
+            : unread;
     }
 
     private static bool TryNumber(string digits, out int value) =>
