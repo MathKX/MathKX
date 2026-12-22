@@ -73,7 +73,7 @@ export function MedianFigure({
   }
   const LINE = TOP + ROW * (lasts.length - 1);
   /** The stretch between the two in the middle, below the line and the name of 0. */
-  const BRACKET = LINE + 40;
+  const BRACKET = LINE + 50;
   const HEIGHT = BRACKET + 64;
   return (
     <svg
