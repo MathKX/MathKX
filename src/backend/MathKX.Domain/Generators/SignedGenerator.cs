@@ -521,17 +521,22 @@ public sealed class SignedGenerator : IGenerator
     /// first number, then the second. Bounds that give more than <see cref="Explanations.DecimalSum.PoolLimit"/> questions
     /// are refused, as for the mean.
     /// </summary>
-    public static SignedGenerator DecimalSum() => new(QuestionForms.DecimalSum, [("first", Explanations.DecimalSum.MaxNumber), ("second", Explanations.DecimalSum.MaxNumber), ("firstPlaces", 2), ("secondPlaces", 2)], given =>
+    public static SignedGenerator DecimalSum() => Decimals(QuestionForms.DecimalSum, "adding", Explanations.DecimalSum.Supports);
+
+    /// <summary>A decimal taken from a decimal (specs/062): <c>decimal-difference@1</c>, with the same parameters, order, and limit.</summary>
+    public static SignedGenerator DecimalDifference() => Decimals(QuestionForms.DecimalDifference, "subtracting", Explanations.DecimalDifference.Supports);
+
+    private static SignedGenerator Decimals(string form, string doing, Func<int, int, bool> supports) => new(form, [("first", Explanations.DecimalSum.MaxNumber), ("second", Explanations.DecimalSum.MaxNumber), ("firstPlaces", 2), ("secondPlaces", 2)], given =>
     {
         static bool Within(Bounds places, int n) => Explanations.DecimalSum.Places(n) >= places.Min && Explanations.DecimalSum.Places(n) <= places.Max;
         var questions = (from a in Range(given.Parameters["first"])
             where Within(given.Parameters["firstPlaces"], a)
             from b in Range(given.Parameters["second"])
-            where Within(given.Parameters["secondPlaces"], b) && Explanations.DecimalSum.Supports(a, b)
+            where Within(given.Parameters["secondPlaces"], b) && supports(a, b)
             select new Operands(a, b)).Take(Explanations.DecimalSum.PoolLimit + 1).ToList();
         return questions.Count <= Explanations.DecimalSum.PoolLimit
             ? questions
-            : throw new InvalidOperationException($"the bounds give more than the {Explanations.DecimalSum.PoolLimit} questions on adding decimals the service's seeds cover.");
+            : throw new InvalidOperationException($"the bounds give more than the {Explanations.DecimalSum.PoolLimit} questions on {doing} decimals the service's seeds cover.");
     });
 
     /// <summary>

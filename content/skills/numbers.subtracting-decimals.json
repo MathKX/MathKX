@@ -1,0 +1,38 @@
+{
+  "$schema": "../../schemas/skill.schema.json",
+  "schemaVersion": "0.1",
+  "id": "numbers.subtracting-decimals",
+  "name": {
+    "nb": "Trekke fra desimaltall",
+    "en": "Subtracting decimals"
+  },
+  "prerequisites": [
+    "numbers.adding-decimals"
+  ],
+  "ladder": [
+    {
+      "definition": "numbers.subtracting-decimals.decimal-difference-small",
+      "version": 1,
+      "description": {
+        "nb": "Trekk fra tall med tideler, som i 1,2 − 0,5.",
+        "en": "Subtract numbers with tenths, as in 1.2 − 0.5."
+      }
+    },
+    {
+      "definition": "numbers.subtracting-decimals.decimal-difference-medium",
+      "version": 1,
+      "description": {
+        "nb": "Trekk hundredeler fra tideler, som i 0,5 − 0,23.",
+        "en": "Subtract hundredths from tenths, as in 0.5 − 0.23."
+      }
+    },
+    {
+      "definition": "numbers.subtracting-decimals.decimal-difference-large",
+      "version": 1,
+      "description": {
+        "nb": "Trekk fra desimaltall større enn 1, som i 3,25 − 1,7.",
+        "en": "Subtract decimals greater than 1, as in 3.25 − 1.7."
+      }
+    }
+  ]
+}

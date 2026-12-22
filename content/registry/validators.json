@@ -1148,6 +1148,22 @@
       ]
     },
     {
+      "name": "decimal-difference-answer",
+      "version": 1,
+      "form": "decimal-difference",
+      "artifact": {
+        "type": "decimal"
+      },
+      "emits": [
+        "decdiff.added",
+        "decdiff.turned",
+        "decdiff.lined",
+        "decdiff.exchange",
+        "decdiff.point",
+        "decdiff.generic"
+      ]
+    },
+    {
       "name": "percent-whole-answer",
       "version": 1,
       "form": "percent-whole",

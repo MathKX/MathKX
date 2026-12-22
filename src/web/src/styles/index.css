@@ -322,6 +322,7 @@
   .mkx-decimal__sign { width: 1.75rem; }
   .mkx-place td { position: relative; }
   .mkx-decimal__mark { position: absolute; inset-inline-end: 0.15em; bottom: 0.2rem; font-weight: 700; }
+  .mkx-decimal__struck { text-decoration: line-through; text-decoration-thickness: 2px; }
   .mkx-decimal__carried td { font-size: 1rem; font-weight: 600; }
   .mkx-place__question { margin: 0; font-size: 1.125rem; }
   /* specs/028: the ladder of units, km at the top. Each unit steps in from the one above; the marked units have a thick

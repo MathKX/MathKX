@@ -351,7 +351,8 @@ export function LessonPage({ id, api = practiceApi }: { id: string; api?: Practi
         case "perimeter-side":
         case "area-side":
         case "decimal-sum":
-          // specs/061: two decimals a and b in hundredths; specs/025, specs/026, specs/027: the greatest common factor and the least common multiple of a and b;
+        case "decimal-difference":
+          // specs/061, specs/062: two decimals a and b in hundredths; specs/025, specs/026, specs/027: the greatest common factor and the least common multiple of a and b;
           // specs/036, specs/049: a triangle's or a parallelogram's base a and height b; specs/039, specs/044: a price a cut or raised by b %; specs/052: a speed a for b hours; specs/045: a part a of a whole b; specs/046: a part a that is b % of the whole; specs/047, specs/048: an old price a and a new price b; specs/040: a perimeter a and a side b; specs/041: an area a and a side b.
           return Number.isNaN(n("a")) || Number.isNaN(n("b")) ? <Placeholder key={key} lang={lang} /> : <StepVisual key={key} type={attributes.type} a={n("a")} b={n("b")} lang={lang} api={api} />;
         default:

@@ -81,8 +81,8 @@ public static class DecimalSum
     }
 
     /// <summary>The digits after the point as they are written, read as a whole number: 3 in 0.3, 25 in 0.25, 5 in 0.05.</summary>
-    private static int Decimals(int n) => Places(n) == 1 ? n % One / 10 : n % One;
+    internal static int Decimals(int n) => Places(n) == 1 ? n % One / 10 : n % One;
 
     /// <summary>All the digits as they are written, read as a whole number: 3 in 0.3 and 125 in 1.25.</summary>
-    private static int WithoutPoint(int n) => Places(n) == 1 ? n / 10 : n;
+    internal static int WithoutPoint(int n) => Places(n) == 1 ? n / 10 : n;
 }

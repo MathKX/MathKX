@@ -1300,6 +1300,30 @@
       "validator": "decimal-sum-answer"
     },
     {
+      "code": "decdiff.added",
+      "validator": "decimal-difference-answer"
+    },
+    {
+      "code": "decdiff.turned",
+      "validator": "decimal-difference-answer"
+    },
+    {
+      "code": "decdiff.lined",
+      "validator": "decimal-difference-answer"
+    },
+    {
+      "code": "decdiff.exchange",
+      "validator": "decimal-difference-answer"
+    },
+    {
+      "code": "decdiff.point",
+      "validator": "decimal-difference-answer"
+    },
+    {
+      "code": "decdiff.generic",
+      "validator": "decimal-difference-answer"
+    },
+    {
       "code": "whole.given",
       "validator": "percent-whole-answer"
     },

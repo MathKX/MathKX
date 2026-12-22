@@ -705,36 +705,40 @@ const DECIMAL_NUMBERS = [1, DECIMAL.max];
 const DECIMAL_PLACES = [1, 2];
 const decimalPlaces = (n) => (n % 10 === 0 ? 1 : 2);
 const decimalSumSupports = (a, b) => [a, b].every((n) => isInteger(n) && n >= 1 && n <= DECIMAL.max && n % 100 !== 0) && a + b <= DECIMAL.sum;
-const decimalSumPool = ({ first = DECIMAL_NUMBERS, second = DECIMAL_NUMBERS, firstPlaces = DECIMAL_PLACES, secondPlaces = DECIMAL_PLACES }) => {
+const decimalPool = (supports, { first = DECIMAL_NUMBERS, second = DECIMAL_NUMBERS, firstPlaces = DECIMAL_PLACES, secondPlaces = DECIMAL_PLACES }) => {
   const within = (n, [lo, hi]) => decimalPlaces(n) >= lo && decimalPlaces(n) <= hi;
   let size = 0;
   for (let a = Math.max(first[0], 1); a <= Math.min(first[1], DECIMAL.max); a++) {
     if (!within(a, firstPlaces)) continue;
     for (let b = Math.max(second[0], 1); b <= Math.min(second[1], DECIMAL.max); b++)
-      if (within(b, secondPlaces) && decimalSumSupports(a, b) && ++size > DECIMAL.pool) return size;
+      if (within(b, secondPlaces) && supports(a, b) && ++size > DECIMAL.pool) return size;
   }
   return size;
 };
-RELATIONS["decimal-sum"] = {
+/** specs/062: a − b keeps to the same numbers; a is greater than b, and not twice as great, so b is never the answer. */
+const decimalDifferenceSupports = (a, b) => [a, b].every((n) => isInteger(n) && n >= 1 && n <= DECIMAL.max && n % 100 !== 0) && a > b && a !== 2 * b;
+const decimalRelation = (doing, supports, rule) => ({
   derive({ a, b }) {
     return { first: [a, a], second: [b, b], firstPlaces: [decimalPlaces(a), decimalPlaces(a)], secondPlaces: [decimalPlaces(b), decimalPlaces(b)] };
   },
   feasible(box) {
-    const size = decimalSumPool(box);
+    const size = decimalPool(supports, box);
     return size > 0 && size <= DECIMAL.pool;
   },
   infeasible(box) {
     const names = ["first", "second", "firstPlaces", "secondPlaces"];
-    if (decimalSumPool(box) > DECIMAL.pool) return `${signedBounds(box, names)} give more than the ${DECIMAL.pool} questions on adding decimals the service's seeds cover; narrow first or second`;
-    return `no ${signedBounds(box, names)} give two decimals in hundredths, neither a whole number, with a sum of at most ${DECIMAL.sum}`;
+    if (decimalPool(supports, box) > DECIMAL.pool) return `${signedBounds(box, names)} give more than the ${DECIMAL.pool} questions on ${doing} decimals the service's seeds cover; narrow first or second`;
+    return `no ${signedBounds(box, names)} give two decimals in hundredths, neither a whole number, with ${rule}`;
   },
   unsolvable({ a, b }) {
-    const missing = integers("a question on adding decimals", { a, b });
+    const missing = integers(`a question on ${doing} decimals`, { a, b });
     if (missing) return missing;
-    if (decimalSumSupports(a, b)) return undefined;
-    return `a question on adding decimals needs two numbers a and b in hundredths, from 1 to ${DECIMAL.max}, neither a whole number, with a sum of at most ${DECIMAL.sum}, but they are ${a} and ${b}`;
+    if (supports(a, b)) return undefined;
+    return `a question on ${doing} decimals needs two numbers a and b in hundredths, from 1 to ${DECIMAL.max}, neither a whole number, with ${rule}, but they are ${a} and ${b}`;
   },
-};
+});
+RELATIONS["decimal-sum"] = decimalRelation("adding", decimalSumSupports, `a sum of at most ${DECIMAL.sum}`);
+RELATIONS["decimal-difference"] = decimalRelation("subtracting", decimalDifferenceSupports, "a greater than b and not twice as great");
 
 RELATIONS["unlike-fraction-sum"] = unlikeRelation("a/b + c/d", false);
 RELATIONS["unlike-fraction-difference"] = unlikeRelation("a/b − c/d", true);
@@ -2066,6 +2070,7 @@ export const FORM_LIMITS = {
   "unlike-fraction-sum": { first: PARTS, second: PARTS },
   "fraction-product": { firstTop: FACTOR_TOPS, first: FACTOR_PARTS, secondTop: FACTOR_TOPS, second: FACTOR_PARTS },
   "decimal-sum": { first: DECIMAL_NUMBERS, second: DECIMAL_NUMBERS },
+  "decimal-difference": { first: DECIMAL_NUMBERS, second: DECIMAL_NUMBERS },
   "fraction-quotient": { first: FACTOR_PARTS, second: FACTOR_PARTS, cuts: QUOTIENT_CUTS },
   "unlike-fraction-difference": { first: PARTS, second: PARTS },
 };
@@ -2151,6 +2156,7 @@ export const FORM_RELATIONS = {
   "fraction-product": "fraction-product",
   "fraction-quotient": "fraction-quotient",
   "decimal-sum": "decimal-sum",
+  "decimal-difference": "decimal-difference",
   "unlike-fraction-difference": "unlike-fraction-difference",
 };
 

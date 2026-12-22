@@ -322,6 +322,13 @@ public sealed class CheckQuestionsTests
     }
 
     [Fact]
+    public void The_subtracting_decimals_check_resolves_to_the_reviewed_questions()
+    {
+        // specs/062: no question its lesson works through or leaves to try; three of the four need an exchange, one two.
+        Assert.Equal(["1.1 − 0.7", "1.5 − 0.73", "4.34 − 1.6", "3.53 − 1.1"], Instances(Catalog, Catalog.Checks["numbers.subtracting-decimals.check@1"]).Select(i => i.Prompt));
+    }
+
+    [Fact]
     public void The_adding_decimals_check_resolves_to_the_reviewed_questions()
     {
         // specs/061: no question its lesson works through or leaves to try; three of the four carry.
