@@ -26,7 +26,7 @@ Det samme tallet kan rundes av til nærmeste hundrer. 347 ligger mellom 300 og 4
 
 ## En vanlig feil {#slip}
 
-Ikke rund av i to steg. Runder du 349 først til 350 og så til nærmeste hundrer, får du 400. Men 349 ligger nærmere 300 enn 400. **Se på hele tallet, og finn ut hvilken hundrer det ligger nærmest.**
+Ikke rund av i to steg. Runder du 349 først til nærmeste tier og så til nærmeste hundrer, får du 400. Men 349 ligger nærmere 300 enn 400. **Se på hele tallet, og finn ut hvilken hundrer det ligger nærmest.**
 
 :::visual{type="round" a="349" b="100"}
 :::

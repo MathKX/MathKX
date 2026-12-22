@@ -229,6 +229,9 @@ public static class QuestionForms
     /// <summary><c>a · b</c> for a decimal and 10 or 100, both given as whole numbers of hundredths (specs/067).</summary>
     public const string DecimalShift = "decimal-shift";
 
+    /// <summary><c>a</c> rounded to the nearest <c>b</c>, a tenth or a whole number, both given as whole numbers of hundredths (specs/069).</summary>
+    public const string DecimalRound = "decimal-round";
+
     /// <summary><c>a : b</c> for a number and 10 or 100, both given as whole numbers of hundredths (specs/068).</summary>
     public const string PlaceQuotient = "place-quotient";
 
@@ -390,6 +393,7 @@ public sealed class ValidatorRegistry
         registry.Register(DecimalAnswerValidator.Quotient());
         registry.Register(DecimalAnswerValidator.Shift());
         registry.Register(DecimalAnswerValidator.PlaceQuotient());
+        registry.Register(DecimalAnswerValidator.Round());
         registry.Register(DecimalAnswerValidator.Fraction());
         registry.Register(FractionAnswerValidator.Decimal());
         registry.Register(SignedAnswerValidator.PercentWhole());

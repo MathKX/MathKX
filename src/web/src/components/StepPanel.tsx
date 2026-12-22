@@ -142,8 +142,8 @@ export function StepPanel({ kind, instance, steps, currentIndex, lang, onNext }:
         <UnitLadderStep a={instance.a} b={instance.b} c={instance.c} state={visual as UnitLadderState} lang={lang} kind={representation === "volume-ladder" ? "volume" : representation === "mass-ladder" ? "mass" : "length"} />
       ) : representation === "place-table" ? (
         <PlaceTableStep a={instance.a} c={instance.c} state={visual as PlaceTableState} lang={lang} />
-      ) : representation === "rounding-line" ? (
-        <RoundingLineStep a={instance.a} b={instance.b} state={visual as RoundingLineState} lang={lang} />
+      ) : representation === "rounding-line" || representation === "rounding-line-decimal" ? (
+        <RoundingLineStep form={representation === "rounding-line" ? "round" : "decimal-round"} a={instance.a} b={instance.b} state={visual as RoundingLineState} lang={lang} />
       ) : representation === "common-lists" && isCommonForm(instance.form) ? (
         <CommonListsStep form={instance.form} a={instance.a} b={instance.b} state={visual as CommonListsState} lang={lang} />
       ) : representation === "order-steps" && isOrderForm(instance.form) ? (

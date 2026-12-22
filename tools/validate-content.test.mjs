@@ -3124,6 +3124,46 @@ test("rejects a number divided by anything but 10 or 100, and one whose digits d
   }
 });
 
+async function addDecimalRound(f, file, mutate = (d) => d) {
+  const skill = "numbers.rounding-decimals";
+  await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Runde av.", en: "Rounding." } }] });
+  await f.definition(file, mutate(await json(`content/exercises/numbers/${file}.json`)));
+}
+
+test("accepts each family of a decimal to round, generated and fixed", async (t) => {
+  const cases = [
+    ["decimal-round-small", (d) => d],
+    ["decimal-round-medium", (d) => d],
+    ["decimal-round-large", (d) => d],
+    ["decimal-round-small", fixedAs({ a: 470, b: 100 }, "5")],
+    ["decimal-round-medium", fixedAs({ a: 347, b: 10 }, "3.5")],
+    ["decimal-round-large", fixedAs({ a: 648, b: 100 }, "6")],
+  ];
+  for (const [file, mutate] of cases) {
+    const f = await fixture(t);
+    await addDecimalRound(f, file, mutate);
+    expectPass(f.run());
+  }
+});
+
+test("rejects a decimal with nothing to round away, too many digits, or another place", async (t) => {
+  const cases = [
+    ["decimal-round-small", fixedAs({ a: 400, b: 100 }, "4"), /a decimal to round away; here a is 400 and b is 100/],
+    ["decimal-round-medium", fixedAs({ a: 340, b: 10 }, "3.4"), /here a is 340 and b is 10/],
+    ["decimal-round-medium", fixedAs({ a: 1247, b: 10 }, "12.5"), /here a is 1247 and b is 10/],
+    ["decimal-round-large", fixedAs({ a: 73, b: 100 }, "1"), /here a is 73 and b is 100/],
+    ["decimal-round-small", fixedAs({ a: 470, b: 1000 }, "0"), /here a is 470 and b is 1000/],
+    ["decimal-round-small", fixedAs({ a: 470 }, "5"), /rounding a decimal .*b/],
+    ["decimal-round-small", withParameters({ number: { min: 400, max: 400 } }), /no .* give a decimal to round/],
+    ["decimal-round-medium", withParameters({ places: { min: 1, max: 1 } }), /no .* give a decimal to round/],
+  ];
+  for (const [file, mutate, pattern] of cases) {
+    const f = await fixture(t);
+    await addDecimalRound(f, file, mutate);
+    expectFailure(f.run(), pattern);
+  }
+});
+
 async function addDecimalFraction(f, file, mutate = (d) => d) {
   const skill = "numbers.decimals-as-fractions";
   await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Desimaltall som brøk.", en: "Decimals as fractions." } }] });

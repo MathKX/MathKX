@@ -1735,6 +1735,32 @@
       ]
     },
     {
+      "name": "decimal-round",
+      "version": 1,
+      "relation": "decimal-round",
+      "parameters": {
+        "number": {
+          "quantity": "number",
+          "min": 11,
+          "max": 9990
+        },
+        "places": {
+          "quantity": "places",
+          "min": 1,
+          "max": 2
+        },
+        "kept": {
+          "quantity": "kept",
+          "min": 0,
+          "max": 1
+        }
+      },
+      "produces": [
+        "a",
+        "b"
+      ]
+    },
+    {
       "name": "fraction-decimal",
       "version": 1,
       "relation": "fraction-decimal",

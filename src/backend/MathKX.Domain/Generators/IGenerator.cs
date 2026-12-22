@@ -88,6 +88,7 @@ public sealed class GeneratorRegistry
         registry.Register(SignedGenerator.DecimalQuotient());
         registry.Register(SignedGenerator.DecimalShift());
         registry.Register(SignedGenerator.PlaceQuotient());
+        registry.Register(SignedGenerator.DecimalRound());
         registry.Register(SignedGenerator.FractionDecimal());
         registry.Register(SignedGenerator.DecimalFraction());
         registry.Register(SignedGenerator.LengthUnit());

@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../schemas/self-check.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.rounding-decimals.check",
+  "version": 1,
+  "skill": "numbers.rounding-decimals",
+  "title": {
+    "nb": "Avrunding av desimaltall",
+    "en": "Rounding decimals"
+  },
+  "scope": {
+    "nb": "Runde av tall med én eller to desimaler til nærmeste hele tall, og tall med to desimaler til nærmeste tidel",
+    "en": "Rounding numbers with one or two decimals to the nearest whole number, and numbers with two decimals to the nearest tenth"
+  },
+  "questions": [
+    {
+      "definition": "numbers.rounding-decimals.decimal-round-small",
+      "version": 1,
+      "seed": "4"
+    },
+    {
+      "definition": "numbers.rounding-decimals.decimal-round-medium",
+      "version": 1,
+      "seed": "7"
+    },
+    {
+      "definition": "numbers.rounding-decimals.decimal-round-medium",
+      "version": 1,
+      "seed": "6"
+    },
+    {
+      "definition": "numbers.rounding-decimals.decimal-round-large",
+      "version": 1,
+      "seed": "2"
+    }
+  ]
+}

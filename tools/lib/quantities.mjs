@@ -908,6 +908,33 @@ RELATIONS["place-quotient"] = {
   },
 };
 
+/** specs/069: a decimal of at most three digits rounded to the nearest tenth, 10, or whole number, 100, all in hundredths. */
+const DECIMAL_ROUNDED = [11, 9990];
+const decimalRoundSupports = (a, b) => isInteger(a) && (b === 10 || b === 100) && a > b && a <= DECIMAL_ROUNDED[1] && a % b !== 0 && (a <= 999 || a % 10 === 0);
+const DECIMAL_ROUND_RULE = "a and b in hundredths: b to be 10, a tenth, or 100, a whole number, and a number a above b, with at most three digits and a decimal to round away";
+RELATIONS["decimal-round"] = {
+  derive({ a, b }) {
+    const places = a % 10 === 0 ? 1 : 2;
+    const kept = b === 10 ? 1 : 0;
+    return { number: [a, a], places: [places, places], kept: [kept, kept] };
+  },
+  feasible({ number = DECIMAL_ROUNDED, places = [1, 2], kept = [0, 1] }) {
+    return [100, 10].some((b, i) => {
+      if (!within(i, kept)) return false;
+      for (let a = Math.max(DECIMAL_ROUNDED[0], number[0]); a <= Math.min(DECIMAL_ROUNDED[1], number[1]); a++) if (decimalRoundSupports(a, b) && within(a % 10 === 0 ? 1 : 2, places)) return true;
+      return false;
+    });
+  },
+  infeasible(box) {
+    return `no ${signedBounds(box, ["number", "places", "kept"])} give a decimal to round, with ${DECIMAL_ROUND_RULE}`;
+  },
+  unsolvable({ a, b }) {
+    const missing = integers("a question on rounding a decimal", { a, b });
+    if (missing) return missing;
+    return decimalRoundSupports(a, b) ? undefined : `a question on rounding a decimal needs ${DECIMAL_ROUND_RULE}; here a is ${a} and b is ${b}`;
+  },
+};
+
 RELATIONS["unlike-fraction-sum"] = unlikeRelation("a/b + c/d", false);
 RELATIONS["unlike-fraction-difference"] = unlikeRelation("a/b − c/d", true);
 
@@ -2243,6 +2270,7 @@ export const FORM_LIMITS = {
   "decimal-quotient": { first: DECIMAL_DIVIDED, second: DECIMAL_DIVISORS },
   "decimal-shift": { first: DECIMAL_SHIFTED, zeros: [1, 2] },
   "place-quotient": { first: PLACE_DIVIDED, zeros: [1, 2] },
+  "decimal-round": { number: DECIMAL_ROUNDED, kept: [0, 1] },
   "fraction-decimal": { bottom: [2, 50], top: [1, 149] },
   "decimal-fraction": { top: [1, 299], places: [1, 2] },
   "fraction-quotient": { first: FACTOR_PARTS, second: FACTOR_PARTS, cuts: QUOTIENT_CUTS },
@@ -2335,6 +2363,7 @@ export const FORM_RELATIONS = {
   "decimal-quotient": "decimal-quotient",
   "decimal-shift": "decimal-shift",
   "place-quotient": "place-quotient",
+  "decimal-round": "decimal-round",
   "fraction-decimal": "fraction-decimal",
   "decimal-fraction": "decimal-fraction",
   "unlike-fraction-difference": "unlike-fraction-difference",

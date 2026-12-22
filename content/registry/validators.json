@@ -1230,6 +1230,23 @@
       ]
     },
     {
+      "name": "decimal-round-answer",
+      "version": 1,
+      "form": "decimal-round",
+      "artifact": {
+        "type": "decimal"
+      },
+      "emits": [
+        "decround.half",
+        "decround.chained",
+        "decround.wrongWay",
+        "decround.unchanged",
+        "decround.place",
+        "decround.point",
+        "decround.generic"
+      ]
+    },
+    {
       "name": "fraction-decimal-answer",
       "version": 1,
       "form": "fraction-decimal",

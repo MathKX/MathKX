@@ -442,6 +442,8 @@ public static class ContentLoader
                 "a fixed question on a decimal as a fraction needs b to be 10 or 100, and a below 3 · b and not a multiple of 10",
             QuestionForms.FractionDecimal when !(a is int p && b is int q && FractionDecimal.Supports(p, q)) =>
                 "a fixed question on a fraction as a decimal needs b to be 2, 4, 5, 10, 20, 25, or 50, and a below 3 · b and not a multiple of b",
+            QuestionForms.DecimalRound when !(a is int p && b is int q && DecimalRounding.Supports(p, q)) =>
+                "a fixed question on rounding a decimal needs a and b in hundredths: b to be 10, a tenth, or 100, a whole number, and a number a above b, with at most three digits and a decimal to round away",
             QuestionForms.PlaceQuotient when !(a is int p && b is int q && PlaceQuotient.Supports(p, q)) =>
                 "a fixed question on dividing by 10 or 100 needs a and b in hundredths: a number a of at most three digits, whole or with one decimal, whose last digit is not a zero, and b to be 1000 or 10000, which is 10 or 100, but only 10 when a has a decimal",
             QuestionForms.DecimalShift when !(a is int p && b is int q && DecimalShift.Supports(p, q)) =>

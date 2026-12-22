@@ -263,21 +263,21 @@ describe("a signed-in learner's record", () => {
     expect(api.record.deliveries[0]!.id).toBe(first);
   });
 
-  it("renders no text about this browser, and no clearing, in either language", async () => {
+  // One test for each language: together they open the app twenty times, near the time limit on a busy machine.
+  it.each(["en", "nb"] as const)("renders no text about this browser, and no clearing (%s)", async (language) => {
     const aboutBrowser = flattenKeys(en).filter((key) => [en, nb].some((dictionary) => /this browser|denne nettleseren/i.test(textAt(dictionary, key))));
     expect(aboutBrowser).toEqual(expect.arrayContaining(["record.confirmClear", "replay.notFound", "check.runNotFound", "storage.kept", "storage.notKept"]));
     const api = signedIn();
     api.record.deliveries = [delivery({ id: "known", startedAt: at(1), events: [correct(8)] })];
-    for (const language of ["en", "nb"] as const) {
-      const texts = aboutBrowser.map((key) => textAt(language === "en" ? en : nb, key));
-      for (const path of ["/", "/record", "/record/known", "/record/unknown", "/session", PRACTICE, CHECK, `${CHECK}/unknown`, "/settings", "/lessons/number-bonds-to-ten"]) {
-        window.localStorage.setItem(LANGUAGE_KEY, language);
-        open(api, path);
-        await waitFor(() => expect(screen.getByTestId("app-root").textContent).not.toBe(textAt(language === "en" ? en : nb, "lesson.loading")));
-        await act(async () => void (await new Promise((resolve) => setTimeout(resolve, 10))));
-        for (const text of texts) expect(document.body.textContent, path).not.toContain(text);
-        expect(screen.queryByTestId("clear")).toBeNull();
-      }
+    const dictionary = language === "en" ? en : nb;
+    const texts = aboutBrowser.map((key) => textAt(dictionary, key));
+    for (const path of ["/", "/record", "/record/known", "/record/unknown", "/session", PRACTICE, CHECK, `${CHECK}/unknown`, "/settings", "/lessons/number-bonds-to-ten"]) {
+      window.localStorage.setItem(LANGUAGE_KEY, language);
+      open(api, path);
+      await waitFor(() => expect(screen.getByTestId("app-root").textContent).not.toBe(textAt(dictionary, "lesson.loading")));
+      await act(async () => void (await new Promise((resolve) => setTimeout(resolve, 10))));
+      for (const text of texts) expect(document.body.textContent, path).not.toContain(text);
+      expect(screen.queryByTestId("clear")).toBeNull();
     }
     open(api, "/record");
     expect((await screen.findByTestId("record-settings")).getAttribute("href")).toBe("/settings");

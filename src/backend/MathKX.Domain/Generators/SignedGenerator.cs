@@ -615,6 +615,21 @@ public sealed class SignedGenerator : IGenerator
         where places >= given.Parameters["places"].Min && places <= given.Parameters["places"].Max
         select new Operands(a, b));
 
+    /// <summary>
+    /// A decimal to round (specs/069): <c>decimal-round@1</c>, with the parameters <c>number</c> (<c>a</c>, in hundredths),
+    /// <c>places</c>, how many decimals it has, one or two, and <c>kept</c>, how many are left, none or one, enumerated by
+    /// <c>kept</c> and then <c>a</c>. There are never more than 2592 questions.
+    /// </summary>
+    public static SignedGenerator DecimalRound() => new(QuestionForms.DecimalRound, [("number", DecimalRounding.MaxNumber), ("places", 2), ("kept", 1)], given =>
+        from kept in Range(given.Parameters["kept"])
+        where kept is 0 or 1
+        let b = kept == 1 ? DecimalRounding.Tenth : Explanations.DecimalSum.One
+        from a in Range(given.Parameters["number"])
+        where DecimalRounding.Supports(a, b)
+        let places = DecimalRounding.Decimals(a)
+        where places >= given.Parameters["places"].Min && places <= given.Parameters["places"].Max
+        select new Operands(a, b));
+
     private static SignedGenerator Tenths(string form, int maxFirst, int maxSecond, Func<int, int, bool> supports) => new(form, [("first", maxFirst), ("second", maxSecond), ("secondPlaces", 1)], given =>
         from a in Range(given.Parameters["first"])
         from b in Range(given.Parameters["second"])

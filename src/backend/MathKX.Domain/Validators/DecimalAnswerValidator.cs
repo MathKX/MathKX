@@ -9,9 +9,10 @@ namespace MathKX.Domain.Validators;
 /// Judges an answer that is a decimal: <c>decimal-sum-answer@1</c> (specs/061 FR-001),
 /// <c>decimal-difference-answer@1</c> (specs/062 FR-001), <c>decimal-product-answer@1</c> (specs/063 FR-001),
 /// <c>decimal-quotient-answer@1</c> (specs/064 FR-001), <c>fraction-decimal-answer@1</c> (specs/065 FR-001),
-/// <c>decimal-shift-answer@1</c> (specs/067 FR-001), and <c>place-quotient-answer@1</c> (specs/068 FR-001). The operands
-/// are whole numbers of hundredths, except those of a fraction, and an answer is compared as an exact number, so 1.2, 1,2, and 1.20 are the same answer. A wrong answer gets
-/// exactly one code.
+/// <c>decimal-shift-answer@1</c> (specs/067 FR-001), <c>place-quotient-answer@1</c> (specs/068 FR-001), and
+/// <c>decimal-round-answer@1</c> (specs/069 FR-001). The operands are whole numbers of hundredths, except those of a fraction,
+/// and an answer is compared as an exact number, so 1.2, 1,2, and 1.20 are the same answer. A wrong answer gets exactly one
+/// code.
 /// </summary>
 public sealed class DecimalAnswerValidator : IAnswerValidator
 {
@@ -50,6 +51,9 @@ public sealed class DecimalAnswerValidator : IAnswerValidator
 
     /// <summary><c>a : b</c> with <c>b</c> 10 or 100 (specs/068).</summary>
     public static DecimalAnswerValidator PlaceQuotient() => new(QuestionForms.PlaceQuotient, "placequot", q => Explanations.PlaceQuotient.Answer(q.A, q.B), (q, number) => Explanations.PlaceQuotient.Slip(q.A, q.B, number));
+
+    /// <summary><c>a</c> rounded to the nearest tenth or whole number (specs/069).</summary>
+    public static DecimalAnswerValidator Round() => new(QuestionForms.DecimalRound, "decround", q => DecimalRounding.Answer(q.A, q.B), (q, number) => DecimalRounding.Slip(q.A, q.B, number));
 
     public NamedVersion Identity { get; }
 

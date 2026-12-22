@@ -1,4 +1,4 @@
-// What the service gives for a decimal plus, minus, times, or divided by a decimal (specs/061 to specs/064, specs/067, specs/068), for the fake API:
+// What the service gives for a decimal plus, minus, times, or divided by a decimal (specs/061 to specs/064, specs/067 to specs/069), for the fake API:
 // instances, steps, judgements, and answers. Every number is a whole number of hundredths.
 import type { AnswerDto, Identity, InstanceDto, SkillDto, StepDto, StepKind, ValidationResponse } from "../src/api/types";
 import { decimalText } from "../src/components/math/Decimals";
@@ -22,6 +22,9 @@ const DEFINITIONS: Record<string, [number, number]> = {
   "numbers.dividing-by-ten.place-quotient-small": [4500, 1000], // 4.5
   "numbers.dividing-by-ten.place-quotient-medium": [4060, 1000], // 4.06
   "numbers.dividing-by-ten.place-quotient-fill": [600, 10000], // 0.06
+  "numbers.rounding-decimals.decimal-round-small": [8650, 100], // 87
+  "numbers.rounding-decimals.decimal-round-medium": [296, 10], // 3.0
+  "numbers.rounding-decimals.decimal-round-large": [648, 100], // 6
 };
 
 const KINDS = [
@@ -31,6 +34,7 @@ const KINDS = [
   { form: "decimal-quotient", sign: ":", figure: "decimal-bar", name: { nb: "Dele desimaltall", en: "Dividing decimals" } },
   { form: "decimal-shift", sign: "·", figure: "place-shift", name: { nb: "Gange desimaltall med 10 og 100", en: "Multiplying decimals by 10 and 100" } },
   { form: "place-quotient", sign: ":", figure: "place-shift-right", name: { nb: "Dele på 10 og 100", en: "Dividing by 10 and 100" } },
+  { form: "decimal-round", sign: "to", figure: "rounding-line-decimal", name: { nb: "Avrunding av desimaltall", en: "Rounding decimals" } },
 ] as const;
 const kindOf = (definition: string) => KINDS.find(({ form }) => definition.includes(form)) ?? KINDS[0];
 const skillOf = (definition: string) => definition.split(".").slice(0, 2).join(".");
@@ -48,6 +52,7 @@ export const isDecimalDifferenceForm = (form: string | undefined) => form === "d
 export const isDecimalProductForm = (form: string | undefined) => form === "decimal-product";
 export const isDecimalShiftForm = (form: string | undefined) => form === "decimal-shift";
 export const isPlaceQuotientForm = (form: string | undefined) => form === "place-quotient";
+export const isDecimalRoundForm = (form: string | undefined) => form === "decimal-round";
 export const isDecimalQuotientForm = (form: string | undefined) => form === "decimal-quotient";
 
 export function decimalInstance(identity: Identity): InstanceDto | undefined {
@@ -367,4 +372,50 @@ export function judgePlaceQuotient(instance: InstanceDto, text: string, submissi
     : is(first - by) ? "subtracted"
     : "generic";
   return { ...base, status: "incorrect", code: `placequot.${slip}`, values };
+}
+
+const roundedTo = (a: number, b: number) => Math.floor((a + b / 2) / b) * b;
+export const decimalRoundAnswer = (a: number, b: number) => decimalAnswer(roundedTo(a, b));
+
+/** StepModels.DecimalRoundingLine. */
+export function decimalRoundSteps(a: number, b: number, kind: StepKind): StepDto[] {
+  const kept = b === 10 ? 1 : 0;
+  const at = (n: number) => (n / 100).toFixed(kept);
+  const below = Math.floor(a / b) * b;
+  const [lower, upper, half, x] = [at(below), at(below + b), ((below + b / 2) / 100).toFixed(kept + 1), at(roundedTo(a, b))];
+  const step = (index: number, visual: Record<string, unknown>, code: string, values: Record<string, string>): StepDto => ({
+    kind,
+    representation: "rounding-line-decimal",
+    index,
+    count: 3,
+    reveals: "x" in visual,
+    visual,
+    text: { code: `explain.roundingLine.${code}`, values },
+  });
+  return [
+    step(0, { lower, upper }, "between", { a: decimalText(a), lower, upper }),
+    step(1, { lower, upper, half }, "half", { half }),
+    step(2, { lower, upper, half, x }, a === below + b / 2 ? "halfUp" : x === upper ? "up" : "down", { a: decimalText(a), x }),
+  ];
+}
+
+/** DecimalAnswerValidator.Round, with the answers the tests give; the slips themselves are tested in the service. */
+export function judgeDecimalRound(instance: InstanceDto, text: string, submissionId: string): ValidationResponse {
+  const { a, b, validator } = instance;
+  const base = { validator, submissionId };
+  const v = text.trim().replace(",", ".");
+  if (!/^-?\d{1,12}(\.\d{1,6})?$/.test(v)) return { ...base, status: "invalid-response", code: "invalid.notADecimal", values: { text } };
+  const values = { a: decimalText(a), b: decimalText(b), v };
+  const is = (hundredths: number) => Math.abs(Number(v) * 100 - hundredths) < 1e-6;
+  const [x, below] = [roundedTo(a, b), Math.floor(a / b) * b];
+  if (is(x)) return { ...base, status: "correct", code: "decround.correct", values: { ...values, x: v } };
+  const slip =
+    is(below) && a === below + b / 2 ? "half"
+    : b === 100 && is(roundedTo(roundedTo(a, 10), 100)) ? "chained"
+    : is(below) || is(below + b) ? "wrongWay"
+    : is(a) ? "unchanged"
+    : is(roundedTo(a, b === 10 ? 100 : 10)) ? "place"
+    : [0.01, 0.1, 10, 100].some((n) => is(x * n)) ? "point"
+    : "generic";
+  return { ...base, status: "incorrect", code: `decround.${slip}`, values };
 }

@@ -1,0 +1,39 @@
+{
+  "$schema": "../../schemas/skill.schema.json",
+  "schemaVersion": "0.1",
+  "id": "numbers.rounding-decimals",
+  "name": {
+    "nb": "Avrunding av desimaltall",
+    "en": "Rounding decimals"
+  },
+  "prerequisites": [
+    "numbers.rounding",
+    "numbers.adding-decimals"
+  ],
+  "ladder": [
+    {
+      "definition": "numbers.rounding-decimals.decimal-round-small",
+      "version": 1,
+      "description": {
+        "nb": "Rund av et tall med én desimal til nærmeste hele tall.",
+        "en": "Round a number with one decimal to the nearest whole number."
+      }
+    },
+    {
+      "definition": "numbers.rounding-decimals.decimal-round-medium",
+      "version": 1,
+      "description": {
+        "nb": "Rund av et tall med to desimaler til nærmeste tidel.",
+        "en": "Round a number with two decimals to the nearest tenth."
+      }
+    },
+    {
+      "definition": "numbers.rounding-decimals.decimal-round-large",
+      "version": 1,
+      "description": {
+        "nb": "Rund av et tall med to desimaler til nærmeste hele tall.",
+        "en": "Round a number with two decimals to the nearest whole number."
+      }
+    }
+  ]
+}

@@ -26,7 +26,7 @@ The same number can be rounded to the nearest hundred. 347 lies between 300 and 
 
 ## A common slip {#slip}
 
-Do not round in two steps. Rounding 349 first to 350 and then to the nearest hundred gives 400. But 349 is nearer to 300 than to 400. **Look at the whole number, and find the hundred it is nearest to.**
+Do not round in two steps. Rounding 349 first to the nearest ten and then to the nearest hundred gives 400. But 349 is nearer to 300 than to 400. **Look at the whole number, and find the hundred it is nearest to.**
 
 :::visual{type="round" a="349" b="100"}
 :::
