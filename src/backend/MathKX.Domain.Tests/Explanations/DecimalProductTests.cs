@@ -149,10 +149,10 @@ public sealed class DecimalProductTests
     [Fact]
     public void The_example_beside_the_answer_is_never_an_answer()
     {
-        // The app shows how to write a decimal with 40,5 or 40.5 (FR-007, PR 146 review).
+        // The app shows how to write a decimal with 40,25 or 40.25 (FR-007, PR 146 review).
         var factors = Enumerable.Range(1, DecimalProduct.Max).ToList();
         Assert.Equal(2450, factors.SelectMany(a => factors.Where(b => DecimalProduct.Supports(a, b)).Select(b => DecimalProduct.Answer(a, b))).Max());
-        Assert.True(DecimalSum.MaxSum < 4050);
+        Assert.True(DecimalSum.MaxSum < 4025);
     }
 
     [Fact]

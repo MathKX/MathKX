@@ -852,6 +852,31 @@ RELATIONS["decimal-fraction"] = {
   },
 };
 
+/** specs/067: a decimal below 10 times 10 or 100, both in hundredths. */
+const DECIMAL_SHIFTED = [1, 999];
+const decimalShiftSupports = (a, b) => isInteger(a) && a >= DECIMAL_SHIFTED[0] && a <= DECIMAL_SHIFTED[1] && a % 100 !== 0 && (b === 1000 || b === 10000);
+const decimalsOf = (a) => (a % 10 === 0 ? 1 : 2);
+const DECIMAL_SHIFT_RULE = "a in hundredths, from 1 to 999 and not a whole number, and b to be 1000 or 10000, which is 10 or 100";
+RELATIONS["decimal-shift"] = {
+  derive({ a, b }) {
+    const zeros = b === 1000 ? 1 : 2;
+    return { first: [a, a], places: [decimalsOf(a), decimalsOf(a)], zeros: [zeros, zeros] };
+  },
+  feasible({ first = DECIMAL_SHIFTED, places = [1, 2], zeros = [1, 2] }) {
+    if (!within(1, zeros) && !within(2, zeros)) return false;
+    for (let a = Math.max(DECIMAL_SHIFTED[0], first[0]); a <= Math.min(DECIMAL_SHIFTED[1], first[1]); a++) if (a % 100 !== 0 && within(decimalsOf(a), places)) return true;
+    return false;
+  },
+  infeasible(box) {
+    return `no ${signedBounds(box, ["first", "places", "zeros"])} give a decimal to multiply by 10 or 100, with ${DECIMAL_SHIFT_RULE}`;
+  },
+  unsolvable({ a, b }) {
+    const missing = integers("a question on a decimal times 10 or 100", { a, b });
+    if (missing) return missing;
+    return decimalShiftSupports(a, b) ? undefined : `a question on a decimal times 10 or 100 needs ${DECIMAL_SHIFT_RULE}, but a is ${a} and b is ${b}`;
+  },
+};
+
 RELATIONS["unlike-fraction-sum"] = unlikeRelation("a/b + c/d", false);
 RELATIONS["unlike-fraction-difference"] = unlikeRelation("a/b − c/d", true);
 
@@ -2185,6 +2210,7 @@ export const FORM_LIMITS = {
   "decimal-difference": { first: DECIMAL_NUMBERS, second: DECIMAL_NUMBERS },
   "decimal-product": { first: DECIMAL_FACTORS, second: DECIMAL_FACTORS },
   "decimal-quotient": { first: DECIMAL_DIVIDED, second: DECIMAL_DIVISORS },
+  "decimal-shift": { first: DECIMAL_SHIFTED, zeros: [1, 2] },
   "fraction-decimal": { bottom: [2, 50], top: [1, 149] },
   "decimal-fraction": { top: [1, 299], places: [1, 2] },
   "fraction-quotient": { first: FACTOR_PARTS, second: FACTOR_PARTS, cuts: QUOTIENT_CUTS },
@@ -2275,6 +2301,7 @@ export const FORM_RELATIONS = {
   "decimal-difference": "decimal-difference",
   "decimal-product": "decimal-product",
   "decimal-quotient": "decimal-quotient",
+  "decimal-shift": "decimal-shift",
   "fraction-decimal": "fraction-decimal",
   "decimal-fraction": "decimal-fraction",
   "unlike-fraction-difference": "unlike-fraction-difference",

@@ -63,7 +63,7 @@ $$0,6 \cdot 4 = 2,4$$
 
 ## Øv {#practice}
 
-Skriv svaret med komma, slik: 40,5. Er svaret et helt tall, kan du skrive bare tallet.
+Skriv svaret med komma, slik: 40,25. Er svaret et helt tall, kan du skrive bare tallet.
 
 :::practice{definition="numbers.dividing-decimals.decimal-quotient-small" version="1"}
 :::

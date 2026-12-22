@@ -61,7 +61,7 @@ describe("a question", () => {
     expect(writtenQuestion("en", "decimal-product", 120, 70)).toBe("1.2 · 0.7");
     expect(spokenQuestion("nb", "decimal-product", 40, 300)).toBe("0,4 ganger 3. Hva blir det?");
     expect(answerInputMode("decimal-product")).toBe("decimal");
-    expect(answerHint("nb", "decimal-product")).toBe("Skriv svaret med komma, slik: 40,5");
+    expect(answerHint("nb", "decimal-product")).toBe("Skriv svaret med komma, slik: 40,25");
   });
 });
 

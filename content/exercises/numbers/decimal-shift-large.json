@@ -1,0 +1,46 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.decimals-times-ten.decimal-shift-large",
+  "version": 1,
+  "skill": "numbers.decimals-times-ten",
+  "source": "generated",
+  "validator": {
+    "name": "decimal-shift-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "decimal-shift",
+    "version": 1,
+    "parameters": {
+      "first": {
+        "min": 1,
+        "max": 999
+      },
+      "places": {
+        "min": 2,
+        "max": 2
+      },
+      "zeros": {
+        "min": 2,
+        "max": 2
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "place-shift"
+    ],
+    "explanation": [
+      "place-shift"
+    ]
+  },
+  "misconceptionCodes": [
+    "decshift.unchanged",
+    "decshift.smaller",
+    "decshift.places",
+    "decshift.parts",
+    "decshift.added",
+    "decshift.generic"
+  ]
+}

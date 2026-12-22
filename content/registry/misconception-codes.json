@@ -1376,6 +1376,30 @@
       "validator": "decimal-quotient-answer"
     },
     {
+      "code": "decshift.unchanged",
+      "validator": "decimal-shift-answer"
+    },
+    {
+      "code": "decshift.smaller",
+      "validator": "decimal-shift-answer"
+    },
+    {
+      "code": "decshift.places",
+      "validator": "decimal-shift-answer"
+    },
+    {
+      "code": "decshift.parts",
+      "validator": "decimal-shift-answer"
+    },
+    {
+      "code": "decshift.added",
+      "validator": "decimal-shift-answer"
+    },
+    {
+      "code": "decshift.generic",
+      "validator": "decimal-shift-answer"
+    },
+    {
       "code": "fdec.digits",
       "validator": "fraction-decimal-answer"
     },

@@ -61,7 +61,7 @@ Sjekk med et overslag. $1,6$ er nesten 2, og $1,2$ er litt mer enn 1. Svaret må
 
 ## Øv {#practice}
 
-Skriv svaret med komma, slik: 40,5. Er svaret et helt tall, kan du skrive bare tallet.
+Skriv svaret med komma, slik: 40,25. Er svaret et helt tall, kan du skrive bare tallet.
 
 :::practice{definition="numbers.multiplying-decimals.decimal-product-small" version="1"}
 :::

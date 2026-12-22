@@ -53,7 +53,7 @@ $$3 ÷ 4 = 0.75$$
 
 ## Practise {#practice}
 
-Write the answer with a decimal point, like this: 40.5.
+Write the answer with a decimal point, like this: 40.25.
 
 :::practice{definition="numbers.fractions-as-decimals.fraction-decimal-small" version="1"}
 :::

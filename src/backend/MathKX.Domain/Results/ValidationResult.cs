@@ -263,6 +263,9 @@ public static class FeedbackCodes
     /// <summary>specs/066: a decimal as a fraction.</summary>
     public static readonly IReadOnlyList<string> DecimalFractionMisconceptions = ["dfrac.count", "dfrac.digits", "dfrac.whole", "dfrac.flipped", "dfrac.place", "dfrac.generic"];
 
+    /// <summary>specs/067: a decimal times 10 or 100.</summary>
+    public static readonly IReadOnlyList<string> DecimalShiftMisconceptions = ["decshift.unchanged", "decshift.smaller", "decshift.places", "decshift.parts", "decshift.added", "decshift.generic"];
+
     /// <summary>specs/046: the whole from a part and its percent.</summary>
     public static readonly IReadOnlyList<string> PercentWholeMisconceptions = ["whole.given", "whole.one", "whole.rest", "whole.percentOf", "whole.generic"];
 

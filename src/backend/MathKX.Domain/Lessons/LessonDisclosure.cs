@@ -782,7 +782,7 @@ public static partial class LessonDisclosure
             return ForFractionQuotient(facts, instance.A, instance.B, over, under);
         }
 
-        if (instance.Form is QuestionForms.DecimalSum or QuestionForms.DecimalDifference or QuestionForms.DecimalProduct or QuestionForms.DecimalQuotient)
+        if (instance.Form is QuestionForms.DecimalSum or QuestionForms.DecimalDifference or QuestionForms.DecimalProduct or QuestionForms.DecimalQuotient or QuestionForms.DecimalShift)
         {
             return ForDecimals(facts, instance.Form, instance.A, instance.B);
         }
@@ -2100,7 +2100,7 @@ public static partial class LessonDisclosure
     /// <c>a + b</c> for two decimals in hundredths (specs/061 FR-006): the two numbers added in either order, each written
     /// in any way, as <c>0,3 + 0,25</c>, <c>(0.30 + 0.25)</c>, or as fractions or mixed numbers, and any number equal to their sum in the same
     /// equality; or a visual for the same two numbers in either order. <c>a − b</c> (specs/062 FR-005) is the same,
-    /// but in its own order only, <c>a · b</c> (specs/063 FR-005) in either, and
+    /// but in its own order only, <c>a · b</c> (specs/063 FR-005, specs/067 FR-005) in either, and
     /// <c>a : b</c> (specs/064 FR-005) in its own, also written as a fraction, <c>\frac{1,2}{0,3}</c> or <c>1,2/0,3</c>, or as the answer times <c>b</c>.
     /// </summary>
     private static DisclosureDecision ForDecimals(LessonFacts facts, string form, int a, int b)
@@ -2110,7 +2110,7 @@ public static partial class LessonDisclosure
         var (sign, top, bottom) = form switch
         {
             QuestionForms.DecimalDifference => ('-', a - b, DecimalSum.One),
-            QuestionForms.DecimalProduct => ('·', a * b, DecimalSum.One * DecimalSum.One),
+            QuestionForms.DecimalProduct or QuestionForms.DecimalShift => ('·', a * b, DecimalSum.One * DecimalSum.One),
             QuestionForms.DecimalQuotient => ('÷', a, b),
             _ => ('+', a + b, DecimalSum.One),
         };

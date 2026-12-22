@@ -156,7 +156,7 @@ public sealed class FractionDecimalTests
 
     [Fact]
     public void The_example_beside_the_answer_is_never_an_answer() =>
-        // The app shows how to write a decimal with 40,5 or 40.5 (specs/063 FR-007).
+        // The app shows how to write a decimal with 40,25 or 40.25 (specs/063 FR-007).
         Assert.All(Families.SelectMany(Pool), q => Assert.True(FractionDecimal.Answer(q.A, q.B) < 300));
 
     [Fact]

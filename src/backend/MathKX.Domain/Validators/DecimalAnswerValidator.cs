@@ -8,7 +8,8 @@ namespace MathKX.Domain.Validators;
 /// <summary>
 /// Judges an answer that is a decimal: <c>decimal-sum-answer@1</c> (specs/061 FR-001),
 /// <c>decimal-difference-answer@1</c> (specs/062 FR-001), <c>decimal-product-answer@1</c> (specs/063 FR-001),
-/// <c>decimal-quotient-answer@1</c> (specs/064 FR-001), and <c>fraction-decimal-answer@1</c> (specs/065 FR-001). The operands
+/// <c>decimal-quotient-answer@1</c> (specs/064 FR-001), <c>fraction-decimal-answer@1</c> (specs/065 FR-001), and
+/// <c>decimal-shift-answer@1</c> (specs/067 FR-001). The operands
 /// are whole numbers of hundredths, except those of a fraction, and an answer is compared as an exact number, so 1.2, 1,2, and 1.20 are the same answer. A wrong answer gets
 /// exactly one code.
 /// </summary>
@@ -43,6 +44,9 @@ public sealed class DecimalAnswerValidator : IAnswerValidator
 
     /// <summary><c>a/b</c> as a decimal (specs/065).</summary>
     public static DecimalAnswerValidator Fraction() => new(QuestionForms.FractionDecimal, "fdec", q => FractionDecimal.Answer(q.A, q.B), (q, number) => FractionDecimal.Slip(q.A, q.B, number), n => n);
+
+    /// <summary><c>a · b</c> with <c>b</c> 10 or 100 (specs/067).</summary>
+    public static DecimalAnswerValidator Shift() => new(QuestionForms.DecimalShift, "decshift", q => DecimalShift.Answer(q.A, q.B), (q, number) => DecimalShift.Slip(q.A, q.B, number));
 
     public NamedVersion Identity { get; }
 

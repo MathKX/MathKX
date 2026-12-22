@@ -53,7 +53,7 @@ $$3 : 4 = 0,75$$
 
 ## Øv {#practice}
 
-Skriv svaret med komma, slik: 40,5.
+Skriv svaret med komma, slik: 40,25.
 
 :::practice{definition="numbers.fractions-as-decimals.fraction-decimal-small" version="1"}
 :::

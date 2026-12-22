@@ -65,7 +65,7 @@ describe("a question", () => {
     expect(accessibleQuestion("nb", "fraction-decimal", 3, 4)).toBe("3 firedeler er lik hvilket desimaltall?");
     expect(accessibleQuestion("en", "fraction-percent", 3, 4)).toContain("3 quarters");
     expect(answerInputMode("fraction-decimal")).toBe("decimal");
-    expect(answerHint("nb", "fraction-decimal")).toBe("Skriv svaret med komma, slik: 40,5");
+    expect(answerHint("nb", "fraction-decimal")).toBe("Skriv svaret med komma, slik: 40,25");
   });
 });
 

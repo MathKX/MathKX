@@ -1197,6 +1197,22 @@
       ]
     },
     {
+      "name": "decimal-shift-answer",
+      "version": 1,
+      "form": "decimal-shift",
+      "artifact": {
+        "type": "decimal"
+      },
+      "emits": [
+        "decshift.unchanged",
+        "decshift.smaller",
+        "decshift.places",
+        "decshift.parts",
+        "decshift.added",
+        "decshift.generic"
+      ]
+    },
+    {
       "name": "fraction-decimal-answer",
       "version": 1,
       "form": "fraction-decimal",

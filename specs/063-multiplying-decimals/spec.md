@@ -44,7 +44,7 @@ A learner multiplies a number with tenths by a whole number, or by another numbe
 - **FR-004**: The visual component MUST be `decimal-product`, with `a` and `b`, stepping through one question.
 - **FR-005**: A lesson MUST be taken to show the answer when it has a visual of the same two numbers, or writes their product, in either order, with or without a multiplication sign between brackets, with either decimal mark and any number equal to it, also as a fraction or a mixed number.
 - **FR-006**: `numbers.multiplying-decimals` MUST come after `numbers.adding-decimals` and `numbers.multiplication`, and have three rungs, the families above.
-- **FR-007**: The example of how to write a decimal answer, beside every decimal question, MUST be a number none of these questions can have as its answer. It is 40.5; the largest answer is 24.5.
+- **FR-007**: The example of how to write a decimal answer, beside every decimal question, MUST be a number none of these questions can have as its answer. It is 40.25; it was 40.5 until [spec 067](../067-decimals-times-ten/spec.md), where 4.05 · 10 is 40.5.
 - **FR-008**: Every new learner-visible text MUST exist in both release languages, with each language's decimal mark.
 
 ## Success Criteria
