@@ -324,9 +324,13 @@
   .mkx-decimal__mark { position: absolute; inset-inline-end: 0.15em; bottom: 0.2rem; font-weight: 700; }
   .mkx-decimal__struck { text-decoration: line-through; text-decoration-thickness: 2px; }
   .mkx-decimal__carried td { font-size: 1rem; font-weight: 600; }
-  /* specs/067: up to five places and a sign on a phone, so the names of the places get all of their columns. */
+  /* specs/067: up to five places and a sign. On a phone their columns are narrower than "Hundredths", so the names of four
+     or five places stand on end, whole. */
   .mkx-shift th { font-size: 0.75rem; padding-inline: 0; }
   .mkx-shift .mkx-decimal__sign { width: 1.25rem; }
+  @media (max-width: 26rem) {
+    .mkx-shift--wide thead th { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; padding: 0; padding-inline: 0.4rem; }
+  }
   .mkx-place__question { margin: 0; font-size: 1.125rem; }
   /* specs/028: the ladder of units, km at the top. Each unit steps in from the one above; the marked units have a thick
      border, which survives forced colors, and the steps on the way between them are bold. */

@@ -24,7 +24,7 @@ async function check(page: Page, answer: string) {
 const noSidewaysScrolling = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
 // Wider letters than this machine's font may have, as on the Linux machine that runs CI: the working must still fit.
-const widerWorking = (page: Page) => page.addStyleTag({ content: ".mkx-cuboid__working, .mkx-place th { letter-spacing: 0.1em; }" });
+const widerWorking = (page: Page) => page.addStyleTag({ content: ".mkx-cuboid__working { letter-spacing: 0.1em; }" });
 
 test("1. practice is judged by the service, and a zero written after the decimal is named", async ({ page }) => {
   await page.goto("/practice/numbers.decimals-times-ten");
@@ -78,34 +78,42 @@ for (const lang of ["nb", "en"] as const)
     expect(await page.evaluate(() => [...document.querySelectorAll("h1, h2, h3, .mkx-cuboid__working, .mkx-place th")].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent))).toEqual([]);
   });
 
-test("5. the widest table, from hundreds to hundredths, breaks no name in the wrong place on a phone", async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 640 });
-  await page.route("**/api/visuals/decimal-shift?*", (route) => route.continue({ url: route.request().url().replace("a=240&b=1000", "a=979&b=10000") }));
-  await page.goto("/lessons/decimals-times-ten");
-  const next = page.getByTestId("step-visual-next").first();
-  await expect(next).toBeEnabled();
-  await next.click();
-  const names = page.getByTestId("place-shift").first().locator("thead th");
-  await expect(names).toHaveCount(5);
-  await widerWorking(page);
-  // The letters of each part between soft hyphens stand on one line. A letter after a break may also have an empty box above.
-  const broken = await names.evaluateAll((cells) =>
-    cells.flatMap((cell) => {
-      const text = cell.firstChild as Text;
-      const lineOf = (at: number) => {
-        const range = document.createRange();
-        range.setStart(text, at);
-        range.setEnd(text, at + 1);
-        return Math.round([...range.getClientRects()].at(-1)?.top ?? -1);
-      };
-      let from = 0;
-      return text.data.split("\u00ad").filter((part) => {
-        const lines = new Set([...part].map((_, i) => lineOf(from + i)));
-        from += part.length + 1;
-        return lines.size > 1;
-      });
-    }),
-  );
-  expect(broken).toEqual([]);
-  expect(await noSidewaysScrolling(page)).toBeLessThanOrEqual(0);
-});
+for (const lang of ["nb", "en"] as const)
+  for (const width of [320, 420])
+    test(`5. the widest table, from hundreds to hundredths, breaks no name in the wrong place (${lang}, ${width} px)`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 640 });
+      await page.evaluate((chosen) => window.localStorage.setItem("mathkx.language.v1", chosen), lang);
+      await page.route("**/api/visuals/decimal-shift?*", (route) => route.continue({ url: route.request().url().replace("a=240&b=1000", "a=979&b=10000") }));
+      await page.goto("/lessons/decimals-times-ten");
+      const next = page.getByTestId("step-visual-next").first();
+      await expect(next).toBeEnabled();
+      await next.click();
+      const names = page.getByTestId("place-shift").first().locator("thead th");
+      await expect(names).toHaveCount(5);
+      // Verdana is about as wide as the font of the Linux machine that runs CI, which has no Verdana and keeps its own.
+      await page.addStyleTag({ content: ".mkx-place th { font-family: Verdana, sans-serif !important; }" });
+      // The letters of each part between soft hyphens stand on one line, across or on end, and inside their column. A letter
+      // after a break may also have an empty box on the line before.
+      const broken = await names.evaluateAll((cells) =>
+        cells.flatMap((cell) => {
+          const text = cell.firstChild as Text;
+          const upright = getComputedStyle(cell).writingMode === "horizontal-tb";
+          const column = cell.getBoundingClientRect();
+          const boxOf = (at: number) => {
+            const range = document.createRange();
+            range.setStart(text, at);
+            range.setEnd(text, at + 1);
+            return [...range.getClientRects()].at(-1) ?? new DOMRect(-1, -1);
+          };
+          let from = 0;
+          return text.data.split("\u00ad").filter((part) => {
+            const boxes = [...part].map((_, i) => boxOf(from + i));
+            from += part.length + 1;
+            const lines = new Set(boxes.map((box) => Math.round(upright ? box.top : box.left)));
+            return lines.size !== 1 || boxes.some((box) => box.left < column.left - 1 || box.right > column.right + 1 || box.top < column.top - 1 || box.bottom > column.bottom + 1);
+          });
+        }),
+      );
+      expect(broken).toEqual([]);
+      expect(await noSidewaysScrolling(page)).toBeLessThanOrEqual(0);
+    });

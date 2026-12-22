@@ -51,7 +51,7 @@ export function PlaceShiftStep({ a, b, state, lang }: { a: number; b: number; st
   );
   return (
     <div className="mkx-decimal-step" data-testid="place-shift-step">
-      <table className="mkx-place mkx-decimal mkx-shift" data-testid="place-shift">
+      <table className={`mkx-place mkx-decimal mkx-shift${first.length > 3 ? " mkx-shift--wide" : ""}`} data-testid="place-shift">
         <caption className="mkx-visually-hidden">{translate(lang, "a11y.placeShift", { question })}</caption>
         <thead>
           <tr>
