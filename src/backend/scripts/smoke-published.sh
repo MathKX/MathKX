@@ -298,3 +298,8 @@ curl -fsS "http://127.0.0.1:$port/api/visuals/decimal-difference?a=130&b=60" | g
 curl -fsS "http://127.0.0.1:$port/api/lessons/multiplying-decimals" | grep -q '"id":"multiplying-decimals"' || { echo "the multiplying-decimals lesson did not resolve"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/instances/numbers.multiplying-decimals.decimal-product-small/1/1/answer" | grep -q '"kind":"decimal"' || { echo "the decimal product practice did not answer with a decimal"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/visuals/decimal-product?a=30&b=60" | grep -q '"x":"0.18"' || { echo "the decimal product working did not resolve"; exit 1; }
+
+# specs/064: and the lesson on dividing decimals.
+curl -fsS "http://127.0.0.1:$port/api/lessons/dividing-decimals" | grep -q '"id":"dividing-decimals"' || { echo "the dividing-decimals lesson did not resolve"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/instances/numbers.dividing-decimals.decimal-quotient-small/1/1/answer" | grep -q '"kind":"decimal"' || { echo "the decimal quotient practice did not answer with a decimal"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/visuals/decimal-quotient?a=240&b=400" | grep -q '"x":"0.6"' || { echo "the decimal quotient working did not resolve"; exit 1; }

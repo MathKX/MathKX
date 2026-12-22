@@ -254,6 +254,9 @@ public static class FeedbackCodes
     /// <summary>specs/063: a decimal times a whole number or a decimal.</summary>
     public static readonly IReadOnlyList<string> DecimalProductMisconceptions = ["decprod.tenths", "decprod.joined", "decprod.added", "decprod.parts", "decprod.point", "decprod.generic"];
 
+    /// <summary>specs/064: a decimal divided by a whole number or a decimal.</summary>
+    public static readonly IReadOnlyList<string> DecimalQuotientMisconceptions = ["decquot.tenths", "decquot.kept", "decquot.turned", "decquot.multiplied", "decquot.subtracted", "decquot.point", "decquot.generic"];
+
     /// <summary>specs/046: the whole from a part and its percent.</summary>
     public static readonly IReadOnlyList<string> PercentWholeMisconceptions = ["whole.given", "whole.one", "whole.rest", "whole.percentOf", "whole.generic"];
 

@@ -516,21 +516,19 @@ describe("step 3, the optional address", () => {
     await screen.findByTestId("setup-step-4");
   });
 
-  it("can be left without an address at once, on the code screen, and while the address is changed", async () => {
-    for (const stage of ["at once", "code", "change"] as const) {
-      const { api, user, unmount } = await toStep3();
-      if (stage !== "at once") {
-        await sendTo(user, ADDRESS);
-        await screen.findByTestId("email-pending");
-      }
-      if (stage === "change") await user.click(screen.getByRole("button", { name: "Change the address" }));
-      await user.click(without());
-
-      await screen.findByTestId("setup-step-4");
-      expect(screen.getByTestId("setup-email").textContent).toContain("You have not added an email address.");
-      expect(api.email, stage).toEqual({}); // none is left waiting
-      unmount();
+  // One test for each: setup is gone through every time, and three times in one test came close to its time limit.
+  it.each(["at once", "on the code screen", "while the address is changed"] as const)("can be left without an address %s", async (stage) => {
+    const { api, user } = await toStep3();
+    if (stage !== "at once") {
+      await sendTo(user, ADDRESS);
+      await screen.findByTestId("email-pending");
     }
+    if (stage === "while the address is changed") await user.click(screen.getByRole("button", { name: "Change the address" }));
+    await user.click(without());
+
+    await screen.findByTestId("setup-step-4");
+    expect(screen.getByTestId("setup-email").textContent).toContain("You have not added an email address.");
+    expect(api.email).toEqual({}); // none is left waiting
   });
 
   it("leaves no address waiting when it cannot be read whether one is, and stays until that is so", async () => {

@@ -1657,6 +1657,30 @@
       }
     },
     {
+      "name": "decimal-bar",
+      "role": [
+        "help",
+        "explanation"
+      ],
+      "forms": [
+        "decimal-quotient"
+      ],
+      "reads": [
+        "a",
+        "b"
+      ],
+      "supports": {
+        "first": {
+          "min": 40,
+          "max": 990
+        },
+        "second": {
+          "min": 20,
+          "max": 900
+        }
+      }
+    },
+    {
       "name": "percent-whole-bar",
       "role": [
         "help",

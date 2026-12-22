@@ -309,6 +309,12 @@ public static class StepModels
         "explain.decimalProduct.solvedShort",
         "explain.decimalProduct.solvedWhole",
         "explain.decimalProduct.solvedWholeShort",
+        "explain.decimalQuotient.start",
+        "explain.decimalQuotient.startWhole",
+        "explain.decimalQuotient.cut",
+        "explain.decimalQuotient.cutWhole",
+        "explain.decimalQuotient.solved",
+        "explain.decimalQuotient.solvedWhole",
         "explain.percentWhole.start",
         "explain.percentWhole.parts",
         "explain.percentWhole.partsOne",
@@ -460,6 +466,7 @@ public static class StepModels
             ("decimal-columns", _) when form == QuestionForms.DecimalSum && DecimalSum.Supports(a, b) => DecimalColumns(a, b, difference: false),
             ("decimal-columns", _) when form == QuestionForms.DecimalDifference && DecimalDifference.Supports(a, b) => DecimalColumns(a, b, difference: true),
             ("decimal-area", _) when form == QuestionForms.DecimalProduct && DecimalProduct.Supports(a, b) => DecimalArea(a, b),
+            ("decimal-bar", _) when form == QuestionForms.DecimalQuotient && DecimalQuotient.Supports(a, b) => DecimalBar(a, b),
             ("product-grid", _) when form == QuestionForms.FractionProduct && c is int top && d is int bottom && FractionProduct.Supports(a, b, top, bottom) => ProductGrid(a, b, top, bottom),
             ("probability-balls", _) when form == QuestionForms.Probability && Probability.Supports(a, b) => ProbabilityBalls(a, b),
             ("percent-whole-bar", _) when form == QuestionForms.PercentWhole && PercentWhole.Supports(a, b) => PercentWholeBar(a, b),
@@ -1568,6 +1575,26 @@ public static class StepModels
             new(false, V(), new StepText($"explain.decimalProduct.sides{whole}", V(asked))),
             new(false, V(cut), new StepText($"explain.decimalProduct.cut{whole}", V(asked))),
             new(true, shown, new StepText($"explain.decimalProduct.solved{whole}{(x != shorter ? "Short" : string.Empty)}", values)),
+        ];
+    }
+
+    /// <summary>
+    /// A decimal divided by a whole number or a decimal as a bar (specs/064 FR-003): <c>a</c> as a bar of <c>tenths</c>; then
+    /// cut into <c>parts</c> equal parts when <c>b</c> is whole, or into pieces of <c>size</c> tenths when it is not; then,
+    /// on the last step only, the other of the two and the answer <c>x</c>.
+    /// </summary>
+    private static List<Raw> DecimalBar(int a, int b)
+    {
+        var (tenths, by, whole) = (DecimalQuotient.Tenths(a), DecimalQuotient.By(b), DecimalQuotient.IsWhole(b));
+        var x = DecimalText.OfHundredths(DecimalQuotient.Answer(a, b));
+        var suffix = whole ? "Whole" : string.Empty;
+        (string, object)[] asked = [("a", DecimalText.OfHundredths(a)), ("b", DecimalText.OfHundredths(b)), ("m", tenths), ("n", by)];
+        (string, object)[] cut = [("tenths", tenths), (whole ? "parts" : "size", by)];
+        return
+        [
+            new(false, V(("tenths", tenths)), new StepText($"explain.decimalQuotient.start{suffix}", V(asked))),
+            new(false, V(cut), new StepText($"explain.decimalQuotient.cut{suffix}", V(asked))),
+            new(true, V([.. cut, (whole ? "size" : "parts", tenths / by), ("x", x)]), new StepText($"explain.decimalQuotient.solved{suffix}", V([.. asked, ("p", tenths / by), ("x", x)]))),
         ];
     }
 

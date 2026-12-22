@@ -1,0 +1,39 @@
+{
+  "$schema": "../../schemas/skill.schema.json",
+  "schemaVersion": "0.1",
+  "id": "numbers.dividing-decimals",
+  "name": {
+    "nb": "Dele desimaltall",
+    "en": "Dividing decimals"
+  },
+  "prerequisites": [
+    "numbers.multiplying-decimals",
+    "numbers.division"
+  ],
+  "ladder": [
+    {
+      "definition": "numbers.dividing-decimals.decimal-quotient-small",
+      "version": 1,
+      "description": {
+        "nb": "Del et desimaltall på et helt tall, som i 1,2 : 3.",
+        "en": "Divide a decimal by a whole number, as in 1.2 ÷ 3."
+      }
+    },
+    {
+      "definition": "numbers.dividing-decimals.decimal-quotient-medium",
+      "version": 1,
+      "description": {
+        "nb": "Del på et tall mindre enn 1, som i 1,5 : 0,3.",
+        "en": "Divide by a number less than 1, as in 1.5 ÷ 0.3."
+      }
+    },
+    {
+      "definition": "numbers.dividing-decimals.decimal-quotient-large",
+      "version": 1,
+      "description": {
+        "nb": "Del på et desimaltall større enn 1, som i 4,8 : 1,2.",
+        "en": "Divide by a decimal greater than 1, as in 4.8 ÷ 1.2."
+      }
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.dividing-decimals.decimal-quotient-small",
+  "version": 1,
+  "skill": "numbers.dividing-decimals",
+  "source": "generated",
+  "validator": {
+    "name": "decimal-quotient-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "decimal-quotient",
+    "version": 1,
+    "parameters": {
+      "first": {
+        "min": 40,
+        "max": 500
+      },
+      "second": {
+        "min": 200,
+        "max": 900
+      },
+      "secondPlaces": {
+        "min": 0,
+        "max": 0
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "decimal-bar"
+    ],
+    "explanation": [
+      "decimal-bar"
+    ]
+  },
+  "misconceptionCodes": [
+    "decquot.tenths",
+    "decquot.turned",
+    "decquot.multiplied",
+    "decquot.subtracted",
+    "decquot.point",
+    "decquot.generic"
+  ]
+}

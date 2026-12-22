@@ -544,11 +544,19 @@ public sealed class SignedGenerator : IGenerator
     /// <c>second</c>, both in hundredths, and <c>secondPlaces</c>, how many decimals the second has: 0 for a whole number and 1
     /// for tenths. Enumerated by the first number, then the second. There are never more than 2,200 questions.
     /// </summary>
-    public static SignedGenerator DecimalProduct() => new(QuestionForms.DecimalProduct, [("first", Explanations.DecimalProduct.Max), ("second", Explanations.DecimalProduct.Max), ("secondPlaces", 1)], given =>
+    public static SignedGenerator DecimalProduct() => Tenths(QuestionForms.DecimalProduct, Explanations.DecimalProduct.Max, Explanations.DecimalProduct.Max, Explanations.DecimalProduct.Supports);
+
+    /// <summary>
+    /// A decimal divided by a whole number or a decimal (specs/064): <c>decimal-quotient@1</c>, with the same parameters and
+    /// order. There are never more than 500 questions.
+    /// </summary>
+    public static SignedGenerator DecimalQuotient() => Tenths(QuestionForms.DecimalQuotient, Explanations.DecimalQuotient.MaxFirst, Explanations.DecimalQuotient.MaxSecond, Explanations.DecimalQuotient.Supports);
+
+    private static SignedGenerator Tenths(string form, int maxFirst, int maxSecond, Func<int, int, bool> supports) => new(form, [("first", maxFirst), ("second", maxSecond), ("secondPlaces", 1)], given =>
         from a in Range(given.Parameters["first"])
         from b in Range(given.Parameters["second"])
-        let places = Explanations.DecimalProduct.IsWhole(b) ? 0 : 1
-        where places >= given.Parameters["secondPlaces"].Min && places <= given.Parameters["secondPlaces"].Max && Explanations.DecimalProduct.Supports(a, b)
+        let places = b % Explanations.DecimalSum.One == 0 ? 0 : 1
+        where places >= given.Parameters["secondPlaces"].Min && places <= given.Parameters["secondPlaces"].Max && supports(a, b)
         select new Operands(a, b));
 
     /// <summary>
