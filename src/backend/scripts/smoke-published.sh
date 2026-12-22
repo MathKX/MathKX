@@ -278,3 +278,8 @@ curl -fsS "http://127.0.0.1:$port/api/visuals/sequence?a=4&b=7&c=10&d=8" | grep 
 curl -fsS "http://127.0.0.1:$port/api/lessons/multiplying-fractions" | grep -q '"id":"multiplying-fractions"' || { echo "the multiplying-fractions lesson did not resolve"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/instances/numbers.multiplying-fractions.fraction-product-large/1/2/answer" | grep -q '"value":12,"denominator":35' || { echo "the fraction product practice did not answer 12/35"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/visuals/fraction-product?a=3&b=4&c=2&d=3" | grep -q '"lowest":"1/2"' || { echo "the fraction product working did not resolve"; exit 1; }
+
+# specs/060: and the lesson on dividing fractions.
+curl -fsS "http://127.0.0.1:$port/api/lessons/dividing-fractions" | grep -q '"id":"dividing-fractions"' || { echo "the dividing-fractions lesson did not resolve"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/instances/numbers.dividing-fractions.fraction-quotient-large/1/35/answer" | grep -q '"value":20,"denominator":9' || { echo "the fraction quotient practice did not answer 20/9"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/visuals/fraction-quotient?a=6&b=7&c=4&d=7" | grep -q '"lowest":"3/2"' || { echo "the fraction quotient working did not resolve"; exit 1; }

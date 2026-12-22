@@ -62,7 +62,7 @@ export interface Delivery {
 /** Instances stored before spec 009 carry no form; they are all addition. */
 export const formOf = (instance: { form?: QuestionForm | undefined }): QuestionForm => instance.form ?? "addition";
 
-const FRACTION_ANSWERS: ReadonlySet<QuestionForm> = new Set<QuestionForm>(["fraction-part", "fraction-point", "fraction-sum", "fraction-difference", "unlike-fraction-sum", "unlike-fraction-difference", "probability", "fraction-product"]);
+const FRACTION_ANSWERS: ReadonlySet<QuestionForm> = new Set<QuestionForm>(["fraction-part", "fraction-point", "fraction-sum", "fraction-difference", "unlike-fraction-sum", "unlike-fraction-difference", "probability", "fraction-product", "fraction-quotient"]);
 
 /** What a form asks the learner to write; a/b = ?/c asks for the whole number above the line. */
 export const answerKindOf = (form: QuestionForm): AnswerKind => (FRACTION_ANSWERS.has(form) ? "fraction" : "integer");

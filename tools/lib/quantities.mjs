@@ -654,6 +654,48 @@ RELATIONS["fraction-product"] = {
   },
 };
 
+/**
+ * specs/060: a/b : c/d, two different fractions as in a/b · c/d above, with a common denominator of at most 24, and an
+ * answer that is none of the numbers or fractions the help shows before its last step. "cuts" says how finely that
+ * denominator cuts the two fractions' parts: 1 when the denominators are the same.
+ */
+const QUOTIENT_COMMON = 24;
+const QUOTIENT_CUTS = [1, QUOTIENT_COMMON];
+const quotientCuts = (b, d) => (commonDenominator(b, d) / b) * (commonDenominator(b, d) / d);
+const commonDenominator = (b, d) => (b / divisor(b, d)) * d;
+function quotientSupports(a, b, c, d) {
+  if (!factorFraction(a, b) || !factorFraction(c, d) || (a === c && b === d)) return false;
+  const parts = commonDenominator(b, d);
+  if (parts > QUOTIENT_COMMON) return false;
+  const [first, second] = [a * (parts / b), c * (parts / d)];
+  return first % second === 0 ? ![a, b, c, d, parts, first, second].includes(first / second) : first * d !== second * c;
+}
+RELATIONS["fraction-quotient"] = {
+  derive({ a, b, c, d }) {
+    // Without a second denominator there is nothing to derive, and unsolvable names what is missing (PR 143 review).
+    if (!isInteger(b) || !isInteger(d) || b < 1 || d < 1) return {};
+    const cuts = quotientCuts(b, d);
+    return { first: [b, b], second: [d, d], cuts: [cuts, cuts] };
+  },
+  feasible({ first = FACTOR_PARTS, second = FACTOR_PARTS, cuts = QUOTIENT_CUTS }) {
+    for (let b = Math.max(first[0], FACTOR_PARTS[0]); b <= Math.min(first[1], FACTOR_PARTS[1]); b++)
+      for (let d = Math.max(second[0], FACTOR_PARTS[0]); d <= Math.min(second[1], FACTOR_PARTS[1]); d++) {
+        if (quotientCuts(b, d) < cuts[0] || quotientCuts(b, d) > cuts[1]) continue;
+        for (let a = 1; a < b; a++) for (let c = 1; c < d; c++) if (quotientSupports(a, b, c, d)) return true;
+      }
+    return false;
+  },
+  infeasible(box) {
+    return `no ${signedBounds(box, ["first", "second", "cuts"])} give two proper fractions to divide that the help can draw`;
+  },
+  unsolvable({ a, b, c, d }) {
+    const missing = integers("a/b : c/d", { a, b, c, d });
+    if (missing) return missing;
+    if (quotientSupports(a, b, c, d)) return undefined;
+    return `a/b : c/d needs two different proper fractions in lowest terms with denominators from 2 to 8, a common denominator of at most 24, and an answer the help does not show before its last step, but they are ${a}/${b} and ${c}/${d}`;
+  },
+};
+
 RELATIONS["unlike-fraction-sum"] = unlikeRelation("a/b + c/d", false);
 RELATIONS["unlike-fraction-difference"] = unlikeRelation("a/b − c/d", true);
 
@@ -1983,6 +2025,7 @@ export const FORM_LIMITS = {
   // specs/022: every bar has 2 to 12 parts.
   "unlike-fraction-sum": { first: PARTS, second: PARTS },
   "fraction-product": { firstTop: FACTOR_TOPS, first: FACTOR_PARTS, secondTop: FACTOR_TOPS, second: FACTOR_PARTS },
+  "fraction-quotient": { first: FACTOR_PARTS, second: FACTOR_PARTS, cuts: QUOTIENT_CUTS },
   "unlike-fraction-difference": { first: PARTS, second: PARTS },
 };
 
@@ -2065,6 +2108,7 @@ export const FORM_RELATIONS = {
   "mean-missing": "mean-missing",
   "unlike-fraction-sum": "unlike-fraction-sum",
   "fraction-product": "fraction-product",
+  "fraction-quotient": "fraction-quotient",
   "unlike-fraction-difference": "unlike-fraction-difference",
 };
 

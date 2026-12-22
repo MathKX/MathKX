@@ -10,7 +10,7 @@ namespace MathKX.Domain.Validators;
 /// <c>fraction-point-answer@1</c>, <c>fraction-sum-answer@1</c>, and <c>fraction-difference-answer@1</c>, and for
 /// different denominators (specs/022 FR-001) <c>unlike-fraction-sum-answer@1</c> and
 /// <c>unlike-fraction-difference-answer@1</c>, and for a probability (specs/057) <c>probability-answer@1</c>, and for a product
-/// (specs/059) <c>fraction-product-answer@1</c>. An answer is
+/// (specs/059) <c>fraction-product-answer@1</c>, and for a quotient (specs/060) <c>fraction-quotient-answer@1</c>. An answer is
 /// compared as an exact number, so every equivalent fraction is correct. A wrong answer gets exactly one code; a slip is
 /// recognised by the numbers the learner wrote, because 2/8 and 1/4 tell different stories.
 /// </summary>
@@ -80,6 +80,10 @@ public sealed class FractionAnswerValidator : IAnswerValidator
     public static FractionAnswerValidator Product() => new("fraction-product-answer", QuestionForms.FractionProduct, "fprod", q => Explanations.FractionProduct.Answer(q.A, q.B, Second(q).Numerator, Second(q).Denominator), (q, p, d) =>
         Explanations.FractionProduct.Slip(q.A, q.B, Second(q).Numerator, Second(q).Denominator, p, d));
 
+    /// <summary><c>a/b : c/d</c> (specs/060), written as the help writes it; a whole answer has no denominator.</summary>
+    public static FractionAnswerValidator Quotient() => new("fraction-quotient-answer", QuestionForms.FractionQuotient, "fquot", q => Explanations.FractionQuotient.Answer(q.A, q.B, Second(q).Numerator, Second(q).Denominator), (q, p, d) =>
+        Explanations.FractionQuotient.Slip(q.A, q.B, Second(q).Numerator, Second(q).Denominator, p, d));
+
     public NamedVersion Identity { get; }
 
     public string Form { get; }
@@ -88,7 +92,7 @@ public sealed class FractionAnswerValidator : IAnswerValidator
 
     public int ExpectedAnswer(Instance instance) => checked((int)_answer(instance).Numerator);
 
-    public int? ExpectedDenominator(Instance instance) => _answer(instance).Denominator;
+    public int? ExpectedDenominator(Instance instance) => _answer(instance).Denominator is > 1 and var denominator ? denominator : null;
 
     public ResponseArtifact Read(string? text) => ResponseArtifact.ReadFraction(text);
 

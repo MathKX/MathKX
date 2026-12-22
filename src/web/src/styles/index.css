@@ -540,6 +540,15 @@
   .mkx-product__dot { fill: var(--ds-color-accent-base-contrast-default, #fff); }
   .mkx-product__span { fill: none; stroke: var(--ds-color-neutral-text-default, #222); stroke-width: 2; }
   .mkx-product__name { font-size: 21px; font-weight: 700; fill: var(--ds-color-neutral-text-default, #222); }
+  /* specs/060: two bars of one whole, the coloured parts of each, and how often the lower ones fit in the upper. */
+  .mkx-quotient { max-width: 28rem; }
+  .mkx-quotient__part { stroke: var(--ds-color-neutral-text-default, #222); stroke-width: 1; }
+  .mkx-quotient__part--plain { fill: var(--ds-color-neutral-background-default, #fff); }
+  .mkx-quotient__part--first { fill: var(--ds-color-accent-base-default); }
+  .mkx-quotient__part--second { fill: var(--ds-color-ochre-surface-active); }
+  .mkx-quotient__joint { stroke: var(--ds-color-neutral-text-default, #222); stroke-width: 3; }
+  .mkx-quotient__name { font-size: 25px; font-weight: 700; fill: var(--ds-color-neutral-text-default, #222); }
+  .mkx-quotient__count { font-size: 21px; font-weight: 700; fill: var(--ds-color-neutral-text-default, #222); }
   /* specs/038: the strip of equal parts, Ada's tinted, Ben's plain. */
   .mkx-ratio { max-width: 34rem; }
   .mkx-ratio__part { fill: var(--ds-color-neutral-surface-default, #fff); stroke: var(--ds-color-neutral-text-default, #222); stroke-width: 1.5; }
@@ -647,6 +656,10 @@
     .mkx-product__part--taken { fill: Highlight; }
     .mkx-product__dot { fill: HighlightText; }
     .mkx-product__name { fill: CanvasText; }
+    .mkx-quotient__part, .mkx-quotient__joint { stroke: CanvasText; }
+    .mkx-quotient__part--plain { fill: Canvas; }
+    .mkx-quotient__part--first, .mkx-quotient__part--second { fill: Highlight; }
+    .mkx-quotient__name, .mkx-quotient__count { fill: CanvasText; }
     .mkx-side__shape { fill: Canvas; stroke: CanvasText; }
     .mkx-side__half { stroke: Highlight; }
     .mkx-width__shape { stroke: CanvasText; }

@@ -27,7 +27,8 @@ export const pairKey = (
     ? `${form}(${[a, b, c ?? 0].sort((p, q) => p - q).join(",")})`
     : form === "unlike-fraction-sum" ||
         form === "unlike-fraction-difference" ||
-        form === "fraction-product"
+        form === "fraction-product" ||
+        form === "fraction-quotient"
       ? pairedKey(a, b, c ?? 0, d ?? 0, form)
       : form === "percent-of"
         ? `${a}%${b}`
@@ -45,7 +46,7 @@ export const pairKey = (
 
 /**
  * specs/022: a/b + c/d and c/d + a/b are one question; a/b − c/d keeps its order. specs/059: a/b · c/d and c/d · a/b are
- * one question, and never the same as their sum.
+ * one question, and never the same as their sum. specs/060: a/b : c/d keeps its order.
  */
 function pairedKey(
   a: number,
@@ -53,11 +54,14 @@ function pairedKey(
   c: number,
   d: number,
   form:
-    "unlike-fraction-sum" | "unlike-fraction-difference" | "fraction-product",
+    | "unlike-fraction-sum"
+    | "unlike-fraction-difference"
+    | "fraction-product"
+    | "fraction-quotient",
 ) {
-  const sign = { "unlike-fraction-sum": "+", "unlike-fraction-difference": "-", "fraction-product": "·" }[form];
+  const sign = { "unlike-fraction-sum": "+", "unlike-fraction-difference": "-", "fraction-product": "·", "fraction-quotient": ":" }[form];
   const [first, second] =
-    sign !== "-" && (c < a || (c === a && d < b))
+    (sign === "+" || sign === "·") && (c < a || (c === a && d < b))
       ? [`${c}/${d}`, `${a}/${b}`]
       : [`${a}/${b}`, `${c}/${d}`];
   return `${first}${sign}${second}`;

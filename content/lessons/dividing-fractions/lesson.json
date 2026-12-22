@@ -1,0 +1,40 @@
+{
+  "$schema": "../../../schemas/lesson.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "dividing-fractions",
+  "version": 1,
+  "status": "draft",
+  "skills": [
+    "numbers.dividing-fractions"
+  ],
+  "prerequisites": [
+    "numbers.unlike-fractions",
+    "numbers.multiplying-fractions"
+  ],
+  "relatedLessons": [
+    "multiplying-fractions",
+    "unlike-fractions",
+    "division"
+  ],
+  "practice": [
+    {
+      "definition": "numbers.dividing-fractions.fraction-quotient-small",
+      "version": 1
+    },
+    {
+      "definition": "numbers.dividing-fractions.fraction-quotient-medium",
+      "version": 1
+    },
+    {
+      "definition": "numbers.dividing-fractions.fraction-quotient-large",
+      "version": 1
+    }
+  ],
+  "visuals": [
+    "fraction-quotient"
+  ],
+  "translations": {
+    "nb": "nb.md",
+    "en": "en.md"
+  }
+}

@@ -1578,6 +1578,36 @@
       }
     },
     {
+      "name": "quotient-bars",
+      "role": [
+        "help",
+        "explanation"
+      ],
+      "forms": [
+        "fraction-quotient"
+      ],
+      "reads": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "supports": {
+        "first": {
+          "min": 2,
+          "max": 8
+        },
+        "second": {
+          "min": 2,
+          "max": 8
+        },
+        "cuts": {
+          "min": 1,
+          "max": 24
+        }
+      }
+    },
+    {
       "name": "percent-whole-bar",
       "role": [
         "help",
