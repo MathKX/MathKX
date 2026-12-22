@@ -22,6 +22,9 @@ async function check(page: Page, answer: number) {
 
 const noSidewaysScrolling = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
+// Wider letters than this machine's font may have, as on the Linux machine that runs CI: the working must still fit.
+const widerWorking = (page: Page) => page.addStyleTag({ content: ".mkx-cuboid__working { letter-spacing: 0.12em; }" });
+
 test("1. practice is judged by the service, and one step too far is named", async ({ page }) => {
   await page.goto("/practice/functions.number-sequences");
   await expect(page.getByTestId("prompt")).toHaveAttribute("data-form", "sequence");
@@ -86,6 +89,7 @@ for (const [family, seed, terms, solved] of [
       await expect(panel.getByTestId("help-step-text")).toContainText(`Steg ${i + 1} av 3`);
     }
     await expect(panel.getByTestId("sequence-solved")).toHaveText(solved);
+    await widerWorking(page);
     // Each number stays inside its box, and the names under the boxes stay apart and inside the figure.
     const figure = (await panel.getByTestId("sequence-figure").boundingBox())!;
     const boxes: { x: number; width: number }[] = [];
@@ -119,6 +123,7 @@ test("5. the lesson's sequences fit a phone without sideways scrolling", async (
   await expect(nexts).toHaveCount(2);
   for (const next of await nexts.all()) while (await next.isEnabled()) await next.click();
   await expect(page.getByTestId("sequence-solved")).toHaveText(["4 + 7 · 3 = 4 + 21 = 25", "70 − 8 · 4 = 70 − 32 = 38"]);
+  await widerWorking(page);
   expect(await noSidewaysScrolling(page)).toBeLessThanOrEqual(0);
   expect(
     await page.evaluate(() => [...document.querySelectorAll("h1, h2, h3")].filter((h) => h.scrollWidth > h.clientWidth).map((h) => h.textContent)),

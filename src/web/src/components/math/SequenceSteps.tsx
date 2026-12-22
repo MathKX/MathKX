@@ -3,6 +3,7 @@
 // between the terms, `change`, then the steps from the first term to the one asked for, `steps`, and on its last step
 // gives the term, `x`, with the working. The service supplies every number; this only draws them. The figure is described
 // in words, so its drawing never carries the meaning alone.
+import { Fragment } from "react";
 import { formatNumber, translate, type Lang } from "../../i18n";
 
 export interface NumberSequenceState {
@@ -125,9 +126,15 @@ export function NumberSequenceStep({ a, b, c, d, state, lang }: { a: number; b: 
           <li className="mkx-cuboid__working">{translate(lang, "a11y.sequenceStepsWorking", { n: position, k: steps })}</li>
           {change === undefined || size === undefined || moved === undefined || x === undefined ? null : (
             <li className="mkx-cuboid__working" data-testid="sequence-solved">
-              <span className="mkx-cuboid__total">
-                {translate(lang, change > 0 ? "a11y.sequenceWorkingRising" : "a11y.sequenceWorkingFalling", { a: terms[0], k: steps, s: size, m: moved, x })}
-              </span>
+              {/* On a narrow screen the working breaks before an equals sign, and nowhere else. */}
+              {translate(lang, change > 0 ? "a11y.sequenceWorkingRising" : "a11y.sequenceWorkingFalling", { a: terms[0], k: steps, s: size, m: moved, x })
+                .split(/ (?==)/)
+                .map((part, i) => (
+                  <Fragment key={i}>
+                    {i === 0 ? null : " "}
+                    <span className="mkx-cuboid__total">{part}</span>
+                  </Fragment>
+                ))}
             </li>
           )}
         </ul>
