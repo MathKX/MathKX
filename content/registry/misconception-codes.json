@@ -1280,6 +1280,26 @@
       "validator": "fraction-quotient-answer"
     },
     {
+      "code": "decsum.wholes",
+      "validator": "decimal-sum-answer"
+    },
+    {
+      "code": "decsum.lined",
+      "validator": "decimal-sum-answer"
+    },
+    {
+      "code": "decsum.carry",
+      "validator": "decimal-sum-answer"
+    },
+    {
+      "code": "decsum.point",
+      "validator": "decimal-sum-answer"
+    },
+    {
+      "code": "decsum.generic",
+      "validator": "decimal-sum-answer"
+    },
+    {
       "code": "whole.given",
       "validator": "percent-whole-answer"
     },

@@ -322,6 +322,13 @@ public sealed class CheckQuestionsTests
     }
 
     [Fact]
+    public void The_adding_decimals_check_resolves_to_the_reviewed_questions()
+    {
+        // specs/061: no question its lesson works through or leaves to try; three of the four carry.
+        Assert.Equal(["0.2 + 0.9", "0.6 + 0.45", "2.76 + 2.1", "1.93 + 1.5"], Instances(Catalog, Catalog.Checks["numbers.adding-decimals.check@1"]).Select(i => i.Prompt));
+    }
+
+    [Fact]
     public void The_dividing_fractions_check_resolves_to_the_reviewed_questions()
     {
         // specs/060: no question its lesson works through or leaves to try.

@@ -11,6 +11,7 @@ import { QuestionPrompt, formOf } from "../components/math/MathExpr";
 import { PageHeading } from "../components/PageHeading";
 import { formatDate, translate, translateCode } from "../i18n";
 import { onePartPercent } from "../components/math/PercentFigures";
+import { decimalText, isDecimalForm } from "../components/math/Decimals";
 import { Link, useRouter } from "../router";
 import { sameQuestion } from "../state/observations";
 import { derive } from "../state/outcomes";
@@ -109,7 +110,7 @@ export function ReplayPage({ deliveryId, api = practiceApi }: { deliveryId: stri
             const status = e.type === "submission" ? e.status : "invalid-response";
             const feedback =
               e.type === "submission"
-                ? translateCode(lang, "feedback", e.code, { a, b, c, d, v: e.value, sum: e.value, x: e.value, part: onePartPercent(a) }) // sum and x only in the correct codes; c only in ax + c = b and ax + c = dx + b, d only in the latter (PR 65 review); part only in percent.onePart (PR 98 review)
+                ? translateCode(lang, "feedback", e.code, { ...(isDecimalForm(formOf(delivery.instance)) ? { a: decimalText(a), b: decimalText(b) } : { a, b }), c, d, v: e.value, sum: e.value, x: e.value, part: onePartPercent(a) }) // sum and x only in the correct codes; c only in ax + c = b and ax + c = dx + b, d only in the latter (PR 65 review); part only in percent.onePart (PR 98 review)
                 : translateCode(lang, "feedback", e.code, { text: e.originalText });
             return (
               <li key={e.submissionId} data-testid="replay-submission" data-status={status}>

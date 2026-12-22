@@ -1,0 +1,38 @@
+{
+  "$schema": "../../../schemas/lesson.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "adding-decimals",
+  "version": 1,
+  "status": "draft",
+  "skills": [
+    "numbers.adding-decimals"
+  ],
+  "prerequisites": [
+    "numbers.place-value"
+  ],
+  "relatedLessons": [
+    "place-value",
+    "adding-fractions"
+  ],
+  "practice": [
+    {
+      "definition": "numbers.adding-decimals.decimal-sum-small",
+      "version": 1
+    },
+    {
+      "definition": "numbers.adding-decimals.decimal-sum-medium",
+      "version": 1
+    },
+    {
+      "definition": "numbers.adding-decimals.decimal-sum-large",
+      "version": 1
+    }
+  ],
+  "visuals": [
+    "decimal-sum"
+  ],
+  "translations": {
+    "nb": "nb.md",
+    "en": "en.md"
+  }
+}

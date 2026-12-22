@@ -283,3 +283,8 @@ curl -fsS "http://127.0.0.1:$port/api/visuals/fraction-product?a=3&b=4&c=2&d=3" 
 curl -fsS "http://127.0.0.1:$port/api/lessons/dividing-fractions" | grep -q '"id":"dividing-fractions"' || { echo "the dividing-fractions lesson did not resolve"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/instances/numbers.dividing-fractions.fraction-quotient-large/1/35/answer" | grep -q '"value":20,"denominator":9' || { echo "the fraction quotient practice did not answer 20/9"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/visuals/fraction-quotient?a=6&b=7&c=4&d=7" | grep -q '"lowest":"3/2"' || { echo "the fraction quotient working did not resolve"; exit 1; }
+
+# specs/061: and the lesson on adding decimals.
+curl -fsS "http://127.0.0.1:$port/api/lessons/adding-decimals" | grep -q '"id":"adding-decimals"' || { echo "the adding-decimals lesson did not resolve"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/instances/numbers.adding-decimals.decimal-sum-small/1/1/answer" | grep -q '"kind":"decimal"' || { echo "the decimal sum practice did not answer with a decimal"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/visuals/decimal-sum?a=80&b=60" | grep -q '"x":"1.4"' || { echo "the decimal sum working did not resolve"; exit 1; }

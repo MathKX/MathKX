@@ -50,6 +50,7 @@ public sealed record Instance(
         QuestionForms.FractionDifference => string.Create(CultureInfo.InvariantCulture, $"{A}/{C} − {B}/{C}"),
         QuestionForms.UnlikeFractionSum => string.Create(CultureInfo.InvariantCulture, $"{A}/{B} + {C}/{D}"),
         QuestionForms.FractionQuotient => string.Create(CultureInfo.InvariantCulture, $"{A}/{B} : {C}/{D}"),
+        QuestionForms.DecimalSum => $"{Explanations.DecimalText.OfHundredths(A)} + {Explanations.DecimalText.OfHundredths(B)}",
         QuestionForms.FractionProduct => string.Create(CultureInfo.InvariantCulture, $"{A}/{B} · {C}/{D}"),
         QuestionForms.UnlikeFractionDifference => string.Create(CultureInfo.InvariantCulture, $"{A}/{B} − {C}/{D}"),
         // "Of" is a word, which the app writes in the learner's language; here it is the multiplication it stands for.

@@ -1608,6 +1608,30 @@
       }
     },
     {
+      "name": "decimal-columns",
+      "role": [
+        "help",
+        "explanation"
+      ],
+      "forms": [
+        "decimal-sum"
+      ],
+      "reads": [
+        "a",
+        "b"
+      ],
+      "supports": {
+        "first": {
+          "min": 1,
+          "max": 998
+        },
+        "second": {
+          "min": 1,
+          "max": 998
+        }
+      }
+    },
+    {
       "name": "percent-whole-bar",
       "role": [
         "help",

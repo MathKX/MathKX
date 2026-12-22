@@ -39,6 +39,7 @@ import { FindPercentStep, type FindPercentState } from "./math/FindPercentBar";
 import { ProbabilityStep, type ProbabilityState } from "./math/ProbabilityBalls";
 import { ProductGridStep, type ProductGridState } from "./math/ProductGrid";
 import { QuotientBarsStep, type QuotientBarsState } from "./math/QuotientBars";
+import { DecimalColumnsStep, type DecimalColumnsState } from "./math/DecimalColumns";
 import { PercentWholeStep, type PercentWholeState } from "./math/PercentWholeBar";
 import { CutPercentStep, type CutPercentState } from "./math/CutPercentBar";
 import { RisePercentStep, type RisePercentState } from "./math/RisePercentBar";
@@ -144,6 +145,8 @@ export function StepPanel({ kind, instance, steps, currentIndex, lang, onNext }:
         <OrderStepsStep form={instance.form} a={instance.a} b={instance.b} c={instance.c ?? 0} state={visual as OrderStepsState} lang={lang} />
       ) : representation === "inverse-steps" ? (
         <InverseStepsStep a={instance.a} b={instance.b} c={instance.c ?? 0} state={visual as InverseStepsState} lang={lang} />
+      ) : representation === "decimal-columns" ? (
+        <DecimalColumnsStep a={instance.a} b={instance.b} state={visual as DecimalColumnsState} lang={lang} />
       ) : representation === "quotient-bars" ? (
         <QuotientBarsStep a={instance.a} b={instance.b} c={instance.c ?? 1} d={instance.d ?? 2} state={visual as QuotientBarsState} lang={lang} />
       ) : representation === "product-grid" ? (

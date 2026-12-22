@@ -1133,6 +1133,21 @@
       ]
     },
     {
+      "name": "decimal-sum-answer",
+      "version": 1,
+      "form": "decimal-sum",
+      "artifact": {
+        "type": "decimal"
+      },
+      "emits": [
+        "decsum.wholes",
+        "decsum.lined",
+        "decsum.carry",
+        "decsum.point",
+        "decsum.generic"
+      ]
+    },
+    {
       "name": "percent-whole-answer",
       "version": 1,
       "form": "percent-whole",

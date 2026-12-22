@@ -74,6 +74,7 @@ public static class FeedbackCodes
     public const string InvalidEmpty = "invalid.empty";
     public const string InvalidNotAnInteger = "invalid.notAnInteger";
     public const string InvalidNotAFraction = "invalid.notAFraction";
+    public const string InvalidNotADecimal = "invalid.notADecimal";
     public const string InvalidZeroDenominator = "invalid.zeroDenominator";
 
     /// <summary>The codes <c>integer-answer@1</c> emits for a wrong answer.</summary>
@@ -244,6 +245,9 @@ public static class FeedbackCodes
     /// <summary>specs/060: a fraction divided by a fraction.</summary>
     public static readonly IReadOnlyList<string> FractionQuotientMisconceptions = ["fquot.product", "fquot.flipped", "fquot.numerators", "fquot.kept", "fquot.generic"];
 
+    /// <summary>specs/061: a decimal added to a decimal.</summary>
+    public static readonly IReadOnlyList<string> DecimalSumMisconceptions = ["decsum.wholes", "decsum.lined", "decsum.carry", "decsum.point", "decsum.generic"];
+
     /// <summary>specs/046: the whole from a part and its percent.</summary>
     public static readonly IReadOnlyList<string> PercentWholeMisconceptions = ["whole.given", "whole.one", "whole.rest", "whole.percentOf", "whole.generic"];
 
@@ -299,12 +303,14 @@ public static class FeedbackCodes
 /// <summary>
 /// What the learner submitted. Reading is input guidance, not a mathematical judgement. A fraction has its numerator as
 /// <see cref="Value"/> and its denominator as <see cref="Denominator"/>, which is null when the learner wrote a whole
-/// number; a denominator of 0 is no number, so it leaves <see cref="Value"/> null (specs/016 FR-002).
+/// number; a denominator of 0 is no number, so it leaves <see cref="Value"/> null (specs/016 FR-002). A decimal is a
+/// <see cref="Number"/> instead, exact and with the decimals the learner wrote, so 1,20 stays 1.20 (specs/061 FR-003).
 /// </summary>
-public sealed partial record ResponseArtifact(string Kind, string OriginalText, int? Value, int? Denominator = null)
+public sealed partial record ResponseArtifact(string Kind, string OriginalText, int? Value, int? Denominator = null, decimal? Number = null)
 {
     public const string Integer = "integer";
     public const string Fraction = "fraction";
+    public const string Decimal = "decimal";
 
     /// <summary>A hyphen, a minus sign (U+2212), or an en dash may stand before the digits (specs/015 FR-005).</summary>
     [GeneratedRegex("^[-−–]?[0-9]+$")]
@@ -313,6 +319,10 @@ public sealed partial record ResponseArtifact(string Kind, string OriginalText, 
     /// <summary>A whole number, or two with a slash or a fraction slash (U+2044) between, perhaps with spaces around it.</summary>
     [GeneratedRegex(@"^(?<top>[-−–]?[0-9]+)(?:\s*[/⁄]\s*(?<bottom>[0-9]+))?$")]
     private static partial Regex FractionPattern();
+
+    /// <summary>A number with a point or a comma before its decimals, or a whole number (specs/061 FR-003).</summary>
+    [GeneratedRegex(@"^[-−–]?[0-9]{1,12}(?:[.,][0-9]{1,6})?$")]
+    private static partial Regex DecimalPattern();
 
     public static ResponseArtifact ReadInteger(string? text)
     {
@@ -363,6 +373,20 @@ public sealed partial record ResponseArtifact(string Kind, string OriginalText, 
         return TryNumber(match.Groups["bottom"].Value, out var bottom)
             ? new ResponseArtifact(Fraction, original, bottom == 0 ? null : top, bottom)
             : new ResponseArtifact(Fraction, original, null);
+    }
+
+    /// <summary>
+    /// A decimal, or a whole number, with at most twelve digits before the decimal mark and six after it. Either mark is
+    /// read, whatever the language (specs/061 FR-003).
+    /// </summary>
+    public static ResponseArtifact ReadDecimal(string? text)
+    {
+        var original = text ?? string.Empty;
+        var trimmed = original.Trim();
+        var number = DecimalPattern().IsMatch(trimmed)
+            ? decimal.Parse(trimmed.Replace('−', '-').Replace('–', '-').Replace(',', '.'), NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture)
+            : (decimal?)null;
+        return new ResponseArtifact(Decimal, original, null, Number: number);
     }
 
     private static bool TryNumber(string digits, out int value) =>

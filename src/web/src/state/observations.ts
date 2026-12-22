@@ -15,7 +15,7 @@ export type SupportKind =
 export type ChallengeRequest = "easier" | "harder" | "another" | "same";
 export type ChallengeOutcome = "requested" | "applied" | "cleared" | "unavailable";
 
-/** An answer as the service read it: a whole number, or a fraction as the learner wrote it, "6/8" (specs/016). */
+/** An answer as the service read it: a whole number, a fraction as the learner wrote it, "6/8" (specs/016), or a decimal with a point, "1.25" (specs/061). */
 export type AnswerValue = number | string;
 
 export type Event =
@@ -65,7 +65,10 @@ export const formOf = (instance: { form?: QuestionForm | undefined }): QuestionF
 const FRACTION_ANSWERS: ReadonlySet<QuestionForm> = new Set<QuestionForm>(["fraction-part", "fraction-point", "fraction-sum", "fraction-difference", "unlike-fraction-sum", "unlike-fraction-difference", "probability", "fraction-product", "fraction-quotient"]);
 
 /** What a form asks the learner to write; a/b = ?/c asks for the whole number above the line. */
-export const answerKindOf = (form: QuestionForm): AnswerKind => (FRACTION_ANSWERS.has(form) ? "fraction" : "integer");
+export const answerKindOf = (form: QuestionForm): AnswerKind => (FRACTION_ANSWERS.has(form) ? "fraction" : form === "decimal-sum" ? "decimal" : "integer");
+
+/** Several answers in a row; a decimal comma inside them would be lost among commas between them (specs/061 FR-008). */
+export const listAnswers = (form: QuestionForm, answers: string[]) => answers.join(answerKindOf(form) === "decimal" ? "; " : ", ");
 
 /** The value a judged answer is recorded with. */
 export const answerValueOf = (result: ValidationResponse): AnswerValue => (typeof result.values.v === "string" ? result.values.v : Number(result.values.v));

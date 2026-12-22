@@ -2972,6 +2972,47 @@ test("rejects questions on the probability of a draw whose bag the help cannot d
   }
 });
 
+async function addDecimalSum(f, file, mutate = (d) => d) {
+  const skill = "numbers.adding-decimals";
+  await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Legge sammen desimaltall.", en: "Adding decimals." } }] });
+  await f.definition(file, mutate(await json(`content/exercises/numbers/${file}.json`)));
+}
+
+test("accepts each family of a decimal plus a decimal, generated and fixed", async (t) => {
+  const cases = [
+    ["decimal-sum-small", (d) => d],
+    ["decimal-sum-medium", (d) => d],
+    ["decimal-sum-large", (d) => d],
+    ["decimal-sum-small", fixedAs({ a: 30, b: 25 }, "0.55")],
+    ["decimal-sum-small", fixedAs({ a: 70, b: 30 }, "1")],
+  ];
+  for (const [file, mutate] of cases) {
+    const f = await fixture(t);
+    await addDecimalSum(f, file, mutate);
+    expectPass(f.run());
+  }
+});
+
+test("rejects a decimal plus a decimal the help cannot write in its columns", async (t) => {
+  const cases = [
+    ["decimal-sum-small", fixedAs({ a: 100, b: 25 }, "1.25"), /neither a whole number, with a sum of at most 999, but they are 100 and 25/],
+    ["decimal-sum-small", fixedAs({ a: 550, b: 450 }, "10"), /but they are 550 and 450/],
+    ["decimal-sum-small", fixedAs({ a: 0, b: 25 }, "0.25"), /but they are 0 and 25/],
+    ["decimal-sum-small", fixedAs({ a: 30 }, "0.55"), /adding decimals .*b/],
+    ["decimal-sum-small", fixedAs({ a: 30, b: 25 }, 55), /expected a decimal for validator/],
+    ["decimal-sum-small", fixedAs({ a: 30, b: 25 }, "0,55"), /expected a decimal for validator/],
+    ["decimal-sum-small", fixedAs({ a: 30, b: 25 }, "0.5500000"), /expected a decimal for validator/],
+    ["decimal-sum-small", withParameters({ first: { min: 100, max: 100 } }), /no .* give two decimals in hundredths/],
+    ["decimal-sum-small", withParameters({ firstPlaces: { min: 2, max: 2 }, first: { min: 10, max: 10 } }), /no .* give two decimals in hundredths/],
+    ["decimal-sum-large", withParameters({ first: { min: 101, max: 599 } }), /more than the 4500 questions on adding decimals/],
+  ];
+  for (const [file, mutate, pattern] of cases) {
+    const f = await fixture(t);
+    await addDecimalSum(f, file, mutate);
+    expectFailure(f.run(), pattern);
+  }
+});
+
 async function addFractionQuotient(f, file, mutate = (d) => d) {
   const skill = "numbers.dividing-fractions";
   await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Dele brøker.", en: "Dividing fractions." } }] });

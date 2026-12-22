@@ -290,6 +290,13 @@ public static class StepModels
         "explain.fractionQuotient.same",
         "explain.fractionQuotient.solved",
         "explain.fractionQuotient.solvedLowest",
+        "explain.decimalColumns.line",
+        "explain.decimalColumns.fill",
+        "explain.decimalColumns.same",
+        "explain.decimalColumns.solved",
+        "explain.decimalColumns.solvedCarry",
+        "explain.decimalColumns.solvedShort",
+        "explain.decimalColumns.solvedCarryShort",
         "explain.percentWhole.start",
         "explain.percentWhole.parts",
         "explain.percentWhole.partsOne",
@@ -438,6 +445,7 @@ public static class StepModels
             ("median-line", _) when form == QuestionForms.Median && c is int sc && d is int sd && Median.Supports(a, b, sc, sd) => MedianLine(a, b, sc, sd),
             ("find-percent-bar", _) when form == QuestionForms.FindPercent && FindPercent.Supports(a, b) => FindPercentBar(a, b),
             ("quotient-bars", _) when form == QuestionForms.FractionQuotient && c is int top && d is int bottom && FractionQuotient.Supports(a, b, top, bottom) => QuotientBars(a, b, top, bottom),
+            ("decimal-columns", _) when form == QuestionForms.DecimalSum && DecimalSum.Supports(a, b) => DecimalColumns(a, b),
             ("product-grid", _) when form == QuestionForms.FractionProduct && c is int top && d is int bottom && FractionProduct.Supports(a, b, top, bottom) => ProductGrid(a, b, top, bottom),
             ("probability-balls", _) when form == QuestionForms.Probability && Probability.Supports(a, b) => ProbabilityBalls(a, b),
             ("percent-whole-bar", _) when form == QuestionForms.PercentWhole && PercentWhole.Supports(a, b) => PercentWholeBar(a, b),
@@ -1475,6 +1483,41 @@ public static class StepModels
             new(false, V(("firstParts", b), ("first", a), ("secondParts", d), ("second", c), ("firstCut", 1), ("secondCut", 1)), new StepText("explain.fractionQuotient.show", V(asked))),
             new(false, V(cut), new StepText(b == d ? "explain.fractionQuotient.same" : "explain.fractionQuotient.cut", V(counted))),
             new(true, solved, new StepText(shared > 1 ? "explain.fractionQuotient.solvedLowest" : "explain.fractionQuotient.solved", values)),
+        ];
+    }
+
+    /// <summary>
+    /// <c>a + b</c> for two decimals in hundredths (specs/061 FR-004): the digits of both in columns for ones, tenths, and,
+    /// when either has them, hundredths, the point under the point; then a 0 in the column where one number has no digit, or
+    /// that both have as many decimals; then, on the last step only, the <c>sum</c> of every column, with what is
+    /// <c>carried</c> into it, and the answer <c>x</c>, also without needless zeros, <c>shorter</c>, when that differs. An
+    /// empty place is null.
+    /// </summary>
+    private static List<Raw> DecimalColumns(int a, int b)
+    {
+        var places = Math.Max(DecimalSum.Places(a), DecimalSum.Places(b));
+        int?[] Written(int n, int decimals) => DecimalSum.Digits(n).Take(places + 1).Select((digit, i) => i <= decimals ? digit : (int?)null).ToArray();
+        var carried = DecimalSum.Carried(a, b).Take(places + 1).ToArray();
+        var alike = DecimalSum.Places(a) == DecimalSum.Places(b);
+        var (x, shorter) = (DecimalText.OfHundredths(a + b, places), DecimalText.OfHundredths(a + b));
+        (string, object)[] asked = [("a", DecimalText.OfHundredths(a)), ("b", DecimalText.OfHundredths(b))];
+        (string, object)[] full = [("first", Written(a, places)), ("second", Written(b, places))];
+        var shown = V([.. full, ("carried", carried), ("sum", Written(a + b, places)), ("x", x)]);
+        var values = V([.. asked, ("x", x)]);
+        if (x != shorter)
+        {
+            shown["shorter"] = values["y"] = shorter;
+        }
+
+        var lone = Math.Min(DecimalSum.Places(a), DecimalSum.Places(b)) == DecimalSum.Places(a) ? a : b;
+        var closing = $"explain.decimalColumns.solved{(carried.Any(c => c > 0) ? "Carry" : string.Empty)}{(x != shorter ? "Short" : string.Empty)}";
+        return
+        [
+            new(false, V(("first", Written(a, DecimalSum.Places(a))), ("second", Written(b, DecimalSum.Places(b)))), new StepText("explain.decimalColumns.line", V(asked))),
+            new(false, V(full), alike
+                ? new StepText("explain.decimalColumns.same", V(asked))
+                : new StepText("explain.decimalColumns.fill", V([.. asked, ("e", DecimalText.OfHundredths(lone)), ("f", DecimalText.OfHundredths(lone, places))]))),
+            new(true, shown, new StepText(closing, values)),
         ];
     }
 
