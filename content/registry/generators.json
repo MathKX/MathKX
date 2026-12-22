@@ -1329,6 +1329,39 @@
       ]
     },
     {
+      "name": "intercept",
+      "version": 1,
+      "relation": "intercept",
+      "parameters": {
+        "x": {
+          "quantity": "x",
+          "min": 1,
+          "max": 10
+        },
+        "run": {
+          "quantity": "run",
+          "min": 2,
+          "max": 5
+        },
+        "slope": {
+          "quantity": "slope",
+          "min": -5,
+          "max": 5
+        },
+        "intercept": {
+          "quantity": "intercept",
+          "min": 1,
+          "max": 10
+        }
+      },
+      "produces": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ]
+    },
+    {
       "name": "range",
       "version": 1,
       "relation": "range",

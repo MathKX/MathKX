@@ -301,6 +301,13 @@ public sealed class CheckQuestionsTests
     }
 
     [Fact]
+    public void The_intercept_check_resolves_to_the_reviewed_questions()
+    {
+        // specs/055: no question its lesson works through or leaves to try.
+        Assert.Equal(["intercept(1, 7, 4, 10)", "intercept(1, 9, 4, 6)", "intercept(2, 6, 5, 0)", "intercept(1, 5, 3, 1)"], Instances(Catalog, Catalog.Checks["functions.intercept.check@1"]).Select(i => i.Prompt));
+    }
+
+    [Fact]
     public void The_range_check_resolves_to_the_reviewed_questions()
     {
         // specs/054: no question its lesson works through or leaves to try.

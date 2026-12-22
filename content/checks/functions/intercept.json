@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../schemas/self-check.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "functions.intercept.check",
+  "version": 1,
+  "skill": "functions.intercept",
+  "title": {
+    "nb": "Konstantledd",
+    "en": "The y-intercept"
+  },
+  "scope": {
+    "nb": "Finn hvor en linje gjennom to punkter krysser y-aksen.",
+    "en": "Find where a line through two points crosses the y axis."
+  },
+  "questions": [
+    {
+      "definition": "functions.intercept.intercept-small",
+      "version": 1,
+      "seed": "4"
+    },
+    {
+      "definition": "functions.intercept.intercept-medium",
+      "version": 1,
+      "seed": "2"
+    },
+    {
+      "definition": "functions.intercept.intercept-large",
+      "version": 1,
+      "seed": "2"
+    },
+    {
+      "definition": "functions.intercept.intercept-large",
+      "version": 1,
+      "seed": "12"
+    }
+  ]
+}

@@ -339,6 +339,20 @@ public sealed class SignedGenerator : IGenerator
         select new Operands(x, y, x + run, y + slope * run));
 
     /// <summary>
+    /// The intercept of a line through two points (specs/055): <c>intercept@1</c>, with the parameters <c>x</c>, the first
+    /// point's x, <c>run</c>, how far the second point lies to the right, <c>slope</c>, and <c>intercept</c>, where the
+    /// line crosses the y axis, enumerated in that order. The points are (<c>x</c>, <c>intercept + slope · x</c>) and
+    /// (<c>x + run</c>, <c>intercept + slope · (x + run)</c>); only the points it supports are kept.
+    /// </summary>
+    public static SignedGenerator Intercept() => new(QuestionForms.Intercept, [("x", Explanations.Intercept.MaxCoordinate), ("run", Explanations.Intercept.MaxRun), ("slope", Explanations.Intercept.MaxSlope), ("intercept", Explanations.Intercept.MaxCoordinate)], given =>
+        from x in Range(given.Parameters["x"])
+        from run in Range(given.Parameters["run"])
+        from slope in Range(given.Parameters["slope"])
+        from intercept in Range(given.Parameters["intercept"])
+        where Explanations.Intercept.Supports(x, intercept + (slope * x), x + run, intercept + (slope * (x + run)))
+        select new Operands(x, intercept + (slope * x), x + run, intercept + (slope * (x + run))));
+
+    /// <summary>
     /// The range (specs/054): <c>range@1</c>, with the parameters <c>step</c>, which the numbers are multiples of, and
     /// <c>first</c>, <c>second</c>, <c>third</c>, and <c>fourth</c>, the numbers in the order the question gives them,
     /// enumerated in that order. A question that more than one step gives is kept where it first comes; ranges that give
