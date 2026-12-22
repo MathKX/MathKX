@@ -1490,6 +1490,37 @@
       "form": "range"
     },
     {
+      "type": "sequence",
+      "attributes": {
+        "a": {
+          "type": "integer",
+          "min": 1,
+          "max": 200,
+          "required": true
+        },
+        "b": {
+          "type": "integer",
+          "min": 1,
+          "max": 220,
+          "required": true
+        },
+        "c": {
+          "type": "integer",
+          "min": 1,
+          "max": 220,
+          "required": true
+        },
+        "d": {
+          "type": "integer",
+          "min": 5,
+          "max": 20,
+          "required": true
+        }
+      },
+      "representation": "sequence-steps",
+      "form": "sequence"
+    },
+    {
       "type": "median",
       "attributes": {
         "a": {

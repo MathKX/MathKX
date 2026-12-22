@@ -261,6 +261,8 @@ export function LessonPage({ id, api = practiceApi }: { id: string; api?: Practi
         case "intercept":
         // specs/054: the four numbers on a number line.
         case "range":
+        // specs/058: three terms and the number of the one asked for.
+        case "sequence":
         // specs/056: the four numbers on a number line.
         case "median":
           return [n("a"), n("b"), n("c"), n("d")].some(Number.isNaN) ? <Placeholder key={key} lang={lang} /> : <StepVisual key={key} type={attributes.type} a={n("a")} b={n("b")} c={n("c")} d={n("d")} lang={lang} api={api} />;

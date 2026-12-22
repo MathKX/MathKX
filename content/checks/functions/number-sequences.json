@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../schemas/self-check.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "functions.number-sequences.check",
+  "version": 1,
+  "skill": "functions.number-sequences",
+  "title": {
+    "nb": "Tallfølger",
+    "en": "Number sequences"
+  },
+  "scope": {
+    "nb": "Finn et tall langt ute i en følge som endrer seg like mye hver gang.",
+    "en": "Find a term far along a sequence that changes by the same amount each time."
+  },
+  "questions": [
+    {
+      "definition": "functions.number-sequences.sequence-small",
+      "version": 1,
+      "seed": "4"
+    },
+    {
+      "definition": "functions.number-sequences.sequence-medium",
+      "version": 1,
+      "seed": "8"
+    },
+    {
+      "definition": "functions.number-sequences.sequence-large",
+      "version": 1,
+      "seed": "6"
+    },
+    {
+      "definition": "functions.number-sequences.sequence-large",
+      "version": 1,
+      "seed": "10"
+    }
+  ]
+}

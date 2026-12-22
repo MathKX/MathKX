@@ -268,3 +268,8 @@ curl -fsS "http://127.0.0.1:$port/api/visuals/median?a=9&b=2&c=5&d=10" | grep -q
 curl -fsS "http://127.0.0.1:$port/api/lessons/probability" | grep -q '"id":"probability"' || { echo "the probability lesson did not resolve"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/instances/statistics.probability.probability-large/1/4/answer" | grep -q '"value":5,"denominator":20' || { echo "the probability practice did not answer 5/20"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/visuals/probability?a=6&b=4" | grep -q '"lowest":"3/5"' || { echo "the probability working did not resolve"; exit 1; }
+
+# specs/058: and the lesson on number sequences.
+curl -fsS "http://127.0.0.1:$port/api/lessons/number-sequences" | grep -q '"id":"number-sequences"' || { echo "the number-sequences lesson did not resolve"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/instances/functions.number-sequences.sequence-large/1/6/answer" | grep -q '"value":65' || { echo "the sequence practice did not answer 65"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/visuals/sequence?a=4&b=7&c=10&d=8" | grep -q '"x":25' || { echo "the sequence working did not resolve"; exit 1; }

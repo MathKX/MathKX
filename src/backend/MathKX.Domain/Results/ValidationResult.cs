@@ -226,6 +226,9 @@ public static class FeedbackCodes
     /// <summary>specs/054: the range of four numbers.</summary>
     public static readonly IReadOnlyList<string> DataRangeMisconceptions = ["range.largest", "range.sign", "range.sum", "range.ends", "range.generic"];
 
+    /// <summary>specs/058: a term of a sequence.</summary>
+    public static readonly IReadOnlyList<string> NumberSequenceMisconceptions = ["sequence.extra", "sequence.start", "sequence.times", "sequence.next", "sequence.generic"];
+
     /// <summary>specs/056: the median of four numbers.</summary>
     public static readonly IReadOnlyList<string> MedianMisconceptions = ["median.middle", "median.sum", "median.unsorted", "median.mean", "median.generic"];
 

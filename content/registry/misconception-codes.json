@@ -1156,6 +1156,26 @@
       "validator": "range-answer"
     },
     {
+      "code": "sequence.extra",
+      "validator": "sequence-answer"
+    },
+    {
+      "code": "sequence.start",
+      "validator": "sequence-answer"
+    },
+    {
+      "code": "sequence.times",
+      "validator": "sequence-answer"
+    },
+    {
+      "code": "sequence.next",
+      "validator": "sequence-answer"
+    },
+    {
+      "code": "sequence.generic",
+      "validator": "sequence-answer"
+    },
+    {
       "code": "median.middle",
       "validator": "median-answer"
     },

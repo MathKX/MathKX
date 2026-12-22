@@ -1,0 +1,45 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "functions.number-sequences.sequence-large",
+  "version": 1,
+  "skill": "functions.number-sequences",
+  "source": "generated",
+  "validator": {
+    "name": "sequence-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "sequence",
+    "version": 1,
+    "parameters": {
+      "first": {
+        "min": 60,
+        "max": 100
+      },
+      "change": {
+        "min": -6,
+        "max": -2
+      },
+      "position": {
+        "min": 5,
+        "max": 10
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "sequence-steps"
+    ],
+    "explanation": [
+      "sequence-steps"
+    ]
+  },
+  "misconceptionCodes": [
+    "sequence.extra",
+    "sequence.start",
+    "sequence.times",
+    "sequence.next",
+    "sequence.generic"
+  ]
+}

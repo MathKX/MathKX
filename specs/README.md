@@ -65,6 +65,7 @@ Specifications follow the backlog order recorded in the decision log (feature ve
 | [055-intercept](055-intercept/spec.md) | Owner, 2026-12-22 | The y-intercept: where a line through two points on a grid crosses the y axis, walked back from the first point with the slope. Draft before the educator review (DL-044). |
 | [056-median](056-median/spec.md) | Owner, 2026-12-22 | Median: midway between the two in the middle of four whole numbers, on a number line with the two marked; negative numbers in the last family. Draft before the educator review (DL-044). |
 | [057-probability](057-probability/spec.md) | Owner, 2026-12-22 | Probability: a red ball from a bag of red and blue ones, as a fraction, with every ball drawn and counted. The first topic in probability. Draft before the educator review (DL-044). |
+| [058-number-sequences](058-number-sequences/spec.md) | Owner, 2026-12-22 | Number sequences: a term far along a sequence that changes by the same amount each time, by the steps from the first term. The first topic in sequences. Draft before the educator review (DL-044). |
 
 ## Working on a checked-in specification
 

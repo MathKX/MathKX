@@ -1631,6 +1631,50 @@ RELATIONS["range"] = {
 };
 
 /**
+ * specs/058: a term of a sequence. The terms a, b, and c change by the same amount each time, and the question asks for term
+ * number d; the answer is above 3, is none of the numbers shown before the last step, and is never the change times a number
+ * of steps, so leaving out the first term is never right by chance.
+ */
+const SEQUENCE = { first: 200, change: [2, 10], position: [5, 20], given: 3, pool: 4500 };
+const sequenceSupports = (a, b, c, d) => {
+  if (![a, b, c, d].every(Number.isInteger) || a < 1 || a > SEQUENCE.first || b < 1 || c < 1 || c - b !== b - a) return false;
+  const size = Math.abs(b - a);
+  if (size < SEQUENCE.change[0] || size > SEQUENCE.change[1] || d < SEQUENCE.position[0] || d > SEQUENCE.position[1]) return false;
+  const x = a + (d - 1) * (b - a);
+  return x > SEQUENCE.given && ![d, d - 1, size, size * (d - 1), size * d].includes(x);
+};
+/** How many questions the bounds give, counted to one past the most a family may cover (PR 141 review). */
+const sequencePool = ({ first = [1, SEQUENCE.first], change = [-SEQUENCE.change[1], SEQUENCE.change[1]], position = SEQUENCE.position }) => {
+  let size = 0;
+  for (let a = Math.max(first[0], 1); a <= Math.min(first[1], SEQUENCE.first); a++)
+    for (let s = Math.max(change[0], -SEQUENCE.change[1]); s <= Math.min(change[1], SEQUENCE.change[1]); s++)
+      for (let d = Math.max(position[0], SEQUENCE.position[0]); d <= Math.min(position[1], SEQUENCE.position[1]); d++)
+        if (sequenceSupports(a, a + s, a + 2 * s, d) && ++size > SEQUENCE.pool) return size;
+  return size;
+};
+RELATIONS["sequence"] = {
+  derive({ a, b, d }) {
+    return { first: [a, a], change: [b - a, b - a], position: [d, d] };
+  },
+  feasible(box) {
+    const size = sequencePool(box);
+    return size > 0 && size <= SEQUENCE.pool;
+  },
+  infeasible(box) {
+    const names = ["first", "change", "position"];
+    if (sequencePool(box) > SEQUENCE.pool) return `${signedBounds(box, names)} give more than the ${SEQUENCE.pool} questions on a sequence the service's seeds cover; narrow first, change, or position`;
+    return `no ${signedBounds(box, names)} give a sequence that changes by 2 to 10 each time and a term from number 5 to 20 that is above 3 and unlike the numbers the working shows first`;
+  },
+  // A visual and a fixed question both give three terms and the number of the term asked for.
+  unsolvable({ a, b, c, d }) {
+    const missing = integers("a question on a sequence", { a, b, c, d });
+    if (missing) return missing;
+    if (sequenceSupports(a, b, c, d)) return undefined;
+    return `a question on a sequence needs three terms a, b, and c that change by the same 2 to 10 each time, and d, the number of the term asked for, from 5 to 20, whose value is above 3 and unlike d, d - 1, the change, and the change times d - 1 or d, but they are ${a}, ${b}, ${c}, and ${d}`;
+  },
+};
+
+/**
  * specs/056: the median of four different whole numbers a, b, c, and d, each from -20 to 100, midway between the two in
  * the middle when they stand in order. Those two add to an even number, so the median is whole, and it lies between
  * them, so it is none of the four and the help's number line never names it before its last step. It is not 0, which
@@ -1892,6 +1936,7 @@ export const FORM_LIMITS = {
   slope: { x: [0, SLOPE.coordinate], y: [0, SLOPE.coordinate], run: SLOPE.run, slope: [-SLOPE.slope, SLOPE.slope] },
   intercept: { x: [1, INTERCEPT.coordinate], run: INTERCEPT.run, slope: [-INTERCEPT.slope, INTERCEPT.slope], intercept: [1, INTERCEPT.coordinate] },
   range: { step: [1, RANGE.step], first: [RANGE.min, RANGE.max], second: [RANGE.min, RANGE.max], third: [RANGE.min, RANGE.max], fourth: [RANGE.min, RANGE.max] },
+  sequence: { first: [1, SEQUENCE.first], change: [-SEQUENCE.change[1], SEQUENCE.change[1]], position: SEQUENCE.position },
   median: { step: [1, MEDIAN.step], first: [MEDIAN.min, MEDIAN.max], second: [MEDIAN.min, MEDIAN.max], third: [MEDIAN.min, MEDIAN.max], fourth: [MEDIAN.min, MEDIAN.max] },
   "find-percent": { whole: [3, FIND_PERCENT.whole], part: [2, FIND_PERCENT.whole - 1] },
   "probability": { total: [2 * PROBABILITY.least, PROBABILITY.total], red: [PROBABILITY.least, PROBABILITY.total - PROBABILITY.least] },
@@ -1973,6 +2018,7 @@ export const FORM_RELATIONS = {
   slope: "slope",
   intercept: "intercept",
   range: "range",
+  sequence: "sequence",
   median: "median",
   "find-percent": "find-percent",
   "probability": "probability",

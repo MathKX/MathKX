@@ -2828,6 +2828,43 @@ test("rejects questions on the range that are not such questions", async (t) => 
   }
 });
 
+async function addNumberSequence(f, file, mutate = (d) => d) {
+  const skill = "functions.number-sequences";
+  await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Tallfølger.", en: "Sequences." } }] });
+  await f.definition(file, mutate(await json(`content/exercises/functions/${file}.json`)));
+}
+
+test("accepts each family of a term of a sequence, generated and fixed", async (t) => {
+  const cases = [
+    ["sequence-small", (d) => d],
+    ["sequence-medium", (d) => d],
+    ["sequence-large", (d) => d],
+    ["sequence-small", fixedAs({ a: 4, b: 7, c: 10, d: 8 }, 25)],
+    ["sequence-large", fixedAs({ a: 70, b: 66, c: 62, d: 9 }, 38)],
+  ];
+  for (const [file, mutate] of cases) {
+    const f = await fixture(t);
+    await addNumberSequence(f, file, mutate);
+    expectPass(f.run());
+  }
+});
+
+test("rejects questions on a sequence that are not such questions", async (t) => {
+  const cases = [
+    ["sequence-small", fixedAs({ a: 4, b: 7, c: 11, d: 8 }, 25), /a question on a sequence needs .* but they are 4, 7, 11, and 8/], // changes by 3 and then 4
+    ["sequence-small", fixedAs({ a: 4, b: 7, c: 10, d: 4 }, 13), /but they are 4, 7, 10, and 4/], // the next term
+    ["sequence-small", fixedAs({ a: 3, b: 6, c: 9, d: 8 }, 24), /but they are 3, 6, 9, and 8/], // right without the first term
+    ["sequence-large", fixedAs({ a: 45, b: 41, c: 37, d: 10 }, 9), /but they are 45, 41, 37, and 10/], // the answer is the number of steps
+    ["sequence-large", withParameters({ first: { min: 20, max: 20 }, change: { min: -6, max: -5 }, position: { min: 8, max: 9 } }), /no .* give a sequence that changes by 2 to 10 each time/],
+    ["sequence-small", withParameters({ first: { min: 1, max: 200 }, change: { min: -10, max: 10 }, position: { min: 5, max: 20 } }), /give more than the 4500 questions on a sequence/],
+  ];
+  for (const [file, mutate, pattern] of cases) {
+    const f = await fixture(t);
+    await addNumberSequence(f, file, mutate);
+    expectFailure(f.run(), pattern);
+  }
+});
+
 async function addMedian(f, file, mutate = (d) => d) {
   const skill = "statistics.median";
   await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Større tall.", en: "Larger numbers." } }] });

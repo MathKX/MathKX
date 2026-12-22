@@ -322,6 +322,13 @@ public sealed class CheckQuestionsTests
     }
 
     [Fact]
+    public void The_sequence_check_resolves_to_the_reviewed_questions()
+    {
+        // specs/058: no question its lesson works through or leaves to try.
+        Assert.Equal(["sequence(5, 8, 11, 7)", "sequence(7, 15, 23, 14)", "sequence(97, 93, 89, 9)", "sequence(89, 84, 79, 8)"], Instances(Catalog, Catalog.Checks["functions.number-sequences.check@1"]).Select(i => i.Prompt));
+    }
+
+    [Fact]
     public void The_median_check_resolves_to_the_reviewed_questions()
     {
         // specs/056: no question its lesson works through or leaves to try.

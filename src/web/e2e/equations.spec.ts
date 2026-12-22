@@ -97,7 +97,11 @@ test.describe("the balance explorer (specs/008)", () => {
     await page.getByTestId("toggle-help").click();
     const panel = page.getByTestId("help-panel");
     await expect(panel.getByTestId("balance-scale")).toBeVisible();
-    for (let i = 0; i < 3; i++) await panel.getByTestId("help-next").click();
+    for (let i = 0; i < 3; i++) {
+      await panel.getByTestId("help-next").click();
+      // A click while a step loads asks for the same step again: wait for each.
+      await expect(panel.getByTestId("help-step-text")).toContainText(new RegExp(`(Steg|Step) ${i + 1} `));
+    }
     await expect(panel.getByTestId("help-revealed")).toBeVisible();
     await expect(panel.getByTestId("help-step-text")).toContainText(`so x = ${b - a}. Check: ${b - a} + ${a} = ${b}.`);
     await expect(panel.getByTestId("balance-pan-right")).toHaveAttribute("data-remaining", String(b - a));
@@ -157,7 +161,11 @@ test.describe("the balance explorer (specs/008)", () => {
 
     await page.getByTestId("toggle-help").click();
     const panel = page.getByTestId("help-panel");
-    for (let i = 0; i < 3; i++) await panel.getByTestId("help-next").click();
+    for (let i = 0; i < 3; i++) {
+      await panel.getByTestId("help-next").click();
+      // A click while a step loads asks for the same step again: wait for each.
+      await expect(panel.getByTestId("help-step-text")).toContainText(new RegExp(`(Steg|Step) ${i + 1} `));
+    }
     await expect(panel.getByTestId("help-revealed")).toBeVisible();
     await expect(panel.getByTestId("help-step-text")).toContainText(`so x = ${b / a}. Check: ${a} × ${b / a} = ${b}.`);
 

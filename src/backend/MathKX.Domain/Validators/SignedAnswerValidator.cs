@@ -172,6 +172,10 @@ public sealed class SignedAnswerValidator : IAnswerValidator
     public static SignedAnswerValidator DataRange() => new(QuestionForms.DataRange, "range", q => q is { C: int c, D: int d } && Explanations.DataRange.Supports(q.A, q.B, c, d) ? Explanations.DataRange.Answer(q.A, q.B, c, d) : null, (q, v, _) =>
         Explanations.DataRange.Slip(q.A, q.B, q.C ?? 0, q.D ?? 0, v));
 
+    /// <summary>A term of a sequence (specs/058): <c>sequence-answer@1</c>, with the codes <c>sequence.extra</c>, <c>sequence.start</c>, <c>sequence.times</c>, <c>sequence.next</c>, and <c>sequence.generic</c>. The term has no unit.</summary>
+    public static SignedAnswerValidator NumberSequence() => new(QuestionForms.NumberSequence, "sequence", q => q is { C: int c, D: int d } && Explanations.NumberSequence.Supports(q.A, q.B, c, d) ? Explanations.NumberSequence.Answer(q.A, q.B, d) : null, (q, v, _) =>
+        Explanations.NumberSequence.Slip(q.A, q.B, q.C ?? 0, q.D ?? 0, v));
+
     /// <summary>The median of four numbers (specs/056): <c>median-answer@1</c>, with the codes <c>median.middle</c>, <c>median.sum</c>, <c>median.unsorted</c>, <c>median.mean</c>, and <c>median.generic</c>. The median has no unit.</summary>
     public static SignedAnswerValidator Median() => new(QuestionForms.Median, "median", q => q is { C: int c, D: int d } && Explanations.Median.Supports(q.A, q.B, c, d) ? Explanations.Median.Answer(q.A, q.B, c, d) : null, (q, v, _) =>
         Explanations.Median.Slip(q.A, q.B, q.C ?? 0, q.D ?? 0, v));

@@ -1400,6 +1400,34 @@
       ]
     },
     {
+      "name": "sequence",
+      "version": 1,
+      "relation": "sequence",
+      "parameters": {
+        "first": {
+          "quantity": "first",
+          "min": 1,
+          "max": 200
+        },
+        "change": {
+          "quantity": "change",
+          "min": -10,
+          "max": 10
+        },
+        "position": {
+          "quantity": "position",
+          "min": 5,
+          "max": 20
+        }
+      },
+      "produces": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ]
+    },
+    {
       "name": "median",
       "version": 1,
       "relation": "median",

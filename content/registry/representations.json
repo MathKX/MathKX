@@ -1428,6 +1428,36 @@
       }
     },
     {
+      "name": "sequence-steps",
+      "role": [
+        "help",
+        "explanation"
+      ],
+      "forms": [
+        "sequence"
+      ],
+      "reads": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "supports": {
+        "first": {
+          "min": 1,
+          "max": 200
+        },
+        "change": {
+          "min": -10,
+          "max": 10
+        },
+        "position": {
+          "min": 5,
+          "max": 20
+        }
+      }
+    },
+    {
       "name": "median-line",
       "role": [
         "help",

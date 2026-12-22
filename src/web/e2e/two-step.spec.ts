@@ -72,7 +72,11 @@ test.describe("two-step equations (specs/011)", () => {
     await page.getByTestId("toggle-help").click();
     const panel = page.getByTestId("help-panel");
     await expect(panel.getByTestId("balance-scale")).toBeVisible();
-    for (let i = 0; i < 4; i++) await panel.getByTestId("help-next").click();
+    for (let i = 0; i < 4; i++) {
+      await panel.getByTestId("help-next").click();
+      // A click while a step loads asks for the same step again: wait for each.
+      await expect(panel.getByTestId("help-step-text")).toContainText(new RegExp(`(Steg|Step) ${i + 1} `));
+    }
     await expect(panel.getByTestId("help-revealed")).toBeVisible();
     await expect(panel.getByTestId("help-step-text")).toContainText(`so x = ${x}. Check: ${a} × ${x} + ${c} = ${b}.`);
 

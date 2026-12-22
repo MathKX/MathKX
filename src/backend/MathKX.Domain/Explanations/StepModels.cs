@@ -264,6 +264,11 @@ public static class StepModels
         "explain.range.start",
         "explain.range.ends",
         "explain.range.solved",
+        "explain.sequence.changeRising",
+        "explain.sequence.changeFalling",
+        "explain.sequence.steps",
+        "explain.sequence.solvedRising",
+        "explain.sequence.solvedFalling",
         "explain.median.start",
         "explain.median.middle",
         "explain.median.solved",
@@ -362,7 +367,7 @@ public static class StepModels
     {
         // Only some representations read c alone, and only the both-sides balance reads d; another representation would
         // explain another equation (PR 65 review, specs/012).
-        if ((c is not null && d is null && !ReadThird.Contains(representation)) || (d is not null && representation is not ("balance-both-sides" or "grid-l-shape" or "common-parts" or "slope-grid" or "intercept-grid" or "range-line" or "median-line")))
+        if ((c is not null && d is null && !ReadThird.Contains(representation)) || (d is not null && representation is not ("balance-both-sides" or "grid-l-shape" or "common-parts" or "slope-grid" or "intercept-grid" or "range-line" or "sequence-steps" or "median-line")))
         {
             throw new UnsupportedStepsException(representation, kind);
         }
@@ -420,6 +425,7 @@ public static class StepModels
             ("slope-grid", _) when form == QuestionForms.Slope && c is int sc && d is int sd && Slope.Supports(a, b, sc, sd) => SlopeGrid(a, b, sc, sd),
             ("intercept-grid", _) when form == QuestionForms.Intercept && c is int sc && d is int sd && Intercept.Supports(a, b, sc, sd) => InterceptGrid(a, b, sc, sd),
             ("range-line", _) when form == QuestionForms.DataRange && c is int sc && d is int sd && DataRange.Supports(a, b, sc, sd) => RangeLine(a, b, sc, sd),
+            ("sequence-steps", _) when form == QuestionForms.NumberSequence && c is int sc && d is int sd && NumberSequence.Supports(a, b, sc, sd) => SequenceSteps(a, b, sc, sd),
             ("median-line", _) when form == QuestionForms.Median && c is int sc && d is int sd && Median.Supports(a, b, sc, sd) => MedianLine(a, b, sc, sd),
             ("find-percent-bar", _) when form == QuestionForms.FindPercent && FindPercent.Supports(a, b) => FindPercentBar(a, b),
             ("probability-balls", _) when form == QuestionForms.Probability && Probability.Supports(a, b) => ProbabilityBalls(a, b),
@@ -850,6 +856,25 @@ public static class StepModels
             new(false, V(numbers), new StepText("explain.range.start", V(numbers))),
             new(false, V([.. numbers, ("low", low), ("high", high)]), new StepText("explain.range.ends", V(("low", low), ("high", high)))),
             new(true, V([.. numbers, ("low", low), ("high", high), ("x", x)]), new StepText("explain.range.solved", V(("low", low), ("high", high), ("x", x)))),
+        ];
+    }
+
+    /// <summary>
+    /// A term of a sequence (specs/058 FR-003): the three terms given with the change between them, <c>change</c>; then the
+    /// <c>steps</c> from the first term to term number <c>position</c>, one fewer than its number; then, on the last step
+    /// only, what the steps come to, <c>moved</c>, and the term, <c>x</c>. <c>size</c> is the change without its sign, so a
+    /// falling sequence is worked out with a minus. The app draws the terms from these and computes nothing.
+    /// </summary>
+    private static List<Raw> SequenceSteps(int a, int b, int c, int d)
+    {
+        var (change, size, steps, moved, x) = (NumberSequence.Change(a, b), NumberSequence.Size(a, b), NumberSequence.Steps(d), NumberSequence.Moved(a, b, d), NumberSequence.Answer(a, b, d));
+        var way = change > 0 ? "Rising" : "Falling";
+        var terms = new[] { ("first", (object)a), ("second", b), ("third", c), ("position", d), ("change", change) };
+        return
+        [
+            new(false, V(terms), new StepText($"explain.sequence.change{way}", V(("a", a), ("b", b), ("c", c), ("s", size)))),
+            new(false, V([.. terms, ("steps", steps)]), new StepText("explain.sequence.steps", V(("n", d), ("k", steps)))),
+            new(true, V([.. terms, ("steps", steps), ("size", size), ("moved", moved), ("x", x)]), new StepText($"explain.sequence.solved{way}", V(("a", a), ("n", d), ("k", steps), ("s", size), ("m", moved), ("x", x)))),
         ];
     }
 

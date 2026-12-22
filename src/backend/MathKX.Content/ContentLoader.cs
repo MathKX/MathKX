@@ -402,6 +402,8 @@ public static class ContentLoader
                 "a fixed question on where a line crosses the y axis needs points (a, b) and (c, d) on the grid from 0 to 10, with a at least 1 and c 2 to 5 more than a, a whole slope from -5 to 5, not 0, and a whole intercept from 1 to 10 that is none of a, b, c, d, c - a, d - b, and the slope",
             QuestionForms.DataRange when !(a is int p && b is int q && c is int r && d is int s && DataRange.Supports(p, q, r, s)) =>
                 "a fixed question on the range needs four different whole numbers a, b, c, and d from -20 to 100 whose range, the largest less the smallest, is none of them",
+            QuestionForms.NumberSequence when !(a is int p && b is int q && c is int r && d is int s && NumberSequence.Supports(p, q, r, s)) =>
+                "a fixed question on a sequence needs three terms a, b, and c that change by the same 2 to 10 each time, and d, the number of the term asked for, from 5 to 20, whose value is above 3 and unlike d, d - 1, the change, and the change times d - 1 or d",
             QuestionForms.Median when !(a is int p && b is int q && c is int r && d is int s && Median.Supports(p, q, r, s)) =>
                 "a fixed question on the median needs four different whole numbers a, b, c, and d from -20 to 100 whose median, midway between the two in the middle, is whole, not 0, and not their mean",
             QuestionForms.RatioShare when !(a is int r && b is int s && c is int w && RatioShare.Supports(r, s, w)) =>
