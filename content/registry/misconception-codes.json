@@ -1236,6 +1236,30 @@
       "validator": "probability-answer"
     },
     {
+      "code": "fprod.count",
+      "validator": "fraction-product-answer"
+    },
+    {
+      "code": "fprod.denominators",
+      "validator": "fraction-product-answer"
+    },
+    {
+      "code": "fprod.parts",
+      "validator": "fraction-product-answer"
+    },
+    {
+      "code": "fprod.sum",
+      "validator": "fraction-product-answer"
+    },
+    {
+      "code": "fprod.crossed",
+      "validator": "fraction-product-answer"
+    },
+    {
+      "code": "fprod.generic",
+      "validator": "fraction-product-answer"
+    },
+    {
       "code": "whole.given",
       "validator": "percent-whole-answer"
     },

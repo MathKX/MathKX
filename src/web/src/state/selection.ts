@@ -25,8 +25,10 @@ export const pairKey = (
 ) =>
   form === "mean" || form === "cuboid-volume" || form === "cuboid-surface"
     ? `${form}(${[a, b, c ?? 0].sort((p, q) => p - q).join(",")})`
-    : form === "unlike-fraction-sum" || form === "unlike-fraction-difference"
-      ? unlikeKey(a, b, c ?? 0, d ?? 0, form === "unlike-fraction-sum")
+    : form === "unlike-fraction-sum" ||
+        form === "unlike-fraction-difference" ||
+        form === "fraction-product"
+      ? pairedKey(a, b, c ?? 0, d ?? 0, form)
       : form === "percent-of"
         ? `${a}%${b}`
         : form === "probability"
@@ -41,13 +43,24 @@ export const pairKey = (
                   ? `${a}+${b}`
                   : `${b}+${a}`;
 
-/** specs/022: a/b + c/d and c/d + a/b are one question; a/b − c/d keeps its order. */
-function unlikeKey(a: number, b: number, c: number, d: number, sum: boolean) {
+/**
+ * specs/022: a/b + c/d and c/d + a/b are one question; a/b − c/d keeps its order. specs/059: a/b · c/d and c/d · a/b are
+ * one question, and never the same as their sum.
+ */
+function pairedKey(
+  a: number,
+  b: number,
+  c: number,
+  d: number,
+  form:
+    "unlike-fraction-sum" | "unlike-fraction-difference" | "fraction-product",
+) {
+  const sign = { "unlike-fraction-sum": "+", "unlike-fraction-difference": "-", "fraction-product": "·" }[form];
   const [first, second] =
-    sum && (c < a || (c === a && d < b))
+    sign !== "-" && (c < a || (c === a && d < b))
       ? [`${c}/${d}`, `${a}/${b}`]
       : [`${a}/${b}`, `${c}/${d}`];
-  return `${first}${sum ? "+" : "-"}${second}`;
+  return `${first}${sign}${second}`;
 }
 
 /** The key of a question as shown or recorded. */

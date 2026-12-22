@@ -211,6 +211,9 @@ public static class QuestionForms
     /// <summary>A bag holds <c>a</c> red and <c>b</c> blue balls; how probable is it that one drawn is red (specs/057)? The answer is <c>a/(a + b)</c>.</summary>
     public const string Probability = "probability";
 
+    /// <summary><c>a/b · c/d</c>, two proper fractions (specs/059).</summary>
+    public const string FractionProduct = "fraction-product";
+
     /// <summary><c>b</c> % of the pupils cycle, which is <c>a</c> pupils; how many pupils are there in all (specs/046)? The answer is <c>a · 100 : b</c>.</summary>
     public const string PercentWhole = "percent-whole";
 
@@ -247,11 +250,11 @@ public static class QuestionForms
     /// review).
     /// </summary>
     public static int? ThirdNumber(string form, IReadOnlyDictionary<string, int> prompt) =>
-        form is TwoStep or SignedEquation or PlusTimes or MinusTimes or BracketsTimes or BothSides or EqualFraction or FractionSum or FractionDifference or FractionOf or LArea or LPerimeter or UnlikeFractionSum or UnlikeFractionDifference or PlaceValue or LengthUnit or TimeUnit or VolumeUnit or MassUnit or MissingAngle or Mean or CuboidVolume or CuboidSurface or UnitRate or RatioShare or BoxHeight or MeanMissing or TrapezoidArea or Substitution or Slope or Intercept or DataRange or NumberSequence or Median && prompt.TryGetValue("c", out var c) ? c : null;
+        form is TwoStep or SignedEquation or PlusTimes or MinusTimes or BracketsTimes or BothSides or EqualFraction or FractionSum or FractionDifference or FractionOf or LArea or LPerimeter or UnlikeFractionSum or UnlikeFractionDifference or PlaceValue or LengthUnit or TimeUnit or VolumeUnit or MassUnit or MissingAngle or Mean or CuboidVolume or CuboidSurface or UnitRate or RatioShare or BoxHeight or MeanMissing or TrapezoidArea or Substitution or Slope or Intercept or DataRange or NumberSequence or Median or FractionProduct && prompt.TryGetValue("c", out var c) ? c : null;
 
-    /// <summary>The fourth number of a fixed prompt: <c>d</c> for a both-sides equation (specs/012 FR-001), an L-shape (specs/018), fractions with different denominators (specs/022), the second point of a line (specs/053, specs/055), and the last two numbers of a range (specs/054), and the third term of a sequence and the number of the term asked for (specs/058), and the last two numbers of a median (specs/056) only, as for <see cref="ThirdNumber"/>.</summary>
+    /// <summary>The fourth number of a fixed prompt: <c>d</c> for a both-sides equation (specs/012 FR-001), an L-shape (specs/018), fractions with different denominators (specs/022), two fractions to multiply (specs/059), the second point of a line (specs/053, specs/055), and the last two numbers of a range (specs/054), and the third term of a sequence and the number of the term asked for (specs/058), and the last two numbers of a median (specs/056) only, as for <see cref="ThirdNumber"/>.</summary>
     public static int? FourthNumber(string form, IReadOnlyDictionary<string, int> prompt) =>
-        form is BothSides or LArea or LPerimeter or UnlikeFractionSum or UnlikeFractionDifference or Slope or Intercept or DataRange or NumberSequence or Median && prompt.TryGetValue("d", out var d) ? d : null;
+        form is BothSides or LArea or LPerimeter or UnlikeFractionSum or UnlikeFractionDifference or Slope or Intercept or DataRange or NumberSequence or Median or FractionProduct && prompt.TryGetValue("d", out var d) ? d : null;
 }
 
 /// <summary>A registered, versioned answer validator. The implementation must match its registry entry.</summary>
@@ -352,6 +355,7 @@ public sealed class ValidatorRegistry
         registry.Register(SignedAnswerValidator.Median());
         registry.Register(SignedAnswerValidator.FindPercent());
         registry.Register(FractionAnswerValidator.Probability());
+        registry.Register(FractionAnswerValidator.Product());
         registry.Register(SignedAnswerValidator.PercentWhole());
         registry.Register(SignedAnswerValidator.CutPercent());
         registry.Register(SignedAnswerValidator.RisePercent());

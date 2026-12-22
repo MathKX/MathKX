@@ -37,6 +37,7 @@ import { NumberSequenceStep, type NumberSequenceState } from "./math/SequenceSte
 import { MedianStep, type MedianState } from "./math/MedianLine";
 import { FindPercentStep, type FindPercentState } from "./math/FindPercentBar";
 import { ProbabilityStep, type ProbabilityState } from "./math/ProbabilityBalls";
+import { ProductGridStep, type ProductGridState } from "./math/ProductGrid";
 import { PercentWholeStep, type PercentWholeState } from "./math/PercentWholeBar";
 import { CutPercentStep, type CutPercentState } from "./math/CutPercentBar";
 import { RisePercentStep, type RisePercentState } from "./math/RisePercentBar";
@@ -142,6 +143,8 @@ export function StepPanel({ kind, instance, steps, currentIndex, lang, onNext }:
         <OrderStepsStep form={instance.form} a={instance.a} b={instance.b} c={instance.c ?? 0} state={visual as OrderStepsState} lang={lang} />
       ) : representation === "inverse-steps" ? (
         <InverseStepsStep a={instance.a} b={instance.b} c={instance.c ?? 0} state={visual as InverseStepsState} lang={lang} />
+      ) : representation === "product-grid" ? (
+        <ProductGridStep a={instance.a} b={instance.b} c={instance.c ?? 1} d={instance.d ?? 2} state={visual as ProductGridState} lang={lang} />
       ) : representation === "common-parts" ? (
         <CommonPartsStep a={instance.a} b={instance.b} c={instance.c ?? 1} d={instance.d ?? 2} state={visual as CommonPartsState} lang={lang} />
       ) : representation?.startsWith("fraction-") ? (

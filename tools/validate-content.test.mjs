@@ -2972,6 +2972,42 @@ test("rejects questions on the probability of a draw whose bag the help cannot d
   }
 });
 
+async function addFractionProduct(f, file, mutate = (d) => d) {
+  const skill = "numbers.multiplying-fractions";
+  await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Gange brøker.", en: "Multiplying fractions." } }] });
+  await f.definition(file, mutate(await json(`content/exercises/numbers/${file}.json`)));
+}
+
+test("accepts each family of a fraction times a fraction, generated and fixed", async (t) => {
+  const cases = [
+    ["fraction-product-small", (d) => d],
+    ["fraction-product-medium", (d) => d],
+    ["fraction-product-large", (d) => d],
+    ["fraction-product-small", fixedAs({ a: 2, b: 3, c: 4, d: 5 }, "8/15")],
+  ];
+  for (const [file, mutate] of cases) {
+    const f = await fixture(t);
+    await addFractionProduct(f, file, mutate);
+    expectPass(f.run());
+  }
+});
+
+test("rejects a fraction times a fraction the help cannot draw", async (t) => {
+  const halves = { firstTop: { min: 1, max: 1 }, first: { min: 2, max: 2 }, secondTop: { min: 1, max: 1 }, second: { min: 2, max: 2 } };
+  const cases = [
+    ["fraction-product-small", fixedAs({ a: 1, b: 2, c: 1, d: 2 }, "1/4"), /a\/b · c\/d needs two proper fractions .* but they are 1\/2 and 1\/2/],
+    ["fraction-product-small", fixedAs({ a: 2, b: 4, c: 1, d: 3 }, "2/12"), /but they are 2\/4 and 1\/3/],
+    ["fraction-product-large", fixedAs({ a: 5, b: 3, c: 2, d: 5 }, "10/15"), /but they are 5\/3 and 2\/5/],
+    ["fraction-product-large", fixedAs({ a: 2, b: 9, c: 2, d: 5 }, "4/45"), /but they are 2\/9 and 2\/5/],
+    ["fraction-product-small", withParameters(halves), /no .* give two proper fractions in lowest terms/],
+  ];
+  for (const [file, mutate, pattern] of cases) {
+    const f = await fixture(t);
+    await addFractionProduct(f, file, mutate);
+    expectFailure(f.run(), pattern);
+  }
+});
+
 // A limit on a quantity no generator gives is skipped, and so checks nothing (PR 140 review).
 test("every form's limits are on quantities its generators give", async () => {
   const { entries } = await json("content/registry/generators.json");

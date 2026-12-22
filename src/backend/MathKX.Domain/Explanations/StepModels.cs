@@ -281,6 +281,10 @@ public static class StepModels
         "explain.probability.total",
         "explain.probability.solved",
         "explain.probability.solvedLowest",
+        "explain.fractionProduct.columns",
+        "explain.fractionProduct.rows",
+        "explain.fractionProduct.solved",
+        "explain.fractionProduct.solvedLowest",
         "explain.percentWhole.start",
         "explain.percentWhole.parts",
         "explain.percentWhole.partsOne",
@@ -367,7 +371,7 @@ public static class StepModels
     {
         // Only some representations read c alone, and only the both-sides balance reads d; another representation would
         // explain another equation (PR 65 review, specs/012).
-        if ((c is not null && d is null && !ReadThird.Contains(representation)) || (d is not null && representation is not ("balance-both-sides" or "grid-l-shape" or "common-parts" or "slope-grid" or "intercept-grid" or "range-line" or "sequence-steps" or "median-line")))
+        if ((c is not null && d is null && !ReadThird.Contains(representation)) || (d is not null && representation is not ("balance-both-sides" or "grid-l-shape" or "common-parts" or "product-grid" or "slope-grid" or "intercept-grid" or "range-line" or "sequence-steps" or "median-line")))
         {
             throw new UnsupportedStepsException(representation, kind);
         }
@@ -428,6 +432,7 @@ public static class StepModels
             ("sequence-steps", _) when form == QuestionForms.NumberSequence && c is int sc && d is int sd && NumberSequence.Supports(a, b, sc, sd) => SequenceSteps(a, b, sc, sd),
             ("median-line", _) when form == QuestionForms.Median && c is int sc && d is int sd && Median.Supports(a, b, sc, sd) => MedianLine(a, b, sc, sd),
             ("find-percent-bar", _) when form == QuestionForms.FindPercent && FindPercent.Supports(a, b) => FindPercentBar(a, b),
+            ("product-grid", _) when form == QuestionForms.FractionProduct && c is int top && d is int bottom && FractionProduct.Supports(a, b, top, bottom) => ProductGrid(a, b, top, bottom),
             ("probability-balls", _) when form == QuestionForms.Probability && Probability.Supports(a, b) => ProbabilityBalls(a, b),
             ("percent-whole-bar", _) when form == QuestionForms.PercentWhole && PercentWhole.Supports(a, b) => PercentWholeBar(a, b),
             ("cut-percent-bar", _) when form == QuestionForms.CutPercent && CutPercent.Supports(a, b) => CutPercentBar(a, b),
@@ -1408,6 +1413,33 @@ public static class StepModels
     }
 
     private static string Fraction(int top, int bottom) => string.Create(CultureInfo.InvariantCulture, $"{top}/{bottom}");
+
+    /// <summary>
+    /// <c>a/b · c/d</c> (specs/059 FR-003): a rectangle in <c>columns</c>, the <c>shaded</c> ones the first fraction; then cut
+    /// across into <c>rows</c>, which makes <c>all</c> the equal parts; then, on the last step only, the <c>chosen</c> rows of
+    /// the shaded columns, the parts <c>taken</c>, and the product <c>x</c>, with the fraction in lowest terms, <c>lowest</c>,
+    /// when it can be simplified. The app draws the rectangle from these and computes nothing.
+    /// </summary>
+    private static List<Raw> ProductGrid(int a, int b, int c, int d)
+    {
+        var (taken, all) = FractionProduct.Answer(a, b, c, d);
+        var (top, bottom) = FractionProduct.Lowest(a, b, c, d);
+        var x = Fraction(taken, all);
+        var columns = new[] { ("columns", (object)b), ("shaded", a) };
+        var solved = V([.. columns, ("rows", d), ("all", all), ("chosen", c), ("taken", taken), ("x", x)]);
+        var values = V(("a", a), ("b", b), ("c", c), ("d", d), ("n", all), ("e", taken), ("x", x));
+        if (bottom != all)
+        {
+            solved["lowest"] = values["y"] = Fraction(top, bottom);
+        }
+
+        return
+        [
+            new(false, V(columns), new StepText("explain.fractionProduct.columns", V(("a", a), ("b", b)))),
+            new(false, V([.. columns, ("rows", d), ("all", all)]), new StepText("explain.fractionProduct.rows", V(("a", a), ("b", b), ("c", c), ("d", d), ("n", all)))),
+            new(true, solved, new StepText(bottom == all ? "explain.fractionProduct.solved" : "explain.fractionProduct.solvedLowest", values)),
+        ];
+    }
 
     /// <summary>
     /// The probability of a red ball (specs/057 FR-003): the <c>red</c> and the <c>blue</c> balls, each as likely to be

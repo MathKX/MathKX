@@ -176,7 +176,7 @@ public static class VisualsEndpoints
         if (component.Form is QuestionForms.GridPerimeter or QuestionForms.SidePerimeter or QuestionForms.GridArea or QuestionForms.SideArea or QuestionForms.LArea or QuestionForms.LPerimeter
             or QuestionForms.SquareNumber or QuestionForms.Power or QuestionForms.SquareRoot or QuestionForms.Hypotenuse or QuestionForms.Leg
             or QuestionForms.GroupsOf or QuestionForms.Times or QuestionForms.Quotient or QuestionForms.UnlikeFractionSum or QuestionForms.UnlikeFractionDifference
-            or QuestionForms.CommonFactor or QuestionForms.CommonMultiple or QuestionForms.Round or QuestionForms.PlaceValue or QuestionForms.Slope or QuestionForms.Intercept or QuestionForms.DataRange or QuestionForms.NumberSequence or QuestionForms.Median)
+            or QuestionForms.CommonFactor or QuestionForms.CommonMultiple or QuestionForms.Round or QuestionForms.PlaceValue or QuestionForms.Slope or QuestionForms.Intercept or QuestionForms.DataRange or QuestionForms.NumberSequence or QuestionForms.Median or QuestionForms.FractionProduct)
         {
             return ShapeSteps(type, a, b, c, d, component, representation);
         }
@@ -224,7 +224,7 @@ public static class VisualsEndpoints
     /// </summary>
     private static IResult ShapeSteps(string type, string? a, string? b, string? c, string? d, VisualComponentEntry component, RepresentationEntry representation)
     {
-        var shaped = QuestionForms.IsLShape(component.Form!) || QuestionForms.IsUnlike(component.Form!) || component.Form == QuestionForms.Slope || component.Form == QuestionForms.Intercept || component.Form == QuestionForms.DataRange || component.Form == QuestionForms.NumberSequence || component.Form == QuestionForms.Median;
+        var shaped = QuestionForms.IsLShape(component.Form!) || QuestionForms.IsUnlike(component.Form!) || component.Form == QuestionForms.Slope || component.Form == QuestionForms.Intercept || component.Form == QuestionForms.DataRange || component.Form == QuestionForms.NumberSequence || component.Form == QuestionForms.Median || component.Form == QuestionForms.FractionProduct;
         int? cut = int.TryParse(c, out var vc) ? vc : null;
         int? up = int.TryParse(d, out var vd) ? vd : null;
         var cutFits = shaped ? cut is int cw && up is int ch && InAttribute(component, "c", cw) && InAttribute(component, "d", ch) : c is null && d is null;

@@ -1,0 +1,40 @@
+{
+  "$schema": "../../../schemas/lesson.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "multiplying-fractions",
+  "version": 1,
+  "status": "draft",
+  "skills": [
+    "numbers.multiplying-fractions"
+  ],
+  "prerequisites": [
+    "numbers.fraction-of-a-number",
+    "numbers.equal-fractions"
+  ],
+  "relatedLessons": [
+    "fraction-of-a-number",
+    "equal-fractions",
+    "unlike-fractions"
+  ],
+  "practice": [
+    {
+      "definition": "numbers.multiplying-fractions.fraction-product-small",
+      "version": 1
+    },
+    {
+      "definition": "numbers.multiplying-fractions.fraction-product-medium",
+      "version": 1
+    },
+    {
+      "definition": "numbers.multiplying-fractions.fraction-product-large",
+      "version": 1
+    }
+  ],
+  "visuals": [
+    "fraction-product"
+  ],
+  "translations": {
+    "nb": "nb.md",
+    "en": "en.md"
+  }
+}

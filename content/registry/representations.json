@@ -1544,6 +1544,40 @@
       }
     },
     {
+      "name": "product-grid",
+      "role": [
+        "help",
+        "explanation"
+      ],
+      "forms": [
+        "fraction-product"
+      ],
+      "reads": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "supports": {
+        "firstTop": {
+          "min": 1,
+          "max": 7
+        },
+        "first": {
+          "min": 2,
+          "max": 8
+        },
+        "secondTop": {
+          "min": 1,
+          "max": 7
+        },
+        "second": {
+          "min": 2,
+          "max": 8
+        }
+      }
+    },
+    {
       "name": "percent-whole-bar",
       "role": [
         "help",

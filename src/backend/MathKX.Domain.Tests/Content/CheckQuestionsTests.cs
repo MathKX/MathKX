@@ -322,6 +322,13 @@ public sealed class CheckQuestionsTests
     }
 
     [Fact]
+    public void The_multiplying_fractions_check_resolves_to_the_reviewed_questions()
+    {
+        // specs/059: no question its lesson works through or leaves to try.
+        Assert.Equal(["1/4 · 1/6", "1/8 · 4/5", "3/7 · 4/5", "4/5 · 3/4"], Instances(Catalog, Catalog.Checks["numbers.multiplying-fractions.check@1"]).Select(i => i.Prompt));
+    }
+
+    [Fact]
     public void The_sequence_check_resolves_to_the_reviewed_questions()
     {
         // specs/058: no question its lesson works through or leaves to try.

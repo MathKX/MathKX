@@ -238,6 +238,9 @@ public static class FeedbackCodes
     /// <summary>specs/057: the probability of one draw.</summary>
     public static readonly IReadOnlyList<string> ProbabilityMisconceptions = ["chance.count", "chance.toOther", "chance.other", "chance.flipped", "chance.one", "chance.generic"];
 
+    /// <summary>specs/059: a fraction times a fraction.</summary>
+    public static readonly IReadOnlyList<string> FractionProductMisconceptions = ["fprod.count", "fprod.denominators", "fprod.parts", "fprod.sum", "fprod.crossed", "fprod.generic"];
+
     /// <summary>specs/046: the whole from a part and its percent.</summary>
     public static readonly IReadOnlyList<string> PercentWholeMisconceptions = ["whole.given", "whole.one", "whole.rest", "whole.percentOf", "whole.generic"];
 

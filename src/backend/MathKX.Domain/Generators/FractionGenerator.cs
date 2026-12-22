@@ -69,6 +69,18 @@ public sealed class FractionGenerator : IGenerator
         where UnlikeFractions.Supports(a, b, c, d, difference)
         select new Operands(a, b, c, d));
 
+    /// <summary>
+    /// <c>a/b · c/d</c>, both proper and in lowest terms (specs/059): by the first denominator and numerator, then the
+    /// second's, all ascending.
+    /// </summary>
+    public static FractionGenerator Product() => new("fraction-product", ["firstTop", "first", "secondTop", "second"], given =>
+        from b in Range(given["first"])
+        from a in Range(given["firstTop"])
+        from d in Range(given["second"])
+        from c in Range(given["secondTop"])
+        where FractionProduct.Supports(a, b, c, d)
+        select new Operands(a, b, c, d));
+
     /// <summary><c>a/b</c> of <c>c</c>, where <c>c</c> is <c>b</c> parts of the same size (specs/017).</summary>
     public static FractionGenerator Of() => new("fraction-of", ["coloured", "parts", "each"], given =>
         from b in Range(given["parts"])
@@ -146,7 +158,7 @@ public sealed class FractionGenerator : IGenerator
                 throw new ArgumentException($"{definition.Key} must give {name} bounds.", nameof(definition));
             }
 
-            if (name != "coloured" && bounds.Min < 2)
+            if (name is not ("coloured" or "firstTop" or "secondTop") && bounds.Min < 2)
             {
                 throw new ArgumentException($"{definition.Key}: {name} starts at {bounds.Min}, but it must be at least 2.", nameof(definition));
             }

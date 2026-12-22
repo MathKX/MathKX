@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../schemas/self-check.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.multiplying-fractions.check",
+  "version": 1,
+  "skill": "numbers.multiplying-fractions",
+  "title": {
+    "nb": "Gange brøker",
+    "en": "Multiplying fractions"
+  },
+  "scope": {
+    "nb": "Gange to brøker, som i 1/2 · 1/3 og 2/3 · 4/5",
+    "en": "Multiplying two fractions, as in 1/2 · 1/3 and 2/3 · 4/5"
+  },
+  "questions": [
+    {
+      "definition": "numbers.multiplying-fractions.fraction-product-small",
+      "version": 1,
+      "seed": "1"
+    },
+    {
+      "definition": "numbers.multiplying-fractions.fraction-product-medium",
+      "version": 1,
+      "seed": "8"
+    },
+    {
+      "definition": "numbers.multiplying-fractions.fraction-product-large",
+      "version": 1,
+      "seed": "2"
+    },
+    {
+      "definition": "numbers.multiplying-fractions.fraction-product-large",
+      "version": 1,
+      "seed": "11"
+    }
+  ]
+}
