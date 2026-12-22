@@ -1504,6 +1504,38 @@
       "validator": "decimal-fraction-answer"
     },
     {
+      "code": "mixed.count",
+      "validator": "mixed-fraction-answer"
+    },
+    {
+      "code": "mixed.rest",
+      "validator": "mixed-fraction-answer"
+    },
+    {
+      "code": "mixed.added",
+      "validator": "mixed-fraction-answer"
+    },
+    {
+      "code": "mixed.multiplied",
+      "validator": "mixed-fraction-answer"
+    },
+    {
+      "code": "mixed.joined",
+      "validator": "mixed-fraction-answer"
+    },
+    {
+      "code": "mixed.wholes",
+      "validator": "mixed-fraction-answer"
+    },
+    {
+      "code": "mixed.flipped",
+      "validator": "mixed-fraction-answer"
+    },
+    {
+      "code": "mixed.generic",
+      "validator": "mixed-fraction-answer"
+    },
+    {
       "code": "whole.given",
       "validator": "percent-whole-answer"
     },

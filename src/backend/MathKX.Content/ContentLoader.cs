@@ -438,6 +438,8 @@ public static class ContentLoader
                 "a fixed a/b + c/d needs proper fractions in lowest terms with different denominators from 2 to 12, a common denominator of at most 12, and a sum of at most 1",
             QuestionForms.FractionQuotient when !(a is int p && b is int q && c is int r && d is int s && FractionQuotient.Supports(p, q, r, s)) =>
                 "a fixed question on a fraction divided by a fraction needs two different proper fractions a/b and c/d in lowest terms with denominators from 2 to 8, a common denominator of at most 24, and an answer the working does not show before its last step",
+            QuestionForms.MixedFraction when !(a is int wholes && b is int over && c is int parts && MixedFraction.Supports(wholes, over, parts)) =>
+                "a fixed question on a mixed number as a fraction needs a from 1 to 5, c from 2 to 10, and b below c with no common factor with c",
             QuestionForms.DecimalFraction when !(a is int p && b is int q && DecimalFraction.Supports(p, q)) =>
                 "a fixed question on a decimal as a fraction needs b to be 10 or 100, and a below 3 · b and not a multiple of 10",
             QuestionForms.FractionDecimal when !(a is int p && b is int q && FractionDecimal.Supports(p, q)) =>

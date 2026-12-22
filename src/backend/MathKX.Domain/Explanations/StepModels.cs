@@ -344,6 +344,9 @@ public static class StepModels
         "explain.decimalFraction.solvedTenthsLowest",
         "explain.decimalFraction.solvedHundredths",
         "explain.decimalFraction.solvedHundredthsLowest",
+        "explain.mixedFraction.start",
+        "explain.mixedFraction.cut",
+        "explain.mixedFraction.solved",
         "explain.percentWhole.start",
         "explain.percentWhole.parts",
         "explain.percentWhole.partsOne",
@@ -383,7 +386,7 @@ public static class StepModels
     ];
 
     /// <summary>The representations that read a third number without a fourth: one of them alone would explain another question.</summary>
-    private static readonly HashSet<string> ReadThird = new(StringComparer.Ordinal) { "balance-two-step", "fraction-cut", "fraction-parts", "part-bar", "inverse-steps", "order-steps", "place-table", "unit-ladder", "time-ladder", "volume-ladder", "mass-ladder", "angle-figure", "mean-bars", "cuboid-layers", "cuboid-faces", "rate-table", "ratio-bar", "box-height-layers", "mean-missing-bars", "trapezoid-double", "substitute-steps" };
+    private static readonly HashSet<string> ReadThird = new(StringComparer.Ordinal) { "balance-two-step", "fraction-cut", "fraction-parts", "part-bar", "inverse-steps", "order-steps", "place-table", "unit-ladder", "time-ladder", "volume-ladder", "mass-ladder", "angle-figure", "mean-bars", "cuboid-layers", "cuboid-faces", "rate-table", "ratio-bar", "box-height-layers", "mean-missing-bars", "trapezoid-double", "substitute-steps", "mixed-bars" };
 
     public static bool TryParseKind(string? text, out StepKind kind)
     {
@@ -501,6 +504,7 @@ public static class StepModels
             ("rounding-line-decimal", _) when form == QuestionForms.DecimalRound && DecimalRounding.Supports(a, b) => DecimalRoundingLine(a, b),
             ("decimal-square", _) when form == QuestionForms.FractionDecimal && FractionDecimal.Supports(a, b) => DecimalSquare(a, b),
             ("place-square", _) when form == QuestionForms.DecimalFraction && DecimalFraction.Supports(a, b) => PlaceSquare(a, b),
+            ("mixed-bars", _) when form == QuestionForms.MixedFraction && c is int cuts && MixedFraction.Supports(a, b, cuts) => MixedBars(a, b, cuts),
             ("product-grid", _) when form == QuestionForms.FractionProduct && c is int top && d is int bottom && FractionProduct.Supports(a, b, top, bottom) => ProductGrid(a, b, top, bottom),
             ("probability-balls", _) when form == QuestionForms.Probability && Probability.Supports(a, b) => ProbabilityBalls(a, b),
             ("percent-whole-bar", _) when form == QuestionForms.PercentWhole && PercentWhole.Supports(a, b) => PercentWholeBar(a, b),
@@ -1739,6 +1743,25 @@ public static class StepModels
             new(false, V(drawn), new StepText($"explain.decimalFraction.start{(a < b ? string.Empty : "More")}", V(("d", shown)))),
             new(false, V([.. drawn, ("cells", b)]), new StepText($"explain.decimalFraction.cut{unit}", V(("d", shown)))),
             new(true, V(named), new StepText($"explain.decimalFraction.solved{unit}{(simpler ? "Lowest" : string.Empty)}", V(solved))),
+        ];
+    }
+
+    /// <summary>
+    /// A mixed number as one fraction, on bars that are 1 each (specs/070 FR-003): the <c>wholes</c> and <c>top</c> of the
+    /// <c>parts</c> of one more are the number, <c>mixed</c>; then every bar is cut into its <c>cells</c>; then, on the last step
+    /// only, all the coloured parts, <c>count</c>, and the fraction <c>x</c>.
+    /// </summary>
+    private static List<Raw> MixedBars(int a, int b, int c)
+    {
+        var mixed = MixedFraction.Written(a, b, c);
+        var count = MixedFraction.Answer(a, b, c).Numerator;
+        var x = FractionAnswerValidator.Written(count, c);
+        (string, object)[] drawn = [("wholes", a), ("top", b), ("parts", c), ("mixed", mixed)];
+        return
+        [
+            new(false, V(drawn), new StepText("explain.mixedFraction.start", V(("d", mixed)))),
+            new(false, V([.. drawn, ("cells", c)]), new StepText("explain.mixedFraction.cut", V(("c", c)))),
+            new(true, V([.. drawn, ("cells", c), ("count", count), ("x", x)]), new StepText("explain.mixedFraction.solved", V(("w", a), ("c", c), ("b", b), ("n", count), ("d", mixed), ("x", x)))),
         ];
     }
 

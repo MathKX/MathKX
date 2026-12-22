@@ -328,3 +328,8 @@ curl -fsS "http://127.0.0.1:$port/api/visuals/place-quotient?a=800&b=10000" | gr
 curl -fsS "http://127.0.0.1:$port/api/lessons/rounding-decimals" | grep -q '"id":"rounding-decimals"' || { echo "the rounding-decimals lesson did not resolve"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/instances/numbers.rounding-decimals.decimal-round-medium/1/1/answer" | grep -q '"kind":"decimal"' || { echo "the rounding decimals practice did not answer with a decimal"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/visuals/decimal-round?a=296&b=10" | grep -q '"x":"3.0"' || { echo "the rounding decimals working did not resolve"; exit 1; }
+
+# specs/070: and the lesson on mixed numbers as fractions.
+curl -fsS "http://127.0.0.1:$port/api/lessons/mixed-numbers-as-fractions" | grep -q '"id":"mixed-numbers-as-fractions"' || { echo "the mixed-numbers-as-fractions lesson did not resolve"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/instances/numbers.mixed-numbers-as-fractions.mixed-fraction-small/1/1/answer" | grep -q '"kind":"fraction"' || { echo "the mixed number practice did not answer with a fraction"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/visuals/mixed-fraction?a=2&b=3&c=4" | grep -q '"x":"11/4"' || { echo "the mixed number working did not resolve"; exit 1; }

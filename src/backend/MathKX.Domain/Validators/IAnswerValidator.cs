@@ -244,6 +244,9 @@ public static class QuestionForms
     /// <summary>A decimal as a fraction, <c>a</c> tenths or hundredths (specs/066).</summary>
     public const string DecimalFraction = "decimal-fraction";
 
+    /// <summary>A mixed number, <c>a</c> wholes and <c>b/c</c>, as one fraction (specs/070).</summary>
+    public const string MixedFraction = "mixed-fraction";
+
     /// <summary><c>b</c> % of the pupils cycle, which is <c>a</c> pupils; how many pupils are there in all (specs/046)? The answer is <c>a · 100 : b</c>.</summary>
     public const string PercentWhole = "percent-whole";
 
@@ -280,7 +283,7 @@ public static class QuestionForms
     /// review).
     /// </summary>
     public static int? ThirdNumber(string form, IReadOnlyDictionary<string, int> prompt) =>
-        form is TwoStep or SignedEquation or PlusTimes or MinusTimes or BracketsTimes or BothSides or EqualFraction or FractionSum or FractionDifference or FractionOf or LArea or LPerimeter or UnlikeFractionSum or UnlikeFractionDifference or PlaceValue or LengthUnit or TimeUnit or VolumeUnit or MassUnit or MissingAngle or Mean or CuboidVolume or CuboidSurface or UnitRate or RatioShare or BoxHeight or MeanMissing or TrapezoidArea or Substitution or Slope or Intercept or DataRange or NumberSequence or Median or FractionProduct or FractionQuotient && prompt.TryGetValue("c", out var c) ? c : null;
+        form is TwoStep or SignedEquation or PlusTimes or MinusTimes or BracketsTimes or BothSides or EqualFraction or FractionSum or FractionDifference or FractionOf or LArea or LPerimeter or UnlikeFractionSum or UnlikeFractionDifference or PlaceValue or LengthUnit or TimeUnit or VolumeUnit or MassUnit or MissingAngle or Mean or CuboidVolume or CuboidSurface or UnitRate or RatioShare or BoxHeight or MeanMissing or TrapezoidArea or Substitution or Slope or Intercept or DataRange or NumberSequence or Median or FractionProduct or FractionQuotient or MixedFraction && prompt.TryGetValue("c", out var c) ? c : null;
 
     /// <summary>The fourth number of a fixed prompt: <c>d</c> for a both-sides equation (specs/012 FR-001), an L-shape (specs/018), fractions with different denominators (specs/022), two fractions to multiply (specs/059) or divide (specs/060), the second point of a line (specs/053, specs/055), and the last two numbers of a range (specs/054), and the third term of a sequence and the number of the term asked for (specs/058), and the last two numbers of a median (specs/056) only, as for <see cref="ThirdNumber"/>.</summary>
     public static int? FourthNumber(string form, IReadOnlyDictionary<string, int> prompt) =>
@@ -396,6 +399,7 @@ public sealed class ValidatorRegistry
         registry.Register(DecimalAnswerValidator.Round());
         registry.Register(DecimalAnswerValidator.Fraction());
         registry.Register(FractionAnswerValidator.Decimal());
+        registry.Register(FractionAnswerValidator.Mixed());
         registry.Register(SignedAnswerValidator.PercentWhole());
         registry.Register(SignedAnswerValidator.CutPercent());
         registry.Register(SignedAnswerValidator.RisePercent());

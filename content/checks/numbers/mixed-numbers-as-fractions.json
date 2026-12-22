@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../schemas/self-check.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.mixed-numbers-as-fractions.check",
+  "version": 1,
+  "skill": "numbers.mixed-numbers-as-fractions",
+  "title": {
+    "nb": "Blandede tall som brøk",
+    "en": "Mixed numbers as fractions"
+  },
+  "scope": {
+    "nb": "Skrive blandede tall, med opptil fem hele, som én brøk",
+    "en": "Writing mixed numbers, with up to five wholes, as one fraction"
+  },
+  "questions": [
+    {
+      "definition": "numbers.mixed-numbers-as-fractions.mixed-fraction-small",
+      "version": 1,
+      "seed": "3"
+    },
+    {
+      "definition": "numbers.mixed-numbers-as-fractions.mixed-fraction-medium",
+      "version": 1,
+      "seed": "2"
+    },
+    {
+      "definition": "numbers.mixed-numbers-as-fractions.mixed-fraction-medium",
+      "version": 1,
+      "seed": "7"
+    },
+    {
+      "definition": "numbers.mixed-numbers-as-fractions.mixed-fraction-large",
+      "version": 1,
+      "seed": "4"
+    }
+  ]
+}

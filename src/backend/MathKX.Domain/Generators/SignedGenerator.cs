@@ -630,6 +630,17 @@ public sealed class SignedGenerator : IGenerator
         where places >= given.Parameters["places"].Min && places <= given.Parameters["places"].Max
         select new Operands(a, b));
 
+    /// <summary>
+    /// A mixed number as one fraction (specs/070): <c>mixed-fraction@1</c>, with the parameters <c>wholes</c> (<c>a</c>) and
+    /// <c>bottom</c> (<c>c</c>), enumerated in that order and then by the numerator <c>b</c>.
+    /// </summary>
+    public static SignedGenerator MixedFraction() => new(QuestionForms.MixedFraction, [("wholes", Explanations.MixedFraction.MaxWholes), ("bottom", Explanations.MixedFraction.MaxParts)], given =>
+        from a in Range(given.Parameters["wholes"])
+        from c in Range(given.Parameters["bottom"])
+        from b in Enumerable.Range(1, Math.Max(c - 1, 0))
+        where Explanations.MixedFraction.Supports(a, b, c)
+        select new Operands(a, b, c));
+
     private static SignedGenerator Tenths(string form, int maxFirst, int maxSecond, Func<int, int, bool> supports) => new(form, [("first", maxFirst), ("second", maxSecond), ("secondPlaces", 1)], given =>
         from a in Range(given.Parameters["first"])
         from b in Range(given.Parameters["second"])

@@ -787,6 +787,11 @@ public static partial class LessonDisclosure
             return ForDecimals(facts, instance.Form, instance.A, instance.B);
         }
 
+        if (instance.Form == QuestionForms.MixedFraction && instance.C is int mixedParts && MixedFraction.Supports(instance.A, instance.B, mixedParts))
+        {
+            return ForMixedFraction(facts, instance.A, instance.B, mixedParts);
+        }
+
         if (instance.Form == QuestionForms.DecimalFraction)
         {
             return ForDecimalFraction(facts, instance.A, instance.B);
@@ -2227,6 +2232,40 @@ public static partial class LessonDisclosure
     /// <summary>A slash beside a bracket, as in <c>(12/10)/(3/10)</c> or <c>2/(4/10)</c>, which divides what it holds (PR 147 review).</summary>
     [GeneratedRegex(@"(?<=\))/|/(?=(?:\\left)?\()", RegexOptions.CultureInvariant)]
     private static partial Regex BracketedDivision();
+
+    /// <summary>
+    /// A mixed number as one fraction (specs/070 FR-005): the lesson writes the mixed number, the sum it stands for, or the
+    /// calculation of all its parts, equal to a fraction or a division of the same value; or has a visual of the same number.
+    /// </summary>
+    private static DisclosureDecision ForMixedFraction(LessonFacts facts, int a, int b, int c)
+    {
+        static string Text(FormattableString text) => text.ToString(CultureInfo.InvariantCulture);
+        static string Bare(string part) => part.Replace("(", string.Empty, StringComparison.Ordinal).Replace(")", string.Empty, StringComparison.Ordinal).Replace('÷', '/');
+
+        var top = MixedFraction.Answer(a, b, c).Numerator;
+        string[] wholes = [Text($"{a}"), Text($"{a * c}/{c}"), string.Join('+', Enumerable.Repeat(Text($"{c}/{c}"), a)), string.Join('+', Enumerable.Repeat("1", a))];
+        string[] tops = [Text($"{a}·{c}+{b}"), Text($"{c}·{a}+{b}"), Text($"{b}+{a}·{c}"), Text($"{b}+{c}·{a}"), Text($"{a * c}+{b}"), Text($"{b}+{a * c}")];
+        string[] calculations =
+        [
+            .. wholes.SelectMany(w => new[] { Text($"{w}+{b}/{c}"), Text($"{b}/{c}+{w}") }),
+            .. tops.SelectMany(over => new[] { Text($"\\frac{{{over}}}{{{c}}}"), Text($"{over}/{c}") }),
+        ];
+
+        // Brackets are left out of both, as in (2 + 3/4) = 11/4 and ((2 · 4) + 3)/4 = 11/4 (PR 153 review).
+        bool Asked(string part) =>
+            calculations.Contains(Bare(PlainFractions(LessonFacts.Normalize(part))))
+            || (MixedNumber().IsMatch(part) && Bare(PlainFractions(LessonFacts.Normalize(Improper(part)))) is var value && value.Contains('/', StringComparison.Ordinal) && IsNumber(value, top, c));
+        bool Fraction(string part) =>
+            !MixedNumber().IsMatch(part) && Bare(PlainFractions(LessonFacts.Normalize(part))) is var value && value.Contains('/', StringComparison.Ordinal) && IsNumber(value, top, c);
+        if (facts.Expressions.Select(e => e.Source.Split('=')).Any(parts => parts.Any(Asked) && parts.Any(Fraction)))
+        {
+            return new DisclosureDecision(true, DisclosureSource.Expression);
+        }
+
+        var shown = facts.Visuals.Any(v => v.Type == QuestionForms.MixedFraction
+            && v.Attributes.TryGetValue("a", out var va) && v.Attributes.TryGetValue("b", out var vb) && v.Attributes.TryGetValue("c", out var vc) && (va, vb, vc) == (a, b, c));
+        return shown ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No;
+    }
 
     /// <summary>
     /// Every mixed number as one fraction, <c>2\frac{1}{4}</c> as <c>9/4</c>, before normalizing takes away the space or the

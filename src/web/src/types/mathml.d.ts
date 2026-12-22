@@ -14,6 +14,7 @@ declare module "react" {
       msup: React.DetailedHTMLProps<React.HTMLAttributes<HTMLElement>, HTMLElement>;
       msub: React.DetailedHTMLProps<React.HTMLAttributes<HTMLElement>, HTMLElement>;
       mfrac: React.DetailedHTMLProps<React.HTMLAttributes<HTMLElement>, HTMLElement>;
+      mspace: React.DetailedHTMLProps<React.HTMLAttributes<HTMLElement> & { width?: string }, HTMLElement>;
       msqrt: React.DetailedHTMLProps<React.HTMLAttributes<HTMLElement>, HTMLElement>;
       mtext: React.DetailedHTMLProps<React.HTMLAttributes<HTMLElement>, HTMLElement>;
     }

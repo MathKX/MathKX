@@ -91,6 +91,7 @@ public sealed class GeneratorRegistry
         registry.Register(SignedGenerator.DecimalRound());
         registry.Register(SignedGenerator.FractionDecimal());
         registry.Register(SignedGenerator.DecimalFraction());
+        registry.Register(SignedGenerator.MixedFraction());
         registry.Register(SignedGenerator.LengthUnit());
         registry.Register(SignedGenerator.TimeUnit());
         registry.Register(SignedGenerator.VolumeUnit());

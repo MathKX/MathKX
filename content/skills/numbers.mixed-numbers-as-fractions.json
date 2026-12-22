@@ -1,0 +1,39 @@
+{
+  "$schema": "../../schemas/skill.schema.json",
+  "schemaVersion": "0.1",
+  "id": "numbers.mixed-numbers-as-fractions",
+  "name": {
+    "nb": "Blandede tall som brøk",
+    "en": "Mixed numbers as fractions"
+  },
+  "prerequisites": [
+    "numbers.adding-fractions",
+    "numbers.multiplication-tables"
+  ],
+  "ladder": [
+    {
+      "definition": "numbers.mixed-numbers-as-fractions.mixed-fraction-small",
+      "version": 1,
+      "description": {
+        "nb": "Skriv et blandet tall med én hel som en brøk.",
+        "en": "Write a mixed number with one whole as a fraction."
+      }
+    },
+    {
+      "definition": "numbers.mixed-numbers-as-fractions.mixed-fraction-medium",
+      "version": 1,
+      "description": {
+        "nb": "Skriv et blandet tall med to eller tre hele som en brøk.",
+        "en": "Write a mixed number with two or three wholes as a fraction."
+      }
+    },
+    {
+      "definition": "numbers.mixed-numbers-as-fractions.mixed-fraction-large",
+      "version": 1,
+      "description": {
+        "nb": "Skriv et blandet tall med flere hele og mindre deler som en brøk.",
+        "en": "Write a mixed number with several wholes and smaller parts as a fraction."
+      }
+    }
+  ]
+}

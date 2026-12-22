@@ -1279,6 +1279,24 @@
       ]
     },
     {
+      "name": "mixed-fraction-answer",
+      "version": 1,
+      "form": "mixed-fraction",
+      "artifact": {
+        "type": "fraction"
+      },
+      "emits": [
+        "mixed.count",
+        "mixed.rest",
+        "mixed.added",
+        "mixed.multiplied",
+        "mixed.joined",
+        "mixed.wholes",
+        "mixed.flipped",
+        "mixed.generic"
+      ]
+    },
+    {
       "name": "percent-whole-answer",
       "version": 1,
       "form": "percent-whole",
