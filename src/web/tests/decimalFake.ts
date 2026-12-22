@@ -1,5 +1,5 @@
-// What the service gives for a decimal plus or minus a decimal (specs/061, specs/062), for the fake API: instances, steps, judgements, and
-// answers. Every number is a whole number of hundredths.
+// What the service gives for a decimal plus, minus, or times a decimal (specs/061, specs/062, specs/063), for the fake API:
+// instances, steps, judgements, and answers. Every number is a whole number of hundredths.
 import type { AnswerDto, Identity, InstanceDto, SkillDto, StepDto, StepKind, ValidationResponse } from "../src/api/types";
 import { decimalText } from "../src/components/math/Decimals";
 
@@ -10,35 +10,44 @@ const DEFINITIONS: Record<string, [number, number]> = {
   "numbers.subtracting-decimals.decimal-difference-small": [120, 50], // 0.7
   "numbers.subtracting-decimals.decimal-difference-medium": [150, 73], // 0.77
   "numbers.subtracting-decimals.decimal-difference-large": [345, 110], // 2.35
+  "numbers.multiplying-decimals.decimal-product-small": [140, 300], // 4.2
+  "numbers.multiplying-decimals.decimal-product-medium": [50, 40], // 0.20
+  "numbers.multiplying-decimals.decimal-product-large": [130, 170], // 2.21
 };
 
+const KINDS = [
+  { form: "decimal-sum", sign: "+", figure: "decimal-columns", name: { nb: "Legge sammen desimaltall", en: "Adding decimals" } },
+  { form: "decimal-difference", sign: "−", figure: "decimal-columns", name: { nb: "Trekke fra desimaltall", en: "Subtracting decimals" } },
+  { form: "decimal-product", sign: "·", figure: "decimal-area", name: { nb: "Gange desimaltall", en: "Multiplying decimals" } },
+] as const;
+const kindOf = (definition: string) => KINDS.find(({ form }) => definition.includes(form)) ?? KINDS[0];
+const skillOf = (definition: string) => definition.split(".").slice(0, 2).join(".");
 /** A skill whose practice starts on the one definition named. */
-const minus = (definition: string) => definition.includes("decimal-difference");
-const skillOf = (definition: string) => (minus(definition) ? "numbers.subtracting-decimals" : "numbers.adding-decimals");
 export const decimalSkill = (definition: string): SkillDto => ({
   id: skillOf(definition),
-  name: minus(definition) ? { nb: "Trekke fra desimaltall", en: "Subtracting decimals" } : { nb: "Legge sammen desimaltall", en: "Adding decimals" },
+  name: kindOf(definition).name,
   prerequisites: [],
-  ladder: [{ definition, version: 1, description: { nb: "Legge sammen desimaltall", en: "Adding decimals" } }],
+  ladder: [{ definition, version: 1, description: kindOf(definition).name }],
   definitions: [`${definition}@1`],
 });
 
 export const isDecimalSumForm = (form: string | undefined) => form === "decimal-sum";
 export const isDecimalDifferenceForm = (form: string | undefined) => form === "decimal-difference";
+export const isDecimalProductForm = (form: string | undefined) => form === "decimal-product";
 
 export function decimalInstance(identity: Identity): InstanceDto | undefined {
   const known = DEFINITIONS[identity.definitionId];
   if (!known) return undefined;
   const [a, b] = known;
-  const form = minus(identity.definitionId) ? "decimal-difference" : "decimal-sum";
+  const { form, sign, figure } = kindOf(identity.definitionId);
   return {
     identity,
     skill: skillOf(identity.definitionId),
     a,
     b,
-    prompt: `${decimalText(a)} ${form === "decimal-sum" ? "+" : "−"} ${decimalText(b)}`,
+    prompt: `${decimalText(a)} ${sign} ${decimalText(b)}`,
     form,
-    representations: { help: ["decimal-columns"], explanation: ["decimal-columns"] },
+    representations: { help: [figure], explanation: [figure] },
     generator: { name: form, version: 1 },
     validator: { name: `${form}-answer`, version: 1 },
     lessons: [],
@@ -156,4 +165,47 @@ export function judgeDecimalDifference(instance: InstanceDto, text: string, subm
   const turned = [100, 10, 1].reduce((total, unit, i) => total + unit * Math.abs((x[i] ?? 0) - (y[i] ?? 0)), 0);
   const slip = is(a + b) ? "added" : is(turned) ? "turned" : is((a - b) * 10) || is((a - b) / 10) ? "point" : "generic";
   return { ...base, status: "incorrect", code: `decdiff.${slip}`, values };
+}
+
+/** StepModels.DecimalArea. */
+export function decimalProductSteps(a: number, b: number, kind: StepKind): StepDto[] {
+  const whole = b % 100 === 0;
+  const [rows, columns] = [a / 10, whole ? b / 100 : b / 10];
+  const x = ((a * b) / 10000).toFixed(whole ? 1 : 2);
+  const shorter = decimalText((a * b) / 100);
+  const asked = { a: decimalText(a), b: decimalText(b), m: rows, n: columns };
+  const step = (index: number, visual: Record<string, unknown>, code: string, values: Record<string, string | number>): StepDto => ({
+    kind,
+    representation: "decimal-area",
+    index,
+    count: 3,
+    reveals: "x" in visual,
+    visual,
+    text: { code: `explain.decimalProduct.${code}`, values },
+  });
+  const suffix = whole ? "Whole" : "";
+  return [
+    step(0, {}, `sides${suffix}`, asked),
+    step(1, { rows, columns }, `cut${suffix}`, asked),
+    step(2, { rows, columns, count: rows * columns, x, ...(x === shorter ? {} : { shorter }) }, `solved${suffix}${x === shorter ? "" : "Short"}`, {
+      ...asked,
+      p: rows * columns,
+      x,
+      ...(x === shorter ? {} : { y: shorter }),
+    }),
+  ];
+}
+
+/** DecimalAnswerValidator.Product, with the answers the tests give; the slips themselves are tested in the service. */
+export function judgeDecimalProduct(instance: InstanceDto, text: string, submissionId: string): ValidationResponse {
+  const { a, b, validator } = instance;
+  const base = { validator, submissionId };
+  const v = text.trim().replace(",", ".");
+  if (!/^-?\d{1,12}(\.\d{1,6})?$/.test(v)) return { ...base, status: "invalid-response", code: "invalid.notADecimal", values: { text } };
+  const values = { a: decimalText(a), b: decimalText(b), v };
+  const is = (value: number) => Math.abs(Number(v) - value) < 1e-9;
+  const product = (a * b) / 10000;
+  if (is(product)) return { ...base, status: "correct", code: "decprod.correct", values: { ...values, x: v } };
+  const slip = b % 100 !== 0 && is(product * 10) ? "tenths" : is((a + b) / 100) ? "added" : is(product * 100) || is(product * 10) || is(product / 10) ? "point" : "generic";
+  return { ...base, status: "incorrect", code: `decprod.${slip}`, values };
 }

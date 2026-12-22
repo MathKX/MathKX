@@ -1633,6 +1633,30 @@
       }
     },
     {
+      "name": "decimal-area",
+      "role": [
+        "help",
+        "explanation"
+      ],
+      "forms": [
+        "decimal-product"
+      ],
+      "reads": [
+        "a",
+        "b"
+      ],
+      "supports": {
+        "first": {
+          "min": 20,
+          "max": 500
+        },
+        "second": {
+          "min": 20,
+          "max": 500
+        }
+      }
+    },
+    {
       "name": "percent-whole-bar",
       "role": [
         "help",

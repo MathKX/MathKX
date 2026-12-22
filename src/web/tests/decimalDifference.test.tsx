@@ -67,7 +67,7 @@ describe("a question", () => {
     expect(writtenQuestion("en", "decimal-difference", 120, 57)).toBe("1.2 − 0.57");
     expect(spokenQuestion("nb", "decimal-difference", 120, 50)).toBe("1,2 minus 0,5. Hva blir det?");
     expect(answerInputMode("decimal-difference")).toBe("decimal");
-    expect(answerHint("nb", "decimal-difference")).toBe("Skriv svaret med komma, slik: 2,5");
+    expect(answerHint("nb", "decimal-difference")).toBe("Skriv svaret med komma, slik: 40,5");
   });
 });
 

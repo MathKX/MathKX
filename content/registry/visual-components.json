@@ -1690,6 +1690,25 @@
       "form": "decimal-difference"
     },
     {
+      "type": "decimal-product",
+      "attributes": {
+        "a": {
+          "type": "integer",
+          "min": 20,
+          "max": 500,
+          "required": true
+        },
+        "b": {
+          "type": "integer",
+          "min": 20,
+          "max": 500,
+          "required": true
+        }
+      },
+      "representation": "decimal-area",
+      "form": "decimal-product"
+    },
+    {
       "type": "percent-whole",
       "attributes": {
         "a": {

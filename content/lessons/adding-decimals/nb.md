@@ -58,7 +58,7 @@ Når tallene har ulikt antall desimaler, skal du ikke stille dem opp etter det s
 
 ## Øv {#practice}
 
-Skriv svaret med komma, slik: 2,5. Er svaret et helt tall, kan du skrive bare tallet.
+Skriv svaret med komma, slik: 40,5. Er svaret et helt tall, kan du skrive bare tallet.
 
 :::practice{definition="numbers.adding-decimals.decimal-sum-small" version="1"}
 :::

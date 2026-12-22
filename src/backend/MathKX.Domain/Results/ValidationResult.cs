@@ -251,6 +251,9 @@ public static class FeedbackCodes
     /// <summary>specs/062: a decimal taken from a decimal.</summary>
     public static readonly IReadOnlyList<string> DecimalDifferenceMisconceptions = ["decdiff.added", "decdiff.turned", "decdiff.lined", "decdiff.exchange", "decdiff.point", "decdiff.generic"];
 
+    /// <summary>specs/063: a decimal times a whole number or a decimal.</summary>
+    public static readonly IReadOnlyList<string> DecimalProductMisconceptions = ["decprod.tenths", "decprod.joined", "decprod.added", "decprod.parts", "decprod.point", "decprod.generic"];
+
     /// <summary>specs/046: the whole from a part and its percent.</summary>
     public static readonly IReadOnlyList<string> PercentWholeMisconceptions = ["whole.given", "whole.one", "whole.rest", "whole.percentOf", "whole.generic"];
 

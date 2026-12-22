@@ -83,6 +83,7 @@ public sealed class DecimalDifferenceTests
     [InlineData(120, 50, "1,7", "decdiff.added")] // also what a forgotten exchange gives; the sum is looked for first
     [InlineData(120, 50, "1,3", "decdiff.turned")]
     [InlineData(120, 50, "7", "decdiff.point")]
+    [InlineData(120, 50, "0,00007", "decdiff.point")] // (PR 146 review)
     [InlineData(120, 50, "0,07", "decdiff.point")]
     [InlineData(120, 50, "0,8", "decdiff.generic")]
     [InlineData(120, 50, "-0,7", "decdiff.generic")]

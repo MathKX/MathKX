@@ -740,6 +740,41 @@ const decimalRelation = (doing, supports, rule) => ({
 RELATIONS["decimal-sum"] = decimalRelation("adding", decimalSumSupports, `a sum of at most ${DECIMAL.sum}`);
 RELATIONS["decimal-difference"] = decimalRelation("subtracting", decimalDifferenceSupports, "a greater than b and not twice as great");
 
+/**
+ * specs/063: a · b in hundredths, both tens from 0.2 to 5: a has one decimal, and b one, or none when "secondPlaces" is 0.
+ * Neither is 1, and the sum is not also the product, as for 1.5 and 3. At most 2,200 questions.
+ */
+const DECIMAL_FACTORS = [20, 500];
+const wholeHundredths = (n) => n % 100 === 0;
+const decimalProductSupports = (a, b) =>
+  [a, b].every((n) => isInteger(n) && n >= DECIMAL_FACTORS[0] && n <= DECIMAL_FACTORS[1] && n % 10 === 0) && !wholeHundredths(a) && b !== 100 && a * b !== (a + b) * 100;
+const DECIMAL_PRODUCT_RULE = "both tens from 20 to 500, a not a whole number, b not 1, and a product that is not also their sum";
+RELATIONS["decimal-product"] = {
+  derive({ a, b }) {
+    const places = wholeHundredths(b) ? 0 : 1;
+    return { first: [a, a], second: [b, b], secondPlaces: [places, places] };
+  },
+  feasible({ first = DECIMAL_FACTORS, second = DECIMAL_FACTORS, secondPlaces = [0, 1] }) {
+    for (let a = DECIMAL_FACTORS[0]; a <= DECIMAL_FACTORS[1]; a += 10) {
+      if (a < first[0] || a > first[1]) continue;
+      for (let b = DECIMAL_FACTORS[0]; b <= DECIMAL_FACTORS[1]; b += 10) {
+        const places = wholeHundredths(b) ? 0 : 1;
+        if (b >= second[0] && b <= second[1] && places >= secondPlaces[0] && places <= secondPlaces[1] && decimalProductSupports(a, b)) return true;
+      }
+    }
+    return false;
+  },
+  infeasible(box) {
+    return `no ${signedBounds(box, ["first", "second", "secondPlaces"])} give two numbers to multiply in hundredths, ${DECIMAL_PRODUCT_RULE}`;
+  },
+  unsolvable({ a, b }) {
+    const missing = integers("a question on multiplying decimals", { a, b });
+    if (missing) return missing;
+    if (decimalProductSupports(a, b)) return undefined;
+    return `a question on multiplying decimals needs two numbers a and b in hundredths, ${DECIMAL_PRODUCT_RULE}, but they are ${a} and ${b}`;
+  },
+};
+
 RELATIONS["unlike-fraction-sum"] = unlikeRelation("a/b + c/d", false);
 RELATIONS["unlike-fraction-difference"] = unlikeRelation("a/b − c/d", true);
 
@@ -2071,6 +2106,7 @@ export const FORM_LIMITS = {
   "fraction-product": { firstTop: FACTOR_TOPS, first: FACTOR_PARTS, secondTop: FACTOR_TOPS, second: FACTOR_PARTS },
   "decimal-sum": { first: DECIMAL_NUMBERS, second: DECIMAL_NUMBERS },
   "decimal-difference": { first: DECIMAL_NUMBERS, second: DECIMAL_NUMBERS },
+  "decimal-product": { first: DECIMAL_FACTORS, second: DECIMAL_FACTORS },
   "fraction-quotient": { first: FACTOR_PARTS, second: FACTOR_PARTS, cuts: QUOTIENT_CUTS },
   "unlike-fraction-difference": { first: PARTS, second: PARTS },
 };
@@ -2157,6 +2193,7 @@ export const FORM_RELATIONS = {
   "fraction-quotient": "fraction-quotient",
   "decimal-sum": "decimal-sum",
   "decimal-difference": "decimal-difference",
+  "decimal-product": "decimal-product",
   "unlike-fraction-difference": "unlike-fraction-difference",
 };
 

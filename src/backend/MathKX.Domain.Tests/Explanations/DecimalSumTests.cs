@@ -136,6 +136,7 @@ public sealed class DecimalSumTests
     [InlineData(68, 75, "1,33", "decsum.carry")] // only the one into the ones
     [InlineData(68, 75, "1,43", "decsum.correct")]
     [InlineData(70, 50, "12", "decsum.point")]
+    [InlineData(70, 50, "0,00012", "decsum.point")] // (PR 146 review)
     [InlineData(70, 50, "120", "decsum.point")]
     [InlineData(30, 25, "0,55", "decsum.correct")]
     [InlineData(30, 25, "0,28", "decsum.lined")]

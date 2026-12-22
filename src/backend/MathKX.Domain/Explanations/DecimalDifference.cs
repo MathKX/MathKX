@@ -78,7 +78,6 @@ public static class DecimalDifference
             }
         }
 
-        long difference = a - b;
-        return Is(difference, 1) || Is(difference, 10) || Is(difference, 1000) || Is(difference, 10000) ? "point" : "generic";
+        return DecimalSum.SameDigits(value, a - b) ? "point" : "generic";
     }
 }

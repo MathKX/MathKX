@@ -77,7 +77,26 @@ public static class DecimalSum
             }
         }
 
-        return Is(sum, 1) || Is(sum, 10) || Is(sum, 1000) || Is(sum, 10000) ? "point" : "generic";
+        return SameDigits(value, sum) ? "point" : "generic";
+    }
+
+    /// <summary>
+    /// Whether the value has the digits of the answer, a positive whole number, with the point anywhere (PR 146 review). An
+    /// answer is read with at most 12 digits before the point and 6 after, so its millionths are a whole number.
+    /// </summary>
+    internal static bool SameDigits(decimal value, long answer)
+    {
+        static long Significant(long n)
+        {
+            while (n % 10 == 0)
+            {
+                n /= 10;
+            }
+
+            return n;
+        }
+
+        return value > 0 && Significant((long)(value * 1_000_000)) == Significant(answer);
     }
 
     /// <summary>The digits after the point as they are written, read as a whole number: 3 in 0.3, 25 in 0.25, 5 in 0.05.</summary>

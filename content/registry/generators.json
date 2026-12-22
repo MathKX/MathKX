@@ -1631,6 +1631,32 @@
       ]
     },
     {
+      "name": "decimal-product",
+      "version": 1,
+      "relation": "decimal-product",
+      "parameters": {
+        "first": {
+          "quantity": "first",
+          "min": 20,
+          "max": 500
+        },
+        "second": {
+          "quantity": "second",
+          "min": 20,
+          "max": 500
+        },
+        "secondPlaces": {
+          "quantity": "secondPlaces",
+          "min": 0,
+          "max": 1
+        }
+      },
+      "produces": [
+        "a",
+        "b"
+      ]
+    },
+    {
       "name": "percent-whole",
       "version": 1,
       "relation": "percent-whole",

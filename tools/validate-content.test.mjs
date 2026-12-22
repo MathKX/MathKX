@@ -3008,6 +3008,43 @@ test("rejects a decimal taken from a decimal that the help cannot write or the q
   }
 });
 
+async function addDecimalProduct(f, file, mutate = (d) => d) {
+  const skill = "numbers.multiplying-decimals";
+  await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Gange desimaltall.", en: "Multiplying decimals." } }] });
+  await f.definition(file, mutate(await json(`content/exercises/numbers/${file}.json`)));
+}
+
+test("accepts each family of a decimal times a number, generated and fixed", async (t) => {
+  const cases = [
+    ["decimal-product-small", (d) => d],
+    ["decimal-product-medium", (d) => d],
+    ["decimal-product-large", (d) => d],
+    ["decimal-product-small", fixedAs({ a: 40, b: 300 }, "1.2")],
+    ["decimal-product-medium", fixedAs({ a: 30, b: 40 }, "0.12")],
+  ];
+  for (const [file, mutate] of cases) {
+    const f = await fixture(t);
+    await addDecimalProduct(f, file, mutate);
+    expectPass(f.run());
+  }
+});
+
+test("rejects a decimal times a number that the help cannot draw or adding would answer", async (t) => {
+  const cases = [
+    ["decimal-product-small", fixedAs({ a: 150, b: 300 }, "4.5"), /a product that is not also their sum, but they are 150 and 300/],
+    ["decimal-product-small", fixedAs({ a: 300, b: 40 }, "1.2"), /but they are 300 and 40/],
+    ["decimal-product-medium", fixedAs({ a: 25, b: 40 }, "0.1"), /but they are 25 and 40/],
+    ["decimal-product-medium", fixedAs({ a: 40, b: 100 }, "0.4"), /but they are 40 and 100/],
+    ["decimal-product-small", fixedAs({ a: 40 }, "1.2"), /multiplying decimals .*b/],
+    ["decimal-product-small", withParameters({ second: { min: 210, max: 290 } }), /no .* give two numbers to multiply in hundredths/],
+  ];
+  for (const [file, mutate, pattern] of cases) {
+    const f = await fixture(t);
+    await addDecimalProduct(f, file, mutate);
+    expectFailure(f.run(), pattern);
+  }
+});
+
 async function addDecimalSum(f, file, mutate = (d) => d) {
   const skill = "numbers.adding-decimals";
   await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Legge sammen desimaltall.", en: "Adding decimals." } }] });

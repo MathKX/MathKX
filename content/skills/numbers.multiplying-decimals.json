@@ -1,0 +1,39 @@
+{
+  "$schema": "../../schemas/skill.schema.json",
+  "schemaVersion": "0.1",
+  "id": "numbers.multiplying-decimals",
+  "name": {
+    "nb": "Gange desimaltall",
+    "en": "Multiplying decimals"
+  },
+  "prerequisites": [
+    "numbers.adding-decimals",
+    "numbers.multiplication"
+  ],
+  "ladder": [
+    {
+      "definition": "numbers.multiplying-decimals.decimal-product-small",
+      "version": 1,
+      "description": {
+        "nb": "Gang tideler med et helt tall, som i 0,6 · 3.",
+        "en": "Multiply tenths by a whole number, as in 0.6 · 3."
+      }
+    },
+    {
+      "definition": "numbers.multiplying-decimals.decimal-product-medium",
+      "version": 1,
+      "description": {
+        "nb": "Gang tideler med tideler, som i 0,3 · 0,4.",
+        "en": "Multiply tenths by tenths, as in 0.3 · 0.4."
+      }
+    },
+    {
+      "definition": "numbers.multiplying-decimals.decimal-product-large",
+      "version": 1,
+      "description": {
+        "nb": "Gang når det første tallet er større enn 1, som i 1,4 · 1,2.",
+        "en": "Multiply when the first number is greater than 1, as in 1.4 · 1.2."
+      }
+    }
+  ]
+}

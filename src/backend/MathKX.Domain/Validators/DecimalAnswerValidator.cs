@@ -6,8 +6,8 @@ using MathKX.Domain.Results;
 namespace MathKX.Domain.Validators;
 
 /// <summary>
-/// Judges an answer that is a decimal: <c>decimal-sum-answer@1</c> (specs/061 FR-001) and
-/// <c>decimal-difference-answer@1</c> (specs/062 FR-001). The operands are whole numbers of
+/// Judges an answer that is a decimal: <c>decimal-sum-answer@1</c> (specs/061 FR-001),
+/// <c>decimal-difference-answer@1</c> (specs/062 FR-001), and <c>decimal-product-answer@1</c> (specs/063 FR-001). The operands are whole numbers of
 /// hundredths, and an answer is compared as an exact number, so 1.2, 1,2, and 1.20 are the same answer. A wrong answer gets
 /// exactly one code.
 /// </summary>
@@ -31,6 +31,9 @@ public sealed class DecimalAnswerValidator : IAnswerValidator
 
     /// <summary><c>a − b</c> (specs/062).</summary>
     public static DecimalAnswerValidator Difference() => new(QuestionForms.DecimalDifference, "decdiff", q => q.A - q.B, (q, number) => DecimalDifference.Slip(q.A, q.B, number));
+
+    /// <summary><c>a · b</c> (specs/063).</summary>
+    public static DecimalAnswerValidator Product() => new(QuestionForms.DecimalProduct, "decprod", q => DecimalProduct.Answer(q.A, q.B), (q, number) => DecimalProduct.Slip(q.A, q.B, number));
 
     public NamedVersion Identity { get; }
 

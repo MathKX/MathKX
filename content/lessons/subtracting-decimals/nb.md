@@ -58,7 +58,7 @@ Når du har vekslet, er det **én mindre** i kolonnen du vekslet fra. Husk å br
 
 ## Øv {#practice}
 
-Skriv svaret med komma, slik: 2,5. Er svaret et helt tall, kan du skrive bare tallet.
+Skriv svaret med komma, slik: 40,5. Er svaret et helt tall, kan du skrive bare tallet.
 
 :::practice{definition="numbers.subtracting-decimals.decimal-difference-small" version="1"}
 :::

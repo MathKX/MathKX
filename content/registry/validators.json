@@ -1164,6 +1164,22 @@
       ]
     },
     {
+      "name": "decimal-product-answer",
+      "version": 1,
+      "form": "decimal-product",
+      "artifact": {
+        "type": "decimal"
+      },
+      "emits": [
+        "decprod.tenths",
+        "decprod.joined",
+        "decprod.added",
+        "decprod.parts",
+        "decprod.point",
+        "decprod.generic"
+      ]
+    },
+    {
       "name": "percent-whole-answer",
       "version": 1,
       "form": "percent-whole",
