@@ -1376,6 +1376,30 @@
       "validator": "decimal-quotient-answer"
     },
     {
+      "code": "fdec.digits",
+      "validator": "fraction-decimal-answer"
+    },
+    {
+      "code": "fdec.rest",
+      "validator": "fraction-decimal-answer"
+    },
+    {
+      "code": "fdec.part",
+      "validator": "fraction-decimal-answer"
+    },
+    {
+      "code": "fdec.flipped",
+      "validator": "fraction-decimal-answer"
+    },
+    {
+      "code": "fdec.point",
+      "validator": "fraction-decimal-answer"
+    },
+    {
+      "code": "fdec.generic",
+      "validator": "fraction-decimal-answer"
+    },
+    {
       "code": "whole.given",
       "validator": "percent-whole-answer"
     },

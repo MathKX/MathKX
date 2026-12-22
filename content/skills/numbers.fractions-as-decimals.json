@@ -1,0 +1,39 @@
+{
+  "$schema": "../../schemas/skill.schema.json",
+  "schemaVersion": "0.1",
+  "id": "numbers.fractions-as-decimals",
+  "name": {
+    "nb": "Brøk som desimaltall",
+    "en": "Fractions as decimals"
+  },
+  "prerequisites": [
+    "numbers.equal-fractions",
+    "numbers.adding-decimals"
+  ],
+  "ladder": [
+    {
+      "definition": "numbers.fractions-as-decimals.fraction-decimal-small",
+      "version": 1,
+      "description": {
+        "nb": "Skriv en brøk som tideler, som i 2/5 = 0,4.",
+        "en": "Write a fraction as tenths, as in 2/5 = 0.4."
+      }
+    },
+    {
+      "definition": "numbers.fractions-as-decimals.fraction-decimal-medium",
+      "version": 1,
+      "description": {
+        "nb": "Skriv en brøk som hundredeler, som i 3/4 = 0,75.",
+        "en": "Write a fraction as hundredths, as in 3/4 = 0.75."
+      }
+    },
+    {
+      "definition": "numbers.fractions-as-decimals.fraction-decimal-large",
+      "version": 1,
+      "description": {
+        "nb": "Skriv en brøk større enn 1, som i 7/5 = 1,4.",
+        "en": "Write a fraction greater than 1, as in 7/5 = 1.4."
+      }
+    }
+  ]
+}

@@ -319,6 +319,8 @@ export function LessonPage({ id, api = practiceApi }: { id: string; api?: Practi
         case "number-line-sum":
         case "number-line-difference":
         case "fraction-percent":
+        case "fraction-decimal":
+          // specs/065: a/b as a decimal.
         case "percent-of":
         case "grid-perimeter":
         case "side-perimeter":

@@ -1,0 +1,50 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.fractions-as-decimals.fraction-decimal-large",
+  "version": 1,
+  "skill": "numbers.fractions-as-decimals",
+  "source": "generated",
+  "validator": {
+    "name": "fraction-decimal-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "fraction-decimal",
+    "version": 1,
+    "parameters": {
+      "bottom": {
+        "min": 2,
+        "max": 25
+      },
+      "top": {
+        "min": 3,
+        "max": 74
+      },
+      "places": {
+        "min": 1,
+        "max": 2
+      },
+      "wholes": {
+        "min": 1,
+        "max": 2
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "decimal-square"
+    ],
+    "explanation": [
+      "decimal-square"
+    ]
+  },
+  "misconceptionCodes": [
+    "fdec.digits",
+    "fdec.rest",
+    "fdec.part",
+    "fdec.flipped",
+    "fdec.point",
+    "fdec.generic"
+  ]
+}

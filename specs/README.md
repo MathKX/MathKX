@@ -72,6 +72,7 @@ Specifications follow the backlog order recorded in the decision log (feature ve
 | [062-subtracting-decimals](062-subtracting-decimals/spec.md) | Owner, 2026-12-22 | Subtracting one decimal from another in columns, with exchanges. Draft before the educator review (DL-044). |
 | [063-multiplying-decimals](063-multiplying-decimals/spec.md) | Owner, 2026-12-22 | A number with tenths times a whole number or a number with tenths, as an area. Draft before the educator review (DL-044). |
 | [064-dividing-decimals](064-dividing-decimals/spec.md) | Owner, 2026-12-22 | A number with tenths divided by a whole number, or a number by one with tenths, as a bar. Draft before the educator review (DL-044). |
+| [065-fractions-as-decimals](065-fractions-as-decimals/spec.md) | Owner, 2026-12-22 | A fraction as a decimal, in tenths or hundredths, on squares. Draft before the educator review (DL-044). |
 
 ## Working on a checked-in specification
 

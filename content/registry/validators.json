@@ -1197,6 +1197,22 @@
       ]
     },
     {
+      "name": "fraction-decimal-answer",
+      "version": 1,
+      "form": "fraction-decimal",
+      "artifact": {
+        "type": "decimal"
+      },
+      "emits": [
+        "fdec.digits",
+        "fdec.rest",
+        "fdec.part",
+        "fdec.flipped",
+        "fdec.point",
+        "fdec.generic"
+      ]
+    },
+    {
       "name": "percent-whole-answer",
       "version": 1,
       "form": "percent-whole",

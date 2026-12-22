@@ -322,6 +322,13 @@ public sealed class CheckQuestionsTests
     }
 
     [Fact]
+    public void The_fractions_as_decimals_check_resolves_to_the_reviewed_questions()
+    {
+        // specs/065: no question its lesson works through or leaves to try; one is above 1.
+        Assert.Equal(["3/5 = ?", "1/4 = ?", "19/25 = ?", "9/5 = ?"], Instances(Catalog, Catalog.Checks["numbers.fractions-as-decimals.check@1"]).Select(i => i.Prompt));
+    }
+
+    [Fact]
     public void The_dividing_decimals_check_resolves_to_the_reviewed_questions()
     {
         // specs/064: no question its lesson works through or leaves to try; one divides a whole number.

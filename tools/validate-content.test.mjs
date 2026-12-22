@@ -3045,6 +3045,44 @@ test("rejects a decimal times a number that the help cannot draw or adding would
   }
 });
 
+async function addFractionDecimal(f, file, mutate = (d) => d) {
+  const skill = "numbers.fractions-as-decimals";
+  await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Brøk som desimaltall.", en: "Fractions as decimals." } }] });
+  await f.definition(file, mutate(await json(`content/exercises/numbers/${file}.json`)));
+}
+
+test("accepts each family of a fraction as a decimal, generated and fixed", async (t) => {
+  const cases = [
+    ["fraction-decimal-small", (d) => d],
+    ["fraction-decimal-medium", (d) => d],
+    ["fraction-decimal-large", (d) => d],
+    ["fraction-decimal-medium", fixedAs({ a: 3, b: 4 }, "0.75")],
+    ["fraction-decimal-large", fixedAs({ a: 7, b: 5 }, "1.4")],
+  ];
+  for (const [file, mutate] of cases) {
+    const f = await fixture(t);
+    await addFractionDecimal(f, file, mutate);
+    expectPass(f.run());
+  }
+});
+
+test("rejects a fraction as a decimal that is not in tenths or hundredths, or is a whole number", async (t) => {
+  const cases = [
+    ["fraction-decimal-medium", fixedAs({ a: 1, b: 3 }, "0.33"), /not a multiple of b, but a is 1 and b is 3/],
+    ["fraction-decimal-medium", fixedAs({ a: 1, b: 8 }, "0.125"), /but a is 1 and b is 8/],
+    ["fraction-decimal-large", fixedAs({ a: 8, b: 4 }, "2"), /but a is 8 and b is 4/],
+    ["fraction-decimal-large", fixedAs({ a: 13, b: 4 }, "3.25"), /but a is 13 and b is 4/],
+    ["fraction-decimal-small", fixedAs({ a: 2 }, "0.4"), /a fraction as a decimal .*b/],
+    ["fraction-decimal-small", withParameters({ bottom: { min: 6, max: 9 } }), /no .* give a fraction to write as a decimal/],
+    ["fraction-decimal-small", withParameters({ bottom: { min: 4, max: 4 } }), /no .* give a fraction to write as a decimal/],
+  ];
+  for (const [file, mutate, pattern] of cases) {
+    const f = await fixture(t);
+    await addFractionDecimal(f, file, mutate);
+    expectFailure(f.run(), pattern);
+  }
+});
+
 async function addDecimalQuotient(f, file, mutate = (d) => d) {
   const skill = "numbers.dividing-decimals";
   await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Dele desimaltall.", en: "Dividing decimals." } }] });

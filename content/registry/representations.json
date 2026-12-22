@@ -1681,6 +1681,30 @@
       }
     },
     {
+      "name": "decimal-square",
+      "role": [
+        "help",
+        "explanation"
+      ],
+      "forms": [
+        "fraction-decimal"
+      ],
+      "reads": [
+        "a",
+        "b"
+      ],
+      "supports": {
+        "bottom": {
+          "min": 2,
+          "max": 50
+        },
+        "top": {
+          "min": 1,
+          "max": 149
+        }
+      }
+    },
+    {
       "name": "percent-whole-bar",
       "role": [
         "help",

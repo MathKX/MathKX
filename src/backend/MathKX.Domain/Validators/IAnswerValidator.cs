@@ -229,6 +229,9 @@ public static class QuestionForms
     /// <summary><c>a : b</c>, a number with tenths by a whole number, or a number by one with tenths, both given as whole numbers of hundredths (specs/064).</summary>
     public const string DecimalQuotient = "decimal-quotient";
 
+    /// <summary><c>a/b</c> as a decimal (specs/065).</summary>
+    public const string FractionDecimal = "fraction-decimal";
+
     /// <summary><c>b</c> % of the pupils cycle, which is <c>a</c> pupils; how many pupils are there in all (specs/046)? The answer is <c>a · 100 : b</c>.</summary>
     public const string PercentWhole = "percent-whole";
 
@@ -376,6 +379,7 @@ public sealed class ValidatorRegistry
         registry.Register(DecimalAnswerValidator.Difference());
         registry.Register(DecimalAnswerValidator.Product());
         registry.Register(DecimalAnswerValidator.Quotient());
+        registry.Register(DecimalAnswerValidator.Fraction());
         registry.Register(SignedAnswerValidator.PercentWhole());
         registry.Register(SignedAnswerValidator.CutPercent());
         registry.Register(SignedAnswerValidator.RisePercent());

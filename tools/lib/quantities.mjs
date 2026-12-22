@@ -798,6 +798,34 @@ RELATIONS["decimal-quotient"] = tenthsRelation(
   "both tens, a from 40 to 990 and b from 20 to 900 but not 100, that divide evenly into at least 2 tenths when b is whole and a is not, or at least 2 times when b has tenths, with an answer that is neither the number of tenths in b nor a − b",
 );
 
+/** specs/065: a/b as a decimal, with parts that can be cut into tenths or hundredths, below 3 and not a whole number. */
+const DECIMAL_PARTS = [2, 4, 5, 10, 20, 25, 50];
+const FRACTION_WHOLES = 2;
+const fractionDecimalSupports = (a, b) => isInteger(a) && DECIMAL_PARTS.includes(b) && a >= 1 && a < b * (FRACTION_WHOLES + 1) && a % b !== 0;
+const placesOfParts = (b) => (10 % b === 0 ? 1 : 2);
+const FRACTION_DECIMAL_RULE = "b to be 2, 4, 5, 10, 20, 25, or 50, and a below 3 · b and not a multiple of b";
+RELATIONS["fraction-decimal"] = {
+  derive({ a, b }) {
+    const wholes = Math.floor(a / b);
+    return { bottom: [b, b], top: [a, a], places: [placesOfParts(b), placesOfParts(b)], wholes: [wholes, wholes] };
+  },
+  feasible({ bottom = [2, 50], top = [1, 149], places = [1, 2], wholes = [0, FRACTION_WHOLES] }) {
+    return DECIMAL_PARTS.some((b) => {
+      if (!within(b, bottom) || !within(placesOfParts(b), places)) return false;
+      for (let a = Math.max(1, top[0]); a <= Math.min(top[1], b * (FRACTION_WHOLES + 1)); a++) if (fractionDecimalSupports(a, b) && within(Math.floor(a / b), wholes)) return true;
+      return false;
+    });
+  },
+  infeasible(box) {
+    return `no ${signedBounds(box, ["bottom", "top", "places", "wholes"])} give a fraction to write as a decimal, with ${FRACTION_DECIMAL_RULE}`;
+  },
+  unsolvable({ a, b }) {
+    const missing = integers("a question on a fraction as a decimal", { a, b });
+    if (missing) return missing;
+    return fractionDecimalSupports(a, b) ? undefined : `a question on a fraction as a decimal needs ${FRACTION_DECIMAL_RULE}, but a is ${a} and b is ${b}`;
+  },
+};
+
 RELATIONS["unlike-fraction-sum"] = unlikeRelation("a/b + c/d", false);
 RELATIONS["unlike-fraction-difference"] = unlikeRelation("a/b − c/d", true);
 
@@ -2131,6 +2159,7 @@ export const FORM_LIMITS = {
   "decimal-difference": { first: DECIMAL_NUMBERS, second: DECIMAL_NUMBERS },
   "decimal-product": { first: DECIMAL_FACTORS, second: DECIMAL_FACTORS },
   "decimal-quotient": { first: DECIMAL_DIVIDED, second: DECIMAL_DIVISORS },
+  "fraction-decimal": { bottom: [2, 50], top: [1, 149] },
   "fraction-quotient": { first: FACTOR_PARTS, second: FACTOR_PARTS, cuts: QUOTIENT_CUTS },
   "unlike-fraction-difference": { first: PARTS, second: PARTS },
 };
@@ -2219,6 +2248,7 @@ export const FORM_RELATIONS = {
   "decimal-difference": "decimal-difference",
   "decimal-product": "decimal-product",
   "decimal-quotient": "decimal-quotient",
+  "fraction-decimal": "fraction-decimal",
   "unlike-fraction-difference": "unlike-fraction-difference",
 };
 
