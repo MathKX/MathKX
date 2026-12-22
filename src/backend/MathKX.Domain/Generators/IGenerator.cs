@@ -100,6 +100,7 @@ public sealed class GeneratorRegistry
         registry.Register(SignedGenerator.Slope());
         registry.Register(SignedGenerator.Intercept());
         registry.Register(SignedGenerator.DataRange());
+        registry.Register(SignedGenerator.Median());
         registry.Register(SignedGenerator.FindPercent());
         registry.Register(SignedGenerator.PercentWhole());
         registry.Register(SignedGenerator.CutPercent());

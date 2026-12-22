@@ -1603,6 +1603,61 @@ RELATIONS["range"] = {
 };
 
 /**
+ * specs/056: the median of four different whole numbers a, b, c, and d, each from -20 to 100, midway between the two in
+ * the middle when they stand in order. Those two add to an even number, so the median is whole, and it lies between
+ * them, so it is none of the four and the help's number line never names it before its last step. It is not 0, which
+ * the line names, and not the mean. The generator's numbers are multiples of its step; a question two steps both give
+ * counts once, as for the mean.
+ */
+const MEDIAN = { min: -20, max: 100, step: 50, pool: 4500 };
+const medianSupports = (a, b, c, d) => {
+  const numbers = [a, b, c, d];
+  if (!numbers.every((n) => Number.isInteger(n) && n >= MEDIAN.min && n <= MEDIAN.max) || new Set(numbers).size !== 4) return false;
+  const [, low, high] = [...numbers].sort((p, q) => p - q);
+  if ((low + high) % 2 !== 0) return false;
+  const x = (low + high) / 2;
+  return x !== 0 && 4 * x !== a + b + c + d;
+};
+const medianPool = ({ step = [1, MEDIAN.step], first = [MEDIAN.min, MEDIAN.max], second = [MEDIAN.min, MEDIAN.max], third = [MEDIAN.min, MEDIAN.max], fourth = [MEDIAN.min, MEDIAN.max] }) => {
+  const seen = new Set();
+  const multiples = ([lo, hi], s) => {
+    const out = [];
+    for (let n = Math.ceil(Math.max(lo, MEDIAN.min) / s) * s; n <= Math.min(hi, MEDIAN.max); n += s) out.push(n);
+    return out;
+  };
+  for (let s = Math.max(step[0], 1); s <= Math.min(step[1], MEDIAN.step); s++)
+    for (const a of multiples(first, s))
+      for (const b of multiples(second, s))
+        for (const c of multiples(third, s))
+          for (const d of multiples(fourth, s)) {
+            if (medianSupports(a, b, c, d)) seen.add(`${a} ${b} ${c} ${d}`);
+            if (seen.size > MEDIAN.pool) return seen.size;
+          }
+  return seen.size;
+};
+RELATIONS["median"] = {
+  derive({ a, b, c, d }) {
+    return { step: [1, 1], first: [a, a], second: [b, b], third: [c, c], fourth: [d, d] };
+  },
+  feasible(box) {
+    const size = medianPool(box);
+    return size > 0 && size <= MEDIAN.pool;
+  },
+  infeasible(box) {
+    const names = ["step", "first", "second", "third", "fourth"];
+    if (medianPool(box) > MEDIAN.pool) return `${signedBounds(box, names)} give more than the ${MEDIAN.pool} questions on the median the service's seeds cover; narrow first, second, third, or fourth, or raise step`;
+    return `no ${signedBounds(box, names)} give four different numbers that are multiples of step, from -20 to 100, whose median is whole, not 0, and not their mean`;
+  },
+  // A visual and a fixed question both give the four numbers.
+  unsolvable({ a, b, c, d }) {
+    const missing = integers("a question on the median", { a, b, c, d });
+    if (missing) return missing;
+    if (medianSupports(a, b, c, d)) return undefined;
+    return `a question on the median needs four different whole numbers a, b, c, and d from -20 to 100 whose median, midway between the two in the middle, is whole, not 0, and not their mean, but they are ${a}, ${b}, ${c}, and ${d}`;
+  },
+};
+
+/**
  * specs/040: a side from the perimeter. A rectangle with sides from 1 to 25 cm that differ; a is its perimeter and b
  * the side given.
  */
@@ -1809,6 +1864,7 @@ export const FORM_LIMITS = {
   slope: { x: [0, SLOPE.coordinate], y: [0, SLOPE.coordinate], run: SLOPE.run, slope: [-SLOPE.slope, SLOPE.slope] },
   intercept: { x: [1, INTERCEPT.coordinate], run: INTERCEPT.run, slope: [-INTERCEPT.slope, INTERCEPT.slope], intercept: [1, INTERCEPT.coordinate] },
   range: { step: [1, RANGE.step], first: [RANGE.min, RANGE.max], second: [RANGE.min, RANGE.max], third: [RANGE.min, RANGE.max], fourth: [RANGE.min, RANGE.max] },
+  median: { step: [1, MEDIAN.step], first: [MEDIAN.min, MEDIAN.max], second: [MEDIAN.min, MEDIAN.max], third: [MEDIAN.min, MEDIAN.max], fourth: [MEDIAN.min, MEDIAN.max] },
   "find-percent": { whole: [3, FIND_PERCENT.whole], part: [2, FIND_PERCENT.whole - 1] },
   "percent-whole": { percent: [1, 99], part: [2, PERCENT_WHOLE.whole] },
   "cut-percent": { price: [20, CUT_PERCENT.price], now: [10, CUT_PERCENT.price - 10] },
@@ -1888,6 +1944,7 @@ export const FORM_RELATIONS = {
   slope: "slope",
   intercept: "intercept",
   range: "range",
+  median: "median",
   "find-percent": "find-percent",
   "percent-whole": "percent-whole",
   "cut-percent": "cut-percent",

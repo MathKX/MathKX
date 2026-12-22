@@ -1156,6 +1156,26 @@
       "validator": "range-answer"
     },
     {
+      "code": "median.middle",
+      "validator": "median-answer"
+    },
+    {
+      "code": "median.sum",
+      "validator": "median-answer"
+    },
+    {
+      "code": "median.unsorted",
+      "validator": "median-answer"
+    },
+    {
+      "code": "median.mean",
+      "validator": "median-answer"
+    },
+    {
+      "code": "median.generic",
+      "validator": "median-answer"
+    },
+    {
       "code": "portion.count",
       "validator": "find-percent-answer"
     },

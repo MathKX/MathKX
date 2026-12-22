@@ -115,6 +115,8 @@ public sealed record Instance(
         QuestionForms.Intercept => string.Create(CultureInfo.InvariantCulture, $"intercept({A}, {B}, {C}, {D})"),
         // specs/054: the range of A, B, C, and D.
         QuestionForms.DataRange => string.Create(CultureInfo.InvariantCulture, $"range({A}, {B}, {C}, {D})"),
+        // specs/056: the median of A, B, C, and D.
+        QuestionForms.Median => string.Create(CultureInfo.InvariantCulture, $"median({A}, {B}, {C}, {D})"),
         // specs/045: of B pupils, A cycle; what percentage?
         QuestionForms.FindPercent => string.Create(CultureInfo.InvariantCulture, $"find-percent({A}, {B})"),
         // specs/046: B % of the pupils are A pupils; how many in all?

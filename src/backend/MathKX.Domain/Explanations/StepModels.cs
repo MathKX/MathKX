@@ -264,6 +264,9 @@ public static class StepModels
         "explain.range.start",
         "explain.range.ends",
         "explain.range.solved",
+        "explain.median.start",
+        "explain.median.middle",
+        "explain.median.solved",
         "explain.findPercent.start",
         "explain.findPercent.simplify",
         "explain.findPercent.parts",
@@ -355,7 +358,7 @@ public static class StepModels
     {
         // Only some representations read c alone, and only the both-sides balance reads d; another representation would
         // explain another equation (PR 65 review, specs/012).
-        if ((c is not null && d is null && !ReadThird.Contains(representation)) || (d is not null && representation is not ("balance-both-sides" or "grid-l-shape" or "common-parts" or "slope-grid" or "intercept-grid" or "range-line")))
+        if ((c is not null && d is null && !ReadThird.Contains(representation)) || (d is not null && representation is not ("balance-both-sides" or "grid-l-shape" or "common-parts" or "slope-grid" or "intercept-grid" or "range-line" or "median-line")))
         {
             throw new UnsupportedStepsException(representation, kind);
         }
@@ -413,6 +416,7 @@ public static class StepModels
             ("slope-grid", _) when form == QuestionForms.Slope && c is int sc && d is int sd && Slope.Supports(a, b, sc, sd) => SlopeGrid(a, b, sc, sd),
             ("intercept-grid", _) when form == QuestionForms.Intercept && c is int sc && d is int sd && Intercept.Supports(a, b, sc, sd) => InterceptGrid(a, b, sc, sd),
             ("range-line", _) when form == QuestionForms.DataRange && c is int sc && d is int sd && DataRange.Supports(a, b, sc, sd) => RangeLine(a, b, sc, sd),
+            ("median-line", _) when form == QuestionForms.Median && c is int sc && d is int sd && Median.Supports(a, b, sc, sd) => MedianLine(a, b, sc, sd),
             ("find-percent-bar", _) when form == QuestionForms.FindPercent && FindPercent.Supports(a, b) => FindPercentBar(a, b),
             ("percent-whole-bar", _) when form == QuestionForms.PercentWhole && PercentWhole.Supports(a, b) => PercentWholeBar(a, b),
             ("cut-percent-bar", _) when form == QuestionForms.CutPercent && CutPercent.Supports(a, b) => CutPercentBar(a, b),
@@ -841,6 +845,26 @@ public static class StepModels
             new(false, V(numbers), new StepText("explain.range.start", V(numbers))),
             new(false, V([.. numbers, ("low", low), ("high", high)]), new StepText("explain.range.ends", V(("low", low), ("high", high)))),
             new(true, V([.. numbers, ("low", low), ("high", high), ("x", x)]), new StepText("explain.range.solved", V(("low", low), ("high", high), ("x", x)))),
+        ];
+    }
+
+    /// <summary>
+    /// The median (specs/056 FR-003): the four numbers on a number line, as the question gives them; then the four in
+    /// order, <c>p</c>, <c>q</c>, <c>r</c>, and <c>s</c>, with the two in the middle, <c>low</c> and <c>high</c>, marked;
+    /// then, on the last step only, their sum, <c>sum</c>, and the median, <c>x</c>, midway between them. The app draws
+    /// the line from these and computes nothing (Codex review).
+    /// </summary>
+    private static List<Raw> MedianLine(int a, int b, int c, int d)
+    {
+        var sorted = Median.Sorted(a, b, c, d);
+        var ((low, high), x) = (Median.Middle(a, b, c, d), Median.Answer(a, b, c, d));
+        var numbers = new[] { ("a", (object)a), ("b", b), ("c", c), ("d", d) };
+        var order = new[] { ("p", (object)sorted[0]), ("q", sorted[1]), ("r", sorted[2]), ("s", sorted[3]) };
+        return
+        [
+            new(false, V(numbers), new StepText("explain.median.start", V(numbers))),
+            new(false, V([.. numbers, ("low", low), ("high", high)]), new StepText("explain.median.middle", V(order))),
+            new(true, V([.. numbers, ("low", low), ("high", high), ("sum", low + high), ("x", x)]), new StepText("explain.median.solved", V(("low", low), ("high", high), ("sum", low + high), ("x", x)))),
         ];
     }
 

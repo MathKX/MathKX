@@ -237,7 +237,8 @@ describe("the self-check", () => {
         .map((e) => e.querySelector(".mkx-visually-hidden")?.textContent),
     ).toEqual([
       // The summary groups its questions, the one answered right first.
-      "Hva er variasjonsbredden til tallene 2, 0, 8 og −4?",
+      // A fourth number below 0 is said with its sign too.
+      "Hva er variasjonsbredden til tallene 2, 0, 8 og minus 4?",
       "Hva er variasjonsbredden til tallene 5, 2, 4 og 9?",
     ]);
   });
