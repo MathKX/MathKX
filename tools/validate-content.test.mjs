@@ -3083,6 +3083,47 @@ test("rejects a decimal times anything but 10 or 100, and a whole number times t
   }
 });
 
+async function addPlaceQuotient(f, file, mutate = (d) => d) {
+  const skill = "numbers.dividing-by-ten";
+  await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Dele på 10.", en: "Dividing by 10." } }] });
+  await f.definition(file, mutate(await json(`content/exercises/numbers/${file}.json`)));
+}
+
+test("accepts each family of a number divided by 10 or 100, generated and fixed", async (t) => {
+  const cases = [
+    ["place-quotient-small", (d) => d],
+    ["place-quotient-medium", (d) => d],
+    ["place-quotient-large", (d) => d],
+    ["place-quotient-fill", (d) => d],
+    ["place-quotient-small", fixedAs({ a: 3500, b: 1000 }, "3.5")],
+    ["place-quotient-medium", fixedAs({ a: 10, b: 1000 }, "0.01")],
+    ["place-quotient-large", fixedAs({ a: 99900, b: 10000 }, "9.99")],
+  ];
+  for (const [file, mutate] of cases) {
+    const f = await fixture(t);
+    await addPlaceQuotient(f, file, mutate);
+    expectPass(f.run());
+  }
+});
+
+test("rejects a number divided by anything but 10 or 100, and one whose digits do not all show", async (t) => {
+  const cases = [
+    ["place-quotient-small", fixedAs({ a: 3000, b: 1000 }, "3"), /last digit is not a zero, .* here a is 3000 and b is 1000/],
+    ["place-quotient-medium", fixedAs({ a: 2460, b: 10000 }, "0.246"), /here a is 2460 and b is 10000/],
+    ["place-quotient-medium", fixedAs({ a: 10050, b: 1000 }, "10.05"), /here a is 10050 and b is 1000/],
+    ["place-quotient-medium", fixedAs({ a: 245, b: 1000 }, "0.245"), /here a is 245 and b is 1000/],
+    ["place-quotient-small", fixedAs({ a: 3500, b: 100 }, "35"), /here a is 3500 and b is 100/],
+    ["place-quotient-small", fixedAs({ a: 3500 }, "3.5"), /dividing by 10 or 100 .*b/],
+    ["place-quotient-small", withParameters({ first: { min: 1000, max: 1000 } }), /no .* give a number to divide by 10 or 100/],
+    ["place-quotient-medium", withParameters({ zeros: { min: 2, max: 2 } }), /no .* give a number to divide by 10 or 100/],
+  ];
+  for (const [file, mutate, pattern] of cases) {
+    const f = await fixture(t);
+    await addPlaceQuotient(f, file, mutate);
+    expectFailure(f.run(), pattern);
+  }
+});
+
 async function addDecimalFraction(f, file, mutate = (d) => d) {
   const skill = "numbers.decimals-as-fractions";
   await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Desimaltall som brøk.", en: "Decimals as fractions." } }] });

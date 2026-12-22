@@ -1,5 +1,6 @@
 // specs/032: angles, against the real service and the built app.
 import { expect, test, type Page } from "@playwright/test";
+import { nextStep } from "./help";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
@@ -79,7 +80,7 @@ test("2. help draws the figure, then the working, and the angle on the last step
   await page.getByTestId("toggle-help").click();
   const panel = page.getByTestId("help-panel");
   await expect(panel.getByTestId("angle-x")).toHaveText("?");
-  await panel.getByTestId("help-next").click();
+  await nextStep(panel);
   await expect(panel.getByTestId("angle-figure")).toHaveAttribute(
     "role",
     "img",
@@ -88,13 +89,13 @@ test("2. help draws the figure, then the working, and the angle on the last step
   await expect(panel.getByTestId("help-revealed")).toHaveCount(0);
   if (asked.kind !== 0) {
     // A triangle or a point adds the angles given first.
-    await panel.getByTestId("help-next").click();
+    await nextStep(panel);
     await expect(panel.getByTestId("angle-working")).toContainText(
       `${asked.a}° + ${asked.b}°`,
     );
     await expect(panel.getByTestId("help-revealed")).toHaveCount(0);
   }
-  await panel.getByTestId("help-next").click();
+  await nextStep(panel);
   await expect(panel.getByTestId("help-revealed")).toBeVisible();
   await expect(panel.getByTestId("angle-x")).toHaveText(`${asked.x}°`);
   await expect(panel.getByTestId("angle-working")).toContainText(

@@ -1,5 +1,6 @@
 // specs/016: fractions, against the real service and the built app.
 import { expect, test, type Page } from "@playwright/test";
+import { nextStep } from "./help";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
@@ -38,12 +39,12 @@ test("2. visual help counts the parts, and writes the fraction on its last step 
   const [parts = 0, coloured = 0] = numbers(await spoken(page));
   await page.getByTestId("toggle-help").click();
   const panel = page.getByTestId("help-panel");
-  await panel.getByTestId("help-next").click();
+  await nextStep(panel);
   await expect(panel.getByTestId("fraction-mark")).toHaveCount(parts);
-  await panel.getByTestId("help-next").click();
+  await nextStep(panel);
   await expect(panel.getByTestId("fraction-mark")).toHaveCount(coloured);
   await expect(panel.getByTestId("fraction-name")).toHaveCount(0);
-  await panel.getByTestId("help-next").click();
+  await nextStep(panel);
   await expect(panel.getByTestId("fraction-name")).toBeVisible();
   await expect(panel.getByTestId("help-revealed")).toBeVisible();
 });

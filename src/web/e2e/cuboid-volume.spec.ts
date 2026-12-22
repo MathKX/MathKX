@@ -1,5 +1,6 @@
 // specs/034: the volume of a box, against the real service and the built app.
 import { expect, test, type Page } from "@playwright/test";
+import { nextStep } from "./help";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
@@ -76,13 +77,13 @@ test("2. help draws the box, then the bottom layer, and the volume on the last s
   const asked = await question(page);
   await page.getByTestId("toggle-help").click();
   const panel = page.getByTestId("help-panel");
-  await panel.getByTestId("help-next").click();
+  await nextStep(panel);
   await expect(panel.getByTestId("cuboid-figure")).toHaveAttribute(
     "role",
     "img",
   );
   await expect(panel.getByTestId("cuboid-layer")).toHaveCount(0);
-  await panel.getByTestId("help-next").click();
+  await nextStep(panel);
   await expect(panel.getByTestId("cuboid-layer")).toHaveCount(1);
   // A box 1 cm high marks its one layer without counting it, since that count is the answer (PR 115 review).
   if (asked.c === 1)
@@ -92,7 +93,7 @@ test("2. help draws the box, then the bottom layer, and the volume on the last s
       `${asked.a} · ${asked.b} = ${asked.a * asked.b}`,
     );
   await expect(panel.getByTestId("help-revealed")).toHaveCount(0);
-  await panel.getByTestId("help-next").click();
+  await nextStep(panel);
   await expect(panel.getByTestId("help-revealed")).toBeVisible();
   await expect(panel.getByTestId("cuboid-working")).toHaveText(
     `${asked.a * asked.b} · ${asked.c} = ${asked.x} cm³`,

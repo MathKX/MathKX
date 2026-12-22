@@ -1705,6 +1705,30 @@
       }
     },
     {
+      "name": "place-shift-right",
+      "role": [
+        "help",
+        "explanation"
+      ],
+      "forms": [
+        "place-quotient"
+      ],
+      "reads": [
+        "a",
+        "b"
+      ],
+      "supports": {
+        "first": {
+          "min": 10,
+          "max": 99900
+        },
+        "zeros": {
+          "min": 1,
+          "max": 2
+        }
+      }
+    },
+    {
       "name": "decimal-square",
       "role": [
         "help",

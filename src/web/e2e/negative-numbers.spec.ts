@@ -1,5 +1,6 @@
 // specs/015: negative numbers on the number line, against the real service and the built app.
 import { expect, test, type Page } from "@playwright/test";
+import { nextStep } from "./help";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
@@ -43,12 +44,12 @@ test("2. visual help walks the number line and names the landing place on its la
   const { b, x } = await question(page);
   await page.getByTestId("toggle-help").click();
   const panel = page.getByTestId("help-panel");
-  await panel.getByTestId("help-next").click();
-  await panel.getByTestId("help-next").click();
+  await nextStep(panel);
+  await nextStep(panel);
   await expect(panel.getByTestId("help-step-text")).toContainText(`så gå ${-b} steg mot venstre.`);
   await expect(panel.getByTestId("number-line-hop")).toHaveCount(-b);
   await expect(panel.getByTestId("number-line-landing")).toHaveCount(0);
-  await panel.getByTestId("help-next").click();
+  await nextStep(panel);
   await expect(panel.getByTestId("number-line-landing")).toHaveText(minus(x));
   await expect(panel.getByTestId("help-revealed")).toBeVisible();
 });

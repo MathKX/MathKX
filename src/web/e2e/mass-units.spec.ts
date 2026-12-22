@@ -1,5 +1,6 @@
 // specs/031: units of mass, against the real service and the built app.
 import { expect, test, type Page } from "@playwright/test";
+import { nextStep } from "./help";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
@@ -56,14 +57,14 @@ test("2. help marks both units, then the steps between, and the mass on the last
   await page.getByTestId("toggle-help").click();
   const panel = page.getByTestId("help-panel");
   await expect(panel.getByTestId("mass-question")).toBeVisible();
-  await panel.getByTestId("help-next").click();
+  await nextStep(panel);
   await expect(panel.getByTestId("mass-marked")).toHaveCount(2);
   await expect(panel.getByTestId("mass-working")).toHaveCount(0);
-  await panel.getByTestId("help-next").click();
+  await nextStep(panel);
   await expect(panel.getByTestId("mass-working")).toBeVisible();
   await expect(panel.getByTestId("mass-working")).not.toContainText("=");
   await expect(panel.getByTestId("help-revealed")).toHaveCount(0);
-  await panel.getByTestId("help-next").click();
+  await nextStep(panel);
   await expect(panel.getByTestId("help-revealed")).toBeVisible();
   await expect(panel.getByTestId("mass-working")).toContainText(
     `= ${asked.x}\u00a0`,

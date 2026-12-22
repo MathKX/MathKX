@@ -221,6 +221,17 @@ public sealed class FractionDecimalTests
     }
 
     [Theory]
+    [InlineData("place-quotient", 700, 1000, 7, 10, true)] // 7 : 10 = 0.7 (PR 151 review)
+    [InlineData("place-quotient", 700, 10000, 7, 10, false)]
+    [InlineData("decimal-shift", 70, 1000, 7, 10, true)] // 0.7 · 10 = 7
+    [InlineData("decimal-product", 60, 500, 3, 5, true)] // 0.6 · 5 = 3
+    [InlineData("decimal-product", 60, 500, 3, 4, false)]
+    [InlineData("fraction-decimal", 2, 5, 4, 10, true)] // 2/5 = 4/10 = 0.4
+    [InlineData("fraction-decimal", 4, 10, 2, 5, false)]
+    public void A_visual_of_the_division_or_its_check_shows_the_decimal(string type, int va, int vb, int a, int b, bool discloses) =>
+        Assert.Equal(discloses, LessonDisclosure.For(new LessonFacts([], [new LessonVisual(type, new Dictionary<string, int> { ["a"] = va, ["b"] = vb })]), Question(a, b)).Discloses);
+
+    [Theory]
     [InlineData("\\frac{3}{4} = 0,75", true)]
     [InlineData("0{,}75 = \\frac{3}{4}", true)]
     [InlineData("\\frac{3}{4} = \\frac{75}{100} = 0.75", true)]

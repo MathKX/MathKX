@@ -1,5 +1,6 @@
 // specs/038: sharing in a ratio, against the real service and the built app.
 import { expect, test, type Page } from "@playwright/test";
+import { nextStep } from "./help";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
@@ -58,7 +59,7 @@ test("2. help draws the parts, then their size, and Ada's share on the last step
   const { a, b, c, part, x } = await question(page);
   await page.getByTestId("toggle-help").click();
   const panel = page.getByTestId("help-panel");
-  await panel.getByTestId("help-next").click();
+  await nextStep(panel);
   await expect(panel.getByTestId("ratio-strip")).toHaveAttribute(
     "data-shares",
     `${a} ${b} ${c}`,
@@ -69,7 +70,7 @@ test("2. help draws the parts, then their size, and Ada's share on the last step
   const steps = a === 1 ? 2 : 3;
   for (let i = 1; i < steps; i++) {
     await expect(panel.getByTestId("help-revealed")).toHaveCount(0);
-    await panel.getByTestId("help-next").click();
+    await nextStep(panel);
   }
   await expect(panel.getByTestId("help-revealed")).toBeVisible();
   await expect(panel.getByTestId("ratio-part-value")).toHaveCount(a + b);
@@ -123,7 +124,7 @@ for (const [seed, words, steps, x] of [
     await page.getByTestId("toggle-help").click();
     const panel = page.getByTestId("help-panel");
     for (let i = 0; i < steps; i++) {
-      await panel.getByTestId("help-next").click();
+      await nextStep(panel);
       // A click while a step loads asks for the same step again: wait for each.
       await expect(panel.getByTestId("help-step-text")).toContainText(new RegExp(`(Steg|Step) ${i + 1} `));
     }

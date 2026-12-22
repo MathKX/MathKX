@@ -1,4 +1,4 @@
-// specs/067: a decimal times 10 or 100 in a place value table. The digits of `a` stand on their places; then the help says how
+// specs/067, specs/068: a number times or divided by 10 or 100 in a place value table. The digits of `a` stand on their places; then the help says how
 // many places each one `moves`; and on its last step it gives the digits after the move and the answer, `x`. The service
 // supplies every digit; this only writes them. It is a table, so a screen reader reads each digit with its place, and the
 // arrows have a name in words.
@@ -21,10 +21,17 @@ export interface PlaceShiftState {
 
 const COLUMNS = ["practice.placeHundreds", "practice.placeTens", "practice.placeOnes", "practice.placeTenths", "practice.placeHundredths"] as const;
 
+/** How each question moves the digits: the arrow, and its name for one place and for two. */
+const WAYS = {
+  "decimal-shift": ["←", "a11y.placeShiftOne", "a11y.placeShiftTwo"],
+  "place-quotient": ["→", "a11y.placeShiftRightOne", "a11y.placeShiftRightTwo"],
+} as const;
+
 /** One step of the working; before the first step, the question it answers. */
-export function PlaceShiftStep({ a, b, state, lang }: { a: number; b: number; state: PlaceShiftState | undefined; lang: Lang }) {
+export function PlaceShiftStep({ form, a, b, state, lang }: { form: keyof typeof WAYS; a: number; b: number; state: PlaceShiftState | undefined; lang: Lang }) {
   const { top, first, moves, second, x } = state ?? {};
-  const question = writtenQuestion(lang, "decimal-shift", a, b);
+  const question = writtenQuestion(lang, form, a, b);
+  const [arrow, one, two] = WAYS[form];
   if (top === undefined || !first)
     return (
       <p className="mkx-place__question" data-testid="shift-question">
@@ -68,10 +75,10 @@ export function PlaceShiftStep({ a, b, state, lang }: { a: number; b: number; st
           {moves === undefined ? null : (
             <tr className="mkx-decimal__carried" data-testid="shift-moves">
               <th scope="row" className="mkx-decimal__sign">
-                <span className="mkx-visually-hidden">{translate(lang, moves === 1 ? "a11y.placeShiftOne" : "a11y.placeShiftTwo")}</span>
+                <span className="mkx-visually-hidden">{translate(lang, moves === 1 ? one : two)}</span>
               </th>
               {first.map((digit, i) => (
-                <td key={i}>{digit !== null && i >= leading ? <span aria-hidden="true">{"←".repeat(moves)}</span> : null}</td>
+                <td key={i}>{digit !== null && i >= leading ? <span aria-hidden="true">{arrow.repeat(moves)}</span> : null}</td>
               ))}
             </tr>
           )}

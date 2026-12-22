@@ -1,5 +1,6 @@
 // specs/029: units of time, against the real service and the built app.
 import { expect, test, type Page } from "@playwright/test";
+import { nextStep } from "./help";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
@@ -64,14 +65,14 @@ test("2. help marks both units, then the steps between, and the time on the last
   await page.getByTestId("toggle-help").click();
   const panel = page.getByTestId("help-panel");
   await expect(panel.getByTestId("time-question")).toBeVisible();
-  await panel.getByTestId("help-next").click();
+  await nextStep(panel);
   await expect(panel.getByTestId("time-marked")).toHaveCount(2);
   await expect(panel.getByTestId("time-working")).toHaveCount(0);
-  await panel.getByTestId("help-next").click();
+  await nextStep(panel);
   await expect(panel.getByTestId("time-working")).toBeVisible();
   await expect(panel.getByTestId("time-working")).not.toContainText("=");
   await expect(panel.getByTestId("help-revealed")).toHaveCount(0);
-  await panel.getByTestId("help-next").click();
+  await nextStep(panel);
   await expect(panel.getByTestId("help-revealed")).toBeVisible();
   await expect(panel.getByTestId("time-working")).toContainText(
     `= ${asked.x}\u00a0`,

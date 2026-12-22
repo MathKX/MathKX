@@ -1,5 +1,6 @@
 // specs/027: place value, against the real service and the built app.
 import { expect, test, type Page } from "@playwright/test";
+import { nextStep } from "./help";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
@@ -37,14 +38,14 @@ test("2. help writes the table, marks the column, and its worth on the last step
   await page.getByTestId("toggle-help").click();
   const panel = page.getByTestId("help-panel");
   await expect(panel.getByTestId("place-question")).toBeVisible();
-  await panel.getByTestId("help-next").click();
+  await nextStep(panel);
   await expect(panel.getByTestId("place-table")).toBeVisible();
   await expect(panel.getByTestId("place-marked")).toHaveCount(0);
-  await panel.getByTestId("help-next").click();
+  await nextStep(panel);
   await expect(panel.getByTestId("place-marked")).toHaveCount(1);
   await expect(panel.getByTestId("place-worth")).toHaveCount(0);
   await expect(panel.getByTestId("help-revealed")).toHaveCount(0);
-  await panel.getByTestId("help-next").click();
+  await nextStep(panel);
   await expect(panel.getByTestId("help-revealed")).toBeVisible();
   await expect(panel.getByTestId("place-worth")).toContainText(`${asked.x}`);
 });

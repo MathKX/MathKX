@@ -1,0 +1,44 @@
+{
+  "$schema": "../../../schemas/lesson.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "dividing-by-ten",
+  "version": 1,
+  "status": "draft",
+  "skills": [
+    "numbers.dividing-by-ten"
+  ],
+  "prerequisites": [
+    "numbers.decimals-times-ten",
+    "numbers.division"
+  ],
+  "relatedLessons": [
+    "decimals-times-ten",
+    "place-value",
+    "dividing-decimals"
+  ],
+  "practice": [
+    {
+      "definition": "numbers.dividing-by-ten.place-quotient-small",
+      "version": 1
+    },
+    {
+      "definition": "numbers.dividing-by-ten.place-quotient-medium",
+      "version": 1
+    },
+    {
+      "definition": "numbers.dividing-by-ten.place-quotient-large",
+      "version": 1
+    },
+    {
+      "definition": "numbers.dividing-by-ten.place-quotient-fill",
+      "version": 1
+    }
+  ],
+  "visuals": [
+    "place-quotient"
+  ],
+  "translations": {
+    "nb": "nb.md",
+    "en": "en.md"
+  }
+}

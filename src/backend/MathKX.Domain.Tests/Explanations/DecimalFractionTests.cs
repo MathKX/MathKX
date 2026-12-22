@@ -207,6 +207,14 @@ public sealed class DecimalFractionTests
     // Lessons (FR-005).
 
     [Theory]
+    [InlineData(700, 1000, 7, 10, true)] // 7 : 10 = 0.7 (PR 151 review)
+    [InlineData(7500, 10000, 75, 100, true)]
+    [InlineData(750, 1000, 75, 100, false)] // 7.5 : 10 names no fraction of whole numbers
+    [InlineData(700, 10000, 7, 10, false)]
+    public void A_visual_of_the_division_shows_the_fraction(int va, int vb, int a, int b, bool discloses) =>
+        Assert.Equal(discloses, LessonDisclosure.For(new LessonFacts([], [new LessonVisual(QuestionForms.PlaceQuotient, new Dictionary<string, int> { ["a"] = va, ["b"] = vb })]), Question(a, b)).Discloses);
+
+    [Theory]
     [InlineData(QuestionForms.DecimalFraction, 75, 100, true)]
     [InlineData(QuestionForms.DecimalFraction, 7, 10, false)]
     [InlineData(QuestionForms.FractionDecimal, 3, 4, true)] // shows 3/4 = 0.75

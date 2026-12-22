@@ -782,7 +782,7 @@ public static partial class LessonDisclosure
             return ForFractionQuotient(facts, instance.A, instance.B, over, under);
         }
 
-        if (instance.Form is QuestionForms.DecimalSum or QuestionForms.DecimalDifference or QuestionForms.DecimalProduct or QuestionForms.DecimalQuotient or QuestionForms.DecimalShift)
+        if (instance.Form is QuestionForms.DecimalSum or QuestionForms.DecimalDifference or QuestionForms.DecimalProduct or QuestionForms.DecimalQuotient or QuestionForms.DecimalShift or QuestionForms.PlaceQuotient)
         {
             return ForDecimals(facts, instance.Form, instance.A, instance.B);
         }
@@ -2101,7 +2101,7 @@ public static partial class LessonDisclosure
     /// in any way, as <c>0,3 + 0,25</c>, <c>(0.30 + 0.25)</c>, or as fractions or mixed numbers, and any number equal to their sum in the same
     /// equality; or a visual for the same two numbers in either order. <c>a − b</c> (specs/062 FR-005) is the same,
     /// but in its own order only, <c>a · b</c> (specs/063 FR-005, specs/067 FR-005) in either, and
-    /// <c>a : b</c> (specs/064 FR-005) in its own, also written as a fraction, <c>\frac{1,2}{0,3}</c> or <c>1,2/0,3</c>, or as the answer times <c>b</c>.
+    /// <c>a : b</c> (specs/064 FR-005, specs/068 FR-005) in its own, also written as a fraction, <c>\frac{1,2}{0,3}</c> or <c>1,2/0,3</c>, or as the answer times <c>b</c>.
     /// </summary>
     private static DisclosureDecision ForDecimals(LessonFacts facts, string form, int a, int b)
     {
@@ -2111,11 +2111,11 @@ public static partial class LessonDisclosure
         {
             QuestionForms.DecimalDifference => ('-', a - b, DecimalSum.One),
             QuestionForms.DecimalProduct or QuestionForms.DecimalShift => ('·', a * b, DecimalSum.One * DecimalSum.One),
-            QuestionForms.DecimalQuotient => ('÷', a, b),
+            QuestionForms.DecimalQuotient or QuestionForms.PlaceQuotient => ('÷', a, b),
             _ => ('+', a + b, DecimalSum.One),
         };
-        var ordered = form is QuestionForms.DecimalDifference or QuestionForms.DecimalQuotient;
-        var division = form == QuestionForms.DecimalQuotient;
+        var division = form is QuestionForms.DecimalQuotient or QuestionForms.PlaceQuotient;
+        var ordered = division || form == QuestionForms.DecimalDifference;
         string[] Operands(string part)
         {
             if (!division)
@@ -2131,8 +2131,9 @@ public static partial class LessonDisclosure
             && ((IsNumber(p, a, DecimalSum.One) && IsNumber(q, b, DecimalSum.One)) || (!ordered && IsNumber(p, b, DecimalSum.One) && IsNumber(q, a, DecimalSum.One)));
         // As for a : b in whole numbers, the answer times b with its result shows it too.
         bool Checked(string part) => Bare(part).Split('·') is [var p, var q]
-            && ((IsNumber(p, a, b) && IsNumber(q, b, DecimalSum.One)) || (IsNumber(p, b, DecimalSum.One) && IsNumber(q, a, b)));
-        bool Result(string part) => IsNumber(Bare(part), top, bottom);
+            && ((Result(p) && IsNumber(q, b, DecimalSum.One)) || (IsNumber(p, b, DecimalSum.One) && Result(q)));
+        // The division itself, written as a fraction, is not its own result: 35/10 alone shows no answer (PR 151 review).
+        bool Result(string part) => !(division && Asked(part)) && IsNumber(Bare(part), top, bottom);
         if (facts.Expressions.Select(e => LessonFacts.Normalize(Improper(e.Source)).Split('='))
             .Any(parts => (parts.Any(Asked) && parts.Any(Result)) || (division && parts.Any(Checked) && parts.Any(part => IsNumber(Bare(part), a, DecimalSum.One)))))
         {
@@ -2144,11 +2145,9 @@ public static partial class LessonDisclosure
             && ((va, vb) == (a, b) || (!ordered && (va, vb) == (b, a))));
         if (division)
         {
-            // So does an area of the answer times b, the check drawn (PR 147 review).
-            var x = DecimalQuotient.Answer(a, b);
-            shown |= facts.Visuals.Any(v => v.Type == QuestionForms.DecimalProduct
-                && v.Attributes.TryGetValue("a", out var va) && v.Attributes.TryGetValue("b", out var vb)
-                && ((va, vb) == (x, b) || (va, vb) == (b, x)));
+            // So does the answer times b, the check drawn as an area (PR 147 review) or in a table of places, and a/b drawn as a decimal.
+            shown |= facts.Visuals.Any(v => ShowsDivision(v, a, b, DecimalQuotient.Answer(a, b))
+                || (a % DecimalSum.One == 0 && b % DecimalSum.One == 0 && ShowsFraction(v, a / DecimalSum.One, b / DecimalSum.One)));
         }
 
         return shown ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No;
@@ -2156,8 +2155,8 @@ public static partial class LessonDisclosure
 
     /// <summary>
     /// <c>a/b</c> as a decimal (specs/065 FR-005): the lesson writes the fraction, as such, as a division, or as a mixed number,
-    /// equal to its decimal; or the decimal times <c>b</c> equal to <c>a</c>; or has a visual of the same fraction, or of the
-    /// decimal that names it (specs/066). An equal fraction, as 6/8 for 3/4, is another question.
+    /// equal to its decimal; or the decimal times <c>b</c> equal to <c>a</c>; or has a visual that shows the same fraction with
+    /// its decimal, or either calculation (PR 151 review). An equal fraction, as 6/8 for 3/4, is another question.
     /// </summary>
     private static DisclosureDecision ForFractionDecimal(LessonFacts facts, int a, int b)
     {
@@ -2172,15 +2171,38 @@ public static partial class LessonDisclosure
             return new DisclosureDecision(true, DisclosureSource.Expression);
         }
 
-        var shown = facts.Visuals.Any(v => v.Attributes.TryGetValue("a", out var va) && v.Attributes.TryGetValue("b", out var vb)
-            && ((v.Type == QuestionForms.FractionDecimal && (va, vb) == (a, b))
-                || (v.Type == QuestionForms.DecimalFraction && ((va, vb) == (a, b) || DecimalFraction.Lowest(va, vb) == (a, b)))));
+        var shown = facts.Visuals.Any(v => ShowsFraction(v, a, b) || ShowsDivision(v, a * DecimalSum.One, b * DecimalSum.One, FractionDecimal.Answer(a, b)));
         return shown ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No;
     }
 
     /// <summary>
+    /// Whether the steps of a visual write <c>a/b</c> beside its decimal: as the fraction asked about, or as the tenths or
+    /// hundredths it is cut into, as 7/20 = 35/100 = 0.35; or as the decimal asked about, or that fraction in lowest terms.
+    /// </summary>
+    private static bool ShowsFraction(LessonVisual v, int a, int b)
+    {
+        if (!v.Attributes.TryGetValue("a", out var va) || !v.Attributes.TryGetValue("b", out var vb))
+        {
+            return false;
+        }
+
+        return v.Type switch
+        {
+            QuestionForms.FractionDecimal => (va, vb) == (a, b) || (FractionDecimal.Supports(va, vb) && (va * (FractionDecimal.Cells(vb) / vb), FractionDecimal.Cells(vb)) == (a, b)),
+            QuestionForms.DecimalFraction => (va, vb) == (a, b) || (DecimalFraction.Supports(va, vb) && DecimalFraction.Lowest(va, vb) == (a, b)),
+            _ => false,
+        };
+    }
+
+    /// <summary>Whether a visual works <c>a : b = x</c>, or its check <c>x · b = a</c>, all three in hundredths.</summary>
+    private static bool ShowsDivision(LessonVisual v, int a, int b, int x) =>
+        v.Attributes.TryGetValue("a", out var va) && v.Attributes.TryGetValue("b", out var vb)
+        && (v.Type is QuestionForms.DecimalQuotient or QuestionForms.PlaceQuotient ? (va, vb) == (a, b)
+            : v.Type is QuestionForms.DecimalProduct or QuestionForms.DecimalShift && ((va, vb) == (x, b) || (va, vb) == (b, x)));
+
+    /// <summary>
     /// A decimal as a fraction (specs/066 FR-005): the lesson writes the decimal equal to a fraction, a division, or a mixed
-    /// number of the same value, in lowest terms or not; or has a visual of the same decimal, or of a fraction equal to it.
+    /// number of the same value, in lowest terms or not; or has a visual of the same decimal, or of a fraction or a division of whole numbers equal to it.
     /// </summary>
     private static DisclosureDecision ForDecimalFraction(LessonFacts facts, int a, int b)
     {
@@ -2193,7 +2215,8 @@ public static partial class LessonDisclosure
         }
 
         var shown = facts.Visuals.Any(v => v.Attributes.TryGetValue("a", out var va) && v.Attributes.TryGetValue("b", out var vb)
-            && v.Type is QuestionForms.DecimalFraction or QuestionForms.FractionDecimal && (long)va * b == (long)a * vb);
+            && (v.Type is QuestionForms.DecimalFraction or QuestionForms.FractionDecimal || (v.Type == QuestionForms.PlaceQuotient && va % DecimalSum.One == 0))
+            && (long)va * b == (long)a * vb);
         return shown ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No;
     }
 

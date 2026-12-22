@@ -1,5 +1,6 @@
 // specs/025: common factors and multiples, against the real service and the built app.
 import { expect, test, type Page } from "@playwright/test";
+import { nextStep } from "./help";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
@@ -40,13 +41,13 @@ test("2. help lists both numbers, and marks the answer on its last step only", a
   await page.getByTestId("toggle-help").click();
   const panel = page.getByTestId("help-panel");
   await expect(panel.getByTestId("common-question")).toBeVisible();
-  await panel.getByTestId("help-next").click();
+  await nextStep(panel);
   await expect(panel.getByTestId("common-list")).toHaveCount(1);
-  await panel.getByTestId("help-next").click();
+  await nextStep(panel);
   await expect(panel.getByTestId("common-list")).toHaveCount(2);
   await expect(panel.getByTestId("common-answer")).toHaveCount(0);
   await expect(panel.getByTestId("help-revealed")).toHaveCount(0);
-  await panel.getByTestId("help-next").click();
+  await nextStep(panel);
   await expect(panel.getByTestId("help-revealed")).toBeVisible();
   await expect(panel.getByTestId("common-answer").first()).toContainText(`${asked.x}`);
 });

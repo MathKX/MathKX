@@ -2,6 +2,7 @@
 // Questions are pinned to golden seeds of addition-pair-v1.golden.json: an init script makes the next 8-byte
 // crypto.getRandomValues call (the app's newSeed) yield the seed's big-endian bytes; nothing in the app changes.
 import { expect, test, type Page, type Request } from "@playwright/test";
+import { nextStep } from "./help";
 
 const LESSON = "/lessons/number-bonds-to-ten";
 const CONTENT = "/api/lessons/number-bonds-to-ten/content/";
@@ -56,8 +57,8 @@ test.describe("the detour from a question to its lesson", () => {
     await expect(page.getByTestId("prompt-spoken")).toHaveText("6 plus 5. What is the sum?");
     await page.getByTestId("answer").fill("1");
     await page.getByTestId("toggle-help").click();
-    await page.getByTestId("help-next").click();
-    await page.getByTestId("help-next").click();
+    await nextStep(page);
+    await nextStep(page);
     await expect(page.getByTestId("help-step-text")).toContainText("2");
     const step = await page.getByTestId("help-step-text").textContent();
 

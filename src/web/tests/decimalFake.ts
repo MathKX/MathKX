@@ -1,4 +1,4 @@
-// What the service gives for a decimal plus, minus, times, or divided by a decimal (specs/061 to specs/064, specs/067), for the fake API:
+// What the service gives for a decimal plus, minus, times, or divided by a decimal (specs/061 to specs/064, specs/067, specs/068), for the fake API:
 // instances, steps, judgements, and answers. Every number is a whole number of hundredths.
 import type { AnswerDto, Identity, InstanceDto, SkillDto, StepDto, StepKind, ValidationResponse } from "../src/api/types";
 import { decimalText } from "../src/components/math/Decimals";
@@ -19,6 +19,9 @@ const DEFINITIONS: Record<string, [number, number]> = {
   "numbers.decimals-times-ten.decimal-shift-small": [90, 1000], // 9
   "numbers.decimals-times-ten.decimal-shift-medium": [347, 1000], // 34.7
   "numbers.decimals-times-ten.decimal-shift-fill": [620, 10000], // 620
+  "numbers.dividing-by-ten.place-quotient-small": [4500, 1000], // 4.5
+  "numbers.dividing-by-ten.place-quotient-medium": [4060, 1000], // 4.06
+  "numbers.dividing-by-ten.place-quotient-fill": [600, 10000], // 0.06
 };
 
 const KINDS = [
@@ -27,6 +30,7 @@ const KINDS = [
   { form: "decimal-product", sign: "·", figure: "decimal-area", name: { nb: "Gange desimaltall", en: "Multiplying decimals" } },
   { form: "decimal-quotient", sign: ":", figure: "decimal-bar", name: { nb: "Dele desimaltall", en: "Dividing decimals" } },
   { form: "decimal-shift", sign: "·", figure: "place-shift", name: { nb: "Gange desimaltall med 10 og 100", en: "Multiplying decimals by 10 and 100" } },
+  { form: "place-quotient", sign: ":", figure: "place-shift-right", name: { nb: "Dele på 10 og 100", en: "Dividing by 10 and 100" } },
 ] as const;
 const kindOf = (definition: string) => KINDS.find(({ form }) => definition.includes(form)) ?? KINDS[0];
 const skillOf = (definition: string) => definition.split(".").slice(0, 2).join(".");
@@ -43,6 +47,7 @@ export const isDecimalSumForm = (form: string | undefined) => form === "decimal-
 export const isDecimalDifferenceForm = (form: string | undefined) => form === "decimal-difference";
 export const isDecimalProductForm = (form: string | undefined) => form === "decimal-product";
 export const isDecimalShiftForm = (form: string | undefined) => form === "decimal-shift";
+export const isPlaceQuotientForm = (form: string | undefined) => form === "place-quotient";
 export const isDecimalQuotientForm = (form: string | undefined) => form === "decimal-quotient";
 
 export function decimalInstance(identity: Identity): InstanceDto | undefined {
@@ -309,4 +314,57 @@ export function judgeDecimalShift(instance: InstanceDto, text: string, submissio
     : is(first + by) ? "added"
     : "generic";
   return { ...base, status: "incorrect", code: `decshift.${slip}`, values };
+}
+
+/** StepModels.PlaceShiftRight. */
+export function placeQuotientSteps(a: number, b: number, kind: StepKind): StepDto[] {
+  const answer = (a * 100) / b;
+  const [before, moves] = [a % 100 === 0 ? 0 : 1, b === 1000 ? 1 : 2];
+  const [places, top] = [before + moves, a >= 10000 ? 2 : a >= 1000 ? 1 : 0];
+  const row = (n: number, written: number) =>
+    Array.from({ length: top + places + 1 }, (_, i) => {
+      const [place, worth] = [top - i, 10 ** (top - i + 2)];
+      return (place > 0 && n < worth) || -place > written ? null : Math.floor(n / worth) % 10;
+    });
+  const x = decimalText(answer);
+  const asked = { a: decimalText(a), b: decimalText(b) };
+  const drawn = { top, first: row(a, before) };
+  const step = (index: number, visual: Record<string, unknown>, code: string, values: Record<string, string>): StepDto => ({
+    kind,
+    representation: "place-shift-right",
+    index,
+    count: 3,
+    reveals: "x" in visual,
+    visual,
+    text: { code: `explain.placeQuotient.${code}`, values },
+  });
+  const solved = answer >= 100 ? "solved" : answer >= 10 ? "solvedOnes" : "solvedTenths";
+  return [
+    step(0, drawn, "start", asked),
+    step(1, { ...drawn, moves }, moves === 1 ? "moveOne" : "moveTwo", asked),
+    step(2, { ...drawn, moves, second: row(answer, places), x }, solved, { ...asked, x }),
+  ];
+}
+
+/** DecimalAnswerValidator.PlaceQuotient, with the answers the tests give; the slips themselves are tested in the service. */
+export function judgePlaceQuotient(instance: InstanceDto, text: string, submissionId: string): ValidationResponse {
+  const { a, b, validator } = instance;
+  const base = { validator, submissionId };
+  const v = text.trim().replace(",", ".");
+  if (!/^-?\d{1,12}(\.\d{1,6})?$/.test(v)) return { ...base, status: "invalid-response", code: "invalid.notADecimal", values: { text } };
+  const values = { a: decimalText(a), b: decimalText(b), v };
+  const [first, by] = [a / 100, b / 100];
+  const is = (value: number) => Math.abs(Number(v) - value) < 1e-9;
+  if (is(first / by)) return { ...base, status: "correct", code: "placequot.correct", values: { ...values, x: v } };
+  const digits = String(a).replace(/0+$/, "");
+  const x = (a * 100) / b;
+  const slip =
+    is(first) ? "unchanged"
+    : is(first * 10) || is(first * 100) ? "greater"
+    : [10, 100, 1000].some((n) => is(first / n)) ? "places"
+    : digits.includes("0") && v.replace(".", "") === digits.replace("0", "") ? "zero"
+    : Number(v) > 0 && (is(Math.floor(x / 100)) || is(Math.floor(x / 10) / 10)) ? "dropped"
+    : is(first - by) ? "subtracted"
+    : "generic";
+  return { ...base, status: "incorrect", code: `placequot.${slip}`, values };
 }

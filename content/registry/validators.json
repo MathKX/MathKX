@@ -1213,6 +1213,23 @@
       ]
     },
     {
+      "name": "place-quotient-answer",
+      "version": 1,
+      "form": "place-quotient",
+      "artifact": {
+        "type": "decimal"
+      },
+      "emits": [
+        "placequot.unchanged",
+        "placequot.greater",
+        "placequot.places",
+        "placequot.zero",
+        "placequot.dropped",
+        "placequot.subtracted",
+        "placequot.generic"
+      ]
+    },
+    {
       "name": "fraction-decimal-answer",
       "version": 1,
       "form": "fraction-decimal",

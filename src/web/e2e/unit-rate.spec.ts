@@ -1,5 +1,6 @@
 // specs/037: going through one, against the real service and the built app.
 import { expect, test, type Page } from "@playwright/test";
+import { nextStep } from "./help";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
@@ -62,16 +63,16 @@ test("2. help adds a row for one, and the price asked about on the last step onl
   const { a, b, c, one, x } = await question(page);
   await page.getByTestId("toggle-help").click();
   const panel = page.getByTestId("help-panel");
-  await panel.getByTestId("help-next").click();
+  await nextStep(panel);
   const table = panel.getByRole("table", {
     name: "Antall billetter og hva de koster",
   });
   await expect(table.getByRole("row")).toHaveCount(3);
   await expect(panel.getByTestId("rate-row-asked")).toHaveText(`${c}?`);
-  await panel.getByTestId("help-next").click();
+  await nextStep(panel);
   await expect(panel.getByTestId("rate-row-one")).toHaveText(`1${one} kr`);
   await expect(panel.getByTestId("help-revealed")).toHaveCount(0);
-  await panel.getByTestId("help-next").click();
+  await nextStep(panel);
   await expect(panel.getByTestId("help-revealed")).toBeVisible();
   await expect(panel.getByTestId("rate-row-asked")).toHaveText(`${c}${x} kr`);
   await expect(panel.getByTestId("rate-row-given")).toHaveText(`${a}${b} kr`);
@@ -119,7 +120,7 @@ test("4. the help's last step for the largest question fits a phone without side
   await page.getByTestId("toggle-help").click();
   const panel = page.getByTestId("help-panel");
   for (let i = 0; i < 3; i++) {
-    await panel.getByTestId("help-next").click();
+    await nextStep(panel);
     // A click while a step loads asks for the same step again: wait for each.
     await expect(panel.getByTestId("help-step-text")).toContainText(new RegExp(`(Steg|Step) ${i + 1} `));
   }
