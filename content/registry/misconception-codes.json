@@ -1192,6 +1192,30 @@
       "validator": "find-percent-answer"
     },
     {
+      "code": "chance.count",
+      "validator": "probability-answer"
+    },
+    {
+      "code": "chance.toOther",
+      "validator": "probability-answer"
+    },
+    {
+      "code": "chance.other",
+      "validator": "probability-answer"
+    },
+    {
+      "code": "chance.flipped",
+      "validator": "probability-answer"
+    },
+    {
+      "code": "chance.one",
+      "validator": "probability-answer"
+    },
+    {
+      "code": "chance.generic",
+      "validator": "probability-answer"
+    },
+    {
       "code": "whole.given",
       "validator": "percent-whole-answer"
     },

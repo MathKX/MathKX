@@ -13,7 +13,8 @@ export const WINDOW = 8;
  * (specs/016), while `5/8 − 2/8` has only one order. `40 %` of 60 and `60 %` of 40 are two questions (specs/017). The
  * mean of 2, 3, and 10 and of 10, 2, and 3 are one question (specs/033, PR 114 review), and so are a box 2 by 3 by 4
  * and one 4 by 2 by 3, the same box standing another way (specs/034, PR 115 review), for its volume or its surface
- * area (specs/035).
+ * area (specs/035). A bag with 2 red and 3 blue balls and one with 3 red and 2 blue are two questions (specs/057, PR 140
+ * review).
  */
 export const pairKey = (
   a: number,
@@ -28,15 +29,17 @@ export const pairKey = (
       ? unlikeKey(a, b, c ?? 0, d ?? 0, form === "unlike-fraction-sum")
       : form === "percent-of"
         ? `${a}%${b}`
-        : form === "fraction-sum"
-          ? `${Math.min(a, b)}/${c}+${Math.max(a, b)}/${c}`
-          : d !== undefined
-            ? `${a}x+${c ?? 0}=${d}x+${b}`
-            : c !== undefined
-              ? `${a}x+${c}=${b}`
-              : a <= b
-                ? `${a}+${b}`
-                : `${b}+${a}`;
+        : form === "probability"
+          ? `${a}:${b}`
+          : form === "fraction-sum"
+            ? `${Math.min(a, b)}/${c}+${Math.max(a, b)}/${c}`
+            : d !== undefined
+              ? `${a}x+${c ?? 0}=${d}x+${b}`
+              : c !== undefined
+                ? `${a}x+${c}=${b}`
+                : a <= b
+                  ? `${a}+${b}`
+                  : `${b}+${a}`;
 
 /** specs/022: a/b + c/d and c/d + a/b are one question; a/b − c/d keeps its order. */
 function unlikeKey(a: number, b: number, c: number, d: number, sum: boolean) {

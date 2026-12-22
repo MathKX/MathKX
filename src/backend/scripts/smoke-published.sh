@@ -258,3 +258,13 @@ curl -fsS "http://127.0.0.1:$port/api/visuals/box-height?a=60&b=5&c=3" | grep -q
 curl -fsS "http://127.0.0.1:$port/api/lessons/mean-missing" | grep -q '"id":"mean-missing"' || { echo "the mean-missing lesson did not resolve"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/instances/statistics.mean-missing.mean-missing-large/1/1081/answer" | grep -q '"value":65' || { echo "the mean-missing practice did not answer 65"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/visuals/mean-missing?a=6&b=3&c=5" | grep -q '"x":10' || { echo "the mean-missing working did not resolve"; exit 1; }
+
+# specs/056: and the lesson on the median.
+curl -fsS "http://127.0.0.1:$port/api/lessons/median" | grep -q '"id":"median"' || { echo "the median lesson did not resolve"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/instances/statistics.median.median-large/1/3/answer" | grep -q '"value":-2' || { echo "the median practice did not answer -2"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/visuals/median?a=9&b=2&c=5&d=10" | grep -q '"x":7' || { echo "the median working did not resolve"; exit 1; }
+
+# specs/057: and the lesson on probability.
+curl -fsS "http://127.0.0.1:$port/api/lessons/probability" | grep -q '"id":"probability"' || { echo "the probability lesson did not resolve"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/instances/statistics.probability.probability-large/1/4/answer" | grep -q '"value":5,"denominator":20' || { echo "the probability practice did not answer 5/20"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/visuals/probability?a=6&b=4" | grep -q '"lowest":"3/5"' || { echo "the probability working did not resolve"; exit 1; }

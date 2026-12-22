@@ -9,7 +9,7 @@ namespace MathKX.Domain.Validators;
 /// The validators whose answer is a fraction (specs/016 FR-002, FR-004): <c>fraction-part-answer@1</c>,
 /// <c>fraction-point-answer@1</c>, <c>fraction-sum-answer@1</c>, and <c>fraction-difference-answer@1</c>, and for
 /// different denominators (specs/022 FR-001) <c>unlike-fraction-sum-answer@1</c> and
-/// <c>unlike-fraction-difference-answer@1</c>. An answer is
+/// <c>unlike-fraction-difference-answer@1</c>, and for a probability (specs/057) <c>probability-answer@1</c>. An answer is
 /// compared as an exact number, so every equivalent fraction is correct. A wrong answer gets exactly one code; a slip is
 /// recognised by the numbers the learner wrote, because 2/8 and 1/4 tell different stories.
 /// </summary>
@@ -70,6 +70,10 @@ public sealed class FractionAnswerValidator : IAnswerValidator
         : Math.Abs((long)p) == Math.Abs((long)q.A - Second(q).Numerator) && d == Math.Abs(q.B - Second(q).Denominator) ? "parts"
         : Math.Abs((long)p) == Math.Abs((long)q.A - Second(q).Numerator) && Denominators(q).Contains(d.Value) ? "numerators"
         : "generic");
+
+    /// <summary>The probability of a red ball (specs/057): <c>a/(a + b)</c>. A slip is recognised by its value, simplified or not.</summary>
+    public static FractionAnswerValidator Probability() => new("probability-answer", QuestionForms.Probability, "chance", q => (q.A, Explanations.Probability.Total(q.A, q.B)), (q, p, d) =>
+        Explanations.Probability.Slip(q.A, q.B, p, d));
 
     public NamedVersion Identity { get; }
 

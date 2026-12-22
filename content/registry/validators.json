@@ -1069,6 +1069,22 @@
       ]
     },
     {
+      "name": "probability-answer",
+      "version": 1,
+      "form": "probability",
+      "artifact": {
+        "type": "fraction"
+      },
+      "emits": [
+        "chance.count",
+        "chance.toOther",
+        "chance.other",
+        "chance.flipped",
+        "chance.one",
+        "chance.generic"
+      ]
+    },
+    {
       "name": "percent-whole-answer",
       "version": 1,
       "form": "percent-whole",

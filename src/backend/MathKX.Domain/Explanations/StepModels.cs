@@ -272,6 +272,10 @@ public static class StepModels
         "explain.findPercent.parts",
         "explain.findPercent.solved",
         "explain.findPercent.solvedOne",
+        "explain.probability.start",
+        "explain.probability.total",
+        "explain.probability.solved",
+        "explain.probability.solvedLowest",
         "explain.percentWhole.start",
         "explain.percentWhole.parts",
         "explain.percentWhole.partsOne",
@@ -418,6 +422,7 @@ public static class StepModels
             ("range-line", _) when form == QuestionForms.DataRange && c is int sc && d is int sd && DataRange.Supports(a, b, sc, sd) => RangeLine(a, b, sc, sd),
             ("median-line", _) when form == QuestionForms.Median && c is int sc && d is int sd && Median.Supports(a, b, sc, sd) => MedianLine(a, b, sc, sd),
             ("find-percent-bar", _) when form == QuestionForms.FindPercent && FindPercent.Supports(a, b) => FindPercentBar(a, b),
+            ("probability-balls", _) when form == QuestionForms.Probability && Probability.Supports(a, b) => ProbabilityBalls(a, b),
             ("percent-whole-bar", _) when form == QuestionForms.PercentWhole && PercentWhole.Supports(a, b) => PercentWholeBar(a, b),
             ("cut-percent-bar", _) when form == QuestionForms.CutPercent && CutPercent.Supports(a, b) => CutPercentBar(a, b),
             ("rise-percent-bar", _) when form == QuestionForms.RisePercent && RisePercent.Supports(a, b) => RisePercentBar(a, b),
@@ -1378,6 +1383,28 @@ public static class StepModels
     }
 
     private static string Fraction(int top, int bottom) => string.Create(CultureInfo.InvariantCulture, $"{top}/{bottom}");
+
+    /// <summary>
+    /// The probability of a red ball (specs/057 FR-003): the <c>red</c> and the <c>blue</c> balls, each as likely to be
+    /// drawn; then all of them counted, <c>all</c>; then, on the last step only, the probability <c>x</c>, the red over
+    /// them all, with the fraction in lowest terms, <c>lowest</c>, when it can be simplified. The app draws the balls from
+    /// these and computes nothing.
+    /// </summary>
+    private static List<Raw> ProbabilityBalls(int a, int b)
+    {
+        var total = Probability.Total(a, b);
+        var (top, bottom) = Probability.Lowest(a, b);
+        var x = Fraction(a, total);
+        var balls = new[] { ("red", (object)a), ("blue", b) };
+        return
+        [
+            new(false, V(balls), new StepText("explain.probability.start", V(("a", a), ("b", b)))),
+            new(false, V([.. balls, ("all", total)]), new StepText("explain.probability.total", V(("a", a), ("b", b), ("t", total)))),
+            bottom == total
+                ? new(true, V([.. balls, ("all", total), ("x", x)]), new StepText("explain.probability.solved", V(("a", a), ("t", total), ("x", x))))
+                : new(true, V([.. balls, ("all", total), ("x", x), ("lowest", Fraction(top, bottom))]), new StepText("explain.probability.solvedLowest", V(("a", a), ("t", total), ("x", x), ("y", Fraction(top, bottom))))),
+        ];
+    }
 
     /// <summary>
     /// A bar with <c>b</c> equal parts, <c>a</c> coloured (specs/016 FR-005): what goes under the line, what goes above

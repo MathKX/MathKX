@@ -338,6 +338,7 @@ export function LessonPage({ id, api = practiceApi }: { id: string; api?: Practi
         case "markup":
         case "distance":
         case "find-percent":
+        case "probability":
         case "percent-whole":
         case "cut-percent":
         case "rise-percent":

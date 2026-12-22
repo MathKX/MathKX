@@ -516,6 +516,12 @@
   .mkx-find-percent__rest { fill: var(--ds-color-neutral-surface-default, #fff); stroke: var(--ds-color-neutral-text-default, #222); stroke-width: 1.5; }
   .mkx-find-percent__part { fill: var(--ds-color-accent-surface-active, #c9dcf5); stroke: var(--ds-color-accent-text-default, #1a4f8f); stroke-width: 1.5; }
   .mkx-find-percent__cut { stroke: var(--ds-color-neutral-text-default, #222); stroke-width: 1.5; }
+  /* specs/057: the balls in the bag. A letter on each says its colour too, so the fills may be the same in both themes. */
+  .mkx-probability { max-width: 22rem; }
+  .mkx-probability__ball { stroke: var(--ds-color-neutral-text-default, #222); stroke-width: 1.5; }
+  .mkx-probability__ball--red { fill: #b3261e; }
+  .mkx-probability__ball--blue { fill: #1f4e9c; }
+  .mkx-probability__letter { font-size: 17px; font-weight: 700; fill: #fff; }
   /* specs/038: the strip of equal parts, Ada's tinted, Ben's plain. */
   .mkx-ratio { max-width: 34rem; }
   .mkx-ratio__part { fill: var(--ds-color-neutral-surface-default, #fff); stroke: var(--ds-color-neutral-text-default, #222); stroke-width: 1.5; }
@@ -610,6 +616,11 @@
     .mkx-find-percent__rest { fill: Canvas; stroke: CanvasText; }
     .mkx-find-percent__part { fill: Highlight; stroke: CanvasText; }
     .mkx-find-percent__cut { stroke: CanvasText; }
+    .mkx-probability__ball { stroke: CanvasText; }
+    .mkx-probability__ball--red { fill: Highlight; }
+    .mkx-probability__ball--blue { fill: Canvas; }
+    .mkx-probability__letter { fill: CanvasText; }
+    .mkx-probability__letter--red { fill: HighlightText; }
     .mkx-side__shape { fill: Canvas; stroke: CanvasText; }
     .mkx-side__half { stroke: Highlight; }
     .mkx-width__shape { stroke: CanvasText; }

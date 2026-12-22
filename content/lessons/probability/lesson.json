@@ -1,0 +1,39 @@
+{
+  "$schema": "../../../schemas/lesson.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "probability",
+  "version": 1,
+  "status": "draft",
+  "skills": [
+    "statistics.probability"
+  ],
+  "prerequisites": [
+    "numbers.fractions"
+  ],
+  "relatedLessons": [
+    "fractions",
+    "equal-fractions",
+    "percent"
+  ],
+  "practice": [
+    {
+      "definition": "statistics.probability.probability-small",
+      "version": 1
+    },
+    {
+      "definition": "statistics.probability.probability-medium",
+      "version": 1
+    },
+    {
+      "definition": "statistics.probability.probability-large",
+      "version": 1
+    }
+  ],
+  "visuals": [
+    "probability"
+  ],
+  "translations": {
+    "nb": "nb.md",
+    "en": "en.md"
+  }
+}

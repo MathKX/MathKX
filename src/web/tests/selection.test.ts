@@ -43,6 +43,7 @@ describe("pairKey", () => {
   it("keeps the order for a percentage of a number, which is not the same question reversed (specs/017)", () => {
     expect(pairKey(40, 60, undefined, undefined, "percent-of")).not.toBe(pairKey(60, 40, undefined, undefined, "percent-of"));
     expect(pairKey(2, 5, undefined, undefined, "fraction-percent")).not.toBe(pairKey(1, 2, undefined, undefined, "fraction-percent"));
+    expect(pairKey(2, 3, undefined, undefined, "probability")).not.toBe(pairKey(3, 2, undefined, undefined, "probability")); // the colours swapped
     expect(pairKey(3, 4, 12, undefined, "fraction-of")).not.toBe(pairKey(3, 4, 16, undefined, "fraction-of"));
   });
 

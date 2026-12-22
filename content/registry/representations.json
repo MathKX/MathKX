@@ -1490,6 +1490,30 @@
       }
     },
     {
+      "name": "probability-balls",
+      "role": [
+        "help",
+        "explanation"
+      ],
+      "forms": [
+        "probability"
+      ],
+      "reads": [
+        "a",
+        "b"
+      ],
+      "supports": {
+        "total": {
+          "min": 4,
+          "max": 20
+        },
+        "red": {
+          "min": 2,
+          "max": 18
+        }
+      }
+    },
+    {
       "name": "percent-whole-bar",
       "role": [
         "help",

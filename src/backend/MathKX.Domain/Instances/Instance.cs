@@ -119,6 +119,8 @@ public sealed record Instance(
         QuestionForms.Median => string.Create(CultureInfo.InvariantCulture, $"median({A}, {B}, {C}, {D})"),
         // specs/045: of B pupils, A cycle; what percentage?
         QuestionForms.FindPercent => string.Create(CultureInfo.InvariantCulture, $"find-percent({A}, {B})"),
+        // specs/057: a bag with A red and B blue balls; the probability of red.
+        QuestionForms.Probability => string.Create(CultureInfo.InvariantCulture, $"probability({A}, {B})"),
         // specs/046: B % of the pupils are A pupils; how many in all?
         QuestionForms.PercentWhole => string.Create(CultureInfo.InvariantCulture, $"percent-whole({A}, {B})"),
         // specs/047: a price of A kr is now B kr; by how many percent is it cut?
