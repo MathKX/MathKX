@@ -106,7 +106,7 @@ function checkPilotDefinition(file, data, registries, diagnostics) {
         }
       });
     }
-    if (validator) checkValidationArtifact(file, data.instance.validation, validator, validatorKey, diagnostics);
+    if (validator) checkValidationArtifact(file, data.instance, validator, validatorKey, diagnostics);
   }
 
   // A figure the question itself draws, whatever its help (specs/018, PR 99 review).
@@ -159,7 +159,7 @@ function checkPilotDefinition(file, data, registries, diagnostics) {
   });
 }
 
-function checkValidationArtifact(file, validation, validator, validatorKey, diagnostics) {
+function checkValidationArtifact(file, { prompt, validation }, validator, validatorKey, diagnostics) {
   const artifact = validator.artifact;
   for (const key of Object.keys(validation)) {
     if (key !== "answer") diagnostics.error(file, `unexpected key ${key} for validator ${validatorKey}`, { field: "instance.validation", expected: "answer only" });
@@ -170,6 +170,17 @@ function checkValidationArtifact(file, validation, validator, validatorKey, diag
   }
   if (artifact.type === "decimal" && !(typeof answer === "string" && /^\d{1,12}(?:\.\d{1,6})?$/.test(answer))) {
     diagnostics.error(file, `expected a decimal for validator ${validatorKey}`, { field: "instance.validation.answer", expected: 'text such as "1.25"' });
+  }
+  // specs/072 FR-001: only the prompt's fraction in lowest terms is right, so no other can be the answer key.
+  if (validatorKey === "simplify-fraction-answer@1") {
+    const { a, b } = prompt ?? {};
+    const shared = (p, q) => (q === 0 ? p : shared(q, p % q));
+    // What the prompt itself may hold is checked with its quantities.
+    const factor = [a, b].every((n) => Number.isSafeInteger(n) && n > 0) ? shared(a, b) : undefined;
+    const lowest = factor && `${a / factor}/${b / factor}`;
+    if (lowest && answer !== lowest) {
+      diagnostics.error(file, `expected the prompt's fraction in lowest terms for validator ${validatorKey}`, { field: "instance.validation.answer", expected: `"${lowest}"` });
+    }
   }
   if (artifact.type === "mixed") {
     // A whole number and a proper fraction: the service takes 1 7/4 for an answer that is not finished (specs/071 FR-001).

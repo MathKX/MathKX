@@ -3164,6 +3164,46 @@ test("rejects a decimal with nothing to round away, too many digits, or another 
   }
 });
 
+async function addSimplifying(f, file, mutate = (d) => d) {
+  const skill = "numbers.simplifying-fractions";
+  await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Forkorte brøker.", en: "Simplifying fractions." } }] });
+  await f.definition(file, mutate(await json(`content/exercises/numbers/${file}.json`)));
+}
+
+test("accepts each family of a fraction in lowest terms, generated and fixed", async (t) => {
+  const cases = [
+    ["simplify-small", (d) => d],
+    ["simplify-medium", (d) => d],
+    ["simplify-large", (d) => d],
+    ["simplify-medium", fixedAs({ a: 8, b: 12 }, "2/3")],
+    ["simplify-large", fixedAs({ a: 24, b: 36 }, "2/3")],
+  ];
+  for (const [file, mutate] of cases) {
+    const f = await fixture(t);
+    await addSimplifying(f, file, mutate);
+    expectPass(f.run());
+  }
+});
+
+test("rejects a fraction in lowest terms already, above 1, or in too many parts, and an answer that can be simplified", async (t) => {
+  const cases = [
+    ["simplify-medium", fixedAs({ a: 3, b: 4 }, "3/4"), /a greatest common factor from 2 to 12, but a is 3 and b is 4/],
+    ["simplify-medium", fixedAs({ a: 6, b: 4 }, "3/2"), /but a is 6 and b is 4/],
+    ["simplify-medium", fixedAs({ a: 13, b: 26 }, "1/2"), /but a is 13 and b is 26/],
+    ["simplify-medium", fixedAs({ a: 2, b: 38 }, "1/19"), /but a is 2 and b is 38/],
+    ["simplify-medium", fixedAs({ a: 2, b: 0 }, "1/2"), /but a is 2 and b is 0/],
+    ["simplify-medium", fixedAs({ a: 8 }, "2/3"), /a fraction in lowest terms .*b/],
+    ["simplify-medium", fixedAs({ a: 8, b: 12 }, "4/6"), /expected the prompt's fraction in lowest terms for validator simplify-fraction-answer@1/],
+    ["simplify-medium", fixedAs({ a: 8, b: 12 }, "1/2"), /expected the prompt's fraction in lowest terms/],
+    ["simplify-medium", (d) => ({ ...d, generator: { ...d.generator, parameters: { factor: { min: 12, max: 12 }, bottom: { min: 4, max: 20 } } } }), /give a fraction to simplify/],
+  ];
+  for (const [file, mutate, pattern] of cases) {
+    const f = await fixture(t);
+    await addSimplifying(f, file, mutate);
+    expectFailure(f.run(), pattern);
+  }
+});
+
 async function addFractionMixed(f, file, mutate = (d) => d) {
   const skill = "numbers.fractions-as-mixed-numbers";
   await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Brøk som blandet tall.", en: "Fractions as mixed numbers." } }] });

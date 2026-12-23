@@ -1,0 +1,40 @@
+{
+  "$schema": "../../../schemas/lesson.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "simplifying-fractions",
+  "version": 1,
+  "status": "draft",
+  "skills": [
+    "numbers.simplifying-fractions"
+  ],
+  "prerequisites": [
+    "numbers.equal-fractions",
+    "numbers.factors-and-multiples"
+  ],
+  "relatedLessons": [
+    "equal-fractions",
+    "factors-and-multiples",
+    "unlike-fractions"
+  ],
+  "practice": [
+    {
+      "definition": "numbers.simplifying-fractions.simplify-small",
+      "version": 1
+    },
+    {
+      "definition": "numbers.simplifying-fractions.simplify-medium",
+      "version": 1
+    },
+    {
+      "definition": "numbers.simplifying-fractions.simplify-large",
+      "version": 1
+    }
+  ],
+  "visuals": [
+    "simplify-fraction"
+  ],
+  "translations": {
+    "nb": "nb.md",
+    "en": "en.md"
+  }
+}

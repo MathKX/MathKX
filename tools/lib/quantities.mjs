@@ -975,6 +975,31 @@ RELATIONS["fraction-mixed"] = {
   },
 };
 
+/** specs/072: a fraction below 1, a/b, in lowest terms. */
+const SIMPLIFY = { factor: [2, 12], bottom: [4, 36] };
+const SIMPLIFY_RULE = "b up to 36, and a below b with a greatest common factor from 2 to 12";
+RELATIONS["simplify-fraction"] = {
+  derive({ a, b }) {
+    if (![a, b].every((n) => isInteger(n) && n > 0)) return {};
+    const factor = sharedFactor(a, b);
+    return { factor: [factor, factor], bottom: [b, b] };
+  },
+  // A number of groups from 2 up has one group in lowest terms, so a multiple of the factor is all it takes.
+  feasible({ factor = SIMPLIFY.factor, bottom = SIMPLIFY.bottom }) {
+    for (let f = Math.max(factor[0], SIMPLIFY.factor[0]); f <= Math.min(factor[1], SIMPLIFY.factor[1]); f++)
+      for (let b = 2 * f; b <= Math.min(bottom[1], SIMPLIFY.bottom[1]); b += f) if (b >= bottom[0]) return true;
+    return false;
+  },
+  infeasible(box) {
+    return `no ${signedBounds(box, ["factor", "bottom"])} give a fraction to simplify, with ${SIMPLIFY_RULE}`;
+  },
+  unsolvable({ a, b }) {
+    const missing = integers("a question on a fraction in lowest terms", { a, b });
+    if (missing) return missing;
+    return a >= 1 && a < b && b <= SIMPLIFY.bottom[1] && within(sharedFactor(a, b), SIMPLIFY.factor) ? undefined : `a question on a fraction in lowest terms needs ${SIMPLIFY_RULE}, but a is ${a} and b is ${b}`;
+  },
+};
+
 RELATIONS["unlike-fraction-sum"] = unlikeRelation("a/b + c/d", false);
 RELATIONS["unlike-fraction-difference"] = unlikeRelation("a/b − c/d", true);
 
@@ -2315,6 +2340,7 @@ export const FORM_LIMITS = {
   "decimal-fraction": { top: [1, 299], places: [1, 2] },
   "mixed-fraction": MIXED,
   "fraction-mixed": MIXED,
+  "simplify-fraction": SIMPLIFY,
   "fraction-quotient": { first: FACTOR_PARTS, second: FACTOR_PARTS, cuts: QUOTIENT_CUTS },
   "unlike-fraction-difference": { first: PARTS, second: PARTS },
 };
@@ -2410,6 +2436,7 @@ export const FORM_RELATIONS = {
   "decimal-fraction": "decimal-fraction",
   "mixed-fraction": "mixed-fraction",
   "fraction-mixed": "fraction-mixed",
+  "simplify-fraction": "simplify-fraction",
   "unlike-fraction-difference": "unlike-fraction-difference",
 };
 

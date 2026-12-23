@@ -1315,6 +1315,24 @@
       ]
     },
     {
+      "name": "simplify-fraction-answer",
+      "version": 1,
+      "form": "simplify-fraction",
+      "artifact": {
+        "type": "fraction"
+      },
+      "emits": [
+        "simp.partly",
+        "simp.kept",
+        "simp.factor",
+        "simp.oneSide",
+        "simp.flipped",
+        "simp.different",
+        "simp.subtracted",
+        "simp.generic"
+      ]
+    },
+    {
       "name": "percent-whole-answer",
       "version": 1,
       "form": "percent-whole",

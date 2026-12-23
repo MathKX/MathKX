@@ -250,6 +250,9 @@ public static class QuestionForms
     /// <summary><c>a/b</c>, above 1, as a mixed number (specs/071).</summary>
     public const string FractionMixed = "fraction-mixed";
 
+    /// <summary><c>a/b</c>, below 1, in lowest terms (specs/072).</summary>
+    public const string SimplifyFraction = "simplify-fraction";
+
     /// <summary><c>b</c> % of the pupils cycle, which is <c>a</c> pupils; how many pupils are there in all (specs/046)? The answer is <c>a · 100 : b</c>.</summary>
     public const string PercentWhole = "percent-whole";
 
@@ -407,6 +410,7 @@ public sealed class ValidatorRegistry
         registry.Register(FractionAnswerValidator.Decimal());
         registry.Register(FractionAnswerValidator.Mixed());
         registry.Register(new MixedAnswerValidator());
+        registry.Register(FractionAnswerValidator.Simplify());
         registry.Register(SignedAnswerValidator.PercentWhole());
         registry.Register(SignedAnswerValidator.CutPercent());
         registry.Register(SignedAnswerValidator.RisePercent());

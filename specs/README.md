@@ -79,6 +79,7 @@ Specifications follow the backlog order recorded in the decision log (feature ve
 | [069-rounding-decimals](069-rounding-decimals/spec.md) | Owner, 2026-12-22 | A decimal rounded to the nearest tenth or whole number, on the number line of spec 026. Draft before the educator review (DL-044). |
 | [070-mixed-numbers-as-fractions](070-mixed-numbers-as-fractions/spec.md) | Owner, 2026-12-22 | A mixed number written as one fraction, on bars cut into parts. Draft before the educator review (DL-044). |
 | [071-fractions-as-mixed-numbers](071-fractions-as-mixed-numbers/spec.md) | Owner, 2026-12-22 | A fraction above 1 written as a mixed number, the first answer of that kind. Draft before the educator review (DL-044). |
+| [072-simplifying-fractions](072-simplifying-fractions/spec.md) | Owner, 2026-12-23 | A fraction written in lowest terms, the first topic where no other equal fraction is right. Draft before the educator review (DL-044). |
 
 ## Working on a checked-in specification
 

@@ -1568,6 +1568,38 @@
       "validator": "fraction-mixed-answer"
     },
     {
+      "code": "simp.partly",
+      "validator": "simplify-fraction-answer"
+    },
+    {
+      "code": "simp.kept",
+      "validator": "simplify-fraction-answer"
+    },
+    {
+      "code": "simp.factor",
+      "validator": "simplify-fraction-answer"
+    },
+    {
+      "code": "simp.oneSide",
+      "validator": "simplify-fraction-answer"
+    },
+    {
+      "code": "simp.flipped",
+      "validator": "simplify-fraction-answer"
+    },
+    {
+      "code": "simp.different",
+      "validator": "simplify-fraction-answer"
+    },
+    {
+      "code": "simp.subtracted",
+      "validator": "simplify-fraction-answer"
+    },
+    {
+      "code": "simp.generic",
+      "validator": "simplify-fraction-answer"
+    },
+    {
       "code": "whole.given",
       "validator": "percent-whole-answer"
     },

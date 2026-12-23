@@ -1850,6 +1850,30 @@
       }
     },
     {
+      "name": "joined-bar",
+      "role": [
+        "help",
+        "explanation"
+      ],
+      "forms": [
+        "simplify-fraction"
+      ],
+      "reads": [
+        "a",
+        "b"
+      ],
+      "supports": {
+        "factor": {
+          "min": 2,
+          "max": 12
+        },
+        "bottom": {
+          "min": 4,
+          "max": 36
+        }
+      }
+    },
+    {
       "name": "percent-whole-bar",
       "role": [
         "help",
