@@ -79,3 +79,7 @@ export function judgeWhole(prefix: string, units: string[], answer: number, text
   const v = Number(digits);
   return v === answer ? { status: "correct", code: `${prefix}.correct`, values: { ...values, v, x: v } } : { status: "incorrect", code: `${prefix}.${slip(v)}`, values: { ...values, v } };
 }
+
+/** Whether a value is a longer number, rounded or cut off after `places` decimals or more, as the service reads it. */
+export const isShort = (value: number, exact: number, places: number) =>
+  Array.from({ length: 7 - places }, (_, i) => 10 ** (places + i)).some((n) => [Math.round(exact * n), Math.floor(exact * n)].some((m) => Math.abs(value - m / n) < 1e-9));

@@ -1032,6 +1032,34 @@
       "validator": "circle-circumference-answer"
     },
     {
+      "code": "trip.minutes",
+      "validator": "travel-time-answer"
+    },
+    {
+      "code": "trip.rounded",
+      "validator": "travel-time-answer"
+    },
+    {
+      "code": "trip.multiplied",
+      "validator": "travel-time-answer"
+    },
+    {
+      "code": "trip.subtracted",
+      "validator": "travel-time-answer"
+    },
+    {
+      "code": "trip.swapped",
+      "validator": "travel-time-answer"
+    },
+    {
+      "code": "trip.point",
+      "validator": "travel-time-answer"
+    },
+    {
+      "code": "trip.generic",
+      "validator": "travel-time-answer"
+    },
+    {
       "code": "cyl.side",
       "validator": "cylinder-volume-answer"
     },

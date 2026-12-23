@@ -1,0 +1,39 @@
+{
+  "$schema": "../../schemas/skill.schema.json",
+  "schemaVersion": "0.1",
+  "id": "numbers.travel-time",
+  "name": {
+    "nb": "Hvor lang tid tar turen?",
+    "en": "How long does the trip take?"
+  },
+  "prerequisites": [
+    "numbers.speed-distance",
+    "numbers.dividing-decimals"
+  ],
+  "ladder": [
+    {
+      "definition": "numbers.travel-time.travel-time-small",
+      "version": 1,
+      "description": {
+        "nb": "Finn tiden når farten er opp til 60 km/t. Svaret er hele timer.",
+        "en": "Find the time when the speed is up to 60 km/h. The answer is whole hours."
+      }
+    },
+    {
+      "definition": "numbers.travel-time.travel-time-medium",
+      "version": 1,
+      "description": {
+        "nb": "Finn tiden når farten er fra 65 til 120 km/t. Svaret er hele timer.",
+        "en": "Find the time when the speed is from 65 to 120 km/h. The answer is whole hours."
+      }
+    },
+    {
+      "definition": "numbers.travel-time.travel-time-large",
+      "version": 1,
+      "description": {
+        "nb": "Finn tiden når turen tar en halv time mer enn et helt antall timer.",
+        "en": "Find the time when the trip takes half an hour more than a whole number of hours."
+      }
+    }
+  ]
+}

@@ -238,6 +238,10 @@ public static class StepModels
         "explain.circumference.diameter",
         "explain.circumference.unroll",
         "explain.circumference.solved",
+        "explain.travelTime.start",
+        "explain.travelTime.hour",
+        "explain.travelTime.whole",
+        "explain.travelTime.half",
         "explain.cylinder.startDiameter",
         "explain.cylinder.startRadius",
         "explain.cylinder.radius",
@@ -565,6 +569,7 @@ public static class StepModels
             ("circle-sectors", _) when form == QuestionForms.CircleArea && CircleArea.Supports(a, b) => CircleSectors(a, b),
             ("circle-measure", _) when form == QuestionForms.CircleDiameter && CircleMeasure.Supports(a, b) => CircleMeasured(a, b),
             ("cylinder-base", _) when form == QuestionForms.CylinderVolume && c is int given && Cylinder.Supports(a, b, given) => CylinderFilled(a, b, given),
+            ("road-hours", _) when form == QuestionForms.TravelTime && TravelTime.Supports(a, b) => RoadHours(a, b),
             ("circle-unroll", _) when form == QuestionForms.CircleCircumference && CircleCircumference.Supports(a, b) => CircleUnroll(a, b),
             ("trapezoid-double", _) when form == QuestionForms.TrapezoidArea && c is int high && TrapezoidArea.Supports(a, b, high) => TrapezoidDouble(a, b, high),
             ("substitute-steps", _) when form == QuestionForms.Substitution && c is int high && Substitution.Supports(a, b, high) => SubstituteSteps(a, b, high),
@@ -1206,6 +1211,26 @@ public static class StepModels
             .. steps,
             new(false, V([.. known, ("bottom", bottom)]), new StepText("explain.cylinder.bottom", V(("r", r), ("g", bottom)))),
             new(true, V([.. known, ("bottom", bottom), ("x", x)]), new StepText("explain.cylinder.solved", V(("b", b), ("g", bottom), ("x", x)))),
+        ];
+    }
+
+    /// <summary>
+    /// The time from a distance and a speed (specs/080 FR-003): the road, <c>distance</c> km, and the <c>speed</c>; then the first
+    /// <c>hour</c> of it; and on the last step all the <c>whole</c> hours, the <c>rest</c> in km when half an hour is left, and the
+    /// time, <c>x</c>. The app draws the road from these and computes nothing.
+    /// </summary>
+    private static List<Raw> RoadHours(int a, int b)
+    {
+        var (whole, rest) = Math.DivRem(a, b);
+        var x = DecimalText.OfHundredths(TravelTime.Answer(a, b));
+        (string, object)[] known = [("distance", a), ("speed", b)];
+        return
+        [
+            new(false, V(known), new StepText("explain.travelTime.start", V(("a", a), ("b", b)))),
+            new(false, V([.. known, ("hour", b)]), new StepText("explain.travelTime.hour", V(("a", a), ("b", b)))),
+            rest == 0
+                ? new(true, V([.. known, ("hour", b), ("whole", whole), ("x", x)]), new StepText("explain.travelTime.whole", V(("a", a), ("b", b), ("x", x))))
+                : new(true, V([.. known, ("hour", b), ("whole", whole), ("rest", rest), ("x", x)]), new StepText("explain.travelTime.half", V(("a", a), ("b", b), ("w", whole), ("r", rest), ("x", x)))),
         ];
     }
 

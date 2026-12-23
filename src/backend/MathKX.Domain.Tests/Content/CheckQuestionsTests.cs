@@ -372,6 +372,13 @@ public sealed class CheckQuestionsTests
     }
 
     [Fact]
+    public void The_travel_time_check_resolves_to_the_reviewed_questions()
+    {
+        // specs/080: nothing its lesson works through or leaves to try.
+        Assert.Equal(["time(220 km, 55 km/h)", "time(475 km, 95 km/h)", "time(315 km, 90 km/h)", "time(275 km, 110 km/h)"], Instances(Catalog, Catalog.Checks["numbers.travel-time.check@1"]).Select(i => i.Prompt));
+    }
+
+    [Fact]
     public void The_circle_circumference_check_resolves_to_the_reviewed_questions()
     {
         // specs/076: no circle its lesson works through or leaves to try.

@@ -1284,6 +1284,25 @@
       "form": "circle-circumference"
     },
     {
+      "type": "travel-time",
+      "attributes": {
+        "a": {
+          "type": "integer",
+          "min": 50,
+          "max": 720,
+          "required": true
+        },
+        "b": {
+          "type": "integer",
+          "min": 25,
+          "max": 120,
+          "required": true
+        }
+      },
+      "representation": "road-hours",
+      "form": "travel-time"
+    },
+    {
       "type": "cylinder-volume",
       "attributes": {
         "a": {

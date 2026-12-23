@@ -175,6 +175,9 @@ public static class QuestionForms
     /// <summary>The circumference of a circle with a diameter, <c>b</c> = 1, or a radius, <c>b</c> = 2, of <c>a</c> cm (specs/076): the answer is 3.14 times the diameter, in cm.</summary>
     public const string CircleCircumference = "circle-circumference";
 
+    /// <summary>How many hours it takes to drive <c>a</c> km at <c>b</c> km/h, a whole number of hours or half an hour more (specs/080).</summary>
+    public const string TravelTime = "travel-time";
+
     /// <summary>The volume of a cylinder <c>b</c> cm high, whose bottom is <c>a</c> cm across when <c>c</c> is 1, or has a radius of <c>a</c> cm when <c>c</c> is 2, with 3.14 for π (specs/079).</summary>
     public const string CylinderVolume = "cylinder-volume";
 
@@ -406,6 +409,7 @@ public sealed class ValidatorRegistry
         registry.Register(SignedAnswerValidator.ParallelogramArea());
         registry.Register(SignedAnswerValidator.TrapezoidArea());
         registry.Register(DecimalAnswerValidator.Circumference());
+        registry.Register(DecimalAnswerValidator.TravelTime());
         registry.Register(DecimalAnswerValidator.CylinderVolume());
         registry.Register(DecimalAnswerValidator.CircleMeasure());
         registry.Register(DecimalAnswerValidator.CircleArea());

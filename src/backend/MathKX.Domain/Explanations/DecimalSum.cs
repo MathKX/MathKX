@@ -81,6 +81,13 @@ public static class DecimalSum
     }
 
     /// <summary>
+    /// Whether the value is a longer number, such as a quotient that does not come out, rounded or cut off after <c>places</c>
+    /// decimals or more. An answer is read with at most 6 (PR 161 review).
+    /// </summary>
+    internal static bool IsShort(decimal value, decimal exact, int places) =>
+        Enumerable.Range(places, 7 - places).Any(n => value == Math.Round(exact, n, MidpointRounding.AwayFromZero) || value == Math.Round(exact, n, MidpointRounding.ToZero));
+
+    /// <summary>
     /// Whether the value has the digits of the answer, a positive whole number, with the point anywhere (PR 146 review). An
     /// answer is read with at most 12 digits before the point and 6 after, so its millionths are a whole number.
     /// </summary>

@@ -958,7 +958,7 @@ const triedRelation = ({ limits, supports, asks, gives, rule, parameters }) => {
       const operands = Object.fromEntries(letters.map((letter) => [letter, question[letter]]));
       const missing = integers(asks, operands);
       if (missing) return missing;
-      return supports(...read(operands)) ? undefined : `${asks} needs ${rule}; here ${letters.map((letter) => `${letter} is ${operands[letter]}`).join(" and ")}`;
+      return supports(...read(operands), operands.a) ? undefined : `${asks} needs ${rule}; here ${letters.map((letter) => `${letter} is ${operands[letter]}`).join(" and ")}`;
     },
   };
 };
@@ -971,12 +971,19 @@ RELATIONS["circle-area"] = triedRelation({ limits: CIRCLE_AREA, asks: "a questio
 const CIRCLE_DIAMETER = { diameter: [3, 30], asked: [1, 2] };
 RELATIONS["circle-diameter"] = triedRelation({ limits: CIRCLE_DIAMETER, asks: "a question on a circle's diameter or radius", gives: "a circle's diameter or radius", rule: "a circumference a, in hundredths of a centimetre, of 3.14 times a whole diameter from 3 to 30 cm, with b 1 for the diameter, or b 2 for the radius of an even one from 6", parameters: ({ a, b }) => [a / 314, b], supports: (d, b) => isInteger(d) && d >= 3 && d <= 30 && (b === 1 || (b === 2 && d >= 6 && d % 2 === 0)) });
 
+/** specs/080: whether a distance takes from 2 to 6 hours at a speed, in whole or half hours. */
+const travelHalves = (a, b) => isInteger(a) && (2 * a) % b === 0 && 2 * a >= 4 * b && 2 * a <= 12 * b;
+
 /** specs/079: whether a cylinder with this radius and height has slips that can be told from each other. */
 const cylinderFits = (r, h) => r >= 3 && r <= 9 && isInteger(h) && h >= 2 && h <= 20 && h !== 10 && h !== r && 2 * h !== r;
 
 /** specs/079: the volume of a cylinder. */
 const CYLINDER_VOLUME = { length: [3, 18], height: [2, 20], given: [1, 2] };
 RELATIONS["cylinder-volume"] = triedRelation({ limits: CYLINDER_VOLUME, asks: "a question on the volume of a cylinder", gives: "the volume of a cylinder", rule: "a radius a from 3 to 9 cm with c 2, or an even diameter a from 6 to 18 cm with c 1, and a height b from 2 to 20 cm that is not the radius, half of it, or 10", supports: (a, b, c) => isInteger(a) && (c === 2 || (c === 1 && a % 2 === 0)) && cylinderFits(c === 2 ? a : a / 2, b) });
+
+/** specs/080: the time from a distance and a speed. */
+const TRAVEL_TIME = { speed: [25, 120], halves: [1, 2] };
+RELATIONS["travel-time"] = triedRelation({ limits: TRAVEL_TIME, asks: "a question on the time from a distance and a speed", gives: "a time of whole or half hours", rule: "a speed b in fives of km/h from 25 to 120, and a distance a in km that takes from 2 to 6 whole hours at that speed, or half an hour more than 2 to 5", parameters: ({ a, b }) => [b, a % b === 0 ? 1 : 2], supports: (b, halves, a) => isInteger(b) && b >= 25 && b <= 120 && b % 5 === 0 && (a === undefined ? halves === 1 || b % 2 === 0 : travelHalves(a, b)) });
 
 /** specs/076: the circumference of a circle; `length` is its diameter when `given` is 1, and its radius when it is 2. */
 const CIRCLE = { length: [3, 30], given: [1, 2] };
@@ -2485,6 +2492,7 @@ export const FORM_LIMITS = {
   "circle-area": CIRCLE_AREA,
   "circle-diameter": CIRCLE_DIAMETER,
   "cylinder-volume": CYLINDER_VOLUME,
+  "travel-time": TRAVEL_TIME,
   "circle-circumference": CIRCLE,
   "mixed-fraction": MIXED,
   "fraction-mixed": MIXED,
@@ -2588,6 +2596,7 @@ export const FORM_RELATIONS = {
   "circle-area": "circle-area",
   "circle-diameter": "circle-diameter",
   "cylinder-volume": "cylinder-volume",
+  "travel-time": "travel-time",
   "circle-circumference": "circle-circumference",
   "mixed-fraction": "mixed-fraction",
   "fraction-mixed": "fraction-mixed",

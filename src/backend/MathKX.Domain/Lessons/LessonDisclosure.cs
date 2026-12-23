@@ -368,16 +368,19 @@ public static partial class LessonDisclosure
                 : DisclosureDecision.No;
         }
 
+        if (instance.Form == QuestionForms.TravelTime && TravelTime.Supports(instance.A, instance.B))
+        {
+            return ForDriving(facts, instance.A, instance.B, TravelTime.Answer(instance.A, instance.B));
+        }
+
         if (instance.Form == QuestionForms.Distance && Distance.Supports(instance.A, instance.B))
         {
-            // specs/052 FR-005: a visual of the same question; or the distance written with its result, as 60 · 3 = 180,
-            // 3 · 60 = 180, 60 \times 3 = 180, or 60 + 60 + 60 = 180.
-            var driven = facts.Visuals.Any(v => v.Type == QuestionForms.Distance
-                && v.Attributes.TryGetValue("a", out var va) && va == instance.A
-                && v.Attributes.TryGetValue("b", out var vb) && vb == instance.B);
-            if (driven)
+            // specs/052 FR-005: a visual of the same drive, also of its time (specs/080); or the distance written with its result,
+            // as 60 · 3 = 180, 3 · 60 = 180, 60 \times 3 = 180, or 60 + 60 + 60 = 180, or divided by one of the two (specs/080).
+            var driven = ForDriving(facts, Distance.Answer(instance.A, instance.B), instance.A, instance.B * DecimalSum.One);
+            if (driven.Discloses)
             {
-                return new DisclosureDecision(true, DisclosureSource.Visual);
+                return driven;
             }
 
             var (speed, hours) = (instance.A, instance.B);
@@ -1395,8 +1398,11 @@ public static partial class LessonDisclosure
     /// The parts of an expression between its equals signs, bare of brackets, with a division as <c>÷</c>. π is read as 3.14 in
     /// brackets, so that it is multiplied by what stands next to it, and can also be divided by (specs/076, specs/077).
     /// </summary>
-    private static string[] PiParts(LessonExpression e) => StackedDivision().Replace(
-        PlainFractions(HalvedInBrackets().Replace(LessonFacts.Normalize(Improper(e.Source)), Halved)
+    private static string[] PiParts(LessonExpression e) => Sides(HalvedInBrackets().Replace(LessonFacts.Normalize(Improper(e.Source)), Halved));
+
+    /// <summary>The sides of a normalized expression, with 3.14 for π, no brackets, and every fraction of more than numbers as a division.</summary>
+    private static string[] Sides(string normalized) => StackedDivision().Replace(
+        PlainFractions(normalized
                 .Replace("\\approx", "=", StringComparison.Ordinal).Replace('≈', '=')
                 .Replace("\\pi", "(3.14)", StringComparison.Ordinal).Replace("π", "(3.14)", StringComparison.Ordinal))
             .Replace("(", string.Empty, StringComparison.Ordinal).Replace(")", string.Empty, StringComparison.Ordinal),
@@ -1436,6 +1442,47 @@ public static partial class LessonDisclosure
     /// divided by one of two such numbers equal to the other; or has a visual of a circle whose working gives that area.
     /// </summary>
     private static DisclosureDecision ForCircleArea(LessonFacts facts, int r) => ForPiTimes(facts, r * r, [r]);
+
+    /// <summary>
+    /// A drive (specs/080 FR-004): <c>far</c> km at <c>speed</c> km/h takes <c>time</c> hundredths of an hour. The lesson writes the
+    /// speed times the time equal to the distance, or the distance divided by one of them equal to the other; or a visual steps
+    /// through the same drive, whichever of the three it asks for.
+    /// </summary>
+    private static DisclosureDecision ForDriving(LessonFacts facts, int far, int speed, int time)
+    {
+        const int One = DecimalSum.One;
+        if (WritesProduct(facts, speed, time / 100m))
+        {
+            return new DisclosureDecision(true, DisclosureSource.Expression);
+        }
+
+        return facts.Visuals.Any(v => Drive(v) == (far, speed, time) || ShowsDivision(v, far * One, speed * One, time))
+            ? new DisclosureDecision(true, DisclosureSource.Visual)
+            : DisclosureDecision.No;
+    }
+
+    /// <summary>
+    /// Whether an expression writes two numbers' product equal to it, or it divided by one of them equal to the other, each number
+    /// read by its value, so 2,50 is 2,5. A division is never its own result: 200/80 alone shows no answer. Nor is one in brackets
+    /// worked out first, so (180 : 60) = 3 is still a division (PR 163 review).
+    /// </summary>
+    private static bool WritesProduct(LessonFacts facts, decimal one, decimal other)
+    {
+        static decimal? Alone(string part) => part.Contains('÷', StringComparison.Ordinal) || part.Contains('/', StringComparison.Ordinal) ? null : FactorValue(part);
+        bool Pair(decimal? x, decimal? y) => (x == one && y == other) || (x == other && y == one);
+        bool Product(string part) => part.Split('·') is [var x, var y] && Pair(FactorValue(x), FactorValue(y));
+        decimal? Divisor(string part) => part.Split('÷', '/') is [var whole, var by] && FactorValue(whole) == one * other ? FactorValue(by) : null;
+        return facts.Expressions.SelectMany(e => new[] { PiParts(e), Sides(LessonFacts.Normalize(Improper(e.Source))) }).Any(parts =>
+            (parts.Any(Product) && parts.Any(p => Alone(p) == one * other))
+            || parts.Any(p => Divisor(p) is decimal by && parts.Any(q => Pair(by, Alone(q)))));
+    }
+
+    /// <summary>The distance, the speed, and the time in hundredths of an hour of the drive a visual steps through, or null when it is of something else.</summary>
+    private static (int Far, int Speed, int Time)? Drive(LessonVisual v) =>
+        !v.Attributes.TryGetValue("a", out var a) || !v.Attributes.TryGetValue("b", out var b) ? null
+            : v.Type == QuestionForms.Distance && Distance.Supports(a, b) ? (Distance.Answer(a, b), a, b * DecimalSum.One)
+            : v.Type == QuestionForms.TravelTime && TravelTime.Supports(a, b) ? (a, b, TravelTime.Answer(a, b))
+            : null;
 
     /// <summary>
     /// The volume of a cylinder (specs/079 FR-004), by its radius <c>r</c> and height <c>h</c>: as the area of a circle, with 3.14

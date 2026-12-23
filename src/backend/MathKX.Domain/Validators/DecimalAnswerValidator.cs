@@ -69,6 +69,9 @@ public sealed class DecimalAnswerValidator : IAnswerValidator
     /// <summary>The volume of a cylinder (specs/079).</summary>
     public static DecimalAnswerValidator CylinderVolume() => new(QuestionForms.CylinderVolume, "cyl", q => Explanations.Cylinder.Answer(q.A, q.B, q.C ?? 0), (q, number) => Explanations.Cylinder.Slip(q.A, q.B, q.C ?? 0, number), n => n, ShapeAnswerValidator.CubicCentimetres);
 
+    /// <summary>The time from a distance and a speed (specs/080).</summary>
+    public static DecimalAnswerValidator TravelTime() => new(QuestionForms.TravelTime, "trip", q => Explanations.TravelTime.Answer(q.A, q.B), (q, number) => Explanations.TravelTime.Slip(q.A, q.B, number), n => n, Explanations.TravelTime.Units);
+
     public NamedVersion Identity { get; }
 
     public string Form { get; }
