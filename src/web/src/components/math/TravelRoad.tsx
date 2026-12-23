@@ -69,7 +69,8 @@ function Road({ distance, parts, marks, label, values, lang }: { distance: numbe
       {marks.map(({ at, hour, low }) => (
         <g key={at}>
           <line className="mkx-distance__tick" x1={SIDE + at * WIDTH} y1={ROAD + HIGH} x2={SIDE + at * WIDTH} y2={low === true ? TICK + LOWER : TICK} />
-          <text className="mkx-distance__hour" x={SIDE + at * WIDTH} y={low === true ? HOURS + LOWER : HOURS} textAnchor="middle" data-testid="travel-mark">
+          {/* The hour after a half hour is longer to write, so it ends at the figure's edge rather than running past it. */}
+          <text className="mkx-distance__hour" x={low === true ? WIDTH + 2 * SIDE - 2 : SIDE + at * WIDTH} y={low === true ? HOURS + LOWER : HOURS} textAnchor={low === true ? "end" : "middle"} data-testid="travel-mark">
             {translate(lang, "a11y.travelMark", { h: hour })}
           </text>
         </g>
