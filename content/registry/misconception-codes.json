@@ -1032,6 +1032,42 @@
       "validator": "circle-circumference-answer"
     },
     {
+      "code": "stdform.added",
+      "validator": "standard-form-answer"
+    },
+    {
+      "code": "stdform.place",
+      "validator": "standard-form-answer"
+    },
+    {
+      "code": "stdform.times",
+      "validator": "standard-form-answer"
+    },
+    {
+      "code": "stdform.power",
+      "validator": "standard-form-answer"
+    },
+    {
+      "code": "stdform.zeros",
+      "validator": "standard-form-answer"
+    },
+    {
+      "code": "stdform.digits",
+      "validator": "standard-form-answer"
+    },
+    {
+      "code": "stdform.decimals",
+      "validator": "standard-form-answer"
+    },
+    {
+      "code": "stdform.sign",
+      "validator": "standard-form-answer"
+    },
+    {
+      "code": "stdform.generic",
+      "validator": "standard-form-answer"
+    },
+    {
       "code": "powrule.multiplied",
       "validator": "power-rule-answer"
     },

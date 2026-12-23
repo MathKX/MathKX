@@ -52,6 +52,22 @@ public sealed class ImportTests(ProfilesApiFactory factory) : IClassFixture<Prof
     }
 
     [Fact]
+    public async Task A_number_with_spaces_between_its_thousands_keeps_the_guidance_it_got_at_the_time() // PR 169 review
+    {
+        using var client = await SignedInAsync();
+        var (question, _) = await client.QuestionAsync("d1", "22", 0);
+        question["events"] = new JsonArray(
+            new JsonObject { ["type"] = "input-guidance", ["submissionId"] = "s1", ["originalText"] = "4 500", ["code"] = "invalid.notAnInteger" },
+            Answer("s2", "4 500", "incorrect"));
+
+        Assert.Equal((1, 0), await ImportAsync(client, Guest(deliveries: [question])));
+
+        var events = Assert.Single(Items(await RecordAsync(client), "deliveries"))["events"]!.AsArray();
+        Assert.Equal(["input-guidance", "submission"], events.Select(e => (string?)e!["type"]));
+        Assert.Equal([null, "incorrect"], events.Select(e => (string?)e!["status"]));
+    }
+
+    [Fact]
     public async Task Whether_a_step_reveals_the_answer_is_the_services_own()
     {
         using var client = await SignedInAsync();

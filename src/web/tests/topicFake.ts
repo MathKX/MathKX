@@ -61,7 +61,8 @@ export const topicSkill = (topic: TopicFake, family: string): SkillDto => ({
 const measured = (text: string, units: string[]) => {
   const trimmed = text.trim();
   const unit = units.find((u) => trimmed.endsWith(u));
-  return unit === undefined ? trimmed : trimmed.slice(0, -unit.length).trim();
+  const typed = unit === undefined ? trimmed : trimmed.slice(0, -unit.length).trim();
+  return /^[-−–]?\d{1,3}([ \u00a0\u202f]\d{3})+([.,]\d+)?$/.test(typed) ? typed.replace(/\s/g, "") : typed; // specs/086 FR-007
 };
 
 /** DecimalAnswerValidator: `slip` names a wrong number, compared by value. */

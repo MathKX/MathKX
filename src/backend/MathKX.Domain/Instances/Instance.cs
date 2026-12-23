@@ -128,6 +128,8 @@ public sealed record Instance(
         QuestionForms.Combinations => FormattableString.Invariant(C is int hats and > 1 ? $"ways({A} sweaters, {B} trousers, {hats} hats)" : (FormattableString)$"ways({A} sweaters, {B} trousers)"),
         // specs/085: the exponent when powers are multiplied or divided.
         QuestionForms.PowerRule => FormattableString.Invariant(C is int over and < 0 ? $"{A}^{B} : {A}^{-over}" : (FormattableString)$"{A}^{B} · {A}^{C}"),
+        // specs/086: a number in standard form.
+        QuestionForms.StandardForm => C == Explanations.StandardForm.Exponent ? $"{Explanations.StandardForm.Plain(A, B)} = {Explanations.StandardForm.Front(A)} · 10^n" : FormattableString.Invariant($"{Explanations.StandardForm.Front(A)} · 10^{B}"),
         // specs/076: the circumference of a circle with a diameter or a radius of A cm.
         QuestionForms.CircleCircumference => string.Create(CultureInfo.InvariantCulture, $"circumference({(B == Explanations.CircleCircumference.Radius ? "radius" : "diameter")} {A})"),
         // specs/050: the area of a trapezoid with parallel sides A and B and height C.

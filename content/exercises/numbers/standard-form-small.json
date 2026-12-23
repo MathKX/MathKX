@@ -1,0 +1,45 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.standard-form.standard-form-small",
+  "version": 1,
+  "skill": "numbers.standard-form",
+  "source": "generated",
+  "validator": {
+    "name": "standard-form-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "standard-form",
+    "version": 1,
+    "parameters": {
+      "tenths": {
+        "min": 11,
+        "max": 99
+      },
+      "exponent": {
+        "min": 3,
+        "max": 6
+      },
+      "find": {
+        "min": 1,
+        "max": 1
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "tens-ladder"
+    ],
+    "explanation": [
+      "tens-ladder"
+    ]
+  },
+  "misconceptionCodes": [
+    "stdform.added",
+    "stdform.place",
+    "stdform.times",
+    "stdform.power",
+    "stdform.generic"
+  ]
+}

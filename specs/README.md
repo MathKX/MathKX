@@ -93,6 +93,7 @@ Specifications follow the backlog order recorded in the decision log (feature ve
 | [083-simple-interest](083-simple-interest/spec.md) | Owner, 2026-12-23 | The interest on an amount in the bank, for several years or for some months. Draft before the educator review (DL-044). |
 | [084-counting-combinations](084-counting-combinations/spec.md) | Owner, 2026-12-23 | In how many ways one thing of each kind can be chosen, from two or three kinds. Draft before the educator review (DL-044). |
 | [085-power-rules](085-power-rules/spec.md) | Owner, 2026-12-23 | The exponent when two powers of the same base are multiplied or divided. Draft before the educator review (DL-044). |
+| [086-standard-form](086-standard-form/spec.md) | Owner, 2026-12-23 | A number in standard form written out, or the exponent of a large or a small number in standard form. Draft before the educator review (DL-044). |
 
 ## Working on a checked-in specification
 

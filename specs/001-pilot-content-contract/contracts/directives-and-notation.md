@@ -49,7 +49,7 @@ Inline `$…$` and display `$$…$$`. The pilot grammar is the prototype's docum
 
 | Category | Accepted |
 | --- | --- |
-| Numbers | Digits with an optional decimal part using `.` or `,` (`3`, `2,5`, `0.5`) |
+| Numbers | Digits with an optional decimal part using `.` or `,` (`3`, `2,5`, `0.5`), or a whole number with a space between its thousands (`3 200 000`, specs/086) |
 | Identifiers | Single Latin letters, `Δ`, and `π`; function application `f(x)` |
 | Operators | `+ − - = × · * : ÷ % < > ≤ ≥ ≠ ≈ ? □ ( ) [ ] , →` |
 | Powers and indices | `x^2`, `x^{n-1}`, `x²`, `x³`, `a_1` |

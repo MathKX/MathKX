@@ -432,6 +432,8 @@ public static class ContentLoader
                 "a fixed question on the number of combinations needs two numbers a and b from 2 to 9, not both 2, with c 1; or a and b from 2 to 6 and c from 2 to 4 where no usual slip gives the answer or the number of another slip",
             QuestionForms.PowerRule when !(a is int root && b is int first && c is int second && PowerRule.Supports(root, first, second)) =>
                 "a fixed question on the exponent when powers are multiplied or divided needs a base a from 2 to 10, an exponent b from 2 to 9, and c from 2 to 9 to multiply or from -7 to -2 to divide, with an answer of at least 2 that is not the base, a power below a billion, and no usual slip that gives the answer or the number of another slip",
+            QuestionForms.StandardForm when !(a is int tenths && b is int exponent && c is int sought && StandardForm.Supports(tenths, exponent, sought)) =>
+                "a fixed question on a number in standard form needs a number of tenths a from 11 to 99, an exponent b from 3 to 8 or from -5 to -3, and c, 1 to write the number out, with b from 3 to 6, or 2 to find the exponent, when it is not the number in front",
             QuestionForms.CircleCircumference when !(a is int length && b is int given && CircleCircumference.Supports(length, given)) =>
                 "a fixed question on the circumference of a circle needs a diameter a, with b 1, from 3 to 30 cm and not 4 or 8, or a radius a, with b 2, from 3 to 15 cm",
             QuestionForms.TrapezoidArea when !(a is int bottom && b is int top && c is int high && TrapezoidArea.Supports(bottom, top, high)) =>

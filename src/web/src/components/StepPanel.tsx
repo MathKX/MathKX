@@ -32,6 +32,7 @@ import { MapScaleStep, type MapScaleState } from "./math/MapScaleFigure";
 import { InterestStep, type InterestState } from "./math/InterestBar";
 import { ChoiceStep, type ChoiceState } from "./math/ChoiceGrid";
 import { PowerRuleStep, type PowerRuleState } from "./math/FactorRows";
+import { StandardFormStep, type StandardFormState } from "./math/TensLadder";
 import { CircleStep, type CircleState } from "./math/CircleFigure";
 import { TrapezoidAreaStep, type TrapezoidAreaState } from "./math/TrapezoidAreaFigure";
 import { SubstitutionStep, type SubstitutionState } from "./math/SubstitutionFigure";
@@ -166,6 +167,8 @@ export function StepPanel({ kind, instance, steps, currentIndex, lang, onNext }:
         <ChoiceStep a={instance.a} b={instance.b} c={instance.c ?? 0} state={visual as ChoiceState} lang={lang} />
       ) : representation === "factor-rows" ? (
         <PowerRuleStep a={instance.a} b={instance.b} c={instance.c ?? 0} state={visual as PowerRuleState} lang={lang} />
+      ) : representation === "tens-ladder" ? (
+        <StandardFormStep a={instance.a} b={instance.b} c={instance.c ?? 0} state={visual as StandardFormState} lang={lang} />
       ) : representation === "circle-unroll" ? (
         <CircleStep a={instance.a} b={instance.b} state={visual as CircleState} lang={lang} />
       ) : representation === "trapezoid-double" ? (

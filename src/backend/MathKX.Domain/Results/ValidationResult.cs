@@ -225,6 +225,9 @@ public static class FeedbackCodes
     /// <summary>specs/085: the exponent when powers are multiplied or divided.</summary>
     public static readonly IReadOnlyList<string> PowerRuleMisconceptions = ["powrule.multiplied", "powrule.divided", "powrule.subtracted", "powrule.added", "powrule.one", "powrule.value", "powrule.generic"];
 
+    /// <summary>specs/086: a number in standard form.</summary>
+    public static readonly IReadOnlyList<string> StandardFormMisconceptions = ["stdform.added", "stdform.place", "stdform.times", "stdform.power", "stdform.zeros", "stdform.digits", "stdform.decimals", "stdform.sign", "stdform.generic"];
+
     /// <summary>specs/076: the circumference of a circle.</summary>
     public static readonly IReadOnlyList<string> CircumferenceMisconceptions = ["circ.radius", "circ.doubled", "circ.area", "circ.three", "circ.added", "circ.point", "circ.near", "circ.generic"];
 
@@ -391,6 +394,13 @@ public sealed partial record ResponseArtifact(string Kind, string OriginalText, 
     [GeneratedRegex("^[-−–]?[0-9]+$")]
     private static partial Regex IntegerPattern();
 
+    /// <summary>A number with a space between its thousands, 450 000, as the app writes them, perhaps with decimals (specs/086 FR-007).</summary>
+    [GeneratedRegex("^[-−–]?[0-9]{1,3}(?:[ \\u00a0\\u202f][0-9]{3})+(?:[.,][0-9]+)?$")]
+    private static partial Regex GroupedPattern();
+
+    /// <summary>The number without the spaces between its thousands. Other spaces are left, so the text is then no number.</summary>
+    private static string Ungrouped(string trimmed) => GroupedPattern().IsMatch(trimmed) ? string.Concat(trimmed.Where(c => !char.IsWhiteSpace(c))) : trimmed;
+
     /// <summary>A whole number, or two with a slash or a fraction slash (U+2044) between, perhaps with spaces around it.</summary>
     [GeneratedRegex(@"^(?<top>[-−–]?[0-9]+)(?:\s*[/⁄]\s*(?<bottom>[0-9]+))?$")]
     private static partial Regex FractionPattern();
@@ -406,7 +416,7 @@ public sealed partial record ResponseArtifact(string Kind, string OriginalText, 
     public static ResponseArtifact ReadInteger(string? text)
     {
         var original = text ?? string.Empty;
-        var trimmed = original.Trim();
+        var trimmed = Ungrouped(original.Trim());
         if (trimmed.Length > 0 && IntegerPattern().IsMatch(trimmed) && TryNumber(trimmed, out var value))
         {
             return new ResponseArtifact(Integer, original, value);
@@ -467,6 +477,7 @@ public sealed partial record ResponseArtifact(string Kind, string OriginalText, 
             trimmed = trimmed[..^unit.Length].TrimEnd();
         }
 
+        trimmed = Ungrouped(trimmed);
         var number = DecimalPattern().IsMatch(trimmed)
             ? decimal.Parse(trimmed.Replace('−', '-').Replace('–', '-').Replace(',', '.'), NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture)
             : (decimal?)null;
@@ -513,6 +524,12 @@ public sealed partial record ResponseArtifact(string Kind, string OriginalText, 
 
     /// <summary>Whether the text is a number only because a minus sign or an en dash is accepted, which it was not before specs/015.</summary>
     public bool IsReadByItsSign => Value is not null && OriginalText.Trim()[0] is '−' or '–';
+
+    /// <summary>Whether the text is a number only because spaces between the thousands are accepted, which they were not before specs/086.</summary>
+    public bool IsReadByItsSpaces => Kind is Integer or Decimal && (Value ?? Number) is not null && SpacedThousand().IsMatch(OriginalText);
+
+    [GeneratedRegex("[0-9][ \\u00a0\\u202f][0-9]{3}")]
+    private static partial Regex SpacedThousand();
 
     public bool IsEmpty => OriginalText.Trim().Length == 0;
 }

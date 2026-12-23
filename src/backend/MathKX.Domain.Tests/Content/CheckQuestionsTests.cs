@@ -414,6 +414,13 @@ public sealed class CheckQuestionsTests
     }
 
     [Fact]
+    public void The_standard_form_check_resolves_to_the_reviewed_questions()
+    {
+        // specs/086: nothing its lesson works through or leaves to try.
+        Assert.Equal(["2.8 · 10^4", "9100000 = 9.1 · 10^n", "0.0063 = 6.3 · 10^n", "0.000096 = 9.6 · 10^n"], Instances(Catalog, Catalog.Checks["numbers.standard-form.check@1"]).Select(i => i.Prompt));
+    }
+
+    [Fact]
     public void The_circle_circumference_check_resolves_to_the_reviewed_questions()
     {
         // specs/076: no circle its lesson works through or leaves to try.

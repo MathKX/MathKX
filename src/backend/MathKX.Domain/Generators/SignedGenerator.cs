@@ -805,6 +805,17 @@ public sealed class SignedGenerator : IGenerator
         select new Operands(a, b, c));
 
     /// <summary>
+    /// Numbers in standard form (specs/086): <c>standard-form@1</c>, with the parameters <c>tenths</c> (<c>a</c>), <c>exponent</c>
+    /// (<c>b</c>), and <c>find</c> (<c>c</c>), enumerated in that order.
+    /// </summary>
+    public static SignedGenerator StandardForm() => new(QuestionForms.StandardForm, [("tenths", Explanations.StandardForm.MaxTenths), ("exponent", Explanations.StandardForm.MaxExponent), ("find", Explanations.StandardForm.Exponent)], given =>
+        from a in Range(given.Parameters["tenths"])
+        from b in Range(given.Parameters["exponent"])
+        from c in Range(given.Parameters["find"])
+        where Explanations.StandardForm.Supports(a, b, c)
+        select new Operands(a, b, c));
+
+    /// <summary>
     /// The circumference of a circle (specs/076): <c>circle-circumference@1</c>, with the parameters <c>length</c> (<c>a</c>) and
     /// <c>given</c> (<c>b</c>), 1 for the diameter and 2 for the radius, enumerated by <c>given</c> and then <c>length</c>.
     /// </summary>

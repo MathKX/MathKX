@@ -36,8 +36,8 @@ export function tokenize(src: string): { toks: Token[] } | { error: string } {
   while (i < src.length) {
     const c = src[i] as string;
     if (/\s/.test(c)) { i++; continue; }
-    const num = /^\d+(?:[.,]\d+)?/.exec(src.slice(i));
-    if (num) { toks.push({ k: "num", v: num[0] }); i += num[0].length; continue; }
+    const num = /^(?:\d{1,3}(?: \d{3})+(?!\d)|\d+(?:[.,]\d+)?)/.exec(src.slice(i)); // 3 200 000 is one number (specs/086)
+    if (num) { toks.push({ k: "num", v: num[0].replaceAll(" ", "\u00a0") }); i += num[0].length; continue; }
     if (c === "\\") {
       const name = /^\\([A-Za-z]+)/.exec(src.slice(i))?.[1];
       if (name === "frac") { toks.push({ k: "frac" }); i += 5; continue; }
@@ -132,7 +132,7 @@ export function normalize(src: string): { ok: true; value: string } | { ok: fals
   const txt = (n: NotationNode): string => {
     switch (n.t) {
       case "row": return n.c.map(txt).join("");
-      case "mn": return n.v.replace(",", ".");
+      case "mn": return n.v.replace(",", ".").replaceAll("\u00a0", "");
       case "sup": return `${txt(n.b)}^${grp(n.e)}`;
       case "sub": return `${txt(n.b)}_${grp(n.e)}`;
       case "frac": return `\\frac{${txt(n.n)}}{${txt(n.d)}}`;

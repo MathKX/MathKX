@@ -1,0 +1,41 @@
+{
+  "$schema": "../../../schemas/lesson.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "standard-form",
+  "version": 1,
+  "status": "draft",
+  "skills": [
+    "numbers.standard-form"
+  ],
+  "prerequisites": [
+    "numbers.powers",
+    "numbers.decimals-times-ten",
+    "numbers.dividing-by-ten"
+  ],
+  "relatedLessons": [
+    "powers",
+    "decimals-times-ten",
+    "dividing-by-ten"
+  ],
+  "practice": [
+    {
+      "definition": "numbers.standard-form.standard-form-small",
+      "version": 1
+    },
+    {
+      "definition": "numbers.standard-form.standard-form-medium",
+      "version": 1
+    },
+    {
+      "definition": "numbers.standard-form.standard-form-large",
+      "version": 1
+    }
+  ],
+  "visuals": [
+    "standard-form"
+  ],
+  "translations": {
+    "nb": "nb.md",
+    "en": "en.md"
+  }
+}

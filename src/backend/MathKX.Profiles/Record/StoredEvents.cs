@@ -27,16 +27,16 @@ internal static class StoredEvents
 
     /// <summary>
     /// A submission, or input guidance when the text is no number. <paramref name="hadGuidance"/>: the learner got input
-    /// guidance for this text at the time. A number with a minus sign or an en dash, which was no number before specs/015,
-    /// then stays guidance, so an earlier record does not gain a wrong answer.
+    /// guidance for this text at the time. A number with a minus sign or an en dash, which was no number before specs/015, or
+    /// with spaces between its thousands, which was none before specs/086, then stays guidance, so an earlier record does not gain a wrong answer.
     /// </summary>
     public static JudgedAnswer Judge(ValidatorRegistry validators, Instance instance, string submissionId, string originalText, string writeId, bool hadGuidance = false)
     {
         var validator = validators.Get(instance.Validator);
         var artifact = validator.Read(originalText);
-        if (hadGuidance && artifact.IsReadByItsSign)
+        if (hadGuidance && (artifact.IsReadByItsSign || artifact.IsReadByItsSpaces))
         {
-            artifact = artifact with { Value = null };
+            artifact = artifact with { Value = null, Number = null };
         }
 
         var result = validator.Validate(instance, artifact);

@@ -1284,6 +1284,31 @@
       "form": "circle-circumference"
     },
     {
+      "type": "standard-form",
+      "attributes": {
+        "a": {
+          "type": "integer",
+          "min": 11,
+          "max": 99,
+          "required": true
+        },
+        "b": {
+          "type": "integer",
+          "min": -5,
+          "max": 8,
+          "required": true
+        },
+        "c": {
+          "type": "integer",
+          "min": 1,
+          "max": 2,
+          "required": true
+        }
+      },
+      "representation": "tens-ladder",
+      "form": "standard-form"
+    },
+    {
       "type": "power-rule",
       "attributes": {
         "a": {
