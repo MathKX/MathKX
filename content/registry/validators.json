@@ -907,6 +907,23 @@
       ]
     },
     {
+      "name": "circle-diameter-answer",
+      "version": 1,
+      "form": "circle-diameter",
+      "artifact": {
+        "type": "decimal"
+      },
+      "emits": [
+        "cdiam.other",
+        "cdiam.multiplied",
+        "cdiam.three",
+        "cdiam.subtracted",
+        "cdiam.point",
+        "cdiam.near",
+        "cdiam.generic"
+      ]
+    },
+    {
       "name": "circle-area-answer",
       "version": 1,
       "form": "circle-area",

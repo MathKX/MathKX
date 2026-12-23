@@ -1211,6 +1211,30 @@
       }
     },
     {
+      "name": "circle-measure",
+      "role": [
+        "help",
+        "explanation"
+      ],
+      "forms": [
+        "circle-diameter"
+      ],
+      "reads": [
+        "a",
+        "b"
+      ],
+      "supports": {
+        "diameter": {
+          "min": 3,
+          "max": 30
+        },
+        "asked": {
+          "min": 1,
+          "max": 2
+        }
+      }
+    },
+    {
       "name": "circle-sectors",
       "role": [
         "help",

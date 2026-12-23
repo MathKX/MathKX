@@ -175,6 +175,9 @@ public static class QuestionForms
     /// <summary>The circumference of a circle with a diameter, <c>b</c> = 1, or a radius, <c>b</c> = 2, of <c>a</c> cm (specs/076): the answer is 3.14 times the diameter, in cm.</summary>
     public const string CircleCircumference = "circle-circumference";
 
+    /// <summary>The diameter, <c>b</c> = 1, or the radius, <c>b</c> = 2, of a circle whose circumference is <c>a</c> hundredths of a centimetre: the answer is the circumference divided by 3.14, or half of that, in cm (specs/078).</summary>
+    public const string CircleDiameter = "circle-diameter";
+
     /// <summary>The area of a circle with a diameter, <c>b</c> = 1, or a radius, <c>b</c> = 2, of <c>a</c> cm: the answer is 3.14 times the radius times the radius, in cm² (specs/077).</summary>
     public const string CircleArea = "circle-area";
 
@@ -400,6 +403,7 @@ public sealed class ValidatorRegistry
         registry.Register(SignedAnswerValidator.ParallelogramArea());
         registry.Register(SignedAnswerValidator.TrapezoidArea());
         registry.Register(DecimalAnswerValidator.Circumference());
+        registry.Register(DecimalAnswerValidator.CircleMeasure());
         registry.Register(DecimalAnswerValidator.CircleArea());
         registry.Register(SignedAnswerValidator.Substitution());
         registry.Register(SignedAnswerValidator.UnitRate());

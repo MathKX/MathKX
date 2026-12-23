@@ -238,6 +238,11 @@ public static class StepModels
         "explain.circumference.diameter",
         "explain.circumference.unroll",
         "explain.circumference.solved",
+        "explain.circleMeasure.start",
+        "explain.circleMeasure.times",
+        "explain.circleMeasure.solved",
+        "explain.circleMeasure.diameter",
+        "explain.circleMeasure.radius",
         "explain.circleArea.startDiameter",
         "explain.circleArea.startRadius",
         "explain.circleArea.radius",
@@ -553,6 +558,7 @@ public static class StepModels
             ("triangle-half", _) when form == QuestionForms.TriangleArea && TriangleArea.Supports(a, b) => TriangleHalf(a, b),
             ("parallelogram-move", _) when form == QuestionForms.ParallelogramArea && ParallelogramArea.Supports(a, b) => ParallelogramMove(a, b),
             ("circle-sectors", _) when form == QuestionForms.CircleArea && CircleArea.Supports(a, b) => CircleSectors(a, b),
+            ("circle-measure", _) when form == QuestionForms.CircleDiameter && CircleMeasure.Supports(a, b) => CircleMeasured(a, b),
             ("circle-unroll", _) when form == QuestionForms.CircleCircumference && CircleCircumference.Supports(a, b) => CircleUnroll(a, b),
             ("trapezoid-double", _) when form == QuestionForms.TrapezoidArea && c is int high && TrapezoidArea.Supports(a, b, high) => TrapezoidDouble(a, b, high),
             ("substitute-steps", _) when form == QuestionForms.Substitution && c is int high && Substitution.Supports(a, b, high) => SubstituteSteps(a, b, high),
@@ -1144,6 +1150,31 @@ public static class StepModels
             new(false, V([.. known, ("half", half)]), new StepText("explain.circleArea.sectors", V(("r", r), ("h", half)))),
             new(true, V([.. known, ("half", half), ("x", x)]), new StepText("explain.circleArea.solved", V(("r", r), ("h", half), ("x", x)))),
         ];
+    }
+
+    /// <summary>
+    /// A circle's diameter or radius from its circumference (specs/078 FR-003): the circle and its circumference as a line,
+    /// <c>around</c>; then how many <c>times</c> the diameter fits along it; then the <c>diameter</c>, and for a radius half of
+    /// it, <c>radius</c>. Only the last step names the answer, <c>x</c>. The app draws the figure from these and computes nothing.
+    /// </summary>
+    private static List<Raw> CircleMeasured(int a, int b)
+    {
+        var d = CircleMeasure.Across(a);
+        var around = DecimalText.OfHundredths(a);
+        (string, object)[] known = [("around", around), ("times", "3.14")];
+        List<Raw> steps =
+        [
+            new(false, V(("around", around)), new StepText("explain.circleMeasure.start", V(("c", around)))),
+            new(false, V(known), new StepText("explain.circleMeasure.times", V(("c", around)))),
+        ];
+        return b == CircleCircumference.Diameter
+            ? [.. steps, new(true, V([.. known, ("diameter", d), ("x", d)]), new StepText("explain.circleMeasure.solved", V(("c", around), ("d", d))))]
+            :
+            [
+                .. steps,
+                new(false, V([.. known, ("diameter", d)]), new StepText("explain.circleMeasure.diameter", V(("c", around), ("d", d)))),
+                new(true, V([.. known, ("diameter", d), ("radius", d / 2), ("x", d / 2)]), new StepText("explain.circleMeasure.radius", V(("d", d), ("x", d / 2)))),
+            ];
     }
 
     /// <summary>

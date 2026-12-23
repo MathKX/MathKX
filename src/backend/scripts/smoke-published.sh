@@ -368,3 +368,8 @@ curl -fsS "http://127.0.0.1:$port/api/visuals/circle-circumference?a=3&b=2" | gr
 curl -fsS "http://127.0.0.1:$port/api/lessons/circle-area" | grep -q '"id":"circle-area"' || { echo "the circle-area lesson did not resolve"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/instances/geometry.circle-area.circle-area-small/1/1/answer" | grep -q '"kind":"decimal"' || { echo "the circle-area practice did not answer"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/visuals/circle-area?a=8&b=1" | grep -q '"x":"50.24"' || { echo "the circle-area working did not resolve"; exit 1; }
+
+# specs/078: and the lesson on the diameter or the radius of a circle from its circumference.
+curl -fsS "http://127.0.0.1:$port/api/lessons/circle-diameter" | grep -q '"id":"circle-diameter"' || { echo "the circle-diameter lesson did not resolve"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/instances/geometry.circle-diameter.circle-diameter-small/1/1/answer" | grep -q '"kind":"decimal"' || { echo "the circle-diameter practice did not answer"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/visuals/circle-diameter?a=3140&b=1" | grep -q '"x":10' || { echo "the circle-diameter working did not resolve"; exit 1; }

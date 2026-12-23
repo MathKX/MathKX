@@ -112,6 +112,8 @@ public sealed record Instance(
         QuestionForms.ParallelogramArea => string.Create(CultureInfo.InvariantCulture, $"parallelogram({A}, {B})"),
         // specs/077: the area of a circle.
         QuestionForms.CircleArea => string.Create(CultureInfo.InvariantCulture, $"area(circle, {(B == Explanations.CircleCircumference.Radius ? "radius" : "diameter")} {A})"),
+        // specs/078: the diameter or the radius of a circle from its circumference.
+        QuestionForms.CircleDiameter => $"{(B == Explanations.CircleCircumference.Radius ? "radius" : "diameter")}(circle, circumference {Explanations.DecimalText.OfHundredths(A)})",
         // specs/076: the circumference of a circle with a diameter or a radius of A cm.
         QuestionForms.CircleCircumference => string.Create(CultureInfo.InvariantCulture, $"circumference({(B == Explanations.CircleCircumference.Radius ? "radius" : "diameter")} {A})"),
         // specs/050: the area of a trapezoid with parallel sides A and B and height C.

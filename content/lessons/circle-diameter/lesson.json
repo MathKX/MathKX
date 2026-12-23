@@ -1,0 +1,39 @@
+{
+  "$schema": "../../../schemas/lesson.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "circle-diameter",
+  "version": 1,
+  "status": "draft",
+  "skills": [
+    "geometry.circle-diameter"
+  ],
+  "prerequisites": [
+    "geometry.circle-circumference",
+    "numbers.dividing-decimals"
+  ],
+  "relatedLessons": [
+    "circle-circumference",
+    "circle-area"
+  ],
+  "practice": [
+    {
+      "definition": "geometry.circle-diameter.circle-diameter-small",
+      "version": 1
+    },
+    {
+      "definition": "geometry.circle-diameter.circle-diameter-medium",
+      "version": 1
+    },
+    {
+      "definition": "geometry.circle-diameter.circle-diameter-large",
+      "version": 1
+    }
+  ],
+  "visuals": [
+    "circle-diameter"
+  ],
+  "translations": {
+    "nb": "nb.md",
+    "en": "en.md"
+  }
+}

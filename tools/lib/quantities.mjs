@@ -937,11 +937,12 @@ RELATIONS["decimal-round"] = {
 
 /**
  * A relation whose parameters are the operands a, b, c, and d in order, few enough that every question can be tried (specs/077).
- * `supports` takes the operands; `asks` names a question, `gives` what the parameters cannot give, and `rule` what is asked.
+ * Where they are not, `parameters` gives them from a question (specs/078). `supports` takes the parameters; `asks` names a question, `gives` what the parameters cannot give, and `rule` what is asked.
  */
-const triedRelation = ({ limits, supports, asks, gives, rule }) => {
+const triedRelation = ({ limits, supports, asks, gives, rule, parameters }) => {
   const names = Object.keys(limits);
   const letters = [..."abcd"].slice(0, names.length);
+  const read = parameters ?? ((question) => letters.map((letter) => question[letter]));
   const some = (box, chosen) => {
     const i = chosen.length;
     if (i === names.length) return supports(...chosen);
@@ -950,14 +951,14 @@ const triedRelation = ({ limits, supports, asks, gives, rule }) => {
     return false;
   };
   return {
-    derive: (question) => Object.fromEntries(names.map((name, i) => [name, [question[letters[i]], question[letters[i]]]])),
+    derive: (question) => Object.fromEntries(read(question).map((value, i) => [names[i], [value, value]])),
     feasible: (box) => some(box, []),
     infeasible: (box) => `no ${signedBounds(box, names)} give ${gives}, with ${rule}`,
     unsolvable(question) {
       const operands = Object.fromEntries(letters.map((letter) => [letter, question[letter]]));
       const missing = integers(asks, operands);
       if (missing) return missing;
-      return supports(...Object.values(operands)) ? undefined : `${asks} needs ${rule}; here ${letters.map((letter) => `${letter} is ${operands[letter]}`).join(" and ")}`;
+      return supports(...read(operands)) ? undefined : `${asks} needs ${rule}; here ${letters.map((letter) => `${letter} is ${operands[letter]}`).join(" and ")}`;
     },
   };
 };
@@ -965,6 +966,10 @@ const triedRelation = ({ limits, supports, asks, gives, rule }) => {
 /** specs/077: the area of a circle. */
 const CIRCLE_AREA = { length: [3, 30], given: [1, 2] };
 RELATIONS["circle-area"] = triedRelation({ limits: CIRCLE_AREA, asks: "a question on the area of a circle", gives: "the area of a circle", rule: "an even diameter a, with b 1, from 6 to 30 cm and not 20, or a radius a, with b 2, from 3 to 19 cm and not 10", supports: (a, b) => (b === 1 && a >= 6 && a <= 30 && a % 2 === 0 && a !== 20) || (b === 2 && a >= 3 && a <= 19 && a !== 10) });
+
+/** specs/078: the diameter or the radius of a circle from its circumference. */
+const CIRCLE_DIAMETER = { diameter: [3, 30], asked: [1, 2] };
+RELATIONS["circle-diameter"] = triedRelation({ limits: CIRCLE_DIAMETER, asks: "a question on a circle's diameter or radius", gives: "a circle's diameter or radius", rule: "a circumference a, in hundredths of a centimetre, of 3.14 times a whole diameter from 3 to 30 cm, with b 1 for the diameter, or b 2 for the radius of an even one from 6", parameters: ({ a, b }) => [a / 314, b], supports: (d, b) => isInteger(d) && d >= 3 && d <= 30 && (b === 1 || (b === 2 && d >= 6 && d % 2 === 0)) });
 
 /** specs/076: the circumference of a circle; `length` is its diameter when `given` is 1, and its radius when it is 2. */
 const CIRCLE = { length: [3, 30], given: [1, 2] };
@@ -2471,6 +2476,7 @@ export const FORM_LIMITS = {
   "fraction-decimal": { bottom: [2, 50], top: [1, 149] },
   "decimal-fraction": { top: [1, 299], places: [1, 2] },
   "circle-area": CIRCLE_AREA,
+  "circle-diameter": CIRCLE_DIAMETER,
   "circle-circumference": CIRCLE,
   "mixed-fraction": MIXED,
   "fraction-mixed": MIXED,
@@ -2572,6 +2578,7 @@ export const FORM_RELATIONS = {
   "fraction-decimal": "fraction-decimal",
   "decimal-fraction": "decimal-fraction",
   "circle-area": "circle-area",
+  "circle-diameter": "circle-diameter",
   "circle-circumference": "circle-circumference",
   "mixed-fraction": "mixed-fraction",
   "fraction-mixed": "fraction-mixed",

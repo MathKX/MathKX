@@ -201,6 +201,9 @@ public static class FeedbackCodes
     /// <summary>specs/077: the area of a circle.</summary>
     public static readonly IReadOnlyList<string> CircleAreaMisconceptions = ["carea.circumference", "carea.once", "carea.diameter", "carea.pi", "carea.three", "carea.point", "carea.near", "carea.generic"];
 
+    /// <summary>specs/078: the diameter or the radius of a circle from its circumference.</summary>
+    public static readonly IReadOnlyList<string> CircleMeasureMisconceptions = ["cdiam.other", "cdiam.multiplied", "cdiam.three", "cdiam.subtracted", "cdiam.point", "cdiam.near", "cdiam.generic"];
+
     /// <summary>specs/076: the circumference of a circle.</summary>
     public static readonly IReadOnlyList<string> CircumferenceMisconceptions = ["circ.radius", "circ.doubled", "circ.area", "circ.three", "circ.added", "circ.point", "circ.near", "circ.generic"];
 

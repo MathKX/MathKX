@@ -605,6 +605,12 @@ public static partial class LessonDisclosure
             return ForCircleArea(facts, CircleArea.Radius(instance.A, instance.B));
         }
 
+        // specs/078: 3.14 · d and the circumference written equal, or the circumference divided, give the diameter too, and its radius.
+        if (instance.Form == QuestionForms.CircleDiameter && CircleMeasure.Supports(instance.A, instance.B))
+        {
+            return ForCircumference(facts, CircleMeasure.Across(instance.A));
+        }
+
         if (instance.Form == QuestionForms.CircleCircumference && CircleCircumference.Supports(instance.A, instance.B))
         {
             return ForCircumference(facts, CircleCircumference.Across(instance.A, instance.B));
@@ -1014,7 +1020,7 @@ public static partial class LessonDisclosure
         {
             "groups-of" or "times" => Same(v),
             QuestionForms.FractionTimes => CountsParts(v) && Same(v),
-            QuestionForms.CircleCircumference or QuestionForms.CircleArea => CircleFacts(v).Any(f => f.Product == x && ((f.One, f.Other) == (a, b) || (f.One, f.Other) == (b, a))),
+            QuestionForms.CircleCircumference or QuestionForms.CircleArea or QuestionForms.CircleDiameter => CircleFacts(v).Any(f => f.Product == x && ((f.One, f.Other) == (a, b) || (f.One, f.Other) == (b, a))),
             QuestionForms.WholeByFraction => FitFacts(v).Any(f => f.Product == x && ((f.One, f.Other) == (a, b) || (f.One, f.Other) == (b, a))),
             QuestionForms.FractionShare => ShareFact(v) is var (all, one, other) && all == x && ((one, other) == (a, b) || (one, other) == (b, a)),
             "quotient" => Attribute(v, "a") == x && (Attribute(v, "b") == a || Attribute(v, "b") == b),
@@ -1046,7 +1052,7 @@ public static partial class LessonDisclosure
         {
             "quotient" => Attribute(v, "a") == a && Attribute(v, "b") == b,
             "groups-of" or "times" => (Attribute(v, "a"), Attribute(v, "b")) is var (va, vb) && ((va, vb) == (x, b) || (va, vb) == (b, x)),
-            QuestionForms.CircleCircumference or QuestionForms.CircleArea => CircleFacts(v).Any(f => f.Product == a && (f.One == b || f.Other == b)),
+            QuestionForms.CircleCircumference or QuestionForms.CircleArea or QuestionForms.CircleDiameter => CircleFacts(v).Any(f => f.Product == a && (f.One == b || f.Other == b)),
             QuestionForms.WholeByFraction => FitFacts(v).Any(f => f.Product == a && (f.One == b || f.Other == b)),
             QuestionForms.FractionShare => ShareFact(v) is var (all, one, other) && all == a && (one == b || other == b),
             QuestionForms.FractionTimes => CountsParts(v) && (Attribute(v, "a"), Attribute(v, "b")) is var (va, vb) && ((va, vb) == (x, b) || (va, vb) == (b, x)),
@@ -1459,39 +1465,18 @@ public static partial class LessonDisclosure
     /// </summary>
     private static DisclosureDecision ForCircumference(LessonFacts facts, int d)
     {
+        // By value, so 8.0 is 8, and 2 · 3.14 written as 6.28 leads to the radius (PR 161 review).
         const int One = DecimalSum.One;
         const int Pi = CircleCircumference.Pi;
+        const decimal Around = Pi / 100m;
+        static decimal? Product(IEnumerable<decimal?> factors) => factors.Aggregate((decimal?)1, (all, f) => all * f is decimal product && product < 1_000_000 ? product : null);
+        static decimal?[] Factors(string part) => part.Split('·').Select(FactorValue).ToArray();
         bool Result(string part) => IsNumber(part, (long)Pi * d, One);
-        bool IsPi(string part) => IsNumber(part, Pi, One);
-        bool Across(IEnumerable<string> factors)
-        {
-            long product = 1;
-            foreach (var factor in factors)
-            {
-                if (!int.TryParse(factor, NumberStyles.None, CultureInfo.InvariantCulture, out var n) || (product *= n) > d)
-                {
-                    return false;
-                }
-            }
-
-            return product == d;
-        }
-
-        bool Asked(string part)
-        {
-            var factors = part.Split('·').ToList();
-            var pi = factors.FindIndex(IsPi);
-            if (pi < 0)
-            {
-                return false;
-            }
-
-            factors.RemoveAt(pi);
-            return Across(factors);
-        }
-
-        bool Checked(string[] parts) => parts.Any(part => part.Split(part.Contains('÷', StringComparison.Ordinal) ? '÷' : '/') is [var whole, var by] && Result(whole)
-            && ((Across(by.Split('·')) && parts.Any(IsPi)) || (IsPi(by) && parts.Any(other => Across(other.Split('·'))))));
+        bool Asked(string part) => Factors(part) is { Length: > 1 } factors && factors.Any(f => f is Around or 2 * Around) && Product(factors) == Around * d;
+        bool Pair(decimal? one, decimal? two) => one * two == Around * d && (one is Around or 2 * Around || two is Around or 2 * Around);
+        // The circumference divided once, or by 3.14 and then by 2.
+        bool Checked(string[] parts) => parts.Any(part => part.Split('÷', '/') is [var whole, .. { Length: > 0 } by] && Result(whole)
+            && Product(by.SelectMany(Factors)) is decimal one && parts.Any(other => other != part && Pair(one, Product(Factors(other)))));
         if (facts.Expressions.Select(PiParts).Any(parts => (parts.Any(Asked) && parts.Any(Result)) || Checked(parts)))
         {
             return new DisclosureDecision(true, DisclosureSource.Expression);
@@ -1505,10 +1490,14 @@ public static partial class LessonDisclosure
         return shown ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No;
     }
 
-    /// <summary>The diameter of the circle a visual steps through (specs/076), or null when it is of something else.</summary>
+    /// <summary>
+    /// The diameter of the circle a visual steps through, to its circumference (specs/076) or from it (specs/078), or null when it
+    /// is of something else.
+    /// </summary>
     private static int? CircleDiameter(LessonVisual v) =>
-        v.Type == QuestionForms.CircleCircumference && v.Attributes.TryGetValue("a", out var a) && v.Attributes.TryGetValue("b", out var b) && CircleCircumference.Supports(a, b)
-            ? CircleCircumference.Across(a, b)
+        !v.Attributes.TryGetValue("a", out var a) || !v.Attributes.TryGetValue("b", out var b) ? null
+            : v.Type == QuestionForms.CircleCircumference && CircleCircumference.Supports(a, b) ? CircleCircumference.Across(a, b)
+            : v.Type == QuestionForms.CircleDiameter && CircleMeasure.Supports(a, b) ? CircleMeasure.Across(a)
             : null;
 
     /// <summary>
@@ -1518,6 +1507,7 @@ public static partial class LessonDisclosure
     private static (int Product, int One, int Other)[] CircleFacts(LessonVisual v) =>
         CircleRadius(v) is int r && Attribute(v, "b") == CircleCircumference.Diameter ? [(2 * r, 2, r)]
             : CircleDiameter(v) is not int d ? []
+            : v.Type == QuestionForms.CircleDiameter ? (Attribute(v, "b") == CircleCircumference.Radius ? [(d, 2, d / 2)] : [])
             : Attribute(v, "b") == CircleCircumference.Radius ? [(3 * d, 3, d), (d, 2, d / 2)]
             : [(3 * d, 3, d)];
 
