@@ -757,6 +757,20 @@ public sealed class SignedGenerator : IGenerator
         select new Operands(b * speed / 2, b));
 
     /// <summary>
+    /// A length from the scale of a map or a drawing (specs/082): <c>map-scale@1</c>, with the parameters <c>paper</c>, the length
+    /// on paper in cm, <c>scale</c> (<c>b</c>), and <c>asked</c> (<c>c</c>), 1 for the real length and 2 for the one on paper,
+    /// enumerated by <c>asked</c>, <c>scale</c>, and then <c>paper</c>. <c>a</c> is the length the question gives.
+    /// </summary>
+    public static SignedGenerator MapScale() => new(QuestionForms.MapScale, [("paper", Explanations.MapScale.MaxPaper), ("scale", Explanations.MapScale.MaxScale), ("asked", Explanations.MapScale.Paper)], given =>
+        from c in Range(given.Parameters["asked"])
+        from b in Explanations.MapScale.Scales
+        where Range(given.Parameters["scale"]).Contains(b)
+        from paper in Range(given.Parameters["paper"])
+        let a = Explanations.MapScale.Given(paper, b, c)
+        where Explanations.MapScale.Supports(a, b, c)
+        select new Operands(a, b, c));
+
+    /// <summary>
     /// The circumference of a circle (specs/076): <c>circle-circumference@1</c>, with the parameters <c>length</c> (<c>a</c>) and
     /// <c>given</c> (<c>b</c>), 1 for the diameter and 2 for the radius, enumerated by <c>given</c> and then <c>length</c>.
     /// </summary>

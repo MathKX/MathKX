@@ -388,3 +388,8 @@ curl -fsS "http://127.0.0.1:$port/api/visuals/travel-time?a=150&b=60" | grep -q 
 curl -fsS "http://127.0.0.1:$port/api/lessons/travel-speed" | grep -q '"id":"travel-speed"' || { echo "the travel-speed lesson did not resolve"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/instances/numbers.travel-speed.travel-speed-small/1/1/answer" | grep -q '"kind":"decimal"' || { echo "the travel-speed practice did not answer"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/visuals/travel-speed?a=150&b=5" | grep -q '"x":60' || { echo "the travel-speed working did not resolve"; exit 1; }
+
+# specs/082: and the lesson on a length from the scale of a map or a drawing.
+curl -fsS "http://127.0.0.1:$port/api/lessons/map-scale" | grep -q '"id":"map-scale"' || { echo "the map-scale lesson did not resolve"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/instances/numbers.map-scale.map-scale-small/1/1/answer" | grep -q '"kind":"decimal"' || { echo "the map-scale practice did not answer"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/visuals/map-scale?a=3&b=50000&c=1" | grep -q '"x":"1.5"' || { echo "the map-scale working did not resolve"; exit 1; }

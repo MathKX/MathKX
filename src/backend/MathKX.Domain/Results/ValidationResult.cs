@@ -213,6 +213,9 @@ public static class FeedbackCodes
     /// <summary>specs/081: the speed from a distance and a time.</summary>
     public static readonly IReadOnlyList<string> TravelSpeedMisconceptions = ["kmh.half", "kmh.rounded", "kmh.minutes", "kmh.multiplied", "kmh.subtracted", "kmh.swapped", "kmh.point", "kmh.generic"];
 
+    /// <summary>specs/082: a length from the scale of a map or a drawing.</summary>
+    public static readonly IReadOnlyList<string> MapScaleMisconceptions = ["scale.unit", "scale.real", "scale.one", "scale.divided", "scale.multiplied", "scale.added", "scale.point", "scale.generic"];
+
     /// <summary>specs/076: the circumference of a circle.</summary>
     public static readonly IReadOnlyList<string> CircumferenceMisconceptions = ["circ.radius", "circ.doubled", "circ.area", "circ.three", "circ.added", "circ.point", "circ.near", "circ.generic"];
 

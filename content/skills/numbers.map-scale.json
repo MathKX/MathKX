@@ -1,0 +1,39 @@
+{
+  "$schema": "../../schemas/skill.schema.json",
+  "schemaVersion": "0.1",
+  "id": "numbers.map-scale",
+  "name": {
+    "nb": "Målestokk",
+    "en": "Map scale"
+  },
+  "prerequisites": [
+    "geometry.length-units",
+    "numbers.multiplying-decimals"
+  ],
+  "ladder": [
+    {
+      "definition": "numbers.map-scale.map-scale-small",
+      "version": 1,
+      "description": {
+        "nb": "Finn hvor mange meter noe er i virkeligheten når du har en tegning.",
+        "en": "Find how many metres something is in reality when you have a drawing."
+      }
+    },
+    {
+      "definition": "numbers.map-scale.map-scale-medium",
+      "version": 1,
+      "description": {
+        "nb": "Finn hvor mange kilometer en vei er i virkeligheten når du har et kart.",
+        "en": "Find how many kilometres a road is in reality when you have a map."
+      }
+    },
+    {
+      "definition": "numbers.map-scale.map-scale-large",
+      "version": 1,
+      "description": {
+        "nb": "Finn hvor mange centimeter noe er på en tegning eller et kart.",
+        "en": "Find how many centimetres something is on a drawing or a map."
+      }
+    }
+  ]
+}

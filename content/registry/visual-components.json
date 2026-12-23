@@ -1284,6 +1284,31 @@
       "form": "circle-circumference"
     },
     {
+      "type": "map-scale",
+      "attributes": {
+        "a": {
+          "type": "integer",
+          "min": 3,
+          "max": 60000,
+          "required": true
+        },
+        "b": {
+          "type": "integer",
+          "min": 200,
+          "max": 500000,
+          "required": true
+        },
+        "c": {
+          "type": "integer",
+          "min": 1,
+          "max": 2,
+          "required": true
+        }
+      },
+      "representation": "scale-ruler",
+      "form": "map-scale"
+    },
+    {
       "type": "travel-speed",
       "attributes": {
         "a": {

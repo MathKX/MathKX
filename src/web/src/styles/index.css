@@ -617,6 +617,10 @@
   /* specs/077: the circle cut into pieces laid side by side. */
   .mkx-circle-area { max-width: 20rem; }
   .mkx-circle-area .mkx-shape__length { font-size: 14px; }
+  /* specs/082: a length on a map or a drawing, cut into its centimetres, with the first one marked. */
+  .mkx-scale { max-width: 22rem; }
+  .mkx-scale__line { fill: var(--ds-color-neutral-surface-tinted, #f1f3f5); stroke: var(--ds-color-neutral-text-default, #222); stroke-width: 1.5; }
+  .mkx-scale__one { fill: var(--ds-color-ochre-surface-tinted, #fbefd5); stroke: var(--ds-color-accent-text-default, #1a4f8f); stroke-width: 2.5; }
   /* specs/079: a cylinder, seen a little from above. */
   .mkx-cylinder { max-width: 15rem; }
   .mkx-cylinder .mkx-shape__length { font-size: 15px; }
@@ -667,6 +671,7 @@
     .mkx-markup__split, .mkx-markup__bracket { stroke: CanvasText; }
     .mkx-distance__part { fill: Canvas; stroke: CanvasText; }
     .mkx-travel__road, .mkx-travel__rest { fill: Canvas; stroke: CanvasText; }
+    .mkx-scale__line, .mkx-scale__one { fill: Canvas; stroke: CanvasText; }
     .mkx-distance__km, .mkx-distance__hour { fill: CanvasText; }
     .mkx-distance__tick, .mkx-distance__bracket { stroke: CanvasText; }
     .mkx-slope__grid { stroke: GrayText; }

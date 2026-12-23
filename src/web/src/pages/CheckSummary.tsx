@@ -36,9 +36,9 @@ const answerOf = ({ answer }: AnswerDto): AnswerValue =>
 function Expression({ question, lang }: { question: ShownQuestion; lang: Lang }) {
   const form = formOf(question);
   const written = writtenQuestion(lang, form, question.a, question.b, question.c, question.d);
-  if (isOrderForm(form) || form === "length-unit" || form === "volume-unit" || form === "mass-unit" || form === "ratio-share" || form === "discount" || form === "markup" || form === "distance" || form === "slope" || form === "intercept" || form === "range" || form === "sequence" || form === "median" || form === "find-percent" || form === "probability" || form === "percent-whole" || form === "cut-percent" || form === "rise-percent" || form === "area-side" || form === "box-height") {
+  if (isOrderForm(form) || form === "length-unit" || form === "volume-unit" || form === "mass-unit" || form === "ratio-share" || form === "discount" || form === "markup" || form === "distance" || form === "slope" || form === "intercept" || form === "range" || form === "sequence" || form === "median" || form === "find-percent" || form === "probability" || form === "percent-whole" || form === "cut-percent" || form === "rise-percent" || form === "area-side" || form === "box-height" || form === "travel-time" || form === "travel-speed" || form === "map-scale") {
     // The brackets said, not left to punctuation (specs/024, PR 105 review); the units said in words (specs/028); the
-    // ratio's colon said as "til" / "to" (specs/038, PR 119 review).
+    // ratio's and the scale's colon said as "til" / "to" (specs/038, PR 119 review; specs/082).
     return (
       <strong data-testid="check-expression">
         <span aria-hidden="true">{written}</span>

@@ -1,0 +1,39 @@
+{
+  "$schema": "../../../schemas/lesson.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "map-scale",
+  "version": 1,
+  "status": "draft",
+  "skills": [
+    "numbers.map-scale"
+  ],
+  "prerequisites": [
+    "geometry.length-units",
+    "numbers.multiplying-decimals"
+  ],
+  "relatedLessons": [
+    "length-units",
+    "ratio"
+  ],
+  "practice": [
+    {
+      "definition": "numbers.map-scale.map-scale-small",
+      "version": 1
+    },
+    {
+      "definition": "numbers.map-scale.map-scale-medium",
+      "version": 1
+    },
+    {
+      "definition": "numbers.map-scale.map-scale-large",
+      "version": 1
+    }
+  ],
+  "visuals": [
+    "map-scale"
+  ],
+  "translations": {
+    "nb": "nb.md",
+    "en": "en.md"
+  }
+}

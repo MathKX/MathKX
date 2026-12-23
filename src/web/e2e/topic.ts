@@ -33,7 +33,7 @@ export async function expectLessonFits(page: Page, lesson: string, lang: "nb" | 
   const nexts = page.getByTestId("step-visual-next");
   await expect(nexts).toHaveCount(count);
   for (const next of await nexts.all()) while (await next.isEnabled()) await next.click();
-  await page.addStyleTag({ content: ".mkx-cuboid__working, svg.mkx-shape text { letter-spacing: 0.1em; }" });
+  await page.addStyleTag({ content: ".mkx-cuboid__working, svg.mkx-shape text { letter-spacing: 0.1em; font-family: Verdana, \"DejaVu Sans\", sans-serif; }" });
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
   expect(await page.evaluate(() => [...document.querySelectorAll("h1, h2, h3, .mkx-cuboid__working")].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent))).toEqual([]);
   expect(

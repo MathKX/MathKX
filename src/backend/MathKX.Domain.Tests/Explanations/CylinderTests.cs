@@ -186,6 +186,8 @@ public sealed class CylinderTests
     public void A_fixed_question_loads_if_the_working_takes_it()
     {
         Assert.Equal("volume(cylinder, diameter 6, height 8)", Topic.Fixed("""{ "a": 6, "b": 8, "c": 1 }""", "\"226.08\"").Prompt);
+        // The third number says that the length is the radius (PR 165 review).
+        Assert.Equal("cyl.correct", Topic.Judge(Topic.Fixed("""{ "a": 5, "b": 8, "c": 2 }""", "\"628\""), "628").Code);
         Assert.Contains("a fixed question on the volume of a cylinder needs", Assert.Throws<ContentLoadException>(() => Topic.Fixed("""{ "a": 4, "b": 4, "c": 2 }""", "\"200.96\"")).Message, StringComparison.Ordinal);
     }
 }

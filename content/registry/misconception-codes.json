@@ -1032,6 +1032,38 @@
       "validator": "circle-circumference-answer"
     },
     {
+      "code": "scale.unit",
+      "validator": "map-scale-answer"
+    },
+    {
+      "code": "scale.real",
+      "validator": "map-scale-answer"
+    },
+    {
+      "code": "scale.one",
+      "validator": "map-scale-answer"
+    },
+    {
+      "code": "scale.divided",
+      "validator": "map-scale-answer"
+    },
+    {
+      "code": "scale.multiplied",
+      "validator": "map-scale-answer"
+    },
+    {
+      "code": "scale.added",
+      "validator": "map-scale-answer"
+    },
+    {
+      "code": "scale.point",
+      "validator": "map-scale-answer"
+    },
+    {
+      "code": "scale.generic",
+      "validator": "map-scale-answer"
+    },
+    {
       "code": "kmh.half",
       "validator": "travel-speed-answer"
     },

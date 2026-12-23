@@ -3245,6 +3245,21 @@ test("accepts each family of the speed of a trip, and no other drive", (t) =>
     ["travel-speed-large", onlyParameters({ speed: { min: 65, max: 65 } }), /no speed within 65–65 and halves within 2–2 give a speed for whole or half hours/],
   ]));
 
+test("accepts each family of the scale of a map, and no other length", (t) =>
+  checkTopic(t, "numbers.map-scale", [
+    ["map-scale-small", (d) => d],
+    ["map-scale-medium", (d) => d],
+    ["map-scale-large", (d) => d],
+    ["map-scale-small", fixedAs({ a: 7, b: 200, c: 1 }, "14")],
+    ["map-scale-large", fixedAs({ a: 2250, b: 25000, c: 2 }, "9")],
+    ["map-scale-small", fixedAs({ a: 5, b: 50000, c: 1 }, "2.5"), /a question on the scale of a map or a drawing needs .*; here a is 5 and b is 50000 and c is 1/],
+    ["map-scale-small", fixedAs({ a: 6, b: 100000, c: 1 }, "6"), /here a is 6 and b is 100000 and c is 1/],
+    ["map-scale-large", fixedAs({ a: 2500, b: 25000, c: 2 }, "10"), /here a is 2500 and b is 25000 and c is 2/],
+    ["map-scale-small", fixedAs({ a: 7, b: 200 }, "14"), /the scale of a map or a drawing needs c/],
+    ["map-scale-small", onlyParameters({ scale: { min: 200001, max: 499999 } }), /no .*scale within 200001–499999.* give a length from a scale/],
+    ["map-scale-small", onlyParameters({ paper: { min: 4, max: 5 } }), /no paper within 4–5.* give a length from a scale/],
+  ]));
+
 async function addCircle(f, file, mutate = (d) => d) {
   const skill = "geometry.circle-circumference";
   await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Omkrets.", en: "Circumference." } }] });
