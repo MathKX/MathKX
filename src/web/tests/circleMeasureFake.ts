@@ -1,6 +1,6 @@
 // What the service gives for a circle's diameter or radius from its circumference (specs/078), for the fake API.
 import { decimalText } from "../src/components/math/Decimals";
-import { judgeDecimal, type FakeStep, type TopicFake } from "./topicFake";
+import { isShort, judgeDecimal, type FakeStep, type TopicFake } from "./topicFake";
 
 const answerOf = (a: number, b: number) => a / 314 / b;
 
@@ -30,7 +30,7 @@ export const circleMeasure: TopicFake = {
     return judgeDecimal("cdiam", ["cm"], answer, text, (is, v) =>
       is(b === 2 ? answer * 2 : answer / 2) ? "other"
       : is(around * 3.14) || is((around * 3.14) / b) ? "multiplied"
-      : [around / 3, around / 3 / b].some((q) => [10, 100, 1000].some((n) => is(Math.round(q * n) / n) || is(Math.floor(q * n) / n))) ? "three"
+      : isShort(v, around / 3, 1) || isShort(v, around / 3 / b, 1) ? "three"
       : is(around - 3.14) || is((around - 3.14) / b) ? "subtracted"
       : [0.01, 0.1, 10, 100].some((n) => is(answer * n)) ? "point"
       : v * 3.15 >= 3.14 * answer && v * 3.1 <= 3.14 * answer ? "near"

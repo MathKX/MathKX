@@ -1211,6 +1211,30 @@
       }
     },
     {
+      "name": "road-hours",
+      "role": [
+        "help",
+        "explanation"
+      ],
+      "forms": [
+        "travel-time"
+      ],
+      "reads": [
+        "a",
+        "b"
+      ],
+      "supports": {
+        "speed": {
+          "min": 25,
+          "max": 120
+        },
+        "halves": {
+          "min": 1,
+          "max": 2
+        }
+      }
+    },
+    {
       "name": "cylinder-base",
       "role": [
         "help",

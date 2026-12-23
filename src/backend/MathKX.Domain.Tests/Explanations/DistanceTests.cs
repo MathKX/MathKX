@@ -194,7 +194,7 @@ public sealed class DistanceTests
     [InlineData(new[] { "60 + 60 + 60 = 180" }, true)]
     [InlineData(new[] { "60 \\cdot 3" }, false)] // without the result
     [InlineData(new[] { "60 + 60 = 120" }, false)] // two hours, not three
-    [InlineData(new[] { "180 ÷ 3 = 60" }, false)] // the check of the answer alone
+    [InlineData(new[] { "180 ÷ 3 = 60" }, true)] // the same drive, with its distance (specs/080)
     public void The_distance_written_with_its_result_shows_it(string[] written, bool discloses)
     {
         var facts = new LessonFacts([.. written.Select(w => new LessonExpression(w))], []);

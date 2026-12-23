@@ -1,0 +1,43 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.travel-time.travel-time-large",
+  "version": 1,
+  "skill": "numbers.travel-time",
+  "source": "generated",
+  "validator": {
+    "name": "travel-time-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "travel-time",
+    "version": 1,
+    "parameters": {
+      "speed": {
+        "min": 25,
+        "max": 120
+      },
+      "halves": {
+        "min": 2,
+        "max": 2
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "road-hours"
+    ],
+    "explanation": [
+      "road-hours"
+    ]
+  },
+  "misconceptionCodes": [
+    "trip.minutes",
+    "trip.rounded",
+    "trip.multiplied",
+    "trip.subtracted",
+    "trip.swapped",
+    "trip.point",
+    "trip.generic"
+  ]
+}

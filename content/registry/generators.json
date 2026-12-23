@@ -1173,6 +1173,27 @@
       ]
     },
     {
+      "name": "travel-time",
+      "version": 1,
+      "relation": "travel-time",
+      "parameters": {
+        "speed": {
+          "quantity": "speed",
+          "min": 25,
+          "max": 120
+        },
+        "halves": {
+          "quantity": "halves",
+          "min": 1,
+          "max": 2
+        }
+      },
+      "produces": [
+        "a",
+        "b"
+      ]
+    },
+    {
       "name": "cylinder-volume",
       "version": 1,
       "relation": "cylinder-volume",

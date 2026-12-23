@@ -378,3 +378,8 @@ curl -fsS "http://127.0.0.1:$port/api/visuals/circle-diameter?a=3140&b=1" | grep
 curl -fsS "http://127.0.0.1:$port/api/lessons/cylinder-volume" | grep -q '"id":"cylinder-volume"' || { echo "the cylinder-volume lesson did not resolve"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/instances/geometry.cylinder-volume.cylinder-volume-small/1/1/answer" | grep -q '"kind":"decimal"' || { echo "the cylinder-volume practice did not answer"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/visuals/cylinder-volume?a=4&b=5&c=2" | grep -q '"x":"251.2"' || { echo "the cylinder-volume working did not resolve"; exit 1; }
+
+# specs/080: and the lesson on the time from a distance and a speed.
+curl -fsS "http://127.0.0.1:$port/api/lessons/travel-time" | grep -q '"id":"travel-time"' || { echo "the travel-time lesson did not resolve"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/instances/numbers.travel-time.travel-time-small/1/1/answer" | grep -q '"kind":"decimal"' || { echo "the travel-time practice did not answer"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/visuals/travel-time?a=150&b=60" | grep -q '"x":"2.5"' || { echo "the travel-time working did not resolve"; exit 1; }

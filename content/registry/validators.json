@@ -907,6 +907,23 @@
       ]
     },
     {
+      "name": "travel-time-answer",
+      "version": 1,
+      "form": "travel-time",
+      "artifact": {
+        "type": "decimal"
+      },
+      "emits": [
+        "trip.minutes",
+        "trip.rounded",
+        "trip.multiplied",
+        "trip.subtracted",
+        "trip.swapped",
+        "trip.point",
+        "trip.generic"
+      ]
+    },
+    {
       "name": "cylinder-volume-answer",
       "version": 1,
       "form": "cylinder-volume",

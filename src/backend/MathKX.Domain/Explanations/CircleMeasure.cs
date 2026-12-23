@@ -35,14 +35,10 @@ public static class CircleMeasure
         decimal answer = Answer(a, b);
         return value == (share == 2 ? answer * 2 : answer / 2) ? "other"
             : value == around * Pi || value == around * Pi / share ? "multiplied"
-            : Shortened(value, around / 3) || Shortened(value, around / 3 / share) ? "three"
+            : DecimalSum.IsShort(value, around / 3, 1) || DecimalSum.IsShort(value, around / 3 / share, 1) ? "three"
             : value == around - Pi || value == (around - Pi) / share ? "subtracted"
             : DecimalSum.SameDigits(value, Answer(a, b) * DecimalSum.One) ? "point"
             : value * 3.15m >= Pi * answer && value * 3.1m <= Pi * answer ? "near"
             : "generic";
     }
-
-    /// <summary>Whether a value is a longer number rounded, or cut off, after one decimal or more.</summary>
-    private static bool Shortened(decimal value, decimal exact) =>
-        Enumerable.Range(1, 10).Any(places => value == Math.Round(exact, places, MidpointRounding.AwayFromZero) || value == Math.Round(exact, places, MidpointRounding.ToZero));
 }

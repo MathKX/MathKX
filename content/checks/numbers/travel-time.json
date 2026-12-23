@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../schemas/self-check.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.travel-time.check",
+  "version": 1,
+  "skill": "numbers.travel-time",
+  "title": {
+    "nb": "Hvor lang tid tar turen?",
+    "en": "How long does the trip take?"
+  },
+  "scope": {
+    "nb": "Finn hvor mange timer en tur tar når du vet strekningen og farten. Svaret er hele timer, eller en halv time mer.",
+    "en": "Find how many hours a trip takes when you know the distance and the speed. The answer is whole hours, or half an hour more."
+  },
+  "questions": [
+    {
+      "definition": "numbers.travel-time.travel-time-small",
+      "version": 1,
+      "seed": "6"
+    },
+    {
+      "definition": "numbers.travel-time.travel-time-medium",
+      "version": 1,
+      "seed": "3"
+    },
+    {
+      "definition": "numbers.travel-time.travel-time-large",
+      "version": 1,
+      "seed": "1"
+    },
+    {
+      "definition": "numbers.travel-time.travel-time-large",
+      "version": 1,
+      "seed": "6"
+    }
+  ]
+}
