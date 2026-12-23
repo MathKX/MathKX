@@ -83,6 +83,7 @@ Specifications follow the backlog order recorded in the decision log (feature ve
 | [073-fractions-times-whole-numbers](073-fractions-times-whole-numbers/spec.md) | Owner, 2026-12-23 | A fraction times a whole number. Draft before the educator review (DL-044). |
 | [074-dividing-fractions-by-whole-numbers](074-dividing-fractions-by-whole-numbers/spec.md) | Owner, 2026-12-23 | A fraction divided by a whole number. Draft before the educator review (DL-044). |
 | [075-dividing-whole-numbers-by-fractions](075-dividing-whole-numbers-by-fractions/spec.md) | Owner, 2026-12-23 | A whole number divided by a fraction. Draft before the educator review (DL-044). |
+| [076-circle-circumference](076-circle-circumference/spec.md) | Owner, 2026-12-23 | The circumference of a circle, with 3.14 for π. Draft before the educator review (DL-044). |
 
 ## Working on a checked-in specification
 

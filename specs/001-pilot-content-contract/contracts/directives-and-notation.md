@@ -50,12 +50,12 @@ Inline `$…$` and display `$$…$$`. The pilot grammar is the prototype's docum
 | Category | Accepted |
 | --- | --- |
 | Numbers | Digits with an optional decimal part using `.` or `,` (`3`, `2,5`, `0.5`) |
-| Identifiers | Single Latin letters and `Δ`; function application `f(x)` |
-| Operators | `+ − - = × · * : ÷ % < > ≤ ≥ ≠ ? □ ( ) [ ] , →` |
+| Identifiers | Single Latin letters, `Δ`, and `π`; function application `f(x)` |
+| Operators | `+ − - = × · * : ÷ % < > ≤ ≥ ≠ ≈ ? □ ( ) [ ] , →` |
 | Powers and indices | `x^2`, `x^{n-1}`, `x²`, `x³`, `a_1` |
 | Fractions | `\frac{a}{b}`, and `a/b` between atoms |
 | Square roots | `\sqrt{a}`, rendered as `msqrt` (specs/019) |
-| Primes and commands | `f'(x)`, `\Delta`, `\cdot`, `\le`, `\ge`, `\neq`, `\to`, `\lim` |
+| Primes and commands | `f'(x)`, `\Delta`, `\pi`, `\cdot`, `\approx`, `\le`, `\ge`, `\neq`, `\to`, `\lim` |
 
 Anything else (for example `\int`, matrices, alignment) is reported as `unsupported notation "\int" in section {#why}` and never rendered or dropped silently.
 

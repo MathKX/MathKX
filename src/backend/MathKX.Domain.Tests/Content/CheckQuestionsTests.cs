@@ -351,6 +351,13 @@ public sealed class CheckQuestionsTests
     }
 
     [Fact]
+    public void The_circle_circumference_check_resolves_to_the_reviewed_questions()
+    {
+        // specs/076: no circle its lesson works through or leaves to try.
+        Assert.Equal(["circumference(diameter 11)", "circumference(diameter 21)", "circumference(radius 9)", "circumference(radius 13)"], Instances(Catalog, Catalog.Checks["geometry.circle-circumference.check@1"]).Select(i => i.Prompt));
+    }
+
+    [Fact]
     public void The_dividing_whole_numbers_by_fractions_check_resolves_to_the_reviewed_questions()
     {
         // specs/075: no question its lesson works through or leaves to try.

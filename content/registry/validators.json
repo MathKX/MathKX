@@ -889,6 +889,24 @@
       ]
     },
     {
+      "name": "circle-circumference-answer",
+      "version": 1,
+      "form": "circle-circumference",
+      "artifact": {
+        "type": "decimal"
+      },
+      "emits": [
+        "circ.radius",
+        "circ.doubled",
+        "circ.area",
+        "circ.three",
+        "circ.added",
+        "circ.point",
+        "circ.near",
+        "circ.generic"
+      ]
+    },
+    {
       "name": "substitution-answer",
       "version": 1,
       "form": "substitution",

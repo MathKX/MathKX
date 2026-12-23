@@ -23,6 +23,7 @@ import { MeanStep, type MeanState } from "./math/MeanBars";
 import { CuboidStep, SurfaceStep, type CuboidState, type SurfaceState } from "./math/CuboidFigure";
 import { TriangleAreaStep, type TriangleAreaState } from "./math/TriangleAreaFigure";
 import { ParallelogramAreaStep, type ParallelogramAreaState } from "./math/ParallelogramAreaFigure";
+import { CircleStep, type CircleState } from "./math/CircleFigure";
 import { TrapezoidAreaStep, type TrapezoidAreaState } from "./math/TrapezoidAreaFigure";
 import { SubstitutionStep, type SubstitutionState } from "./math/SubstitutionFigure";
 import { RateStep, type RateState } from "./math/RateTable";
@@ -138,6 +139,8 @@ export function StepPanel({ kind, instance, steps, currentIndex, lang, onNext }:
         <TriangleAreaStep a={instance.a} b={instance.b} state={visual as TriangleAreaState} lang={lang} />
       ) : representation === "parallelogram-move" ? (
         <ParallelogramAreaStep a={instance.a} b={instance.b} state={visual as ParallelogramAreaState} lang={lang} />
+      ) : representation === "circle-unroll" ? (
+        <CircleStep a={instance.a} b={instance.b} state={visual as CircleState} lang={lang} />
       ) : representation === "trapezoid-double" ? (
         <TrapezoidAreaStep a={instance.a} b={instance.b} c={instance.c ?? 0} state={visual as TrapezoidAreaState} lang={lang} />
       ) : representation === "substitute-steps" ? (

@@ -3164,6 +3164,44 @@ test("rejects a decimal with nothing to round away, too many digits, or another 
   }
 });
 
+async function addCircle(f, file, mutate = (d) => d) {
+  const skill = "geometry.circle-circumference";
+  await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Omkrets.", en: "Circumference." } }] });
+  await f.definition(file, mutate(await json(`content/exercises/geometry/${file}.json`)));
+}
+
+test("accepts each family of a circle's circumference, generated and fixed", async (t) => {
+  const cases = [
+    ["circle-small", (d) => d],
+    ["circle-medium", (d) => d],
+    ["circle-large", (d) => d],
+    ["circle-small", fixedAs({ a: 5, b: 1 }, "15.7")],
+    ["circle-large", fixedAs({ a: 3, b: 2 }, "18.84")],
+  ];
+  for (const [file, mutate] of cases) {
+    const f = await fixture(t);
+    await addCircle(f, file, mutate);
+    expectPass(f.run());
+  }
+});
+
+test("rejects a circle's circumference that is not asked", async (t) => {
+  const only = (parameters) => (d) => ({ ...d, generator: { ...d.generator, parameters: { ...d.generator.parameters, ...parameters } } });
+  const cases = [
+    [fixedAs({ a: 4, b: 1 }, "12.56"), /not 4 or 8, or a radius a, with b 2, from 3 to 15 cm; here a is 4 and b is 1/],
+    [fixedAs({ a: 31, b: 1 }, "97.34"), /here a is 31 and b is 1/],
+    [fixedAs({ a: 16, b: 2 }, "100.48"), /here a is 16 and b is 2/],
+    [fixedAs({ a: 5, b: 3 }, "47.1"), /here a is 5 and b is 3/],
+    [fixedAs({ a: 5 }, "15.7"), /the circumference of a circle .*b/],
+    [only({ length: { min: 4, max: 4 } }), /no .* give the circumference of a circle/],
+  ];
+  for (const [mutate, pattern] of cases) {
+    const f = await fixture(t);
+    await addCircle(f, "circle-small", mutate);
+    expectFailure(f.run(), pattern);
+  }
+});
+
 async function addWholeByFraction(f, file, mutate = (d) => d) {
   const skill = "numbers.dividing-whole-numbers-by-fractions";
   await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Dele på en brøk.", en: "Dividing by a fraction." } }] });

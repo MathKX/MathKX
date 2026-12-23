@@ -172,6 +172,9 @@ public static class QuestionForms
     /// <summary>The area of a trapezoid with parallel sides <c>a</c> and <c>b</c> and height <c>c</c>, in cm (specs/050): the answer is <c>(a + b) · c : 2</c> cm².</summary>
     public const string TrapezoidArea = "trapezoid-area";
 
+    /// <summary>The circumference of a circle with a diameter, <c>b</c> = 1, or a radius, <c>b</c> = 2, of <c>a</c> cm (specs/076): the answer is 3.14 times the diameter, in cm.</summary>
+    public const string CircleCircumference = "circle-circumference";
+
     /// <summary>The value of <c>a · x + b</c> when <c>x = c</c> (specs/051): the answer is <c>a · c + b</c>.</summary>
     public const string Substitution = "substitution";
 
@@ -393,6 +396,7 @@ public sealed class ValidatorRegistry
         registry.Register(SignedAnswerValidator.TriangleArea());
         registry.Register(SignedAnswerValidator.ParallelogramArea());
         registry.Register(SignedAnswerValidator.TrapezoidArea());
+        registry.Register(DecimalAnswerValidator.Circumference());
         registry.Register(SignedAnswerValidator.Substitution());
         registry.Register(SignedAnswerValidator.UnitRate());
         registry.Register(SignedAnswerValidator.RatioShare());

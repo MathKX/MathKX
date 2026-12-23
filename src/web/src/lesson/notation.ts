@@ -20,12 +20,12 @@ type Token =
 
 const OPS: Record<string, string> = {
   "+": "+", "-": "−", "−": "−", "=": "=", "×": "×", "*": "·", "·": "·", "<": "<", ">": ">",
-  "≤": "≤", "≥": "≥", "≠": "≠", "?": "?", "□": "□", "(": "(", ")": ")", "[": "[", "]": "]", ",": ",", "→": "→",
+  "≤": "≤", "≥": "≥", "≠": "≠", "≈": "≈", "?": "?", "□": "□", "(": "(", ")": ")", "[": "[", "]": "]", ",": ",", "→": "→",
   // Norwegian writes 12 : 4 and English 12 ÷ 4 (specs/017 FR-009); normalize takes them for the same sign.
   ":": ":", "÷": "÷", "%": "%",
 };
 const COMMANDS: Record<string, { t: "mi" | "mo"; v: string }> = {
-  Delta: { t: "mi", v: "Δ" }, cdot: { t: "mo", v: "·" }, le: { t: "mo", v: "≤" }, ge: { t: "mo", v: "≥" },
+  Delta: { t: "mi", v: "Δ" }, pi: { t: "mi", v: "π" }, approx: { t: "mo", v: "≈" }, cdot: { t: "mo", v: "·" }, le: { t: "mo", v: "≤" }, ge: { t: "mo", v: "≥" },
   neq: { t: "mo", v: "≠" }, to: { t: "mo", v: "→" }, lim: { t: "mi", v: "lim" },
 };
 const SUPERS: Record<string, string> = { "²": "2", "³": "3" };
@@ -46,7 +46,7 @@ export function tokenize(src: string): { toks: Token[] } | { error: string } {
       if (name && command) { toks.push({ k: "cmd", ...command }); i += name.length + 1; continue; }
       return { error: `\\${name ?? ""}` };
     }
-    if (/[A-Za-zΔ]/.test(c)) { toks.push({ k: "id", v: c }); i++; continue; }
+    if (/[A-Za-zΔπ]/.test(c)) { toks.push({ k: "id", v: c }); i++; continue; }
     const sup = SUPERS[c];
     if (sup) { toks.push({ k: "^" }, { k: "num", v: sup }); i++; continue; }
     if (c === "'" || c === "′") { toks.push({ k: "prime" }); i++; continue; }

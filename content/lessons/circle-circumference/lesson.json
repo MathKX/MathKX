@@ -1,0 +1,39 @@
+{
+  "$schema": "../../../schemas/lesson.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "circle-circumference",
+  "version": 1,
+  "status": "draft",
+  "skills": [
+    "geometry.circle-circumference"
+  ],
+  "prerequisites": [
+    "geometry.perimeter",
+    "numbers.multiplying-decimals"
+  ],
+  "relatedLessons": [
+    "perimeter",
+    "multiplying-decimals"
+  ],
+  "practice": [
+    {
+      "definition": "geometry.circle-circumference.circle-small",
+      "version": 1
+    },
+    {
+      "definition": "geometry.circle-circumference.circle-medium",
+      "version": 1
+    },
+    {
+      "definition": "geometry.circle-circumference.circle-large",
+      "version": 1
+    }
+  ],
+  "visuals": [
+    "circle-circumference"
+  ],
+  "translations": {
+    "nb": "nb.md",
+    "en": "en.md"
+  }
+}

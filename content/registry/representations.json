@@ -1187,6 +1187,30 @@
       }
     },
     {
+      "name": "circle-unroll",
+      "role": [
+        "help",
+        "explanation"
+      ],
+      "forms": [
+        "circle-circumference"
+      ],
+      "reads": [
+        "a",
+        "b"
+      ],
+      "supports": {
+        "length": {
+          "min": 3,
+          "max": 30
+        },
+        "given": {
+          "min": 1,
+          "max": 2
+        }
+      }
+    },
+    {
       "name": "substitute-steps",
       "role": [
         "help",
