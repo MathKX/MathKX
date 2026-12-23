@@ -12,8 +12,9 @@ namespace MathKX.Domain.Validators;
 /// different denominators (specs/022 FR-001) <c>unlike-fraction-sum-answer@1</c> and
 /// <c>unlike-fraction-difference-answer@1</c>, and for a probability (specs/057) <c>probability-answer@1</c>, and for a product
 /// (specs/059) <c>fraction-product-answer@1</c>, for a quotient (specs/060) <c>fraction-quotient-answer@1</c>, for a decimal (specs/066)
-/// <c>decimal-fraction-answer@1</c>, and for a mixed number (specs/070) <c>mixed-fraction-answer@1</c>. An answer is compared as an exact number, so every equivalent fraction is correct. A wrong answer gets exactly one code; a slip is
-/// recognised by the numbers the learner wrote, because 2/8 and 1/4 tell different stories.
+/// <c>decimal-fraction-answer@1</c>, for a mixed number (specs/070) <c>mixed-fraction-answer@1</c>, and for a fraction in lowest
+/// terms (specs/072) <c>simplify-fraction-answer@1</c>. An answer is compared as an exact number, so every equivalent fraction is
+/// correct, except where lowest terms are what is asked for. A wrong answer gets exactly one code; a slip is recognised by the numbers the learner wrote, because 2/8 and 1/4 tell different stories.
 /// </summary>
 public sealed class FractionAnswerValidator : IAnswerValidator
 {
@@ -21,8 +22,9 @@ public sealed class FractionAnswerValidator : IAnswerValidator
     private readonly Func<Instance, (long Numerator, int Denominator)> _answer;
     private readonly Func<Instance, long, int?, string> _slip;
     private readonly Func<Instance, object> _first;
+    private readonly bool _asWritten;
 
-    private FractionAnswerValidator(string name, string form, string codes, Func<Instance, (long, int)> answer, Func<Instance, long, int?, string> slip, Func<Instance, object>? first = null)
+    private FractionAnswerValidator(string name, string form, string codes, Func<Instance, (long, int)> answer, Func<Instance, long, int?, string> slip, Func<Instance, object>? first = null, bool asWritten = false)
     {
         Identity = new NamedVersion(name, 1);
         Form = form;
@@ -30,6 +32,7 @@ public sealed class FractionAnswerValidator : IAnswerValidator
         _answer = answer;
         _slip = slip;
         _first = first ?? (q => q.A);
+        _asWritten = asWritten;
     }
 
     public static FractionAnswerValidator Part() => new("fraction-part-answer", QuestionForms.FractionPart, "part", q => (q.A, q.B), (q, p, d) =>
@@ -95,6 +98,10 @@ public sealed class FractionAnswerValidator : IAnswerValidator
     public static FractionAnswerValidator Mixed() => new("mixed-fraction-answer", QuestionForms.MixedFraction, "mixed", q => MixedFraction.Answer(q.A, q.B, Parts(q)), (q, p, d) =>
         MixedFraction.Slip(q.A, q.B, Parts(q), p, d), q => MixedFraction.Written(q.A, q.B, Parts(q)));
 
+    /// <summary>A fraction in lowest terms (specs/072): only the answer itself is correct, not another fraction equal to it.</summary>
+    public static FractionAnswerValidator Simplify() => new("simplify-fraction-answer", QuestionForms.SimplifyFraction, "simp", q => SimplifyFraction.Answer(q.A, q.B), (q, p, d) =>
+        SimplifyFraction.Slip(q.A, q.B, p, d), asWritten: true);
+
     public NamedVersion Identity { get; }
 
     public string Form { get; }
@@ -128,7 +135,7 @@ public sealed class FractionAnswerValidator : IAnswerValidator
             values["d"] = fourth;
         }
 
-        if ((Int128)p * denominator == (Int128)numerator * (artifact.Denominator ?? 1))
+        if (_asWritten ? (p, artifact.Denominator) == (numerator, denominator) : (Int128)p * denominator == (Int128)numerator * (artifact.Denominator ?? 1))
         {
             values["x"] = written; // only a correct result carries the answer, as the learner wrote it
             return new ValidationResult(ValidationStatus.Correct, $"{_codes}.correct", values, Identity);

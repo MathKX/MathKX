@@ -792,6 +792,11 @@ public static partial class LessonDisclosure
             return ForMixedFraction(facts, instance.A, instance.B, mixedParts);
         }
 
+        if (instance.Form == QuestionForms.SimplifyFraction && SimplifyFraction.Supports(instance.A, instance.B))
+        {
+            return ForSimplifyFraction(facts, instance.A, instance.B);
+        }
+
         if (instance.Form == QuestionForms.FractionMixed && FractionMixed.Supports(instance.A, instance.B))
         {
             return ForFractionMixed(facts, instance.A, instance.B);
@@ -1416,6 +1421,7 @@ public static partial class LessonDisclosure
         var visible = facts.Visuals.Any(v => v.Attributes.TryGetValue("a", out var va) && v.Attributes.TryGetValue("b", out var vb) && vb > 0 && v.Type switch
         {
             "equal-fraction" => v.Attributes.TryGetValue("c", out var vc) && Both([Written(va, vb), Written((long)va * vc / vb, vc)]),
+            QuestionForms.SimplifyFraction => SimplifyFraction.Supports(va, vb) && Both([Written(va, vb), Written(SimplifyFraction.Answer(va, vb).Numerator, SimplifyFraction.Answer(va, vb).Denominator)]), // specs/072
             "equal-fractions-explorer" => EqualFractionsExplorer.Supports(va, vb) && Both(EqualFractionsExplorer.States(va, vb).Select(s => Written(s.Numerator, s.Denominator)).ToList()),
             _ => false,
         });
@@ -1712,9 +1718,10 @@ public static partial class LessonDisclosure
     /// </summary>
     private static DisclosureDecision ForCommon(LessonFacts facts, string form, int a, int b)
     {
-        var shown = facts.Visuals.Any(v => v.Type == form
-            && v.Attributes.TryGetValue("a", out var va) && va == a
-            && v.Attributes.TryGetValue("b", out var vb) && vb == b);
+        // Simplifying a fraction names the greatest common factor of its two numbers (specs/072).
+        var shown = facts.Visuals.Any(v => v.Attributes.TryGetValue("a", out var va) && v.Attributes.TryGetValue("b", out var vb)
+            && ((v.Type == form && (va, vb) == (a, b))
+                || (form == QuestionForms.CommonFactor && v.Type == QuestionForms.SimplifyFraction && ((va, vb) == (a, b) || (va, vb) == (b, a)))));
         if (shown)
         {
             return new DisclosureDecision(true, DisclosureSource.Visual);
@@ -2269,6 +2276,66 @@ public static partial class LessonDisclosure
 
         return ShowsMixed(facts, a, b, c) ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No;
     }
+
+    /// <summary>
+    /// A fraction in lowest terms (specs/072 FR-004): the lesson writes the fraction, or both its numbers divided by the same
+    /// number, equal to the answer; or has a visual whose working writes both fractions.
+    /// </summary>
+    private static DisclosureDecision ForSimplifyFraction(LessonFacts facts, int a, int b)
+    {
+        static string Bare(string part) => PlainFractions(part).Replace("(", string.Empty, StringComparison.Ordinal).Replace(")", string.Empty, StringComparison.Ordinal).Replace('÷', '/');
+
+        var (top, bottom) = SimplifyFraction.Answer(a, b);
+        var (asked, answer) = (FractionMixed.Written(a, b), FractionMixed.Written(top, bottom));
+        bool Divided(string part) =>
+            DividedFraction().Match(part) is { Success: true } match
+            && match.Groups["by"].Value == match.Groups["same"].Value
+            && FractionMixed.Written(a, b) == $"{match.Groups["top"].Value}/{match.Groups["bottom"].Value}";
+        if (facts.Expressions.Select(e => e.Normalized.Split('='))
+            .Any(parts => parts.Any(part => Bare(part) == answer) && parts.Any(part => Bare(part) == asked || Divided(part.Replace("\\left", string.Empty, StringComparison.Ordinal).Replace("\\right", string.Empty, StringComparison.Ordinal).Replace("\\div", "/", StringComparison.Ordinal).Replace('÷', '/')))))
+        {
+            return new DisclosureDecision(true, DisclosureSource.Expression);
+        }
+
+        return facts.Visuals.Any(v => WrittenInLowestTerms(v).Contains((a, b))) ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No;
+    }
+
+    /// <summary>
+    /// The fractions a visual's working writes beside the same fraction in lowest terms: the one it simplifies, as an answer or
+    /// a part of a price is, or the one it cuts into more parts, over a common denominator or as tenths.
+    /// </summary>
+    private static (int Top, int Bottom)[] WrittenInLowestTerms(LessonVisual v)
+    {
+        if (!v.Attributes.TryGetValue("a", out var a) || !v.Attributes.TryGetValue("b", out var b) || b < 1)
+        {
+            return [];
+        }
+
+        (int C, int D)? second = v.Attributes.TryGetValue("c", out var c) && v.Attributes.TryGetValue("d", out var d) && d >= 1 ? (c, d) : null;
+        (int, int)[] OverCommon(int over, int under) => UnlikeFractions.Rewritten(a, b, over, under) is var (parts, first, other) ? [(first, parts), (other, parts)] : [];
+        return v.Type switch
+        {
+            QuestionForms.SimplifyFraction or QuestionForms.DecimalFraction or QuestionForms.FindPercent => [(a, b)],
+            QuestionForms.EqualFraction when v.Attributes.TryGetValue("c", out var into) && (long)a * into % b == 0 => Reduced((a, b), ((int)((long)a * into / b), into)),
+            "equal-fractions-explorer" when EqualFractionsExplorer.Supports(a, b) => Reduced([.. EqualFractionsExplorer.States(a, b).Select(s => (s.Numerator, s.Denominator))]),
+            QuestionForms.FractionDecimal when FractionDecimal.Supports(a, b) => Reduced((a, b), (a * (FractionDecimal.Cells(b) / b), FractionDecimal.Cells(b))),
+            QuestionForms.Probability => [(a, Probability.Total(a, b))],
+            QuestionForms.CutPercent => [(a - b, a)],
+            QuestionForms.RisePercent => [(b - a, a)],
+            QuestionForms.UnlikeFractionSum or QuestionForms.UnlikeFractionDifference when second is var (over, under) => OverCommon(over, under),
+            QuestionForms.FractionProduct when second is var (over, under) => [FractionProduct.Answer(a, b, over, under)],
+            QuestionForms.FractionQuotient when second is var (over, under) => [FractionQuotient.Answer(a, b, over, under), .. OverCommon(over, under)],
+            _ => [],
+        };
+    }
+
+    /// <summary>Equal fractions shown together, when the one in lowest terms is among them.</summary>
+    private static (int, int)[] Reduced(params (int Top, int Bottom)[] shown) =>
+        shown.Any(f => CommonFactors.Gcd(f.Top, f.Bottom) == 1) ? shown : [];
+
+    /// <summary>Both numbers of a fraction divided, as in <c>\frac{8 : 4}{12 : 4}</c> or <c>(8 : 4)/(12 : 4)</c>, with or without more brackets, once the division signs are slashes.</summary>
+    [GeneratedRegex(@"^\(*\\frac\{\(*(?<top>[0-9]{1,4})/(?<by>[0-9]{1,4})\)*\}\{\(*(?<bottom>[0-9]{1,4})/(?<same>[0-9]{1,4})\)*\}\)*$|^\(+(?<top>[0-9]{1,4})/(?<by>[0-9]{1,4})\)+/\(+(?<bottom>[0-9]{1,4})/(?<same>[0-9]{1,4})\)+$", RegexOptions.CultureInvariant)]
+    private static partial Regex DividedFraction();
 
     /// <summary>
     /// A fraction as a mixed number (specs/071 FR-005): the lesson writes the fraction, or a division of the same value, equal to

@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../schemas/self-check.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.simplifying-fractions.check",
+  "version": 1,
+  "skill": "numbers.simplifying-fractions",
+  "title": {
+    "nb": "Forkorte brøker",
+    "en": "Simplifying fractions"
+  },
+  "scope": {
+    "nb": "Forkorte brøker med nevner opptil 36 så mye som mulig",
+    "en": "Writing fractions with a denominator of up to 36 in lowest terms"
+  },
+  "questions": [
+    {
+      "definition": "numbers.simplifying-fractions.simplify-small",
+      "version": 1,
+      "seed": "1"
+    },
+    {
+      "definition": "numbers.simplifying-fractions.simplify-medium",
+      "version": 1,
+      "seed": "2"
+    },
+    {
+      "definition": "numbers.simplifying-fractions.simplify-medium",
+      "version": 1,
+      "seed": "4"
+    },
+    {
+      "definition": "numbers.simplifying-fractions.simplify-large",
+      "version": 1,
+      "seed": "5"
+    }
+  ]
+}

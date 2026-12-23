@@ -652,6 +652,17 @@ public sealed class SignedGenerator : IGenerator
         where Explanations.MixedFraction.Supports(w, r, b)
         select new Operands((w * b) + r, b));
 
+    /// <summary>
+    /// A fraction in lowest terms (specs/072): <c>simplify-fraction@1</c>, with the parameters <c>factor</c>, the greatest common
+    /// factor, and <c>bottom</c> (<c>b</c>), enumerated in that order and then by the numerator <c>a</c>.
+    /// </summary>
+    public static SignedGenerator SimplifyFraction() => new(QuestionForms.SimplifyFraction, [("factor", Explanations.SimplifyFraction.MaxFactor), ("bottom", Explanations.SimplifyFraction.MaxParts)], given =>
+        from factor in Range(given.Parameters["factor"])
+        from b in Range(given.Parameters["bottom"])
+        from a in Enumerable.Range(1, Math.Max(b - 1, 0))
+        where Explanations.SimplifyFraction.Supports(a, b) && Explanations.SimplifyFraction.Factor(a, b) == factor
+        select new Operands(a, b));
+
     private static SignedGenerator Tenths(string form, int maxFirst, int maxSecond, Func<int, int, bool> supports) => new(form, [("first", maxFirst), ("second", maxSecond), ("secondPlaces", 1)], given =>
         from a in Range(given.Parameters["first"])
         from b in Range(given.Parameters["second"])

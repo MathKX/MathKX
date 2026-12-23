@@ -350,6 +350,9 @@ public static class StepModels
         "explain.fractionMixed.start",
         "explain.fractionMixed.wholes",
         "explain.fractionMixed.solved",
+        "explain.simplify.start",
+        "explain.simplify.group",
+        "explain.simplify.solved",
         "explain.percentWhole.start",
         "explain.percentWhole.parts",
         "explain.percentWhole.partsOne",
@@ -509,6 +512,7 @@ public static class StepModels
             ("place-square", _) when form == QuestionForms.DecimalFraction && DecimalFraction.Supports(a, b) => PlaceSquare(a, b),
             ("mixed-bars", _) when form == QuestionForms.MixedFraction && c is int cuts && MixedFraction.Supports(a, b, cuts) => MixedBars(a, b, cuts),
             ("whole-bars", _) when form == QuestionForms.FractionMixed && FractionMixed.Supports(a, b) => WholeBars(a, b),
+            ("joined-bar", _) when form == QuestionForms.SimplifyFraction && SimplifyFraction.Supports(a, b) => JoinedBar(a, b),
             ("product-grid", _) when form == QuestionForms.FractionProduct && c is int top && d is int bottom && FractionProduct.Supports(a, b, top, bottom) => ProductGrid(a, b, top, bottom),
             ("probability-balls", _) when form == QuestionForms.Probability && Probability.Supports(a, b) => ProbabilityBalls(a, b),
             ("percent-whole-bar", _) when form == QuestionForms.PercentWhole && PercentWhole.Supports(a, b) => PercentWholeBar(a, b),
@@ -1786,6 +1790,26 @@ public static class StepModels
             new(false, V(drawn), new StepText("explain.fractionMixed.start", V(("f", fraction), ("a", a), ("b", b)))),
             new(false, V([.. drawn, ("taken", taken)]), new StepText("explain.fractionMixed.wholes", V(("w", w), ("b", b), ("t", taken)))),
             new(true, V([.. drawn, ("taken", taken), ("x", x)]), new StepText("explain.fractionMixed.solved", V(("a", a), ("t", taken), ("r", r), ("p", $"{r}/{b}"), ("f", fraction), ("x", x)))),
+        ];
+    }
+
+    /// <summary>
+    /// A fraction in lowest terms, on a bar that is 1 (specs/072 FR-003): <c>coloured</c> of its <c>parts</c> are the
+    /// <c>fraction</c>; then the parts are gathered in groups of <c>group</c>, the greatest common factor; then, on the last step
+    /// only, a bar of the same length has each group as one part, <c>top</c> of <c>bottom</c>, and gives the answer, <c>x</c>.
+    /// </summary>
+    private static List<Raw> JoinedBar(int a, int b)
+    {
+        var fraction = Fraction(a, b);
+        var g = SimplifyFraction.Factor(a, b);
+        var (top, bottom) = SimplifyFraction.Answer(a, b);
+        var x = Fraction(top, bottom);
+        (string, object)[] drawn = [("coloured", a), ("parts", b), ("fraction", fraction)];
+        return
+        [
+            new(false, V(drawn), new StepText("explain.simplify.start", V(("f", fraction), ("a", a), ("b", b)))),
+            new(false, V([.. drawn, ("group", g)]), new StepText("explain.simplify.group", V(("a", a), ("b", b), ("g", g)))),
+            new(true, V([.. drawn, ("group", g), ("top", top), ("bottom", bottom), ("x", x)]), new StepText("explain.simplify.solved", V(("a", a), ("b", b), ("g", g), ("p", top), ("q", bottom), ("f", fraction), ("x", x)))),
         ];
     }
 

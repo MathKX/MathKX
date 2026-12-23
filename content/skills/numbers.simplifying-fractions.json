@@ -1,0 +1,39 @@
+{
+  "$schema": "../../schemas/skill.schema.json",
+  "schemaVersion": "0.1",
+  "id": "numbers.simplifying-fractions",
+  "name": {
+    "nb": "Forkorte brøker",
+    "en": "Simplifying fractions"
+  },
+  "prerequisites": [
+    "numbers.equal-fractions",
+    "numbers.factors-and-multiples"
+  ],
+  "ladder": [
+    {
+      "definition": "numbers.simplifying-fractions.simplify-small",
+      "version": 1,
+      "description": {
+        "nb": "Forkort en brøk ved å dele telleren og nevneren på 2 eller 3.",
+        "en": "Simplify a fraction by dividing the numerator and the denominator by 2 or 3."
+      }
+    },
+    {
+      "definition": "numbers.simplifying-fractions.simplify-medium",
+      "version": 1,
+      "description": {
+        "nb": "Forkort en brøk der største felles faktor er 4, 5 eller 6.",
+        "en": "Simplify a fraction whose greatest common factor is 4, 5, or 6."
+      }
+    },
+    {
+      "definition": "numbers.simplifying-fractions.simplify-large",
+      "version": 1,
+      "description": {
+        "nb": "Forkort en brøk der største felles faktor er 7 eller mer.",
+        "en": "Simplify a fraction whose greatest common factor is 7 or more."
+      }
+    }
+  ]
+}

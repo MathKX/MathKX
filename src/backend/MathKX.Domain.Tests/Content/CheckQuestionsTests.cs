@@ -351,6 +351,13 @@ public sealed class CheckQuestionsTests
     }
 
     [Fact]
+    public void The_simplifying_fractions_check_resolves_to_the_reviewed_questions()
+    {
+        // specs/072: no question its lesson works through or leaves to try.
+        Assert.Equal(["8/18 = ?", "12/30 = ?", "30/35 = ?", "8/24 = ?"], Instances(Catalog, Catalog.Checks["numbers.simplifying-fractions.check@1"]).Select(i => i.Prompt));
+    }
+
+    [Fact]
     public void The_fractions_as_mixed_numbers_check_resolves_to_the_reviewed_questions()
     {
         // specs/071: no question its lesson works through or leaves to try.

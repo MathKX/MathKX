@@ -1,0 +1,43 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.simplifying-fractions.simplify-small",
+  "version": 1,
+  "skill": "numbers.simplifying-fractions",
+  "source": "generated",
+  "validator": {
+    "name": "simplify-fraction-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "simplify-fraction",
+    "version": 1,
+    "parameters": {
+      "factor": {
+        "min": 2,
+        "max": 3
+      },
+      "bottom": {
+        "min": 4,
+        "max": 20
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "joined-bar"
+    ],
+    "explanation": [
+      "joined-bar"
+    ]
+  },
+  "misconceptionCodes": [
+    "simp.partly",
+    "simp.kept",
+    "simp.factor",
+    "simp.oneSide",
+    "simp.flipped",
+    "simp.subtracted",
+    "simp.generic"
+  ]
+}
