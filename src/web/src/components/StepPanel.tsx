@@ -38,6 +38,7 @@ import { MedianStep, type MedianState } from "./math/MedianLine";
 import { FindPercentStep, type FindPercentState } from "./math/FindPercentBar";
 import { ProbabilityStep, type ProbabilityState } from "./math/ProbabilityBalls";
 import { ProductGridStep, type ProductGridState } from "./math/ProductGrid";
+import { SharedGridStep, type SharedGridState } from "./math/SharedGrid";
 import { QuotientBarsStep, type QuotientBarsState } from "./math/QuotientBars";
 import { DecimalAreaStep, type DecimalAreaState } from "./math/DecimalArea";
 import { PlaceShiftStep, type PlaceShiftState } from "./math/PlaceShift";
@@ -170,6 +171,8 @@ export function StepPanel({ kind, instance, steps, currentIndex, lang, onNext }:
         <JoinedBarStep a={instance.a} b={instance.b} state={visual as JoinedBarState} lang={lang} />
       ) : representation === "repeated-bars" ? (
         <RepeatedBarsStep a={instance.a} b={instance.b} c={instance.c ?? 2} state={visual as RepeatedBarsState} lang={lang} />
+      ) : representation === "shared-grid" ? (
+        <SharedGridStep a={instance.a} b={instance.b} c={instance.c ?? 2} state={visual as SharedGridState} lang={lang} />
       ) : representation === "whole-bars" ? (
         <WholeBarsStep a={instance.a} b={instance.b} state={visual as WholeBarsState} lang={lang} />
       ) : representation === "quotient-bars" ? (

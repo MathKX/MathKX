@@ -30,11 +30,14 @@ interface GridProps {
   shaded: number;
   rows?: number | undefined;
   chosen?: number | undefined;
+  /** specs/074: the shaded columns in groups of this many, and whether the first group is the answer. */
+  group?: number | undefined;
+  first?: boolean;
   label?: string | undefined;
 }
 
 /** The rectangle; with `label` an image with that description, without it hidden. */
-export function ProductGrid({ columns, shaded, rows = 1, chosen, label }: GridProps) {
+export function ProductGrid({ columns, shaded, rows = 1, chosen, group, first = false, label }: GridProps) {
   const [wide, high] = [WIDE / columns, HIGH / rows];
   const cells = Array.from({ length: rows * columns }, (_, i) => ({ column: i % columns, row: Math.floor(i / columns) }));
   const role = label === undefined ? { "aria-hidden": true as const } : { role: "img", "aria-label": label };
@@ -45,7 +48,7 @@ export function ProductGrid({ columns, shaded, rows = 1, chosen, label }: GridPr
       </text>
       <path className="mkx-product__span" d={`M ${LEFT + 2} ${TOP - 4} V ${TOP - 10} H ${LEFT + shaded * wide - 2} V ${TOP - 4}`} />
       {cells.map(({ column, row }) => {
-        const taken = column < shaded && chosen !== undefined && row < chosen;
+        const taken = column < shaded && (group === undefined ? chosen !== undefined && row < chosen : first && column < group);
         const kind = taken ? "taken" : column < shaded ? "shaded" : "plain";
         const [x, y] = [LEFT + column * wide, TOP + row * high];
         return (
@@ -55,6 +58,9 @@ export function ProductGrid({ columns, shaded, rows = 1, chosen, label }: GridPr
           </g>
         );
       })}
+      {group === undefined ? null : (
+        <path className="mkx-joined__group" data-testid="product-groups" d={Array.from({ length: shaded / group }, (_, i) => `M ${LEFT + (i + 1) * group * wide} ${TOP} v ${HIGH}`).join(" ")} />
+      )}
       {chosen === undefined ? null : (
         <g data-testid="product-second">
           <path className="mkx-product__span" d={`M ${LEFT - 4} ${TOP + 2} H ${LEFT - 10} V ${TOP + chosen * high - 2} H ${LEFT - 4}`} />
@@ -68,7 +74,7 @@ export function ProductGrid({ columns, shaded, rows = 1, chosen, label }: GridPr
 }
 
 /** A fraction the service wrote, "8/15", in words. */
-const words = (lang: Lang, x: string) => {
+export const writtenWords = (lang: Lang, x: string) => {
   const [top = "", bottom = ""] = x.split("/");
   return fractionWords(lang, top, bottom);
 };
@@ -77,7 +83,7 @@ export function describeProductGrid(lang: Lang, columns: number, shaded: number,
   return [
     translate(lang, "a11y.productColumns", { b: columns, a: shaded }),
     ...(rows === undefined || all === undefined ? [] : [translate(lang, "a11y.productRows", { d: rows, n: all })]),
-    ...(taken === undefined || x === undefined ? [] : [translate(lang, "a11y.productTaken", { e: taken, x: words(lang, x) })]),
+    ...(taken === undefined || x === undefined ? [] : [translate(lang, "a11y.productTaken", { e: taken, x: writtenWords(lang, x) })]),
   ].join(" ");
 }
 

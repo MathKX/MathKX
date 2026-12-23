@@ -1,0 +1,51 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.dividing-fractions-by-whole-numbers.fraction-share-large",
+  "version": 1,
+  "skill": "numbers.dividing-fractions-by-whole-numbers",
+  "source": "generated",
+  "validator": {
+    "name": "fraction-share-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "fraction-share",
+    "version": 1,
+    "parameters": {
+      "top": {
+        "min": 2,
+        "max": 9
+      },
+      "bottom": {
+        "min": 3,
+        "max": 10
+      },
+      "shares": {
+        "min": 2,
+        "max": 5
+      },
+      "cut": {
+        "min": 1,
+        "max": 1
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "shared-grid"
+    ],
+    "explanation": [
+      "shared-grid"
+    ]
+  },
+  "misconceptionCodes": [
+    "fshare.count",
+    "fshare.multiplied",
+    "fshare.same",
+    "fshare.subtracted",
+    "fshare.added",
+    "fshare.flipped",
+    "fshare.generic"
+  ]
+}

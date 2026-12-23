@@ -792,6 +792,11 @@ public static partial class LessonDisclosure
             return ForMixedFraction(facts, instance.A, instance.B, mixedParts);
         }
 
+        if (instance.Form == QuestionForms.FractionShare && instance.C is int among && FractionShare.Supports(instance.A, instance.B, among))
+        {
+            return ForFractionShare(facts, instance.A, instance.B, among);
+        }
+
         if (instance.Form == QuestionForms.FractionTimes && instance.C is int timesParts && FractionTimes.Supports(instance.A, instance.B, timesParts))
         {
             return ForFractionTimes(facts, instance.A, instance.B, timesParts);
@@ -994,6 +999,7 @@ public static partial class LessonDisclosure
         {
             "groups-of" or "times" => Same(v),
             QuestionForms.FractionTimes => CountsParts(v) && Same(v),
+            QuestionForms.FractionShare => ShareFact(v) is var (all, one, other) && all == x && ((one, other) == (a, b) || (one, other) == (b, a)),
             "quotient" => Attribute(v, "a") == x && (Attribute(v, "b") == a || Attribute(v, "b") == b),
             "times-explorer" => Multiplication.TimesSupports(a, b),
             _ => false,
@@ -1023,6 +1029,7 @@ public static partial class LessonDisclosure
         {
             "quotient" => Attribute(v, "a") == a && Attribute(v, "b") == b,
             "groups-of" or "times" => (Attribute(v, "a"), Attribute(v, "b")) is var (va, vb) && ((va, vb) == (x, b) || (va, vb) == (b, x)),
+            QuestionForms.FractionShare => ShareFact(v) is var (all, one, other) && all == a && (one == b || other == b),
             QuestionForms.FractionTimes => CountsParts(v) && (Attribute(v, "a"), Attribute(v, "b")) is var (va, vb) && ((va, vb) == (x, b) || (va, vb) == (b, x)),
             "times-explorer" => Multiplication.TimesSupports(x, b),
             _ => false,
@@ -1429,6 +1436,7 @@ public static partial class LessonDisclosure
         {
             "equal-fraction" => v.Attributes.TryGetValue("c", out var vc) && Both([Written(va, vb), Written((long)va * vc / vb, vc)]),
             QuestionForms.SimplifyFraction => SimplifyFraction.Supports(va, vb) && Both([Written(va, vb), Written(SimplifyFraction.Answer(va, vb).Numerator, SimplifyFraction.Answer(va, vb).Denominator)]), // specs/072
+            QuestionForms.FractionShare => v.Attributes.TryGetValue("c", out var vc) && FractionShare.Supports(va, vb, vc) && Both([Written(FractionShare.Answer(va, vb, vc).Numerator, FractionShare.Answer(va, vb, vc).Denominator), Written(FractionShare.Lowest(va, vb, vc).Numerator, FractionShare.Lowest(va, vb, vc).Denominator)]), // specs/074
             QuestionForms.FractionTimes => v.Attributes.TryGetValue("c", out var vc) && FractionTimes.Supports(va, vb, vc) && Both([Written(va * vb, vc), Written(FractionTimes.Lowest(va, vb, vc).Numerator, FractionTimes.Lowest(va, vb, vc).Denominator)]), // specs/073
             "equal-fractions-explorer" => EqualFractionsExplorer.Supports(va, vb) && Both(EqualFractionsExplorer.States(va, vb).Select(s => Written(s.Numerator, s.Denominator)).ToList()),
             _ => false,
@@ -1494,7 +1502,8 @@ public static partial class LessonDisclosure
         var shown = facts.Visuals.Any(v => v.Type == QuestionForms.FractionProduct
             && v.Attributes.TryGetValue("a", out var va) && v.Attributes.TryGetValue("b", out var vb)
             && v.Attributes.TryGetValue("c", out var vc) && v.Attributes.TryGetValue("d", out var vd)
-            && ((va, vb, vc, vd) == (a, b, c, d) || (va, vb, vc, vd) == (c, d, a, b)));
+            && ((va, vb, vc, vd) == (a, b, c, d) || (va, vb, vc, vd) == (c, d, a, b))
+            || ShowsShare(v, (va, vb, vc) => (c == 1 && (va, vb, vc) == (a, b, d)) || (a == 1 && (va, vb, vc) == (c, d, b)))); // half of 3/4 is 3/4 : 2 (specs/074)
         return shown ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No;
     }
 
@@ -2305,12 +2314,14 @@ public static partial class LessonDisclosure
             .. tops.SelectMany(over => new[] { $"\\frac{{{over}}}{{{c}}}", Text($"({over})/{c}"), Text($"({over})÷{c}") }),
         ];
         var asked = calculations.Concat(calculations.Select(calculation => $"({calculation})")).ToHashSet(StringComparer.Ordinal);
-        if (facts.Expressions.Select(e => PlainFractions(LessonFacts.Normalize(Improper(e.Source))).Split('=')).Any(parts => parts.Any(asked.Contains) && parts.Any(part => IsNumber(part, top, c))))
+        if (facts.Expressions.Select(e => PlainFractions(LessonFacts.Normalize(Improper(e.Source))).Split('=')).Any(parts => parts.Any(asked.Contains) && parts.Any(part => IsNumber(part, top, c)))
+            || facts.Expressions.Select(BareParts).Any(parts => Shares(parts, top, c, a) && parts.Any(part => IsNumber(part, b, c)))) // 6/7 : 3 = 2/7 (specs/074)
         {
             return new DisclosureDecision(true, DisclosureSource.Expression);
         }
 
         var shown = facts.Visuals.Any(v => ShowsTimes(v, a, b, c)
+            || ShowsShare(v, (va, vb, vc) => vc == a && va * c == top * vb)
             || (a == 2 && v.Type == QuestionForms.FractionSum && v.Attributes.TryGetValue("a", out var va) && v.Attributes.TryGetValue("b", out var vb) && v.Attributes.TryGetValue("c", out var vc) && (va, vb, vc) == (b, b, c)));
         return shown ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No;
     }
@@ -2325,6 +2336,70 @@ public static partial class LessonDisclosure
     /// <summary>Whether a visual steps through <c>a · b/c</c> (specs/073).</summary>
     private static bool ShowsTimes(LessonVisual v, int a, int b, int c) =>
         v.Type == QuestionForms.FractionTimes && v.Attributes.TryGetValue("a", out var va) && v.Attributes.TryGetValue("b", out var vb) && v.Attributes.TryGetValue("c", out var vc) && (va, vb, vc) == (a, b, c);
+
+    /// <summary>
+    /// A fraction divided by a whole number (specs/074 FR-004): the lesson writes the division, the fraction times one of the
+    /// shares, or the numbers brought together, equal to the answer, or the shares put together again equal to the fraction; or
+    /// has a visual of the same division, or of a multiplication that gives it. Brackets are left out before comparing.
+    /// </summary>
+    private static DisclosureDecision ForFractionShare(LessonFacts facts, int a, int b, int c)
+    {
+        static string Text(FormattableString text) => text.ToString(CultureInfo.InvariantCulture);
+
+        var (top, bottom) = FractionShare.Answer(a, b, c);
+        string[] bottoms = [Text($"{b}·{c}"), Text($"{c}·{b}")];
+        HashSet<string> asked =
+        [
+            Text($"{a}/{b}÷{c}/1"), Text($"\\frac{{{a}/{b}}}{{{c}}}"), Text($"{a}/{b}·1/{c}"), Text($"1/{c}·{a}/{b}"),
+            .. bottoms.SelectMany(under => new[] { Text($"\\frac{{{a}}}{{{under}}}"), Text($"{a}/{under}"), Text($"{a}÷{under}") }),
+            Text($"\\frac{{{a}÷{c}}}{{{b}}}"), Text($"\\frac{{{a}/{c}}}{{{b}}}"), Text($"{a}÷{c}/{b}"), Text($"{a}/{c}/{b}"),
+        ];
+        bool Result(string part) => IsNumber(part, top, bottom);
+        bool Again(string part) => part.Split('·') is [var one, var other]
+            ? (one == Text($"{c}") && Result(other)) || (other == Text($"{c}") && Result(one))
+            : part.Split('+') is var terms && terms.Length == c && terms.All(Result);
+        if (facts.Expressions.Select(BareParts).Any(parts =>
+            ((parts.Any(asked.Contains) || Shares(parts, a, b, c)) && parts.Any(Result)) || (parts.Any(Again) && parts.Any(part => IsNumber(part, a, b)))))
+        {
+            return new DisclosureDecision(true, DisclosureSource.Expression);
+        }
+
+        var shown = facts.Visuals.Any(v => ShowsShare(v, (va, vb, vc) => (va, vb, vc) == (a, b, c)) || (v.Attributes.TryGetValue("a", out var one) && v.Attributes.TryGetValue("b", out var two) && v.Attributes.TryGetValue("c", out var three) && v.Type switch
+        {
+            QuestionForms.FractionTimes => FractionTimes.Supports(one, two, three) && one == c && two * bottom == top * three,
+            QuestionForms.FractionProduct => v.Attributes.TryGetValue("d", out var four) && ((one, two, three, four) == (a, b, 1, c) || (one, two, three, four) == (1, c, a, b)),
+            _ => false,
+        }));
+        return shown ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No;
+    }
+
+    /// <summary>The parts of an equation, with every mixed number as one fraction and without brackets.</summary>
+    private static string[] BareParts(LessonExpression e) =>
+        PlainFractions(LessonFacts.Normalize(Improper(e.Source))).Replace("(", string.Empty, StringComparison.Ordinal).Replace(")", string.Empty, StringComparison.Ordinal).Split('=');
+
+    /// <summary>Whether a part of an equation divides a fraction worth <c>a/b</c> by <c>c</c>, whichever sign or line it uses (specs/074).</summary>
+    private static bool Shares(string[] parts, int a, int b, int c) =>
+        parts.Any(part => DividedByWhole().Match(part) is { Success: true } match && Number(match.Groups["shares"].Value) == c && IsNumber(match.Groups["whole"].Value, a, b));
+
+    /// <summary>
+    /// A number or a fraction divided by a whole number, as in <c>3/4÷2</c>; a fraction may also be divided with a slash, as in
+    /// <c>(3/4)/2</c> without its brackets, or stand over the whole number (PR 157 review).
+    /// </summary>
+    [GeneratedRegex(@"^(?:(?<whole>[^÷]+)÷(?<shares>[0-9]+)|(?<whole>[0-9]+/[0-9]+)/(?<shares>[0-9]+)|\\frac\{(?<whole>[0-9]+/[0-9]+)\}\{(?<shares>[0-9]+)\})$", RegexOptions.CultureInvariant)]
+    private static partial Regex DividedByWhole();
+
+    /// <summary>Whether a visual steps through a division <c>a/b : c</c> that fits (specs/074).</summary>
+    private static bool ShowsShare(LessonVisual v, Func<int, int, int, bool> fits) =>
+        v.Type == QuestionForms.FractionShare && v.Attributes.TryGetValue("a", out var a) && v.Attributes.TryGetValue("b", out var b) && v.Attributes.TryGetValue("c", out var c) && FractionShare.Supports(a, b, c) && fits(a, b, c);
+
+    /// <summary>
+    /// The multiplication of whole numbers a visual of a fraction divided by a whole number writes on its way (specs/074): the
+    /// shaded parts shared, 6 : 3 = 2, or all the parts counted, 4 · 2 = 8.
+    /// </summary>
+    private static (int Product, int One, int Other)? ShareFact(LessonVisual v) =>
+        v.Attributes.TryGetValue("a", out var a) && v.Attributes.TryGetValue("b", out var b) && v.Attributes.TryGetValue("c", out var c) && FractionShare.Supports(a, b, c)
+            ? FractionShare.Cuts(a, c) ? (b * c, b, c) : (a, a / c, c)
+            : null;
 
     /// <summary>
     /// A fraction in lowest terms (specs/072 FR-004): the lesson writes the fraction, or both its numbers divided by the same
@@ -2372,6 +2447,7 @@ public static partial class LessonDisclosure
             QuestionForms.CutPercent => [(a - b, a)],
             QuestionForms.RisePercent => [(b - a, a)],
             QuestionForms.UnlikeFractionSum or QuestionForms.UnlikeFractionDifference when second is var (over, under) => OverCommon(over, under),
+            QuestionForms.FractionShare when v.Attributes.TryGetValue("c", out var shares) && FractionShare.Supports(a, b, shares) => [FractionShare.Answer(a, b, shares)],
             QuestionForms.FractionTimes when v.Attributes.TryGetValue("c", out var parts) && FractionTimes.Supports(a, b, parts) => [FractionTimes.Answer(a, b, parts)],
             QuestionForms.FractionProduct when second is var (over, under) => [FractionProduct.Answer(a, b, over, under)],
             QuestionForms.FractionQuotient when second is var (over, under) => [FractionQuotient.Answer(a, b, over, under), .. OverCommon(over, under)],

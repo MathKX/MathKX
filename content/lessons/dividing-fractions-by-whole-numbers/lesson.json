@@ -1,0 +1,40 @@
+{
+  "$schema": "../../../schemas/lesson.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "dividing-fractions-by-whole-numbers",
+  "version": 1,
+  "status": "draft",
+  "skills": [
+    "numbers.dividing-fractions-by-whole-numbers"
+  ],
+  "prerequisites": [
+    "numbers.division",
+    "numbers.fractions-times-whole-numbers"
+  ],
+  "relatedLessons": [
+    "fractions-times-whole-numbers",
+    "simplifying-fractions",
+    "dividing-fractions"
+  ],
+  "practice": [
+    {
+      "definition": "numbers.dividing-fractions-by-whole-numbers.fraction-share-small",
+      "version": 1
+    },
+    {
+      "definition": "numbers.dividing-fractions-by-whole-numbers.fraction-share-medium",
+      "version": 1
+    },
+    {
+      "definition": "numbers.dividing-fractions-by-whole-numbers.fraction-share-large",
+      "version": 1
+    }
+  ],
+  "visuals": [
+    "fraction-share"
+  ],
+  "translations": {
+    "nb": "nb.md",
+    "en": "en.md"
+  }
+}

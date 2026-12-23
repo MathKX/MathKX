@@ -1350,6 +1350,23 @@
       ]
     },
     {
+      "name": "fraction-share-answer",
+      "version": 1,
+      "form": "fraction-share",
+      "artifact": {
+        "type": "fraction"
+      },
+      "emits": [
+        "fshare.count",
+        "fshare.multiplied",
+        "fshare.same",
+        "fshare.subtracted",
+        "fshare.added",
+        "fshare.flipped",
+        "fshare.generic"
+      ]
+    },
+    {
       "name": "percent-whole-answer",
       "version": 1,
       "form": "percent-whole",

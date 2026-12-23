@@ -1,0 +1,39 @@
+{
+  "$schema": "../../schemas/skill.schema.json",
+  "schemaVersion": "0.1",
+  "id": "numbers.dividing-fractions-by-whole-numbers",
+  "name": {
+    "nb": "Dele en brøk på et helt tall",
+    "en": "Dividing a fraction by a whole number"
+  },
+  "prerequisites": [
+    "numbers.division",
+    "numbers.fractions-times-whole-numbers"
+  ],
+  "ladder": [
+    {
+      "definition": "numbers.dividing-fractions-by-whole-numbers.fraction-share-small",
+      "version": 1,
+      "description": {
+        "nb": "Del en brøk på et helt tall som går opp i telleren.",
+        "en": "Divide a fraction by a whole number that goes into the numerator."
+      }
+    },
+    {
+      "definition": "numbers.dividing-fractions-by-whole-numbers.fraction-share-medium",
+      "version": 1,
+      "description": {
+        "nb": "Del en brøk med 1 over brøkstreken på et helt tall.",
+        "en": "Divide a fraction with 1 above the line by a whole number."
+      }
+    },
+    {
+      "definition": "numbers.dividing-fractions-by-whole-numbers.fraction-share-large",
+      "version": 1,
+      "description": {
+        "nb": "Del en brøk på et helt tall som ikke går opp i telleren.",
+        "en": "Divide a fraction by a whole number that does not go into the numerator."
+      }
+    }
+  ]
+}
