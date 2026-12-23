@@ -367,6 +367,11 @@ public static partial class LessonDisclosure
                 : DisclosureDecision.No;
         }
 
+        if (instance.Form == QuestionForms.LikeTerms && instance.C is int last && LikeTerms.Supports(instance.A, instance.B, last))
+        {
+            return ForLikeTerms(facts, instance.A, last);
+        }
+
         if (instance.Form == QuestionForms.StandardForm && instance.C is int sought && StandardForm.Supports(instance.A, instance.B, sought))
         {
             return ForStandardForm(facts, instance.A, instance.B);
@@ -1534,6 +1539,130 @@ public static partial class LessonDisclosure
         ScaleOf(v) is var (paper, scale) && MapScale.PerCentimetre(scale) % DecimalSum.One == 0 && MapScale.PerCentimetre(scale) / DecimalSum.One is var each ? [(paper * each, paper, each)] : [];
 
     /// <summary>
+    /// Like terms (specs/087 FR-004): the lesson writes the same two terms, in either order, of any letter, and with any numbers
+    /// without one, and what they come to in the same equality; or the same calculation with the numbers before the letter alone; or
+    /// has a visual of the same two terms. The number without a letter does not change the answer.
+    /// </summary>
+    private static DisclosureDecision ForLikeTerms(LessonFacts facts, int a, int c)
+    {
+        var x = LikeTerms.Answer(a, c);
+        if (facts.Expressions.Any(e => e.Normalized.Split('=').Select(LetterTerms).ToArray() is var sides
+            && sides.Any(terms => terms is [var one, var other] && one.Letter == other.Letter && ((one.Number, other.Number) == (a, c) || (one.Number, other.Number) == (c, a))
+                && sides.Any(collected => collected is [var all] && all == (one.Letter, x)))))
+        {
+            return new DisclosureDecision(true, DisclosureSource.Expression);
+        }
+
+        string[] numbers = c < 0 ? [Text($"{a}-{-c}"), Text($"{c}+{a}"), Text($"{a}+({c})")] : [Text($"{a}+{c}"), Text($"{c}+{a}")];
+        if (Written(facts, numbers, x))
+        {
+            return new DisclosureDecision(true, DisclosureSource.Expression);
+        }
+
+        return facts.Visuals.Any(v => LikeTermsOf(v) is var (first, last) && ((first, last) == (a, c) || (first, last) == (c, a)))
+            ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No;
+    }
+
+    /// <summary>The numbers before x that a like-terms visual collects, the last negative when it is subtracted; null for any other visual.</summary>
+    private static (int First, int Last)? LikeTermsOf(LessonVisual visual) =>
+        visual.Type == QuestionForms.LikeTerms && visual.Attributes.TryGetValue("a", out var a) && visual.Attributes.TryGetValue("b", out var b) && visual.Attributes.TryGetValue("c", out var c)
+        && LikeTerms.Supports(a, b, c) ? (a, c) : null;
+
+    /// <summary>Whether a like-terms visual works out <c>a + b</c>, as 3 + 5 = 8 for 3x + 4 + 5x, on its last step (PR 170 review).</summary>
+    private static bool AddsLikeTerms(LessonVisual visual, int a, int b) =>
+        LikeTermsOf(visual) is var (first, last) && last > 0 && ((first, last) == (a, b) || (first, last) == (b, a));
+
+    /// <summary>Whether a like-terms visual works out <c>a − b</c>, as 2 − 6 = −4 for 2x + 3 − 6x, on its last step.</summary>
+    private static bool SubtractsLikeTerms(LessonVisual visual, int a, int b) => LikeTermsOf(visual) is var (first, last) && last < 0 && (first, -last) == (a, b);
+
+    /// <summary>
+    /// The terms with a letter in an expression, with the number before each, as 3x and −5x in 3x + 4 − 5x, also written with
+    /// brackets, (3 − 5)x + 4 or (3x − 5x) + 4; x alone is 1x. Null for anything else, as a power or two letters multiplied (PR 170 review).
+    /// </summary>
+    private static List<(char Letter, long Number)>? LetterTerms(string side)
+    {
+        var text = side.Replace("\\Delta", "Δ", StringComparison.Ordinal).Replace("\\pi", "π", StringComparison.Ordinal);
+        var at = 0;
+        return Terms(text, ref at, 0) is { } terms && at == text.Length ? terms.FindAll(term => term.Letter != NoLetter) : null;
+    }
+
+    private const char NoLetter = '1';
+
+    /// <summary>Terms with a plus or a minus between, up to the end of the text or of the bracket. A minus before a bracket turns every sign in it.</summary>
+    private static List<(char Letter, long Number)>? Terms(string text, ref int at, int depth)
+    {
+        List<(char Letter, long Number)> all = [];
+        while (true)
+        {
+            var sign = 1;
+            var signs = 0;
+            for (; at < text.Length && text[at] is '+' or '-'; at++, signs++)
+            {
+                sign = text[at] == '-' ? -sign : sign;
+            }
+
+            if (Product(text, ref at, depth) is not { } product || (all.Count > 0 && signs == 0))
+            {
+                return null;
+            }
+
+            all.AddRange(product.Select(term => (term.Letter, sign * term.Number)));
+            if (at == text.Length || text[at] == ')')
+            {
+                return all.Count > MostTerms ? null : all;
+            }
+        }
+    }
+
+    /// <summary>The most terms, and the most brackets inside each other, that are read. No lesson comes near them.</summary>
+    private const int MostTerms = 40;
+
+    /// <summary>Numbers, letters, and brackets multiplied, with or without a sign between, multiplied out.</summary>
+    private static List<(char Letter, long Number)>? Product(string text, ref int at, int depth)
+    {
+        List<(char Letter, long Number)>? product = null;
+        for (var times = true; at < text.Length && text[at] is not ('+' or '-' or ')'); times = false)
+        {
+            if (product is not null && text[at] == '·')
+            {
+                times = true;
+                at++;
+            }
+
+            List<(char Letter, long Number)>? factor = null;
+            var digits = text.AsSpan(at).IndexOfAnyExceptInRange('0', '9') is var end && end < 0 ? text.Length - at : end;
+            if (digits is > 0 and <= 4 && times)
+            {
+                factor = [(NoLetter, int.Parse(text.AsSpan(at, digits), CultureInfo.InvariantCulture))];
+                at += digits;
+            }
+            else if (at < text.Length && (char.IsAsciiLetter(text[at]) || text[at] is 'Δ' or 'π'))
+            {
+                factor = [(text[at++], 1)];
+            }
+            else if (at < text.Length && text[at] == '(' && depth < MostTerms)
+            {
+                at++;
+                factor = Terms(text, ref at, depth + 1);
+                at++; // the closing bracket, or past the end when it is missing
+            }
+
+            if (factor is null || at > text.Length || (product is not null && product.Exists(one => one.Letter != NoLetter) && factor.Exists(one => one.Letter != NoLetter)))
+            {
+                return null;
+            }
+
+            product = product is null ? factor : [.. from one in product from other in factor select (one.Letter == NoLetter ? other.Letter : one.Letter, one.Number * other.Number)];
+            if (product.Count > MostTerms)
+            {
+                return null;
+            }
+        }
+
+        return product;
+    }
+
+    /// <summary>
     /// A number in standard form (specs/086 FR-004): the lesson writes the number in front times the power of 10, or times or over
     /// 10 as many times, and the number written out in the same equality; or has a visual whose ladder passes the number. That
     /// answers both the number and its exponent.
@@ -2142,7 +2271,7 @@ public static partial class LessonDisclosure
     /// <summary>
     /// <c>a + b</c> or <c>a − b</c> with numbers that may be negative (specs/015 FR-004): the calculation as written and
     /// then its result, perhaps with steps between, as in <c>5 + (−3) = 5 − 3 = 2</c>, which shows the answer to both
-    /// calculations; a number-line visual for the same numbers; or an explorer that starts at <c>a</c>, which writes every
+    /// calculations; a number-line visual for the same numbers; like terms whose numbers are added or subtracted so (specs/087); or an explorer that starts at <c>a</c>, which writes every
     /// <c>a + n</c> and <c>a − n</c> with a positive n. A sum counts in either order, except on an explorer, which walks
     /// from its start only.
     /// </summary>
@@ -2168,6 +2297,8 @@ public static partial class LessonDisclosure
         {
             var shown = visual.Type == (difference ? "number-line-difference" : "number-line-sum")
                 ? visual.Attributes.TryGetValue("a", out var va) && visual.Attributes.TryGetValue("b", out var vb) && ((va, vb) == (a, b) || (!difference && (va, vb) == (b, a)))
+                : visual.Type == QuestionForms.LikeTerms // specs/087
+                ? difference ? SubtractsLikeTerms(visual, a, b) : AddsLikeTerms(visual, a, b)
                 : visual.Type == "number-line-explorer" && b > 0 && visual.Attributes.TryGetValue("start", out var from) && from == a && NumberLineExplorer.Supports(answer);
             if (shown)
             {
@@ -2196,7 +2327,7 @@ public static partial class LessonDisclosure
         return ForSum(facts, a, b - a);
     }
 
-    /// <summary>The sum <c>a + b</c>: an expression that starts with it in either order and ends with the sum, or a worked visual with both.</summary>
+    /// <summary>The sum <c>a + b</c>: an expression that starts with it in either order and ends with the sum, or a worked visual with both, like terms among them.</summary>
     private static DisclosureDecision ForSum(LessonFacts facts, int a, int b)
     {
         var sum = (a + b).ToString(CultureInfo.InvariantCulture);
@@ -2217,10 +2348,10 @@ public static partial class LessonDisclosure
 
         foreach (var visual in facts.Visuals)
         {
-            if (WorkedVisuals.Contains(visual.Type)
+            if (AddsLikeTerms(visual, a, b) || (WorkedVisuals.Contains(visual.Type)
                 && visual.Attributes.TryGetValue("a", out var va)
                 && visual.Attributes.TryGetValue("b", out var vb)
-                && ((va == a && vb == b) || (va == b && vb == a)))
+                && ((va == a && vb == b) || (va == b && vb == a))))
             {
                 return new DisclosureDecision(true, DisclosureSource.Visual);
             }

@@ -1032,6 +1032,30 @@
       "validator": "circle-circumference-answer"
     },
     {
+      "code": "liketerms.constant",
+      "validator": "like-terms-answer"
+    },
+    {
+      "code": "liketerms.added",
+      "validator": "like-terms-answer"
+    },
+    {
+      "code": "liketerms.sign",
+      "validator": "like-terms-answer"
+    },
+    {
+      "code": "liketerms.multiplied",
+      "validator": "like-terms-answer"
+    },
+    {
+      "code": "liketerms.one",
+      "validator": "like-terms-answer"
+    },
+    {
+      "code": "liketerms.generic",
+      "validator": "like-terms-answer"
+    },
+    {
       "code": "stdform.added",
       "validator": "standard-form-answer"
     },

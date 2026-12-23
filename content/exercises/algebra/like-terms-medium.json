@@ -1,0 +1,46 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "algebra.like-terms.like-terms-medium",
+  "version": 1,
+  "skill": "algebra.like-terms",
+  "source": "generated",
+  "validator": {
+    "name": "like-terms-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "like-terms",
+    "version": 1,
+    "parameters": {
+      "first": {
+        "min": 5,
+        "max": 10
+      },
+      "constant": {
+        "min": 1,
+        "max": 9
+      },
+      "last": {
+        "min": -5,
+        "max": -2
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "x-tiles"
+    ],
+    "explanation": [
+      "x-tiles"
+    ]
+  },
+  "misconceptionCodes": [
+    "liketerms.constant",
+    "liketerms.added",
+    "liketerms.sign",
+    "liketerms.multiplied",
+    "liketerms.one",
+    "liketerms.generic"
+  ]
+}

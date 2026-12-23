@@ -1,0 +1,39 @@
+{
+  "$schema": "../../../schemas/lesson.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "like-terms",
+  "version": 1,
+  "status": "draft",
+  "skills": [
+    "algebra.like-terms"
+  ],
+  "prerequisites": [
+    "algebra.substitution",
+    "numbers.adding-negative-numbers"
+  ],
+  "relatedLessons": [
+    "substitution",
+    "adding-negative-numbers"
+  ],
+  "practice": [
+    {
+      "definition": "algebra.like-terms.like-terms-small",
+      "version": 1
+    },
+    {
+      "definition": "algebra.like-terms.like-terms-medium",
+      "version": 1
+    },
+    {
+      "definition": "algebra.like-terms.like-terms-large",
+      "version": 1
+    }
+  ],
+  "visuals": [
+    "like-terms"
+  ],
+  "translations": {
+    "nb": "nb.md",
+    "en": "en.md"
+  }
+}

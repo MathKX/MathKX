@@ -1033,6 +1033,19 @@ const standardFormFits = (a, b, c) => [a, b, c].every(isInteger) && a >= 11 && a
 const STANDARD_FORM = { tenths: [11, 99], exponent: [-5, 8], find: [1, 2] };
 RELATIONS["standard-form"] = triedRelation({ limits: STANDARD_FORM, asks: "a question on a number in standard form", gives: "numbers in standard form", rule: "a number of tenths a from 11 to 99, an exponent b from 3 to 8 or from -5 to -3, and c, 1 to write the number out, with b from 3 to 6, or 2 to find the exponent, when it is not the number in front", supports: standardFormFits });
 
+/** specs/087: whether the slips of collecting ax + b + cx can be told from each other and from the answer; c is negative to subtract. */
+const likeTermsFit = (a, b, c) => {
+  if (![a, b, c].every(isInteger) || a < 2 || a > 10 || b < 1 || b > 9 || c < -10 || c > 9 || Math.abs(c) < 2) return false;
+  const x = a + c;
+  if (Math.abs(x) < 2 || x === b) return false;
+  const slips = [[a + b + c], c > 0 ? [a * c] : [a * c, -a * c], c > 0 ? [a, c] : [a, -a, c, -c], ...(c > 0 ? [] : [[a - c], [-x]]), [x]].flatMap((values) => [...new Set(values)]);
+  return new Set(slips).size === slips.length;
+};
+
+/** specs/087: the number before x when like terms are collected. */
+const LIKE_TERMS = { first: [2, 10], constant: [1, 9], last: [-10, 9] };
+RELATIONS["like-terms"] = triedRelation({ limits: LIKE_TERMS, asks: "a question on the number before x when like terms are collected", gives: "like terms to collect", rule: "numbers a from 2 to 10 and c from 2 to 9 or from -10 to -2 before x, and a number b from 1 to 9, with an answer that is not b, not from -1 to 1, and not given by a usual slip, and no two slips that give the same number", supports: likeTermsFit });
+
 /** specs/076: the circumference of a circle; `length` is its diameter when `given` is 1, and its radius when it is 2. */
 const CIRCLE = { length: [3, 30], given: [1, 2] };
 const CIRCLE_RULE = "a diameter a, with b 1, from 3 to 30 cm and not 4 or 8, or a radius a, with b 2, from 3 to 15 cm";
@@ -2547,6 +2560,7 @@ export const FORM_LIMITS = {
   "combinations": COMBINATIONS,
   "power-rule": POWER_RULE,
   "standard-form": STANDARD_FORM,
+  "like-terms": LIKE_TERMS,
   "circle-circumference": CIRCLE,
   "mixed-fraction": MIXED,
   "fraction-mixed": MIXED,
@@ -2657,6 +2671,7 @@ export const FORM_RELATIONS = {
   "combinations": "combinations",
   "power-rule": "power-rule",
   "standard-form": "standard-form",
+  "like-terms": "like-terms",
   "circle-circumference": "circle-circumference",
   "mixed-fraction": "mixed-fraction",
   "fraction-mixed": "fraction-mixed",

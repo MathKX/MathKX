@@ -3318,6 +3318,20 @@ test("accepts each family of numbers in standard form, and no others", (t) =>
     ["standard-form-medium", onlyParameters({ tenths: { min: 30, max: 30 }, exponent: { min: 3, max: 3 }, find: { min: 2, max: 2 } }), /no .*exponent within 3–3.* give numbers in standard form/],
   ]));
 
+test("accepts each family of like terms, and no terms whose slips cannot be told apart", (t) =>
+  checkTopic(t, "algebra.like-terms", [
+    ["like-terms-small", (d) => d],
+    ["like-terms-medium", (d) => d],
+    ["like-terms-large", (d) => d],
+    ["like-terms-small", fixedAs({ a: 3, b: 4, c: 5 }, 8)],
+    ["like-terms-large", fixedAs({ a: 2, b: 3, c: -6 }, -4)],
+    ["like-terms-small", fixedAs({ a: 2, b: 3, c: 2 }, 4), /a question on the number before x when like terms are collected needs .*; here a is 2 and b is 3 and c is 2/],
+    ["like-terms-small", fixedAs({ a: 3, b: 8, c: 5 }, 8), /here a is 3 and b is 8 and c is 5/],
+    ["like-terms-medium", fixedAs({ a: 5, b: 3, c: -4 }, 1), /here a is 5 and b is 3 and c is -4/],
+    ["like-terms-small", fixedAs({ a: 3, b: 4 }, 8), /the number before x when like terms are collected needs c/],
+    ["like-terms-small", onlyParameters({ first: { min: 2, max: 2 }, constant: { min: 3, max: 3 }, last: { min: 2, max: 2 } }), /no .*last within 2–2.* give like terms to collect/],
+  ]));
+
 async function addCircle(f, file, mutate = (d) => d) {
   const skill = "geometry.circle-circumference";
   await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Omkrets.", en: "Circumference." } }] });

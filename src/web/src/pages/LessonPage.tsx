@@ -311,6 +311,8 @@ export function LessonPage({ id, api = practiceApi }: { id: string; api?: Practi
           // specs/042: a box with volume a and a bottom b by c.
         case "combinations":
           // specs/084: a things of one kind, b of another, and c of a third, or 1 when there are two kinds.
+        case "like-terms":
+          // specs/087: the numbers before x in the first and the last term, which is negative when subtracted, with the number without x between.
         case "standard-form":
           // specs/086: the tenths in front, the exponent, and 1 to write the number out or 2 to find the exponent.
         case "power-rule":

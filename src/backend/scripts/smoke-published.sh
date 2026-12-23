@@ -413,3 +413,8 @@ curl -fsS "http://127.0.0.1:$port/api/visuals/power-rule?a=2&b=3&c=4" | grep -q 
 curl -fsS "http://127.0.0.1:$port/api/lessons/standard-form" | grep -q '"id":"standard-form"' || { echo "the standard-form lesson did not resolve"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/instances/numbers.standard-form.standard-form-small/1/1/answer" | grep -q '"kind":"integer"' || { echo "the standard-form practice did not answer"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/visuals/standard-form?a=45&b=3&c=1" | grep -q '"x":4500' || { echo "the standard-form working did not resolve"; exit 1; }
+
+# specs/087: and the lesson on the number before x when like terms are collected.
+curl -fsS "http://127.0.0.1:$port/api/lessons/like-terms" | grep -q '"id":"like-terms"' || { echo "the like-terms lesson did not resolve"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/instances/algebra.like-terms.like-terms-small/1/1/answer" | grep -q '"kind":"integer"' || { echo "the like-terms practice did not answer"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/visuals/like-terms?a=3&b=4&c=5" | grep -q '"x":8' || { echo "the like-terms working did not resolve"; exit 1; }
