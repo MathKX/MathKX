@@ -721,6 +721,18 @@ public sealed class SignedGenerator : IGenerator
         select new Operands(a, b));
 
     /// <summary>
+    /// The volume of a cylinder (specs/079): <c>cylinder-volume@1</c>, with the parameters <c>length</c> (<c>a</c>), <c>height</c>
+    /// (<c>b</c>), and <c>given</c> (<c>c</c>), 1 when <c>length</c> is the diameter and 2 when it is the radius, enumerated by
+    /// <c>given</c>, <c>length</c>, and then <c>height</c>.
+    /// </summary>
+    public static SignedGenerator CylinderVolume() => new(QuestionForms.CylinderVolume, [("length", 2 * Explanations.Cylinder.MaxRadius), ("height", Explanations.Cylinder.MaxHeight), ("given", Explanations.CircleCircumference.Radius)], given =>
+        from c in Range(given.Parameters["given"])
+        from a in Range(given.Parameters["length"])
+        from b in Range(given.Parameters["height"])
+        where Explanations.Cylinder.Supports(a, b, c)
+        select new Operands(a, b, c));
+
+    /// <summary>
     /// The circumference of a circle (specs/076): <c>circle-circumference@1</c>, with the parameters <c>length</c> (<c>a</c>) and
     /// <c>given</c> (<c>b</c>), 1 for the diameter and 2 for the radius, enumerated by <c>given</c> and then <c>length</c>.
     /// </summary>

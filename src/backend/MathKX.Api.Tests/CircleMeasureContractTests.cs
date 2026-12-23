@@ -42,6 +42,10 @@ public sealed class CircleMeasureContractTests(GuestApiFactory factory) : IClass
         using var result = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
         Assert.Equal((status, code), (result.RootElement.GetProperty("status").GetString(), result.RootElement.GetProperty("code").GetString()));
         Assert.Equal(status == "correct", result.RootElement.GetProperty("values").TryGetProperty("x", out _));
+        if (status != "invalid-response")
+        {
+            Assert.Equal((6908, 2), (result.RootElement.GetProperty("values").GetProperty("a").GetInt32(), result.RootElement.GetProperty("values").GetProperty("b").GetInt32()));
+        }
     }
 
     [Fact]

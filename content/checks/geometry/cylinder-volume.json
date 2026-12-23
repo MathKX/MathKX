@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../schemas/self-check.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "geometry.cylinder-volume.check",
+  "version": 1,
+  "skill": "geometry.cylinder-volume",
+  "title": {
+    "nb": "Volumet av en sylinder",
+    "en": "The volume of a cylinder"
+  },
+  "scope": {
+    "nb": "Finn volumet av en sylinder når du vet radien eller diameteren, og høyden. Bruk 3,14 for π. Svaret er i cm³.",
+    "en": "Find the volume of a cylinder when you know its radius or diameter, and its height. Use 3.14 for π. The answer is in cm³."
+  },
+  "questions": [
+    {
+      "definition": "geometry.cylinder-volume.cylinder-volume-small",
+      "version": 1,
+      "seed": "2"
+    },
+    {
+      "definition": "geometry.cylinder-volume.cylinder-volume-medium",
+      "version": 1,
+      "seed": "1"
+    },
+    {
+      "definition": "geometry.cylinder-volume.cylinder-volume-large",
+      "version": 1,
+      "seed": "1"
+    },
+    {
+      "definition": "geometry.cylinder-volume.cylinder-volume-large",
+      "version": 1,
+      "seed": "3"
+    }
+  ]
+}

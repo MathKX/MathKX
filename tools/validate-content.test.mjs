@@ -3206,6 +3206,19 @@ test("accepts each family of a circle's diameter from its circumference, and no 
     ["circle-diameter-large", onlyParameters({ diameter: { min: 7, max: 7 } }), /no diameter within .* give a circle's diameter or radius/],
   ]));
 
+test("accepts each family of a cylinder's volume, and no cylinder whose slips are alike", (t) =>
+  checkTopic(t, "geometry.cylinder-volume", [
+    ["cylinder-volume-small", (d) => d],
+    ["cylinder-volume-medium", (d) => d],
+    ["cylinder-volume-large", (d) => d],
+    ["cylinder-volume-small", fixedAs({ a: 4, b: 5, c: 2 }, "251.2")],
+    ["cylinder-volume-large", fixedAs({ a: 6, b: 8, c: 1 }, "226.08")],
+    ["cylinder-volume-small", fixedAs({ a: 4, b: 4, c: 2 }, "200.96"), /a question on the volume of a cylinder needs .*; here a is 4 and b is 4 and c is 2/],
+    ["cylinder-volume-large", fixedAs({ a: 7, b: 8, c: 1 }, "307.72"), /here a is 7 and b is 8 and c is 1/],
+    ["cylinder-volume-small", fixedAs({ a: 4, b: 5 }, "251.2"), /the volume of a cylinder needs c/],
+    ["cylinder-volume-small", onlyParameters({ height: { min: 10, max: 10 } }), /no length within 3–5 and height within 10–10 .* give the volume of a cylinder/],
+  ]));
+
 async function addCircle(f, file, mutate = (d) => d) {
   const skill = "geometry.circle-circumference";
   await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Omkrets.", en: "Circumference." } }] });

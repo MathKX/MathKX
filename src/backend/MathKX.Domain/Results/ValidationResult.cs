@@ -204,6 +204,9 @@ public static class FeedbackCodes
     /// <summary>specs/078: the diameter or the radius of a circle from its circumference.</summary>
     public static readonly IReadOnlyList<string> CircleMeasureMisconceptions = ["cdiam.other", "cdiam.multiplied", "cdiam.three", "cdiam.subtracted", "cdiam.point", "cdiam.near", "cdiam.generic"];
 
+    /// <summary>specs/079: the volume of a cylinder.</summary>
+    public static readonly IReadOnlyList<string> CylinderVolumeMisconceptions = ["cyl.side", "cyl.once", "cyl.diameter", "cyl.base", "cyl.pi", "cyl.three", "cyl.added", "cyl.point", "cyl.near", "cyl.generic"];
+
     /// <summary>specs/076: the circumference of a circle.</summary>
     public static readonly IReadOnlyList<string> CircumferenceMisconceptions = ["circ.radius", "circ.doubled", "circ.area", "circ.three", "circ.added", "circ.point", "circ.near", "circ.generic"];
 

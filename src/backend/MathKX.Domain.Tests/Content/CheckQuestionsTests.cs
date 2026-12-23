@@ -365,6 +365,13 @@ public sealed class CheckQuestionsTests
     }
 
     [Fact]
+    public void The_cylinder_volume_check_resolves_to_the_reviewed_questions()
+    {
+        // specs/079: nothing its lesson works through or leaves to try.
+        Assert.Equal(["volume(cylinder, radius 4, height 7)", "volume(cylinder, radius 9, height 4)", "volume(cylinder, diameter 10, height 13)", "volume(cylinder, diameter 8, height 11)"], Instances(Catalog, Catalog.Checks["geometry.cylinder-volume.check@1"]).Select(i => i.Prompt));
+    }
+
+    [Fact]
     public void The_circle_circumference_check_resolves_to_the_reviewed_questions()
     {
         // specs/076: no circle its lesson works through or leaves to try.

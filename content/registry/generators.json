@@ -1173,6 +1173,33 @@
       ]
     },
     {
+      "name": "cylinder-volume",
+      "version": 1,
+      "relation": "cylinder-volume",
+      "parameters": {
+        "length": {
+          "quantity": "length",
+          "min": 3,
+          "max": 18
+        },
+        "height": {
+          "quantity": "height",
+          "min": 2,
+          "max": 20
+        },
+        "given": {
+          "quantity": "given",
+          "min": 1,
+          "max": 2
+        }
+      },
+      "produces": [
+        "a",
+        "b",
+        "c"
+      ]
+    },
+    {
       "name": "circle-diameter",
       "version": 1,
       "relation": "circle-diameter",

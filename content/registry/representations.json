@@ -1211,6 +1211,35 @@
       }
     },
     {
+      "name": "cylinder-base",
+      "role": [
+        "help",
+        "explanation"
+      ],
+      "forms": [
+        "cylinder-volume"
+      ],
+      "reads": [
+        "a",
+        "b",
+        "c"
+      ],
+      "supports": {
+        "length": {
+          "min": 3,
+          "max": 18
+        },
+        "height": {
+          "min": 2,
+          "max": 20
+        },
+        "given": {
+          "min": 1,
+          "max": 2
+        }
+      }
+    },
+    {
       "name": "circle-measure",
       "role": [
         "help",
