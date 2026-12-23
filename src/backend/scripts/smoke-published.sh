@@ -403,3 +403,8 @@ curl -fsS "http://127.0.0.1:$port/api/visuals/simple-interest?a=2000&b=4&c=36" |
 curl -fsS "http://127.0.0.1:$port/api/lessons/counting-combinations" | grep -q '"id":"counting-combinations"' || { echo "the counting-combinations lesson did not resolve"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/instances/statistics.counting-combinations.combinations-small/1/1/answer" | grep -q '"kind":"integer"' || { echo "the counting-combinations practice did not answer"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/visuals/combinations?a=4&b=3&c=2" | grep -q '"x":24' || { echo "the counting-combinations working did not resolve"; exit 1; }
+
+# specs/085: and the lesson on the exponent when powers are multiplied or divided.
+curl -fsS "http://127.0.0.1:$port/api/lessons/power-rules" | grep -q '"id":"power-rules"' || { echo "the power-rules lesson did not resolve"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/instances/numbers.power-rules.power-rule-small/1/1/answer" | grep -q '"kind":"integer"' || { echo "the power-rules practice did not answer"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/visuals/power-rule?a=2&b=3&c=4" | grep -q '"x":7' || { echo "the power-rules working did not resolve"; exit 1; }

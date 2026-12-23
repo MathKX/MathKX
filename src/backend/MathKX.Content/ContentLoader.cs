@@ -430,6 +430,8 @@ public static class ContentLoader
                 "a fixed question on the interest on an amount needs an amount a of 700, 800, 900, 1200, 1500, 2000, 2500, 3000, 4000, 5000, or 6000 kr, a yearly rate b from 2 to 8, and a time c in months: 24, 36, 48, or 60; or, from 1200 kr, 3, 4, 6, 8, or 9, with b times c not 12 and an interest in whole kroner",
             QuestionForms.Combinations when !(a is int first && b is int second && c is int third && Combinations.Supports(first, second, third)) =>
                 "a fixed question on the number of combinations needs two numbers a and b from 2 to 9, not both 2, with c 1; or a and b from 2 to 6 and c from 2 to 4 where no usual slip gives the answer or the number of another slip",
+            QuestionForms.PowerRule when !(a is int root && b is int first && c is int second && PowerRule.Supports(root, first, second)) =>
+                "a fixed question on the exponent when powers are multiplied or divided needs a base a from 2 to 10, an exponent b from 2 to 9, and c from 2 to 9 to multiply or from -7 to -2 to divide, with an answer of at least 2 that is not the base, a power below a billion, and no usual slip that gives the answer or the number of another slip",
             QuestionForms.CircleCircumference when !(a is int length && b is int given && CircleCircumference.Supports(length, given)) =>
                 "a fixed question on the circumference of a circle needs a diameter a, with b 1, from 3 to 30 cm and not 4 or 8, or a radius a, with b 2, from 3 to 15 cm",
             QuestionForms.TrapezoidArea when !(a is int bottom && b is int top && c is int high && TrapezoidArea.Supports(bottom, top, high)) =>

@@ -238,6 +238,12 @@ public static class StepModels
         "explain.circumference.diameter",
         "explain.circumference.unroll",
         "explain.circumference.solved",
+        "explain.powerRule.startTimes",
+        "explain.powerRule.countTimes",
+        "explain.powerRule.solvedTimes",
+        "explain.powerRule.startOver",
+        "explain.powerRule.crossOver",
+        "explain.powerRule.solvedOver",
         "explain.combo.startTwo",
         "explain.combo.eachTwo",
         "explain.combo.solvedTwo",
@@ -458,7 +464,7 @@ public static class StepModels
     ];
 
     /// <summary>The representations that read a third number without a fourth: one of them alone would explain another question.</summary>
-    private static readonly HashSet<string> ReadThird = new(StringComparer.Ordinal) { "balance-two-step", "fraction-cut", "fraction-parts", "part-bar", "inverse-steps", "order-steps", "place-table", "unit-ladder", "time-ladder", "volume-ladder", "mass-ladder", "angle-figure", "mean-bars", "cuboid-layers", "cuboid-faces", "rate-table", "ratio-bar", "box-height-layers", "mean-missing-bars", "trapezoid-double", "substitute-steps", "mixed-bars", "repeated-bars", "shared-grid", "fit-bar", "cylinder-base", "scale-ruler", "interest-bar", "choice-grid" };
+    private static readonly HashSet<string> ReadThird = new(StringComparer.Ordinal) { "balance-two-step", "fraction-cut", "fraction-parts", "part-bar", "inverse-steps", "order-steps", "place-table", "unit-ladder", "time-ladder", "volume-ladder", "mass-ladder", "angle-figure", "mean-bars", "cuboid-layers", "cuboid-faces", "rate-table", "ratio-bar", "box-height-layers", "mean-missing-bars", "trapezoid-double", "substitute-steps", "mixed-bars", "repeated-bars", "shared-grid", "fit-bar", "cylinder-base", "scale-ruler", "interest-bar", "choice-grid", "factor-rows" };
 
     public static bool TryParseKind(string? text, out StepKind kind)
     {
@@ -599,6 +605,7 @@ public static class StepModels
             ("scale-ruler", _) when form == QuestionForms.MapScale && c is int wanted && MapScale.Supports(a, b, wanted) => ScaleRuler(a, b, wanted),
             ("interest-bar", _) when form == QuestionForms.SimpleInterest && c is int time && SimpleInterest.Supports(a, b, time) => InterestBar(a, b, time),
             ("choice-grid", _) when form == QuestionForms.Combinations && c is int third && Combinations.Supports(a, b, third) => ChoiceGrid(a, b, third),
+            ("factor-rows", _) when form == QuestionForms.PowerRule && c is int second && PowerRule.Supports(a, b, second) => FactorRows(a, b, second),
             ("circle-unroll", _) when form == QuestionForms.CircleCircumference && CircleCircumference.Supports(a, b) => CircleUnroll(a, b),
             ("trapezoid-double", _) when form == QuestionForms.TrapezoidArea && c is int high && TrapezoidArea.Supports(a, b, high) => TrapezoidDouble(a, b, high),
             ("substitute-steps", _) when form == QuestionForms.Substitution && c is int high && Substitution.Supports(a, b, high) => SubstituteSteps(a, b, high),
@@ -1371,6 +1378,31 @@ public static class StepModels
             new(false, V(("first", a), ("second", b), ("third", c), ("pair", pair)), new StepText("explain.combo.pairThree", V(("a", a), ("b", b), ("p", pair)))),
             new(true, V(("first", a), ("second", b), ("third", c), ("pair", pair), ("x", x)), new StepText("explain.combo.solvedThree", V(("c", c), ("p", pair), ("x", x)))),
         ];
+    }
+
+    /// <summary>
+    /// Powers of the same base multiplied or divided (specs/085 FR-003): the factors of the <c>first</c> power and of the
+    /// <c>second</c>, in two rows, or over and under a line when <c>divide</c> is 1. The factors are then counted, or as many
+    /// <c>crossed</c> out over the line as under it. On the last step only, the exponent, <c>x</c>. The app computes nothing.
+    /// </summary>
+    private static List<Raw> FactorRows(int a, int b, int c)
+    {
+        var x = PowerRule.Exponent(b, c);
+        var second = Math.Abs(c);
+        var rows = new[] { ("base", (object)a), ("first", b), ("second", second), ("divide", c < 0 ? 1 : 0) };
+        return c < 0
+            ?
+            [
+                new(false, V(rows), new StepText("explain.powerRule.startOver", V(("a", a)))),
+                new(false, V([.. rows, ("crossed", second)]), new StepText("explain.powerRule.crossOver", V(("a", a), ("n", second)))),
+                new(true, V([.. rows, ("crossed", second), ("x", x)]), new StepText("explain.powerRule.solvedOver", V(("b", b), ("n", second), ("x", x)))),
+            ]
+            :
+            [
+                new(false, V(rows), new StepText("explain.powerRule.startTimes", V(("a", a)))),
+                new(false, V([.. rows, ("counted", 1)]), new StepText("explain.powerRule.countTimes", V(("b", b), ("n", second)))),
+                new(true, V([.. rows, ("counted", 1), ("x", x)]), new StepText("explain.powerRule.solvedTimes", V(("b", b), ("n", second), ("x", x)))),
+            ];
     }
 
     /// <summary>

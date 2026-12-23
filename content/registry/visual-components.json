@@ -1284,6 +1284,31 @@
       "form": "circle-circumference"
     },
     {
+      "type": "power-rule",
+      "attributes": {
+        "a": {
+          "type": "integer",
+          "min": 2,
+          "max": 10,
+          "required": true
+        },
+        "b": {
+          "type": "integer",
+          "min": 2,
+          "max": 9,
+          "required": true
+        },
+        "c": {
+          "type": "integer",
+          "min": -7,
+          "max": 9,
+          "required": true
+        }
+      },
+      "representation": "factor-rows",
+      "form": "power-rule"
+    },
+    {
       "type": "combinations",
       "attributes": {
         "a": {

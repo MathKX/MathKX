@@ -367,6 +367,11 @@ public static partial class LessonDisclosure
                 : DisclosureDecision.No;
         }
 
+        if (instance.Form == QuestionForms.PowerRule && instance.C is int secondPower && PowerRule.Supports(instance.A, instance.B, secondPower))
+        {
+            return ForPowerRule(facts, instance.B, secondPower);
+        }
+
         if (instance.Form == QuestionForms.Combinations && instance.C is int kinds && Combinations.Supports(instance.A, instance.B, kinds))
         {
             return ForCombinations(facts, instance.A, instance.B, kinds);
@@ -1522,6 +1527,73 @@ public static partial class LessonDisclosure
     /// </summary>
     private static (int Product, int One, int Other)[] ScaleFacts(LessonVisual v) =>
         ScaleOf(v) is var (paper, scale) && MapScale.PerCentimetre(scale) % DecimalSum.One == 0 && MapScale.PerCentimetre(scale) / DecimalSum.One is var each ? [(paper * each, paper, each)] : [];
+
+    /// <summary>
+    /// Powers of the same base multiplied or divided (specs/085 FR-004): the lesson writes two powers with the same exponents
+    /// multiplied, or one divided by the other, as one power, whatever the base; or adds or subtracts the same exponents; or has a
+    /// visual of either.
+    /// </summary>
+    private static DisclosureDecision ForPowerRule(LessonFacts facts, int b, int c)
+    {
+        var (one, other, all) = Exponents(b, c);
+        bool Same((int One, int Other, int All)? f) => f == (one, other, all) || f == (other, one, all);
+        if (facts.Expressions.Any(e => PowerFacts(e.Source).Any(f => Same(f)))
+            || Written(facts, [Text($"{one}+{other}"), Text($"{other}+{one}")], all) || Written(facts, [Text($"{all}-{one}")], other) || Written(facts, [Text($"{all}-{other}")], one))
+        {
+            return new DisclosureDecision(true, DisclosureSource.Expression);
+        }
+
+        var shown = facts.Visuals.Any(v => v.Type == QuestionForms.PowerRule && Attribute(v, "a") is var a && Attribute(v, "b") is var first && Attribute(v, "c") is var second
+            && PowerRule.Supports(a, first, second) && Same(Exponents(first, second)));
+        return shown ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No;
+    }
+
+    /// <summary>The two exponents that add to the third: 3, 4, and 7 for a^3 · a^4 = a^7, and for a^7 : a^3 = a^4.</summary>
+    private static (int One, int Other, int All) Exponents(int b, int c) => c > 0 ? (b, c, b + c) : (b + c, -c, b);
+
+    /// <summary>The exponents of every pair of powers of one base that an expression writes as one power, also as a^{3 + 4} = a^7.</summary>
+    private static IEnumerable<(int One, int Other, int All)?> PowerFacts(string source)
+    {
+        var raised = RaisedDigits().Replace(source, match => "^{" + string.Concat(match.Value.Select(digit => "⁰¹²³⁴⁵⁶⁷⁸⁹".IndexOf(digit, StringComparison.Ordinal))) + "}");
+        var text = string.Concat(LessonFacts.Normalize(PowersSideBySide().Replace(raised, "^${n}·"))
+            .Replace("\\times", "·", StringComparison.Ordinal).Replace("\\div", "÷", StringComparison.Ordinal).Replace("\\left", string.Empty, StringComparison.Ordinal).Replace("\\right", string.Empty, StringComparison.Ordinal));
+        text = BracketsSideBySide().Replace(PowerFraction().Replace(text, "$1÷$2"), "·").Replace("(", string.Empty, StringComparison.Ordinal).Replace(")", string.Empty, StringComparison.Ordinal);
+        var sides = text.Split('=');
+        int Exponent(Match match, string name) => int.Parse(match.Groups[name].Value, CultureInfo.InvariantCulture);
+        foreach (var side in sides)
+        {
+            if (PowersSide().Match(side) is not { Success: true } pair)
+            {
+                continue;
+            }
+
+            var (first, second) = (Exponent(pair, "first"), Exponent(pair, "second"));
+            var divided = pair.Groups["sign"].Value is "÷" or "/" or "-";
+            var x = divided ? first - second : first + second;
+            if (sides.Contains($"{pair.Groups["base"].Value}^{x.ToString(CultureInfo.InvariantCulture)}", StringComparer.Ordinal))
+            {
+                yield return Exponents(first, divided ? -second : second);
+            }
+        }
+    }
+
+    [GeneratedRegex("[⁰¹²³⁴⁵⁶⁷⁸⁹]+", RegexOptions.CultureInvariant)]
+    private static partial Regex RaisedDigits();
+
+    [GeneratedRegex(@"\\frac\{([0-9a-z]+\^[0-9]+)\}\{([0-9a-z]+\^[0-9]+)\}", RegexOptions.CultureInvariant)]
+    private static partial Regex PowerFraction();
+
+    /// <summary>The end of a power with another right after it, a^3 a^4, which multiplies them. Read before the spaces go: 2^3 2^4 is not 2^32^4.</summary>
+    [GeneratedRegex(@"\^(?:\{(?<n>[0-9]+)\}(?:\s|\\[,;:!])*|(?<n>[0-9]+)(?:(?:\s|\\[,;:!])+|(?=[a-z])))(?=(?:[0-9]+|[a-z])\^)", RegexOptions.CultureInvariant)]
+    private static partial Regex PowersSideBySide();
+
+    /// <summary>A bracket right after a number, a letter, or another bracket, which also multiplies.</summary>
+    [GeneratedRegex(@"\)(?=[0-9a-z(])|(?<=[0-9a-z])\(", RegexOptions.CultureInvariant)]
+    private static partial Regex BracketsSideBySide();
+
+    /// <summary>Two powers of the same base with a sign between them, or one with a sign in its exponent.</summary>
+    [GeneratedRegex(@"^(?:(?<base>[0-9]{1,4}|[a-z])\^(?<first>[0-9]{1,3})(?<sign>[·÷/])\k<base>\^(?<second>[0-9]{1,3})|(?<base>[0-9]{1,4}|[a-z])\^\{(?<first>[0-9]{1,3})(?<sign>[-+])(?<second>[0-9]{1,3})\})$", RegexOptions.CultureInvariant)]
+    private static partial Regex PowersSide();
 
     /// <summary>
     /// The number of combinations (specs/084 FR-004): with two kinds of things, whatever shows <c>a · b</c>; with three, all three

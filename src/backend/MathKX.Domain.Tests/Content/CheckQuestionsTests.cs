@@ -407,6 +407,13 @@ public sealed class CheckQuestionsTests
     }
 
     [Fact]
+    public void The_power_rules_check_resolves_to_the_reviewed_questions()
+    {
+        // specs/085: nothing its lesson works through or leaves to try.
+        Assert.Equal(["3^3 · 3^2", "3^7 · 3^3", "8^7 : 8^5", "3^9 : 3^2"], Instances(Catalog, Catalog.Checks["numbers.power-rules.check@1"]).Select(i => i.Prompt));
+    }
+
+    [Fact]
     public void The_circle_circumference_check_resolves_to_the_reviewed_questions()
     {
         // specs/076: no circle its lesson works through or leaves to try.

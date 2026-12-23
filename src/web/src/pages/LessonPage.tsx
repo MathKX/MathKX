@@ -11,7 +11,7 @@ import type { InstanceDto, LessonDetail, PracticeApi, SkillDto } from "../api/ty
 import { practiceApi } from "../api/client";
 import { translate, type Lang } from "../i18n";
 import type { QuestionForm } from "../api/types";
-import { formOf, isPicture, writtenQuestion } from "../components/math/MathExpr";
+import { accessibleQuestion, formOf, isPicture, isSaidApart, writtenQuestion } from "../components/math/MathExpr";
 import { useRouter } from "../router";
 import { PageHeading } from "../components/PageHeading";
 import { usePageTitle } from "../documentTitle";
@@ -311,6 +311,8 @@ export function LessonPage({ id, api = practiceApi }: { id: string; api?: Practi
           // specs/042: a box with volume a and a bottom b by c.
         case "combinations":
           // specs/084: a things of one kind, b of another, and c of a third, or 1 when there are two kinds.
+        case "power-rule":
+          // specs/085: the base, the first exponent, and the second, negative when the powers are divided.
         case "simple-interest":
           // specs/083: an amount a at b percent a year for c months.
         case "map-scale":
@@ -414,6 +416,7 @@ export function LessonPage({ id, api = practiceApi }: { id: string; api?: Practi
       {!visit.gateOpen && visit.question ? (
         <LessonGate
           prompt={isPicture(visit.question.form) ? null : writtenQuestion(lang, visit.question.form, visit.question.a, visit.question.b, visit.question.c, visit.question.d)}
+          spoken={isSaidApart(visit.question.form) ? accessibleQuestion(lang, visit.question.form, visit.question.a, visit.question.b, visit.question.c, visit.question.d) : undefined}
           hasHelp={visit.question.hasHelp}
           lang={lang}
           onOpen={() => setVisit({ ...visit, gateOpen: true })}

@@ -907,6 +907,25 @@
       ]
     },
     {
+      "name": "power-rule-answer",
+      "version": 1,
+      "form": "power-rule",
+      "artifact": {
+        "type": "integer",
+        "min": -1000000,
+        "max": 1000000
+      },
+      "emits": [
+        "powrule.multiplied",
+        "powrule.divided",
+        "powrule.subtracted",
+        "powrule.added",
+        "powrule.one",
+        "powrule.value",
+        "powrule.generic"
+      ]
+    },
+    {
       "name": "combinations-answer",
       "version": 1,
       "form": "combinations",

@@ -1,0 +1,38 @@
+{
+  "$schema": "../../schemas/skill.schema.json",
+  "schemaVersion": "0.1",
+  "id": "numbers.power-rules",
+  "name": {
+    "nb": "Gange og dele potenser",
+    "en": "Multiplying and dividing powers"
+  },
+  "prerequisites": [
+    "numbers.powers"
+  ],
+  "ladder": [
+    {
+      "definition": "numbers.power-rules.power-rule-small",
+      "version": 1,
+      "description": {
+        "nb": "Gang to potenser med små eksponenter.",
+        "en": "Multiply two powers with small exponents."
+      }
+    },
+    {
+      "definition": "numbers.power-rules.power-rule-medium",
+      "version": 1,
+      "description": {
+        "nb": "Gang to potenser med større eksponenter.",
+        "en": "Multiply two powers with larger exponents."
+      }
+    },
+    {
+      "definition": "numbers.power-rules.power-rule-large",
+      "version": 1,
+      "description": {
+        "nb": "Del en potens på en annen.",
+        "en": "Divide one power by another."
+      }
+    }
+  ]
+}

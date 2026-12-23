@@ -1,0 +1,38 @@
+{
+  "$schema": "../../../schemas/lesson.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "power-rules",
+  "version": 1,
+  "status": "draft",
+  "skills": [
+    "numbers.power-rules"
+  ],
+  "prerequisites": [
+    "numbers.powers"
+  ],
+  "relatedLessons": [
+    "powers",
+    "order-of-operations"
+  ],
+  "practice": [
+    {
+      "definition": "numbers.power-rules.power-rule-small",
+      "version": 1
+    },
+    {
+      "definition": "numbers.power-rules.power-rule-medium",
+      "version": 1
+    },
+    {
+      "definition": "numbers.power-rules.power-rule-large",
+      "version": 1
+    }
+  ],
+  "visuals": [
+    "power-rule"
+  ],
+  "translations": {
+    "nb": "nb.md",
+    "en": "en.md"
+  }
+}
