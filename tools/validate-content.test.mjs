@@ -3164,6 +3164,45 @@ test("rejects a decimal with nothing to round away, too many digits, or another 
   }
 });
 
+async function addWholeByFraction(f, file, mutate = (d) => d) {
+  const skill = "numbers.dividing-whole-numbers-by-fractions";
+  await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Dele på en brøk.", en: "Dividing by a fraction." } }] });
+  await f.definition(file, mutate(await json(`content/exercises/numbers/${file}.json`)));
+}
+
+test("accepts each family of a whole number divided by a fraction, generated and fixed", async (t) => {
+  const cases = [
+    ["whole-by-fraction-small", (d) => d],
+    ["whole-by-fraction-medium", (d) => d],
+    ["whole-by-fraction-large", (d) => d],
+    ["whole-by-fraction-medium", fixedAs({ a: 4, b: 2, c: 3 }, "6")],
+    ["whole-by-fraction-large", fixedAs({ a: 2, b: 3, c: 4 }, "8/3")],
+  ];
+  for (const [file, mutate] of cases) {
+    const f = await fixture(t);
+    await addWholeByFraction(f, file, mutate);
+    expectPass(f.run());
+  }
+});
+
+test("rejects a whole number divided by a fraction that the bar cannot show", async (t) => {
+  const only = (parameters) => (d) => ({ ...d, generator: { ...d.generator, parameters: { ...d.generator.parameters, ...parameters } } });
+  const cases = [
+    [fixedAs({ a: 3, b: 3, c: 4 }, "4"), /a and b not equal, and a times c at most 40, but a is 3, b is 3, and c is 4/],
+    [fixedAs({ a: 5, b: 1, c: 9 }, "45"), /but a is 5, b is 1, and c is 9/],
+    [fixedAs({ a: 3, b: 2, c: 4 }, "6"), /but a is 3, b is 2, and c is 4/],
+    [fixedAs({ a: 2, b: 5, c: 4 }, "8/5"), /but a is 2, b is 5, and c is 4/],
+    [fixedAs({ a: 2, b: 0, c: 4 }, "8/3"), /but a is 2, b is 0, and c is 4/],
+    [fixedAs({ a: 2, b: 3 }, "8/3"), /a whole number divided by a fraction .*c/],
+    [only({ top: { min: 1, max: 1 } }), /give a whole number divided by a fraction/], // a unit fraction always fits, and this family leaves something over
+  ];
+  for (const [mutate, pattern] of cases) {
+    const f = await fixture(t);
+    await addWholeByFraction(f, "whole-by-fraction-large", mutate);
+    expectFailure(f.run(), pattern);
+  }
+});
+
 async function addFractionShare(f, file, mutate = (d) => d) {
   const skill = "numbers.dividing-fractions-by-whole-numbers";
   await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Dele en brøk.", en: "Dividing a fraction." } }] });

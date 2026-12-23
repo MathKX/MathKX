@@ -43,6 +43,7 @@ import { QuotientBarsStep, type QuotientBarsState } from "./math/QuotientBars";
 import { DecimalAreaStep, type DecimalAreaState } from "./math/DecimalArea";
 import { PlaceShiftStep, type PlaceShiftState } from "./math/PlaceShift";
 import { DecimalBarStep, type DecimalBarState } from "./math/DecimalBar";
+import { FitBarStep, type FitBarState } from "./math/FitBar";
 import { DecimalSquareStep, type DecimalSquareState } from "./math/DecimalSquare";
 import { PlaceSquareStep, type PlaceSquareState } from "./math/PlaceSquare";
 import { JoinedBarStep, type JoinedBarState } from "./math/JoinedBar";
@@ -171,6 +172,8 @@ export function StepPanel({ kind, instance, steps, currentIndex, lang, onNext }:
         <JoinedBarStep a={instance.a} b={instance.b} state={visual as JoinedBarState} lang={lang} />
       ) : representation === "repeated-bars" ? (
         <RepeatedBarsStep a={instance.a} b={instance.b} c={instance.c ?? 2} state={visual as RepeatedBarsState} lang={lang} />
+      ) : representation === "fit-bar" ? (
+        <FitBarStep a={instance.a} b={instance.b} c={instance.c ?? 2} state={visual as FitBarState} lang={lang} />
       ) : representation === "shared-grid" ? (
         <SharedGridStep a={instance.a} b={instance.b} c={instance.c ?? 2} state={visual as SharedGridState} lang={lang} />
       ) : representation === "whole-bars" ? (

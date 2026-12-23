@@ -686,6 +686,18 @@ public sealed class SignedGenerator : IGenerator
         where Explanations.FractionShare.Supports(a, b, c) && Range(given.Parameters["cut"]).Contains(Explanations.FractionShare.Cuts(a, c) ? 1 : 0)
         select new Operands(a, b, c));
 
+    /// <summary>
+    /// A whole number divided by a fraction (specs/075): <c>whole-by-fraction@1</c>, with the parameters <c>wholes</c>
+    /// (<c>a</c>), <c>top</c> (<c>b</c>), <c>bottom</c> (<c>c</c>), and <c>rest</c>, 1 when parts are left over and 0 when the
+    /// fraction fits a whole number of times, enumerated in that order.
+    /// </summary>
+    public static SignedGenerator WholeByFraction() => new(QuestionForms.WholeByFraction, [("wholes", Explanations.WholeByFraction.MaxWholes), ("top", Explanations.WholeByFraction.MaxParts - 1), ("bottom", Explanations.WholeByFraction.MaxParts), ("rest", 1)], given =>
+        from a in Range(given.Parameters["wholes"])
+        from b in Range(given.Parameters["top"])
+        from c in Range(given.Parameters["bottom"])
+        where Explanations.WholeByFraction.Supports(a, b, c) && Range(given.Parameters["rest"]).Contains(Explanations.WholeByFraction.Fits(a, b, c) ? 0 : 1)
+        select new Operands(a, b, c));
+
     private static SignedGenerator Tenths(string form, int maxFirst, int maxSecond, Func<int, int, bool> supports) => new(form, [("first", maxFirst), ("second", maxSecond), ("secondPlaces", 1)], given =>
         from a in Range(given.Parameters["first"])
         from b in Range(given.Parameters["second"])

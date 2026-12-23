@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../schemas/self-check.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.dividing-whole-numbers-by-fractions.check",
+  "version": 1,
+  "skill": "numbers.dividing-whole-numbers-by-fractions",
+  "title": {
+    "nb": "Dele et helt tall på en brøk",
+    "en": "Dividing a whole number by a fraction"
+  },
+  "scope": {
+    "nb": "Dele hele tall fra 2 til 10 på brøker mindre enn 1",
+    "en": "Dividing whole numbers from 2 to 10 by fractions below 1"
+  },
+  "questions": [
+    {
+      "definition": "numbers.dividing-whole-numbers-by-fractions.whole-by-fraction-small",
+      "version": 1,
+      "seed": "4"
+    },
+    {
+      "definition": "numbers.dividing-whole-numbers-by-fractions.whole-by-fraction-medium",
+      "version": 1,
+      "seed": "1"
+    },
+    {
+      "definition": "numbers.dividing-whole-numbers-by-fractions.whole-by-fraction-large",
+      "version": 1,
+      "seed": "2"
+    },
+    {
+      "definition": "numbers.dividing-whole-numbers-by-fractions.whole-by-fraction-large",
+      "version": 1,
+      "seed": "1"
+    }
+  ]
+}

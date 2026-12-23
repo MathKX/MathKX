@@ -96,6 +96,7 @@ public sealed class GeneratorRegistry
         registry.Register(SignedGenerator.SimplifyFraction());
         registry.Register(SignedGenerator.FractionTimes());
         registry.Register(SignedGenerator.FractionShare());
+        registry.Register(SignedGenerator.WholeByFraction());
         registry.Register(SignedGenerator.LengthUnit());
         registry.Register(SignedGenerator.TimeUnit());
         registry.Register(SignedGenerator.VolumeUnit());

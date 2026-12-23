@@ -1656,6 +1656,38 @@
       "validator": "fraction-share-answer"
     },
     {
+      "code": "wfrac.parts",
+      "validator": "whole-by-fraction-answer"
+    },
+    {
+      "code": "wfrac.multiplied",
+      "validator": "whole-by-fraction-answer"
+    },
+    {
+      "code": "wfrac.numerator",
+      "validator": "whole-by-fraction-answer"
+    },
+    {
+      "code": "wfrac.flipped",
+      "validator": "whole-by-fraction-answer"
+    },
+    {
+      "code": "wfrac.subtracted",
+      "validator": "whole-by-fraction-answer"
+    },
+    {
+      "code": "wfrac.wholes",
+      "validator": "whole-by-fraction-answer"
+    },
+    {
+      "code": "wfrac.remainder",
+      "validator": "whole-by-fraction-answer"
+    },
+    {
+      "code": "wfrac.generic",
+      "validator": "whole-by-fraction-answer"
+    },
+    {
       "code": "whole.given",
       "validator": "percent-whole-answer"
     },

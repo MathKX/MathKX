@@ -14,7 +14,8 @@ namespace MathKX.Domain.Validators;
 /// (specs/059) <c>fraction-product-answer@1</c>, for a quotient (specs/060) <c>fraction-quotient-answer@1</c>, for a decimal (specs/066)
 /// <c>decimal-fraction-answer@1</c>, for a mixed number (specs/070) <c>mixed-fraction-answer@1</c>, for a fraction in lowest
 /// terms (specs/072) <c>simplify-fraction-answer@1</c>, for a whole number times a fraction (specs/073)
-/// <c>fraction-times-answer@1</c>, and for a fraction divided by a whole number (specs/074) <c>fraction-share-answer@1</c>. An answer is compared as an exact number, so every equivalent fraction is
+/// <c>fraction-times-answer@1</c>, for a fraction divided by a whole number (specs/074) <c>fraction-share-answer@1</c>, and for a whole number divided by a
+/// fraction (specs/075) <c>whole-by-fraction-answer@1</c>. An answer is compared as an exact number, so every equivalent fraction is
 /// correct, except where lowest terms are what is asked for. A wrong answer gets exactly one code; a slip is recognised by the numbers the learner wrote, because 2/8 and 1/4 tell different stories.
 /// </summary>
 public sealed class FractionAnswerValidator : IAnswerValidator
@@ -110,6 +111,10 @@ public sealed class FractionAnswerValidator : IAnswerValidator
     /// <summary>A fraction divided by a whole number (specs/074).</summary>
     public static FractionAnswerValidator Share() => new("fraction-share-answer", QuestionForms.FractionShare, "fshare", q => FractionShare.Answer(q.A, q.B, Parts(q)), (q, p, d) =>
         FractionShare.Slip(q.A, q.B, Parts(q), p, d));
+
+    /// <summary>A whole number divided by a fraction (specs/075), written as the help writes it; a whole answer has no denominator.</summary>
+    public static FractionAnswerValidator WholeByFraction() => new("whole-by-fraction-answer", QuestionForms.WholeByFraction, "wfrac", q => Explanations.WholeByFraction.Answer(q.A, q.B, Parts(q)), (q, p, d) =>
+        Explanations.WholeByFraction.Slip(q.A, q.B, Parts(q), p, d));
 
     public NamedVersion Identity { get; }
 

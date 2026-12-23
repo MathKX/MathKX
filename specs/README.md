@@ -82,6 +82,7 @@ Specifications follow the backlog order recorded in the decision log (feature ve
 | [072-simplifying-fractions](072-simplifying-fractions/spec.md) | Owner, 2026-12-23 | A fraction written in lowest terms, the first topic where no other equal fraction is right. Draft before the educator review (DL-044). |
 | [073-fractions-times-whole-numbers](073-fractions-times-whole-numbers/spec.md) | Owner, 2026-12-23 | A fraction times a whole number. Draft before the educator review (DL-044). |
 | [074-dividing-fractions-by-whole-numbers](074-dividing-fractions-by-whole-numbers/spec.md) | Owner, 2026-12-23 | A fraction divided by a whole number. Draft before the educator review (DL-044). |
+| [075-dividing-whole-numbers-by-fractions](075-dividing-whole-numbers-by-fractions/spec.md) | Owner, 2026-12-23 | A whole number divided by a fraction. Draft before the educator review (DL-044). |
 
 ## Working on a checked-in specification
 

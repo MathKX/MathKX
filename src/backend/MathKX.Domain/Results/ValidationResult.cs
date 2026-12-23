@@ -276,6 +276,9 @@ public static class FeedbackCodes
     /// <summary>specs/070: a mixed number as one fraction.</summary>
     public static readonly IReadOnlyList<string> MixedFractionMisconceptions = ["mixed.count", "mixed.rest", "mixed.added", "mixed.multiplied", "mixed.joined", "mixed.wholes", "mixed.flipped", "mixed.generic"];
 
+    /// <summary>specs/075: a whole number divided by a fraction.</summary>
+    public static readonly IReadOnlyList<string> WholeByFractionMisconceptions = ["wfrac.parts", "wfrac.multiplied", "wfrac.numerator", "wfrac.flipped", "wfrac.subtracted", "wfrac.wholes", "wfrac.remainder", "wfrac.generic"];
+
     /// <summary>specs/074: a fraction divided by a whole number.</summary>
     public static readonly IReadOnlyList<string> FractionShareMisconceptions = ["fshare.count", "fshare.multiplied", "fshare.same", "fshare.subtracted", "fshare.added", "fshare.flipped", "fshare.generic"];
 
