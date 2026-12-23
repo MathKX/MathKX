@@ -985,6 +985,10 @@ RELATIONS["cylinder-volume"] = triedRelation({ limits: CYLINDER_VOLUME, asks: "a
 const TRAVEL_TIME = { speed: [25, 120], halves: [1, 2] };
 RELATIONS["travel-time"] = triedRelation({ limits: TRAVEL_TIME, asks: "a question on the time from a distance and a speed", gives: "a time of whole or half hours", rule: "a speed b in fives of km/h from 25 to 120, and a distance a in km that takes from 2 to 6 whole hours at that speed, or half an hour more than 2 to 5", parameters: ({ a, b }) => [b, a % b === 0 ? 1 : 2], supports: (b, halves, a) => isInteger(b) && b >= 25 && b <= 120 && b % 5 === 0 && (a === undefined ? halves === 1 || b % 2 === 0 : travelHalves(a, b)) });
 
+/** specs/081: the speed from a distance and a time. */
+const TRAVEL_SPEED = { speed: [25, 120], halves: [1, 2] };
+RELATIONS["travel-speed"] = triedRelation({ limits: TRAVEL_SPEED, asks: "a question on the speed from a distance and a time", gives: "a speed for whole or half hours", rule: "a distance a in km and a time b in half hours, from 4 to 12, that give a speed in fives of km/h from 25 to 120", parameters: ({ a, b }) => [(2 * a) / b, b % 2 === 0 ? 1 : 2], supports: (speed, halves, a) => isInteger(speed) && speed >= 25 && speed <= 120 && speed % 5 === 0 && (a === undefined ? halves === 1 || speed % 2 === 0 : travelHalves(a, speed)) });
+
 /** specs/076: the circumference of a circle; `length` is its diameter when `given` is 1, and its radius when it is 2. */
 const CIRCLE = { length: [3, 30], given: [1, 2] };
 const CIRCLE_RULE = "a diameter a, with b 1, from 3 to 30 cm and not 4 or 8, or a radius a, with b 2, from 3 to 15 cm";
@@ -2493,6 +2497,7 @@ export const FORM_LIMITS = {
   "circle-diameter": CIRCLE_DIAMETER,
   "cylinder-volume": CYLINDER_VOLUME,
   "travel-time": TRAVEL_TIME,
+  "travel-speed": TRAVEL_SPEED,
   "circle-circumference": CIRCLE,
   "mixed-fraction": MIXED,
   "fraction-mixed": MIXED,
@@ -2597,6 +2602,7 @@ export const FORM_RELATIONS = {
   "circle-diameter": "circle-diameter",
   "cylinder-volume": "cylinder-volume",
   "travel-time": "travel-time",
+  "travel-speed": "travel-speed",
   "circle-circumference": "circle-circumference",
   "mixed-fraction": "mixed-fraction",
   "fraction-mixed": "fraction-mixed",

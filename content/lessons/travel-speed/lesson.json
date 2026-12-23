@@ -1,0 +1,39 @@
+{
+  "$schema": "../../../schemas/lesson.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "travel-speed",
+  "version": 1,
+  "status": "draft",
+  "skills": [
+    "numbers.travel-speed"
+  ],
+  "prerequisites": [
+    "numbers.speed-distance",
+    "numbers.dividing-decimals"
+  ],
+  "relatedLessons": [
+    "distance",
+    "travel-time"
+  ],
+  "practice": [
+    {
+      "definition": "numbers.travel-speed.travel-speed-small",
+      "version": 1
+    },
+    {
+      "definition": "numbers.travel-speed.travel-speed-medium",
+      "version": 1
+    },
+    {
+      "definition": "numbers.travel-speed.travel-speed-large",
+      "version": 1
+    }
+  ],
+  "visuals": [
+    "travel-speed"
+  ],
+  "translations": {
+    "nb": "nb.md",
+    "en": "en.md"
+  }
+}

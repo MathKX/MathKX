@@ -383,3 +383,8 @@ curl -fsS "http://127.0.0.1:$port/api/visuals/cylinder-volume?a=4&b=5&c=2" | gre
 curl -fsS "http://127.0.0.1:$port/api/lessons/travel-time" | grep -q '"id":"travel-time"' || { echo "the travel-time lesson did not resolve"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/instances/numbers.travel-time.travel-time-small/1/1/answer" | grep -q '"kind":"decimal"' || { echo "the travel-time practice did not answer"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/visuals/travel-time?a=150&b=60" | grep -q '"x":"2.5"' || { echo "the travel-time working did not resolve"; exit 1; }
+
+# specs/081: and the lesson on the speed from a distance and a time.
+curl -fsS "http://127.0.0.1:$port/api/lessons/travel-speed" | grep -q '"id":"travel-speed"' || { echo "the travel-speed lesson did not resolve"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/instances/numbers.travel-speed.travel-speed-small/1/1/answer" | grep -q '"kind":"decimal"' || { echo "the travel-speed practice did not answer"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/visuals/travel-speed?a=150&b=5" | grep -q '"x":60' || { echo "the travel-speed working did not resolve"; exit 1; }

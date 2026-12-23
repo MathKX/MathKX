@@ -109,6 +109,7 @@ public sealed class GeneratorRegistry
         registry.Register(SignedGenerator.ParallelogramArea());
         registry.Register(SignedGenerator.TrapezoidArea());
         registry.Register(SignedGenerator.CircleCircumference());
+        registry.Register(SignedGenerator.TravelSpeed());
         registry.Register(SignedGenerator.TravelTime());
         registry.Register(SignedGenerator.CylinderVolume());
         registry.Register(SignedGenerator.CircleDiameter());

@@ -3232,6 +3232,19 @@ test("accepts each family of the time a trip takes, and no other drive", (t) =>
     ["travel-time-large", onlyParameters({ speed: { min: 65, max: 65 } }), /no speed within 65–65 and halves within 2–2 give a time of whole or half hours/],
   ]));
 
+test("accepts each family of the speed of a trip, and no other drive", (t) =>
+  checkTopic(t, "numbers.travel-speed", [
+    ["travel-speed-small", (d) => d],
+    ["travel-speed-medium", (d) => d],
+    ["travel-speed-large", (d) => d],
+    ["travel-speed-small", fixedAs({ a: 180, b: 6 }, "60")],
+    ["travel-speed-large", fixedAs({ a: 200, b: 5 }, "80")],
+    ["travel-speed-small", fixedAs({ a: 200, b: 6 }, "66.67"), /a question on the speed from a distance and a time needs .*; here a is 200 and b is 6/],
+    ["travel-speed-small", fixedAs({ a: 90, b: 3 }, "60"), /here a is 90 and b is 3/],
+    ["travel-speed-small", fixedAs({ a: 180, b: 0 }, "3"), /here a is 180 and b is 0/],
+    ["travel-speed-large", onlyParameters({ speed: { min: 65, max: 65 } }), /no speed within 65–65 and halves within 2–2 give a speed for whole or half hours/],
+  ]));
+
 async function addCircle(f, file, mutate = (d) => d) {
   const skill = "geometry.circle-circumference";
   await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Omkrets.", en: "Circumference." } }] });

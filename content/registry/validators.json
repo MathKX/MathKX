@@ -907,6 +907,24 @@
       ]
     },
     {
+      "name": "travel-speed-answer",
+      "version": 1,
+      "form": "travel-speed",
+      "artifact": {
+        "type": "decimal"
+      },
+      "emits": [
+        "kmh.half",
+        "kmh.rounded",
+        "kmh.minutes",
+        "kmh.multiplied",
+        "kmh.subtracted",
+        "kmh.swapped",
+        "kmh.point",
+        "kmh.generic"
+      ]
+    },
+    {
       "name": "travel-time-answer",
       "version": 1,
       "form": "travel-time",

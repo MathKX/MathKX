@@ -1032,6 +1032,38 @@
       "validator": "circle-circumference-answer"
     },
     {
+      "code": "kmh.half",
+      "validator": "travel-speed-answer"
+    },
+    {
+      "code": "kmh.rounded",
+      "validator": "travel-speed-answer"
+    },
+    {
+      "code": "kmh.minutes",
+      "validator": "travel-speed-answer"
+    },
+    {
+      "code": "kmh.multiplied",
+      "validator": "travel-speed-answer"
+    },
+    {
+      "code": "kmh.subtracted",
+      "validator": "travel-speed-answer"
+    },
+    {
+      "code": "kmh.swapped",
+      "validator": "travel-speed-answer"
+    },
+    {
+      "code": "kmh.point",
+      "validator": "travel-speed-answer"
+    },
+    {
+      "code": "kmh.generic",
+      "validator": "travel-speed-answer"
+    },
+    {
       "code": "trip.minutes",
       "validator": "travel-time-answer"
     },

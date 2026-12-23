@@ -745,6 +745,18 @@ public sealed class SignedGenerator : IGenerator
         select new Operands(half * b / 2, b));
 
     /// <summary>
+    /// The speed from a distance and a time (specs/081): <c>travel-speed@1</c>, with the parameters <c>speed</c>, the answer, and
+    /// <c>halves</c>, 1 for whole hours and 2 for half an hour more, enumerated by <c>halves</c>, <c>speed</c>, and then the time
+    /// in half hours (<c>b</c>). The distance (<c>a</c>) follows from them.
+    /// </summary>
+    public static SignedGenerator TravelSpeed() => new(QuestionForms.TravelSpeed, [("speed", Explanations.TravelTime.MaxSpeed), ("halves", 2)], given =>
+        from halves in Range(given.Parameters["halves"])
+        from speed in Range(given.Parameters["speed"])
+        from b in Enumerable.Range(Explanations.TravelTime.MinHalves, Explanations.TravelTime.MaxHalves - Explanations.TravelTime.MinHalves + 1)
+        where b % 2 == halves - 1 && b * speed % 2 == 0 && Explanations.TravelSpeed.Supports(b * speed / 2, b)
+        select new Operands(b * speed / 2, b));
+
+    /// <summary>
     /// The circumference of a circle (specs/076): <c>circle-circumference@1</c>, with the parameters <c>length</c> (<c>a</c>) and
     /// <c>given</c> (<c>b</c>), 1 for the diameter and 2 for the radius, enumerated by <c>given</c> and then <c>length</c>.
     /// </summary>

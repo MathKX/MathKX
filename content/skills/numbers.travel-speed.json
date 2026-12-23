@@ -1,0 +1,39 @@
+{
+  "$schema": "../../schemas/skill.schema.json",
+  "schemaVersion": "0.1",
+  "id": "numbers.travel-speed",
+  "name": {
+    "nb": "Finn farten",
+    "en": "Find the speed"
+  },
+  "prerequisites": [
+    "numbers.speed-distance",
+    "numbers.dividing-decimals"
+  ],
+  "ladder": [
+    {
+      "definition": "numbers.travel-speed.travel-speed-small",
+      "version": 1,
+      "description": {
+        "nb": "Finn farten når den er opp til 60 km/t. Turen tar hele timer.",
+        "en": "Find the speed when it is up to 60 km/h. The trip takes whole hours."
+      }
+    },
+    {
+      "definition": "numbers.travel-speed.travel-speed-medium",
+      "version": 1,
+      "description": {
+        "nb": "Finn farten når den er fra 65 til 120 km/t. Turen tar hele timer.",
+        "en": "Find the speed when it is from 65 to 120 km/h. The trip takes whole hours."
+      }
+    },
+    {
+      "definition": "numbers.travel-speed.travel-speed-large",
+      "version": 1,
+      "description": {
+        "nb": "Finn farten når turen tar en halv time mer enn et helt antall timer.",
+        "en": "Find the speed when the trip takes half an hour more than a whole number of hours."
+      }
+    }
+  ]
+}

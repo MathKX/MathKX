@@ -210,6 +210,9 @@ public static class FeedbackCodes
     /// <summary>specs/080: the time from a distance and a speed.</summary>
     public static readonly IReadOnlyList<string> TravelTimeMisconceptions = ["trip.minutes", "trip.rounded", "trip.multiplied", "trip.subtracted", "trip.swapped", "trip.point", "trip.generic"];
 
+    /// <summary>specs/081: the speed from a distance and a time.</summary>
+    public static readonly IReadOnlyList<string> TravelSpeedMisconceptions = ["kmh.half", "kmh.rounded", "kmh.minutes", "kmh.multiplied", "kmh.subtracted", "kmh.swapped", "kmh.point", "kmh.generic"];
+
     /// <summary>specs/076: the circumference of a circle.</summary>
     public static readonly IReadOnlyList<string> CircumferenceMisconceptions = ["circ.radius", "circ.doubled", "circ.area", "circ.three", "circ.added", "circ.point", "circ.near", "circ.generic"];
 

@@ -1,0 +1,41 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.travel-speed.travel-speed-medium",
+  "version": 1,
+  "skill": "numbers.travel-speed",
+  "source": "generated",
+  "validator": {
+    "name": "travel-speed-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "travel-speed",
+    "version": 1,
+    "parameters": {
+      "speed": {
+        "min": 65,
+        "max": 120
+      },
+      "halves": {
+        "min": 1,
+        "max": 1
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "road-speed"
+    ],
+    "explanation": [
+      "road-speed"
+    ]
+  },
+  "misconceptionCodes": [
+    "kmh.multiplied",
+    "kmh.subtracted",
+    "kmh.swapped",
+    "kmh.point",
+    "kmh.generic"
+  ]
+}

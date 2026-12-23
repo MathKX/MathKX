@@ -1284,6 +1284,25 @@
       "form": "circle-circumference"
     },
     {
+      "type": "travel-speed",
+      "attributes": {
+        "a": {
+          "type": "integer",
+          "min": 50,
+          "max": 720,
+          "required": true
+        },
+        "b": {
+          "type": "integer",
+          "min": 4,
+          "max": 12,
+          "required": true
+        }
+      },
+      "representation": "road-speed",
+      "form": "travel-speed"
+    },
+    {
       "type": "travel-time",
       "attributes": {
         "a": {
