@@ -228,6 +228,9 @@ public static class FeedbackCodes
     /// <summary>specs/086: a number in standard form.</summary>
     public static readonly IReadOnlyList<string> StandardFormMisconceptions = ["stdform.added", "stdform.place", "stdform.times", "stdform.power", "stdform.zeros", "stdform.digits", "stdform.decimals", "stdform.sign", "stdform.generic"];
 
+    /// <summary>specs/087: the number before x when like terms are collected.</summary>
+    public static readonly IReadOnlyList<string> LikeTermsMisconceptions = ["liketerms.constant", "liketerms.added", "liketerms.sign", "liketerms.multiplied", "liketerms.one", "liketerms.generic"];
+
     /// <summary>specs/076: the circumference of a circle.</summary>
     public static readonly IReadOnlyList<string> CircumferenceMisconceptions = ["circ.radius", "circ.doubled", "circ.area", "circ.three", "circ.added", "circ.point", "circ.near", "circ.generic"];
 

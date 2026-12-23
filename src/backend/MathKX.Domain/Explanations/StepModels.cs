@@ -238,6 +238,12 @@ public static class StepModels
         "explain.circumference.diameter",
         "explain.circumference.unroll",
         "explain.circumference.solved",
+        "explain.likeTerms.startPlus",
+        "explain.likeTerms.startMinus",
+        "explain.likeTerms.group",
+        "explain.likeTerms.solvedPlus",
+        "explain.likeTerms.pairs",
+        "explain.likeTerms.solvedMinus",
         "explain.standardForm.writeStart",
         "explain.standardForm.writeTimes",
         "explain.standardForm.writeSolved",
@@ -473,7 +479,7 @@ public static class StepModels
     ];
 
     /// <summary>The representations that read a third number without a fourth: one of them alone would explain another question.</summary>
-    private static readonly HashSet<string> ReadThird = new(StringComparer.Ordinal) { "balance-two-step", "fraction-cut", "fraction-parts", "part-bar", "inverse-steps", "order-steps", "place-table", "unit-ladder", "time-ladder", "volume-ladder", "mass-ladder", "angle-figure", "mean-bars", "cuboid-layers", "cuboid-faces", "rate-table", "ratio-bar", "box-height-layers", "mean-missing-bars", "trapezoid-double", "substitute-steps", "mixed-bars", "repeated-bars", "shared-grid", "fit-bar", "cylinder-base", "scale-ruler", "interest-bar", "choice-grid", "factor-rows", "tens-ladder" };
+    private static readonly HashSet<string> ReadThird = new(StringComparer.Ordinal) { "balance-two-step", "fraction-cut", "fraction-parts", "part-bar", "inverse-steps", "order-steps", "place-table", "unit-ladder", "time-ladder", "volume-ladder", "mass-ladder", "angle-figure", "mean-bars", "cuboid-layers", "cuboid-faces", "rate-table", "ratio-bar", "box-height-layers", "mean-missing-bars", "trapezoid-double", "substitute-steps", "mixed-bars", "repeated-bars", "shared-grid", "fit-bar", "cylinder-base", "scale-ruler", "interest-bar", "choice-grid", "factor-rows", "tens-ladder", "x-tiles" };
 
     public static bool TryParseKind(string? text, out StepKind kind)
     {
@@ -616,6 +622,7 @@ public static class StepModels
             ("choice-grid", _) when form == QuestionForms.Combinations && c is int third && Combinations.Supports(a, b, third) => ChoiceGrid(a, b, third),
             ("factor-rows", _) when form == QuestionForms.PowerRule && c is int second && PowerRule.Supports(a, b, second) => FactorRows(a, b, second),
             ("tens-ladder", _) when form == QuestionForms.StandardForm && c is int sought && StandardForm.Supports(a, b, sought) => TensLadder(a, b, sought),
+            ("x-tiles", _) when form == QuestionForms.LikeTerms && c is int last && LikeTerms.Supports(a, b, last) => XTiles(a, b, last),
             ("circle-unroll", _) when form == QuestionForms.CircleCircumference && CircleCircumference.Supports(a, b) => CircleUnroll(a, b),
             ("trapezoid-double", _) when form == QuestionForms.TrapezoidArea && c is int high && TrapezoidArea.Supports(a, b, high) => TrapezoidDouble(a, b, high),
             ("substitute-steps", _) when form == QuestionForms.Substitution && c is int high && Substitution.Supports(a, b, high) => SubstituteSteps(a, b, high),
@@ -1443,6 +1450,36 @@ public static class StepModels
             new(false, V([.. Drawn(1), ("number", number)]), new StepText($"explain.standardForm.{way}Start", V(("a", first), ("v", number)))),
             new(false, V([.. Drawn(times + 1), ("number", number)]), new StepText($"explain.standardForm.{way}Times", V())),
             new(true, V([.. Drawn(times + 1), ("number", number), ("counted", 1), ("power", b), ("x", b)]), new StepText($"explain.standardForm.{way}Solved", b < 0 ? V(("n", times), ("x", b)) : V(("x", b)))),
+        ];
+    }
+
+    /// <summary>
+    /// Like terms (specs/087 FR-003): the terms <c>a</c>, <c>b</c>, and <c>c</c> as tiles, one for each x and one for each 1. The
+    /// terms with x are then <c>grouped</c>, and when the last is subtracted, <c>crossed</c> pairs of x and −x are taken away. On
+    /// the last step only, the number before x, <c>x</c>. The app computes nothing.
+    /// </summary>
+    private static List<Raw> XTiles(int a, int b, int c)
+    {
+        var (x, size, pairs) = (LikeTerms.Answer(a, c), Math.Abs(c), LikeTerms.Pairs(a, c));
+        (string, object)[] tiles = [("a", a), ("b", b), ("c", c)];
+        (string, object)[] grouped = [.. tiles, ("grouped", 1)];
+        if (c > 0)
+        {
+            return
+            [
+                new(false, V(tiles), new StepText("explain.likeTerms.startPlus", V(("a", a), ("b", b), ("c", c)))),
+                new(false, V(grouped), new StepText("explain.likeTerms.group", V(("b", b)))),
+                new(true, V([.. grouped, ("x", x)]), new StepText("explain.likeTerms.solvedPlus", V(("a", a), ("b", b), ("c", c), ("x", x)))),
+            ];
+        }
+
+        (string, object)[] crossed = [.. grouped, ("crossed", pairs)];
+        return
+        [
+            new(false, V(tiles), new StepText("explain.likeTerms.startMinus", V(("a", a), ("b", b), ("c", size)))),
+            new(false, V(grouped), new StepText("explain.likeTerms.group", V(("b", b)))),
+            new(false, V(crossed), new StepText("explain.likeTerms.pairs", V(("n", pairs)))),
+            new(true, V([.. crossed, ("x", x)]), new StepText("explain.likeTerms.solvedMinus", V(("a", a), ("b", b), ("c", size), ("x", x)))),
         ];
     }
 

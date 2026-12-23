@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../schemas/self-check.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "algebra.like-terms.check",
+  "version": 1,
+  "skill": "algebra.like-terms",
+  "title": {
+    "nb": "Trekke sammen ledd",
+    "en": "Collecting like terms"
+  },
+  "scope": {
+    "nb": "Trekk sammen ledd med x, og la tallene uten x stå for seg.",
+    "en": "Collect terms with x, and leave the numbers without x on their own."
+  },
+  "questions": [
+    {
+      "definition": "algebra.like-terms.like-terms-small",
+      "version": 1,
+      "seed": "1"
+    },
+    {
+      "definition": "algebra.like-terms.like-terms-medium",
+      "version": 1,
+      "seed": "1"
+    },
+    {
+      "definition": "algebra.like-terms.like-terms-large",
+      "version": 1,
+      "seed": "1"
+    },
+    {
+      "definition": "algebra.like-terms.like-terms-large",
+      "version": 1,
+      "seed": "2"
+    }
+  ]
+}

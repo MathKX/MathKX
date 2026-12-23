@@ -907,6 +907,24 @@
       ]
     },
     {
+      "name": "like-terms-answer",
+      "version": 1,
+      "form": "like-terms",
+      "artifact": {
+        "type": "integer",
+        "min": -1000000,
+        "max": 1000000
+      },
+      "emits": [
+        "liketerms.constant",
+        "liketerms.added",
+        "liketerms.sign",
+        "liketerms.multiplied",
+        "liketerms.one",
+        "liketerms.generic"
+      ]
+    },
+    {
       "name": "standard-form-answer",
       "version": 1,
       "form": "standard-form",

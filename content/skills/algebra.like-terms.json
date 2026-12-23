@@ -1,0 +1,39 @@
+{
+  "$schema": "../../schemas/skill.schema.json",
+  "schemaVersion": "0.1",
+  "id": "algebra.like-terms",
+  "name": {
+    "nb": "Trekke sammen ledd",
+    "en": "Collecting like terms"
+  },
+  "prerequisites": [
+    "algebra.substitution",
+    "numbers.adding-negative-numbers"
+  ],
+  "ladder": [
+    {
+      "definition": "algebra.like-terms.like-terms-small",
+      "version": 1,
+      "description": {
+        "nb": "Legg sammen to ledd med x.",
+        "en": "Add two terms with x."
+      }
+    },
+    {
+      "definition": "algebra.like-terms.like-terms-medium",
+      "version": 1,
+      "description": {
+        "nb": "Trekk et ledd med x fra et større.",
+        "en": "Subtract a term with x from a larger one."
+      }
+    },
+    {
+      "definition": "algebra.like-terms.like-terms-large",
+      "version": 1,
+      "description": {
+        "nb": "Trekk fra flere x-er enn det er.",
+        "en": "Subtract more x’s than there are."
+      }
+    }
+  ]
+}

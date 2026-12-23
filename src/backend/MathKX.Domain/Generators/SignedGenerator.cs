@@ -816,6 +816,17 @@ public sealed class SignedGenerator : IGenerator
         select new Operands(a, b, c));
 
     /// <summary>
+    /// Like terms (specs/087): <c>like-terms@1</c>, with the parameters <c>first</c> (<c>a</c>), <c>constant</c> (<c>b</c>), and
+    /// <c>last</c> (<c>c</c>, negative to subtract), enumerated in that order.
+    /// </summary>
+    public static SignedGenerator LikeTerms() => new(QuestionForms.LikeTerms, [("first", Explanations.LikeTerms.MaxTiles), ("constant", Explanations.LikeTerms.MaxConstant), ("last", Explanations.LikeTerms.MaxTiles)], given =>
+        from a in Range(given.Parameters["first"])
+        from b in Range(given.Parameters["constant"])
+        from c in Range(given.Parameters["last"])
+        where Explanations.LikeTerms.Supports(a, b, c)
+        select new Operands(a, b, c));
+
+    /// <summary>
     /// The circumference of a circle (specs/076): <c>circle-circumference@1</c>, with the parameters <c>length</c> (<c>a</c>) and
     /// <c>given</c> (<c>b</c>), 1 for the diameter and 2 for the radius, enumerated by <c>given</c> and then <c>length</c>.
     /// </summary>

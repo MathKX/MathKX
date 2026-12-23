@@ -1211,6 +1211,35 @@
       }
     },
     {
+      "name": "x-tiles",
+      "role": [
+        "help",
+        "explanation"
+      ],
+      "forms": [
+        "like-terms"
+      ],
+      "reads": [
+        "a",
+        "b",
+        "c"
+      ],
+      "supports": {
+        "first": {
+          "min": 2,
+          "max": 10
+        },
+        "constant": {
+          "min": 1,
+          "max": 9
+        },
+        "last": {
+          "min": -10,
+          "max": 9
+        }
+      }
+    },
+    {
       "name": "tens-ladder",
       "role": [
         "help",

@@ -94,6 +94,7 @@ Specifications follow the backlog order recorded in the decision log (feature ve
 | [084-counting-combinations](084-counting-combinations/spec.md) | Owner, 2026-12-23 | In how many ways one thing of each kind can be chosen, from two or three kinds. Draft before the educator review (DL-044). |
 | [085-power-rules](085-power-rules/spec.md) | Owner, 2026-12-23 | The exponent when two powers of the same base are multiplied or divided. Draft before the educator review (DL-044). |
 | [086-standard-form](086-standard-form/spec.md) | Owner, 2026-12-23 | A number in standard form written out, or the exponent of a large or a small number in standard form. Draft before the educator review (DL-044). |
+| [087-like-terms](087-like-terms/spec.md) | Owner, 2026-12-23 | The number before x when two terms with x are collected and a number without x is left on its own. Draft before the educator review (DL-044). |
 
 ## Working on a checked-in specification
 

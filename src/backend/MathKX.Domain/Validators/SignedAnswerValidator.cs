@@ -138,6 +138,10 @@ public sealed class SignedAnswerValidator : IAnswerValidator
     public static SignedAnswerValidator StandardForm() => new(QuestionForms.StandardForm, "stdform", q => q.C is int c && Explanations.StandardForm.Supports(q.A, q.B, c) ? Explanations.StandardForm.Answer(q.A, q.B, c) : null, (q, v, _) =>
         Explanations.StandardForm.Slip(q.A, q.B, q.C!.Value, v));
 
+    /// <summary>The number before x when like terms are collected (specs/087): <c>like-terms-answer@1</c>, with the codes <c>liketerms.constant</c>, <c>liketerms.added</c>, <c>liketerms.sign</c>, <c>liketerms.multiplied</c>, <c>liketerms.one</c>, and <c>liketerms.generic</c>.</summary>
+    public static SignedAnswerValidator LikeTerms() => new(QuestionForms.LikeTerms, "liketerms", q => q.C is int c && Explanations.LikeTerms.Supports(q.A, q.B, c) ? Explanations.LikeTerms.Answer(q.A, c) : null, (q, v, _) =>
+        Explanations.LikeTerms.Slip(q.A, q.B, q.C!.Value, v));
+
     /// <summary>The area of a trapezoid (specs/050): <c>trapezoid-area-answer@1</c>, with the codes <c>trap.whole</c>, <c>trap.side</c>, <c>trap.height</c>, and <c>trap.generic</c>.</summary>
     public static SignedAnswerValidator TrapezoidArea() => new(QuestionForms.TrapezoidArea, "trap", q => q.C is int c && Explanations.TrapezoidArea.Supports(q.A, q.B, c) ? Explanations.TrapezoidArea.Answer(q.A, q.B, c) : null, (q, v, _) =>
         Explanations.TrapezoidArea.Slip(q.A, q.B, q.C ?? 0, v), ShapeAnswerValidator.SquareCentimetres);
