@@ -379,6 +379,13 @@ public sealed class CheckQuestionsTests
     }
 
     [Fact]
+    public void The_travel_speed_check_resolves_to_the_reviewed_questions()
+    {
+        // specs/081: nothing its lesson works through or leaves to try.
+        Assert.Equal(["speed(175 km, 5 h)", "speed(380 km, 4 h)", "speed(210 km, 3.5 h)", "speed(360 km, 4.5 h)"], Instances(Catalog, Catalog.Checks["numbers.travel-speed.check@1"]).Select(i => i.Prompt));
+    }
+
+    [Fact]
     public void The_circle_circumference_check_resolves_to_the_reviewed_questions()
     {
         // specs/076: no circle its lesson works through or leaves to try.

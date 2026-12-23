@@ -118,6 +118,8 @@ public sealed record Instance(
         QuestionForms.CylinderVolume => string.Create(CultureInfo.InvariantCulture, $"volume(cylinder, {(C == Explanations.CircleCircumference.Radius ? "radius" : "diameter")} {A}, height {B})"),
         // specs/080: the time from a distance and a speed.
         QuestionForms.TravelTime => string.Create(CultureInfo.InvariantCulture, $"time({A} km, {B} km/h)"),
+        // specs/081: the speed from a distance and a time.
+        QuestionForms.TravelSpeed => string.Create(CultureInfo.InvariantCulture, $"speed({A} km, {Explanations.TravelSpeed.Hours(B)} h)"),
         // specs/076: the circumference of a circle with a diameter or a radius of A cm.
         QuestionForms.CircleCircumference => string.Create(CultureInfo.InvariantCulture, $"circumference({(B == Explanations.CircleCircumference.Radius ? "radius" : "diameter")} {A})"),
         // specs/050: the area of a trapezoid with parallel sides A and B and height C.

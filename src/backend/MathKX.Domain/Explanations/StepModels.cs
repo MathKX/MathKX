@@ -238,6 +238,11 @@ public static class StepModels
         "explain.circumference.diameter",
         "explain.circumference.unroll",
         "explain.circumference.solved",
+        "explain.travelSpeed.start",
+        "explain.travelSpeed.divide",
+        "explain.travelSpeed.whole",
+        "explain.travelSpeed.halves",
+        "explain.travelSpeed.half",
         "explain.travelTime.start",
         "explain.travelTime.hour",
         "explain.travelTime.whole",
@@ -570,6 +575,7 @@ public static class StepModels
             ("circle-measure", _) when form == QuestionForms.CircleDiameter && CircleMeasure.Supports(a, b) => CircleMeasured(a, b),
             ("cylinder-base", _) when form == QuestionForms.CylinderVolume && c is int given && Cylinder.Supports(a, b, given) => CylinderFilled(a, b, given),
             ("road-hours", _) when form == QuestionForms.TravelTime && TravelTime.Supports(a, b) => RoadHours(a, b),
+            ("road-speed", _) when form == QuestionForms.TravelSpeed && TravelSpeed.Supports(a, b) => RoadSpeed(a, b),
             ("circle-unroll", _) when form == QuestionForms.CircleCircumference && CircleCircumference.Supports(a, b) => CircleUnroll(a, b),
             ("trapezoid-double", _) when form == QuestionForms.TrapezoidArea && c is int high && TrapezoidArea.Supports(a, b, high) => TrapezoidDouble(a, b, high),
             ("substitute-steps", _) when form == QuestionForms.Substitution && c is int high && Substitution.Supports(a, b, high) => SubstituteSteps(a, b, high),
@@ -1231,6 +1237,37 @@ public static class StepModels
             rest == 0
                 ? new(true, V([.. known, ("hour", b), ("whole", whole), ("x", x)]), new StepText("explain.travelTime.whole", V(("a", a), ("b", b), ("x", x))))
                 : new(true, V([.. known, ("hour", b), ("whole", whole), ("rest", rest), ("x", x)]), new StepText("explain.travelTime.half", V(("a", a), ("b", b), ("w", whole), ("r", rest), ("x", x)))),
+        ];
+    }
+
+    /// <summary>
+    /// The speed from a distance and a time (specs/081 FR-003): the road, <c>distance</c> km, cut into its <c>whole</c> hours, with
+    /// a <c>half</c> one last when there is one, <c>hours</c> in all; for whole hours then the division; and otherwise the road cut
+    /// into <c>halves</c>, half hours of <c>each</c> km. The <c>speed</c>, <c>x</c>, is on the last step only. The app draws the
+    /// road from these and computes nothing.
+    /// </summary>
+    private static List<Raw> RoadSpeed(int a, int b)
+    {
+        var hours = TravelSpeed.Hours(b);
+        var x = TravelSpeed.Answer(a, b);
+        (string, object)[] known = [("distance", a), ("hours", hours), ("whole", b / 2), ("half", b % 2)];
+        var start = new Raw(false, V(known), new StepText("explain.travelSpeed.start", V(("a", a), ("t", hours))));
+        if (b % 2 == 0)
+        {
+            return
+            [
+                start,
+                new(false, V([.. known, ("divide", b / 2)]), new StepText("explain.travelSpeed.divide", V(("a", a), ("t", hours)))),
+                new(true, V([.. known, ("divide", b / 2), ("speed", x), ("x", x)]), new StepText("explain.travelSpeed.whole", V(("a", a), ("t", hours), ("x", x)))),
+            ];
+        }
+
+        var each = a / b;
+        return
+        [
+            start,
+            new(false, V([.. known, ("halves", b), ("each", each)]), new StepText("explain.travelSpeed.halves", V(("a", a), ("t", hours), ("n", b), ("r", each)))),
+            new(true, V([.. known, ("halves", b), ("each", each), ("speed", x), ("x", x)]), new StepText("explain.travelSpeed.half", V(("a", a), ("t", hours), ("r", each), ("x", x)))),
         ];
     }
 

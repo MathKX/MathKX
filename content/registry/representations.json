@@ -1211,6 +1211,30 @@
       }
     },
     {
+      "name": "road-speed",
+      "role": [
+        "help",
+        "explanation"
+      ],
+      "forms": [
+        "travel-speed"
+      ],
+      "reads": [
+        "a",
+        "b"
+      ],
+      "supports": {
+        "speed": {
+          "min": 25,
+          "max": 120
+        },
+        "halves": {
+          "min": 1,
+          "max": 2
+        }
+      }
+    },
+    {
       "name": "road-hours",
       "role": [
         "help",

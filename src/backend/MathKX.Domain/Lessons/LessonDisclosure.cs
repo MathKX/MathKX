@@ -368,6 +368,12 @@ public static partial class LessonDisclosure
                 : DisclosureDecision.No;
         }
 
+        // specs/081: the same drive, whichever of its three numbers the question asks for.
+        if (instance.Form == QuestionForms.TravelSpeed && TravelSpeed.Supports(instance.A, instance.B))
+        {
+            return ForDriving(facts, instance.A, TravelSpeed.Answer(instance.A, instance.B), instance.B * DecimalSum.One / 2);
+        }
+
         if (instance.Form == QuestionForms.TravelTime && TravelTime.Supports(instance.A, instance.B))
         {
             return ForDriving(facts, instance.A, instance.B, TravelTime.Answer(instance.A, instance.B));
@@ -1451,7 +1457,11 @@ public static partial class LessonDisclosure
     private static DisclosureDecision ForDriving(LessonFacts facts, int far, int speed, int time)
     {
         const int One = DecimalSum.One;
-        if (WritesProduct(facts, speed, time / 100m))
+        // Or by way of half hours, as 200 : 5 · 2 = 80 (specs/081), with the division in brackets or as a fraction too (PR 164 review).
+        var halves = 2 * time / One;
+        string[] halved = time % One == One / 2 ? [$"{far}÷{halves}·2", $"2·{far}÷{halves}", $"{far}·2÷{halves}"] : [];
+        if (WritesProduct(facts, speed, time / 100m)
+            || facts.Expressions.Select(e => Sides(LessonFacts.Normalize(Improper(e.Source)))).Any(parts => parts.Any(p => halved.Contains(p.Replace('/', '÷'))) && parts.Any(p => IsNumber(p, speed, 1))))
         {
             return new DisclosureDecision(true, DisclosureSource.Expression);
         }
@@ -1482,6 +1492,7 @@ public static partial class LessonDisclosure
         !v.Attributes.TryGetValue("a", out var a) || !v.Attributes.TryGetValue("b", out var b) ? null
             : v.Type == QuestionForms.Distance && Distance.Supports(a, b) ? (Distance.Answer(a, b), a, b * DecimalSum.One)
             : v.Type == QuestionForms.TravelTime && TravelTime.Supports(a, b) ? (a, b, TravelTime.Answer(a, b))
+            : v.Type == QuestionForms.TravelSpeed && TravelSpeed.Supports(a, b) ? (a, TravelSpeed.Answer(a, b), b * DecimalSum.One / 2)
             : null;
 
     /// <summary>

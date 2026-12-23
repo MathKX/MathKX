@@ -72,6 +72,9 @@ public sealed class DecimalAnswerValidator : IAnswerValidator
     /// <summary>The time from a distance and a speed (specs/080).</summary>
     public static DecimalAnswerValidator TravelTime() => new(QuestionForms.TravelTime, "trip", q => Explanations.TravelTime.Answer(q.A, q.B), (q, number) => Explanations.TravelTime.Slip(q.A, q.B, number), n => n, Explanations.TravelTime.Units);
 
+    /// <summary>The speed from a distance and a time (specs/081).</summary>
+    public static DecimalAnswerValidator TravelSpeed() => new(QuestionForms.TravelSpeed, "kmh", q => Explanations.TravelSpeed.Answer(q.A, q.B) * DecimalSum.One, (q, number) => Explanations.TravelSpeed.Slip(q.A, q.B, number), n => n, Explanations.TravelSpeed.Units);
+
     public NamedVersion Identity { get; }
 
     public string Form { get; }
