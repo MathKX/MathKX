@@ -3164,6 +3164,44 @@ test("rejects a decimal with nothing to round away, too many digits, or another 
   }
 });
 
+async function addTimes(f, file, mutate = (d) => d) {
+  const skill = "numbers.fractions-times-whole-numbers";
+  await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Gange en brøk.", en: "Multiplying a fraction." } }] });
+  await f.definition(file, mutate(await json(`content/exercises/numbers/${file}.json`)));
+}
+
+test("accepts each family of a whole number times a fraction, generated and fixed", async (t) => {
+  const cases = [
+    ["fraction-times-small", (d) => d],
+    ["fraction-times-medium", (d) => d],
+    ["fraction-times-large", (d) => d],
+    ["fraction-times-medium", fixedAs({ a: 3, b: 2, c: 5 }, "6/5")],
+    ["fraction-times-large", fixedAs({ a: 4, b: 3, c: 8 }, "3/2")],
+  ];
+  for (const [file, mutate] of cases) {
+    const f = await fixture(t);
+    await addTimes(f, file, mutate);
+    expectPass(f.run());
+  }
+});
+
+test("rejects a whole number times a fraction whose product is whole, or that the bars cannot show", async (t) => {
+  const cases = [
+    [fixedAs({ a: 3, b: 2, c: 3 }, "2"), /a not a multiple of c, and not both a and b equal to 2, but a is 3, b is 2, and c is 3/],
+    [fixedAs({ a: 2, b: 2, c: 5 }, "4/5"), /but a is 2, b is 2, and c is 5/],
+    [fixedAs({ a: 7, b: 2, c: 5 }, "14/5"), /but a is 7, b is 2, and c is 5/],
+    [fixedAs({ a: 3, b: 2, c: 4 }, "6/4"), /but a is 3, b is 2, and c is 4/],
+    [fixedAs({ a: 3, b: 2, c: 0 }, "6/5"), /but a is 3, b is 2, and c is 0/],
+    [fixedAs({ a: 3, b: 2 }, "6/5"), /a whole number times a fraction .*c/],
+    [(d) => ({ ...d, generator: { ...d.generator, parameters: { times: { min: 2, max: 2 }, top: { min: 2, max: 2 }, bottom: { min: 3, max: 10 } } } }), /give a whole number times a fraction/],
+  ];
+  for (const [mutate, pattern] of cases) {
+    const f = await fixture(t);
+    await addTimes(f, "fraction-times-medium", mutate);
+    expectFailure(f.run(), pattern);
+  }
+});
+
 async function addSimplifying(f, file, mutate = (d) => d) {
   const skill = "numbers.simplifying-fractions";
   await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Forkorte brøker.", en: "Simplifying fractions." } }] });

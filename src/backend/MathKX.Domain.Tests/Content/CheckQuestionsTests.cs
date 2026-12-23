@@ -351,6 +351,13 @@ public sealed class CheckQuestionsTests
     }
 
     [Fact]
+    public void The_fractions_times_whole_numbers_check_resolves_to_the_reviewed_questions()
+    {
+        // specs/073: no question its lesson works through or leaves to try.
+        Assert.Equal(["5 · 1/7 = ?", "3 · 5/9 = ?", "2 · 4/9 = ?", "6 · 8/9 = ?"], Instances(Catalog, Catalog.Checks["numbers.fractions-times-whole-numbers.check@1"]).Select(i => i.Prompt));
+    }
+
+    [Fact]
     public void The_simplifying_fractions_check_resolves_to_the_reviewed_questions()
     {
         // specs/072: no question its lesson works through or leaves to try.

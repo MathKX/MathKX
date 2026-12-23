@@ -1600,6 +1600,34 @@
       "validator": "simplify-fraction-answer"
     },
     {
+      "code": "ftimes.count",
+      "validator": "fraction-times-answer"
+    },
+    {
+      "code": "ftimes.both",
+      "validator": "fraction-times-answer"
+    },
+    {
+      "code": "ftimes.denominator",
+      "validator": "fraction-times-answer"
+    },
+    {
+      "code": "ftimes.added",
+      "validator": "fraction-times-answer"
+    },
+    {
+      "code": "ftimes.sum",
+      "validator": "fraction-times-answer"
+    },
+    {
+      "code": "ftimes.flipped",
+      "validator": "fraction-times-answer"
+    },
+    {
+      "code": "ftimes.generic",
+      "validator": "fraction-times-answer"
+    },
+    {
       "code": "whole.given",
       "validator": "percent-whole-answer"
     },

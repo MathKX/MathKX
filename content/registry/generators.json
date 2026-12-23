@@ -1882,6 +1882,33 @@
       ]
     },
     {
+      "name": "fraction-times",
+      "version": 1,
+      "relation": "fraction-times",
+      "parameters": {
+        "times": {
+          "quantity": "times",
+          "min": 2,
+          "max": 6
+        },
+        "top": {
+          "quantity": "top",
+          "min": 1,
+          "max": 9
+        },
+        "bottom": {
+          "quantity": "bottom",
+          "min": 2,
+          "max": 10
+        }
+      },
+      "produces": [
+        "a",
+        "b",
+        "c"
+      ]
+    },
+    {
       "name": "percent-whole",
       "version": 1,
       "relation": "percent-whole",

@@ -1000,6 +1000,30 @@ RELATIONS["simplify-fraction"] = {
   },
 };
 
+/** specs/073: a whole number times a fraction, a · b/c. */
+const TIMES = { times: [2, 6], top: [1, 9], bottom: [2, 10] };
+const TIMES_RULE = "a from 2 to 6, c from 2 to 10, b below c with no common factor with c, a not a multiple of c, and not both a and b equal to 2";
+const timesSupports = (a, b, c) => [a, b, c].every(isInteger) && within(a, TIMES.times) && within(c, TIMES.bottom) && b >= 1 && b < c && sharedFactor(b, c) === 1 && a % c !== 0 && !(a === 2 && b === 2);
+RELATIONS["fraction-times"] = {
+  derive({ a, b, c }) {
+    return { times: [a, a], top: [b, b], bottom: [c, c] };
+  },
+  feasible({ times = TIMES.times, top = TIMES.top, bottom = TIMES.bottom }) {
+    for (let a = Math.max(times[0], TIMES.times[0]); a <= Math.min(times[1], TIMES.times[1]); a++)
+      for (let b = Math.max(top[0], TIMES.top[0]); b <= Math.min(top[1], TIMES.top[1]); b++)
+        for (let c = Math.max(bottom[0], TIMES.bottom[0]); c <= Math.min(bottom[1], TIMES.bottom[1]); c++) if (timesSupports(a, b, c)) return true;
+    return false;
+  },
+  infeasible(box) {
+    return `no ${signedBounds(box, ["times", "top", "bottom"])} give a whole number times a fraction, with ${TIMES_RULE}`;
+  },
+  unsolvable({ a, b, c }) {
+    const missing = integers("a question on a whole number times a fraction", { a, b, c });
+    if (missing) return missing;
+    return timesSupports(a, b, c) ? undefined : `a question on a whole number times a fraction needs ${TIMES_RULE}, but a is ${a}, b is ${b}, and c is ${c}`;
+  },
+};
+
 RELATIONS["unlike-fraction-sum"] = unlikeRelation("a/b + c/d", false);
 RELATIONS["unlike-fraction-difference"] = unlikeRelation("a/b − c/d", true);
 
@@ -2341,6 +2365,7 @@ export const FORM_LIMITS = {
   "mixed-fraction": MIXED,
   "fraction-mixed": MIXED,
   "simplify-fraction": SIMPLIFY,
+  "fraction-times": TIMES,
   "fraction-quotient": { first: FACTOR_PARTS, second: FACTOR_PARTS, cuts: QUOTIENT_CUTS },
   "unlike-fraction-difference": { first: PARTS, second: PARTS },
 };
@@ -2437,6 +2462,7 @@ export const FORM_RELATIONS = {
   "mixed-fraction": "mixed-fraction",
   "fraction-mixed": "fraction-mixed",
   "simplify-fraction": "simplify-fraction",
+  "fraction-times": "fraction-times",
   "unlike-fraction-difference": "unlike-fraction-difference",
 };
 

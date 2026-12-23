@@ -343,3 +343,8 @@ curl -fsS "http://127.0.0.1:$port/api/visuals/fraction-mixed?a=11&b=4" | grep -q
 curl -fsS "http://127.0.0.1:$port/api/lessons/simplifying-fractions" | grep -q '"id":"simplifying-fractions"' || { echo "the simplifying-fractions lesson did not resolve"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/instances/numbers.simplifying-fractions.simplify-small/1/1/answer" | grep -q '"kind":"fraction"' || { echo "the simplifying practice did not answer with a fraction"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/visuals/simplify-fraction?a=8&b=12" | grep -q '"x":"2/3"' || { echo "the simplifying working did not resolve"; exit 1; }
+
+# specs/073: and the lesson on multiplying a fraction by a whole number.
+curl -fsS "http://127.0.0.1:$port/api/lessons/fractions-times-whole-numbers" | grep -q '"id":"fractions-times-whole-numbers"' || { echo "the fractions-times-whole-numbers lesson did not resolve"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/instances/numbers.fractions-times-whole-numbers.fraction-times-small/1/1/answer" | grep -q '"kind":"fraction"' || { echo "the fraction times practice did not answer with a fraction"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/visuals/fraction-times?a=3&b=2&c=5" | grep -q '"x":"6/5"' || { echo "the fraction times working did not resolve"; exit 1; }
