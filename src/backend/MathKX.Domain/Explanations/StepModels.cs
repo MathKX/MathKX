@@ -353,6 +353,10 @@ public static class StepModels
         "explain.simplify.start",
         "explain.simplify.group",
         "explain.simplify.solved",
+        "explain.fractionTimes.start",
+        "explain.fractionTimes.count",
+        "explain.fractionTimes.solved",
+        "explain.fractionTimes.solvedLowest",
         "explain.percentWhole.start",
         "explain.percentWhole.parts",
         "explain.percentWhole.partsOne",
@@ -392,7 +396,7 @@ public static class StepModels
     ];
 
     /// <summary>The representations that read a third number without a fourth: one of them alone would explain another question.</summary>
-    private static readonly HashSet<string> ReadThird = new(StringComparer.Ordinal) { "balance-two-step", "fraction-cut", "fraction-parts", "part-bar", "inverse-steps", "order-steps", "place-table", "unit-ladder", "time-ladder", "volume-ladder", "mass-ladder", "angle-figure", "mean-bars", "cuboid-layers", "cuboid-faces", "rate-table", "ratio-bar", "box-height-layers", "mean-missing-bars", "trapezoid-double", "substitute-steps", "mixed-bars" };
+    private static readonly HashSet<string> ReadThird = new(StringComparer.Ordinal) { "balance-two-step", "fraction-cut", "fraction-parts", "part-bar", "inverse-steps", "order-steps", "place-table", "unit-ladder", "time-ladder", "volume-ladder", "mass-ladder", "angle-figure", "mean-bars", "cuboid-layers", "cuboid-faces", "rate-table", "ratio-bar", "box-height-layers", "mean-missing-bars", "trapezoid-double", "substitute-steps", "mixed-bars", "repeated-bars" };
 
     public static bool TryParseKind(string? text, out StepKind kind)
     {
@@ -513,6 +517,7 @@ public static class StepModels
             ("mixed-bars", _) when form == QuestionForms.MixedFraction && c is int cuts && MixedFraction.Supports(a, b, cuts) => MixedBars(a, b, cuts),
             ("whole-bars", _) when form == QuestionForms.FractionMixed && FractionMixed.Supports(a, b) => WholeBars(a, b),
             ("joined-bar", _) when form == QuestionForms.SimplifyFraction && SimplifyFraction.Supports(a, b) => JoinedBar(a, b),
+            ("repeated-bars", _) when form == QuestionForms.FractionTimes && c is int cells && FractionTimes.Supports(a, b, cells) => RepeatedBars(a, b, cells),
             ("product-grid", _) when form == QuestionForms.FractionProduct && c is int top && d is int bottom && FractionProduct.Supports(a, b, top, bottom) => ProductGrid(a, b, top, bottom),
             ("probability-balls", _) when form == QuestionForms.Probability && Probability.Supports(a, b) => ProbabilityBalls(a, b),
             ("percent-whole-bar", _) when form == QuestionForms.PercentWhole && PercentWhole.Supports(a, b) => PercentWholeBar(a, b),
@@ -1810,6 +1815,32 @@ public static class StepModels
             new(false, V(drawn), new StepText("explain.simplify.start", V(("f", fraction), ("a", a), ("b", b)))),
             new(false, V([.. drawn, ("group", g)]), new StepText("explain.simplify.group", V(("a", a), ("b", b), ("g", g)))),
             new(true, V([.. drawn, ("group", g), ("top", top), ("bottom", bottom), ("x", x)]), new StepText("explain.simplify.solved", V(("a", a), ("b", b), ("g", g), ("p", top), ("q", bottom), ("f", fraction), ("x", x)))),
+        ];
+    }
+
+    /// <summary>
+    /// A whole number times a fraction, on bars that are 1 each (specs/073 FR-003): <c>top</c> of the <c>parts</c> of each of
+    /// <c>times</c> bars; then the coloured parts are counted, <c>counts</c> after each bar and <c>count</c> in all; then, on the
+    /// last step only, the product <c>x</c>, and <c>lowest</c> when it can be simplified.
+    /// </summary>
+    private static List<Raw> RepeatedBars(int a, int b, int c)
+    {
+        var fraction = Fraction(b, c);
+        var product = FractionTimes.Written(a, b, c);
+        var count = FractionTimes.Answer(a, b, c).Numerator;
+        var x = Fraction(count, c);
+        var (top, bottom) = FractionTimes.Lowest(a, b, c);
+        var lowest = Fraction(top, bottom);
+        (string, object)[] drawn = [("times", a), ("top", b), ("parts", c), ("product", product)];
+        (string, object)[] counted = [.. drawn, ("counts", Enumerable.Range(1, a).Select(i => i * b).ToArray()), ("count", count)];
+        (string, object)[] said = [("a", a), ("b", b), ("c", c), ("n", count), ("d", product), ("x", x)];
+        return
+        [
+            new(false, V(drawn), new StepText("explain.fractionTimes.start", V(("d", product), ("a", a), ("f", fraction)))),
+            new(false, V(counted), new StepText("explain.fractionTimes.count", V(("a", a), ("b", b), ("n", count)))),
+            lowest == x
+                ? new(true, V([.. counted, ("x", x)]), new StepText("explain.fractionTimes.solved", V(said)))
+                : new(true, V([.. counted, ("x", x), ("lowest", lowest)]), new StepText("explain.fractionTimes.solvedLowest", V([.. said, ("y", lowest)]))),
         ];
     }
 

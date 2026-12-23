@@ -663,6 +663,17 @@ public sealed class SignedGenerator : IGenerator
         where Explanations.SimplifyFraction.Supports(a, b) && Explanations.SimplifyFraction.Factor(a, b) == factor
         select new Operands(a, b));
 
+    /// <summary>
+    /// A whole number times a fraction (specs/073): <c>fraction-times@1</c>, with the parameters <c>times</c> (<c>a</c>),
+    /// <c>top</c> (<c>b</c>), and <c>bottom</c> (<c>c</c>), enumerated in that order.
+    /// </summary>
+    public static SignedGenerator FractionTimes() => new(QuestionForms.FractionTimes, [("times", Explanations.FractionTimes.MaxTimes), ("top", Explanations.FractionTimes.MaxParts - 1), ("bottom", Explanations.FractionTimes.MaxParts)], given =>
+        from a in Range(given.Parameters["times"])
+        from b in Range(given.Parameters["top"])
+        from c in Range(given.Parameters["bottom"])
+        where Explanations.FractionTimes.Supports(a, b, c)
+        select new Operands(a, b, c));
+
     private static SignedGenerator Tenths(string form, int maxFirst, int maxSecond, Func<int, int, bool> supports) => new(form, [("first", maxFirst), ("second", maxSecond), ("secondPlaces", 1)], given =>
         from a in Range(given.Parameters["first"])
         from b in Range(given.Parameters["second"])

@@ -1,0 +1,47 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.fractions-times-whole-numbers.fraction-times-small",
+  "version": 1,
+  "skill": "numbers.fractions-times-whole-numbers",
+  "source": "generated",
+  "validator": {
+    "name": "fraction-times-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "fraction-times",
+    "version": 1,
+    "parameters": {
+      "times": {
+        "min": 2,
+        "max": 6
+      },
+      "top": {
+        "min": 1,
+        "max": 1
+      },
+      "bottom": {
+        "min": 2,
+        "max": 10
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "repeated-bars"
+    ],
+    "explanation": [
+      "repeated-bars"
+    ]
+  },
+  "misconceptionCodes": [
+    "ftimes.count",
+    "ftimes.both",
+    "ftimes.denominator",
+    "ftimes.added",
+    "ftimes.sum",
+    "ftimes.flipped",
+    "ftimes.generic"
+  ]
+}

@@ -45,7 +45,7 @@ import { DecimalBarStep, type DecimalBarState } from "./math/DecimalBar";
 import { DecimalSquareStep, type DecimalSquareState } from "./math/DecimalSquare";
 import { PlaceSquareStep, type PlaceSquareState } from "./math/PlaceSquare";
 import { JoinedBarStep, type JoinedBarState } from "./math/JoinedBar";
-import { MixedBarsStep, WholeBarsStep, type MixedBarsState, type WholeBarsState } from "./math/MixedBars";
+import { MixedBarsStep, RepeatedBarsStep, WholeBarsStep, type MixedBarsState, type RepeatedBarsState, type WholeBarsState } from "./math/MixedBars";
 import { DecimalColumnsStep, type DecimalColumnsState } from "./math/DecimalColumns";
 import { PercentWholeStep, type PercentWholeState } from "./math/PercentWholeBar";
 import { CutPercentStep, type CutPercentState } from "./math/CutPercentBar";
@@ -168,6 +168,8 @@ export function StepPanel({ kind, instance, steps, currentIndex, lang, onNext }:
         <MixedBarsStep a={instance.a} b={instance.b} c={instance.c ?? 2} state={visual as MixedBarsState} lang={lang} />
       ) : representation === "joined-bar" ? (
         <JoinedBarStep a={instance.a} b={instance.b} state={visual as JoinedBarState} lang={lang} />
+      ) : representation === "repeated-bars" ? (
+        <RepeatedBarsStep a={instance.a} b={instance.b} c={instance.c ?? 2} state={visual as RepeatedBarsState} lang={lang} />
       ) : representation === "whole-bars" ? (
         <WholeBarsStep a={instance.a} b={instance.b} state={visual as WholeBarsState} lang={lang} />
       ) : representation === "quotient-bars" ? (

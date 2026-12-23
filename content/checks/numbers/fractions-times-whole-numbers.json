@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../schemas/self-check.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.fractions-times-whole-numbers.check",
+  "version": 1,
+  "skill": "numbers.fractions-times-whole-numbers",
+  "title": {
+    "nb": "Gange brøk med et helt tall",
+    "en": "Multiplying a fraction by a whole number"
+  },
+  "scope": {
+    "nb": "Gange brøker mindre enn 1 med hele tall fra 2 til 6",
+    "en": "Multiplying fractions below 1 by whole numbers from 2 to 6"
+  },
+  "questions": [
+    {
+      "definition": "numbers.fractions-times-whole-numbers.fraction-times-small",
+      "version": 1,
+      "seed": "1"
+    },
+    {
+      "definition": "numbers.fractions-times-whole-numbers.fraction-times-medium",
+      "version": 1,
+      "seed": "1"
+    },
+    {
+      "definition": "numbers.fractions-times-whole-numbers.fraction-times-medium",
+      "version": 1,
+      "seed": "4"
+    },
+    {
+      "definition": "numbers.fractions-times-whole-numbers.fraction-times-large",
+      "version": 1,
+      "seed": "4"
+    }
+  ]
+}

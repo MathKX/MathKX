@@ -792,6 +792,11 @@ public static partial class LessonDisclosure
             return ForMixedFraction(facts, instance.A, instance.B, mixedParts);
         }
 
+        if (instance.Form == QuestionForms.FractionTimes && instance.C is int timesParts && FractionTimes.Supports(instance.A, instance.B, timesParts))
+        {
+            return ForFractionTimes(facts, instance.A, instance.B, timesParts);
+        }
+
         if (instance.Form == QuestionForms.SimplifyFraction && SimplifyFraction.Supports(instance.A, instance.B))
         {
             return ForSimplifyFraction(facts, instance.A, instance.B);
@@ -988,6 +993,7 @@ public static partial class LessonDisclosure
         var shown = facts.Visuals.Any(v => v.Type switch
         {
             "groups-of" or "times" => Same(v),
+            QuestionForms.FractionTimes => CountsParts(v) && Same(v),
             "quotient" => Attribute(v, "a") == x && (Attribute(v, "b") == a || Attribute(v, "b") == b),
             "times-explorer" => Multiplication.TimesSupports(a, b),
             _ => false,
@@ -1017,6 +1023,7 @@ public static partial class LessonDisclosure
         {
             "quotient" => Attribute(v, "a") == a && Attribute(v, "b") == b,
             "groups-of" or "times" => (Attribute(v, "a"), Attribute(v, "b")) is var (va, vb) && ((va, vb) == (x, b) || (va, vb) == (b, x)),
+            QuestionForms.FractionTimes => CountsParts(v) && (Attribute(v, "a"), Attribute(v, "b")) is var (va, vb) && ((va, vb) == (x, b) || (va, vb) == (b, x)),
             "times-explorer" => Multiplication.TimesSupports(x, b),
             _ => false,
         });
@@ -1422,6 +1429,7 @@ public static partial class LessonDisclosure
         {
             "equal-fraction" => v.Attributes.TryGetValue("c", out var vc) && Both([Written(va, vb), Written((long)va * vc / vb, vc)]),
             QuestionForms.SimplifyFraction => SimplifyFraction.Supports(va, vb) && Both([Written(va, vb), Written(SimplifyFraction.Answer(va, vb).Numerator, SimplifyFraction.Answer(va, vb).Denominator)]), // specs/072
+            QuestionForms.FractionTimes => v.Attributes.TryGetValue("c", out var vc) && FractionTimes.Supports(va, vb, vc) && Both([Written(va * vb, vc), Written(FractionTimes.Lowest(va, vb, vc).Numerator, FractionTimes.Lowest(va, vb, vc).Denominator)]), // specs/073
             "equal-fractions-explorer" => EqualFractionsExplorer.Supports(va, vb) && Both(EqualFractionsExplorer.States(va, vb).Select(s => Written(s.Numerator, s.Denominator)).ToList()),
             _ => false,
         });
@@ -1455,7 +1463,8 @@ public static partial class LessonDisclosure
         var shown = facts.Visuals.Any(v => v.Type == (difference ? "fraction-difference" : "fraction-sum")
             && v.Attributes.TryGetValue("c", out var vc) && vc == c
             && v.Attributes.TryGetValue("a", out var va) && v.Attributes.TryGetValue("b", out var vb)
-            && ((va, vb) == (a, b) || (!difference && (va, vb) == (b, a))));
+            && ((va, vb) == (a, b) || (!difference && (va, vb) == (b, a))))
+            || (!difference && a == b && facts.Visuals.Any(v => ShowsTimes(v, 2, b, c))); // 2 · 2/5 is 2/5 + 2/5 (specs/073)
         return shown ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No;
     }
 
@@ -2278,6 +2287,46 @@ public static partial class LessonDisclosure
     }
 
     /// <summary>
+    /// A whole number times a fraction (specs/073 FR-004): the lesson writes the product, in either order, as a repeated sum, or
+    /// with the numbers brought together over the denominator, equal to any fraction or mixed number of its value; or has a
+    /// visual of the same product, or of the sum that two times the fraction is.
+    /// </summary>
+    private static DisclosureDecision ForFractionTimes(LessonFacts facts, int a, int b, int c)
+    {
+        static string Text(FormattableString text) => text.ToString(CultureInfo.InvariantCulture);
+        static string Repeated(string term, int times) => string.Join('+', Enumerable.Repeat(term, times));
+
+        var top = FractionTimes.Answer(a, b, c).Numerator;
+        var fraction = Text($"{b}/{c}");
+        string[] tops = [Text($"{a}·{b}"), Text($"{b}·{a}"), Repeated(Text($"{b}"), a)];
+        string[] calculations =
+        [
+            Text($"{a}·{fraction}"), Text($"{fraction}·{a}"), Text($"{a}/1·{fraction}"), Text($"{fraction}·{a}/1"), Repeated(fraction, a),
+            .. tops.SelectMany(over => new[] { $"\\frac{{{over}}}{{{c}}}", Text($"({over})/{c}"), Text($"({over})÷{c}") }),
+        ];
+        var asked = calculations.Concat(calculations.Select(calculation => $"({calculation})")).ToHashSet(StringComparer.Ordinal);
+        if (facts.Expressions.Select(e => PlainFractions(LessonFacts.Normalize(Improper(e.Source))).Split('=')).Any(parts => parts.Any(asked.Contains) && parts.Any(part => IsNumber(part, top, c))))
+        {
+            return new DisclosureDecision(true, DisclosureSource.Expression);
+        }
+
+        var shown = facts.Visuals.Any(v => ShowsTimes(v, a, b, c)
+            || (a == 2 && v.Type == QuestionForms.FractionSum && v.Attributes.TryGetValue("a", out var va) && v.Attributes.TryGetValue("b", out var vb) && v.Attributes.TryGetValue("c", out var vc) && (va, vb, vc) == (b, b, c)));
+        return shown ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No;
+    }
+
+    /// <summary>
+    /// Whether a visual of a whole number times a fraction is drawn, and so counts its parts: 4 · 3/8 gives 4 · 3 = 12 on its
+    /// way (specs/073).
+    /// </summary>
+    private static bool CountsParts(LessonVisual v) =>
+        v.Attributes.TryGetValue("a", out var a) && v.Attributes.TryGetValue("b", out var b) && v.Attributes.TryGetValue("c", out var c) && FractionTimes.Supports(a, b, c);
+
+    /// <summary>Whether a visual steps through <c>a · b/c</c> (specs/073).</summary>
+    private static bool ShowsTimes(LessonVisual v, int a, int b, int c) =>
+        v.Type == QuestionForms.FractionTimes && v.Attributes.TryGetValue("a", out var va) && v.Attributes.TryGetValue("b", out var vb) && v.Attributes.TryGetValue("c", out var vc) && (va, vb, vc) == (a, b, c);
+
+    /// <summary>
     /// A fraction in lowest terms (specs/072 FR-004): the lesson writes the fraction, or both its numbers divided by the same
     /// number, equal to the answer; or has a visual whose working writes both fractions.
     /// </summary>
@@ -2323,6 +2372,7 @@ public static partial class LessonDisclosure
             QuestionForms.CutPercent => [(a - b, a)],
             QuestionForms.RisePercent => [(b - a, a)],
             QuestionForms.UnlikeFractionSum or QuestionForms.UnlikeFractionDifference when second is var (over, under) => OverCommon(over, under),
+            QuestionForms.FractionTimes when v.Attributes.TryGetValue("c", out var parts) && FractionTimes.Supports(a, b, parts) => [FractionTimes.Answer(a, b, parts)],
             QuestionForms.FractionProduct when second is var (over, under) => [FractionProduct.Answer(a, b, over, under)],
             QuestionForms.FractionQuotient when second is var (over, under) => [FractionQuotient.Answer(a, b, over, under), .. OverCommon(over, under)],
             _ => [],
@@ -2412,8 +2462,8 @@ public static partial class LessonDisclosure
     [GeneratedRegex(@"^([0-9]{1,9})(?:[.,]|\{,\})([0-9]{1,9})$", RegexOptions.CultureInvariant)]
     private static partial Regex DecimalPattern();
 
-    /// <summary>A fraction in brackets of its own, as in <c>(2/3)·(4/5)</c>.</summary>
-    [GeneratedRegex(@"\(([0-9]+/[0-9]+)\)", RegexOptions.CultureInvariant)]
+    /// <summary>A fraction or a whole number in brackets of its own, as in <c>(2/3)·(4/5)</c> or <c>(2/5)(3)</c> (PR 156 review).</summary>
+    [GeneratedRegex(@"\(([0-9]+(?:/[0-9]+)?)\)", RegexOptions.CultureInvariant)]
     private static partial Regex BracketedFraction();
 
     /// <summary>A whole number or a fraction alone, as the result of a calculation.</summary>

@@ -1333,6 +1333,23 @@
       ]
     },
     {
+      "name": "fraction-times-answer",
+      "version": 1,
+      "form": "fraction-times",
+      "artifact": {
+        "type": "fraction"
+      },
+      "emits": [
+        "ftimes.count",
+        "ftimes.both",
+        "ftimes.denominator",
+        "ftimes.added",
+        "ftimes.sum",
+        "ftimes.flipped",
+        "ftimes.generic"
+      ]
+    },
+    {
       "name": "percent-whole-answer",
       "version": 1,
       "form": "percent-whole",

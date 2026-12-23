@@ -295,6 +295,8 @@ export function LessonPage({ id, api = practiceApi }: { id: string; api?: Practi
           // specs/050: a trapezoid with parallel sides a and b and height c.
         case "mixed-fraction":
           // specs/070: a wholes and b/c as one fraction.
+        case "fraction-times":
+          // specs/073: a times the fraction b/c.
         case "substitution":
           // specs/051: the value of a · x + b when x = c.
         case "cuboid-volume":

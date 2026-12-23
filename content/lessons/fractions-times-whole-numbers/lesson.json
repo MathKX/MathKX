@@ -1,0 +1,40 @@
+{
+  "$schema": "../../../schemas/lesson.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "fractions-times-whole-numbers",
+  "version": 1,
+  "status": "draft",
+  "skills": [
+    "numbers.fractions-times-whole-numbers"
+  ],
+  "prerequisites": [
+    "numbers.adding-fractions",
+    "numbers.multiplication-tables"
+  ],
+  "relatedLessons": [
+    "adding-fractions",
+    "multiplying-fractions",
+    "simplifying-fractions"
+  ],
+  "practice": [
+    {
+      "definition": "numbers.fractions-times-whole-numbers.fraction-times-small",
+      "version": 1
+    },
+    {
+      "definition": "numbers.fractions-times-whole-numbers.fraction-times-medium",
+      "version": 1
+    },
+    {
+      "definition": "numbers.fractions-times-whole-numbers.fraction-times-large",
+      "version": 1
+    }
+  ],
+  "visuals": [
+    "fraction-times"
+  ],
+  "translations": {
+    "nb": "nb.md",
+    "en": "en.md"
+  }
+}

@@ -1886,6 +1886,31 @@
       "form": "simplify-fraction"
     },
     {
+      "type": "fraction-times",
+      "attributes": {
+        "a": {
+          "type": "integer",
+          "min": 2,
+          "max": 6,
+          "required": true
+        },
+        "b": {
+          "type": "integer",
+          "min": 1,
+          "max": 9,
+          "required": true
+        },
+        "c": {
+          "type": "integer",
+          "min": 2,
+          "max": 10,
+          "required": true
+        }
+      },
+      "representation": "repeated-bars",
+      "form": "fraction-times"
+    },
+    {
       "type": "percent-whole",
       "attributes": {
         "a": {

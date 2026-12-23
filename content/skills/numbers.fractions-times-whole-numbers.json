@@ -1,0 +1,39 @@
+{
+  "$schema": "../../schemas/skill.schema.json",
+  "schemaVersion": "0.1",
+  "id": "numbers.fractions-times-whole-numbers",
+  "name": {
+    "nb": "Gange brøk med et helt tall",
+    "en": "Multiplying a fraction by a whole number"
+  },
+  "prerequisites": [
+    "numbers.adding-fractions",
+    "numbers.multiplication-tables"
+  ],
+  "ladder": [
+    {
+      "definition": "numbers.fractions-times-whole-numbers.fraction-times-small",
+      "version": 1,
+      "description": {
+        "nb": "Gang en brøk med 1 over brøkstreken med et helt tall.",
+        "en": "Multiply a fraction with 1 above the line by a whole number."
+      }
+    },
+    {
+      "definition": "numbers.fractions-times-whole-numbers.fraction-times-medium",
+      "version": 1,
+      "description": {
+        "nb": "Gang en brøk med 2 eller 3.",
+        "en": "Multiply a fraction by 2 or 3."
+      }
+    },
+    {
+      "definition": "numbers.fractions-times-whole-numbers.fraction-times-large",
+      "version": 1,
+      "description": {
+        "nb": "Gang en brøk med 4, 5 eller 6.",
+        "en": "Multiply a fraction by 4, 5, or 6."
+      }
+    }
+  ]
+}
