@@ -428,6 +428,8 @@ public static class ContentLoader
                 "a fixed question on a length from the scale of a map or a drawing needs a scale 1 : b with b 200, 500, 20000, 25000, 50000, 200000, or 500000, and a length of 3, 6, 7, 8, 9, 11, or 12 cm on paper: a is that length with c 1, and the real length in metres with c 2",
             QuestionForms.SimpleInterest when !(a is int amount && b is int rate && c is int time && SimpleInterest.Supports(amount, rate, time)) =>
                 "a fixed question on the interest on an amount needs an amount a of 700, 800, 900, 1200, 1500, 2000, 2500, 3000, 4000, 5000, or 6000 kr, a yearly rate b from 2 to 8, and a time c in months: 24, 36, 48, or 60; or, from 1200 kr, 3, 4, 6, 8, or 9, with b times c not 12 and an interest in whole kroner",
+            QuestionForms.Combinations when !(a is int first && b is int second && c is int third && Combinations.Supports(first, second, third)) =>
+                "a fixed question on the number of combinations needs two numbers a and b from 2 to 9, not both 2, with c 1; or a and b from 2 to 6 and c from 2 to 4 where no usual slip gives the answer or the number of another slip",
             QuestionForms.CircleCircumference when !(a is int length && b is int given && CircleCircumference.Supports(length, given)) =>
                 "a fixed question on the circumference of a circle needs a diameter a, with b 1, from 3 to 30 cm and not 4 or 8, or a radius a, with b 2, from 3 to 15 cm",
             QuestionForms.TrapezoidArea when !(a is int bottom && b is int top && c is int high && TrapezoidArea.Supports(bottom, top, high)) =>

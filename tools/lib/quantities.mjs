@@ -1001,6 +1001,19 @@ const INTEREST_VALUES = { amount: [700, 800, 900, 1200, 1500, 2000, 2500, 3000, 
 const SIMPLE_INTEREST = { amount: [700, 6000], rate: [2, 8], months: [3, 60] };
 RELATIONS["simple-interest"] = triedRelation({ limits: SIMPLE_INTEREST, values: INTEREST_VALUES, asks: "a question on the interest on an amount", gives: "the interest on an amount", rule: "an amount a of 700, 800, 900, 1200, 1500, 2000, 2500, 3000, 4000, 5000, or 6000 kr, a yearly rate b from 2 to 8, and a time c in months: 24, 36, 48, or 60; or, from 1200 kr, 3, 4, 6, 8, or 9, with b times c not 12 and an interest in whole kroner", parameters: ({ a, b, c }) => [a, b, c], supports: (a, b, c) => INTEREST_VALUES.amount.includes(a) && isInteger(b) && b >= 2 && b <= 8 && ([24, 36, 48, 60].includes(c) || (a >= 1200 && [3, 4, 6, 8, 9].includes(c) && b * c !== 12 && (a * b * c) % 1200 === 0)) });
 
+/** specs/084: whether the numbers of two kinds of things (c is 1) or three have slips that can be told from each other. */
+const combinationsFit = (a, b, c) => {
+  if (![a, b, c].every(isInteger) || a < 2 || b < 2) return false;
+  if (c === 1) return a <= 9 && b <= 9 && a + b !== a * b;
+  if (a > 6 || b > 6 || c < 2 || c > 4) return false;
+  const slips = [[a + b + c], [a, b, c], [a * b, a * c, b * c], [a * b + c, a * c + b, b * c + a], [2 * a * b * c], [a * b * c]].flatMap((values) => [...new Set(values)]);
+  return new Set(slips).size === slips.length;
+};
+
+/** specs/084: the number of combinations. */
+const COMBINATIONS = { first: [2, 9], second: [2, 9], third: [1, 4] };
+RELATIONS["combinations"] = triedRelation({ limits: COMBINATIONS, asks: "a question on the number of combinations", gives: "a number of combinations", rule: "two numbers a and b from 2 to 9, not both 2, with c 1; or a and b from 2 to 6 and c from 2 to 4 where no usual slip gives the answer or the number of another slip", parameters: ({ a, b, c }) => [a, b, c], supports: combinationsFit });
+
 /** specs/076: the circumference of a circle; `length` is its diameter when `given` is 1, and its radius when it is 2. */
 const CIRCLE = { length: [3, 30], given: [1, 2] };
 const CIRCLE_RULE = "a diameter a, with b 1, from 3 to 30 cm and not 4 or 8, or a radius a, with b 2, from 3 to 15 cm";
@@ -2512,6 +2525,7 @@ export const FORM_LIMITS = {
   "travel-speed": TRAVEL_SPEED,
   "map-scale": MAP_SCALE,
   "simple-interest": SIMPLE_INTEREST,
+  "combinations": COMBINATIONS,
   "circle-circumference": CIRCLE,
   "mixed-fraction": MIXED,
   "fraction-mixed": MIXED,
@@ -2619,6 +2633,7 @@ export const FORM_RELATIONS = {
   "travel-speed": "travel-speed",
   "map-scale": "map-scale",
   "simple-interest": "simple-interest",
+  "combinations": "combinations",
   "circle-circumference": "circle-circumference",
   "mixed-fraction": "mixed-fraction",
   "fraction-mixed": "fraction-mixed",

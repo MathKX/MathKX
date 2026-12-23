@@ -398,3 +398,8 @@ curl -fsS "http://127.0.0.1:$port/api/visuals/map-scale?a=3&b=50000&c=1" | grep 
 curl -fsS "http://127.0.0.1:$port/api/lessons/simple-interest" | grep -q '"id":"simple-interest"' || { echo "the simple-interest lesson did not resolve"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/instances/numbers.simple-interest.simple-interest-small/1/1/answer" | grep -q '"kind":"decimal"' || { echo "the simple-interest practice did not answer"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/visuals/simple-interest?a=2000&b=4&c=36" | grep -q '"x":240' || { echo "the simple-interest working did not resolve"; exit 1; }
+
+# specs/084: and the lesson on the number of combinations.
+curl -fsS "http://127.0.0.1:$port/api/lessons/counting-combinations" | grep -q '"id":"counting-combinations"' || { echo "the counting-combinations lesson did not resolve"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/instances/statistics.counting-combinations.combinations-small/1/1/answer" | grep -q '"kind":"integer"' || { echo "the counting-combinations practice did not answer"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/visuals/combinations?a=4&b=3&c=2" | grep -q '"x":24' || { echo "the counting-combinations working did not resolve"; exit 1; }

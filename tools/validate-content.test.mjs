@@ -3274,6 +3274,20 @@ test("accepts each family of the interest on an amount, and no other amount, rat
     ["simple-interest-small", onlyParameters({ months: { min: 10, max: 23 } }), /no .*months within 10–23.* give the interest on an amount/],
   ]));
 
+test("accepts each family of the number of combinations, and no other numbers", (t) =>
+  checkTopic(t, "statistics.counting-combinations", [
+    ["combinations-small", (d) => d],
+    ["combinations-medium", (d) => d],
+    ["combinations-large", (d) => d],
+    ["combinations-small", fixedAs({ a: 4, b: 3, c: 1 }, 12)],
+    ["combinations-large", fixedAs({ a: 4, b: 3, c: 2 }, 24)],
+    ["combinations-small", fixedAs({ a: 2, b: 2, c: 1 }, 4), /a question on the number of combinations needs .*; here a is 2 and b is 2 and c is 1/],
+    ["combinations-large", fixedAs({ a: 2, b: 2, c: 4 }, 16), /here a is 2 and b is 2 and c is 4/],
+    ["combinations-large", fixedAs({ a: 7, b: 3, c: 2 }, 42), /here a is 7 and b is 3 and c is 2/],
+    ["combinations-small", fixedAs({ a: 4, b: 3 }, 12), /the number of combinations needs c/],
+    ["combinations-small", onlyParameters({ first: { min: 2, max: 2 }, second: { min: 2, max: 2 }, third: { min: 1, max: 1 } }), /no .*first within 2–2.* give a number of combinations/],
+  ]));
+
 async function addCircle(f, file, mutate = (d) => d) {
   const skill = "geometry.circle-circumference";
   await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Omkrets.", en: "Circumference." } }] });

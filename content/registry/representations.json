@@ -1211,6 +1211,35 @@
       }
     },
     {
+      "name": "choice-grid",
+      "role": [
+        "help",
+        "explanation"
+      ],
+      "forms": [
+        "combinations"
+      ],
+      "reads": [
+        "a",
+        "b",
+        "c"
+      ],
+      "supports": {
+        "first": {
+          "min": 2,
+          "max": 9
+        },
+        "second": {
+          "min": 2,
+          "max": 9
+        },
+        "third": {
+          "min": 1,
+          "max": 4
+        }
+      }
+    },
+    {
       "name": "interest-bar",
       "role": [
         "help",

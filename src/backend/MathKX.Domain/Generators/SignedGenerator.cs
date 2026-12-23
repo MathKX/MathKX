@@ -783,6 +783,17 @@ public sealed class SignedGenerator : IGenerator
         select new Operands(a, b, c));
 
     /// <summary>
+    /// The number of combinations (specs/084): <c>combinations@1</c>, with the parameters <c>first</c> (<c>a</c>), <c>second</c>
+    /// (<c>b</c>), and <c>third</c> (<c>c</c>, 1 for two kinds of things), enumerated in that order.
+    /// </summary>
+    public static SignedGenerator Combinations() => new(QuestionForms.Combinations, [("first", Explanations.Combinations.MaxOfTwo), ("second", Explanations.Combinations.MaxOfTwo), ("third", Explanations.Combinations.MaxThird)], given =>
+        from a in Range(given.Parameters["first"])
+        from b in Range(given.Parameters["second"])
+        from c in Range(given.Parameters["third"])
+        where Explanations.Combinations.Supports(a, b, c)
+        select new Operands(a, b, c));
+
+    /// <summary>
     /// The circumference of a circle (specs/076): <c>circle-circumference@1</c>, with the parameters <c>length</c> (<c>a</c>) and
     /// <c>given</c> (<c>b</c>), 1 for the diameter and 2 for the radius, enumerated by <c>given</c> and then <c>length</c>.
     /// </summary>
