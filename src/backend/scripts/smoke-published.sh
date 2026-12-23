@@ -373,3 +373,8 @@ curl -fsS "http://127.0.0.1:$port/api/visuals/circle-area?a=8&b=1" | grep -q '"x
 curl -fsS "http://127.0.0.1:$port/api/lessons/circle-diameter" | grep -q '"id":"circle-diameter"' || { echo "the circle-diameter lesson did not resolve"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/instances/geometry.circle-diameter.circle-diameter-small/1/1/answer" | grep -q '"kind":"decimal"' || { echo "the circle-diameter practice did not answer"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/visuals/circle-diameter?a=3140&b=1" | grep -q '"x":10' || { echo "the circle-diameter working did not resolve"; exit 1; }
+
+# specs/079: and the lesson on the volume of a cylinder.
+curl -fsS "http://127.0.0.1:$port/api/lessons/cylinder-volume" | grep -q '"id":"cylinder-volume"' || { echo "the cylinder-volume lesson did not resolve"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/instances/geometry.cylinder-volume.cylinder-volume-small/1/1/answer" | grep -q '"kind":"decimal"' || { echo "the cylinder-volume practice did not answer"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/visuals/cylinder-volume?a=4&b=5&c=2" | grep -q '"x":"251.2"' || { echo "the cylinder-volume working did not resolve"; exit 1; }

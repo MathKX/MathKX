@@ -114,6 +114,8 @@ public sealed record Instance(
         QuestionForms.CircleArea => string.Create(CultureInfo.InvariantCulture, $"area(circle, {(B == Explanations.CircleCircumference.Radius ? "radius" : "diameter")} {A})"),
         // specs/078: the diameter or the radius of a circle from its circumference.
         QuestionForms.CircleDiameter => $"{(B == Explanations.CircleCircumference.Radius ? "radius" : "diameter")}(circle, circumference {Explanations.DecimalText.OfHundredths(A)})",
+        // specs/079: the volume of a cylinder.
+        QuestionForms.CylinderVolume => string.Create(CultureInfo.InvariantCulture, $"volume(cylinder, {(C == Explanations.CircleCircumference.Radius ? "radius" : "diameter")} {A}, height {B})"),
         // specs/076: the circumference of a circle with a diameter or a radius of A cm.
         QuestionForms.CircleCircumference => string.Create(CultureInfo.InvariantCulture, $"circumference({(B == Explanations.CircleCircumference.Radius ? "radius" : "diameter")} {A})"),
         // specs/050: the area of a trapezoid with parallel sides A and B and height C.

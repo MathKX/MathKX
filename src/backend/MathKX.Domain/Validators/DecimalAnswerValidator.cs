@@ -64,7 +64,10 @@ public sealed class DecimalAnswerValidator : IAnswerValidator
     public static DecimalAnswerValidator CircleArea() => new(QuestionForms.CircleArea, "carea", q => Explanations.CircleArea.Answer(q.A, q.B), (q, number) => Explanations.CircleArea.Slip(q.A, q.B, number), n => n, ShapeAnswerValidator.SquareCentimetres);
 
     /// <summary>The diameter or the radius of a circle from its circumference (specs/078).</summary>
-    public static DecimalAnswerValidator CircleMeasure() => new(QuestionForms.CircleDiameter, "cdiam", q => Explanations.CircleMeasure.Answer(q.A, q.B) * DecimalSum.One, (q, number) => Explanations.CircleMeasure.Slip(q.A, q.B, number), DecimalText.OfHundredths, ShapeAnswerValidator.Centimetres);
+    public static DecimalAnswerValidator CircleMeasure() => new(QuestionForms.CircleDiameter, "cdiam", q => Explanations.CircleMeasure.Answer(q.A, q.B) * DecimalSum.One, (q, number) => Explanations.CircleMeasure.Slip(q.A, q.B, number), n => n, ShapeAnswerValidator.Centimetres);
+
+    /// <summary>The volume of a cylinder (specs/079).</summary>
+    public static DecimalAnswerValidator CylinderVolume() => new(QuestionForms.CylinderVolume, "cyl", q => Explanations.Cylinder.Answer(q.A, q.B, q.C ?? 0), (q, number) => Explanations.Cylinder.Slip(q.A, q.B, q.C ?? 0, number), n => n, ShapeAnswerValidator.CubicCentimetres);
 
     public NamedVersion Identity { get; }
 

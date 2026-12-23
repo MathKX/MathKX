@@ -907,6 +907,26 @@
       ]
     },
     {
+      "name": "cylinder-volume-answer",
+      "version": 1,
+      "form": "cylinder-volume",
+      "artifact": {
+        "type": "decimal"
+      },
+      "emits": [
+        "cyl.side",
+        "cyl.once",
+        "cyl.diameter",
+        "cyl.base",
+        "cyl.pi",
+        "cyl.three",
+        "cyl.added",
+        "cyl.point",
+        "cyl.near",
+        "cyl.generic"
+      ]
+    },
+    {
       "name": "circle-diameter-answer",
       "version": 1,
       "form": "circle-diameter",

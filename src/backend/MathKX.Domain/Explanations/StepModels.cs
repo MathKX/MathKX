@@ -238,6 +238,11 @@ public static class StepModels
         "explain.circumference.diameter",
         "explain.circumference.unroll",
         "explain.circumference.solved",
+        "explain.cylinder.startDiameter",
+        "explain.cylinder.startRadius",
+        "explain.cylinder.radius",
+        "explain.cylinder.bottom",
+        "explain.cylinder.solved",
         "explain.circleMeasure.start",
         "explain.circleMeasure.times",
         "explain.circleMeasure.solved",
@@ -424,7 +429,7 @@ public static class StepModels
     ];
 
     /// <summary>The representations that read a third number without a fourth: one of them alone would explain another question.</summary>
-    private static readonly HashSet<string> ReadThird = new(StringComparer.Ordinal) { "balance-two-step", "fraction-cut", "fraction-parts", "part-bar", "inverse-steps", "order-steps", "place-table", "unit-ladder", "time-ladder", "volume-ladder", "mass-ladder", "angle-figure", "mean-bars", "cuboid-layers", "cuboid-faces", "rate-table", "ratio-bar", "box-height-layers", "mean-missing-bars", "trapezoid-double", "substitute-steps", "mixed-bars", "repeated-bars", "shared-grid", "fit-bar" };
+    private static readonly HashSet<string> ReadThird = new(StringComparer.Ordinal) { "balance-two-step", "fraction-cut", "fraction-parts", "part-bar", "inverse-steps", "order-steps", "place-table", "unit-ladder", "time-ladder", "volume-ladder", "mass-ladder", "angle-figure", "mean-bars", "cuboid-layers", "cuboid-faces", "rate-table", "ratio-bar", "box-height-layers", "mean-missing-bars", "trapezoid-double", "substitute-steps", "mixed-bars", "repeated-bars", "shared-grid", "fit-bar", "cylinder-base" };
 
     public static bool TryParseKind(string? text, out StepKind kind)
     {
@@ -559,6 +564,7 @@ public static class StepModels
             ("parallelogram-move", _) when form == QuestionForms.ParallelogramArea && ParallelogramArea.Supports(a, b) => ParallelogramMove(a, b),
             ("circle-sectors", _) when form == QuestionForms.CircleArea && CircleArea.Supports(a, b) => CircleSectors(a, b),
             ("circle-measure", _) when form == QuestionForms.CircleDiameter && CircleMeasure.Supports(a, b) => CircleMeasured(a, b),
+            ("cylinder-base", _) when form == QuestionForms.CylinderVolume && c is int given && Cylinder.Supports(a, b, given) => CylinderFilled(a, b, given),
             ("circle-unroll", _) when form == QuestionForms.CircleCircumference && CircleCircumference.Supports(a, b) => CircleUnroll(a, b),
             ("trapezoid-double", _) when form == QuestionForms.TrapezoidArea && c is int high && TrapezoidArea.Supports(a, b, high) => TrapezoidDouble(a, b, high),
             ("substitute-steps", _) when form == QuestionForms.Substitution && c is int high && Substitution.Supports(a, b, high) => SubstituteSteps(a, b, high),
@@ -1175,6 +1181,32 @@ public static class StepModels
                 new(false, V([.. known, ("diameter", d)]), new StepText("explain.circleMeasure.diameter", V(("c", around), ("d", d)))),
                 new(true, V([.. known, ("diameter", d), ("radius", d / 2), ("x", d / 2)]), new StepText("explain.circleMeasure.radius", V(("d", d), ("x", d / 2)))),
             ];
+    }
+
+    /// <summary>
+    /// The volume of a cylinder (specs/079 FR-003): the cylinder with the length given and its <c>height</c>; from a diameter, the
+    /// <c>radius</c>, half of it; then the area of the bottom, <c>bottom</c>, which is also how many cubic centimetres a layer
+    /// 1 cm high holds. Only the last step names the volume, <c>x</c>. The app draws the figure from these and computes nothing.
+    /// </summary>
+    private static List<Raw> CylinderFilled(int a, int b, int c)
+    {
+        var r = Cylinder.Radius(a, c);
+        var bottom = DecimalText.OfHundredths(CircleCircumference.Pi * r * r);
+        var x = DecimalText.OfHundredths(Cylinder.Answer(a, b, c));
+        List<Raw> steps = c == CircleCircumference.Diameter
+            ?
+            [
+                new(false, V(("diameter", a), ("height", b)), new StepText("explain.cylinder.startDiameter", V(("a", a), ("b", b)))),
+                new(false, V(("diameter", a), ("height", b), ("radius", r)), new StepText("explain.cylinder.radius", V(("a", a), ("r", r)))),
+            ]
+            : [new(false, V(("height", b), ("radius", r)), new StepText("explain.cylinder.startRadius", V(("a", a), ("b", b))))];
+        (string, object)[] known = c == CircleCircumference.Diameter ? [("diameter", a), ("height", b), ("radius", r)] : [("height", b), ("radius", r)];
+        return
+        [
+            .. steps,
+            new(false, V([.. known, ("bottom", bottom)]), new StepText("explain.cylinder.bottom", V(("r", r), ("g", bottom)))),
+            new(true, V([.. known, ("bottom", bottom), ("x", x)]), new StepText("explain.cylinder.solved", V(("b", b), ("g", bottom), ("x", x)))),
+        ];
     }
 
     /// <summary>

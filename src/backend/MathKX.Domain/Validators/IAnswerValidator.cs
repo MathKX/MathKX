@@ -175,6 +175,9 @@ public static class QuestionForms
     /// <summary>The circumference of a circle with a diameter, <c>b</c> = 1, or a radius, <c>b</c> = 2, of <c>a</c> cm (specs/076): the answer is 3.14 times the diameter, in cm.</summary>
     public const string CircleCircumference = "circle-circumference";
 
+    /// <summary>The volume of a cylinder <c>b</c> cm high, whose bottom is <c>a</c> cm across when <c>c</c> is 1, or has a radius of <c>a</c> cm when <c>c</c> is 2, with 3.14 for π (specs/079).</summary>
+    public const string CylinderVolume = "cylinder-volume";
+
     /// <summary>The diameter, <c>b</c> = 1, or the radius, <c>b</c> = 2, of a circle whose circumference is <c>a</c> hundredths of a centimetre: the answer is the circumference divided by 3.14, or half of that, in cm (specs/078).</summary>
     public const string CircleDiameter = "circle-diameter";
 
@@ -403,6 +406,7 @@ public sealed class ValidatorRegistry
         registry.Register(SignedAnswerValidator.ParallelogramArea());
         registry.Register(SignedAnswerValidator.TrapezoidArea());
         registry.Register(DecimalAnswerValidator.Circumference());
+        registry.Register(DecimalAnswerValidator.CylinderVolume());
         registry.Register(DecimalAnswerValidator.CircleMeasure());
         registry.Register(DecimalAnswerValidator.CircleArea());
         registry.Register(SignedAnswerValidator.Substitution());

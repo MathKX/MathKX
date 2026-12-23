@@ -971,6 +971,13 @@ RELATIONS["circle-area"] = triedRelation({ limits: CIRCLE_AREA, asks: "a questio
 const CIRCLE_DIAMETER = { diameter: [3, 30], asked: [1, 2] };
 RELATIONS["circle-diameter"] = triedRelation({ limits: CIRCLE_DIAMETER, asks: "a question on a circle's diameter or radius", gives: "a circle's diameter or radius", rule: "a circumference a, in hundredths of a centimetre, of 3.14 times a whole diameter from 3 to 30 cm, with b 1 for the diameter, or b 2 for the radius of an even one from 6", parameters: ({ a, b }) => [a / 314, b], supports: (d, b) => isInteger(d) && d >= 3 && d <= 30 && (b === 1 || (b === 2 && d >= 6 && d % 2 === 0)) });
 
+/** specs/079: whether a cylinder with this radius and height has slips that can be told from each other. */
+const cylinderFits = (r, h) => r >= 3 && r <= 9 && isInteger(h) && h >= 2 && h <= 20 && h !== 10 && h !== r && 2 * h !== r;
+
+/** specs/079: the volume of a cylinder. */
+const CYLINDER_VOLUME = { length: [3, 18], height: [2, 20], given: [1, 2] };
+RELATIONS["cylinder-volume"] = triedRelation({ limits: CYLINDER_VOLUME, asks: "a question on the volume of a cylinder", gives: "the volume of a cylinder", rule: "a radius a from 3 to 9 cm with c 2, or an even diameter a from 6 to 18 cm with c 1, and a height b from 2 to 20 cm that is not the radius, half of it, or 10", supports: (a, b, c) => isInteger(a) && (c === 2 || (c === 1 && a % 2 === 0)) && cylinderFits(c === 2 ? a : a / 2, b) });
+
 /** specs/076: the circumference of a circle; `length` is its diameter when `given` is 1, and its radius when it is 2. */
 const CIRCLE = { length: [3, 30], given: [1, 2] };
 const CIRCLE_RULE = "a diameter a, with b 1, from 3 to 30 cm and not 4 or 8, or a radius a, with b 2, from 3 to 15 cm";
@@ -2477,6 +2484,7 @@ export const FORM_LIMITS = {
   "decimal-fraction": { top: [1, 299], places: [1, 2] },
   "circle-area": CIRCLE_AREA,
   "circle-diameter": CIRCLE_DIAMETER,
+  "cylinder-volume": CYLINDER_VOLUME,
   "circle-circumference": CIRCLE,
   "mixed-fraction": MIXED,
   "fraction-mixed": MIXED,
@@ -2579,6 +2587,7 @@ export const FORM_RELATIONS = {
   "decimal-fraction": "decimal-fraction",
   "circle-area": "circle-area",
   "circle-diameter": "circle-diameter",
+  "cylinder-volume": "cylinder-volume",
   "circle-circumference": "circle-circumference",
   "mixed-fraction": "mixed-fraction",
   "fraction-mixed": "fraction-mixed",

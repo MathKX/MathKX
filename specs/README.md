@@ -86,6 +86,7 @@ Specifications follow the backlog order recorded in the decision log (feature ve
 | [076-circle-circumference](076-circle-circumference/spec.md) | Owner, 2026-12-23 | The circumference of a circle, with 3.14 for π. Draft before the educator review (DL-044). |
 | [077-circle-area](077-circle-area/spec.md) | Owner, 2026-12-23 | The area of a circle, with 3.14 for π. Draft before the educator review (DL-044). |
 | [078-circle-diameter](078-circle-diameter/spec.md) | Owner, 2026-12-23 | The diameter or the radius of a circle from its circumference, with 3.14 for π. Draft before the educator review (DL-044). |
+| [079-cylinder-volume](079-cylinder-volume/spec.md) | Owner, 2026-12-23 | The volume of a cylinder from its radius or diameter and its height, with 3.14 for π. Draft before the educator review (DL-044). |
 
 ## Working on a checked-in specification
 

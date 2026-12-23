@@ -600,6 +600,11 @@ public static partial class LessonDisclosure
             return ForParallelogram(facts, instance.A, instance.B);
         }
 
+        if (instance.Form == QuestionForms.CylinderVolume && instance.C is int tall && Cylinder.Supports(instance.A, instance.B, tall))
+        {
+            return ForCylinder(facts, Cylinder.Radius(instance.A, tall), instance.B);
+        }
+
         if (instance.Form == QuestionForms.CircleArea && CircleArea.Supports(instance.A, instance.B))
         {
             return ForCircleArea(facts, CircleArea.Radius(instance.A, instance.B));
@@ -1020,7 +1025,7 @@ public static partial class LessonDisclosure
         {
             "groups-of" or "times" => Same(v),
             QuestionForms.FractionTimes => CountsParts(v) && Same(v),
-            QuestionForms.CircleCircumference or QuestionForms.CircleArea or QuestionForms.CircleDiameter => CircleFacts(v).Any(f => f.Product == x && ((f.One, f.Other) == (a, b) || (f.One, f.Other) == (b, a))),
+            QuestionForms.CircleCircumference or QuestionForms.CircleArea or QuestionForms.CircleDiameter or QuestionForms.CylinderVolume => CircleFacts(v).Any(f => f.Product == x && ((f.One, f.Other) == (a, b) || (f.One, f.Other) == (b, a))),
             QuestionForms.WholeByFraction => FitFacts(v).Any(f => f.Product == x && ((f.One, f.Other) == (a, b) || (f.One, f.Other) == (b, a))),
             QuestionForms.FractionShare => ShareFact(v) is var (all, one, other) && all == x && ((one, other) == (a, b) || (one, other) == (b, a)),
             "quotient" => Attribute(v, "a") == x && (Attribute(v, "b") == a || Attribute(v, "b") == b),
@@ -1052,7 +1057,7 @@ public static partial class LessonDisclosure
         {
             "quotient" => Attribute(v, "a") == a && Attribute(v, "b") == b,
             "groups-of" or "times" => (Attribute(v, "a"), Attribute(v, "b")) is var (va, vb) && ((va, vb) == (x, b) || (va, vb) == (b, x)),
-            QuestionForms.CircleCircumference or QuestionForms.CircleArea or QuestionForms.CircleDiameter => CircleFacts(v).Any(f => f.Product == a && (f.One == b || f.Other == b)),
+            QuestionForms.CircleCircumference or QuestionForms.CircleArea or QuestionForms.CircleDiameter or QuestionForms.CylinderVolume => CircleFacts(v).Any(f => f.Product == a && (f.One == b || f.Other == b)),
             QuestionForms.WholeByFraction => FitFacts(v).Any(f => f.Product == a && (f.One == b || f.Other == b)),
             QuestionForms.FractionShare => ShareFact(v) is var (all, one, other) && all == a && (one == b || other == b),
             QuestionForms.FractionTimes => CountsParts(v) && (Attribute(v, "a"), Attribute(v, "b")) is var (va, vb) && ((va, vb) == (x, b) || (va, vb) == (b, x)),
@@ -1430,27 +1435,49 @@ public static partial class LessonDisclosure
     /// radius, or times numbers that multiply to it, as <c>3,14 · 16</c> or <c>12,56 · 4</c>, equal to the area, or the area
     /// divided by one of two such numbers equal to the other; or has a visual of a circle whose working gives that area.
     /// </summary>
-    private static DisclosureDecision ForCircleArea(LessonFacts facts, int r)
+    private static DisclosureDecision ForCircleArea(LessonFacts facts, int r) => ForPiTimes(facts, r * r, [r]);
+
+    /// <summary>
+    /// The volume of a cylinder (specs/079 FR-004), by its radius <c>r</c> and height <c>h</c>: as the area of a circle, with 3.14
+    /// or π times the radius times the radius times the height, also from the area of the bottom, or from the curved side.
+    /// </summary>
+    private static DisclosureDecision ForCylinder(LessonFacts facts, int r, int h) => ForPiTimes(facts, r * r * h, [r, r * r, h, r * h, 2 * r, 2 * r * h]);
+
+    /// <summary>
+    /// Whether a lesson shows 3.14 times the whole number <c>n</c>: it writes a product of that value equal to it, or it divided by
+    /// one factor equal to another, where a factor is 3.14, alone or times one of <c>parts</c>; or a visual works it out.
+    /// </summary>
+    private static DisclosureDecision ForPiTimes(LessonFacts facts, int n, int[] parts)
     {
         const decimal Pi = 3.14m;
-        var area = Pi * r * r;
+        var value = Pi * n;
         static decimal?[] Factors(string part) => part.Split('·').Select(FactorValue).ToArray();
-        static decimal? Product(decimal?[] factors) => factors.Aggregate((decimal?)1, (all, n) => all * n is decimal product && product < 1_000_000 ? product : null);
-        bool OfCircle(decimal? n) => n == Pi || n == Pi * r;
-        bool Result(string part) => IsNumber(part, CircleArea.Answer(r, CircleCircumference.Radius), DecimalSum.One);
-        bool Asked(string part) => Factors(part) is { Length: > 1 } factors && Product(factors) == area && factors.Any(OfCircle);
-        bool Checked(string[] parts) => parts.Any(part => part.Split(part.Contains('÷', StringComparison.Ordinal) ? '÷' : '/') is [var whole, var by] && Result(whole)
-            && Product(Factors(by)) is decimal one && parts.Any(other => other != part && Product(Factors(other)) is decimal two && one * two == area && (OfCircle(one) || OfCircle(two))));
-        if (facts.Expressions.Select(PiParts).Any(parts => (parts.Any(Asked) && parts.Any(Result)) || Checked(parts)))
-        {
-            return new DisclosureDecision(true, DisclosureSource.Expression);
-        }
-
-        // A circle whose diameter or radius is the radius times itself works out the same product, 3.14 · 9 for a radius of 3 cm.
-        return facts.Visuals.Any(v => CircleRadius(v) == r || CircleRadius(v) == r * r || CircleDiameter(v) == r * r)
-            ? new DisclosureDecision(true, DisclosureSource.Visual)
+        static decimal? Product(decimal?[] factors) => factors.Aggregate((decimal?)1, (all, f) => all * f is decimal product && product < 1_000_000 ? product : null);
+        bool OfCircle(decimal? f) => f == Pi || parts.Any(p => f == Pi * p);
+        bool Result(string part) => IsNumber(part, (long)CircleCircumference.Pi * n, DecimalSum.One);
+        bool Asked(string part) => Factors(part) is { Length: > 1 } factors && Product(factors) == value && factors.Any(OfCircle);
+        bool Checked(string[] sides) => sides.Any(side => side.Split(side.Contains('÷', StringComparison.Ordinal) ? '÷' : '/') is [var whole, var by] && Result(whole)
+            && Product(Factors(by)) is decimal one && sides.Any(other => other != side && Product(Factors(other)) is decimal two && one * two == value && (OfCircle(one) || OfCircle(two))));
+        return facts.Expressions.Select(PiParts).Any(sides => (sides.Any(Asked) && sides.Any(Result)) || Checked(sides)) ? new DisclosureDecision(true, DisclosureSource.Expression)
+            : facts.Visuals.Any(v => PiTimes(v).Contains(n)) ? new DisclosureDecision(true, DisclosureSource.Visual)
             : DisclosureDecision.No;
     }
+
+    /// <summary>
+    /// The whole numbers a visual multiplies by 3.14 on its way or at its end: a diameter (specs/076, specs/078); the radius, for
+    /// half the circumference, and the radius times itself (specs/077); or that, and that times the height (specs/079).
+    /// </summary>
+    private static int[] PiTimes(LessonVisual v) =>
+        CircleDiameter(v) is int d ? [d]
+            : CylinderOf(v) is var (radius, height) ? [radius * radius, radius * radius * height]
+            : CircleRadius(v) is int r ? [r, r * r]
+            : [];
+
+    /// <summary>The radius and the height of the cylinder a visual steps through (specs/079), or null when it is of something else.</summary>
+    private static (int Radius, int Height)? CylinderOf(LessonVisual v) =>
+        v.Type == QuestionForms.CylinderVolume && v.Attributes.TryGetValue("a", out var a) && v.Attributes.TryGetValue("b", out var b) && v.Attributes.TryGetValue("c", out var c) && Cylinder.Supports(a, b, c)
+            ? (Cylinder.Radius(a, c), b)
+            : null;
 
     /// <summary>The radius of the circle whose area a visual steps through (specs/077), or null when it is of something else.</summary>
     private static int? CircleRadius(LessonVisual v) =>
@@ -1482,9 +1509,7 @@ public static partial class LessonDisclosure
             return new DisclosureDecision(true, DisclosureSource.Expression);
         }
 
-        // The working of an area lays out half its circle's circumference, 3.14 · r, and ends on 3.14 · r · r (specs/077).
-        var shown = facts.Visuals.Any(v => CircleDiameter(v) == d
-            || (CircleRadius(v) is int r && (r == d || r * r == d))
+        var shown = facts.Visuals.Any(v => PiTimes(v).Contains(d)
             || ShowsDivision(v, Pi * d, d * One, Pi)
             || (v.Type is QuestionForms.DecimalShift or QuestionForms.DecimalProduct && Attribute(v, "a") == Pi && Attribute(v, "b") == d * One));
         return shown ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No;
@@ -1502,10 +1527,11 @@ public static partial class LessonDisclosure
 
     /// <summary>
     /// The multiplications of whole numbers a visual of a circle works out on its way (specs/076): three diameters, 3 · 5 = 15,
-    /// and, from a radius, the diameter, 2 · 3 = 6; and of an area, the radius from a diameter, 8 : 2 = 4 (specs/077).
+    /// and, from a radius, the diameter, 2 · 3 = 6; and of an area, the radius from a diameter, 8 : 2 = 4 (specs/077), as for a cylinder (specs/079).
     /// </summary>
     private static (int Product, int One, int Other)[] CircleFacts(LessonVisual v) =>
         CircleRadius(v) is int r && Attribute(v, "b") == CircleCircumference.Diameter ? [(2 * r, 2, r)]
+            : CylinderOf(v) is var (radius, _) ? (Attribute(v, "c") == CircleCircumference.Diameter ? [(2 * radius, 2, radius)] : [])
             : CircleDiameter(v) is not int d ? []
             : v.Type == QuestionForms.CircleDiameter ? (Attribute(v, "b") == CircleCircumference.Radius ? [(d, 2, d / 2)] : [])
             : Attribute(v, "b") == CircleCircumference.Radius ? [(3 * d, 3, d), (d, 2, d / 2)]

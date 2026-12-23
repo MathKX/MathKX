@@ -1,0 +1,39 @@
+{
+  "$schema": "../../schemas/skill.schema.json",
+  "schemaVersion": "0.1",
+  "id": "geometry.cylinder-volume",
+  "name": {
+    "nb": "Volumet av en sylinder",
+    "en": "The volume of a cylinder"
+  },
+  "prerequisites": [
+    "geometry.circle-area",
+    "geometry.cuboid-volume"
+  ],
+  "ladder": [
+    {
+      "definition": "geometry.cylinder-volume.cylinder-volume-small",
+      "version": 1,
+      "description": {
+        "nb": "Finn volumet når radien er 3 til 5 cm.",
+        "en": "Find the volume when the radius is 3 to 5 cm."
+      }
+    },
+    {
+      "definition": "geometry.cylinder-volume.cylinder-volume-medium",
+      "version": 1,
+      "description": {
+        "nb": "Finn volumet når radien er 6 til 9 cm.",
+        "en": "Find the volume when the radius is 6 to 9 cm."
+      }
+    },
+    {
+      "definition": "geometry.cylinder-volume.cylinder-volume-large",
+      "version": 1,
+      "description": {
+        "nb": "Finn volumet når du vet diameteren.",
+        "en": "Find the volume when you know the diameter."
+      }
+    }
+  ]
+}

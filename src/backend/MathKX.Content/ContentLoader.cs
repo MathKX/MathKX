@@ -418,6 +418,8 @@ public static class ContentLoader
                 "a fixed question on the area of a circle needs an even diameter a, with b 1, from 6 to 30 cm and not 20, or a radius a, with b 2, from 3 to 19 cm and not 10",
             QuestionForms.CircleDiameter when !(a is int around && b is int asked && CircleMeasure.Supports(around, asked)) =>
                 "a fixed question on the diameter or the radius of a circle from its circumference needs a circumference a, in hundredths of a centimetre, of 3.14 times a whole diameter from 3 to 30 cm, with b 1 for the diameter, or b 2 for the radius of an even one from 6",
+            QuestionForms.CylinderVolume when !(a is int across && b is int high && c is int given && Cylinder.Supports(across, high, given)) =>
+                "a fixed question on the volume of a cylinder needs a radius a from 3 to 9 cm with c 2, or an even diameter a from 6 to 18 cm with c 1, and a height b from 2 to 20 cm that is not the radius, half of it, or 10",
             QuestionForms.CircleCircumference when !(a is int length && b is int given && CircleCircumference.Supports(length, given)) =>
                 "a fixed question on the circumference of a circle needs a diameter a, with b 1, from 3 to 30 cm and not 4 or 8, or a radius a, with b 2, from 3 to 15 cm",
             QuestionForms.TrapezoidArea when !(a is int bottom && b is int top && c is int high && TrapezoidArea.Supports(bottom, top, high)) =>

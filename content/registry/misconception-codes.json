@@ -1032,6 +1032,46 @@
       "validator": "circle-circumference-answer"
     },
     {
+      "code": "cyl.side",
+      "validator": "cylinder-volume-answer"
+    },
+    {
+      "code": "cyl.once",
+      "validator": "cylinder-volume-answer"
+    },
+    {
+      "code": "cyl.diameter",
+      "validator": "cylinder-volume-answer"
+    },
+    {
+      "code": "cyl.base",
+      "validator": "cylinder-volume-answer"
+    },
+    {
+      "code": "cyl.pi",
+      "validator": "cylinder-volume-answer"
+    },
+    {
+      "code": "cyl.three",
+      "validator": "cylinder-volume-answer"
+    },
+    {
+      "code": "cyl.added",
+      "validator": "cylinder-volume-answer"
+    },
+    {
+      "code": "cyl.point",
+      "validator": "cylinder-volume-answer"
+    },
+    {
+      "code": "cyl.near",
+      "validator": "cylinder-volume-answer"
+    },
+    {
+      "code": "cyl.generic",
+      "validator": "cylinder-volume-answer"
+    },
+    {
       "code": "cdiam.other",
       "validator": "circle-diameter-answer"
     },

@@ -1284,6 +1284,31 @@
       "form": "circle-circumference"
     },
     {
+      "type": "cylinder-volume",
+      "attributes": {
+        "a": {
+          "type": "integer",
+          "min": 3,
+          "max": 18,
+          "required": true
+        },
+        "b": {
+          "type": "integer",
+          "min": 2,
+          "max": 20,
+          "required": true
+        },
+        "c": {
+          "type": "integer",
+          "min": 1,
+          "max": 2,
+          "required": true
+        }
+      },
+      "representation": "cylinder-base",
+      "form": "cylinder-volume"
+    },
+    {
       "type": "circle-diameter",
       "attributes": {
         "a": {
