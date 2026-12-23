@@ -418,3 +418,8 @@ curl -fsS "http://127.0.0.1:$port/api/visuals/standard-form?a=45&b=3&c=1" | grep
 curl -fsS "http://127.0.0.1:$port/api/lessons/like-terms" | grep -q '"id":"like-terms"' || { echo "the like-terms lesson did not resolve"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/instances/algebra.like-terms.like-terms-small/1/1/answer" | grep -q '"kind":"integer"' || { echo "the like-terms practice did not answer"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/visuals/like-terms?a=3&b=4&c=5" | grep -q '"x":8' || { echo "the like-terms working did not resolve"; exit 1; }
+
+# specs/088: and the lesson on the number without x when brackets are expanded.
+curl -fsS "http://127.0.0.1:$port/api/lessons/expanding-brackets" | grep -q '"id":"expanding-brackets"' || { echo "the expanding-brackets lesson did not resolve"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/instances/algebra.expanding-brackets.expand-brackets-small/1/1/answer" | grep -q '"kind":"integer"' || { echo "the expanding-brackets practice did not answer"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/visuals/expand-brackets?a=3&b=1&c=4" | grep -q '"x":12' || { echo "the expanding-brackets working did not resolve"; exit 1; }

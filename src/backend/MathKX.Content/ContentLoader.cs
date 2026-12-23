@@ -436,6 +436,8 @@ public static class ContentLoader
                 "a fixed question on a number in standard form needs a number of tenths a from 11 to 99, an exponent b from 3 to 8 or from -5 to -3, and c, 1 to write the number out, with b from 3 to 6, or 2 to find the exponent, when it is not the number in front",
             QuestionForms.LikeTerms when !(a is int first && b is int constant && c is int last && LikeTerms.Supports(first, constant, last)) =>
                 "a fixed question on the number before x when like terms are collected needs numbers a from 2 to 10 and c from 2 to 9 or from -10 to -2 before x, and a number b from 1 to 9, with an answer that is not b, not from -1 to 1, and not given by a usual slip, and no two slips that give the same number",
+            QuestionForms.ExpandBrackets when !(a is int factor && b is int coefficient && c is int inside && ExpandBrackets.Supports(factor, coefficient, inside)) =>
+                "a fixed question on the number without x when brackets are expanded needs a number a from 2 to 9 or from -5 to -2 before the brackets, and in them a number b from 1 to 5 before x and a number c from 2 to 9 or from -9 to -2, with an answer that no usual slip gives, and no two slips that give the same number",
             QuestionForms.CircleCircumference when !(a is int length && b is int given && CircleCircumference.Supports(length, given)) =>
                 "a fixed question on the circumference of a circle needs a diameter a, with b 1, from 3 to 30 cm and not 4 or 8, or a radius a, with b 2, from 3 to 15 cm",
             QuestionForms.TrapezoidArea when !(a is int bottom && b is int top && c is int high && TrapezoidArea.Supports(bottom, top, high)) =>

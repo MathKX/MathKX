@@ -142,6 +142,10 @@ public sealed class SignedAnswerValidator : IAnswerValidator
     public static SignedAnswerValidator LikeTerms() => new(QuestionForms.LikeTerms, "liketerms", q => q.C is int c && Explanations.LikeTerms.Supports(q.A, q.B, c) ? Explanations.LikeTerms.Answer(q.A, c) : null, (q, v, _) =>
         Explanations.LikeTerms.Slip(q.A, q.B, q.C!.Value, v));
 
+    /// <summary>The number without x when brackets are expanded (specs/088): <c>expand-brackets-answer@1</c>, with the codes <c>expand.kept</c>, <c>expand.added</c>, <c>expand.sign</c>, <c>expand.before</c>, <c>expand.collected</c>, and <c>expand.generic</c>.</summary>
+    public static SignedAnswerValidator ExpandBrackets() => new(QuestionForms.ExpandBrackets, "expand", q => q.C is int c && Explanations.ExpandBrackets.Supports(q.A, q.B, c) ? Explanations.ExpandBrackets.Answer(q.A, c) : null, (q, v, _) =>
+        Explanations.ExpandBrackets.Slip(q.A, q.B, q.C!.Value, v));
+
     /// <summary>The area of a trapezoid (specs/050): <c>trapezoid-area-answer@1</c>, with the codes <c>trap.whole</c>, <c>trap.side</c>, <c>trap.height</c>, and <c>trap.generic</c>.</summary>
     public static SignedAnswerValidator TrapezoidArea() => new(QuestionForms.TrapezoidArea, "trap", q => q.C is int c && Explanations.TrapezoidArea.Supports(q.A, q.B, c) ? Explanations.TrapezoidArea.Answer(q.A, q.B, c) : null, (q, v, _) =>
         Explanations.TrapezoidArea.Slip(q.A, q.B, q.C ?? 0, v), ShapeAnswerValidator.SquareCentimetres);

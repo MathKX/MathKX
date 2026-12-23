@@ -1,0 +1,39 @@
+{
+  "$schema": "../../schemas/skill.schema.json",
+  "schemaVersion": "0.1",
+  "id": "algebra.expanding-brackets",
+  "name": {
+    "nb": "Gange inn i parenteser",
+    "en": "Expanding brackets"
+  },
+  "prerequisites": [
+    "algebra.like-terms",
+    "numbers.integer-operations"
+  ],
+  "ladder": [
+    {
+      "definition": "algebra.expanding-brackets.expand-brackets-small",
+      "version": 1,
+      "description": {
+        "nb": "Gang inn når det er pluss i parentesen, som i 3(x + 4).",
+        "en": "Expand with a plus sign in the brackets, as in 3(x + 4)."
+      }
+    },
+    {
+      "definition": "algebra.expanding-brackets.expand-brackets-medium",
+      "version": 1,
+      "description": {
+        "nb": "Gang inn når det er minus i parentesen, som i 3(2x − 4).",
+        "en": "Expand with a minus sign in the brackets, as in 3(2x − 4)."
+      }
+    },
+    {
+      "definition": "algebra.expanding-brackets.expand-brackets-large",
+      "version": 1,
+      "description": {
+        "nb": "Gang inn et negativt tall, som i −2(3x − 5).",
+        "en": "Expand with a negative number in front, as in −2(3x − 5)."
+      }
+    }
+  ]
+}

@@ -1046,6 +1046,15 @@ const likeTermsFit = (a, b, c) => {
 const LIKE_TERMS = { first: [2, 10], constant: [1, 9], last: [-10, 9] };
 RELATIONS["like-terms"] = triedRelation({ limits: LIKE_TERMS, asks: "a question on the number before x when like terms are collected", gives: "like terms to collect", rule: "numbers a from 2 to 10 and c from 2 to 9 or from -10 to -2 before x, and a number b from 1 to 9, with an answer that is not b, not from -1 to 1, and not given by a usual slip, and no two slips that give the same number", supports: likeTermsFit });
 
+/** specs/088: whether the slips of expanding a(bx + c) can be told from each other and from the answer; c is negative to subtract. */
+const bracketsFit = (a, b, c) =>
+  [a, b, c].every(isInteger) && ((a >= 2 && a <= 9) || (a >= -5 && a <= -2)) && b >= 1 && b <= 5 && Math.abs(c) >= 2 && Math.abs(c) <= 9 &&
+  new Set([a * c, c, a + c, -a * c, a * b, a * b + a * c]).size === 6;
+
+/** specs/088: the number without x when brackets are expanded. */
+const EXPAND_BRACKETS = { factor: [-5, 9], coefficient: [1, 5], constant: [-9, 9] };
+RELATIONS["expand-brackets"] = triedRelation({ limits: EXPAND_BRACKETS, asks: "a question on the number without x when brackets are expanded", gives: "brackets to expand", rule: "a number a from 2 to 9 or from -5 to -2 before the brackets, and in them a number b from 1 to 5 before x and a number c from 2 to 9 or from -9 to -2, with an answer that no usual slip gives, and no two slips that give the same number", supports: bracketsFit });
+
 /** specs/076: the circumference of a circle; `length` is its diameter when `given` is 1, and its radius when it is 2. */
 const CIRCLE = { length: [3, 30], given: [1, 2] };
 const CIRCLE_RULE = "a diameter a, with b 1, from 3 to 30 cm and not 4 or 8, or a radius a, with b 2, from 3 to 15 cm";
@@ -2561,6 +2570,7 @@ export const FORM_LIMITS = {
   "power-rule": POWER_RULE,
   "standard-form": STANDARD_FORM,
   "like-terms": LIKE_TERMS,
+  "expand-brackets": EXPAND_BRACKETS,
   "circle-circumference": CIRCLE,
   "mixed-fraction": MIXED,
   "fraction-mixed": MIXED,
@@ -2672,6 +2682,7 @@ export const FORM_RELATIONS = {
   "power-rule": "power-rule",
   "standard-form": "standard-form",
   "like-terms": "like-terms",
+  "expand-brackets": "expand-brackets",
   "circle-circumference": "circle-circumference",
   "mixed-fraction": "mixed-fraction",
   "fraction-mixed": "fraction-mixed",

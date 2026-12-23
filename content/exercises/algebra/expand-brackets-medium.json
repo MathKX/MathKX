@@ -1,0 +1,46 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "algebra.expanding-brackets.expand-brackets-medium",
+  "version": 1,
+  "skill": "algebra.expanding-brackets",
+  "source": "generated",
+  "validator": {
+    "name": "expand-brackets-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "expand-brackets",
+    "version": 1,
+    "parameters": {
+      "factor": {
+        "min": 2,
+        "max": 9
+      },
+      "coefficient": {
+        "min": 2,
+        "max": 5
+      },
+      "constant": {
+        "min": -9,
+        "max": -2
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "bracket-box"
+    ],
+    "explanation": [
+      "bracket-box"
+    ]
+  },
+  "misconceptionCodes": [
+    "expand.kept",
+    "expand.added",
+    "expand.sign",
+    "expand.before",
+    "expand.collected",
+    "expand.generic"
+  ]
+}

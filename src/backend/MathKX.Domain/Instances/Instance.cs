@@ -132,6 +132,8 @@ public sealed record Instance(
         QuestionForms.StandardForm => C == Explanations.StandardForm.Exponent ? $"{Explanations.StandardForm.Plain(A, B)} = {Explanations.StandardForm.Front(A)} · 10^n" : FormattableString.Invariant($"{Explanations.StandardForm.Front(A)} · 10^{B}"),
         // specs/087: the number before x when like terms are collected.
         QuestionForms.LikeTerms => FormattableString.Invariant(C is int less and < 0 ? $"{A}x + {B} - {-less}x = ?x + {B}" : (FormattableString)$"{A}x + {B} + {C}x = ?x + {B}"),
+        // specs/088: the number without x when brackets are expanded.
+        QuestionForms.ExpandBrackets => FormattableString.Invariant($"{A}({(B == 1 ? string.Empty : FormattableString.Invariant($"{B}"))}x {(C < 0 ? '-' : '+')} {Math.Abs(C ?? 0)})"),
         // specs/076: the circumference of a circle with a diameter or a radius of A cm.
         QuestionForms.CircleCircumference => string.Create(CultureInfo.InvariantCulture, $"circumference({(B == Explanations.CircleCircumference.Radius ? "radius" : "diameter")} {A})"),
         // specs/050: the area of a trapezoid with parallel sides A and B and height C.
