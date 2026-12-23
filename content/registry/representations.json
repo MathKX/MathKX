@@ -1211,6 +1211,35 @@
       }
     },
     {
+      "name": "tens-ladder",
+      "role": [
+        "help",
+        "explanation"
+      ],
+      "forms": [
+        "standard-form"
+      ],
+      "reads": [
+        "a",
+        "b",
+        "c"
+      ],
+      "supports": {
+        "tenths": {
+          "min": 11,
+          "max": 99
+        },
+        "exponent": {
+          "min": -5,
+          "max": 8
+        },
+        "find": {
+          "min": 1,
+          "max": 2
+        }
+      }
+    },
+    {
       "name": "factor-rows",
       "role": [
         "help",

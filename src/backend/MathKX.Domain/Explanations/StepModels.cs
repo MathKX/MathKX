@@ -238,6 +238,15 @@ public static class StepModels
         "explain.circumference.diameter",
         "explain.circumference.unroll",
         "explain.circumference.solved",
+        "explain.standardForm.writeStart",
+        "explain.standardForm.writeTimes",
+        "explain.standardForm.writeSolved",
+        "explain.standardForm.findStart",
+        "explain.standardForm.findTimes",
+        "explain.standardForm.findSolved",
+        "explain.standardForm.smallStart",
+        "explain.standardForm.smallTimes",
+        "explain.standardForm.smallSolved",
         "explain.powerRule.startTimes",
         "explain.powerRule.countTimes",
         "explain.powerRule.solvedTimes",
@@ -464,7 +473,7 @@ public static class StepModels
     ];
 
     /// <summary>The representations that read a third number without a fourth: one of them alone would explain another question.</summary>
-    private static readonly HashSet<string> ReadThird = new(StringComparer.Ordinal) { "balance-two-step", "fraction-cut", "fraction-parts", "part-bar", "inverse-steps", "order-steps", "place-table", "unit-ladder", "time-ladder", "volume-ladder", "mass-ladder", "angle-figure", "mean-bars", "cuboid-layers", "cuboid-faces", "rate-table", "ratio-bar", "box-height-layers", "mean-missing-bars", "trapezoid-double", "substitute-steps", "mixed-bars", "repeated-bars", "shared-grid", "fit-bar", "cylinder-base", "scale-ruler", "interest-bar", "choice-grid", "factor-rows" };
+    private static readonly HashSet<string> ReadThird = new(StringComparer.Ordinal) { "balance-two-step", "fraction-cut", "fraction-parts", "part-bar", "inverse-steps", "order-steps", "place-table", "unit-ladder", "time-ladder", "volume-ladder", "mass-ladder", "angle-figure", "mean-bars", "cuboid-layers", "cuboid-faces", "rate-table", "ratio-bar", "box-height-layers", "mean-missing-bars", "trapezoid-double", "substitute-steps", "mixed-bars", "repeated-bars", "shared-grid", "fit-bar", "cylinder-base", "scale-ruler", "interest-bar", "choice-grid", "factor-rows", "tens-ladder" };
 
     public static bool TryParseKind(string? text, out StepKind kind)
     {
@@ -606,6 +615,7 @@ public static class StepModels
             ("interest-bar", _) when form == QuestionForms.SimpleInterest && c is int time && SimpleInterest.Supports(a, b, time) => InterestBar(a, b, time),
             ("choice-grid", _) when form == QuestionForms.Combinations && c is int third && Combinations.Supports(a, b, third) => ChoiceGrid(a, b, third),
             ("factor-rows", _) when form == QuestionForms.PowerRule && c is int second && PowerRule.Supports(a, b, second) => FactorRows(a, b, second),
+            ("tens-ladder", _) when form == QuestionForms.StandardForm && c is int sought && StandardForm.Supports(a, b, sought) => TensLadder(a, b, sought),
             ("circle-unroll", _) when form == QuestionForms.CircleCircumference && CircleCircumference.Supports(a, b) => CircleUnroll(a, b),
             ("trapezoid-double", _) when form == QuestionForms.TrapezoidArea && c is int high && TrapezoidArea.Supports(a, b, high) => TrapezoidDouble(a, b, high),
             ("substitute-steps", _) when form == QuestionForms.Substitution && c is int high && Substitution.Supports(a, b, high) => SubstituteSteps(a, b, high),
@@ -1403,6 +1413,37 @@ public static class StepModels
                 new(false, V([.. rows, ("counted", 1)]), new StepText("explain.powerRule.countTimes", V(("b", b), ("n", second)))),
                 new(true, V([.. rows, ("counted", 1), ("x", x)]), new StepText("explain.powerRule.solvedTimes", V(("b", b), ("n", second), ("x", x)))),
             ];
+    }
+
+    /// <summary>
+    /// A number in standard form (specs/086 FR-003): the <c>numbers</c> from the one in front, <c>first</c>, each 10 times the one
+    /// before, or a tenth of it when <c>down</c> is 1, which are then <c>counted</c>. The exponent, <c>power</c>, is given from the
+    /// first step when the number is to be written out, and the number, <c>number</c>, when the exponent is to be found; the
+    /// other, <c>x</c>, on the last step only. The app computes nothing.
+    /// </summary>
+    private static List<Raw> TensLadder(int a, int b, int c)
+    {
+        var (first, number, times) = (StandardForm.Front(a), StandardForm.Written(a, b), Math.Abs(b));
+        var numbers = Enumerable.Range(0, times + 1).Select(i => StandardForm.Written(a, b < 0 ? -i : i)).ToArray();
+        (string, object)[] Drawn(int shown) => [("first", first), ("down", b < 0 ? 1 : 0), ("numbers", numbers[..shown])];
+        if (c == StandardForm.WriteOut)
+        {
+            (string, object) power = ("power", b);
+            return
+            [
+                new(false, V([.. Drawn(1), power]), new StepText("explain.standardForm.writeStart", V(("a", first), ("b", b)))),
+                new(false, V([.. Drawn(times), power, ("counted", 1)]), new StepText("explain.standardForm.writeTimes", V())),
+                new(true, V([.. Drawn(times + 1), power, ("counted", 1), ("number", number), ("x", StandardForm.Answer(a, b, c))]), new StepText("explain.standardForm.writeSolved", V(("b", b), ("v", number)))),
+            ];
+        }
+
+        var way = b < 0 ? "small" : "find";
+        return
+        [
+            new(false, V([.. Drawn(1), ("number", number)]), new StepText($"explain.standardForm.{way}Start", V(("a", first), ("v", number)))),
+            new(false, V([.. Drawn(times + 1), ("number", number)]), new StepText($"explain.standardForm.{way}Times", V())),
+            new(true, V([.. Drawn(times + 1), ("number", number), ("counted", 1), ("power", b), ("x", b)]), new StepText($"explain.standardForm.{way}Solved", b < 0 ? V(("n", times), ("x", b)) : V(("x", b)))),
+        ];
     }
 
     /// <summary>

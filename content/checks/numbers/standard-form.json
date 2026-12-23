@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../schemas/self-check.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.standard-form.check",
+  "version": 1,
+  "skill": "numbers.standard-form",
+  "title": {
+    "nb": "Tall på standardform",
+    "en": "Numbers in standard form"
+  },
+  "scope": {
+    "nb": "Skriv store og små tall på standardform.",
+    "en": "Write large and small numbers in standard form."
+  },
+  "questions": [
+    {
+      "definition": "numbers.standard-form.standard-form-small",
+      "version": 1,
+      "seed": "1"
+    },
+    {
+      "definition": "numbers.standard-form.standard-form-medium",
+      "version": 1,
+      "seed": "3"
+    },
+    {
+      "definition": "numbers.standard-form.standard-form-large",
+      "version": 1,
+      "seed": "1"
+    },
+    {
+      "definition": "numbers.standard-form.standard-form-large",
+      "version": 1,
+      "seed": "3"
+    }
+  ]
+}

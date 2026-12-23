@@ -1,0 +1,40 @@
+{
+  "$schema": "../../schemas/skill.schema.json",
+  "schemaVersion": "0.1",
+  "id": "numbers.standard-form",
+  "name": {
+    "nb": "Tall på standardform",
+    "en": "Numbers in standard form"
+  },
+  "prerequisites": [
+    "numbers.powers",
+    "numbers.decimals-times-ten",
+    "numbers.dividing-by-ten"
+  ],
+  "ladder": [
+    {
+      "definition": "numbers.standard-form.standard-form-small",
+      "version": 1,
+      "description": {
+        "nb": "Skriv et tall på standardform som et vanlig tall.",
+        "en": "Write a number in standard form as an ordinary number."
+      }
+    },
+    {
+      "definition": "numbers.standard-form.standard-form-medium",
+      "version": 1,
+      "description": {
+        "nb": "Finn eksponenten til et stort tall.",
+        "en": "Find the exponent of a large number."
+      }
+    },
+    {
+      "definition": "numbers.standard-form.standard-form-large",
+      "version": 1,
+      "description": {
+        "nb": "Finn eksponenten til et tall mindre enn 1.",
+        "en": "Find the exponent of a number less than 1."
+      }
+    }
+  ]
+}

@@ -1026,6 +1026,13 @@ const powerRuleFits = (a, b, c) => {
 const POWER_RULE = { base: [2, 10], first: [2, 9], second: [-7, 9] };
 RELATIONS["power-rule"] = triedRelation({ limits: POWER_RULE, asks: "a question on the exponent when powers are multiplied or divided", gives: "powers to multiply or divide", rule: "a base a from 2 to 10, an exponent b from 2 to 9, and c from 2 to 9 to multiply or from -7 to -2 to divide, with an answer of at least 2 that is not the base, a power below a billion, and no usual slip that gives the answer or the number of another slip", supports: powerRuleFits });
 
+/** specs/086: whether a tenths times 10 to the power of b is a number to write out, c = 1, or to find the exponent of, c = 2. */
+const standardFormFits = (a, b, c) => [a, b, c].every(isInteger) && a >= 11 && a <= 99 && (c === 1 ? b >= 3 && b <= 6 : c === 2 && a !== 10 * b && ((b >= 3 && b <= 8) || (b >= -5 && b <= -3)));
+
+/** specs/086: a number in standard form. */
+const STANDARD_FORM = { tenths: [11, 99], exponent: [-5, 8], find: [1, 2] };
+RELATIONS["standard-form"] = triedRelation({ limits: STANDARD_FORM, asks: "a question on a number in standard form", gives: "numbers in standard form", rule: "a number of tenths a from 11 to 99, an exponent b from 3 to 8 or from -5 to -3, and c, 1 to write the number out, with b from 3 to 6, or 2 to find the exponent, when it is not the number in front", supports: standardFormFits });
+
 /** specs/076: the circumference of a circle; `length` is its diameter when `given` is 1, and its radius when it is 2. */
 const CIRCLE = { length: [3, 30], given: [1, 2] };
 const CIRCLE_RULE = "a diameter a, with b 1, from 3 to 30 cm and not 4 or 8, or a radius a, with b 2, from 3 to 15 cm";
@@ -2539,6 +2546,7 @@ export const FORM_LIMITS = {
   "simple-interest": SIMPLE_INTEREST,
   "combinations": COMBINATIONS,
   "power-rule": POWER_RULE,
+  "standard-form": STANDARD_FORM,
   "circle-circumference": CIRCLE,
   "mixed-fraction": MIXED,
   "fraction-mixed": MIXED,
@@ -2648,6 +2656,7 @@ export const FORM_RELATIONS = {
   "simple-interest": "simple-interest",
   "combinations": "combinations",
   "power-rule": "power-rule",
+  "standard-form": "standard-form",
   "circle-circumference": "circle-circumference",
   "mixed-fraction": "mixed-fraction",
   "fraction-mixed": "fraction-mixed",

@@ -907,6 +907,27 @@
       ]
     },
     {
+      "name": "standard-form-answer",
+      "version": 1,
+      "form": "standard-form",
+      "artifact": {
+        "type": "integer",
+        "min": -1000000000,
+        "max": 1000000000
+      },
+      "emits": [
+        "stdform.added",
+        "stdform.place",
+        "stdform.times",
+        "stdform.power",
+        "stdform.zeros",
+        "stdform.digits",
+        "stdform.decimals",
+        "stdform.sign",
+        "stdform.generic"
+      ]
+    },
+    {
       "name": "power-rule-answer",
       "version": 1,
       "form": "power-rule",

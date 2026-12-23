@@ -20,8 +20,8 @@ export function Power({ a, b }: { a: number; b: number }) {
 
 const RAISED = "⁰¹²³⁴⁵⁶⁷⁸⁹";
 
-/** `a^b` in text, with the exponent raised (specs/085). */
-export const powerText = (a: number, b: number) => `${a}${[...String(b)].map((digit) => RAISED[Number(digit)]).join("")}`;
+/** `a^b` in text, with the exponent raised (specs/085), and its minus sign too (specs/086). */
+export const powerText = (a: number, b: number) => `${a}${b < 0 ? "⁻" : ""}${[...String(Math.abs(b))].map((digit) => RAISED[Number(digit)]).join("")}`;
 
 /** `a^b` and what is left to multiply: the product so far, then the factors not yet used (specs/019 FR-006). */
 export function FactorRow({ base, exponent, factors }: { base: number; exponent: number; factors: number[] }) {

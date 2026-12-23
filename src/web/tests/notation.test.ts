@@ -12,6 +12,7 @@ const CONTRACT_EXAMPLES = [
   "\\Delta x", "a \\cdot b", "a \\le b", "a \\ge b", "a \\neq b", "x \\to 0", "\\lim f(x)",
   "12 : 4 = 3", "12 ÷ 4 = 3", "25 % = \\frac{1}{4}", "100% − 30%",
   "\\pi \\cdot d", "\\pi \\approx 3,14", "2πr ≈ 6.28", "\\sqrt{49} = 7", "\\sqrt{3^2 + 4^2} = \\sqrt{25} = 5",
+  "3 200 000 = 3,2 \\cdot 10^6", "7,2 \\cdot 10^{-4} = 0,00072", "12 34", "1 2345", "1234 567",
 ];
 
 const lessonExpressions = ["nb", "en"].flatMap((lang) => parseLessonMarkdown(lessonMarkdown(lang)).math.map((m) => m.value));
@@ -27,6 +28,11 @@ describe("notation agreement with tools/lib/notation.mjs", () => {
     expect(ours.ok).toBe(true);
     expect(ours).toEqual(theirs);
     expect(normalize(source)).toEqual(validator.normalize(source));
+  });
+
+  it("keeps the thousands of a large number apart, in one number (specs/086)", () => {
+    expect(parseNotation("3 200 000")).toEqual({ ok: true, tree: { t: "row", c: [{ t: "mn", v: "3\u00a0200\u00a0000" }] } });
+    expect(normalize("3 200 000 = 3,2 \\cdot 10^6")).toEqual(normalize("3200000 = 3.2 \\cdot 10^6"));
   });
 
   it.each(["\\int{2}", "\\sqrt2", "x & y", "\\frac{1}", "1 /"])("rejects %s as the validator does", (source) => {

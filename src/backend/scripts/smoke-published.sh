@@ -408,3 +408,8 @@ curl -fsS "http://127.0.0.1:$port/api/visuals/combinations?a=4&b=3&c=2" | grep -
 curl -fsS "http://127.0.0.1:$port/api/lessons/power-rules" | grep -q '"id":"power-rules"' || { echo "the power-rules lesson did not resolve"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/instances/numbers.power-rules.power-rule-small/1/1/answer" | grep -q '"kind":"integer"' || { echo "the power-rules practice did not answer"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/visuals/power-rule?a=2&b=3&c=4" | grep -q '"x":7' || { echo "the power-rules working did not resolve"; exit 1; }
+
+# specs/086: and the lesson on a number in standard form.
+curl -fsS "http://127.0.0.1:$port/api/lessons/standard-form" | grep -q '"id":"standard-form"' || { echo "the standard-form lesson did not resolve"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/instances/numbers.standard-form.standard-form-small/1/1/answer" | grep -q '"kind":"integer"' || { echo "the standard-form practice did not answer"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/visuals/standard-form?a=45&b=3&c=1" | grep -q '"x":4500' || { echo "the standard-form working did not resolve"; exit 1; }

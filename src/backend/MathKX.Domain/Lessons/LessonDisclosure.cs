@@ -367,6 +367,11 @@ public static partial class LessonDisclosure
                 : DisclosureDecision.No;
         }
 
+        if (instance.Form == QuestionForms.StandardForm && instance.C is int sought && StandardForm.Supports(instance.A, instance.B, sought))
+        {
+            return ForStandardForm(facts, instance.A, instance.B);
+        }
+
         if (instance.Form == QuestionForms.PowerRule && instance.C is int secondPower && PowerRule.Supports(instance.A, instance.B, secondPower))
         {
             return ForPowerRule(facts, instance.B, secondPower);
@@ -1529,6 +1534,40 @@ public static partial class LessonDisclosure
         ScaleOf(v) is var (paper, scale) && MapScale.PerCentimetre(scale) % DecimalSum.One == 0 && MapScale.PerCentimetre(scale) / DecimalSum.One is var each ? [(paper * each, paper, each)] : [];
 
     /// <summary>
+    /// A number in standard form (specs/086 FR-004): the lesson writes the number in front times the power of 10, or times or over
+    /// 10 as many times, and the number written out in the same equality; or has a visual whose ladder passes the number. That
+    /// answers both the number and its exponent.
+    /// </summary>
+    private static DisclosureDecision ForStandardForm(LessonFacts facts, int a, int b)
+    {
+        var (front, value) = (a / 10m, StandardForm.Value(a, b));
+        static bool IsTens(decimal n) => n is 10 or 100 or 1000 or 10_000 or 100_000 or 1_000_000 or 10_000_000 or 100_000_000 or 0.1m or 0.01m or 0.001m or 0.0001m or 0.00001m;
+        if (facts.Expressions.Any(e => Bracketed(PowersOfTen(Raised(e.Source))).Split('=').Select(Calculated).ToArray() is var sides
+            && sides.Any(side => side is var (worth, numbers) && worth == value && numbers.Length > 1 && numbers.Contains(front) && numbers.Count(IsTens) == numbers.Length - 1)
+            && sides.Any(side => side is var (worth, numbers) && worth == value && numbers.Length == 1)))
+        {
+            return new DisclosureDecision(true, DisclosureSource.Expression);
+        }
+
+        return facts.Visuals.Any(v => StandardFormOf(v) is var (tenths, exponent) && tenths == a && StandardForm.Passes(exponent, b)) ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No;
+    }
+
+    /// <summary>The tenths in front and the exponent that a visual of standard form shows, if it can be shown.</summary>
+    private static (int Tenths, int Exponent)? StandardFormOf(LessonVisual v) =>
+        v.Type == QuestionForms.StandardForm && Attribute(v, "a") is int a && Attribute(v, "b") is int b && Attribute(v, "c") is int c && StandardForm.Supports(a, b, c) ? (a, b) : null;
+
+    /// <summary>Powers of 10 written out: 10^{3} is 1000, and 10^{-3} is 0.001. Larger ones are left, and match nothing.</summary>
+    private static string PowersOfTen(string source) => PowerOfTen().Replace(source.Replace('−', '-').Replace('–', '-'), match =>
+        int.Parse(match.Groups["n"].Value, CultureInfo.InvariantCulture) is >= -9 and <= 9 and var n ? StandardForm.PowerOfTen(n).ToString("0.#########", CultureInfo.InvariantCulture) : match.Value);
+
+    [GeneratedRegex(@"(?<![0-9.,])10\s*\^\s*(?:\{\s*(?<n>-?[0-9]{1,3})\s*\}|(?<n>[0-9]{1,3}))", RegexOptions.CultureInvariant)]
+    private static partial Regex PowerOfTen();
+
+    /// <summary>Raised digits, and a raised minus sign, as an exponent in braces: 10⁻³ is 10^{-3}.</summary>
+    private static string Raised(string source) => RaisedDigits().Replace(source, match =>
+        "^{" + string.Concat(match.Value.Select(digit => digit == '⁻' ? "-" : "⁰¹²³⁴⁵⁶⁷⁸⁹".IndexOf(digit, StringComparison.Ordinal).ToString(CultureInfo.InvariantCulture))) + "}");
+
+    /// <summary>
     /// Powers of the same base multiplied or divided (specs/085 FR-004): the lesson writes two powers with the same exponents
     /// multiplied, or one divided by the other, as one power, whatever the base; or adds or subtracts the same exponents; or has a
     /// visual of either.
@@ -1554,8 +1593,7 @@ public static partial class LessonDisclosure
     /// <summary>The exponents of every pair of powers of one base that an expression writes as one power, also as a^{3 + 4} = a^7.</summary>
     private static IEnumerable<(int One, int Other, int All)?> PowerFacts(string source)
     {
-        var raised = RaisedDigits().Replace(source, match => "^{" + string.Concat(match.Value.Select(digit => "⁰¹²³⁴⁵⁶⁷⁸⁹".IndexOf(digit, StringComparison.Ordinal))) + "}");
-        var text = string.Concat(LessonFacts.Normalize(PowersSideBySide().Replace(raised, "^${n}·"))
+        var text = string.Concat(LessonFacts.Normalize(PowersSideBySide().Replace(Raised(source), "^${n}·"))
             .Replace("\\times", "·", StringComparison.Ordinal).Replace("\\div", "÷", StringComparison.Ordinal).Replace("\\left", string.Empty, StringComparison.Ordinal).Replace("\\right", string.Empty, StringComparison.Ordinal));
         text = BracketsSideBySide().Replace(PowerFraction().Replace(text, "$1÷$2"), "·").Replace("(", string.Empty, StringComparison.Ordinal).Replace(")", string.Empty, StringComparison.Ordinal);
         var sides = text.Split('=');
@@ -1577,7 +1615,7 @@ public static partial class LessonDisclosure
         }
     }
 
-    [GeneratedRegex("[⁰¹²³⁴⁵⁶⁷⁸⁹]+", RegexOptions.CultureInvariant)]
+    [GeneratedRegex("⁻?[⁰¹²³⁴⁵⁶⁷⁸⁹]+", RegexOptions.CultureInvariant)]
     private static partial Regex RaisedDigits();
 
     [GeneratedRegex(@"\\frac\{([0-9a-z]+\^[0-9]+)\}\{([0-9a-z]+\^[0-9]+)\}", RegexOptions.CultureInvariant)]
@@ -2744,6 +2782,8 @@ public static partial class LessonDisclosure
         shown |= facts.Visuals.Any(v => CircleDiameter(v) is int d && (division
             ? (a, b) == (CircleCircumference.Pi * d, d * DecimalSum.One)
             : form == QuestionForms.DecimalShift && (a, b) == (CircleCircumference.Pi, d * DecimalSum.One)));
+        // A number in standard form starts with the number in front times 10, or over 10 (specs/086).
+        shown |= form is QuestionForms.DecimalShift or QuestionForms.PlaceQuotient && b == DecimalShift.Ten && facts.Visuals.Any(v => StandardFormOf(v) is var (tenths, exponent) && tenths * 10 == a && exponent < 0 == division);
         // A map's scale works out 6 · 0.5 = 3, and so 3 : 0.5 and 3 : 6 (specs/082).
         shown |= facts.Visuals.Any(v => ScaleOf(v) is var (paper, scale) && ScaleDivisions(paper, scale).Any(d => division
             ? (a, b) == (d.Real, d.By)

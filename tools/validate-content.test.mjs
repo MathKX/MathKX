@@ -3303,6 +3303,21 @@ test("accepts each family of powers multiplied or divided, and no other exponent
     ["power-rule-small", onlyParameters({ base: { min: 3, max: 3 }, first: { min: 2, max: 2 }, second: { min: 2, max: 2 } }), /no .*first within 2–2.* give powers to multiply or divide/],
   ]));
 
+test("accepts each family of numbers in standard form, and no others", (t) =>
+  checkTopic(t, "numbers.standard-form", [
+    ["standard-form-small", (d) => d],
+    ["standard-form-medium", (d) => d],
+    ["standard-form-large", (d) => d],
+    ["standard-form-small", fixedAs({ a: 45, b: 3, c: 1 }, 4500)],
+    ["standard-form-large", fixedAs({ a: 72, b: -4, c: 2 }, -4)],
+    ["standard-form-medium", fixedAs({ a: 30, b: 3, c: 2 }, 3), /a question on a number in standard form needs .*; here a is 30 and b is 3 and c is 2/],
+    ["standard-form-small", fixedAs({ a: 45, b: 7, c: 1 }, 45000000), /here a is 45 and b is 7 and c is 1/],
+    ["standard-form-large", fixedAs({ a: 45, b: -2, c: 2 }, -2), /here a is 45 and b is -2 and c is 2/],
+    ["standard-form-small", fixedAs({ a: 10, b: 3, c: 1 }, 1000), /a .*from 11 to 99|here a is 10/],
+    ["standard-form-small", fixedAs({ a: 45, b: 3 }, 4500), /a number in standard form needs c/],
+    ["standard-form-medium", onlyParameters({ tenths: { min: 30, max: 30 }, exponent: { min: 3, max: 3 }, find: { min: 2, max: 2 } }), /no .*exponent within 3–3.* give numbers in standard form/],
+  ]));
+
 async function addCircle(f, file, mutate = (d) => d) {
   const skill = "geometry.circle-circumference";
   await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Omkrets.", en: "Circumference." } }] });
