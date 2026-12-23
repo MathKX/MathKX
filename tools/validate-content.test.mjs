@@ -3332,6 +3332,20 @@ test("accepts each family of like terms, and no terms whose slips cannot be told
     ["like-terms-small", onlyParameters({ first: { min: 2, max: 2 }, constant: { min: 3, max: 3 }, last: { min: 2, max: 2 } }), /no .*last within 2–2.* give like terms to collect/],
   ]));
 
+test("accepts each family of brackets to expand, and none whose slips cannot be told apart", (t) =>
+  checkTopic(t, "algebra.expanding-brackets", [
+    ["expand-brackets-small", (d) => d],
+    ["expand-brackets-medium", (d) => d],
+    ["expand-brackets-large", (d) => d],
+    ["expand-brackets-small", fixedAs({ a: 3, b: 1, c: 4 }, 12)],
+    ["expand-brackets-large", fixedAs({ a: -2, b: 3, c: -5 }, 10)],
+    ["expand-brackets-medium", fixedAs({ a: 3, b: 4, c: 4 }, 12), /a question on the number without x when brackets are expanded needs .*; here a is 3 and b is 4 and c is 4/],
+    ["expand-brackets-small", fixedAs({ a: 2, b: 1, c: 2 }, 4), /here a is 2 and b is 1 and c is 2/],
+    ["expand-brackets-large", fixedAs({ a: -1, b: 2, c: 4 }, -4), /here a is -1 and b is 2 and c is 4/],
+    ["expand-brackets-small", fixedAs({ a: 3, b: 1 }, 12), /the number without x when brackets are expanded needs c/],
+    ["expand-brackets-small", onlyParameters({ factor: { min: 2, max: 2 }, coefficient: { min: 1, max: 1 }, constant: { min: 2, max: 2 } }), /no .*constant within 2–2.* give brackets to expand/],
+  ]));
+
 async function addCircle(f, file, mutate = (d) => d) {
   const skill = "geometry.circle-circumference";
   await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Omkrets.", en: "Circumference." } }] });

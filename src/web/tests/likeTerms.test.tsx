@@ -46,6 +46,8 @@ describe("practice", () => {
       { rows: ["first", "last", "constant"], tiles: [12, 0, 0], label: grouped, working: [] },
       { rows: ["first", "last", "constant"], tiles: [4, 0, 8], label: grouped, working: ["3x + 4 + 5x = 8x + 43 x pluss 4 pluss 5 x er 8 x pluss 4."] },
     ]);
+    // The step names what the question asks for, not only the whole expression (PR 171 review).
+    expect(steps[2]?.all).toContain("Uttrykket blir 8x + 4, og tallet foran x er 8.");
     expect((await answer(user, "8")).textContent).toContain("Riktig. Tallet foran x er 8.");
   });
 
@@ -61,6 +63,7 @@ describe("practice", () => {
       { rows: ["first", "last", "constant"], tiles: [11, 8, 0], label: crossed, working: [] },
       { rows: ["first", "last", "constant"], tiles: [5, 8, 6], label: `${crossed} 6 tiles with minus x are left.`, working: ["4x + 5 − 10x = −6x + 54 x plus 5 minus 10 x is negative 6 x plus 5."] },
     ]);
+    expect(steps[3]?.all).toContain("The expression becomes −6x + 5, and the number before x is −6.");
     expect((await answer(user, "-6")).dataset.status).toBe("correct");
   });
 

@@ -367,6 +367,11 @@ public static partial class LessonDisclosure
                 : DisclosureDecision.No;
         }
 
+        if (instance.Form == QuestionForms.ExpandBrackets && instance.C is int inside && ExpandBrackets.Supports(instance.A, instance.B, inside))
+        {
+            return ForExpandBrackets(facts, instance.A, instance.B, inside);
+        }
+
         if (instance.Form == QuestionForms.LikeTerms && instance.C is int last && LikeTerms.Supports(instance.A, instance.B, last))
         {
             return ForLikeTerms(facts, instance.A, last);
@@ -1011,6 +1016,7 @@ public static partial class LessonDisclosure
         {
             ("signed-product", int va, int vb) => SignedArithmetic.ProductSupports(va, vb) && SignedArithmetic.Pattern(va, vb).Any(row => Asked(row[0], row[1])),
             ("signed-quotient", int va, int vb) => SignedArithmetic.QuotientSupports(va, vb) && Asked(va / vb, vb),
+            (QuestionForms.ExpandBrackets, _, _) => BracketProduct(v) is var (one, other) && Asked(one, other), // specs/088
             _ => false,
         });
         return shown ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No;
@@ -1036,6 +1042,7 @@ public static partial class LessonDisclosure
         {
             ("signed-quotient", int va, int vb) => SignedArithmetic.QuotientSupports(va, vb) && va == a && (vb == b || va / vb == b),
             ("signed-product", int va, int vb) => SignedArithmetic.ProductSupports(va, vb) && SignedArithmetic.Pattern(va, vb).Any(row => Product(row[0], row[1])),
+            (QuestionForms.ExpandBrackets, _, _) => BracketProduct(v) is var (one, other) && Product(one, other), // PR 171 review
             _ => false,
         });
         return shown ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No;
@@ -1062,6 +1069,7 @@ public static partial class LessonDisclosure
         var shown = facts.Visuals.Any(v => v.Type switch
         {
             "groups-of" or "times" => Same(v),
+            QuestionForms.ExpandBrackets => BracketProduct(v) is var (one, other) && ((one, other) == (a, b) || (one, other) == (b, a)),
             QuestionForms.FractionTimes => CountsParts(v) && Same(v),
             QuestionForms.CircleCircumference or QuestionForms.CircleArea or QuestionForms.CircleDiameter or QuestionForms.CylinderVolume => CircleFacts(v).Any(f => f.Product == x && ((f.One, f.Other) == (a, b) || (f.One, f.Other) == (b, a))),
             QuestionForms.WholeByFraction => FitFacts(v).Any(f => f.Product == x && ((f.One, f.Other) == (a, b) || (f.One, f.Other) == (b, a))),
@@ -1097,6 +1105,7 @@ public static partial class LessonDisclosure
         var shown = facts.Visuals.Any(v => v.Type switch
         {
             "quotient" => Attribute(v, "a") == a && Attribute(v, "b") == b,
+            QuestionForms.ExpandBrackets => BracketProduct(v) is var (one, other) && ((one, other) == (x, b) || (one, other) == (b, x)), // PR 171 review
             "groups-of" or "times" => (Attribute(v, "a"), Attribute(v, "b")) is var (va, vb) && ((va, vb) == (x, b) || (va, vb) == (b, x)),
             QuestionForms.CircleCircumference or QuestionForms.CircleArea or QuestionForms.CircleDiameter or QuestionForms.CylinderVolume => CircleFacts(v).Any(f => f.Product == a && (f.One == b || f.Other == b)),
             QuestionForms.WholeByFraction => FitFacts(v).Any(f => f.Product == a && (f.One == b || f.Other == b)),
@@ -1539,6 +1548,91 @@ public static partial class LessonDisclosure
         ScaleOf(v) is var (paper, scale) && MapScale.PerCentimetre(scale) % DecimalSum.One == 0 && MapScale.PerCentimetre(scale) / DecimalSum.One is var each ? [(paper * each, paper, each)] : [];
 
     /// <summary>
+    /// Expanding brackets (specs/088 FR-004): the lesson writes the same brackets, of any letter and with the number on either side,
+    /// and in the same equality an expression worth as much that has the number without the letter worked out; or shows the product
+    /// of the two numbers that give it, as any lesson on that product does.
+    /// </summary>
+    private static DisclosureDecision ForExpandBrackets(LessonFacts facts, int a, int b, int c)
+    {
+        var (first, x) = (ExpandBrackets.First(a, b), ExpandBrackets.Answer(a, c));
+        if (facts.Expressions.Any(e => e.Normalized.Split('=') is var sides
+            && sides.Select(side => LetterInBrackets(side, a, b, c)).FirstOrDefault(letter => letter is not null) is char letter
+            && sides.Any(side => HasNumber(side, x) && AllTerms(side) is { } terms && terms.TrueForAll(term => term.Letter == letter || term.Letter == NoLetter)
+                && terms.Where(term => term.Letter == letter).Sum(term => term.Number) == first && terms.Where(term => term.Letter == NoLetter).Sum(term => term.Number) == x)))
+        {
+            return new DisclosureDecision(true, DisclosureSource.Expression);
+        }
+
+        return a > 0 && c > 0 ? ForTimes(facts, a, c) : ForSignedProduct(facts, a, c);
+    }
+
+    /// <summary>The letter in an expression that is <c>a(b · x + c)</c>, with its terms in either order and <c>a</c> on either side; null for any other.</summary>
+    private static char? LetterInBrackets(string side, int a, int b, int c)
+    {
+        foreach (var (factor, inside) in NumberAndBrackets(side))
+        {
+            if (factor == a && AllTerms(inside) is { Count: 2 } terms && terms.Contains((NoLetter, c)) && terms.FindIndex(term => term.Letter != NoLetter && term.Number == b) is >= 0 and var at)
+            {
+                return terms[at].Letter;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// The number and what is in the brackets it is multiplied by, for 3(2x − 4), 3 · (2x + (−4)), (−3)(2x − 4), and (2x − 4) · 3
+    /// (PR 171 review). A sign between the brackets and a number after them is no product.
+    /// </summary>
+    private static IEnumerable<(int Factor, string Inside)> NumberAndBrackets(string side)
+    {
+        if (side.EndsWith(')') && Partner(side, side.Length - 1, -1) is >= 0 and var open && NumberBefore().Match(side[..open]) is { Success: true } before)
+        {
+            yield return (int.Parse(before.Groups["number"].Value, CultureInfo.InvariantCulture), side[(open + 1)..^1]);
+        }
+
+        if (side.StartsWith('(') && Partner(side, 0, 1) is >= 0 and var close && NumberAfter().Match(side[(close + 1)..]) is { Success: true } after)
+        {
+            yield return (int.Parse(after.Groups["number"].Value, CultureInfo.InvariantCulture), side[1..close]);
+        }
+    }
+
+    /// <summary>Where the bracket that belongs to the one at <paramref name="at"/> is, going one way; −1 if there is none.</summary>
+    private static int Partner(string text, int at, int way)
+    {
+        var depth = 0;
+        for (var i = at; i >= 0 && i < text.Length; i += way)
+        {
+            depth += text[i] == '(' ? way : text[i] == ')' ? -way : 0;
+            if (depth == 0)
+            {
+                return i;
+            }
+        }
+
+        return -1;
+    }
+
+    [GeneratedRegex(@"^(?:(?<number>-?[0-9]{1,4})|\((?<number>-?[0-9]{1,4})\))·?$", RegexOptions.CultureInvariant)]
+    private static partial Regex NumberBefore();
+
+    [GeneratedRegex(@"^·?(?:(?<number>[0-9]{1,4})|\((?<number>-?[0-9]{1,4})\))$", RegexOptions.CultureInvariant)]
+    private static partial Regex NumberAfter();
+
+    /// <summary>Whether a number is one of the terms as it is written, and not only what they come to: 12 in 6x + 12, but not in 6x + 3 · 4.</summary>
+    private static bool HasNumber(string side, int number) =>
+        Regex.IsMatch(BracketedNumber().Replace(side, "$1"), Text(number < 0 ? $@"(?:^|\()-{-number}(?:$|[+\-)])|[^·]-{-number}(?:$|[+\-)])" : (FormattableString)$@"(?:^|[(+]){number}(?:$|[+\-)])"), RegexOptions.CultureInvariant);
+
+    /// <summary>A negative number in brackets that is added, 6x + (−12).</summary>
+    [GeneratedRegex(@"\+\((-[0-9]+)\)", RegexOptions.CultureInvariant)]
+    private static partial Regex BracketedNumber();
+
+    /// <summary>The number in front of the brackets and the one without x in them, whose product an expand-brackets visual works out on its last step; null for any other visual.</summary>
+    private static (int One, int Other)? BracketProduct(LessonVisual visual) =>
+        visual.Type == QuestionForms.ExpandBrackets && visual.Attributes.TryGetValue("a", out var a) && visual.Attributes.TryGetValue("b", out var b) && visual.Attributes.TryGetValue("c", out var c)
+        && ExpandBrackets.Supports(a, b, c) ? (a, c) : null;
+
+    /// <summary>
     /// Like terms (specs/087 FR-004): the lesson writes the same two terms, in either order, of any letter, and with any numbers
     /// without one, and what they come to in the same equality; or the same calculation with the numbers before the letter alone; or
     /// has a visual of the same two terms. The number without a letter does not change the answer.
@@ -1581,9 +1675,15 @@ public static partial class LessonDisclosure
     /// </summary>
     private static List<(char Letter, long Number)>? LetterTerms(string side)
     {
+        return AllTerms(side)?.FindAll(term => term.Letter != NoLetter);
+    }
+
+    /// <summary>The terms of an expression, those without a letter too.</summary>
+    private static List<(char Letter, long Number)>? AllTerms(string side)
+    {
         var text = side.Replace("\\Delta", "Δ", StringComparison.Ordinal).Replace("\\pi", "π", StringComparison.Ordinal);
         var at = 0;
-        return Terms(text, ref at, 0) is { } terms && at == text.Length ? terms.FindAll(term => term.Letter != NoLetter) : null;
+        return Terms(text, ref at, 0) is { } terms && at == text.Length ? terms : null;
     }
 
     private const char NoLetter = '1';

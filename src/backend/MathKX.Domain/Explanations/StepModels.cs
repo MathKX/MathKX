@@ -238,6 +238,11 @@ public static class StepModels
         "explain.circumference.diameter",
         "explain.circumference.unroll",
         "explain.circumference.solved",
+        "explain.expandBrackets.start",
+        "explain.expandBrackets.firstOne",
+        "explain.expandBrackets.first",
+        "explain.expandBrackets.solvedPlus",
+        "explain.expandBrackets.solvedMinus",
         "explain.likeTerms.startPlus",
         "explain.likeTerms.startMinus",
         "explain.likeTerms.group",
@@ -479,7 +484,7 @@ public static class StepModels
     ];
 
     /// <summary>The representations that read a third number without a fourth: one of them alone would explain another question.</summary>
-    private static readonly HashSet<string> ReadThird = new(StringComparer.Ordinal) { "balance-two-step", "fraction-cut", "fraction-parts", "part-bar", "inverse-steps", "order-steps", "place-table", "unit-ladder", "time-ladder", "volume-ladder", "mass-ladder", "angle-figure", "mean-bars", "cuboid-layers", "cuboid-faces", "rate-table", "ratio-bar", "box-height-layers", "mean-missing-bars", "trapezoid-double", "substitute-steps", "mixed-bars", "repeated-bars", "shared-grid", "fit-bar", "cylinder-base", "scale-ruler", "interest-bar", "choice-grid", "factor-rows", "tens-ladder", "x-tiles" };
+    private static readonly HashSet<string> ReadThird = new(StringComparer.Ordinal) { "balance-two-step", "fraction-cut", "fraction-parts", "part-bar", "inverse-steps", "order-steps", "place-table", "unit-ladder", "time-ladder", "volume-ladder", "mass-ladder", "angle-figure", "mean-bars", "cuboid-layers", "cuboid-faces", "rate-table", "ratio-bar", "box-height-layers", "mean-missing-bars", "trapezoid-double", "substitute-steps", "mixed-bars", "repeated-bars", "shared-grid", "fit-bar", "cylinder-base", "scale-ruler", "interest-bar", "choice-grid", "factor-rows", "tens-ladder", "x-tiles", "bracket-box" };
 
     public static bool TryParseKind(string? text, out StepKind kind)
     {
@@ -623,6 +628,7 @@ public static class StepModels
             ("factor-rows", _) when form == QuestionForms.PowerRule && c is int second && PowerRule.Supports(a, b, second) => FactorRows(a, b, second),
             ("tens-ladder", _) when form == QuestionForms.StandardForm && c is int sought && StandardForm.Supports(a, b, sought) => TensLadder(a, b, sought),
             ("x-tiles", _) when form == QuestionForms.LikeTerms && c is int last && LikeTerms.Supports(a, b, last) => XTiles(a, b, last),
+            ("bracket-box", _) when form == QuestionForms.ExpandBrackets && c is int inside && ExpandBrackets.Supports(a, b, inside) => BracketBox(a, b, inside),
             ("circle-unroll", _) when form == QuestionForms.CircleCircumference && CircleCircumference.Supports(a, b) => CircleUnroll(a, b),
             ("trapezoid-double", _) when form == QuestionForms.TrapezoidArea && c is int high && TrapezoidArea.Supports(a, b, high) => TrapezoidDouble(a, b, high),
             ("substitute-steps", _) when form == QuestionForms.Substitution && c is int high && Substitution.Supports(a, b, high) => SubstituteSteps(a, b, high),
@@ -1480,6 +1486,26 @@ public static class StepModels
             new(false, V(grouped), new StepText("explain.likeTerms.group", V(("b", b)))),
             new(false, V(crossed), new StepText("explain.likeTerms.pairs", V(("n", pairs)))),
             new(true, V([.. crossed, ("x", x)]), new StepText("explain.likeTerms.solvedMinus", V(("a", a), ("b", b), ("c", size), ("x", x)))),
+        ];
+    }
+
+    /// <summary>
+    /// Expanding brackets (specs/088 FR-003): a box with the number <c>a</c> beside it and the two terms in the brackets over it,
+    /// <c>b</c> before x and <c>c</c>. Then the number before x, <c>first</c>, and on the last step only, the number without x,
+    /// <c>x</c>. The app computes nothing.
+    /// </summary>
+    private static List<Raw> BracketBox(int a, int b, int c)
+    {
+        var (first, x) = (ExpandBrackets.First(a, b), ExpandBrackets.Answer(a, c));
+        (string, object)[] box = [("a", a), ("b", b), ("c", c)];
+        (string, object)[] begun = [.. box, ("first", first)];
+        return
+        [
+            new(false, V(box), new StepText("explain.expandBrackets.start", V(("a", a)))),
+            new(false, V(begun), b == 1
+                ? new StepText("explain.expandBrackets.firstOne", V(("a", a), ("n", first)))
+                : new StepText("explain.expandBrackets.first", V(("a", a), ("b", b), ("n", first)))),
+            new(true, V([.. begun, ("x", x)]), new StepText(x < 0 ? "explain.expandBrackets.solvedMinus" : "explain.expandBrackets.solvedPlus", V(("a", a), ("c", c), ("x", x), ("n", first), ("v", Math.Abs(x))))),
         ];
     }
 

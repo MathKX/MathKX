@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../schemas/self-check.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "algebra.expanding-brackets.check",
+  "version": 1,
+  "skill": "algebra.expanding-brackets",
+  "title": {
+    "nb": "Gange inn i parenteser",
+    "en": "Expanding brackets"
+  },
+  "scope": {
+    "nb": "Gang et tall med begge leddene i en parentes.",
+    "en": "Multiply both terms in brackets by a number."
+  },
+  "questions": [
+    {
+      "definition": "algebra.expanding-brackets.expand-brackets-small",
+      "version": 1,
+      "seed": "1"
+    },
+    {
+      "definition": "algebra.expanding-brackets.expand-brackets-medium",
+      "version": 1,
+      "seed": "1"
+    },
+    {
+      "definition": "algebra.expanding-brackets.expand-brackets-large",
+      "version": 1,
+      "seed": "1"
+    },
+    {
+      "definition": "algebra.expanding-brackets.expand-brackets-large",
+      "version": 1,
+      "seed": "4"
+    }
+  ]
+}

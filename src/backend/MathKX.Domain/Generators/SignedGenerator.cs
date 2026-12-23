@@ -827,6 +827,17 @@ public sealed class SignedGenerator : IGenerator
         select new Operands(a, b, c));
 
     /// <summary>
+    /// Expanding brackets (specs/088): <c>expand-brackets@1</c>, with the parameters <c>factor</c> (<c>a</c>), <c>coefficient</c>
+    /// (<c>b</c>), and <c>constant</c> (<c>c</c>, negative when it is subtracted), enumerated in that order.
+    /// </summary>
+    public static SignedGenerator ExpandBrackets() => new(QuestionForms.ExpandBrackets, [("factor", Explanations.ExpandBrackets.MaxFactor), ("coefficient", Explanations.ExpandBrackets.MaxCoefficient), ("constant", Explanations.ExpandBrackets.MaxConstant)], given =>
+        from a in Range(given.Parameters["factor"])
+        from b in Range(given.Parameters["coefficient"])
+        from c in Range(given.Parameters["constant"])
+        where Explanations.ExpandBrackets.Supports(a, b, c)
+        select new Operands(a, b, c));
+
+    /// <summary>
     /// The circumference of a circle (specs/076): <c>circle-circumference@1</c>, with the parameters <c>length</c> (<c>a</c>) and
     /// <c>given</c> (<c>b</c>), 1 for the diameter and 2 for the radius, enumerated by <c>given</c> and then <c>length</c>.
     /// </summary>

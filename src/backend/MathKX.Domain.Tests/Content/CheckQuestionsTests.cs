@@ -428,6 +428,13 @@ public sealed class CheckQuestionsTests
     }
 
     [Fact]
+    public void The_expanding_brackets_check_resolves_to_the_reviewed_questions()
+    {
+        // specs/088: nothing its lesson works through or leaves to try.
+        Assert.Equal(["3(x + 5)", "9(5x - 9)", "-4(2x + 9)", "-2(4x - 7)"], Instances(Catalog, Catalog.Checks["algebra.expanding-brackets.check@1"]).Select(i => i.Prompt));
+    }
+
+    [Fact]
     public void The_circle_circumference_check_resolves_to_the_reviewed_questions()
     {
         // specs/076: no circle its lesson works through or leaves to try.

@@ -311,6 +311,8 @@ export function LessonPage({ id, api = practiceApi }: { id: string; api?: Practi
           // specs/042: a box with volume a and a bottom b by c.
         case "combinations":
           // specs/084: a things of one kind, b of another, and c of a third, or 1 when there are two kinds.
+        case "expand-brackets":
+          // specs/088: the number in front of the brackets, and in them the number before x and the one without, negative when subtracted.
         case "like-terms":
           // specs/087: the numbers before x in the first and the last term, which is negative when subtracted, with the number without x between.
         case "standard-form":
