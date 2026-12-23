@@ -309,6 +309,8 @@ export function LessonPage({ id, api = practiceApi }: { id: string; api?: Practi
           // specs/035: and its surface area.
         case "box-height":
           // specs/042: a box with volume a and a bottom b by c.
+        case "simple-interest":
+          // specs/083: an amount a at b percent a year for c months.
         case "map-scale":
           // specs/082: a length a on paper (c = 1) or in reality (c = 2), in the scale 1 : b.
         case "cylinder-volume":

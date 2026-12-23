@@ -29,6 +29,7 @@ import { CylinderStep, type CylinderState } from "./math/CylinderFigure";
 import { TravelStep, type TravelState } from "./math/TravelRoad";
 import { TravelSpeedStep, type TravelSpeedState } from "./math/TravelRoad";
 import { MapScaleStep, type MapScaleState } from "./math/MapScaleFigure";
+import { InterestStep, type InterestState } from "./math/InterestBar";
 import { CircleStep, type CircleState } from "./math/CircleFigure";
 import { TrapezoidAreaStep, type TrapezoidAreaState } from "./math/TrapezoidAreaFigure";
 import { SubstitutionStep, type SubstitutionState } from "./math/SubstitutionFigure";
@@ -157,6 +158,8 @@ export function StepPanel({ kind, instance, steps, currentIndex, lang, onNext }:
         <TravelSpeedStep a={instance.a} b={instance.b} state={visual as TravelSpeedState} lang={lang} />
       ) : representation === "scale-ruler" ? (
         <MapScaleStep a={instance.a} b={instance.b} c={instance.c ?? 0} state={visual as MapScaleState} lang={lang} />
+      ) : representation === "interest-bar" ? (
+        <InterestStep a={instance.a} b={instance.b} c={instance.c ?? 0} state={visual as InterestState} lang={lang} />
       ) : representation === "circle-unroll" ? (
         <CircleStep a={instance.a} b={instance.b} state={visual as CircleState} lang={lang} />
       ) : representation === "trapezoid-double" ? (

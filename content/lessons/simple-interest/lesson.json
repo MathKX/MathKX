@@ -1,0 +1,39 @@
+{
+  "$schema": "../../../schemas/lesson.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "simple-interest",
+  "version": 1,
+  "status": "draft",
+  "skills": [
+    "numbers.simple-interest"
+  ],
+  "prerequisites": [
+    "numbers.percent-of-a-number",
+    "numbers.fraction-of-a-number"
+  ],
+  "relatedLessons": [
+    "percent-of-a-number",
+    "markup"
+  ],
+  "practice": [
+    {
+      "definition": "numbers.simple-interest.simple-interest-small",
+      "version": 1
+    },
+    {
+      "definition": "numbers.simple-interest.simple-interest-medium",
+      "version": 1
+    },
+    {
+      "definition": "numbers.simple-interest.simple-interest-large",
+      "version": 1
+    }
+  ],
+  "visuals": [
+    "simple-interest"
+  ],
+  "translations": {
+    "nb": "nb.md",
+    "en": "en.md"
+  }
+}

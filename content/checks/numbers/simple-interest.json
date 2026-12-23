@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../schemas/self-check.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.simple-interest.check",
+  "version": 1,
+  "skill": "numbers.simple-interest",
+  "title": {
+    "nb": "Renter",
+    "en": "Interest"
+  },
+  "scope": {
+    "nb": "Finn renten på et beløp for flere år eller noen måneder.",
+    "en": "Find the interest on an amount for several years or some months."
+  },
+  "questions": [
+    {
+      "definition": "numbers.simple-interest.simple-interest-small",
+      "version": 1,
+      "seed": "2"
+    },
+    {
+      "definition": "numbers.simple-interest.simple-interest-medium",
+      "version": 1,
+      "seed": "1"
+    },
+    {
+      "definition": "numbers.simple-interest.simple-interest-large",
+      "version": 1,
+      "seed": "1"
+    },
+    {
+      "definition": "numbers.simple-interest.simple-interest-large",
+      "version": 1,
+      "seed": "2"
+    }
+  ]
+}

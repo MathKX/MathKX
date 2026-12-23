@@ -1032,6 +1032,42 @@
       "validator": "circle-circumference-answer"
     },
     {
+      "code": "interest.year",
+      "validator": "simple-interest-answer"
+    },
+    {
+      "code": "interest.total",
+      "validator": "simple-interest-answer"
+    },
+    {
+      "code": "interest.compound",
+      "validator": "simple-interest-answer"
+    },
+    {
+      "code": "interest.months",
+      "validator": "simple-interest-answer"
+    },
+    {
+      "code": "interest.tenths",
+      "validator": "simple-interest-answer"
+    },
+    {
+      "code": "interest.rate",
+      "validator": "simple-interest-answer"
+    },
+    {
+      "code": "interest.hundred",
+      "validator": "simple-interest-answer"
+    },
+    {
+      "code": "interest.point",
+      "validator": "simple-interest-answer"
+    },
+    {
+      "code": "interest.generic",
+      "validator": "simple-interest-answer"
+    },
+    {
       "code": "scale.unit",
       "validator": "map-scale-answer"
     },

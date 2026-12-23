@@ -238,6 +238,12 @@ public static class StepModels
         "explain.circumference.diameter",
         "explain.circumference.unroll",
         "explain.circumference.solved",
+        "explain.interest.startYears",
+        "explain.interest.startMonths",
+        "explain.interest.year",
+        "explain.interest.years",
+        "explain.interest.part",
+        "explain.interest.parts",
         "explain.mapScale.startMap",
         "explain.mapScale.startPlan",
         "explain.mapScale.eachMap",
@@ -446,7 +452,7 @@ public static class StepModels
     ];
 
     /// <summary>The representations that read a third number without a fourth: one of them alone would explain another question.</summary>
-    private static readonly HashSet<string> ReadThird = new(StringComparer.Ordinal) { "balance-two-step", "fraction-cut", "fraction-parts", "part-bar", "inverse-steps", "order-steps", "place-table", "unit-ladder", "time-ladder", "volume-ladder", "mass-ladder", "angle-figure", "mean-bars", "cuboid-layers", "cuboid-faces", "rate-table", "ratio-bar", "box-height-layers", "mean-missing-bars", "trapezoid-double", "substitute-steps", "mixed-bars", "repeated-bars", "shared-grid", "fit-bar", "cylinder-base", "scale-ruler" };
+    private static readonly HashSet<string> ReadThird = new(StringComparer.Ordinal) { "balance-two-step", "fraction-cut", "fraction-parts", "part-bar", "inverse-steps", "order-steps", "place-table", "unit-ladder", "time-ladder", "volume-ladder", "mass-ladder", "angle-figure", "mean-bars", "cuboid-layers", "cuboid-faces", "rate-table", "ratio-bar", "box-height-layers", "mean-missing-bars", "trapezoid-double", "substitute-steps", "mixed-bars", "repeated-bars", "shared-grid", "fit-bar", "cylinder-base", "scale-ruler", "interest-bar" };
 
     public static bool TryParseKind(string? text, out StepKind kind)
     {
@@ -585,6 +591,7 @@ public static class StepModels
             ("road-hours", _) when form == QuestionForms.TravelTime && TravelTime.Supports(a, b) => RoadHours(a, b),
             ("road-speed", _) when form == QuestionForms.TravelSpeed && TravelSpeed.Supports(a, b) => RoadSpeed(a, b),
             ("scale-ruler", _) when form == QuestionForms.MapScale && c is int wanted && MapScale.Supports(a, b, wanted) => ScaleRuler(a, b, wanted),
+            ("interest-bar", _) when form == QuestionForms.SimpleInterest && c is int time && SimpleInterest.Supports(a, b, time) => InterestBar(a, b, time),
             ("circle-unroll", _) when form == QuestionForms.CircleCircumference && CircleCircumference.Supports(a, b) => CircleUnroll(a, b),
             ("trapezoid-double", _) when form == QuestionForms.TrapezoidArea && c is int high && TrapezoidArea.Supports(a, b, high) => TrapezoidDouble(a, b, high),
             ("substitute-steps", _) when form == QuestionForms.Substitution && c is int high && Substitution.Supports(a, b, high) => SubstituteSteps(a, b, high),
@@ -1302,6 +1309,34 @@ public static class StepModels
             ? new Raw(true, V([.. known, ("each", each), ("paper", paper), ("x", paper)]), new StepText(plan ? "explain.mapScale.paperPlan" : "explain.mapScale.paperMap", V(("r", real), ("k", each), ("x", paper))))
             : new Raw(true, V([.. known, ("each", each), ("real", real), ("x", real)]), new StepText(plan ? "explain.mapScale.realPlan" : "explain.mapScale.realMap", V(("a", paper), ("k", each), ("x", real))));
         return [new(false, V(known), start), new(false, V([.. known, ("each", each)]), one), solved];
+    }
+
+    /// <summary>
+    /// The interest on an amount (specs/083 FR-003): a bar of the <c>years</c>, or of one year cut into equal <c>parts</c> with those
+    /// <c>taken</c>; then a year's interest, <c>year</c>, by way of 1 percent; and on the last step only the interest for the whole
+    /// time, <c>x</c>, with that of each part, <c>each</c>, when more than one is taken. The app computes nothing.
+    /// </summary>
+    private static List<Raw> InterestBar(int a, int b, int c)
+    {
+        var (year, x) = (SimpleInterest.Year(a, b), SimpleInterest.Kroner(a, b, c));
+        var whole = SimpleInterest.IsYears(c);
+        var (taken, parts) = SimpleInterest.Part(c);
+        (string, object)[] known = whole
+            ? [("amount", a), ("rate", b), ("years", c / SimpleInterest.InYear)]
+            : [("amount", a), ("rate", b), ("months", c), ("parts", parts), ("taken", taken)];
+        var start = whole
+            ? new StepText("explain.interest.startYears", V(("a", a), ("b", b)))
+            : new StepText("explain.interest.startMonths", V(("a", a), ("b", b), ("n", c)));
+        var one = new StepText("explain.interest.year", V(("a", a), ("b", b), ("o", a / 100), ("y", year)));
+        var solved = whole ? new StepText("explain.interest.years", V(("n", c / SimpleInterest.InYear), ("y", year), ("x", x)))
+            : taken == 1 ? new StepText("explain.interest.part", V(("n", c), ("q", parts), ("y", year), ("x", x)))
+            : new StepText("explain.interest.parts", V(("n", c), ("p", taken), ("q", parts), ("y", year), ("x", x)));
+        return
+        [
+            new(false, V(known), start),
+            new(false, V([.. known, ("year", year)]), one),
+            new(true, V(whole || taken == 1 ? [.. known, ("year", year), ("x", x)] : [.. known, ("year", year), ("each", year / parts), ("x", x)]), solved),
+        ];
     }
 
     /// <summary>

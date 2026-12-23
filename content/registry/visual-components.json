@@ -1284,6 +1284,31 @@
       "form": "circle-circumference"
     },
     {
+      "type": "simple-interest",
+      "attributes": {
+        "a": {
+          "type": "integer",
+          "min": 700,
+          "max": 6000,
+          "required": true
+        },
+        "b": {
+          "type": "integer",
+          "min": 2,
+          "max": 8,
+          "required": true
+        },
+        "c": {
+          "type": "integer",
+          "min": 3,
+          "max": 60,
+          "required": true
+        }
+      },
+      "representation": "interest-bar",
+      "form": "simple-interest"
+    },
+    {
       "type": "map-scale",
       "attributes": {
         "a": {

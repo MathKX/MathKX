@@ -1211,6 +1211,35 @@
       }
     },
     {
+      "name": "interest-bar",
+      "role": [
+        "help",
+        "explanation"
+      ],
+      "forms": [
+        "simple-interest"
+      ],
+      "reads": [
+        "a",
+        "b",
+        "c"
+      ],
+      "supports": {
+        "amount": {
+          "min": 700,
+          "max": 6000
+        },
+        "rate": {
+          "min": 2,
+          "max": 8
+        },
+        "months": {
+          "min": 3,
+          "max": 60
+        }
+      }
+    },
+    {
       "name": "scale-ruler",
       "role": [
         "help",

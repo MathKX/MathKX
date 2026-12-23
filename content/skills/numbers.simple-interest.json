@@ -1,0 +1,39 @@
+{
+  "$schema": "../../schemas/skill.schema.json",
+  "schemaVersion": "0.1",
+  "id": "numbers.simple-interest",
+  "name": {
+    "nb": "Renter",
+    "en": "Interest"
+  },
+  "prerequisites": [
+    "numbers.percent-of-a-number",
+    "numbers.fraction-of-a-number"
+  ],
+  "ladder": [
+    {
+      "definition": "numbers.simple-interest.simple-interest-small",
+      "version": 1,
+      "description": {
+        "nb": "Finn renten på flere år når beløpet er opptil 1500 kr.",
+        "en": "Find the interest for several years on an amount up to 1500 kr."
+      }
+    },
+    {
+      "definition": "numbers.simple-interest.simple-interest-medium",
+      "version": 1,
+      "description": {
+        "nb": "Finn renten på flere år når beløpet er større.",
+        "en": "Find the interest for several years on a larger amount."
+      }
+    },
+    {
+      "definition": "numbers.simple-interest.simple-interest-large",
+      "version": 1,
+      "description": {
+        "nb": "Finn renten når pengene står i banken i mindre enn et år.",
+        "en": "Find the interest when the money is in the bank for less than a year."
+      }
+    }
+  ]
+}
