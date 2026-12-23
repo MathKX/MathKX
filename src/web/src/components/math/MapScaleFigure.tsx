@@ -30,6 +30,7 @@ export function MapScaleStep({ a, b, c, state, lang }: { a: number; b: number; c
   const { scale = spacedNumber(b), plan = b < 1000 ? 1 : 0, unit = b < 1000 ? "m" : "km", paper, real, each, x } = state?.scale !== undefined ? state : (c === 2 ? { real: b < 1000 ? String(a) : decimalText(a / 10) } : { paper: a }) as MapScaleState;
   const shown = (n: string | number | undefined) => (n === undefined ? "?" : localDecimal(lang, String(n)));
   const share = each === undefined ? undefined : paper !== undefined ? 1 / paper : Number(each) / Number(real);
+  const narrow = share !== undefined && share < 0.25;
   const label = [
     translate(lang, plan === 1 ? "a11y.mapScalePlan" : "a11y.mapScaleMap", { s: scale }),
     paper === undefined ? translate(lang, "a11y.mapScalePaperFind") : translate(lang, "a11y.mapScalePaper", { v: paper }),
@@ -40,7 +41,7 @@ export function MapScaleStep({ a, b, c, state, lang }: { a: number; b: number; c
   return (
     <div className="mkx-distance-step" data-testid="map-scale-step">
       <svg className="mkx-shape mkx-scale" viewBox={`0 0 ${WIDTH + 2 * SIDE} ${LINE + HIGH + 60}`} role="img" aria-label={label} data-testid="map-scale-figure">
-        <text className="mkx-shape__length" x={middle} y={16} textAnchor="middle" data-testid="map-scale-paper">
+        <text className="mkx-distance__km" x={middle} y={16} textAnchor="middle" data-testid="map-scale-paper">
           {translate(lang, "a11y.mapScaleOnPaper", { v: shown(paper) })}
         </text>
         <rect className="mkx-scale__line" x={SIDE} y={LINE} width={WIDTH} height={HIGH} />
@@ -51,12 +52,13 @@ export function MapScaleStep({ a, b, c, state, lang }: { a: number; b: number; c
             <text className="mkx-distance__km" x={SIDE + (share * WIDTH) / 2} y={LINE - 8} textAnchor="middle">
               {"1 cm"}
             </text>
-            <text className="mkx-distance__km" x={SIDE + (share * WIDTH) / 2} y={LINE + HIGH + 17} textAnchor="middle" data-testid="map-scale-each">
+            {/* Under a narrow centimetre the length starts at the figure's edge rather than running past it. */}
+            <text className="mkx-distance__km" x={narrow ? 2 : SIDE + (share * WIDTH) / 2} y={LINE + HIGH + 17} textAnchor={narrow ? "start" : "middle"} data-testid="map-scale-each">
               {`${shown(each)} ${unit}`}
             </text>
           </>
         )}
-        <text className="mkx-shape__length" x={middle} y={LINE + HIGH + 50} textAnchor="middle" data-testid="map-scale-real">
+        <text className="mkx-distance__km" x={middle} y={LINE + HIGH + 50} textAnchor="middle" data-testid="map-scale-real">
           {translate(lang, "a11y.mapScaleInReality", { v: shown(real), u: unit })}
         </text>
       </svg>
