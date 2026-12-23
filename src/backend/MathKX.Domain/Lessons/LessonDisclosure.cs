@@ -53,9 +53,8 @@ public static partial class LessonDisclosure
         {
             // specs/034 FR-005: a visual of a box with the same three sides, whichever way it stands.
             int[] asked = [.. new[] { instance.A, instance.B, boxHeight }.Order()];
-            var shown = facts.Visuals.Any(v => v.Type == QuestionForms.CuboidVolume
-                && v.Attributes.TryGetValue("a", out var va) && v.Attributes.TryGetValue("b", out var vb) && v.Attributes.TryGetValue("c", out var vc)
-                && Cuboid.Supports(va, vb, vc) && new[] { va, vb, vc }.Order().SequenceEqual(asked));
+            // Or of as many combinations of three kinds of things (specs/084).
+            var shown = facts.Visuals.Any(v => ThreeMultiplied(v)?.SequenceEqual(asked) == true);
             return shown ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No;
         }
 
@@ -366,6 +365,11 @@ public static partial class LessonDisclosure
             return (riseWritten && sumWritten) || wholeWritten
                 ? new DisclosureDecision(true, DisclosureSource.Expression)
                 : DisclosureDecision.No;
+        }
+
+        if (instance.Form == QuestionForms.Combinations && instance.C is int kinds && Combinations.Supports(instance.A, instance.B, kinds))
+        {
+            return ForCombinations(facts, instance.A, instance.B, kinds);
         }
 
         if (instance.Form == QuestionForms.SimpleInterest && instance.C is int time && SimpleInterest.Supports(instance.A, instance.B, time))
@@ -1048,6 +1052,7 @@ public static partial class LessonDisclosure
             QuestionForms.WholeByFraction => FitFacts(v).Any(f => f.Product == x && ((f.One, f.Other) == (a, b) || (f.One, f.Other) == (b, a))),
             QuestionForms.MapScale => ScaleFacts(v).Any(f => f.Product == x && ((f.One, f.Other) == (a, b) || (f.One, f.Other) == (b, a))),
             QuestionForms.SimpleInterest => InterestFacts(v).Any(f => f.Product == x && ((f.One, f.Other) == (a, b) || (f.One, f.Other) == (b, a))),
+            QuestionForms.Combinations or QuestionForms.CuboidVolume => ChoiceFacts(v).Any(f => f.Product == x && ((f.One, f.Other) == (a, b) || (f.One, f.Other) == (b, a))),
             QuestionForms.FractionShare => ShareFact(v) is var (all, one, other) && all == x && ((one, other) == (a, b) || (one, other) == (b, a)),
             "quotient" => Attribute(v, "a") == x && (Attribute(v, "b") == a || Attribute(v, "b") == b),
             "times-explorer" => Multiplication.TimesSupports(a, b),
@@ -1082,6 +1087,7 @@ public static partial class LessonDisclosure
             QuestionForms.WholeByFraction => FitFacts(v).Any(f => f.Product == a && (f.One == b || f.Other == b)),
             QuestionForms.MapScale => ScaleFacts(v).Any(f => f.Product == a && (f.One == b || f.Other == b)),
             QuestionForms.SimpleInterest => InterestFacts(v).Any(f => f.Product == a && (f.One == b || f.Other == b)),
+            QuestionForms.Combinations or QuestionForms.CuboidVolume => ChoiceFacts(v).Any(f => f.Product == a && (f.One == b || f.Other == b)),
             QuestionForms.FractionShare => ShareFact(v) is var (all, one, other) && all == a && (one == b || other == b),
             QuestionForms.FractionTimes => CountsParts(v) && (Attribute(v, "a"), Attribute(v, "b")) is var (va, vb) && ((va, vb) == (x, b) || (va, vb) == (b, x)),
             "times-explorer" => Multiplication.TimesSupports(x, b),
@@ -1516,6 +1522,50 @@ public static partial class LessonDisclosure
     /// </summary>
     private static (int Product, int One, int Other)[] ScaleFacts(LessonVisual v) =>
         ScaleOf(v) is var (paper, scale) && MapScale.PerCentimetre(scale) % DecimalSum.One == 0 && MapScale.PerCentimetre(scale) / DecimalSum.One is var each ? [(paper * each, paper, each)] : [];
+
+    /// <summary>
+    /// The number of combinations (specs/084 FR-004): with two kinds of things, whatever shows <c>a · b</c>; with three, all three
+    /// multiplied at once, or any two multiplied and then the third, written with the result; or a visual of the same three
+    /// numbers multiplied, also as a box.
+    /// </summary>
+    private static DisclosureDecision ForCombinations(LessonFacts facts, int a, int b, int c)
+    {
+        if (c == Combinations.NoThird)
+        {
+            return WritesProduct(facts, a, b) ? new DisclosureDecision(true, DisclosureSource.Expression) : ForTimes(facts, a, b);
+        }
+
+        var x = Combinations.Ways(a, b, c);
+        int[] asked = [.. new[] { a, b, c }.Order()];
+        if (WritesCalculation(facts, x, numbers => numbers.Order().SequenceEqual(asked.Select(n => (decimal)n)))
+            || asked.Any(third => WritesProduct(facts, x / third, third)))
+        {
+            return new DisclosureDecision(true, DisclosureSource.Expression);
+        }
+
+        return facts.Visuals.Any(v => ThreeMultiplied(v)?.SequenceEqual(asked) == true) ? new DisclosureDecision(true, DisclosureSource.Visual)
+            : asked.Select(third => ForTimes(facts, x / third, third)).FirstOrDefault(d => d.Discloses) ?? DisclosureDecision.No;
+    }
+
+    /// <summary>The three numbers a visual multiplies, the smallest first: the sides of a box, or three kinds of things (specs/084); or null.</summary>
+    private static int[]? ThreeMultiplied(LessonVisual v) =>
+        Attribute(v, "a") is int a && Attribute(v, "b") is int b && Attribute(v, "c") is int c
+        && (v.Type == QuestionForms.CuboidVolume ? Cuboid.Supports(a, b, c) : v.Type == QuestionForms.Combinations && c != Combinations.NoThird && Combinations.Supports(a, b, c))
+            ? [.. new[] { a, b, c }.Order()]
+            : null;
+
+    /// <summary>
+    /// The multiplications the working of a number of combinations writes (specs/084), and that of a box: its bottom layer, and
+    /// that times the height (PR 167 review).
+    /// </summary>
+    private static (int Product, int One, int Other)[] ChoiceFacts(LessonVisual v)
+    {
+        var (a, b, c) = (Attribute(v, "a"), Attribute(v, "b"), Attribute(v, "c"));
+        return v.Type == QuestionForms.CuboidVolume ? (Cuboid.Supports(a, b, c) ? [(a * b, a, b), (a * b * c, a * b, c)] : [])
+            : v.Type != QuestionForms.Combinations || !Combinations.Supports(a, b, c) ? []
+            : c == Combinations.NoThird ? [(a * b, a, b)]
+            : [(a * b, a, b), (a * b * c, a * b, c)];
+    }
 
     /// <summary>
     /// The interest on an amount (specs/083 FR-004): the lesson writes a calculation with a year's interest or the amount in it,

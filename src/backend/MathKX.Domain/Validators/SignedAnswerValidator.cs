@@ -126,6 +126,10 @@ public sealed class SignedAnswerValidator : IAnswerValidator
     public static SignedAnswerValidator ParallelogramArea() => new(QuestionForms.ParallelogramArea, "para", q => Explanations.ParallelogramArea.Supports(q.A, q.B) ? Explanations.ParallelogramArea.Answer(q.A, q.B) : null, (q, v, _) =>
         Explanations.ParallelogramArea.Slip(q.A, q.B, v), ShapeAnswerValidator.SquareCentimetres);
 
+    /// <summary>The number of combinations (specs/084): <c>combinations-answer@1</c>, with the codes <c>combo.added</c>, <c>combo.one</c>, <c>combo.pair</c>, <c>combo.partly</c>, <c>combo.twice</c>, and <c>combo.generic</c>.</summary>
+    public static SignedAnswerValidator Combinations() => new(QuestionForms.Combinations, "combo", q => q.C is int c && Explanations.Combinations.Supports(q.A, q.B, c) ? Explanations.Combinations.Ways(q.A, q.B, c) : null, (q, v, _) =>
+        Explanations.Combinations.Slip(q.A, q.B, q.C!.Value, v));
+
     /// <summary>The area of a trapezoid (specs/050): <c>trapezoid-area-answer@1</c>, with the codes <c>trap.whole</c>, <c>trap.side</c>, <c>trap.height</c>, and <c>trap.generic</c>.</summary>
     public static SignedAnswerValidator TrapezoidArea() => new(QuestionForms.TrapezoidArea, "trap", q => q.C is int c && Explanations.TrapezoidArea.Supports(q.A, q.B, c) ? Explanations.TrapezoidArea.Answer(q.A, q.B, c) : null, (q, v, _) =>
         Explanations.TrapezoidArea.Slip(q.A, q.B, q.C ?? 0, v), ShapeAnswerValidator.SquareCentimetres);

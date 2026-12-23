@@ -1,0 +1,38 @@
+{
+  "$schema": "../../../schemas/lesson.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "counting-combinations",
+  "version": 1,
+  "status": "draft",
+  "skills": [
+    "statistics.counting-combinations"
+  ],
+  "prerequisites": [
+    "numbers.multiplication-tables"
+  ],
+  "relatedLessons": [
+    "multiplication-tables",
+    "probability"
+  ],
+  "practice": [
+    {
+      "definition": "statistics.counting-combinations.combinations-small",
+      "version": 1
+    },
+    {
+      "definition": "statistics.counting-combinations.combinations-medium",
+      "version": 1
+    },
+    {
+      "definition": "statistics.counting-combinations.combinations-large",
+      "version": 1
+    }
+  ],
+  "visuals": [
+    "combinations"
+  ],
+  "translations": {
+    "nb": "nb.md",
+    "en": "en.md"
+  }
+}

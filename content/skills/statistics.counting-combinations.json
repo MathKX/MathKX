@@ -1,0 +1,38 @@
+{
+  "$schema": "../../schemas/skill.schema.json",
+  "schemaVersion": "0.1",
+  "id": "statistics.counting-combinations",
+  "name": {
+    "nb": "Antall kombinasjoner",
+    "en": "Counting combinations"
+  },
+  "prerequisites": [
+    "numbers.multiplication-tables"
+  ],
+  "ladder": [
+    {
+      "definition": "statistics.counting-combinations.combinations-small",
+      "version": 1,
+      "description": {
+        "nb": "Finn antall måter å velge på når det er få av to slag.",
+        "en": "Find the number of ways to choose when there are few of two kinds."
+      }
+    },
+    {
+      "definition": "statistics.counting-combinations.combinations-medium",
+      "version": 1,
+      "description": {
+        "nb": "Finn antall måter å velge på når det er flere av to slag.",
+        "en": "Find the number of ways to choose when there are more of two kinds."
+      }
+    },
+    {
+      "definition": "statistics.counting-combinations.combinations-large",
+      "version": 1,
+      "description": {
+        "nb": "Finn antall måter å velge på når det er tre slag.",
+        "en": "Find the number of ways to choose when there are three kinds."
+      }
+    }
+  ]
+}

@@ -400,6 +400,13 @@ public sealed class CheckQuestionsTests
     }
 
     [Fact]
+    public void The_counting_combinations_check_resolves_to_the_reviewed_questions()
+    {
+        // specs/084: nothing its lesson works through or leaves to try.
+        Assert.Equal(["ways(4 sweaters, 5 trousers)", "ways(5 sweaters, 7 trousers)", "ways(5 sweaters, 4 trousers, 4 hats)", "ways(3 sweaters, 6 trousers, 3 hats)"], Instances(Catalog, Catalog.Checks["statistics.counting-combinations.check@1"]).Select(i => i.Prompt));
+    }
+
+    [Fact]
     public void The_circle_circumference_check_resolves_to_the_reviewed_questions()
     {
         // specs/076: no circle its lesson works through or leaves to try.

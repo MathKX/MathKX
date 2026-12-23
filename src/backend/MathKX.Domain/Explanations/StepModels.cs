@@ -238,6 +238,12 @@ public static class StepModels
         "explain.circumference.diameter",
         "explain.circumference.unroll",
         "explain.circumference.solved",
+        "explain.combo.startTwo",
+        "explain.combo.eachTwo",
+        "explain.combo.solvedTwo",
+        "explain.combo.startThree",
+        "explain.combo.pairThree",
+        "explain.combo.solvedThree",
         "explain.interest.startYears",
         "explain.interest.startMonths",
         "explain.interest.year",
@@ -452,7 +458,7 @@ public static class StepModels
     ];
 
     /// <summary>The representations that read a third number without a fourth: one of them alone would explain another question.</summary>
-    private static readonly HashSet<string> ReadThird = new(StringComparer.Ordinal) { "balance-two-step", "fraction-cut", "fraction-parts", "part-bar", "inverse-steps", "order-steps", "place-table", "unit-ladder", "time-ladder", "volume-ladder", "mass-ladder", "angle-figure", "mean-bars", "cuboid-layers", "cuboid-faces", "rate-table", "ratio-bar", "box-height-layers", "mean-missing-bars", "trapezoid-double", "substitute-steps", "mixed-bars", "repeated-bars", "shared-grid", "fit-bar", "cylinder-base", "scale-ruler", "interest-bar" };
+    private static readonly HashSet<string> ReadThird = new(StringComparer.Ordinal) { "balance-two-step", "fraction-cut", "fraction-parts", "part-bar", "inverse-steps", "order-steps", "place-table", "unit-ladder", "time-ladder", "volume-ladder", "mass-ladder", "angle-figure", "mean-bars", "cuboid-layers", "cuboid-faces", "rate-table", "ratio-bar", "box-height-layers", "mean-missing-bars", "trapezoid-double", "substitute-steps", "mixed-bars", "repeated-bars", "shared-grid", "fit-bar", "cylinder-base", "scale-ruler", "interest-bar", "choice-grid" };
 
     public static bool TryParseKind(string? text, out StepKind kind)
     {
@@ -592,6 +598,7 @@ public static class StepModels
             ("road-speed", _) when form == QuestionForms.TravelSpeed && TravelSpeed.Supports(a, b) => RoadSpeed(a, b),
             ("scale-ruler", _) when form == QuestionForms.MapScale && c is int wanted && MapScale.Supports(a, b, wanted) => ScaleRuler(a, b, wanted),
             ("interest-bar", _) when form == QuestionForms.SimpleInterest && c is int time && SimpleInterest.Supports(a, b, time) => InterestBar(a, b, time),
+            ("choice-grid", _) when form == QuestionForms.Combinations && c is int third && Combinations.Supports(a, b, third) => ChoiceGrid(a, b, third),
             ("circle-unroll", _) when form == QuestionForms.CircleCircumference && CircleCircumference.Supports(a, b) => CircleUnroll(a, b),
             ("trapezoid-double", _) when form == QuestionForms.TrapezoidArea && c is int high && TrapezoidArea.Supports(a, b, high) => TrapezoidDouble(a, b, high),
             ("substitute-steps", _) when form == QuestionForms.Substitution && c is int high && Substitution.Supports(a, b, high) => SubstituteSteps(a, b, high),
@@ -1336,6 +1343,33 @@ public static class StepModels
             new(false, V(known), start),
             new(false, V([.. known, ("year", year)]), one),
             new(true, V(whole || taken == 1 ? [.. known, ("year", year), ("x", x)] : [.. known, ("year", year), ("each", year / parts), ("x", x)]), solved),
+        ];
+    }
+
+    /// <summary>
+    /// The number of combinations (specs/084 FR-003): a grid with a column for each of the <c>first</c> things and a row for each of
+    /// the <c>second</c>. With two kinds, the ways of one column, <c>each</c>, come next; with a <c>third</c>, the ways of the whole
+    /// grid, <c>pair</c>. On the last step only, the number of ways, <c>x</c>. The app computes nothing.
+    /// </summary>
+    private static List<Raw> ChoiceGrid(int a, int b, int c)
+    {
+        var x = Combinations.Ways(a, b, c);
+        if (c == Combinations.NoThird)
+        {
+            return
+            [
+                new(false, V(("first", a), ("second", b)), new StepText("explain.combo.startTwo", V(("a", a), ("b", b)))),
+                new(false, V(("first", a), ("second", b), ("each", b)), new StepText("explain.combo.eachTwo", V(("b", b)))),
+                new(true, V(("first", a), ("second", b), ("each", b), ("x", x)), new StepText("explain.combo.solvedTwo", V(("a", a), ("b", b), ("x", x)))),
+            ];
+        }
+
+        var pair = a * b;
+        return
+        [
+            new(false, V(("first", a), ("second", b), ("third", c)), new StepText("explain.combo.startThree", V(("a", a), ("b", b)))),
+            new(false, V(("first", a), ("second", b), ("third", c), ("pair", pair)), new StepText("explain.combo.pairThree", V(("a", a), ("b", b), ("p", pair)))),
+            new(true, V(("first", a), ("second", b), ("third", c), ("pair", pair), ("x", x)), new StepText("explain.combo.solvedThree", V(("c", c), ("p", pair), ("x", x)))),
         ];
     }
 

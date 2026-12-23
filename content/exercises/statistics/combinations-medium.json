@@ -1,0 +1,44 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "statistics.counting-combinations.combinations-medium",
+  "version": 1,
+  "skill": "statistics.counting-combinations",
+  "source": "generated",
+  "validator": {
+    "name": "combinations-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "combinations",
+    "version": 1,
+    "parameters": {
+      "first": {
+        "min": 3,
+        "max": 9
+      },
+      "second": {
+        "min": 6,
+        "max": 9
+      },
+      "third": {
+        "min": 1,
+        "max": 1
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "choice-grid"
+    ],
+    "explanation": [
+      "choice-grid"
+    ]
+  },
+  "misconceptionCodes": [
+    "combo.added",
+    "combo.one",
+    "combo.twice",
+    "combo.generic"
+  ]
+}

@@ -219,6 +219,9 @@ public static class FeedbackCodes
     /// <summary>specs/083: the interest on an amount.</summary>
     public static readonly IReadOnlyList<string> SimpleInterestMisconceptions = ["interest.year", "interest.total", "interest.compound", "interest.months", "interest.tenths", "interest.rate", "interest.hundred", "interest.point", "interest.generic"];
 
+    /// <summary>specs/084: the number of combinations.</summary>
+    public static readonly IReadOnlyList<string> CombinationsMisconceptions = ["combo.added", "combo.one", "combo.pair", "combo.partly", "combo.twice", "combo.generic"];
+
     /// <summary>specs/076: the circumference of a circle.</summary>
     public static readonly IReadOnlyList<string> CircumferenceMisconceptions = ["circ.radius", "circ.doubled", "circ.area", "circ.three", "circ.added", "circ.point", "circ.near", "circ.generic"];
 

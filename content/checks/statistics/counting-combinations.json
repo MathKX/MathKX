@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../schemas/self-check.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "statistics.counting-combinations.check",
+  "version": 1,
+  "skill": "statistics.counting-combinations",
+  "title": {
+    "nb": "Antall kombinasjoner",
+    "en": "Counting combinations"
+  },
+  "scope": {
+    "nb": "Finn hvor mange måter du kan velge én ting av hvert slag på.",
+    "en": "Find in how many ways you can choose one thing of each kind."
+  },
+  "questions": [
+    {
+      "definition": "statistics.counting-combinations.combinations-small",
+      "version": 1,
+      "seed": "2"
+    },
+    {
+      "definition": "statistics.counting-combinations.combinations-medium",
+      "version": 1,
+      "seed": "1"
+    },
+    {
+      "definition": "statistics.counting-combinations.combinations-large",
+      "version": 1,
+      "seed": "2"
+    },
+    {
+      "definition": "statistics.counting-combinations.combinations-large",
+      "version": 1,
+      "seed": "3"
+    }
+  ]
+}

@@ -91,6 +91,7 @@ Specifications follow the backlog order recorded in the decision log (feature ve
 | [081-travel-speed](081-travel-speed/spec.md) | Owner, 2026-12-23 | The speed of a car from how far it drives and how many hours it takes. Draft before the educator review (DL-044). |
 | [082-map-scale](082-map-scale/spec.md) | Owner, 2026-12-23 | A length in reality from a map or a drawing and its scale, and the other way round. Draft before the educator review (DL-044). |
 | [083-simple-interest](083-simple-interest/spec.md) | Owner, 2026-12-23 | The interest on an amount in the bank, for several years or for some months. Draft before the educator review (DL-044). |
+| [084-counting-combinations](084-counting-combinations/spec.md) | Owner, 2026-12-23 | In how many ways one thing of each kind can be chosen, from two or three kinds. Draft before the educator review (DL-044). |
 
 ## Working on a checked-in specification
 

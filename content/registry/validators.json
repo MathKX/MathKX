@@ -907,6 +907,24 @@
       ]
     },
     {
+      "name": "combinations-answer",
+      "version": 1,
+      "form": "combinations",
+      "artifact": {
+        "type": "integer",
+        "min": -1000000,
+        "max": 1000000
+      },
+      "emits": [
+        "combo.added",
+        "combo.one",
+        "combo.pair",
+        "combo.partly",
+        "combo.twice",
+        "combo.generic"
+      ]
+    },
+    {
       "name": "simple-interest-answer",
       "version": 1,
       "form": "simple-interest",

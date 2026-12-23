@@ -309,6 +309,8 @@ export function LessonPage({ id, api = practiceApi }: { id: string; api?: Practi
           // specs/035: and its surface area.
         case "box-height":
           // specs/042: a box with volume a and a bottom b by c.
+        case "combinations":
+          // specs/084: a things of one kind, b of another, and c of a third, or 1 when there are two kinds.
         case "simple-interest":
           // specs/083: an amount a at b percent a year for c months.
         case "map-scale":

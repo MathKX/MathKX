@@ -1032,6 +1032,30 @@
       "validator": "circle-circumference-answer"
     },
     {
+      "code": "combo.added",
+      "validator": "combinations-answer"
+    },
+    {
+      "code": "combo.one",
+      "validator": "combinations-answer"
+    },
+    {
+      "code": "combo.pair",
+      "validator": "combinations-answer"
+    },
+    {
+      "code": "combo.partly",
+      "validator": "combinations-answer"
+    },
+    {
+      "code": "combo.twice",
+      "validator": "combinations-answer"
+    },
+    {
+      "code": "combo.generic",
+      "validator": "combinations-answer"
+    },
+    {
       "code": "interest.year",
       "validator": "simple-interest-answer"
     },
