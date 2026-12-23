@@ -939,7 +939,7 @@ RELATIONS["decimal-round"] = {
  * A relation whose parameters are the operands a, b, c, and d in order, few enough that every question can be tried (specs/077).
  * Where they are not, `parameters` gives them from a question (specs/078). `supports` takes the parameters; `asks` names a question, `gives` what the parameters cannot give, and `rule` what is asked.
  */
-const triedRelation = ({ limits, supports, asks, gives, rule, parameters }) => {
+const triedRelation = ({ limits, supports, asks, gives, rule, parameters, values = {} }) => {
   const names = Object.keys(limits);
   const letters = [..."abcd"].slice(0, names.length);
   const read = parameters ?? ((question) => letters.map((letter) => question[letter]));
@@ -947,6 +947,8 @@ const triedRelation = ({ limits, supports, asks, gives, rule, parameters }) => {
     const i = chosen.length;
     if (i === names.length) return supports(...chosen);
     const [low, high] = box[names[i]] ?? limits[names[i]];
+    // Few values spread over a wide range, as the scales of maps, are listed instead of tried one by one (PR 165 review).
+    if (values[names[i]]) return values[names[i]].some((n) => n >= low && n <= high && some(box, [...chosen, n]));
     for (let n = Math.max(low, limits[names[i]][0]); n <= Math.min(high, limits[names[i]][1]); n++) if (some(box, [...chosen, n])) return true;
     return false;
   };
@@ -988,6 +990,11 @@ RELATIONS["travel-time"] = triedRelation({ limits: TRAVEL_TIME, asks: "a questio
 /** specs/081: the speed from a distance and a time. */
 const TRAVEL_SPEED = { speed: [25, 120], halves: [1, 2] };
 RELATIONS["travel-speed"] = triedRelation({ limits: TRAVEL_SPEED, asks: "a question on the speed from a distance and a time", gives: "a speed for whole or half hours", rule: "a distance a in km and a time b in half hours, from 4 to 12, that give a speed in fives of km/h from 25 to 120", parameters: ({ a, b }) => [(2 * a) / b, b % 2 === 0 ? 1 : 2], supports: (speed, halves, a) => isInteger(speed) && speed >= 25 && speed <= 120 && speed % 5 === 0 && (a === undefined ? halves === 1 || speed % 2 === 0 : travelHalves(a, speed)) });
+
+/** specs/082: a length from the scale of a map or a drawing. */
+const MAP_SCALE = { paper: [3, 12], scale: [200, 500000], asked: [1, 2] };
+const MAP_SCALES = { paper: [3, 6, 7, 8, 9, 11, 12], scale: [200, 500, 20000, 25000, 50000, 200000, 500000] };
+RELATIONS["map-scale"] = triedRelation({ limits: MAP_SCALE, values: MAP_SCALES, asks: "a question on the scale of a map or a drawing", gives: "a length from a scale", rule: "a scale 1 : b with b 200, 500, 20000, 25000, 50000, 200000, or 500000, and a length of 3, 6, 7, 8, 9, 11, or 12 cm on paper: a is that length with c 1, and the real length in metres with c 2", parameters: ({ a, b, c }) => [c === 2 ? (100 * a) / b : a, b, c], supports: (paper, b, c) => MAP_SCALES.paper.includes(paper) && MAP_SCALES.scale.includes(b) && (c === 1 || c === 2) });
 
 /** specs/076: the circumference of a circle; `length` is its diameter when `given` is 1, and its radius when it is 2. */
 const CIRCLE = { length: [3, 30], given: [1, 2] };
@@ -2498,6 +2505,7 @@ export const FORM_LIMITS = {
   "cylinder-volume": CYLINDER_VOLUME,
   "travel-time": TRAVEL_TIME,
   "travel-speed": TRAVEL_SPEED,
+  "map-scale": MAP_SCALE,
   "circle-circumference": CIRCLE,
   "mixed-fraction": MIXED,
   "fraction-mixed": MIXED,
@@ -2603,6 +2611,7 @@ export const FORM_RELATIONS = {
   "cylinder-volume": "cylinder-volume",
   "travel-time": "travel-time",
   "travel-speed": "travel-speed",
+  "map-scale": "map-scale",
   "circle-circumference": "circle-circumference",
   "mixed-fraction": "mixed-fraction",
   "fraction-mixed": "fraction-mixed",

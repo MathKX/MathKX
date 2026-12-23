@@ -238,6 +238,14 @@ public static class StepModels
         "explain.circumference.diameter",
         "explain.circumference.unroll",
         "explain.circumference.solved",
+        "explain.mapScale.startMap",
+        "explain.mapScale.startPlan",
+        "explain.mapScale.eachMap",
+        "explain.mapScale.eachPlan",
+        "explain.mapScale.realMap",
+        "explain.mapScale.realPlan",
+        "explain.mapScale.paperMap",
+        "explain.mapScale.paperPlan",
         "explain.travelSpeed.start",
         "explain.travelSpeed.divide",
         "explain.travelSpeed.whole",
@@ -438,7 +446,7 @@ public static class StepModels
     ];
 
     /// <summary>The representations that read a third number without a fourth: one of them alone would explain another question.</summary>
-    private static readonly HashSet<string> ReadThird = new(StringComparer.Ordinal) { "balance-two-step", "fraction-cut", "fraction-parts", "part-bar", "inverse-steps", "order-steps", "place-table", "unit-ladder", "time-ladder", "volume-ladder", "mass-ladder", "angle-figure", "mean-bars", "cuboid-layers", "cuboid-faces", "rate-table", "ratio-bar", "box-height-layers", "mean-missing-bars", "trapezoid-double", "substitute-steps", "mixed-bars", "repeated-bars", "shared-grid", "fit-bar", "cylinder-base" };
+    private static readonly HashSet<string> ReadThird = new(StringComparer.Ordinal) { "balance-two-step", "fraction-cut", "fraction-parts", "part-bar", "inverse-steps", "order-steps", "place-table", "unit-ladder", "time-ladder", "volume-ladder", "mass-ladder", "angle-figure", "mean-bars", "cuboid-layers", "cuboid-faces", "rate-table", "ratio-bar", "box-height-layers", "mean-missing-bars", "trapezoid-double", "substitute-steps", "mixed-bars", "repeated-bars", "shared-grid", "fit-bar", "cylinder-base", "scale-ruler" };
 
     public static bool TryParseKind(string? text, out StepKind kind)
     {
@@ -576,6 +584,7 @@ public static class StepModels
             ("cylinder-base", _) when form == QuestionForms.CylinderVolume && c is int given && Cylinder.Supports(a, b, given) => CylinderFilled(a, b, given),
             ("road-hours", _) when form == QuestionForms.TravelTime && TravelTime.Supports(a, b) => RoadHours(a, b),
             ("road-speed", _) when form == QuestionForms.TravelSpeed && TravelSpeed.Supports(a, b) => RoadSpeed(a, b),
+            ("scale-ruler", _) when form == QuestionForms.MapScale && c is int wanted && MapScale.Supports(a, b, wanted) => ScaleRuler(a, b, wanted),
             ("circle-unroll", _) when form == QuestionForms.CircleCircumference && CircleCircumference.Supports(a, b) => CircleUnroll(a, b),
             ("trapezoid-double", _) when form == QuestionForms.TrapezoidArea && c is int high && TrapezoidArea.Supports(a, b, high) => TrapezoidDouble(a, b, high),
             ("substitute-steps", _) when form == QuestionForms.Substitution && c is int high && Substitution.Supports(a, b, high) => SubstituteSteps(a, b, high),
@@ -1269,6 +1278,30 @@ public static class StepModels
             new(false, V([.. known, ("halves", b), ("each", each)]), new StepText("explain.travelSpeed.halves", V(("a", a), ("t", hours), ("n", b), ("r", each)))),
             new(true, V([.. known, ("halves", b), ("each", each), ("speed", x), ("x", x)]), new StepText("explain.travelSpeed.half", V(("a", a), ("t", hours), ("r", each), ("x", x)))),
         ];
+    }
+
+    /// <summary>
+    /// A length from a scale (specs/082 FR-003): the <c>scale</c> and the length given, <c>paper</c> in cm or <c>real</c> in its
+    /// <c>unit</c>; then how long 1 cm is in reality, <c>each</c>; and on the last step only the other length, <c>x</c>. The app
+    /// draws a line for the length, seen on paper and in reality, from these, and computes nothing.
+    /// </summary>
+    private static List<Raw> ScaleRuler(int a, int b, int c)
+    {
+        var plan = MapScale.IsPlan(b);
+        var each = DecimalText.OfHundredths(MapScale.PerCentimetre(b));
+        var paper = MapScale.PaperLength(a, b, c);
+        var real = DecimalText.OfHundredths(MapScale.PerCentimetre(b) * paper);
+        var scale = MapScale.Spaced(b);
+        var given = c == MapScale.Paper ? ("real", (object)real) : ("paper", paper);
+        (string, object)[] known = [("scale", scale), ("plan", plan ? 1 : 0), ("unit", MapScale.RealUnit(b)), given];
+        var start = new StepText(plan ? "explain.mapScale.startPlan" : "explain.mapScale.startMap", V(("s", scale)));
+        var one = plan
+            ? new StepText("explain.mapScale.eachPlan", V(("s", scale), ("k", each)))
+            : new StepText("explain.mapScale.eachMap", V(("s", scale), ("m", MapScale.Spaced(b / 100)), ("k", each)));
+        var solved = c == MapScale.Paper
+            ? new Raw(true, V([.. known, ("each", each), ("paper", paper), ("x", paper)]), new StepText(plan ? "explain.mapScale.paperPlan" : "explain.mapScale.paperMap", V(("r", real), ("k", each), ("x", paper))))
+            : new Raw(true, V([.. known, ("each", each), ("real", real), ("x", real)]), new StepText(plan ? "explain.mapScale.realPlan" : "explain.mapScale.realMap", V(("a", paper), ("k", each), ("x", real))));
+        return [new(false, V(known), start), new(false, V([.. known, ("each", each)]), one), solved];
     }
 
     /// <summary>

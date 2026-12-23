@@ -1,0 +1,45 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.map-scale.map-scale-large",
+  "version": 1,
+  "skill": "numbers.map-scale",
+  "source": "generated",
+  "validator": {
+    "name": "map-scale-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "map-scale",
+    "version": 1,
+    "parameters": {
+      "paper": {
+        "min": 3,
+        "max": 12
+      },
+      "scale": {
+        "min": 200,
+        "max": 500000
+      },
+      "asked": {
+        "min": 2,
+        "max": 2
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "scale-ruler"
+    ],
+    "explanation": [
+      "scale-ruler"
+    ]
+  },
+  "misconceptionCodes": [
+    "scale.real",
+    "scale.one",
+    "scale.multiplied",
+    "scale.point",
+    "scale.generic"
+  ]
+}

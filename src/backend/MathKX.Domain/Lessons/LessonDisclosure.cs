@@ -368,6 +368,11 @@ public static partial class LessonDisclosure
                 : DisclosureDecision.No;
         }
 
+        if (instance.Form == QuestionForms.MapScale && instance.C is int wanted && MapScale.Supports(instance.A, instance.B, wanted))
+        {
+            return ForScale(facts, MapScale.PaperLength(instance.A, instance.B, wanted), instance.B);
+        }
+
         // specs/081: the same drive, whichever of its three numbers the question asks for.
         if (instance.Form == QuestionForms.TravelSpeed && TravelSpeed.Supports(instance.A, instance.B))
         {
@@ -1036,6 +1041,7 @@ public static partial class LessonDisclosure
             QuestionForms.FractionTimes => CountsParts(v) && Same(v),
             QuestionForms.CircleCircumference or QuestionForms.CircleArea or QuestionForms.CircleDiameter or QuestionForms.CylinderVolume => CircleFacts(v).Any(f => f.Product == x && ((f.One, f.Other) == (a, b) || (f.One, f.Other) == (b, a))),
             QuestionForms.WholeByFraction => FitFacts(v).Any(f => f.Product == x && ((f.One, f.Other) == (a, b) || (f.One, f.Other) == (b, a))),
+            QuestionForms.MapScale => ScaleFacts(v).Any(f => f.Product == x && ((f.One, f.Other) == (a, b) || (f.One, f.Other) == (b, a))),
             QuestionForms.FractionShare => ShareFact(v) is var (all, one, other) && all == x && ((one, other) == (a, b) || (one, other) == (b, a)),
             "quotient" => Attribute(v, "a") == x && (Attribute(v, "b") == a || Attribute(v, "b") == b),
             "times-explorer" => Multiplication.TimesSupports(a, b),
@@ -1068,6 +1074,7 @@ public static partial class LessonDisclosure
             "groups-of" or "times" => (Attribute(v, "a"), Attribute(v, "b")) is var (va, vb) && ((va, vb) == (x, b) || (va, vb) == (b, x)),
             QuestionForms.CircleCircumference or QuestionForms.CircleArea or QuestionForms.CircleDiameter or QuestionForms.CylinderVolume => CircleFacts(v).Any(f => f.Product == a && (f.One == b || f.Other == b)),
             QuestionForms.WholeByFraction => FitFacts(v).Any(f => f.Product == a && (f.One == b || f.Other == b)),
+            QuestionForms.MapScale => ScaleFacts(v).Any(f => f.Product == a && (f.One == b || f.Other == b)),
             QuestionForms.FractionShare => ShareFact(v) is var (all, one, other) && all == a && (one == b || other == b),
             QuestionForms.FractionTimes => CountsParts(v) && (Attribute(v, "a"), Attribute(v, "b")) is var (va, vb) && ((va, vb) == (x, b) || (va, vb) == (b, x)),
             "times-explorer" => Multiplication.TimesSupports(x, b),
@@ -1437,7 +1444,7 @@ public static partial class LessonDisclosure
         }
 
         var squared = factor.EndsWith("^2", StringComparison.Ordinal) ? 2 : factor.EndsWith('²') ? 1 : 0;
-        return decimal.TryParse(factor[..^squared].Replace("{,}", ".", StringComparison.Ordinal).Replace(',', '.'), NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var n) && n < 1_000_000
+        return decimal.TryParse(factor[..^squared].Replace("{,}", ".", StringComparison.Ordinal).Replace(',', '.'), NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var n) && n < 10_000_000
             ? squared == 0 ? n : n * n
             : null;
     }
@@ -1448,6 +1455,50 @@ public static partial class LessonDisclosure
     /// divided by one of two such numbers equal to the other; or has a visual of a circle whose working gives that area.
     /// </summary>
     private static DisclosureDecision ForCircleArea(LessonFacts facts, int r) => ForPiTimes(facts, r * r, [r]);
+
+    /// <summary>
+    /// A length of <c>paper</c> cm in the scale 1 : <c>scale</c> (specs/082 FR-004): the lesson writes the length on paper times what
+    /// 1 cm is in reality equal to the real length, or the real length divided by one of them equal to the other, in the unit of
+    /// the question, in metres, or in centimetres; or a visual steps through the same length in the same scale, either way.
+    /// </summary>
+    private static DisclosureDecision ForScale(LessonFacts facts, int paper, int scale)
+    {
+        var each = MapScale.PerCentimetre(scale);
+        if (new[] { scale / 100_000m, scale / 100m, scale }.Any(one => WritesProduct(facts, paper, one)))
+        {
+            return new DisclosureDecision(true, DisclosureSource.Expression);
+        }
+
+        // 1 : 200 in metres and 1 : 200 000 in kilometres are the same calculation, and so is a visual of 6 · 2 (PR 165 review).
+        if (each % DecimalSum.One == 0 && each / DecimalSum.One is var whole
+            && (ForTimes(facts, paper, whole) is { Discloses: true } times ? times : ForQuotient(facts, paper * whole, whole)) is { Discloses: true } worked)
+        {
+            return worked;
+        }
+
+        return facts.Visuals.Any(v => (ScaleOf(v) is var (length, other) && (length, MapScale.PerCentimetre(other)) == (paper, each)) || ScaleDivisions(paper, scale).Any(d => ShowsDivision(v, d.Real, d.By, d.Other))) ? new DisclosureDecision(true, DisclosureSource.Visual)
+            : DisclosureDecision.No;
+    }
+
+    /// <summary>The length on paper and the scale a visual steps through (specs/082), or null when it is of something else.</summary>
+    private static (int Paper, int Scale)? ScaleOf(LessonVisual v) =>
+        v.Type == QuestionForms.MapScale && v.Attributes.TryGetValue("a", out var a) && v.Attributes.TryGetValue("b", out var b) && v.Attributes.TryGetValue("c", out var c) && MapScale.Supports(a, b, c)
+            ? (MapScale.PaperLength(a, b, c), b)
+            : null;
+
+    /// <summary>The real length divided by what 1 cm is and by the length on paper, in hundredths, as decimal calculations have them (specs/082).</summary>
+    private static (int Real, int By, int Other)[] ScaleDivisions(int paper, int scale)
+    {
+        var (each, one) = (MapScale.PerCentimetre(scale), DecimalSum.One);
+        return [(paper * each, each, paper * one), (paper * each, paper * one, each)];
+    }
+
+    /// <summary>
+    /// The multiplication a scale's working writes, or its division read backwards (specs/082): the length on paper and what 1 cm
+    /// is in reality, when that is whole.
+    /// </summary>
+    private static (int Product, int One, int Other)[] ScaleFacts(LessonVisual v) =>
+        ScaleOf(v) is var (paper, scale) && MapScale.PerCentimetre(scale) % DecimalSum.One == 0 && MapScale.PerCentimetre(scale) / DecimalSum.One is var each ? [(paper * each, paper, each)] : [];
 
     /// <summary>
     /// A drive (specs/080 FR-004): <c>far</c> km at <c>speed</c> km/h takes <c>time</c> hundredths of an hour. The lesson writes the
@@ -2421,6 +2472,10 @@ public static partial class LessonDisclosure
         shown |= facts.Visuals.Any(v => CircleDiameter(v) is int d && (division
             ? (a, b) == (CircleCircumference.Pi * d, d * DecimalSum.One)
             : form == QuestionForms.DecimalShift && (a, b) == (CircleCircumference.Pi, d * DecimalSum.One)));
+        // A map's scale works out 6 · 0.5 = 3, and so 3 : 0.5 and 3 : 6 (specs/082).
+        shown |= facts.Visuals.Any(v => ScaleOf(v) is var (paper, scale) && ScaleDivisions(paper, scale).Any(d => division
+            ? (a, b) == (d.Real, d.By)
+            : form is QuestionForms.DecimalProduct or QuestionForms.DecimalShift && (a, b) == (d.By, d.Other)));
         if (division)
         {
             // So does the answer times b, the check drawn as an area (PR 147 review) or in a table of places, and a/b drawn as a decimal.

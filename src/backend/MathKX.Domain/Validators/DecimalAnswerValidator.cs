@@ -75,6 +75,9 @@ public sealed class DecimalAnswerValidator : IAnswerValidator
     /// <summary>The speed from a distance and a time (specs/081).</summary>
     public static DecimalAnswerValidator TravelSpeed() => new(QuestionForms.TravelSpeed, "kmh", q => Explanations.TravelSpeed.Answer(q.A, q.B) * DecimalSum.One, (q, number) => Explanations.TravelSpeed.Slip(q.A, q.B, number), n => n, Explanations.TravelSpeed.Units);
 
+    /// <summary>A length from the scale of a map or a drawing (specs/082).</summary>
+    public static DecimalAnswerValidator MapScale() => new(QuestionForms.MapScale, "scale", q => Explanations.MapScale.Answer(q.A, q.B, q.C ?? 0), (q, number) => Explanations.MapScale.Slip(q.A, q.B, q.C ?? 0, number), n => n);
+
     public NamedVersion Identity { get; }
 
     public string Form { get; }

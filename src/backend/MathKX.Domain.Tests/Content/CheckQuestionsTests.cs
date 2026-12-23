@@ -386,6 +386,13 @@ public sealed class CheckQuestionsTests
     }
 
     [Fact]
+    public void The_map_scale_check_resolves_to_the_reviewed_questions()
+    {
+        // specs/082: nothing its lesson works through or leaves to try.
+        Assert.Equal(["real(paper 8 cm, scale 1:500)", "real(paper 7 cm, scale 1:500000)", "paper(real 18 m, scale 1:200)", "paper(real 40000 m, scale 1:500000)"], Instances(Catalog, Catalog.Checks["numbers.map-scale.check@1"]).Select(i => i.Prompt));
+    }
+
+    [Fact]
     public void The_circle_circumference_check_resolves_to_the_reviewed_questions()
     {
         // specs/076: no circle its lesson works through or leaves to try.

@@ -88,8 +88,8 @@ export function QuestionWorkspace({ controller: c, controls, testId, takeFocus }
       <form onSubmit={onSubmit} className="mkx-answer-form" noValidate>
         <Textfield
           id={fieldId}
-          label={answerLabel(lang, formOf(instance))}
-          description={answerHint(lang, formOf(instance))}
+          label={answerLabel(lang, formOf(instance), instance.b, instance.c)}
+          description={answerHint(lang, formOf(instance), instance.b, instance.c)}
           value={c.draft}
           onChange={(e) => c.setDraft(e.currentTarget.value)}
           maxLength={MAX_ANSWER_LENGTH}

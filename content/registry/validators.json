@@ -907,6 +907,24 @@
       ]
     },
     {
+      "name": "map-scale-answer",
+      "version": 1,
+      "form": "map-scale",
+      "artifact": {
+        "type": "decimal"
+      },
+      "emits": [
+        "scale.unit",
+        "scale.real",
+        "scale.one",
+        "scale.divided",
+        "scale.multiplied",
+        "scale.added",
+        "scale.point",
+        "scale.generic"
+      ]
+    },
+    {
       "name": "travel-speed-answer",
       "version": 1,
       "form": "travel-speed",

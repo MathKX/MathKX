@@ -91,8 +91,8 @@ export function IndependentQuestion(props: IndependentQuestionProps) {
       <form onSubmit={onSubmit} className="mkx-answer-form" noValidate>
         <Textfield
           id={fieldId}
-          label={answerLabel(lang, props.form)}
-          description={answerHint(lang, props.form)}
+          label={answerLabel(lang, props.form, props.b, props.c)}
+          description={answerHint(lang, props.form, props.b, props.c)}
           value={props.draft}
           onChange={(e) => props.onDraft(e.currentTarget.value)}
           maxLength={MAX_ANSWER_LENGTH}

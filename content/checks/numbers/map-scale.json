@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../schemas/self-check.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.map-scale.check",
+  "version": 1,
+  "skill": "numbers.map-scale",
+  "title": {
+    "nb": "Målestokk",
+    "en": "Map scale"
+  },
+  "scope": {
+    "nb": "Bruk målestokken til et kart eller en tegning til å finne en lengde, i virkeligheten eller på papiret.",
+    "en": "Use the scale of a map or a drawing to find a length, in reality or on paper."
+  },
+  "questions": [
+    {
+      "definition": "numbers.map-scale.map-scale-small",
+      "version": 1,
+      "seed": "5"
+    },
+    {
+      "definition": "numbers.map-scale.map-scale-medium",
+      "version": 1,
+      "seed": "1"
+    },
+    {
+      "definition": "numbers.map-scale.map-scale-large",
+      "version": 1,
+      "seed": "2"
+    },
+    {
+      "definition": "numbers.map-scale.map-scale-large",
+      "version": 1,
+      "seed": "5"
+    }
+  ]
+}

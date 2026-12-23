@@ -25,3 +25,6 @@ export const readNumbers = (form: QuestionForm, a: number, b: number, c?: number
 
 /** A number of hundredths for the eye, "0,3" or "0.3". */
 export const shownDecimal = (lang: Lang, hundredths: number) => localDecimal(lang, decimalText(hundredths));
+
+/** A whole number with a no-break space between its thousands, "50 000", the same in both languages. */
+export const spacedNumber = (n: number) => String(n).replace(/\B(?=(\d{3})+$)/g, "\u00a0");
