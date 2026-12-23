@@ -698,6 +698,16 @@ public sealed class SignedGenerator : IGenerator
         where Explanations.WholeByFraction.Supports(a, b, c) && Range(given.Parameters["rest"]).Contains(Explanations.WholeByFraction.Fits(a, b, c) ? 0 : 1)
         select new Operands(a, b, c));
 
+    /// <summary>
+    /// The circumference of a circle (specs/076): <c>circle-circumference@1</c>, with the parameters <c>length</c> (<c>a</c>) and
+    /// <c>given</c> (<c>b</c>), 1 for the diameter and 2 for the radius, enumerated by <c>given</c> and then <c>length</c>.
+    /// </summary>
+    public static SignedGenerator CircleCircumference() => new(QuestionForms.CircleCircumference, [("length", Explanations.CircleCircumference.MaxDiameter), ("given", Explanations.CircleCircumference.Radius)], given =>
+        from b in Range(given.Parameters["given"])
+        from a in Range(given.Parameters["length"])
+        where Explanations.CircleCircumference.Supports(a, b)
+        select new Operands(a, b));
+
     private static SignedGenerator Tenths(string form, int maxFirst, int maxSecond, Func<int, int, bool> supports) => new(form, [("first", maxFirst), ("second", maxSecond), ("secondPlaces", 1)], given =>
         from a in Range(given.Parameters["first"])
         from b in Range(given.Parameters["second"])

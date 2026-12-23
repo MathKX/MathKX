@@ -608,6 +608,11 @@
   .mkx-trapezoid-area__inside { fill: var(--ds-color-accent-surface-tinted, #e8f0fb); fill-opacity: 0.85; }
   .mkx-trapezoid-area__copy { fill: var(--ds-color-ochre-surface-tinted, #fbefd5); fill-opacity: 0.9; }
   .mkx-trapezoid-area__copy-edge { stroke-dasharray: 6 4; }
+  /* specs/076: the circle with its diameter or radius, and its circumference straightened to a line. */
+  .mkx-circle { max-width: 11rem; }
+  .mkx-circle .mkx-shape__length { font-size: 13px; stroke-width: 3px; }
+  .mkx-circle--unrolled { max-width: 24rem; }
+  .mkx-circle__length { stroke: var(--ds-color-neutral-text-default, #222); stroke-width: 2.5; }
   /* specs/051: the working under the expression, one line a step, the value swapped in for x marked. */
   .mkx-substitution { display: grid; gap: 0.25rem; font-size: 1.25rem; font-variant-numeric: tabular-nums; }
   .mkx-substitution__line { margin: 0; white-space: nowrap; }
@@ -713,6 +718,7 @@
     .mkx-trapezoid-area__grid line { stroke: CanvasText; }
     .mkx-trapezoid-area__inside { fill: Canvas; }
     .mkx-trapezoid-area__copy { fill: Highlight; }
+    .mkx-circle__length { stroke: CanvasText; }
     .mkx-substitution__value { background: Highlight; color: HighlightText; }
   }
   .mkx-explorer .mkx-ten-frame { justify-self: start; }

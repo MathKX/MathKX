@@ -1152,6 +1152,27 @@
       ]
     },
     {
+      "name": "circle-circumference",
+      "version": 1,
+      "relation": "circle-circumference",
+      "parameters": {
+        "length": {
+          "quantity": "length",
+          "min": 3,
+          "max": 30
+        },
+        "given": {
+          "quantity": "given",
+          "min": 1,
+          "max": 2
+        }
+      },
+      "produces": [
+        "a",
+        "b"
+      ]
+    },
+    {
       "name": "substitution",
       "version": 1,
       "relation": "substitution",

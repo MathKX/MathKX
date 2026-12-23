@@ -1,17 +1,17 @@
 // The pilot notation grammar (specs/001 contracts/directives-and-notation.md), ported from the
-// prototype. Supported: numbers (3, 2,5, 0.5), single-letter identifiers and Δ, f(x),
-// + − - = × · * : ÷ % < > ≤ ≥ ≠ ? □ ( ) [ ] , →, powers x^2 x^{n-1} x² x³, subscripts a_1,
-// fractions \frac{a}{b} and a/b, square roots \sqrt{a} (specs/019), primes, and \Delta \cdot \le \ge \neq \to \lim.
+// prototype. Supported: numbers (3, 2,5, 0.5), single-letter identifiers, Δ, and π (specs/076), f(x),
+// + − - = × · * : ÷ % < > ≤ ≥ ≠ ≈ ? □ ( ) [ ] , →, powers x^2 x^{n-1} x² x³, subscripts a_1,
+// fractions \frac{a}{b} and a/b, square roots \sqrt{a} (specs/019), primes, and \Delta \pi \cdot \approx \le \ge \neq \to \lim.
 // Anything else is reported as unsupported; nothing is dropped silently.
 
 const OPS = {
   "+": "+", "-": "−", "−": "−", "=": "=", "×": "×", "*": "·", "·": "·", "<": "<", ">": ">",
-  "≤": "≤", "≥": "≥", "≠": "≠", "?": "?", "□": "□", "(": "(", ")": ")", "[": "[", "]": "]", ",": ",", "→": "→",
+  "≤": "≤", "≥": "≥", "≠": "≠", "≈": "≈", "?": "?", "□": "□", "(": "(", ")": ")", "[": "[", "]": "]", ",": ",", "→": "→",
   // Norwegian writes 12 : 4 and English 12 ÷ 4 (specs/017 FR-009); normalize takes them for the same sign.
   ":": ":", "÷": "÷", "%": "%",
 };
 const COMMANDS = {
-  Delta: { t: "mi", v: "Δ" }, cdot: { t: "mo", v: "·" }, le: { t: "mo", v: "≤" }, ge: { t: "mo", v: "≥" },
+  Delta: { t: "mi", v: "Δ" }, pi: { t: "mi", v: "π" }, approx: { t: "mo", v: "≈" }, cdot: { t: "mo", v: "·" }, le: { t: "mo", v: "≤" }, ge: { t: "mo", v: "≥" },
   neq: { t: "mo", v: "≠" }, to: { t: "mo", v: "→" }, lim: { t: "mi", v: "lim" },
 };
 const SUPERS = { "²": "2", "³": "3" };
@@ -32,7 +32,7 @@ export function tokenize(src) {
       if (name && COMMANDS[name]) { toks.push({ k: "cmd", ...COMMANDS[name] }); i += name.length + 1; continue; }
       return { error: `\\${name ?? ""}` };
     }
-    if (/[A-Za-zΔ]/.test(c)) { toks.push({ k: "id", v: c }); i++; continue; }
+    if (/[A-Za-zΔπ]/.test(c)) { toks.push({ k: "id", v: c }); i++; continue; }
     if (SUPERS[c]) { toks.push({ k: "^" }, { k: "num", v: SUPERS[c] }); i++; continue; }
     if (c === "'" || c === "′") { toks.push({ k: "prime" }); i++; continue; }
     if (c === "^" || c === "_" || c === "{" || c === "}" || c === "/") { toks.push({ k: c }); i++; continue; }

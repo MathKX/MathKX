@@ -1,0 +1,39 @@
+{
+  "$schema": "../../schemas/skill.schema.json",
+  "schemaVersion": "0.1",
+  "id": "geometry.circle-circumference",
+  "name": {
+    "nb": "Omkretsen av en sirkel",
+    "en": "The circumference of a circle"
+  },
+  "prerequisites": [
+    "geometry.perimeter",
+    "numbers.multiplying-decimals"
+  ],
+  "ladder": [
+    {
+      "definition": "geometry.circle-circumference.circle-small",
+      "version": 1,
+      "description": {
+        "nb": "Finn omkretsen når diameteren er opp til 12 cm.",
+        "en": "Find the circumference when the diameter is up to 12 cm."
+      }
+    },
+    {
+      "definition": "geometry.circle-circumference.circle-medium",
+      "version": 1,
+      "description": {
+        "nb": "Finn omkretsen når diameteren er fra 13 til 30 cm.",
+        "en": "Find the circumference when the diameter is from 13 to 30 cm."
+      }
+    },
+    {
+      "definition": "geometry.circle-circumference.circle-large",
+      "version": 1,
+      "description": {
+        "nb": "Finn omkretsen når du vet radien.",
+        "en": "Find the circumference when you know the radius."
+      }
+    }
+  ]
+}

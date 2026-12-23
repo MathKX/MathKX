@@ -414,6 +414,8 @@ public static class ContentLoader
                 "a fixed question on a triangle's area needs a base a from 2 to 12 cm and a height b from 2 to 10 cm whose product is even",
             QuestionForms.ParallelogramArea when !(a is int g && b is int h && ParallelogramArea.Supports(g, h)) =>
                 "a fixed question on a parallelogram's area needs a base a from 2 to 12 cm and a height b from 2 to 10 cm",
+            QuestionForms.CircleCircumference when !(a is int length && b is int given && CircleCircumference.Supports(length, given)) =>
+                "a fixed question on the circumference of a circle needs a diameter a, with b 1, from 3 to 30 cm and not 4 or 8, or a radius a, with b 2, from 3 to 15 cm",
             QuestionForms.TrapezoidArea when !(a is int bottom && b is int top && c is int high && TrapezoidArea.Supports(bottom, top, high)) =>
                 "a fixed question on a trapezoid's area needs a bottom a from 3 to 12 cm, a shorter top b, and a height c from 2 to 10 cm, with (a + b) · c even and an area that is none of a, b, c, a + b, or where the top starts",
             QuestionForms.Substitution when !(a is int coefficient && b is int constant && c is int value && Substitution.Supports(coefficient, constant, value)) =>

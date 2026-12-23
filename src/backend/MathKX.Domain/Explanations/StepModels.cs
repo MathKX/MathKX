@@ -233,6 +233,11 @@ public static class StepModels
         "explain.trapezoid.copy",
         "explain.trapezoid.whole",
         "explain.trapezoid.solved",
+        "explain.circumference.startDiameter",
+        "explain.circumference.startRadius",
+        "explain.circumference.diameter",
+        "explain.circumference.unroll",
+        "explain.circumference.solved",
         "explain.substitution.swap",
         "explain.substitution.times",
         "explain.substitution.solved",
@@ -542,6 +547,7 @@ public static class StepModels
             ("rate-table", _) when form == QuestionForms.UnitRate && c is int asked && UnitRate.Supports(a, b, asked) => RateTable(a, b, asked),
             ("triangle-half", _) when form == QuestionForms.TriangleArea && TriangleArea.Supports(a, b) => TriangleHalf(a, b),
             ("parallelogram-move", _) when form == QuestionForms.ParallelogramArea && ParallelogramArea.Supports(a, b) => ParallelogramMove(a, b),
+            ("circle-unroll", _) when form == QuestionForms.CircleCircumference && CircleCircumference.Supports(a, b) => CircleUnroll(a, b),
             ("trapezoid-double", _) when form == QuestionForms.TrapezoidArea && c is int high && TrapezoidArea.Supports(a, b, high) => TrapezoidDouble(a, b, high),
             ("substitute-steps", _) when form == QuestionForms.Substitution && c is int high && Substitution.Supports(a, b, high) => SubstituteSteps(a, b, high),
             ("mean-bars", _) when form == QuestionForms.Mean && c is int third && Mean.Supports(a, b, third) => MeanBars(a, b, third),
@@ -1105,6 +1111,31 @@ public static class StepModels
             new(false, V([.. shape, ("mark", "copy"), ("sum", sum)]), new StepText("explain.trapezoid.copy", V(("a", a), ("b", b), ("s", sum)))),
             new(false, V([.. shape, ("mark", "copy"), ("sum", sum), ("whole", whole)]), new StepText("explain.trapezoid.whole", V(("s", sum), ("h", c), ("w", whole)))),
             new(true, V([.. shape, ("sum", sum), ("whole", whole), ("x", x)]), new StepText("explain.trapezoid.solved", V(("w", whole), ("x", x)))),
+        ];
+    }
+
+    /// <summary>
+    /// The circumference of a circle (specs/076 FR-003): the circle with its <c>diameter</c>, or its <c>radius</c> and then its
+    /// diameter; then the circumference straightened to a line, which three diameters, <c>three</c>, do not quite fill; then, on
+    /// the last step only, the circumference <c>x</c>. The app draws the figure from these and computes nothing.
+    /// </summary>
+    private static List<Raw> CircleUnroll(int a, int b)
+    {
+        var d = CircleCircumference.Across(a, b);
+        var x = DecimalText.OfHundredths(CircleCircumference.Answer(a, b));
+        var radius = b == CircleCircumference.Radius;
+        (string, object)[] known = radius ? [("radius", a), ("diameter", d)] : [("diameter", d)];
+        List<Raw> steps = radius
+            ? [
+                new(false, V(("radius", a)), new StepText("explain.circumference.startRadius", V(("a", a)))),
+                new(false, V(known), new StepText("explain.circumference.diameter", V(("a", a), ("d", d)))),
+            ]
+            : [new(false, V(known), new StepText("explain.circumference.startDiameter", V(("a", a))))];
+        return
+        [
+            .. steps,
+            new(false, V([.. known, ("three", 3 * d)]), new StepText("explain.circumference.unroll", V(("d", d), ("n", 3 * d)))),
+            new(true, V([.. known, ("three", 3 * d), ("x", x)]), new StepText("explain.circumference.solved", V(("d", d), ("x", x)))),
         ];
     }
 

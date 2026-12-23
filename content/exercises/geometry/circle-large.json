@@ -1,0 +1,43 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "geometry.circle-circumference.circle-large",
+  "version": 1,
+  "skill": "geometry.circle-circumference",
+  "source": "generated",
+  "validator": {
+    "name": "circle-circumference-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "circle-circumference",
+    "version": 1,
+    "parameters": {
+      "length": {
+        "min": 3,
+        "max": 15
+      },
+      "given": {
+        "min": 2,
+        "max": 2
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "circle-unroll"
+    ],
+    "explanation": [
+      "circle-unroll"
+    ]
+  },
+  "misconceptionCodes": [
+    "circ.radius",
+    "circ.area",
+    "circ.three",
+    "circ.added",
+    "circ.point",
+    "circ.near",
+    "circ.generic"
+  ]
+}

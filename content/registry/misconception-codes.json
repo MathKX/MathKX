@@ -1000,6 +1000,38 @@
       "validator": "trapezoid-area-answer"
     },
     {
+      "code": "circ.radius",
+      "validator": "circle-circumference-answer"
+    },
+    {
+      "code": "circ.doubled",
+      "validator": "circle-circumference-answer"
+    },
+    {
+      "code": "circ.area",
+      "validator": "circle-circumference-answer"
+    },
+    {
+      "code": "circ.three",
+      "validator": "circle-circumference-answer"
+    },
+    {
+      "code": "circ.added",
+      "validator": "circle-circumference-answer"
+    },
+    {
+      "code": "circ.point",
+      "validator": "circle-circumference-answer"
+    },
+    {
+      "code": "circ.near",
+      "validator": "circle-circumference-answer"
+    },
+    {
+      "code": "circ.generic",
+      "validator": "circle-circumference-answer"
+    },
+    {
       "code": "subst.joined",
       "validator": "substitution-answer"
     },

@@ -935,6 +935,31 @@ RELATIONS["decimal-round"] = {
   },
 };
 
+/** specs/076: the circumference of a circle; `length` is its diameter when `given` is 1, and its radius when it is 2. */
+const CIRCLE = { length: [3, 30], given: [1, 2] };
+const CIRCLE_RULE = "a diameter a, with b 1, from 3 to 30 cm and not 4 or 8, or a radius a, with b 2, from 3 to 15 cm";
+const circleSupports = (a, b) => isInteger(a) && a >= 3 && ((b === 1 && a <= 30 && a !== 4 && a !== 8) || (b === 2 && a <= 15));
+RELATIONS["circle-circumference"] = {
+  derive({ a, b }) {
+    return { length: [a, a], given: [b, b] };
+  },
+  feasible({ length = CIRCLE.length, given = CIRCLE.given }) {
+    return CIRCLE.given.some((b) => {
+      if (!within(b, given)) return false;
+      for (let a = Math.max(CIRCLE.length[0], length[0]); a <= Math.min(CIRCLE.length[1], length[1]); a++) if (circleSupports(a, b)) return true;
+      return false;
+    });
+  },
+  infeasible(box) {
+    return `no ${signedBounds(box, ["length", "given"])} give the circumference of a circle, with ${CIRCLE_RULE}`;
+  },
+  unsolvable({ a, b }) {
+    const missing = integers("a question on the circumference of a circle", { a, b });
+    if (missing) return missing;
+    return circleSupports(a, b) ? undefined : `a question on the circumference of a circle needs ${CIRCLE_RULE}; here a is ${a} and b is ${b}`;
+  },
+};
+
 /** specs/070: a mixed number, a wholes and b/c, as one fraction. */
 const MIXED = { wholes: [1, 5], bottom: [2, 10] };
 const MIXED_RULE = "a from 1 to 5, c from 2 to 10, and b below c with no common factor with c";
@@ -2414,6 +2439,7 @@ export const FORM_LIMITS = {
   "decimal-round": { number: DECIMAL_ROUNDED, kept: [0, 1] },
   "fraction-decimal": { bottom: [2, 50], top: [1, 149] },
   "decimal-fraction": { top: [1, 299], places: [1, 2] },
+  "circle-circumference": CIRCLE,
   "mixed-fraction": MIXED,
   "fraction-mixed": MIXED,
   "simplify-fraction": SIMPLIFY,
@@ -2513,6 +2539,7 @@ export const FORM_RELATIONS = {
   "decimal-round": "decimal-round",
   "fraction-decimal": "fraction-decimal",
   "decimal-fraction": "decimal-fraction",
+  "circle-circumference": "circle-circumference",
   "mixed-fraction": "mixed-fraction",
   "fraction-mixed": "fraction-mixed",
   "simplify-fraction": "simplify-fraction",

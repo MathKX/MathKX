@@ -1265,6 +1265,25 @@
       "form": "trapezoid-area"
     },
     {
+      "type": "circle-circumference",
+      "attributes": {
+        "a": {
+          "type": "integer",
+          "min": 3,
+          "max": 30,
+          "required": true
+        },
+        "b": {
+          "type": "integer",
+          "min": 1,
+          "max": 2,
+          "required": true
+        }
+      },
+      "representation": "circle-unroll",
+      "form": "circle-circumference"
+    },
+    {
       "type": "substitution",
       "attributes": {
         "a": {
