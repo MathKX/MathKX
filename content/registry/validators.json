@@ -907,6 +907,25 @@
       ]
     },
     {
+      "name": "simple-interest-answer",
+      "version": 1,
+      "form": "simple-interest",
+      "artifact": {
+        "type": "decimal"
+      },
+      "emits": [
+        "interest.year",
+        "interest.total",
+        "interest.compound",
+        "interest.months",
+        "interest.tenths",
+        "interest.rate",
+        "interest.hundred",
+        "interest.point",
+        "interest.generic"
+      ]
+    },
+    {
       "name": "map-scale-answer",
       "version": 1,
       "form": "map-scale",

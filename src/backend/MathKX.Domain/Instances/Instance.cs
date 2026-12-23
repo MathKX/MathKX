@@ -122,6 +122,8 @@ public sealed record Instance(
         QuestionForms.TravelSpeed => string.Create(CultureInfo.InvariantCulture, $"speed({A} km, {Explanations.TravelSpeed.Hours(B)} h)"),
         // specs/082: a length from the scale of a map or a drawing.
         QuestionForms.MapScale => FormattableString.Invariant(C == Explanations.MapScale.Paper ? $"paper(real {A} m, scale 1:{B})" : (FormattableString)$"real(paper {A} cm, scale 1:{B})"),
+        // specs/083: the interest on an amount.
+        QuestionForms.SimpleInterest => string.Create(CultureInfo.InvariantCulture, $"interest({A} kr, {B}%, {C} months)"),
         // specs/076: the circumference of a circle with a diameter or a radius of A cm.
         QuestionForms.CircleCircumference => string.Create(CultureInfo.InvariantCulture, $"circumference({(B == Explanations.CircleCircumference.Radius ? "radius" : "diameter")} {A})"),
         // specs/050: the area of a trapezoid with parallel sides A and B and height C.

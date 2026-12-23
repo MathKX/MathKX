@@ -771,6 +771,18 @@ public sealed class SignedGenerator : IGenerator
         select new Operands(a, b, c));
 
     /// <summary>
+    /// The interest on an amount (specs/083): <c>simple-interest@1</c>, with the parameters <c>amount</c> (<c>a</c>), <c>rate</c>
+    /// (<c>b</c>), and <c>months</c> (<c>c</c>), enumerated by <c>amount</c>, <c>rate</c>, and then <c>months</c>.
+    /// </summary>
+    public static SignedGenerator SimpleInterest() => new(QuestionForms.SimpleInterest, [("amount", Explanations.SimpleInterest.MaxAmount), ("rate", Explanations.SimpleInterest.MaxRate), ("months", Explanations.SimpleInterest.MaxMonths)], given =>
+        from a in Explanations.SimpleInterest.Amounts
+        where Range(given.Parameters["amount"]).Contains(a)
+        from b in Range(given.Parameters["rate"])
+        from c in Range(given.Parameters["months"])
+        where Explanations.SimpleInterest.Supports(a, b, c)
+        select new Operands(a, b, c));
+
+    /// <summary>
     /// The circumference of a circle (specs/076): <c>circle-circumference@1</c>, with the parameters <c>length</c> (<c>a</c>) and
     /// <c>given</c> (<c>b</c>), 1 for the diameter and 2 for the radius, enumerated by <c>given</c> and then <c>length</c>.
     /// </summary>

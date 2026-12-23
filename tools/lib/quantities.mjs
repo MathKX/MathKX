@@ -996,6 +996,11 @@ const MAP_SCALE = { paper: [3, 12], scale: [200, 500000], asked: [1, 2] };
 const MAP_SCALES = { paper: [3, 6, 7, 8, 9, 11, 12], scale: [200, 500, 20000, 25000, 50000, 200000, 500000] };
 RELATIONS["map-scale"] = triedRelation({ limits: MAP_SCALE, values: MAP_SCALES, asks: "a question on the scale of a map or a drawing", gives: "a length from a scale", rule: "a scale 1 : b with b 200, 500, 20000, 25000, 50000, 200000, or 500000, and a length of 3, 6, 7, 8, 9, 11, or 12 cm on paper: a is that length with c 1, and the real length in metres with c 2", parameters: ({ a, b, c }) => [c === 2 ? (100 * a) / b : a, b, c], supports: (paper, b, c) => MAP_SCALES.paper.includes(paper) && MAP_SCALES.scale.includes(b) && (c === 1 || c === 2) });
 
+/** specs/083: the interest on an amount. */
+const INTEREST_VALUES = { amount: [700, 800, 900, 1200, 1500, 2000, 2500, 3000, 4000, 5000, 6000], months: [3, 4, 6, 8, 9, 24, 36, 48, 60] };
+const SIMPLE_INTEREST = { amount: [700, 6000], rate: [2, 8], months: [3, 60] };
+RELATIONS["simple-interest"] = triedRelation({ limits: SIMPLE_INTEREST, values: INTEREST_VALUES, asks: "a question on the interest on an amount", gives: "the interest on an amount", rule: "an amount a of 700, 800, 900, 1200, 1500, 2000, 2500, 3000, 4000, 5000, or 6000 kr, a yearly rate b from 2 to 8, and a time c in months: 24, 36, 48, or 60; or, from 1200 kr, 3, 4, 6, 8, or 9, with b times c not 12 and an interest in whole kroner", parameters: ({ a, b, c }) => [a, b, c], supports: (a, b, c) => INTEREST_VALUES.amount.includes(a) && isInteger(b) && b >= 2 && b <= 8 && ([24, 36, 48, 60].includes(c) || (a >= 1200 && [3, 4, 6, 8, 9].includes(c) && b * c !== 12 && (a * b * c) % 1200 === 0)) });
+
 /** specs/076: the circumference of a circle; `length` is its diameter when `given` is 1, and its radius when it is 2. */
 const CIRCLE = { length: [3, 30], given: [1, 2] };
 const CIRCLE_RULE = "a diameter a, with b 1, from 3 to 30 cm and not 4 or 8, or a radius a, with b 2, from 3 to 15 cm";
@@ -2506,6 +2511,7 @@ export const FORM_LIMITS = {
   "travel-time": TRAVEL_TIME,
   "travel-speed": TRAVEL_SPEED,
   "map-scale": MAP_SCALE,
+  "simple-interest": SIMPLE_INTEREST,
   "circle-circumference": CIRCLE,
   "mixed-fraction": MIXED,
   "fraction-mixed": MIXED,
@@ -2612,6 +2618,7 @@ export const FORM_RELATIONS = {
   "travel-time": "travel-time",
   "travel-speed": "travel-speed",
   "map-scale": "map-scale",
+  "simple-interest": "simple-interest",
   "circle-circumference": "circle-circumference",
   "mixed-fraction": "mixed-fraction",
   "fraction-mixed": "fraction-mixed",

@@ -1173,6 +1173,33 @@
       ]
     },
     {
+      "name": "simple-interest",
+      "version": 1,
+      "relation": "simple-interest",
+      "parameters": {
+        "amount": {
+          "quantity": "amount",
+          "min": 700,
+          "max": 6000
+        },
+        "rate": {
+          "quantity": "rate",
+          "min": 2,
+          "max": 8
+        },
+        "months": {
+          "quantity": "months",
+          "min": 3,
+          "max": 60
+        }
+      },
+      "produces": [
+        "a",
+        "b",
+        "c"
+      ]
+    },
+    {
       "name": "map-scale",
       "version": 1,
       "relation": "map-scale",

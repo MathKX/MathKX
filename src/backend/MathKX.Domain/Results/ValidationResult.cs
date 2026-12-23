@@ -216,6 +216,9 @@ public static class FeedbackCodes
     /// <summary>specs/082: a length from the scale of a map or a drawing.</summary>
     public static readonly IReadOnlyList<string> MapScaleMisconceptions = ["scale.unit", "scale.real", "scale.one", "scale.divided", "scale.multiplied", "scale.added", "scale.point", "scale.generic"];
 
+    /// <summary>specs/083: the interest on an amount.</summary>
+    public static readonly IReadOnlyList<string> SimpleInterestMisconceptions = ["interest.year", "interest.total", "interest.compound", "interest.months", "interest.tenths", "interest.rate", "interest.hundred", "interest.point", "interest.generic"];
+
     /// <summary>specs/076: the circumference of a circle.</summary>
     public static readonly IReadOnlyList<string> CircumferenceMisconceptions = ["circ.radius", "circ.doubled", "circ.area", "circ.three", "circ.added", "circ.point", "circ.near", "circ.generic"];
 

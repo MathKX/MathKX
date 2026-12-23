@@ -3260,6 +3260,20 @@ test("accepts each family of the scale of a map, and no other length", (t) =>
     ["map-scale-small", onlyParameters({ paper: { min: 4, max: 5 } }), /no paper within 4–5.* give a length from a scale/],
   ]));
 
+test("accepts each family of the interest on an amount, and no other amount, rate, or time", (t) =>
+  checkTopic(t, "numbers.simple-interest", [
+    ["simple-interest-small", (d) => d],
+    ["simple-interest-medium", (d) => d],
+    ["simple-interest-large", (d) => d],
+    ["simple-interest-small", fixedAs({ a: 2000, b: 4, c: 36 }, "240")],
+    ["simple-interest-large", fixedAs({ a: 3000, b: 6, c: 8 }, "120")],
+    ["simple-interest-small", fixedAs({ a: 1000, b: 4, c: 36 }, "120"), /a question on the interest on an amount needs .*; here a is 1000 and b is 4 and c is 36/],
+    ["simple-interest-large", fixedAs({ a: 1500, b: 3, c: 6 }, "22.5"), /here a is 1500 and b is 3 and c is 6/],
+    ["simple-interest-large", fixedAs({ a: 2000, b: 4, c: 3 }, "20"), /here a is 2000 and b is 4 and c is 3/],
+    ["simple-interest-small", fixedAs({ a: 2000, b: 4 }, "240"), /the interest on an amount needs c/],
+    ["simple-interest-small", onlyParameters({ months: { min: 10, max: 23 } }), /no .*months within 10–23.* give the interest on an amount/],
+  ]));
+
 async function addCircle(f, file, mutate = (d) => d) {
   const skill = "geometry.circle-circumference";
   await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Omkrets.", en: "Circumference." } }] });

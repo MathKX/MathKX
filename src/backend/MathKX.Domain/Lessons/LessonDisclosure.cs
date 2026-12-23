@@ -368,6 +368,11 @@ public static partial class LessonDisclosure
                 : DisclosureDecision.No;
         }
 
+        if (instance.Form == QuestionForms.SimpleInterest && instance.C is int time && SimpleInterest.Supports(instance.A, instance.B, time))
+        {
+            return ForInterest(facts, instance.A, instance.B, time);
+        }
+
         if (instance.Form == QuestionForms.MapScale && instance.C is int wanted && MapScale.Supports(instance.A, instance.B, wanted))
         {
             return ForScale(facts, MapScale.PaperLength(instance.A, instance.B, wanted), instance.B);
@@ -1042,6 +1047,7 @@ public static partial class LessonDisclosure
             QuestionForms.CircleCircumference or QuestionForms.CircleArea or QuestionForms.CircleDiameter or QuestionForms.CylinderVolume => CircleFacts(v).Any(f => f.Product == x && ((f.One, f.Other) == (a, b) || (f.One, f.Other) == (b, a))),
             QuestionForms.WholeByFraction => FitFacts(v).Any(f => f.Product == x && ((f.One, f.Other) == (a, b) || (f.One, f.Other) == (b, a))),
             QuestionForms.MapScale => ScaleFacts(v).Any(f => f.Product == x && ((f.One, f.Other) == (a, b) || (f.One, f.Other) == (b, a))),
+            QuestionForms.SimpleInterest => InterestFacts(v).Any(f => f.Product == x && ((f.One, f.Other) == (a, b) || (f.One, f.Other) == (b, a))),
             QuestionForms.FractionShare => ShareFact(v) is var (all, one, other) && all == x && ((one, other) == (a, b) || (one, other) == (b, a)),
             "quotient" => Attribute(v, "a") == x && (Attribute(v, "b") == a || Attribute(v, "b") == b),
             "times-explorer" => Multiplication.TimesSupports(a, b),
@@ -1075,6 +1081,7 @@ public static partial class LessonDisclosure
             QuestionForms.CircleCircumference or QuestionForms.CircleArea or QuestionForms.CircleDiameter or QuestionForms.CylinderVolume => CircleFacts(v).Any(f => f.Product == a && (f.One == b || f.Other == b)),
             QuestionForms.WholeByFraction => FitFacts(v).Any(f => f.Product == a && (f.One == b || f.Other == b)),
             QuestionForms.MapScale => ScaleFacts(v).Any(f => f.Product == a && (f.One == b || f.Other == b)),
+            QuestionForms.SimpleInterest => InterestFacts(v).Any(f => f.Product == a && (f.One == b || f.Other == b)),
             QuestionForms.FractionShare => ShareFact(v) is var (all, one, other) && all == a && (one == b || other == b),
             QuestionForms.FractionTimes => CountsParts(v) && (Attribute(v, "a"), Attribute(v, "b")) is var (va, vb) && ((va, vb) == (x, b) || (va, vb) == (b, x)),
             "times-explorer" => Multiplication.TimesSupports(x, b),
@@ -1127,6 +1134,16 @@ public static partial class LessonDisclosure
                     {
                         yield return new Share(taken, parts, Value("b"));
                         yield return new Share(taken, parts, null);
+                    }
+
+                    break;
+                case QuestionForms.SimpleInterest when InterestOf(v) is var (amount, rate, months):
+                    // So many percent of the amount, and the months as equal parts of a year's interest (specs/083).
+                    yield return new Share(rate, PercentParts.Whole, amount);
+                    if (!SimpleInterest.IsYears(months))
+                    {
+                        yield return new Share(SimpleInterest.Part(months).Taken, SimpleInterest.Part(months).Parts, SimpleInterest.Year(amount, rate));
+                        yield return new Share(1, SimpleInterest.Part(months).Parts, SimpleInterest.Year(amount, rate));
                     }
 
                     break;
@@ -1499,6 +1516,139 @@ public static partial class LessonDisclosure
     /// </summary>
     private static (int Product, int One, int Other)[] ScaleFacts(LessonVisual v) =>
         ScaleOf(v) is var (paper, scale) && MapScale.PerCentimetre(scale) % DecimalSum.One == 0 && MapScale.PerCentimetre(scale) / DecimalSum.One is var each ? [(paper * each, paper, each)] : [];
+
+    /// <summary>
+    /// The interest on an amount (specs/083 FR-004): the lesson writes a calculation with a year's interest or the amount in it,
+    /// as 3 · 80, 180 : 3 · 2, 2000 · 0,04 · 3, or 20 · 4 · 3 by way of 1 percent, equal to the interest, or a year's interest and the time as another
+    /// multiplication or division; or has a visual of the same interest for a year and the same time.
+    /// </summary>
+    private static DisclosureDecision ForInterest(LessonFacts facts, int amount, int rate, int months)
+    {
+        var (year, x) = (SimpleInterest.Year(amount, rate), SimpleInterest.Kroner(amount, rate, months));
+        if (WritesProduct(facts, year, (decimal)months / SimpleInterest.InYear)
+            || WritesCalculation(facts, x, numbers => numbers.Contains(year) || numbers.Contains(amount) || (numbers.Length > 2 && numbers.Contains(amount / 100))))
+        {
+            return new DisclosureDecision(true, DisclosureSource.Expression);
+        }
+
+        // The last calculation on its own, as 2 · 14, 24 : 4, or 2/3 of 24, also in a visual of whole numbers.
+        var ((taken, parts), years) = (SimpleInterest.Part(months), SimpleInterest.IsYears(months));
+        if ((years ? ForTimes(facts, taken, year) : ForShare(facts, taken, parts, year)) is { Discloses: true } last)
+        {
+            return last;
+        }
+
+        if (!years && taken == 1 && ForQuotient(facts, year, parts) is { Discloses: true } divided)
+        {
+            return divided;
+        }
+
+        return facts.Visuals.Any(v => InterestOf(v) is var (a, b, c) && (SimpleInterest.Year(a, b), c) == (year, months))
+            ? new DisclosureDecision(true, DisclosureSource.Visual)
+            : DisclosureDecision.No;
+    }
+
+    /// <summary>The amount, the rate, and the months a visual steps through (specs/083), or null when it is of something else.</summary>
+    private static (int Amount, int Rate, int Months)? InterestOf(LessonVisual v) =>
+        v.Type == QuestionForms.SimpleInterest && Attribute(v, "a") is int a && Attribute(v, "b") is int b && Attribute(v, "c") is int c && SimpleInterest.Supports(a, b, c) ? (a, b, c) : null;
+
+    /// <summary>The multiplications the working of an interest writes, or its divisions read backwards (specs/083).</summary>
+    private static (int Product, int One, int Other)[] InterestFacts(LessonVisual v)
+    {
+        if (InterestOf(v) is not var (amount, rate, months))
+        {
+            return [];
+        }
+
+        var (year, x, (taken, parts)) = (SimpleInterest.Year(amount, rate), SimpleInterest.Kroner(amount, rate, months), SimpleInterest.Part(months));
+        return SimpleInterest.IsYears(months) ? [(year, rate, amount / 100), (x, taken, year)]
+            : taken == 1 ? [(year, rate, amount / 100), (year, parts, x)]
+            : [(year, rate, amount / 100), (year, parts, year / parts), (x, taken, year / parts)];
+    }
+
+    /// <summary>
+    /// Whether an expression writes a calculation of the numbers wanted, and on another side of an equals sign its value: 24/4
+    /// alone shows no answer (PR 166 review).
+    /// </summary>
+    private static bool WritesCalculation(LessonFacts facts, decimal x, Func<decimal[], bool> wanted) =>
+        facts.Expressions.Select(e => Bracketed(e.Source).Split('=').Select(Calculated).ToArray()).Any(sides =>
+            sides.Any(side => side is var (value, numbers) && numbers.Length > 1 && Math.Round(value, 6) == x && wanted(numbers))
+            && sides.Any(side => side is var (value, numbers) && numbers.Length == 1 && value == x));
+
+    /// <summary>An expression with one sign for each operation, and brackets round every fraction and what is over and under its line.</summary>
+    private static string Bracketed(string source)
+    {
+        var text = LessonFacts.Normalize(Improper(source))
+            .Replace("\\times", "·", StringComparison.Ordinal).Replace("\\div", "÷", StringComparison.Ordinal)
+            .Replace("\\left(", "(", StringComparison.Ordinal).Replace("\\right)", ")", StringComparison.Ordinal)
+            .Replace("\\approx", "=", StringComparison.Ordinal).Replace('≈', '=')
+            .Replace("\\%", "%", StringComparison.Ordinal).Replace("{,}", ".", StringComparison.Ordinal).Replace(',', '.');
+        for (var before = string.Empty; before != text;)
+        {
+            before = text;
+            text = InnerFraction().Replace(text, "(($1)÷($2))");
+        }
+
+        return Adjacent().Replace(SlashFraction().Replace(text, "($1÷$2)"), "·");
+    }
+
+    [GeneratedRegex(@"\\frac\{([^{}\\]*)\}\{([^{}\\]*)\}", RegexOptions.CultureInvariant)]
+    private static partial Regex InnerFraction();
+
+    [GeneratedRegex(@"(?<![0-9./])([0-9]+)/([0-9]+)(?![0-9./])", RegexOptions.CultureInvariant)]
+    private static partial Regex SlashFraction();
+
+    /// <summary>
+    /// The value of multiplications and divisions, worked from the left with brackets first, and the numbers in them; 4 % is 0.04.
+    /// Null for anything else, a division by zero, and a value too large to matter (PR 166 review).
+    /// </summary>
+    private static (decimal Value, decimal[] Numbers)? Calculated(string side)
+    {
+        var (at, numbers) = (0, new List<decimal>());
+        decimal? Factor()
+        {
+            if (at < side.Length && side[at] == '(')
+            {
+                at++;
+                var inner = Chain();
+                return inner is not null && at < side.Length && side[at++] == ')' ? inner : null;
+            }
+
+            var match = PlainNumber().Match(side, at);
+            if (!match.Success)
+            {
+                return null;
+            }
+
+            at += match.Length;
+            numbers.Add(decimal.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture) / (match.Groups[2].Success ? 100 : 1));
+            return numbers[^1];
+        }
+
+        decimal? Chain()
+        {
+            var value = Factor();
+            while (value is not null && at < side.Length && side[at] is '·' or '÷' or '/')
+            {
+                var divide = side[at++] != '·';
+                value = Factor() is not decimal next || (divide && next == 0) ? null : divide ? value / next : value * next;
+            }
+
+            return value;
+        }
+
+        try
+        {
+            return Chain() is decimal value && at == side.Length ? (value, numbers.ToArray()) : null;
+        }
+        catch (OverflowException)
+        {
+            return null;
+        }
+    }
+
+    [GeneratedRegex(@"\G([0-9]{1,9}(?:\.[0-9]{1,9})?)(%)?", RegexOptions.CultureInvariant)]
+    private static partial Regex PlainNumber();
 
     /// <summary>
     /// A drive (specs/080 FR-004): <c>far</c> km at <c>speed</c> km/h takes <c>time</c> hundredths of an hour. The lesson writes the

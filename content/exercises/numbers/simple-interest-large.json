@@ -1,0 +1,48 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.simple-interest.simple-interest-large",
+  "version": 1,
+  "skill": "numbers.simple-interest",
+  "source": "generated",
+  "validator": {
+    "name": "simple-interest-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "simple-interest",
+    "version": 1,
+    "parameters": {
+      "amount": {
+        "min": 1200,
+        "max": 6000
+      },
+      "rate": {
+        "min": 2,
+        "max": 8
+      },
+      "months": {
+        "min": 3,
+        "max": 9
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "interest-bar"
+    ],
+    "explanation": [
+      "interest-bar"
+    ]
+  },
+  "misconceptionCodes": [
+    "interest.year",
+    "interest.total",
+    "interest.months",
+    "interest.tenths",
+    "interest.rate",
+    "interest.hundred",
+    "interest.point",
+    "interest.generic"
+  ]
+}

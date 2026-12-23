@@ -393,6 +393,13 @@ public sealed class CheckQuestionsTests
     }
 
     [Fact]
+    public void The_simple_interest_check_resolves_to_the_reviewed_questions()
+    {
+        // specs/083: nothing its lesson works through or leaves to try.
+        Assert.Equal(["interest(800 kr, 5%, 48 months)", "interest(5000 kr, 7%, 36 months)", "interest(2000 kr, 7%, 9 months)", "interest(3000 kr, 2%, 3 months)"], Instances(Catalog, Catalog.Checks["numbers.simple-interest.check@1"]).Select(i => i.Prompt));
+    }
+
+    [Fact]
     public void The_circle_circumference_check_resolves_to_the_reviewed_questions()
     {
         // specs/076: no circle its lesson works through or leaves to try.

@@ -393,3 +393,8 @@ curl -fsS "http://127.0.0.1:$port/api/visuals/travel-speed?a=150&b=5" | grep -q 
 curl -fsS "http://127.0.0.1:$port/api/lessons/map-scale" | grep -q '"id":"map-scale"' || { echo "the map-scale lesson did not resolve"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/instances/numbers.map-scale.map-scale-small/1/1/answer" | grep -q '"kind":"decimal"' || { echo "the map-scale practice did not answer"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/visuals/map-scale?a=3&b=50000&c=1" | grep -q '"x":"1.5"' || { echo "the map-scale working did not resolve"; exit 1; }
+
+# specs/083: and the lesson on the interest on an amount.
+curl -fsS "http://127.0.0.1:$port/api/lessons/simple-interest" | grep -q '"id":"simple-interest"' || { echo "the simple-interest lesson did not resolve"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/instances/numbers.simple-interest.simple-interest-small/1/1/answer" | grep -q '"kind":"decimal"' || { echo "the simple-interest practice did not answer"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/visuals/simple-interest?a=2000&b=4&c=36" | grep -q '"x":240' || { echo "the simple-interest working did not resolve"; exit 1; }
