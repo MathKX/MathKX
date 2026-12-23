@@ -1032,6 +1032,34 @@
       "validator": "circle-circumference-answer"
     },
     {
+      "code": "powrule.multiplied",
+      "validator": "power-rule-answer"
+    },
+    {
+      "code": "powrule.divided",
+      "validator": "power-rule-answer"
+    },
+    {
+      "code": "powrule.subtracted",
+      "validator": "power-rule-answer"
+    },
+    {
+      "code": "powrule.added",
+      "validator": "power-rule-answer"
+    },
+    {
+      "code": "powrule.one",
+      "validator": "power-rule-answer"
+    },
+    {
+      "code": "powrule.value",
+      "validator": "power-rule-answer"
+    },
+    {
+      "code": "powrule.generic",
+      "validator": "power-rule-answer"
+    },
+    {
       "code": "combo.added",
       "validator": "combinations-answer"
     },

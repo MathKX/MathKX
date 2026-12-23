@@ -1173,6 +1173,33 @@
       ]
     },
     {
+      "name": "power-rule",
+      "version": 1,
+      "relation": "power-rule",
+      "parameters": {
+        "base": {
+          "quantity": "base",
+          "min": 2,
+          "max": 10
+        },
+        "first": {
+          "quantity": "first",
+          "min": 2,
+          "max": 9
+        },
+        "second": {
+          "quantity": "second",
+          "min": -7,
+          "max": 9
+        }
+      },
+      "produces": [
+        "a",
+        "b",
+        "c"
+      ]
+    },
+    {
       "name": "combinations",
       "version": 1,
       "relation": "combinations",

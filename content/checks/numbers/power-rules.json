@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../schemas/self-check.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.power-rules.check",
+  "version": 1,
+  "skill": "numbers.power-rules",
+  "title": {
+    "nb": "Gange og dele potenser",
+    "en": "Multiplying and dividing powers"
+  },
+  "scope": {
+    "nb": "Gang og del potenser med samme grunntall.",
+    "en": "Multiply and divide powers with the same base."
+  },
+  "questions": [
+    {
+      "definition": "numbers.power-rules.power-rule-small",
+      "version": 1,
+      "seed": "1"
+    },
+    {
+      "definition": "numbers.power-rules.power-rule-medium",
+      "version": 1,
+      "seed": "1"
+    },
+    {
+      "definition": "numbers.power-rules.power-rule-large",
+      "version": 1,
+      "seed": "16"
+    },
+    {
+      "definition": "numbers.power-rules.power-rule-large",
+      "version": 1,
+      "seed": "19"
+    }
+  ]
+}

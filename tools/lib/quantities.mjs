@@ -1014,6 +1014,18 @@ const combinationsFit = (a, b, c) => {
 const COMBINATIONS = { first: [2, 9], second: [2, 9], third: [1, 4] };
 RELATIONS["combinations"] = triedRelation({ limits: COMBINATIONS, asks: "a question on the number of combinations", gives: "a number of combinations", rule: "two numbers a and b from 2 to 9, not both 2, with c 1; or a and b from 2 to 6 and c from 2 to 4 where no usual slip gives the answer or the number of another slip", parameters: ({ a, b, c }) => [a, b, c], supports: combinationsFit });
 
+/** specs/085: whether two powers of the same base have an exponent whose slips can be told from each other; c is negative to divide. */
+const powerRuleFits = (a, b, c) => {
+  const [x, second] = [b + c, Math.abs(c)];
+  if (![a, b, c].every(isInteger) || a < 2 || a > 10 || b < 2 || b > 9 || second < 2 || c > 9 || c < -7 || x < 2 || x === a || a ** x > 999_999_999) return false;
+  const slips = [c > 0 ? [b * second] : b % second === 0 ? [b / second] : [], c > 0 ? [b - second, second - b] : [b + second], [b, second], [a ** x], [x]].flatMap((values) => [...new Set(values.map((n) => n + 0))]);
+  return new Set(slips).size === slips.length;
+};
+
+/** specs/085: the exponent when powers are multiplied or divided. */
+const POWER_RULE = { base: [2, 10], first: [2, 9], second: [-7, 9] };
+RELATIONS["power-rule"] = triedRelation({ limits: POWER_RULE, asks: "a question on the exponent when powers are multiplied or divided", gives: "powers to multiply or divide", rule: "a base a from 2 to 10, an exponent b from 2 to 9, and c from 2 to 9 to multiply or from -7 to -2 to divide, with an answer of at least 2 that is not the base, a power below a billion, and no usual slip that gives the answer or the number of another slip", supports: powerRuleFits });
+
 /** specs/076: the circumference of a circle; `length` is its diameter when `given` is 1, and its radius when it is 2. */
 const CIRCLE = { length: [3, 30], given: [1, 2] };
 const CIRCLE_RULE = "a diameter a, with b 1, from 3 to 30 cm and not 4 or 8, or a radius a, with b 2, from 3 to 15 cm";
@@ -2526,6 +2538,7 @@ export const FORM_LIMITS = {
   "map-scale": MAP_SCALE,
   "simple-interest": SIMPLE_INTEREST,
   "combinations": COMBINATIONS,
+  "power-rule": POWER_RULE,
   "circle-circumference": CIRCLE,
   "mixed-fraction": MIXED,
   "fraction-mixed": MIXED,
@@ -2634,6 +2647,7 @@ export const FORM_RELATIONS = {
   "map-scale": "map-scale",
   "simple-interest": "simple-interest",
   "combinations": "combinations",
+  "power-rule": "power-rule",
   "circle-circumference": "circle-circumference",
   "mixed-fraction": "mixed-fraction",
   "fraction-mixed": "fraction-mixed",

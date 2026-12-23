@@ -3288,6 +3288,21 @@ test("accepts each family of the number of combinations, and no other numbers", 
     ["combinations-small", onlyParameters({ first: { min: 2, max: 2 }, second: { min: 2, max: 2 }, third: { min: 1, max: 1 } }), /no .*first within 2–2.* give a number of combinations/],
   ]));
 
+test("accepts each family of powers multiplied or divided, and no other exponents", (t) =>
+  checkTopic(t, "numbers.power-rules", [
+    ["power-rule-small", (d) => d],
+    ["power-rule-medium", (d) => d],
+    ["power-rule-large", (d) => d],
+    ["power-rule-small", fixedAs({ a: 2, b: 3, c: 4 }, 7)],
+    ["power-rule-large", fixedAs({ a: 5, b: 6, c: -2 }, 4)],
+    ["power-rule-small", fixedAs({ a: 3, b: 2, c: 2 }, 4), /a question on the exponent when powers are multiplied or divided needs .*; here a is 3 and b is 2 and c is 2/],
+    ["power-rule-small", fixedAs({ a: 5, b: 2, c: 3 }, 5), /here a is 5 and b is 2 and c is 3/],
+    ["power-rule-large", fixedAs({ a: 5, b: 4, c: -2 }, 2), /here a is 5 and b is 4 and c is -2/],
+    ["power-rule-medium", fixedAs({ a: 10, b: 6, c: 3 }, 9), /here a is 10 and b is 6 and c is 3/],
+    ["power-rule-small", fixedAs({ a: 2, b: 3 }, 7), /the exponent when powers are multiplied or divided needs c/],
+    ["power-rule-small", onlyParameters({ base: { min: 3, max: 3 }, first: { min: 2, max: 2 }, second: { min: 2, max: 2 } }), /no .*first within 2–2.* give powers to multiply or divide/],
+  ]));
+
 async function addCircle(f, file, mutate = (d) => d) {
   const skill = "geometry.circle-circumference";
   await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Omkrets.", en: "Circumference." } }] });

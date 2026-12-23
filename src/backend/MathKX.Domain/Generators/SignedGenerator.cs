@@ -794,6 +794,17 @@ public sealed class SignedGenerator : IGenerator
         select new Operands(a, b, c));
 
     /// <summary>
+    /// Powers of the same base multiplied or divided (specs/085): <c>power-rule@1</c>, with the parameters <c>base</c> (<c>a</c>),
+    /// <c>first</c> (<c>b</c>), and <c>second</c> (<c>c</c>, negative to divide), enumerated in that order.
+    /// </summary>
+    public static SignedGenerator PowerRule() => new(QuestionForms.PowerRule, [("base", Explanations.PowerRule.MaxBase), ("first", Explanations.PowerRule.MaxExponent), ("second", Explanations.PowerRule.MaxExponent)], given =>
+        from a in Range(given.Parameters["base"])
+        from b in Range(given.Parameters["first"])
+        from c in Range(given.Parameters["second"])
+        where Explanations.PowerRule.Supports(a, b, c)
+        select new Operands(a, b, c));
+
+    /// <summary>
     /// The circumference of a circle (specs/076): <c>circle-circumference@1</c>, with the parameters <c>length</c> (<c>a</c>) and
     /// <c>given</c> (<c>b</c>), 1 for the diameter and 2 for the radius, enumerated by <c>given</c> and then <c>length</c>.
     /// </summary>

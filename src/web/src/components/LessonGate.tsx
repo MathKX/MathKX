@@ -8,6 +8,7 @@ import { FractionText } from "./math/Fraction";
 
 export function LessonGate({
   prompt,
+  spoken,
   hasHelp,
   lang,
   onOpen,
@@ -16,6 +17,8 @@ export function LessonGate({
 }: {
   /** The question, never its result; null for a picture, which has no short name. */
   prompt: string | null;
+  /** The question in words, when a screen reader may not read the written one as meant (PR 168 review). */
+  spoken?: string | undefined;
   hasHelp: boolean;
   lang: Lang;
   onOpen(): void;
@@ -30,7 +33,16 @@ export function LessonGate({
   return (
     <section className="mkx-panel-accent mkx-gate" aria-labelledby={headingId} data-testid="lesson-gate">
       <Heading level={2} data-size="sm" id={headingId} ref={headingRef} tabIndex={-1}>
-        {prompt === null ? translate(lang, "detour.noticeTitlePicture") : <FractionText text={translate(lang, "detour.noticeTitle", { prompt })} lang={lang} />}
+        {prompt === null ? (
+          translate(lang, "detour.noticeTitlePicture")
+        ) : spoken === undefined ? (
+          <FractionText text={translate(lang, "detour.noticeTitle", { prompt })} lang={lang} />
+        ) : (
+          <>
+            <span aria-hidden="true">{translate(lang, "detour.noticeTitle", { prompt })}</span>
+            <span className="mkx-visually-hidden">{translate(lang, "detour.noticeTitle", { prompt: spoken })}</span>
+          </>
+        )}
       </Heading>
       <Paragraph>{translate(lang, "detour.noticeBody")}</Paragraph>
       <div className="mkx-controls">

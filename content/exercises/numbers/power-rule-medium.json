@@ -1,0 +1,45 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.power-rules.power-rule-medium",
+  "version": 1,
+  "skill": "numbers.power-rules",
+  "source": "generated",
+  "validator": {
+    "name": "power-rule-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "power-rule",
+    "version": 1,
+    "parameters": {
+      "base": {
+        "min": 2,
+        "max": 10
+      },
+      "first": {
+        "min": 6,
+        "max": 9
+      },
+      "second": {
+        "min": 2,
+        "max": 9
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "factor-rows"
+    ],
+    "explanation": [
+      "factor-rows"
+    ]
+  },
+  "misconceptionCodes": [
+    "powrule.multiplied",
+    "powrule.subtracted",
+    "powrule.one",
+    "powrule.value",
+    "powrule.generic"
+  ]
+}

@@ -1211,6 +1211,35 @@
       }
     },
     {
+      "name": "factor-rows",
+      "role": [
+        "help",
+        "explanation"
+      ],
+      "forms": [
+        "power-rule"
+      ],
+      "reads": [
+        "a",
+        "b",
+        "c"
+      ],
+      "supports": {
+        "base": {
+          "min": 2,
+          "max": 10
+        },
+        "first": {
+          "min": 2,
+          "max": 9
+        },
+        "second": {
+          "min": -7,
+          "max": 9
+        }
+      }
+    },
+    {
       "name": "choice-grid",
       "role": [
         "help",

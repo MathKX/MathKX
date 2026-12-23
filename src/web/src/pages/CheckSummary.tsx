@@ -9,8 +9,7 @@ import { Button, Heading, Paragraph } from "@digdir/designsystemet-react";
 import type { AnswerDto, Identity, InstanceDto, PracticeApi, StepDto } from "../api/types";
 import { StepPanel } from "../components/StepPanel";
 import { FractionText, mixedText, typedMixed } from "../components/math/Fraction";
-import { accessibleQuestion, formOf, writtenQuestion } from "../components/math/MathExpr";
-import { isOrderForm } from "../components/math/OrderSteps";
+import { accessibleQuestion, formOf, isSaidApart, writtenQuestion } from "../components/math/MathExpr";
 import { formatDate, translate, translateCode, type Lang } from "../i18n";
 import { Link, hasNavigatedInApp } from "../router";
 import { summarizeRun, type CheckQuestionRef, type CheckRun } from "../state/checks";
@@ -36,7 +35,7 @@ const answerOf = ({ answer }: AnswerDto): AnswerValue =>
 function Expression({ question, lang }: { question: ShownQuestion; lang: Lang }) {
   const form = formOf(question);
   const written = writtenQuestion(lang, form, question.a, question.b, question.c, question.d);
-  if (isOrderForm(form) || form === "length-unit" || form === "volume-unit" || form === "mass-unit" || form === "ratio-share" || form === "discount" || form === "markup" || form === "distance" || form === "slope" || form === "intercept" || form === "range" || form === "sequence" || form === "median" || form === "find-percent" || form === "probability" || form === "percent-whole" || form === "cut-percent" || form === "rise-percent" || form === "area-side" || form === "box-height" || form === "travel-time" || form === "travel-speed" || form === "map-scale" || form === "simple-interest") {
+  if (isSaidApart(form)) {
     // The brackets said, not left to punctuation (specs/024, PR 105 review); the units said in words (specs/028); the
     // ratio's and the scale's colon said as "til" / "to" (specs/038, PR 119 review; specs/082).
     return (
