@@ -1032,6 +1032,34 @@
       "validator": "circle-circumference-answer"
     },
     {
+      "code": "cdiam.other",
+      "validator": "circle-diameter-answer"
+    },
+    {
+      "code": "cdiam.multiplied",
+      "validator": "circle-diameter-answer"
+    },
+    {
+      "code": "cdiam.three",
+      "validator": "circle-diameter-answer"
+    },
+    {
+      "code": "cdiam.subtracted",
+      "validator": "circle-diameter-answer"
+    },
+    {
+      "code": "cdiam.point",
+      "validator": "circle-diameter-answer"
+    },
+    {
+      "code": "cdiam.near",
+      "validator": "circle-diameter-answer"
+    },
+    {
+      "code": "cdiam.generic",
+      "validator": "circle-diameter-answer"
+    },
+    {
       "code": "carea.circumference",
       "validator": "circle-area-answer"
     },

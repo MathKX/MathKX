@@ -63,6 +63,9 @@ public sealed class DecimalAnswerValidator : IAnswerValidator
     /// <summary>The area of a circle (specs/077).</summary>
     public static DecimalAnswerValidator CircleArea() => new(QuestionForms.CircleArea, "carea", q => Explanations.CircleArea.Answer(q.A, q.B), (q, number) => Explanations.CircleArea.Slip(q.A, q.B, number), n => n, ShapeAnswerValidator.SquareCentimetres);
 
+    /// <summary>The diameter or the radius of a circle from its circumference (specs/078).</summary>
+    public static DecimalAnswerValidator CircleMeasure() => new(QuestionForms.CircleDiameter, "cdiam", q => Explanations.CircleMeasure.Answer(q.A, q.B) * DecimalSum.One, (q, number) => Explanations.CircleMeasure.Slip(q.A, q.B, number), DecimalText.OfHundredths, ShapeAnswerValidator.Centimetres);
+
     public NamedVersion Identity { get; }
 
     public string Form { get; }

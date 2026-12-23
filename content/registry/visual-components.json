@@ -1284,6 +1284,25 @@
       "form": "circle-circumference"
     },
     {
+      "type": "circle-diameter",
+      "attributes": {
+        "a": {
+          "type": "integer",
+          "min": 942,
+          "max": 9420,
+          "required": true
+        },
+        "b": {
+          "type": "integer",
+          "min": 1,
+          "max": 2,
+          "required": true
+        }
+      },
+      "representation": "circle-measure",
+      "form": "circle-diameter"
+    },
+    {
       "type": "circle-area",
       "attributes": {
         "a": {

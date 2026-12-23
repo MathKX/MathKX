@@ -3194,6 +3194,18 @@ test("accepts each family of a circle's area, and no other circle", (t) =>
     ["circle-area-small", onlyParameters({ length: { min: 10, max: 10 } }), /no length within .* give the area of a circle/],
   ]));
 
+test("accepts each family of a circle's diameter from its circumference, and no other circumference", (t) =>
+  checkTopic(t, "geometry.circle-diameter", [
+    ["circle-diameter-small", (d) => d],
+    ["circle-diameter-medium", (d) => d],
+    ["circle-diameter-large", (d) => d],
+    ["circle-diameter-small", fixedAs({ a: 3140, b: 1 }, "10")],
+    ["circle-diameter-large", fixedAs({ a: 2512, b: 2 }, "4")],
+    ["circle-diameter-small", fixedAs({ a: 3000, b: 1 }, "9.55"), /a question on a circle's diameter or radius needs .*; here a is 3000 and b is 1/],
+    ["circle-diameter-large", fixedAs({ a: 2198, b: 2 }, "3.5"), /here a is 2198 and b is 2/],
+    ["circle-diameter-large", onlyParameters({ diameter: { min: 7, max: 7 } }), /no diameter within .* give a circle's diameter or radius/],
+  ]));
+
 async function addCircle(f, file, mutate = (d) => d) {
   const skill = "geometry.circle-circumference";
   await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Omkrets.", en: "Circumference." } }] });

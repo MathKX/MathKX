@@ -1,0 +1,39 @@
+{
+  "$schema": "../../schemas/skill.schema.json",
+  "schemaVersion": "0.1",
+  "id": "geometry.circle-diameter",
+  "name": {
+    "nb": "Finn diameteren fra omkretsen",
+    "en": "The diameter from the circumference"
+  },
+  "prerequisites": [
+    "geometry.circle-circumference",
+    "numbers.dividing-decimals"
+  ],
+  "ladder": [
+    {
+      "definition": "geometry.circle-diameter.circle-diameter-small",
+      "version": 1,
+      "description": {
+        "nb": "Finn diameteren når omkretsen er opp til 37,68 cm.",
+        "en": "Find the diameter when the circumference is up to 37.68 cm."
+      }
+    },
+    {
+      "definition": "geometry.circle-diameter.circle-diameter-medium",
+      "version": 1,
+      "description": {
+        "nb": "Finn diameteren når omkretsen er over 40 cm.",
+        "en": "Find the diameter when the circumference is over 40 cm."
+      }
+    },
+    {
+      "definition": "geometry.circle-diameter.circle-diameter-large",
+      "version": 1,
+      "description": {
+        "nb": "Finn radien når du vet omkretsen.",
+        "en": "Find the radius when you know the circumference."
+      }
+    }
+  ]
+}

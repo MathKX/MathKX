@@ -358,6 +358,13 @@ public sealed class CheckQuestionsTests
     }
 
     [Fact]
+    public void The_circle_diameter_check_resolves_to_the_reviewed_questions()
+    {
+        // specs/078: nothing its lesson works through or leaves to try.
+        Assert.Equal(["diameter(circle, circumference 18.84)", "diameter(circle, circumference 56.52)", "radius(circle, circumference 69.08)", "radius(circle, circumference 62.8)"], Instances(Catalog, Catalog.Checks["geometry.circle-diameter.check@1"]).Select(i => i.Prompt));
+    }
+
+    [Fact]
     public void The_circle_circumference_check_resolves_to_the_reviewed_questions()
     {
         // specs/076: no circle its lesson works through or leaves to try.

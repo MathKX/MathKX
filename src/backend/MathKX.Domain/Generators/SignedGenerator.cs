@@ -709,6 +709,18 @@ public sealed class SignedGenerator : IGenerator
         select new Operands(a, b));
 
     /// <summary>
+    /// A circle's diameter or radius from its circumference (specs/078): <c>circle-diameter@1</c>, with the parameters
+    /// <c>diameter</c>, the circle's own, and <c>asked</c> (<c>b</c>), 1 for the diameter and 2 for the radius, enumerated by
+    /// <c>asked</c> and then <c>diameter</c>. <c>a</c> is the circumference in hundredths.
+    /// </summary>
+    public static SignedGenerator CircleDiameter() => new(QuestionForms.CircleDiameter, [("diameter", Explanations.CircleMeasure.MaxDiameter), ("asked", Explanations.CircleCircumference.Radius)], given =>
+        from b in Range(given.Parameters["asked"])
+        from d in Range(given.Parameters["diameter"])
+        let a = Explanations.CircleCircumference.Pi * d
+        where Explanations.CircleMeasure.Supports(a, b)
+        select new Operands(a, b));
+
+    /// <summary>
     /// The circumference of a circle (specs/076): <c>circle-circumference@1</c>, with the parameters <c>length</c> (<c>a</c>) and
     /// <c>given</c> (<c>b</c>), 1 for the diameter and 2 for the radius, enumerated by <c>given</c> and then <c>length</c>.
     /// </summary>
