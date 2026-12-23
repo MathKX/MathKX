@@ -3164,6 +3164,36 @@ test("rejects a decimal with nothing to round away, too many digits, or another 
   }
 });
 
+/** The content of one topic: its skill, and one of its families, changed by `mutate` (specs/077). */
+async function addTopic(f, skill, file, mutate = (d) => d) {
+  await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Oppgave.", en: "Question." } }] });
+  await f.definition(file, mutate(await json(`content/exercises/${skill.split(".")[0]}/${file}.json`)));
+}
+const onlyParameters = (parameters) => (d) => ({ ...d, generator: { ...d.generator, parameters: { ...d.generator.parameters, ...parameters } } });
+
+/** Every case [family, change, the complaint], or without a complaint when it is accepted. */
+async function checkTopic(t, skill, cases) {
+  for (const [file, mutate, pattern] of cases) {
+    const f = await fixture(t);
+    await addTopic(f, skill, file, mutate);
+    if (pattern) expectFailure(f.run(), pattern);
+    else expectPass(f.run());
+  }
+}
+
+test("accepts each family of a circle's area, and no other circle", (t) =>
+  checkTopic(t, "geometry.circle-area", [
+    ["circle-area-small", (d) => d],
+    ["circle-area-medium", (d) => d],
+    ["circle-area-large", (d) => d],
+    ["circle-area-small", fixedAs({ a: 3, b: 2 }, "28.26")],
+    ["circle-area-large", fixedAs({ a: 8, b: 1 }, "50.24")],
+    ["circle-area-small", fixedAs({ a: 7, b: 1 }, "38.46"), /a question on the area of a circle needs .*; here a is 7 and b is 1/],
+    ["circle-area-small", fixedAs({ a: 10, b: 2 }, "314"), /here a is 10 and b is 2/],
+    ["circle-area-small", fixedAs({ a: 5 }, "78.5"), /the area of a circle needs b/],
+    ["circle-area-small", onlyParameters({ length: { min: 10, max: 10 } }), /no length within .* give the area of a circle/],
+  ]));
+
 async function addCircle(f, file, mutate = (d) => d) {
   const skill = "geometry.circle-circumference";
   await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Omkrets.", en: "Circumference." } }] });

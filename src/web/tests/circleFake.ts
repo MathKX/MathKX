@@ -64,7 +64,7 @@ export function circleSteps(a: number, b: number, kind: StepKind): StepDto[] {
 export function judgeCircle(instance: InstanceDto, text: string, submissionId: string): ValidationResponse {
   const { a, b, validator } = instance;
   const base = { validator, submissionId };
-  const v = text.trim().replace(",", ".");
+  const v = text.trim().replace(/\s*cm$/, "").replace(",", ".");
   if (!/^-?\d{1,12}(\.\d{1,6})?$/.test(v)) return { ...base, status: "invalid-response", code: "invalid.notADecimal", values: { text } };
   const d = a * b;
   const values = { a, b, v };

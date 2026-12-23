@@ -20,9 +20,11 @@ public sealed class DecimalAnswerValidator : IAnswerValidator
     private readonly Func<Instance, int> _hundredths;
     private readonly Func<Instance, decimal, string> _slip;
     private readonly Func<int, object> _operand;
+    private readonly IReadOnlyList<string> _units;
 
-    private DecimalAnswerValidator(string form, string codes, Func<Instance, int> hundredths, Func<Instance, decimal, string> slip, Func<int, object>? operand = null)
+    private DecimalAnswerValidator(string form, string codes, Func<Instance, int> hundredths, Func<Instance, decimal, string> slip, Func<int, object>? operand = null, IReadOnlyList<string>? units = null)
     {
+        _units = units ?? [];
         Identity = new NamedVersion($"{form}-answer", 1);
         Form = form;
         _codes = codes;
@@ -56,7 +58,10 @@ public sealed class DecimalAnswerValidator : IAnswerValidator
     public static DecimalAnswerValidator Round() => new(QuestionForms.DecimalRound, "decround", q => DecimalRounding.Answer(q.A, q.B), (q, number) => DecimalRounding.Slip(q.A, q.B, number));
 
     /// <summary>The circumference of a circle, with 3.14 for π (specs/076).</summary>
-    public static DecimalAnswerValidator Circumference() => new(QuestionForms.CircleCircumference, "circ", q => CircleCircumference.Answer(q.A, q.B), (q, number) => CircleCircumference.Slip(q.A, q.B, number), n => n);
+    public static DecimalAnswerValidator Circumference() => new(QuestionForms.CircleCircumference, "circ", q => CircleCircumference.Answer(q.A, q.B), (q, number) => CircleCircumference.Slip(q.A, q.B, number), n => n, ShapeAnswerValidator.Centimetres);
+
+    /// <summary>The area of a circle (specs/077).</summary>
+    public static DecimalAnswerValidator CircleArea() => new(QuestionForms.CircleArea, "carea", q => Explanations.CircleArea.Answer(q.A, q.B), (q, number) => Explanations.CircleArea.Slip(q.A, q.B, number), n => n, ShapeAnswerValidator.SquareCentimetres);
 
     public NamedVersion Identity { get; }
 
@@ -68,7 +73,8 @@ public sealed class DecimalAnswerValidator : IAnswerValidator
 
     public int? ExpectedDenominator(Instance instance) => DecimalSum.One;
 
-    public ResponseArtifact Read(string? text) => ResponseArtifact.ReadDecimal(text);
+    /// <summary>A decimal, after a unit when the answer has one, as a circle's circumference in cm (specs/077).</summary>
+    public ResponseArtifact Read(string? text) => ResponseArtifact.ReadDecimal(text, _units);
 
     public ValidationResult Validate(Instance instance, ResponseArtifact artifact)
     {

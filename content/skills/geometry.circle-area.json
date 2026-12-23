@@ -1,0 +1,39 @@
+{
+  "$schema": "../../schemas/skill.schema.json",
+  "schemaVersion": "0.1",
+  "id": "geometry.circle-area",
+  "name": {
+    "nb": "Arealet av en sirkel",
+    "en": "The area of a circle"
+  },
+  "prerequisites": [
+    "geometry.circle-circumference",
+    "numbers.powers"
+  ],
+  "ladder": [
+    {
+      "definition": "geometry.circle-area.circle-area-small",
+      "version": 1,
+      "description": {
+        "nb": "Finn arealet når radien er opp til 9 cm.",
+        "en": "Find the area when the radius is up to 9 cm."
+      }
+    },
+    {
+      "definition": "geometry.circle-area.circle-area-medium",
+      "version": 1,
+      "description": {
+        "nb": "Finn arealet når radien er fra 11 til 19 cm.",
+        "en": "Find the area when the radius is from 11 to 19 cm."
+      }
+    },
+    {
+      "definition": "geometry.circle-area.circle-area-large",
+      "version": 1,
+      "description": {
+        "nb": "Finn arealet når du vet diameteren.",
+        "en": "Find the area when you know the diameter."
+      }
+    }
+  ]
+}

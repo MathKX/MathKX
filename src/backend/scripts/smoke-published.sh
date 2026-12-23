@@ -363,3 +363,8 @@ curl -fsS "http://127.0.0.1:$port/api/visuals/whole-by-fraction?a=2&b=3&c=4" | g
 curl -fsS "http://127.0.0.1:$port/api/lessons/circle-circumference" | grep -q '"id":"circle-circumference"' || { echo "the circle-circumference lesson did not resolve"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/instances/geometry.circle-circumference.circle-small/1/1/answer" | grep -q '"kind":"decimal"' || { echo "the circle practice did not answer with a decimal"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/visuals/circle-circumference?a=3&b=2" | grep -q '"x":"18.84"' || { echo "the circle working did not resolve"; exit 1; }
+
+# specs/077: and the lesson on the area of a circle.
+curl -fsS "http://127.0.0.1:$port/api/lessons/circle-area" | grep -q '"id":"circle-area"' || { echo "the circle-area lesson did not resolve"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/instances/geometry.circle-area.circle-area-small/1/1/answer" | grep -q '"kind":"decimal"' || { echo "the circle-area practice did not answer"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/visuals/circle-area?a=8&b=1" | grep -q '"x":"50.24"' || { echo "the circle-area working did not resolve"; exit 1; }

@@ -1,0 +1,44 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "geometry.circle-area.circle-area-small",
+  "version": 1,
+  "skill": "geometry.circle-area",
+  "source": "generated",
+  "validator": {
+    "name": "circle-area-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "circle-area",
+    "version": 1,
+    "parameters": {
+      "length": {
+        "min": 3,
+        "max": 9
+      },
+      "given": {
+        "min": 2,
+        "max": 2
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "circle-sectors"
+    ],
+    "explanation": [
+      "circle-sectors"
+    ]
+  },
+  "misconceptionCodes": [
+    "carea.circumference",
+    "carea.once",
+    "carea.diameter",
+    "carea.pi",
+    "carea.three",
+    "carea.point",
+    "carea.near",
+    "carea.generic"
+  ]
+}

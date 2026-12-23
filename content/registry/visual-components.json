@@ -1284,6 +1284,25 @@
       "form": "circle-circumference"
     },
     {
+      "type": "circle-area",
+      "attributes": {
+        "a": {
+          "type": "integer",
+          "min": 3,
+          "max": 30,
+          "required": true
+        },
+        "b": {
+          "type": "integer",
+          "min": 1,
+          "max": 2,
+          "required": true
+        }
+      },
+      "representation": "circle-sectors",
+      "form": "circle-area"
+    },
+    {
       "type": "substitution",
       "attributes": {
         "a": {

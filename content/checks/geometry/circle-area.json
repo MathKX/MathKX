@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../schemas/self-check.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "geometry.circle-area.check",
+  "version": 1,
+  "skill": "geometry.circle-area",
+  "title": {
+    "nb": "Arealet av en sirkel",
+    "en": "The area of a circle"
+  },
+  "scope": {
+    "nb": "Finn arealet av en sirkel når du vet radien eller diameteren. Bruk 3,14 for π. Svaret er i cm².",
+    "en": "Find the area of a circle when you know its radius or its diameter. Use 3.14 for π. The answer is in cm²."
+  },
+  "questions": [
+    {
+      "definition": "geometry.circle-area.circle-area-small",
+      "version": 1,
+      "seed": "4"
+    },
+    {
+      "definition": "geometry.circle-area.circle-area-medium",
+      "version": 1,
+      "seed": "1"
+    },
+    {
+      "definition": "geometry.circle-area.circle-area-large",
+      "version": 1,
+      "seed": "1"
+    },
+    {
+      "definition": "geometry.circle-area.circle-area-large",
+      "version": 1,
+      "seed": "2"
+    }
+  ]
+}
