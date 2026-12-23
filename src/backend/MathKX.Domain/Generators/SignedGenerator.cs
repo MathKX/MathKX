@@ -838,6 +838,18 @@ public sealed class SignedGenerator : IGenerator
         select new Operands(a, b, c));
 
     /// <summary>
+    /// A number outside brackets (specs/089): <c>factor-out@1</c>, with the parameters <c>factor</c>, the answer, and
+    /// <c>constant</c> (<c>b</c>, negative when it is subtracted), enumerated in that order and then by the number before x, <c>a</c>.
+    /// </summary>
+    public static SignedGenerator FactorOut() => new(QuestionForms.FactorOut, [("factor", Explanations.FactorOut.MaxFactor), ("constant", Explanations.FactorOut.MaxNumber)], given =>
+        from factor in Range(given.Parameters["factor"])
+        from b in Range(given.Parameters["constant"])
+        from left in Enumerable.Range(1, Explanations.FactorOut.MaxLeft)
+        let a = factor * left
+        where Explanations.FactorOut.Supports(a, b) && Explanations.FactorOut.Answer(a, b) == factor
+        select new Operands(a, b));
+
+    /// <summary>
     /// The circumference of a circle (specs/076): <c>circle-circumference@1</c>, with the parameters <c>length</c> (<c>a</c>) and
     /// <c>given</c> (<c>b</c>), 1 for the diameter and 2 for the radius, enumerated by <c>given</c> and then <c>length</c>.
     /// </summary>

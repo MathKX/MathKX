@@ -238,6 +238,9 @@ public static class StepModels
         "explain.circumference.diameter",
         "explain.circumference.unroll",
         "explain.circumference.solved",
+        "explain.factorOut.start",
+        "explain.factorOut.lists",
+        "explain.factorOut.solved",
         "explain.expandBrackets.start",
         "explain.expandBrackets.firstOne",
         "explain.expandBrackets.first",
@@ -629,6 +632,7 @@ public static class StepModels
             ("tens-ladder", _) when form == QuestionForms.StandardForm && c is int sought && StandardForm.Supports(a, b, sought) => TensLadder(a, b, sought),
             ("x-tiles", _) when form == QuestionForms.LikeTerms && c is int last && LikeTerms.Supports(a, b, last) => XTiles(a, b, last),
             ("bracket-box", _) when form == QuestionForms.ExpandBrackets && c is int inside && ExpandBrackets.Supports(a, b, inside) => BracketBox(a, b, inside),
+            ("factor-box", _) when form == QuestionForms.FactorOut && FactorOut.Supports(a, b) => FactorBox(a, b),
             ("circle-unroll", _) when form == QuestionForms.CircleCircumference && CircleCircumference.Supports(a, b) => CircleUnroll(a, b),
             ("trapezoid-double", _) when form == QuestionForms.TrapezoidArea && c is int high && TrapezoidArea.Supports(a, b, high) => TrapezoidDouble(a, b, high),
             ("substitute-steps", _) when form == QuestionForms.Substitution && c is int high && Substitution.Supports(a, b, high) => SubstituteSteps(a, b, high),
@@ -1506,6 +1510,25 @@ public static class StepModels
                 ? new StepText("explain.expandBrackets.firstOne", V(("a", a), ("n", first)))
                 : new StepText("explain.expandBrackets.first", V(("a", a), ("b", b), ("n", first)))),
             new(true, V([.. begun, ("x", x)]), new StepText(x < 0 ? "explain.expandBrackets.solvedMinus" : "explain.expandBrackets.solvedPlus", V(("a", a), ("c", c), ("x", x), ("n", first), ("v", Math.Abs(x))))),
+        ];
+    }
+
+    /// <summary>
+    /// A number outside brackets (specs/089 FR-003): a box with the two terms in its cells. Then the factors of both numbers,
+    /// <c>lists</c>, with the numbers they belong to, <c>of</c>. On the last step only, the factors in both lists, <c>common</c>, the
+    /// greatest of them, <c>x</c>, and what is left of each term, <c>first</c> before x and <c>last</c>. The app computes nothing.
+    /// </summary>
+    private static List<Raw> FactorBox(int a, int b)
+    {
+        var size = Math.Abs(b);
+        var x = FactorOut.Answer(a, b);
+        (string, object)[] box = [("a", a), ("b", b)];
+        (string, object)[] listed = [.. box, ("of", new[] { a, size }), ("lists", CommonFactors.Lists(QuestionForms.CommonFactor, a, size))];
+        return
+        [
+            new(false, V(box), new StepText("explain.factorOut.start", V(("a", a), ("n", size)))),
+            new(false, V(listed), new StepText("explain.factorOut.lists", V(("a", a), ("n", size)))),
+            new(true, V([.. listed, ("common", CommonFactors.Common(QuestionForms.CommonFactor, a, size)), ("first", a / x), ("last", b / x), ("x", x)]), new StepText("explain.factorOut.solved", V(("x", x)))),
         ];
     }
 

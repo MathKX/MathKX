@@ -1,0 +1,39 @@
+{
+  "$schema": "../../schemas/skill.schema.json",
+  "schemaVersion": "0.1",
+  "id": "algebra.factorizing",
+  "name": {
+    "nb": "Sette utenfor en parentes",
+    "en": "Factorizing"
+  },
+  "prerequisites": [
+    "algebra.expanding-brackets",
+    "numbers.factors-and-multiples"
+  ],
+  "ladder": [
+    {
+      "definition": "algebra.factorizing.factor-out-small",
+      "version": 1,
+      "description": {
+        "nb": "Sett 2 eller 3 utenfor, som i 9x + 15.",
+        "en": "Take 2 or 3 outside, as in 9x + 15."
+      }
+    },
+    {
+      "definition": "algebra.factorizing.factor-out-medium",
+      "version": 1,
+      "description": {
+        "nb": "Sett et større tall utenfor, som i 12x + 18.",
+        "en": "Take a larger number outside, as in 12x + 18."
+      }
+    },
+    {
+      "definition": "algebra.factorizing.factor-out-large",
+      "version": 1,
+      "description": {
+        "nb": "Sett utenfor når det er minus, som i 20x − 12.",
+        "en": "Take a number outside when there is a minus sign, as in 20x − 12."
+      }
+    }
+  ]
+}

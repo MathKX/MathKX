@@ -1,0 +1,41 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "algebra.factorizing.factor-out-small",
+  "version": 1,
+  "skill": "algebra.factorizing",
+  "source": "generated",
+  "validator": {
+    "name": "factor-out-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "factor-out",
+    "version": 1,
+    "parameters": {
+      "factor": {
+        "min": 2,
+        "max": 3
+      },
+      "constant": {
+        "min": 4,
+        "max": 60
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "factor-box"
+    ],
+    "explanation": [
+      "factor-box"
+    ]
+  },
+  "misconceptionCodes": [
+    "outside.smaller",
+    "outside.oneSide",
+    "outside.collected",
+    "outside.sign",
+    "outside.generic"
+  ]
+}

@@ -367,6 +367,11 @@ public static partial class LessonDisclosure
                 : DisclosureDecision.No;
         }
 
+        if (instance.Form == QuestionForms.FactorOut && FactorOut.Supports(instance.A, instance.B))
+        {
+            return ForFactorOut(facts, instance.A, instance.B);
+        }
+
         if (instance.Form == QuestionForms.ExpandBrackets && instance.C is int inside && ExpandBrackets.Supports(instance.A, instance.B, inside))
         {
             return ForExpandBrackets(facts, instance.A, instance.B, inside);
@@ -1016,7 +1021,7 @@ public static partial class LessonDisclosure
         {
             ("signed-product", int va, int vb) => SignedArithmetic.ProductSupports(va, vb) && SignedArithmetic.Pattern(va, vb).Any(row => Asked(row[0], row[1])),
             ("signed-quotient", int va, int vb) => SignedArithmetic.QuotientSupports(va, vb) && Asked(va / vb, vb),
-            (QuestionForms.ExpandBrackets, _, _) => BracketProduct(v) is var (one, other) && Asked(one, other), // specs/088
+            (QuestionForms.ExpandBrackets or QuestionForms.FactorOut, _, _) => BracketProduct(v) is var (one, other) && Asked(one, other), // specs/088
             _ => false,
         });
         return shown ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No;
@@ -1042,7 +1047,7 @@ public static partial class LessonDisclosure
         {
             ("signed-quotient", int va, int vb) => SignedArithmetic.QuotientSupports(va, vb) && va == a && (vb == b || va / vb == b),
             ("signed-product", int va, int vb) => SignedArithmetic.ProductSupports(va, vb) && SignedArithmetic.Pattern(va, vb).Any(row => Product(row[0], row[1])),
-            (QuestionForms.ExpandBrackets, _, _) => BracketProduct(v) is var (one, other) && Product(one, other), // PR 171 review
+            (QuestionForms.ExpandBrackets or QuestionForms.FactorOut, _, _) => BracketProduct(v) is var (one, other) && Product(one, other), // PR 171 review
             _ => false,
         });
         return shown ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No;
@@ -1069,7 +1074,7 @@ public static partial class LessonDisclosure
         var shown = facts.Visuals.Any(v => v.Type switch
         {
             "groups-of" or "times" => Same(v),
-            QuestionForms.ExpandBrackets => BracketProduct(v) is var (one, other) && ((one, other) == (a, b) || (one, other) == (b, a)),
+            QuestionForms.ExpandBrackets or QuestionForms.FactorOut => BracketProduct(v) is var (one, other) && ((one, other) == (a, b) || (one, other) == (b, a)),
             QuestionForms.FractionTimes => CountsParts(v) && Same(v),
             QuestionForms.CircleCircumference or QuestionForms.CircleArea or QuestionForms.CircleDiameter or QuestionForms.CylinderVolume => CircleFacts(v).Any(f => f.Product == x && ((f.One, f.Other) == (a, b) || (f.One, f.Other) == (b, a))),
             QuestionForms.WholeByFraction => FitFacts(v).Any(f => f.Product == x && ((f.One, f.Other) == (a, b) || (f.One, f.Other) == (b, a))),
@@ -1105,7 +1110,7 @@ public static partial class LessonDisclosure
         var shown = facts.Visuals.Any(v => v.Type switch
         {
             "quotient" => Attribute(v, "a") == a && Attribute(v, "b") == b,
-            QuestionForms.ExpandBrackets => BracketProduct(v) is var (one, other) && ((one, other) == (x, b) || (one, other) == (b, x)), // PR 171 review
+            QuestionForms.ExpandBrackets or QuestionForms.FactorOut => BracketProduct(v) is var (one, other) && ((one, other) == (x, b) || (one, other) == (b, x)), // PR 171 review
             "groups-of" or "times" => (Attribute(v, "a"), Attribute(v, "b")) is var (va, vb) && ((va, vb) == (x, b) || (va, vb) == (b, x)),
             QuestionForms.CircleCircumference or QuestionForms.CircleArea or QuestionForms.CircleDiameter or QuestionForms.CylinderVolume => CircleFacts(v).Any(f => f.Product == a && (f.One == b || f.Other == b)),
             QuestionForms.WholeByFraction => FitFacts(v).Any(f => f.Product == a && (f.One == b || f.Other == b)),
@@ -1548,6 +1553,56 @@ public static partial class LessonDisclosure
         ScaleOf(v) is var (paper, scale) && MapScale.PerCentimetre(scale) % DecimalSum.One == 0 && MapScale.PerCentimetre(scale) / DecimalSum.One is var each ? [(paper * each, paper, each)] : [];
 
     /// <summary>
+    /// A number outside brackets (specs/089 FR-004): in one equality the lesson writes the expression, of any letter, and the same
+    /// with the answer in front of brackets, 6(2x + 3), or as a factor of each term, 6 · 2x + 6 · 3; or it shows the greatest common
+    /// factor of the two numbers, as a lesson on common factors does.
+    /// </summary>
+    private static DisclosureDecision ForFactorOut(LessonFacts facts, int a, int b)
+    {
+        var x = FactorOut.Answer(a, b);
+        bool Asked(string side, char letter) => HasNumber(side, b) && AllTerms(side) is { Count: 2 } terms && terms.Contains((letter, a)) && terms.Contains((NoLetter, b));
+        char? Letter(string side) => LetterInBrackets(side, x, a / x, b / x)
+            ?? (AllTerms(side) is { Count: 2 } terms && terms.Contains((NoLetter, b)) && terms.FindIndex(term => term.Letter != NoLetter && term.Number == a) is >= 0 and var at && IsFactorOfEach(side, x) ? terms[at].Letter : null);
+        if (facts.Expressions.Any(e => e.Normalized.Split('=') is var sides && sides.Select(Letter).Any(letter => letter is char found && sides.Any(side => Asked(side, found)))))
+        {
+            return new DisclosureDecision(true, DisclosureSource.Expression);
+        }
+
+        // Expanding 6(2x + 3) ends in the same equation.
+        if (facts.Visuals.Any(v => v.Type == QuestionForms.ExpandBrackets && ExpandBrackets.Supports(x, a / x, b / x) && (Attribute(v, "a"), Attribute(v, "b"), Attribute(v, "c")) == (x, a / x, b / x)))
+        {
+            return new DisclosureDecision(true, DisclosureSource.Visual);
+        }
+
+        var size = Math.Abs(b);
+        return ForCommon(facts, QuestionForms.CommonFactor, Math.Min(a, size), Math.Max(a, size));
+    }
+
+    /// <summary>
+    /// Whether each of two terms is written with the number as a factor, as 6 is in 6 · 2x − 6 · 3, 6 · 2x + 6 · (−3), and
+    /// (6 · 2)x + 3 · 6 (PR 172 review).
+    /// </summary>
+    private static bool IsFactorOfEach(string side, int number)
+    {
+        // Brackets round a product say nothing about its factors, so they become signs of multiplication, from the inside out.
+        for (var next = BracketedProduct().Replace(side, "·$1·"); next != side; next = BracketedProduct().Replace(side, "·$1·"))
+        {
+            side = next;
+        }
+
+        return side.TrimStart('-').Split('+', '-') is { Length: 2 } terms
+            && terms.All(term => term.Split('·', StringSplitOptions.RemoveEmptyEntries) is { Length: > 1 } factors && factors.Any(factor => NumberBeforeLetter().Replace(factor, "$1") == Text($"{number}")));
+    }
+
+    /// <summary>A product, or one number or letter, alone in brackets, perhaps with a minus sign.</summary>
+    [GeneratedRegex(@"\(-?([^()+\-]+)\)", RegexOptions.CultureInvariant)]
+    private static partial Regex BracketedProduct();
+
+    /// <summary>A number right before one letter, 6x.</summary>
+    [GeneratedRegex(@"^([0-9]+)\p{L}$", RegexOptions.CultureInvariant)]
+    private static partial Regex NumberBeforeLetter();
+
+    /// <summary>
     /// Expanding brackets (specs/088 FR-004): the lesson writes the same brackets, of any letter and with the number on either side,
     /// and in the same equality an expression worth as much that has the number without the letter worked out; or shows the product
     /// of the two numbers that give it, as any lesson on that product does.
@@ -1627,10 +1682,17 @@ public static partial class LessonDisclosure
     [GeneratedRegex(@"\+\((-[0-9]+)\)", RegexOptions.CultureInvariant)]
     private static partial Regex BracketedNumber();
 
-    /// <summary>The number in front of the brackets and the one without x in them, whose product an expand-brackets visual works out on its last step; null for any other visual.</summary>
+    /// <summary>
+    /// The number in front of the brackets and the one without x in them, whose product the box of an expand-brackets or a
+    /// factor-out visual shows on its last step; null for any other visual.
+    /// </summary>
     private static (int One, int Other)? BracketProduct(LessonVisual visual) =>
-        visual.Type == QuestionForms.ExpandBrackets && visual.Attributes.TryGetValue("a", out var a) && visual.Attributes.TryGetValue("b", out var b) && visual.Attributes.TryGetValue("c", out var c)
-        && ExpandBrackets.Supports(a, b, c) ? (a, c) : null;
+        (visual.Type, Attribute(visual, "a"), Attribute(visual, "b"), Attribute(visual, "c")) switch
+        {
+            (QuestionForms.ExpandBrackets, int a, int b, int c) when ExpandBrackets.Supports(a, b, c) => (a, c),
+            (QuestionForms.FactorOut, int a, int b, _) when FactorOut.Supports(a, b) => (FactorOut.Answer(a, b), b / FactorOut.Answer(a, b)), // specs/089
+            _ => null,
+        };
 
     /// <summary>
     /// Like terms (specs/087 FR-004): the lesson writes the same two terms, in either order, of any letter, and with any numbers
@@ -2570,7 +2632,8 @@ public static partial class LessonDisclosure
         // Simplifying a fraction names the greatest common factor of its two numbers (specs/072).
         var shown = facts.Visuals.Any(v => v.Attributes.TryGetValue("a", out var va) && v.Attributes.TryGetValue("b", out var vb)
             && ((v.Type == form && (va, vb) == (a, b))
-                || (form == QuestionForms.CommonFactor && v.Type == QuestionForms.SimplifyFraction && ((va, vb) == (a, b) || (va, vb) == (b, a)))));
+                || (form == QuestionForms.CommonFactor && v.Type == QuestionForms.SimplifyFraction && ((va, vb) == (a, b) || (va, vb) == (b, a)))
+                || (form == QuestionForms.CommonFactor && v.Type == QuestionForms.FactorOut && FactorOut.Supports(va, vb) && ((va, Math.Abs(vb)) == (a, b) || (Math.Abs(vb), va) == (a, b))))); // specs/089
         if (shown)
         {
             return new DisclosureDecision(true, DisclosureSource.Visual);

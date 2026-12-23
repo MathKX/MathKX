@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../schemas/self-check.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "algebra.factorizing.check",
+  "version": 1,
+  "skill": "algebra.factorizing",
+  "title": {
+    "nb": "Sette utenfor en parentes",
+    "en": "Factorizing"
+  },
+  "scope": {
+    "nb": "Sett størst mulig tall utenfor en parentes.",
+    "en": "Take the largest possible number outside brackets."
+  },
+  "questions": [
+    {
+      "definition": "algebra.factorizing.factor-out-small",
+      "version": 1,
+      "seed": "1"
+    },
+    {
+      "definition": "algebra.factorizing.factor-out-medium",
+      "version": 1,
+      "seed": "1"
+    },
+    {
+      "definition": "algebra.factorizing.factor-out-medium",
+      "version": 1,
+      "seed": "3"
+    },
+    {
+      "definition": "algebra.factorizing.factor-out-large",
+      "version": 1,
+      "seed": "1"
+    }
+  ]
+}

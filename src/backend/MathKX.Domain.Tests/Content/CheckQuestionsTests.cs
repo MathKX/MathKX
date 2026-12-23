@@ -435,6 +435,13 @@ public sealed class CheckQuestionsTests
     }
 
     [Fact]
+    public void The_factorizing_check_resolves_to_the_reviewed_questions()
+    {
+        // specs/089: nothing its lesson works through or leaves to try.
+        Assert.Equal(["6x + 8", "42x + 36", "14x + 35", "56x - 24"], Instances(Catalog, Catalog.Checks["algebra.factorizing.check@1"]).Select(i => i.Prompt));
+    }
+
+    [Fact]
     public void The_circle_circumference_check_resolves_to_the_reviewed_questions()
     {
         // specs/076: no circle its lesson works through or leaves to try.

@@ -423,3 +423,8 @@ curl -fsS "http://127.0.0.1:$port/api/visuals/like-terms?a=3&b=4&c=5" | grep -q 
 curl -fsS "http://127.0.0.1:$port/api/lessons/expanding-brackets" | grep -q '"id":"expanding-brackets"' || { echo "the expanding-brackets lesson did not resolve"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/instances/algebra.expanding-brackets.expand-brackets-small/1/1/answer" | grep -q '"kind":"integer"' || { echo "the expanding-brackets practice did not answer"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/visuals/expand-brackets?a=3&b=1&c=4" | grep -q '"x":12' || { echo "the expanding-brackets working did not resolve"; exit 1; }
+
+# specs/089: and the lesson on the largest number that can be taken outside brackets.
+curl -fsS "http://127.0.0.1:$port/api/lessons/factorizing" | grep -q '"id":"factorizing"' || { echo "the factorizing lesson did not resolve"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/instances/algebra.factorizing.factor-out-small/1/1/answer" | grep -q '"kind":"integer"' || { echo "the factorizing practice did not answer"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/visuals/factor-out?a=12&b=18" | grep -q '"x":6' || { echo "the factorizing working did not resolve"; exit 1; }

@@ -3346,6 +3346,20 @@ test("accepts each family of brackets to expand, and none whose slips cannot be 
     ["expand-brackets-small", onlyParameters({ factor: { min: 2, max: 2 }, coefficient: { min: 1, max: 1 }, constant: { min: 2, max: 2 } }), /no .*constant within 2–2.* give brackets to expand/],
   ]));
 
+test("accepts each family of numbers to take outside brackets, and none that a slip gives away", (t) =>
+  checkTopic(t, "algebra.factorizing", [
+    ["factor-out-small", (d) => d],
+    ["factor-out-medium", (d) => d],
+    ["factor-out-large", (d) => d],
+    ["factor-out-medium", fixedAs({ a: 12, b: 18 }, 6)],
+    ["factor-out-large", fixedAs({ a: 20, b: -12 }, 4)],
+    ["factor-out-medium", fixedAs({ a: 24, b: 36 }, 12), /a question on the largest number outside brackets needs .*; here a is 24 and b is 36/],
+    ["factor-out-medium", fixedAs({ a: 6, b: 18 }, 6), /here a is 6 and b is 18/],
+    ["factor-out-large", fixedAs({ a: 18, b: -12 }, 6), /here a is 18 and b is -12/],
+    ["factor-out-small", fixedAs({ a: 12 }, 6), /the largest number outside brackets needs b/],
+    ["factor-out-small", onlyParameters({ factor: { min: 2, max: 2 }, constant: { min: 5, max: 5 } }), /no .*constant within 5–5.* give a number to take outside brackets/],
+  ]));
+
 async function addCircle(f, file, mutate = (d) => d) {
   const skill = "geometry.circle-circumference";
   await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Omkrets.", en: "Circumference." } }] });

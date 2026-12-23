@@ -234,6 +234,9 @@ public static class FeedbackCodes
     /// <summary>specs/088: the number without x when brackets are expanded.</summary>
     public static readonly IReadOnlyList<string> ExpandBracketsMisconceptions = ["expand.kept", "expand.added", "expand.sign", "expand.before", "expand.collected", "expand.generic"];
 
+    /// <summary>specs/089: the largest number that can be taken outside brackets.</summary>
+    public static readonly IReadOnlyList<string> FactorOutMisconceptions = ["outside.smaller", "outside.oneSide", "outside.collected", "outside.sign", "outside.generic"];
+
     /// <summary>specs/076: the circumference of a circle.</summary>
     public static readonly IReadOnlyList<string> CircumferenceMisconceptions = ["circ.radius", "circ.doubled", "circ.area", "circ.three", "circ.added", "circ.point", "circ.near", "circ.generic"];
 

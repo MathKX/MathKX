@@ -1284,6 +1284,25 @@
       "form": "circle-circumference"
     },
     {
+      "type": "factor-out",
+      "attributes": {
+        "a": {
+          "type": "integer",
+          "min": 4,
+          "max": 60,
+          "required": true
+        },
+        "b": {
+          "type": "integer",
+          "min": -60,
+          "max": 60,
+          "required": true
+        }
+      },
+      "representation": "factor-box",
+      "form": "factor-out"
+    },
+    {
       "type": "expand-brackets",
       "attributes": {
         "a": {

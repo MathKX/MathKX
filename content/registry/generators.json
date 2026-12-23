@@ -1173,6 +1173,27 @@
       ]
     },
     {
+      "name": "factor-out",
+      "version": 1,
+      "relation": "factor-out",
+      "parameters": {
+        "factor": {
+          "quantity": "factor",
+          "min": 2,
+          "max": 9
+        },
+        "constant": {
+          "quantity": "constant",
+          "min": -60,
+          "max": 60
+        }
+      },
+      "produces": [
+        "a",
+        "b"
+      ]
+    },
+    {
       "name": "expand-brackets",
       "version": 1,
       "relation": "expand-brackets",

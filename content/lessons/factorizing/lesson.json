@@ -1,0 +1,39 @@
+{
+  "$schema": "../../../schemas/lesson.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "factorizing",
+  "version": 1,
+  "status": "draft",
+  "skills": [
+    "algebra.factorizing"
+  ],
+  "prerequisites": [
+    "algebra.expanding-brackets",
+    "numbers.factors-and-multiples"
+  ],
+  "relatedLessons": [
+    "expanding-brackets",
+    "factors-and-multiples"
+  ],
+  "practice": [
+    {
+      "definition": "algebra.factorizing.factor-out-small",
+      "version": 1
+    },
+    {
+      "definition": "algebra.factorizing.factor-out-medium",
+      "version": 1
+    },
+    {
+      "definition": "algebra.factorizing.factor-out-large",
+      "version": 1
+    }
+  ],
+  "visuals": [
+    "factor-out"
+  ],
+  "translations": {
+    "nb": "nb.md",
+    "en": "en.md"
+  }
+}
