@@ -1032,6 +1032,26 @@
       "validator": "circle-circumference-answer"
     },
     {
+      "code": "outside.smaller",
+      "validator": "factor-out-answer"
+    },
+    {
+      "code": "outside.oneSide",
+      "validator": "factor-out-answer"
+    },
+    {
+      "code": "outside.collected",
+      "validator": "factor-out-answer"
+    },
+    {
+      "code": "outside.sign",
+      "validator": "factor-out-answer"
+    },
+    {
+      "code": "outside.generic",
+      "validator": "factor-out-answer"
+    },
+    {
       "code": "expand.kept",
       "validator": "expand-brackets-answer"
     },

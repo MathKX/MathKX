@@ -134,6 +134,8 @@ public sealed record Instance(
         QuestionForms.LikeTerms => FormattableString.Invariant(C is int less and < 0 ? $"{A}x + {B} - {-less}x = ?x + {B}" : (FormattableString)$"{A}x + {B} + {C}x = ?x + {B}"),
         // specs/088: the number without x when brackets are expanded.
         QuestionForms.ExpandBrackets => FormattableString.Invariant($"{A}({(B == 1 ? string.Empty : FormattableString.Invariant($"{B}"))}x {(C < 0 ? '-' : '+')} {Math.Abs(C ?? 0)})"),
+        // specs/089: the largest number that can be taken outside brackets.
+        QuestionForms.FactorOut => FormattableString.Invariant($"{A}x {(B < 0 ? '-' : '+')} {Math.Abs(B)}"),
         // specs/076: the circumference of a circle with a diameter or a radius of A cm.
         QuestionForms.CircleCircumference => string.Create(CultureInfo.InvariantCulture, $"circumference({(B == Explanations.CircleCircumference.Radius ? "radius" : "diameter")} {A})"),
         // specs/050: the area of a trapezoid with parallel sides A and B and height C.

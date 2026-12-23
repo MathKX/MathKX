@@ -21,7 +21,33 @@ const CELL = 104;
 const HIGH = 56;
 
 /** A number without x as a term, with its sign, +12 or −12, as a learner may type it. */
-const term = (n: number) => `${n < 0 ? "−" : "+"}${Math.abs(n)}`;
+export const term = (n: number) => `${n < 0 ? "−" : "+"}${Math.abs(n)}`;
+
+/** The box: a number at the side, a term over each cell, and in the cell the two multiplied; a cell filled in last is marked. Also for specs/089. */
+export function BracketGrid({ side, columns, label }: { side: string; columns: { key: string; over: string | undefined; cell: string | undefined; fresh: boolean }[]; label: string }) {
+  return (
+    <svg className="mkx-shape mkx-distance" viewBox={`0 0 ${SIDE + 2 * CELL + 2} ${TOP + HIGH + 2}`} role="img" aria-label={label} data-testid="bracket-box-figure">
+      <text className="mkx-distance__km" x={SIDE - 12} y={TOP + HIGH / 2 + 6} textAnchor="end" data-testid="bracket-box-side">
+        {`${side} ·`}
+      </text>
+      {columns.map(({ key, over, cell, fresh }, i) => (
+        <g key={key}>
+          {over === undefined ? null : (
+            <text className="mkx-distance__km" x={SIDE + (i + 0.5) * CELL} y={TOP - 11} textAnchor="middle" data-testid="bracket-box-over">
+              {over}
+            </text>
+          )}
+          <rect className={cell !== undefined && fresh ? "mkx-distance__part" : "mkx-travel__road"} x={SIDE + i * CELL} y={TOP} width={CELL} height={HIGH} />
+          {cell === undefined ? null : (
+            <text className="mkx-distance__km" x={SIDE + (i + 0.5) * CELL} y={TOP + HIGH / 2 + 6} textAnchor="middle" data-testid="bracket-box-cell">
+              {cell}
+            </text>
+          )}
+        </g>
+      ))}
+    </svg>
+  );
+}
 
 /** One step of the working; before the first step, the question's own numbers. */
 export function BracketBoxStep({ a: askedA, b: askedB, c: askedC, state, lang }: { a: number; b: number; c: number; state: BracketBoxState | undefined; lang: Lang }) {
@@ -37,24 +63,7 @@ export function BracketBoxStep({ a: askedA, b: askedB, c: askedC, state, lang }:
   ].join(" ");
   return (
     <div className="mkx-distance-step" data-testid="bracket-box-step">
-      <svg className="mkx-shape mkx-distance" viewBox={`0 0 ${SIDE + 2 * CELL + 2} ${TOP + HIGH + 2}`} role="img" aria-label={label} data-testid="bracket-box-figure">
-        <text className="mkx-distance__km" x={SIDE - 12} y={TOP + HIGH / 2 + 6} textAnchor="end" data-testid="bracket-box-side">
-          {`${a < 0 ? "−" : ""}${Math.abs(a)} ·`}
-        </text>
-        {columns.map(({ key, over, cell, fresh }, i) => (
-          <g key={key}>
-            <text className="mkx-distance__km" x={SIDE + (i + 0.5) * CELL} y={TOP - 11} textAnchor="middle" data-testid="bracket-box-over">
-              {over}
-            </text>
-            <rect className={cell !== undefined && fresh ? "mkx-distance__part" : "mkx-travel__road"} x={SIDE + i * CELL} y={TOP} width={CELL} height={HIGH} />
-            {cell === undefined ? null : (
-              <text className="mkx-distance__km" x={SIDE + (i + 0.5) * CELL} y={TOP + HIGH / 2 + 6} textAnchor="middle" data-testid="bracket-box-cell">
-                {cell}
-              </text>
-            )}
-          </g>
-        ))}
-      </svg>
+      <BracketGrid side={`${a < 0 ? "−" : ""}${Math.abs(a)}`} columns={columns} label={label} />
       {x === undefined || first === undefined ? null : (
         <ul className="mkx-cuboid__lines">
           <li className="mkx-cuboid__working" data-testid="bracket-box-solved">

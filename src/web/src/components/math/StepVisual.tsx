@@ -35,6 +35,7 @@ import { PowerRuleStep, type PowerRuleState } from "./FactorRows";
 import { StandardFormStep, type StandardFormState } from "./TensLadder";
 import { LikeTermsStep, type LikeTermsState } from "./XTiles";
 import { BracketBoxStep, type BracketBoxState } from "./BracketBox";
+import { FactorBoxStep, type FactorBoxState } from "./FactorBox";
 import { CircleStep, type CircleState } from "./CircleFigure";
 import { TrapezoidAreaStep, type TrapezoidAreaState } from "./TrapezoidAreaFigure";
 import { SubstitutionStep, type SubstitutionState } from "./SubstitutionFigure";
@@ -74,7 +75,7 @@ import { RoundingLineStep, type RoundingLineState } from "./RoundingLine";
 import { NumberLineStep, type NumberLineState } from "./NumberLine";
 import { MakeTen, type MakeTenState } from "./MakeTen";
 
-export type StepVisualType = "make-ten" | "groups" | "number-line-sum" | "number-line-difference" | "equal-fraction" | "fraction-sum" | "fraction-difference" | "fraction-of" | "fraction-percent" | "percent-of" | "grid-perimeter" | "side-perimeter" | "grid-area" | "side-area" | "l-area" | "l-perimeter" | "square-number" | "power" | "square-root" | "hypotenuse" | "leg" | "groups-of" | "times" | "quotient" | "signed-product" | "signed-quotient" | "unlike-fraction-sum" | "unlike-fraction-difference" | "fraction-product" | "fraction-quotient" | "decimal-sum" | "decimal-difference" | "decimal-product" | "decimal-quotient" | "decimal-shift" | "place-quotient" | "decimal-round" | "fraction-decimal" | "decimal-fraction" | "mixed-fraction" | "fraction-mixed" | "simplify-fraction" | "fraction-times" | "fraction-share" | "whole-by-fraction" | "signed-equation" | "plus-times" | "minus-times" | "brackets-times" | "common-factor" | "common-multiple" | "round" | "place-value" | "length-unit" | "time-unit" | "volume-unit" | "mass-unit" | "missing-angle" | "mean" | "cuboid-volume" | "cuboid-surface" | "triangle-area" | "parallelogram-area" | "trapezoid-area" | "circle-circumference" | "expand-brackets" | "like-terms" | "standard-form" | "power-rule" | "combinations" | "simple-interest" | "map-scale" | "travel-speed" | "travel-time" | "cylinder-volume" | "circle-diameter" | "circle-area" | "substitution" | "unit-rate" | "ratio-share" | "discount" | "markup" | "distance" | "slope" | "intercept" | "range" | "sequence" | "median" | "find-percent" | "probability" | "percent-whole" | "cut-percent" | "rise-percent" | "perimeter-side" | "area-side" | "box-height" | "mean-missing";
+export type StepVisualType = "make-ten" | "groups" | "number-line-sum" | "number-line-difference" | "equal-fraction" | "fraction-sum" | "fraction-difference" | "fraction-of" | "fraction-percent" | "percent-of" | "grid-perimeter" | "side-perimeter" | "grid-area" | "side-area" | "l-area" | "l-perimeter" | "square-number" | "power" | "square-root" | "hypotenuse" | "leg" | "groups-of" | "times" | "quotient" | "signed-product" | "signed-quotient" | "unlike-fraction-sum" | "unlike-fraction-difference" | "fraction-product" | "fraction-quotient" | "decimal-sum" | "decimal-difference" | "decimal-product" | "decimal-quotient" | "decimal-shift" | "place-quotient" | "decimal-round" | "fraction-decimal" | "decimal-fraction" | "mixed-fraction" | "fraction-mixed" | "simplify-fraction" | "fraction-times" | "fraction-share" | "whole-by-fraction" | "signed-equation" | "plus-times" | "minus-times" | "brackets-times" | "common-factor" | "common-multiple" | "round" | "place-value" | "length-unit" | "time-unit" | "volume-unit" | "mass-unit" | "missing-angle" | "mean" | "cuboid-volume" | "cuboid-surface" | "triangle-area" | "parallelogram-area" | "trapezoid-area" | "circle-circumference" | "factor-out" | "expand-brackets" | "like-terms" | "standard-form" | "power-rule" | "combinations" | "simple-interest" | "map-scale" | "travel-speed" | "travel-time" | "cylinder-volume" | "circle-diameter" | "circle-area" | "substitution" | "unit-rate" | "ratio-share" | "discount" | "markup" | "distance" | "slope" | "intercept" | "range" | "sequence" | "median" | "find-percent" | "probability" | "percent-whole" | "cut-percent" | "rise-percent" | "perimeter-side" | "area-side" | "box-height" | "mean-missing";
 
 export function StepVisual({ type, a, b, c, d, lang, api }: { type: StepVisualType; a: number; b: number; c?: number; d?: number; lang: Lang; api: PracticeApi }) {
   const [model, setModel] = useState<VisualStepsDto | null>(null);
@@ -190,6 +191,8 @@ export function StepVisual({ type, a, b, c, d, lang, api }: { type: StepVisualTy
         <LikeTermsStep a={a} b={b} c={c ?? 0} state={visual as LikeTermsState} lang={lang} />
       ) : step.representation === "bracket-box" ? (
         <BracketBoxStep a={a} b={b} c={c ?? 0} state={visual as BracketBoxState} lang={lang} />
+      ) : step.representation === "factor-box" ? (
+        <FactorBoxStep a={a} b={b} state={visual as FactorBoxState} lang={lang} />
       ) : step.representation === "circle-unroll" ? (
         <CircleStep a={a} b={b} state={visual as CircleState} lang={lang} />
       ) : step.representation === "trapezoid-double" ? (

@@ -438,6 +438,8 @@ public static class ContentLoader
                 "a fixed question on the number before x when like terms are collected needs numbers a from 2 to 10 and c from 2 to 9 or from -10 to -2 before x, and a number b from 1 to 9, with an answer that is not b, not from -1 to 1, and not given by a usual slip, and no two slips that give the same number",
             QuestionForms.ExpandBrackets when !(a is int factor && b is int coefficient && c is int inside && ExpandBrackets.Supports(factor, coefficient, inside)) =>
                 "a fixed question on the number without x when brackets are expanded needs a number a from 2 to 9 or from -5 to -2 before the brackets, and in them a number b from 1 to 5 before x and a number c from 2 to 9 or from -9 to -2, with an answer that no usual slip gives, and no two slips that give the same number",
+            QuestionForms.FactorOut when !(a is int beforeX && b is int withoutX && FactorOut.Supports(beforeX, withoutX)) =>
+                "a fixed question on the largest number that can be taken outside brackets needs a number a before x and a number b without it, negative when it is subtracted, both up to 60, with a greatest common factor from 2 to 9 that leaves two numbers from 2 to 9 in the brackets, and that is not what the two numbers come to together",
             QuestionForms.CircleCircumference when !(a is int length && b is int given && CircleCircumference.Supports(length, given)) =>
                 "a fixed question on the circumference of a circle needs a diameter a, with b 1, from 3 to 30 cm and not 4 or 8, or a radius a, with b 2, from 3 to 15 cm",
             QuestionForms.TrapezoidArea when !(a is int bottom && b is int top && c is int high && TrapezoidArea.Supports(bottom, top, high)) =>

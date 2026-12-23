@@ -175,6 +175,9 @@ public static class QuestionForms
     /// <summary>The circumference of a circle with a diameter, <c>b</c> = 1, or a radius, <c>b</c> = 2, of <c>a</c> cm (specs/076): the answer is 3.14 times the diameter, in cm.</summary>
     public const string CircleCircumference = "circle-circumference";
 
+    /// <summary>The largest number that can be taken outside brackets in <c>a · x + b</c>; <c>b</c> is negative when it is subtracted (specs/089).</summary>
+    public const string FactorOut = "factor-out";
+
     /// <summary>The number without <c>x</c> when <c>a(b · x + c)</c> is written without brackets; <c>c</c> is negative when it is subtracted (specs/088).</summary>
     public const string ExpandBrackets = "expand-brackets";
 
@@ -433,6 +436,7 @@ public sealed class ValidatorRegistry
         registry.Register(SignedAnswerValidator.ParallelogramArea());
         registry.Register(SignedAnswerValidator.TrapezoidArea());
         registry.Register(DecimalAnswerValidator.Circumference());
+        registry.Register(SignedAnswerValidator.FactorOut());
         registry.Register(SignedAnswerValidator.ExpandBrackets());
         registry.Register(SignedAnswerValidator.LikeTerms());
         registry.Register(SignedAnswerValidator.StandardForm());

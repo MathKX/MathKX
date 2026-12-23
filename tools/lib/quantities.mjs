@@ -1055,6 +1055,26 @@ const bracketsFit = (a, b, c) =>
 const EXPAND_BRACKETS = { factor: [-5, 9], coefficient: [1, 5], constant: [-9, 9] };
 RELATIONS["expand-brackets"] = triedRelation({ limits: EXPAND_BRACKETS, asks: "a question on the number without x when brackets are expanded", gives: "brackets to expand", rule: "a number a from 2 to 9 or from -5 to -2 before the brackets, and in them a number b from 1 to 5 before x and a number c from 2 to 9 or from -9 to -2, with an answer that no usual slip gives, and no two slips that give the same number", supports: bracketsFit });
 
+/** The greatest common factor of two whole numbers. */
+const sharedFactor = (p, q) => (q === 0 ? p : sharedFactor(q, p % q));
+
+/** specs/089: the largest number outside brackets in ax + b, and whether the question can be asked; b is negative to subtract. */
+const outsideOf = (a, b) => sharedFactor(a, Math.abs(b));
+const outsideFits = (a, b) => {
+  if (![a, b].every(isInteger) || a < 2 || a > 60 || b === 0 || Math.abs(b) > 60) return false;
+  const x = outsideOf(a, b);
+  return x >= 2 && x <= 9 && [a / x, Math.abs(b) / x].every((left) => left >= 2 && left <= 9) && Math.abs(a + b) !== x;
+};
+
+/** specs/089: the largest number that can be taken outside brackets. */
+const FACTOR_OUT = { factor: [2, 9], constant: [-60, 60] };
+RELATIONS["factor-out"] = triedRelation({
+  limits: FACTOR_OUT, asks: "a question on the largest number outside brackets", gives: "a number to take outside brackets", rule: "a number a before x and a number b without it, negative when it is subtracted, both up to 60, with a greatest common factor from 2 to 9 that leaves two numbers from 2 to 9 in the brackets, and that is not what the two numbers come to together",
+  parameters: ({ a, b }) => [isInteger(a) && isInteger(b) ? outsideOf(a, b) : a, b],
+  // A question gives a too; the parameters alone are met by any number before x.
+  supports: (factor, b, a) => (a === undefined ? [2, 3, 4, 5, 6, 7, 8, 9].some((left) => outsideFits(factor * left, b) && outsideOf(factor * left, b) === factor) : outsideFits(a, b)),
+});
+
 /** specs/076: the circumference of a circle; `length` is its diameter when `given` is 1, and its radius when it is 2. */
 const CIRCLE = { length: [3, 30], given: [1, 2] };
 const CIRCLE_RULE = "a diameter a, with b 1, from 3 to 30 cm and not 4 or 8, or a radius a, with b 2, from 3 to 15 cm";
@@ -1083,7 +1103,6 @@ RELATIONS["circle-circumference"] = {
 /** specs/070: a mixed number, a wholes and b/c, as one fraction. */
 const MIXED = { wholes: [1, 5], bottom: [2, 10] };
 const MIXED_RULE = "a from 1 to 5, c from 2 to 10, and b below c with no common factor with c";
-const sharedFactor = (p, q) => (q === 0 ? p : sharedFactor(q, p % q));
 const mixedSupports = (a, b, c) => [a, b, c].every(isInteger) && within(a, MIXED.wholes) && within(c, MIXED.bottom) && b >= 1 && b < c && sharedFactor(b, c) === 1;
 RELATIONS["mixed-fraction"] = {
   derive({ a, c }) {
@@ -2571,6 +2590,7 @@ export const FORM_LIMITS = {
   "standard-form": STANDARD_FORM,
   "like-terms": LIKE_TERMS,
   "expand-brackets": EXPAND_BRACKETS,
+  "factor-out": FACTOR_OUT,
   "circle-circumference": CIRCLE,
   "mixed-fraction": MIXED,
   "fraction-mixed": MIXED,
@@ -2683,6 +2703,7 @@ export const FORM_RELATIONS = {
   "standard-form": "standard-form",
   "like-terms": "like-terms",
   "expand-brackets": "expand-brackets",
+  "factor-out": "factor-out",
   "circle-circumference": "circle-circumference",
   "mixed-fraction": "mixed-fraction",
   "fraction-mixed": "fraction-mixed",

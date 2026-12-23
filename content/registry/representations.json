@@ -1211,6 +1211,30 @@
       }
     },
     {
+      "name": "factor-box",
+      "role": [
+        "help",
+        "explanation"
+      ],
+      "forms": [
+        "factor-out"
+      ],
+      "reads": [
+        "a",
+        "b"
+      ],
+      "supports": {
+        "factor": {
+          "min": 2,
+          "max": 9
+        },
+        "constant": {
+          "min": -60,
+          "max": 60
+        }
+      }
+    },
+    {
       "name": "bracket-box",
       "role": [
         "help",
