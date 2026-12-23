@@ -297,6 +297,8 @@ export function LessonPage({ id, api = practiceApi }: { id: string; api?: Practi
           // specs/070: a wholes and b/c as one fraction.
         case "fraction-times":
           // specs/073: a times the fraction b/c.
+        case "fraction-share":
+          // specs/074: a/b divided by c.
         case "substitution":
           // specs/051: the value of a · x + b when x = c.
         case "cuboid-volume":

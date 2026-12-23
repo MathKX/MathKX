@@ -442,6 +442,8 @@ public static class ContentLoader
                 "a fixed question on a mixed number as a fraction needs a from 1 to 5, c from 2 to 10, and b below c with no common factor with c",
             QuestionForms.FractionTimes when !(a is int times && b is int each && c is int cut && FractionTimes.Supports(times, each, cut)) =>
                 "a fixed question on a whole number times a fraction needs a from 2 to 6, c from 2 to 10, b below c with no common factor with c, a not a multiple of c, and not both a and b equal to 2",
+            QuestionForms.FractionShare when !(a is int shaded && b is int columns && c is int among && FractionShare.Supports(shaded, columns, among)) =>
+                "a fixed question on a fraction divided by a whole number needs b from 2 to 10, c from 2 to 5, a below b with no common factor with b, not both a equal to 4 and c equal to 2, and not both b and c equal to 2",
             QuestionForms.SimplifyFraction when !(a is int given && b is int whole && SimplifyFraction.Supports(given, whole)) =>
                 "a fixed question on a fraction in lowest terms needs b up to 36, and a below b with a greatest common factor from 2 to 12",
             QuestionForms.FractionMixed when !(a is int allParts && b is int inOne && FractionMixed.Supports(allParts, inOne)) =>

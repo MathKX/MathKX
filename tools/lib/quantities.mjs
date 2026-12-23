@@ -1024,6 +1024,32 @@ RELATIONS["fraction-times"] = {
   },
 };
 
+/** specs/074: a fraction divided by a whole number, a/b : c; `cut` is 1 when c does not go into a, and each part is cut. */
+const SHARE = { top: [1, 9], bottom: [2, 10], shares: [2, 5], cut: [0, 1] };
+const SHARE_RULE = "b from 2 to 10, c from 2 to 5, a below b with no common factor with b, not both a equal to 4 and c equal to 2, and not both b and c equal to 2";
+const shareSupports = (a, b, c) => [a, b, c].every(isInteger) && within(b, SHARE.bottom) && within(c, SHARE.shares) && a >= 1 && a < b && sharedFactor(a, b) === 1 && !(a === 4 && c === 2) && !(b === 2 && c === 2);
+const shareCut = (a, c) => (a % c === 0 ? 0 : 1);
+RELATIONS["fraction-share"] = {
+  derive({ a, b, c }) {
+    if (![a, b, c].every((n) => isInteger(n) && n > 0)) return {};
+    return { top: [a, a], bottom: [b, b], shares: [c, c], cut: [shareCut(a, c), shareCut(a, c)] };
+  },
+  feasible({ top = SHARE.top, bottom = SHARE.bottom, shares = SHARE.shares, cut = SHARE.cut }) {
+    for (let a = Math.max(top[0], SHARE.top[0]); a <= Math.min(top[1], SHARE.top[1]); a++)
+      for (let b = Math.max(bottom[0], SHARE.bottom[0]); b <= Math.min(bottom[1], SHARE.bottom[1]); b++)
+        for (let c = Math.max(shares[0], SHARE.shares[0]); c <= Math.min(shares[1], SHARE.shares[1]); c++) if (shareSupports(a, b, c) && within(shareCut(a, c), cut)) return true;
+    return false;
+  },
+  infeasible(box) {
+    return `no ${signedBounds(box, ["top", "bottom", "shares", "cut"])} give a fraction divided by a whole number, with ${SHARE_RULE}`;
+  },
+  unsolvable({ a, b, c }) {
+    const missing = integers("a question on a fraction divided by a whole number", { a, b, c });
+    if (missing) return missing;
+    return shareSupports(a, b, c) ? undefined : `a question on a fraction divided by a whole number needs ${SHARE_RULE}, but a is ${a}, b is ${b}, and c is ${c}`;
+  },
+};
+
 RELATIONS["unlike-fraction-sum"] = unlikeRelation("a/b + c/d", false);
 RELATIONS["unlike-fraction-difference"] = unlikeRelation("a/b − c/d", true);
 
@@ -2366,6 +2392,7 @@ export const FORM_LIMITS = {
   "fraction-mixed": MIXED,
   "simplify-fraction": SIMPLIFY,
   "fraction-times": TIMES,
+  "fraction-share": SHARE,
   "fraction-quotient": { first: FACTOR_PARTS, second: FACTOR_PARTS, cuts: QUOTIENT_CUTS },
   "unlike-fraction-difference": { first: PARTS, second: PARTS },
 };
@@ -2463,6 +2490,7 @@ export const FORM_RELATIONS = {
   "fraction-mixed": "fraction-mixed",
   "simplify-fraction": "simplify-fraction",
   "fraction-times": "fraction-times",
+  "fraction-share": "fraction-share",
   "unlike-fraction-difference": "unlike-fraction-difference",
 };
 

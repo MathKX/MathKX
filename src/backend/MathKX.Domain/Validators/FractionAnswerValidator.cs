@@ -13,8 +13,8 @@ namespace MathKX.Domain.Validators;
 /// <c>unlike-fraction-difference-answer@1</c>, and for a probability (specs/057) <c>probability-answer@1</c>, and for a product
 /// (specs/059) <c>fraction-product-answer@1</c>, for a quotient (specs/060) <c>fraction-quotient-answer@1</c>, for a decimal (specs/066)
 /// <c>decimal-fraction-answer@1</c>, for a mixed number (specs/070) <c>mixed-fraction-answer@1</c>, for a fraction in lowest
-/// terms (specs/072) <c>simplify-fraction-answer@1</c>, and for a whole number times a fraction (specs/073)
-/// <c>fraction-times-answer@1</c>. An answer is compared as an exact number, so every equivalent fraction is
+/// terms (specs/072) <c>simplify-fraction-answer@1</c>, for a whole number times a fraction (specs/073)
+/// <c>fraction-times-answer@1</c>, and for a fraction divided by a whole number (specs/074) <c>fraction-share-answer@1</c>. An answer is compared as an exact number, so every equivalent fraction is
 /// correct, except where lowest terms are what is asked for. A wrong answer gets exactly one code; a slip is recognised by the numbers the learner wrote, because 2/8 and 1/4 tell different stories.
 /// </summary>
 public sealed class FractionAnswerValidator : IAnswerValidator
@@ -106,6 +106,10 @@ public sealed class FractionAnswerValidator : IAnswerValidator
     /// <summary>A whole number times a fraction (specs/073).</summary>
     public static FractionAnswerValidator Times() => new("fraction-times-answer", QuestionForms.FractionTimes, "ftimes", q => FractionTimes.Answer(q.A, q.B, Parts(q)), (q, p, d) =>
         FractionTimes.Slip(q.A, q.B, Parts(q), p, d));
+
+    /// <summary>A fraction divided by a whole number (specs/074).</summary>
+    public static FractionAnswerValidator Share() => new("fraction-share-answer", QuestionForms.FractionShare, "fshare", q => FractionShare.Answer(q.A, q.B, Parts(q)), (q, p, d) =>
+        FractionShare.Slip(q.A, q.B, Parts(q), p, d));
 
     public NamedVersion Identity { get; }
 

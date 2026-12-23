@@ -674,6 +674,18 @@ public sealed class SignedGenerator : IGenerator
         where Explanations.FractionTimes.Supports(a, b, c)
         select new Operands(a, b, c));
 
+    /// <summary>
+    /// A fraction divided by a whole number (specs/074): <c>fraction-share@1</c>, with the parameters <c>top</c> (<c>a</c>),
+    /// <c>bottom</c> (<c>b</c>), <c>shares</c> (<c>c</c>), and <c>cut</c>, 1 when each part must be cut and 0 when the parts can be
+    /// shared as they are, enumerated in that order.
+    /// </summary>
+    public static SignedGenerator FractionShare() => new(QuestionForms.FractionShare, [("top", Explanations.FractionShare.MaxParts - 1), ("bottom", Explanations.FractionShare.MaxParts), ("shares", Explanations.FractionShare.MaxShares), ("cut", 1)], given =>
+        from a in Range(given.Parameters["top"])
+        from b in Range(given.Parameters["bottom"])
+        from c in Range(given.Parameters["shares"])
+        where Explanations.FractionShare.Supports(a, b, c) && Range(given.Parameters["cut"]).Contains(Explanations.FractionShare.Cuts(a, c) ? 1 : 0)
+        select new Operands(a, b, c));
+
     private static SignedGenerator Tenths(string form, int maxFirst, int maxSecond, Func<int, int, bool> supports) => new(form, [("first", maxFirst), ("second", maxSecond), ("secondPlaces", 1)], given =>
         from a in Range(given.Parameters["first"])
         from b in Range(given.Parameters["second"])

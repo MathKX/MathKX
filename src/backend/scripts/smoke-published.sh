@@ -348,3 +348,8 @@ curl -fsS "http://127.0.0.1:$port/api/visuals/simplify-fraction?a=8&b=12" | grep
 curl -fsS "http://127.0.0.1:$port/api/lessons/fractions-times-whole-numbers" | grep -q '"id":"fractions-times-whole-numbers"' || { echo "the fractions-times-whole-numbers lesson did not resolve"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/instances/numbers.fractions-times-whole-numbers.fraction-times-small/1/1/answer" | grep -q '"kind":"fraction"' || { echo "the fraction times practice did not answer with a fraction"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/visuals/fraction-times?a=3&b=2&c=5" | grep -q '"x":"6/5"' || { echo "the fraction times working did not resolve"; exit 1; }
+
+# specs/074: and the lesson on dividing a fraction by a whole number.
+curl -fsS "http://127.0.0.1:$port/api/lessons/dividing-fractions-by-whole-numbers" | grep -q '"id":"dividing-fractions-by-whole-numbers"' || { echo "the dividing-fractions-by-whole-numbers lesson did not resolve"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/instances/numbers.dividing-fractions-by-whole-numbers.fraction-share-small/1/1/answer" | grep -q '"kind":"fraction"' || { echo "the fraction share practice did not answer with a fraction"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/visuals/fraction-share?a=3&b=4&c=2" | grep -q '"x":"3/8"' || { echo "the fraction share working did not resolve"; exit 1; }

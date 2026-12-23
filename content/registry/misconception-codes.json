@@ -1628,6 +1628,34 @@
       "validator": "fraction-times-answer"
     },
     {
+      "code": "fshare.count",
+      "validator": "fraction-share-answer"
+    },
+    {
+      "code": "fshare.multiplied",
+      "validator": "fraction-share-answer"
+    },
+    {
+      "code": "fshare.same",
+      "validator": "fraction-share-answer"
+    },
+    {
+      "code": "fshare.subtracted",
+      "validator": "fraction-share-answer"
+    },
+    {
+      "code": "fshare.added",
+      "validator": "fraction-share-answer"
+    },
+    {
+      "code": "fshare.flipped",
+      "validator": "fraction-share-answer"
+    },
+    {
+      "code": "fshare.generic",
+      "validator": "fraction-share-answer"
+    },
+    {
       "code": "whole.given",
       "validator": "percent-whole-answer"
     },

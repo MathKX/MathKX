@@ -357,6 +357,12 @@ public static class StepModels
         "explain.fractionTimes.count",
         "explain.fractionTimes.solved",
         "explain.fractionTimes.solvedLowest",
+        "explain.fractionShare.start",
+        "explain.fractionShare.share",
+        "explain.fractionShare.cut",
+        "explain.fractionShare.solvedShared",
+        "explain.fractionShare.solved",
+        "explain.fractionShare.solvedLowest",
         "explain.percentWhole.start",
         "explain.percentWhole.parts",
         "explain.percentWhole.partsOne",
@@ -396,7 +402,7 @@ public static class StepModels
     ];
 
     /// <summary>The representations that read a third number without a fourth: one of them alone would explain another question.</summary>
-    private static readonly HashSet<string> ReadThird = new(StringComparer.Ordinal) { "balance-two-step", "fraction-cut", "fraction-parts", "part-bar", "inverse-steps", "order-steps", "place-table", "unit-ladder", "time-ladder", "volume-ladder", "mass-ladder", "angle-figure", "mean-bars", "cuboid-layers", "cuboid-faces", "rate-table", "ratio-bar", "box-height-layers", "mean-missing-bars", "trapezoid-double", "substitute-steps", "mixed-bars", "repeated-bars" };
+    private static readonly HashSet<string> ReadThird = new(StringComparer.Ordinal) { "balance-two-step", "fraction-cut", "fraction-parts", "part-bar", "inverse-steps", "order-steps", "place-table", "unit-ladder", "time-ladder", "volume-ladder", "mass-ladder", "angle-figure", "mean-bars", "cuboid-layers", "cuboid-faces", "rate-table", "ratio-bar", "box-height-layers", "mean-missing-bars", "trapezoid-double", "substitute-steps", "mixed-bars", "repeated-bars", "shared-grid" };
 
     public static bool TryParseKind(string? text, out StepKind kind)
     {
@@ -518,6 +524,7 @@ public static class StepModels
             ("whole-bars", _) when form == QuestionForms.FractionMixed && FractionMixed.Supports(a, b) => WholeBars(a, b),
             ("joined-bar", _) when form == QuestionForms.SimplifyFraction && SimplifyFraction.Supports(a, b) => JoinedBar(a, b),
             ("repeated-bars", _) when form == QuestionForms.FractionTimes && c is int cells && FractionTimes.Supports(a, b, cells) => RepeatedBars(a, b, cells),
+            ("shared-grid", _) when form == QuestionForms.FractionShare && c is int among && FractionShare.Supports(a, b, among) => SharedGrid(a, b, among),
             ("product-grid", _) when form == QuestionForms.FractionProduct && c is int top && d is int bottom && FractionProduct.Supports(a, b, top, bottom) => ProductGrid(a, b, top, bottom),
             ("probability-balls", _) when form == QuestionForms.Probability && Probability.Supports(a, b) => ProbabilityBalls(a, b),
             ("percent-whole-bar", _) when form == QuestionForms.PercentWhole && PercentWhole.Supports(a, b) => PercentWholeBar(a, b),
@@ -1841,6 +1848,44 @@ public static class StepModels
             lowest == x
                 ? new(true, V([.. counted, ("x", x)]), new StepText("explain.fractionTimes.solved", V(said)))
                 : new(true, V([.. counted, ("x", x), ("lowest", lowest)]), new StepText("explain.fractionTimes.solvedLowest", V([.. said, ("y", lowest)]))),
+        ];
+    }
+
+    /// <summary>
+    /// A fraction divided by a whole number, on a rectangle that is 1 (specs/074 FR-003): <c>shaded</c> of its <c>columns</c>; then
+    /// either the shaded columns in <c>shares</c> groups of <c>group</c>, or, when they cannot be shared equally, every column
+    /// cut across in <c>shares</c>, which makes <c>all</c> the parts; then, on the last step only, the parts in one share,
+    /// <c>taken</c>, the quotient <c>x</c>, and <c>lowest</c> when it can be simplified.
+    /// </summary>
+    private static List<Raw> SharedGrid(int a, int b, int c)
+    {
+        var (taken, bottom) = FractionShare.Answer(a, b, c);
+        var x = Fraction(taken, bottom);
+        var (lowestTop, lowestBottom) = FractionShare.Lowest(a, b, c);
+        var lowest = Fraction(lowestTop, lowestBottom);
+        (string, object)[] drawn = [("columns", b), ("shaded", a), ("shares", c)];
+        (string, object)[] asked = [("a", a), ("b", b), ("c", c)];
+        var start = new Raw(false, V(drawn), new StepText("explain.fractionShare.start", V(asked)));
+        if (!FractionShare.Cuts(a, c))
+        {
+            (string, object)[] shared = [.. drawn, ("group", taken)];
+            return
+            [
+                start,
+                new(false, V(shared), new StepText("explain.fractionShare.share", V([.. asked, ("g", taken)]))),
+                new(true, V([.. shared, ("taken", taken), ("x", x)]), new StepText("explain.fractionShare.solvedShared", V([.. asked, ("g", taken), ("x", x)]))),
+            ];
+        }
+
+        (string, object)[] cut = [.. drawn, ("all", bottom)];
+        (string, object)[] solved = [.. asked, ("n", bottom), ("x", x)];
+        return
+        [
+            start,
+            new(false, V(cut), new StepText("explain.fractionShare.cut", V([.. asked, ("n", bottom)]))),
+            lowest == x
+                ? new(true, V([.. cut, ("taken", taken), ("x", x)]), new StepText("explain.fractionShare.solved", V(solved)))
+                : new(true, V([.. cut, ("taken", taken), ("x", x), ("lowest", lowest)]), new StepText("explain.fractionShare.solvedLowest", V([.. solved, ("y", lowest)]))),
         ];
     }
 

@@ -1909,6 +1909,38 @@
       ]
     },
     {
+      "name": "fraction-share",
+      "version": 1,
+      "relation": "fraction-share",
+      "parameters": {
+        "top": {
+          "quantity": "top",
+          "min": 1,
+          "max": 9
+        },
+        "bottom": {
+          "quantity": "bottom",
+          "min": 2,
+          "max": 10
+        },
+        "shares": {
+          "quantity": "shares",
+          "min": 2,
+          "max": 5
+        },
+        "cut": {
+          "quantity": "cut",
+          "min": 0,
+          "max": 1
+        }
+      },
+      "produces": [
+        "a",
+        "b",
+        "c"
+      ]
+    },
+    {
       "name": "percent-whole",
       "version": 1,
       "relation": "percent-whole",
