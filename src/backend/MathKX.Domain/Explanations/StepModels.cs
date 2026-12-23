@@ -238,6 +238,11 @@ public static class StepModels
         "explain.circumference.diameter",
         "explain.circumference.unroll",
         "explain.circumference.solved",
+        "explain.circleArea.startDiameter",
+        "explain.circleArea.startRadius",
+        "explain.circleArea.radius",
+        "explain.circleArea.sectors",
+        "explain.circleArea.solved",
         "explain.substitution.swap",
         "explain.substitution.times",
         "explain.substitution.solved",
@@ -547,6 +552,7 @@ public static class StepModels
             ("rate-table", _) when form == QuestionForms.UnitRate && c is int asked && UnitRate.Supports(a, b, asked) => RateTable(a, b, asked),
             ("triangle-half", _) when form == QuestionForms.TriangleArea && TriangleArea.Supports(a, b) => TriangleHalf(a, b),
             ("parallelogram-move", _) when form == QuestionForms.ParallelogramArea && ParallelogramArea.Supports(a, b) => ParallelogramMove(a, b),
+            ("circle-sectors", _) when form == QuestionForms.CircleArea && CircleArea.Supports(a, b) => CircleSectors(a, b),
             ("circle-unroll", _) when form == QuestionForms.CircleCircumference && CircleCircumference.Supports(a, b) => CircleUnroll(a, b),
             ("trapezoid-double", _) when form == QuestionForms.TrapezoidArea && c is int high && TrapezoidArea.Supports(a, b, high) => TrapezoidDouble(a, b, high),
             ("substitute-steps", _) when form == QuestionForms.Substitution && c is int high && Substitution.Supports(a, b, high) => SubstituteSteps(a, b, high),
@@ -1111,6 +1117,32 @@ public static class StepModels
             new(false, V([.. shape, ("mark", "copy"), ("sum", sum)]), new StepText("explain.trapezoid.copy", V(("a", a), ("b", b), ("s", sum)))),
             new(false, V([.. shape, ("mark", "copy"), ("sum", sum), ("whole", whole)]), new StepText("explain.trapezoid.whole", V(("s", sum), ("h", c), ("w", whole)))),
             new(true, V([.. shape, ("sum", sum), ("whole", whole), ("x", x)]), new StepText("explain.trapezoid.solved", V(("w", whole), ("x", x)))),
+        ];
+    }
+
+    /// <summary>
+    /// The area of a circle (specs/077 FR-003): the circle with its <c>radius</c>, or its <c>diameter</c> and then its radius; then
+    /// the circle cut into equal pieces laid side by side, almost a rectangle as high as the radius and as long as <c>half</c>
+    /// the circumference; then, on the last step only, the area <c>x</c>. The app draws the figure from these and computes nothing.
+    /// </summary>
+    private static List<Raw> CircleSectors(int a, int b)
+    {
+        var r = CircleArea.Radius(a, b);
+        var half = DecimalText.OfHundredths(CircleCircumference.Pi * r);
+        var x = DecimalText.OfHundredths(CircleArea.Answer(a, b));
+        var across = b == CircleCircumference.Diameter;
+        (string, object)[] known = across ? [("diameter", a), ("radius", r)] : [("radius", r)];
+        List<Raw> steps = across
+            ? [
+                new(false, V(("diameter", a)), new StepText("explain.circleArea.startDiameter", V(("a", a)))),
+                new(false, V(known), new StepText("explain.circleArea.radius", V(("a", a), ("r", r)))),
+            ]
+            : [new(false, V(known), new StepText("explain.circleArea.startRadius", V(("a", a))))];
+        return
+        [
+            .. steps,
+            new(false, V([.. known, ("half", half)]), new StepText("explain.circleArea.sectors", V(("r", r), ("h", half)))),
+            new(true, V([.. known, ("half", half), ("x", x)]), new StepText("explain.circleArea.solved", V(("r", r), ("h", half), ("x", x)))),
         ];
     }
 

@@ -198,6 +198,9 @@ public static class FeedbackCodes
     /// <summary>specs/049: the area of a parallelogram.</summary>
     public static readonly IReadOnlyList<string> ParallelogramMisconceptions = ["para.half", "para.sum", "para.generic"];
 
+    /// <summary>specs/077: the area of a circle.</summary>
+    public static readonly IReadOnlyList<string> CircleAreaMisconceptions = ["carea.circumference", "carea.once", "carea.diameter", "carea.pi", "carea.three", "carea.point", "carea.near", "carea.generic"];
+
     /// <summary>specs/076: the circumference of a circle.</summary>
     public static readonly IReadOnlyList<string> CircumferenceMisconceptions = ["circ.radius", "circ.doubled", "circ.area", "circ.three", "circ.added", "circ.point", "circ.near", "circ.generic"];
 
@@ -429,12 +432,17 @@ public sealed partial record ResponseArtifact(string Kind, string OriginalText, 
 
     /// <summary>
     /// A decimal, or a whole number, with at most twelve digits before the decimal mark and six after it. Either mark is
-    /// read, whatever the language (specs/061 FR-003).
+    /// read, whatever the language (specs/061 FR-003). It may end in one of <paramref name="units"/> (specs/077).
     /// </summary>
-    public static ResponseArtifact ReadDecimal(string? text)
+    public static ResponseArtifact ReadDecimal(string? text, IReadOnlyList<string>? units = null)
     {
         var original = text ?? string.Empty;
         var trimmed = original.Trim();
+        if (units?.FirstOrDefault(u => trimmed.EndsWith(u, StringComparison.Ordinal)) is string unit)
+        {
+            trimmed = trimmed[..^unit.Length].TrimEnd();
+        }
+
         var number = DecimalPattern().IsMatch(trimmed)
             ? decimal.Parse(trimmed.Replace('−', '-').Replace('–', '-').Replace(',', '.'), NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture)
             : (decimal?)null;

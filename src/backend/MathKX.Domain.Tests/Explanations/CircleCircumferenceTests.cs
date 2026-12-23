@@ -81,6 +81,7 @@ public sealed class CircleCircumferenceTests
     [Theory]
     [InlineData(5, 1, "15,7", "circ.correct")]
     [InlineData(5, 1, "15.70", "circ.correct")]
+    [InlineData(5, 1, "15,7 cm", "circ.correct")] // with its unit (specs/077)
     [InlineData(5, 1, "7,85", "circ.radius")]
     [InlineData(5, 1, "31,4", "circ.doubled")]
     [InlineData(5, 1, "19,625", "circ.area")]

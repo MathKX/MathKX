@@ -612,6 +612,9 @@
   .mkx-circle { max-width: 11rem; }
   .mkx-circle .mkx-shape__length { font-size: 13px; stroke-width: 3px; }
   .mkx-circle--unrolled { max-width: 24rem; }
+  /* specs/077: the circle cut into pieces laid side by side. */
+  .mkx-circle-area { max-width: 20rem; }
+  .mkx-circle-area .mkx-shape__length { font-size: 14px; }
   .mkx-circle__length { stroke: var(--ds-color-neutral-text-default, #222); stroke-width: 2.5; }
   /* specs/051: the working under the expression, one line a step, the value swapped in for x marked. */
   .mkx-substitution { display: grid; gap: 0.25rem; font-size: 1.25rem; font-variant-numeric: tabular-nums; }

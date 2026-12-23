@@ -699,6 +699,16 @@ public sealed class SignedGenerator : IGenerator
         select new Operands(a, b, c));
 
     /// <summary>
+    /// The area of a circle (specs/077): <c>circle-area@1</c>, with the parameters <c>length</c> (<c>a</c>) and <c>given</c>
+    /// (<c>b</c>), 1 for the diameter and 2 for the radius, enumerated by <c>given</c> and then <c>length</c>.
+    /// </summary>
+    public static SignedGenerator CircleArea() => new(QuestionForms.CircleArea, [("length", Explanations.CircleArea.MaxDiameter), ("given", Explanations.CircleCircumference.Radius)], given =>
+        from b in Range(given.Parameters["given"])
+        from a in Range(given.Parameters["length"])
+        where Explanations.CircleArea.Supports(a, b)
+        select new Operands(a, b));
+
+    /// <summary>
     /// The circumference of a circle (specs/076): <c>circle-circumference@1</c>, with the parameters <c>length</c> (<c>a</c>) and
     /// <c>given</c> (<c>b</c>), 1 for the diameter and 2 for the radius, enumerated by <c>given</c> and then <c>length</c>.
     /// </summary>

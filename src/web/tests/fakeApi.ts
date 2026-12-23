@@ -42,6 +42,8 @@ import { findPercentAnswer, findPercentInstance, findPercentSteps, isFindPercent
 import { decimalAnswer, decimalDifferenceSteps, decimalInstance, decimalProductSteps, decimalQuotientSteps, decimalRoundAnswer, decimalRoundSteps, decimalShiftSteps, decimalSteps, isDecimalDifferenceForm, isDecimalProductForm, isDecimalQuotientForm, isDecimalRoundForm, isDecimalShiftForm, isDecimalSumForm, isPlaceQuotientForm, judgeDecimalDifference, judgeDecimalProduct, judgeDecimalQuotient, judgeDecimalRound, judgeDecimalShift, judgeDecimalSum, judgePlaceQuotient, placeQuotientSteps } from "./decimalFake";
 import { isSimplifyForm, judgeSimplify, simplifyAnswer, simplifyInstance, simplifySteps } from "./simplifyFractionFake";
 import { fractionMixedAnswer, fractionMixedInstance, fractionMixedSteps, isFractionMixedForm, judgeFractionMixed } from "./fractionMixedFake";
+import { judgeTopic, topicAnswer, topicInstance, topicSteps } from "./topicFake";
+import { TOPICS, topicOf } from "./topics";
 import { circleHundredths, circleInstance, circleSteps, isCircleForm, judgeCircle } from "./circleFake";
 import { isWholeByFractionForm, judgeWholeByFraction, wholeByFractionAnswer, wholeByFractionInstance, wholeByFractionSteps } from "./wholeByFractionFake";
 import { fractionShareAnswer, fractionShareInstance, fractionShareSteps, isFractionShareForm, judgeFractionShare } from "./fractionShareFake";
@@ -410,7 +412,7 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
     if (range) return range;
     const fractionProduct = productInstance(identity); // specs/059
     if (fractionProduct) return fractionProduct;
-    const decimalSum = decimalInstance(identity) ?? fractionDecimalInstance(identity) ?? decimalFractionInstance(identity) ?? mixedFractionInstance(identity) ?? fractionMixedInstance(identity) ?? simplifyInstance(identity) ?? fractionTimesInstance(identity) ?? fractionShareInstance(identity) ?? wholeByFractionInstance(identity) ?? circleInstance(identity); // specs/061
+    const decimalSum = decimalInstance(identity) ?? fractionDecimalInstance(identity) ?? decimalFractionInstance(identity) ?? mixedFractionInstance(identity) ?? fractionMixedInstance(identity) ?? simplifyInstance(identity) ?? fractionTimesInstance(identity) ?? fractionShareInstance(identity) ?? wholeByFractionInstance(identity) ?? circleInstance(identity) ?? topicInstance(TOPICS, identity); // specs/061
     if (decimalSum) return decimalSum;
     const fractionQuotient = quotientInstance(identity); // specs/060
     if (fractionQuotient) return fractionQuotient;
@@ -523,6 +525,8 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
     if (isDecimalShiftForm(instance.form)) return decimalShiftSteps(a, b, kind);
     if (isPlaceQuotientForm(instance.form)) return placeQuotientSteps(a, b, kind);
     if (isCircleForm(instance.form)) return circleSteps(a, b, kind);
+    const topic = topicOf(instance.form);
+    if (topic) return topicSteps(topic, instance, kind);
     if (isDecimalRoundForm(instance.form)) return decimalRoundSteps(a, b, kind);
     if (isFractionDecimalForm(instance.form)) return fractionDecimalSteps(a, b, kind);
     if (isDecimalFractionForm(instance.form)) return decimalFractionSteps(a, b, kind);
@@ -634,6 +638,8 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
     if (isDecimalShiftForm(asked.form) && trimmed) return judgeDecimalShift(asked, originalText, submissionId);
     if (isPlaceQuotientForm(asked.form) && trimmed) return judgePlaceQuotient(asked, originalText, submissionId);
     if (isCircleForm(asked.form) && trimmed) return judgeCircle(asked, originalText, submissionId);
+    const topic = topicOf(asked.form);
+    if (topic && trimmed) return judgeTopic(topic, asked, originalText, submissionId);
     if (isDecimalRoundForm(asked.form) && trimmed) return judgeDecimalRound(asked, originalText, submissionId);
     if (isFractionDecimalForm(asked.form) && trimmed) return judgeFractionDecimal(asked, originalText, submissionId);
     if (isDecimalFractionForm(asked.form) && trimmed) return judgeDecimalFraction(asked, originalText, submissionId);
@@ -1011,6 +1017,11 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
       if (isDecimalShiftForm(type)) return { type, a, b, steps: decimalShiftSteps(a, b, "explanation") };
       if (isPlaceQuotientForm(type)) return { type, a, b, steps: placeQuotientSteps(a, b, "explanation") };
       if (isCircleForm(type)) return { type, a, b, steps: circleSteps(a, b, "explanation") };
+      const topic = topicOf(type);
+      if (topic) {
+        const q = { a, b, ...(c === undefined ? {} : { c }), ...(d === undefined ? {} : { d }) };
+        return { type, ...q, steps: topicSteps(topic, q, "explanation") };
+      }
       if (isDecimalRoundForm(type)) return { type, a, b, steps: decimalRoundSteps(a, b, "explanation") };
       if (isFractionDecimalForm(type)) return { type, a, b, steps: fractionDecimalSteps(a, b, "explanation") };
       if (isDecimalFractionForm(type)) return { type, a, b, steps: decimalFractionSteps(a, b, "explanation") };
@@ -1145,7 +1156,8 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
       const { a, b, c = 0, d = 0 } = instance;
       const form = instance.form ?? "addition";
       const value = isPercentForm(form) ? percentAnswer(instance) : isShapeForm(form) ? shapeAnswer(instance) : isPowerForm(form) ? powerAnswer(instance) : isMultiplicationForm(form) ? multiplicationAnswer(instance) : isSignedForm(form) ? signedAnswer(instance) : isEquationForm(form) ? equationAnswer(instance) : isCommonForm(form) ? commonAnswer(instance) : isRoundForm(form) ? roundingAnswer(instance) : isPlaceForm(form) ? placeAnswer(instance) : isLengthForm(form) ? lengthAnswer(instance) : isVolumeForm(form) ? volumeAnswer(instance) : isMassForm(form) ? massAnswer(instance) : isAngleForm(form) ? angleAnswer(instance) : isMeanForm(form) ? meanAnswer(instance) : isCuboidForm(form) ? cuboidAnswer(instance) : isSurfaceForm(form) ? surfaceAnswer(instance) : isTriangleAreaForm(form) ? triangleAreaAnswer(instance) : isParallelogramAreaForm(form) ? parallelogramAreaAnswer(instance) : isTrapezoidAreaForm(form) ? trapezoidAreaAnswer(instance) : isSubstitutionForm(form) ? substitutionAnswer(instance) : isRateForm(form) ? rateAnswer(instance) : isRatioForm(form) ? ratioAnswer(instance) : isDiscountForm(form) ? discountAnswer(instance) : isMarkupForm(form) ? markupAnswer(instance) : isDistanceForm(form) ? distanceAnswer(instance) : isSlopeForm(form) ? slopeAnswer(instance) : isInterceptForm(form) ? interceptAnswer(instance) : isDataRangeForm(form) ? rangeAnswer(instance) : isNumberSequenceForm(form) ? sequenceAnswer(instance) : isMedianForm(form) ? medianAnswer(instance) : isFindPercentForm(form) ? findPercentAnswer(instance) : isPercentWholeForm(form) ? percentWholeAnswer(instance) : isCutPercentForm(form) ? cutPercentAnswer(instance) : isRisePercentForm(form) ? risePercentAnswer(instance) : isPerimeterSideForm(form) ? perimeterSideAnswer(instance) : isAreaSideForm(form) ? areaSideAnswer(instance) : isBoxHeightForm(form) ? boxHeightAnswer(instance) : isMeanMissingForm(form) ? meanMissingAnswer(instance) : isTimeForm(form) ? timeAnswer(instance) : isOrderForm(form) ? orderAnswer(instance) : operationOf(instance) ? integerAnswer(instance) : form === "both-sides" ? (b - c) / (a - d) : form === "two-step" ? (b - c) / a : form === "unknown-factor" ? b / a : form === "unknown-addend" || form === "missing-part" ? b - a : a + b;
-      const answer: AnswerDto = { identity, a, b, form, answer: isCircleForm(form) ? decimalAnswer(circleHundredths(a, b)) : isDecimalRoundForm(form) ? decimalRoundAnswer(a, b) : isDecimalShiftForm(form) ? decimalAnswer((a * b) / 100) : isDecimalSumForm(form) ? decimalAnswer(a + b) : isDecimalDifferenceForm(form) ? decimalAnswer(a - b) : isDecimalProductForm(form) ? decimalAnswer((a * b) / 100) : isDecimalQuotientForm(form) || isPlaceQuotientForm(form) ? decimalAnswer((a * 100) / b) : isFractionDecimalForm(form) ? fractionDecimalAnswer(a, b) : isDecimalFractionForm(form) ? decimalFractionAnswer(a, b) : isMixedFractionForm(form) ? mixedFractionAnswer(a, b, instance.c ?? 1) : isFractionMixedForm(form) ? fractionMixedAnswer(a, b) : isSimplifyForm(form) ? simplifyAnswer(a, b) : isFractionTimesForm(form) ? fractionTimesAnswer(a, b, c ?? 1) : isFractionShareForm(form) ? fractionShareAnswer(a, b, c ?? 1) : isWholeByFractionForm(form) ? wholeByFractionAnswer(a, b, c ?? 1) : isFractionQuotientForm(form) ? quotientAnswer([a, b, c, d]) : isFractionProductForm(form) ? productAnswer([a, b, c, d]) : isUnlikeForm(form) ? unlikeAnswer(form, [a, b, c, d]) : isProbabilityForm(form) ? probabilityAnswer(instance) : isFraction(instance) ? fractionAnswer(instance) : { kind: "integer", value } };
+      const topic = topicOf(form);
+      const answer: AnswerDto = { identity, a, b, form, answer: topic ? topicAnswer(topic, instance) : isCircleForm(form) ? decimalAnswer(circleHundredths(a, b)) : isDecimalRoundForm(form) ? decimalRoundAnswer(a, b) : isDecimalShiftForm(form) ? decimalAnswer((a * b) / 100) : isDecimalSumForm(form) ? decimalAnswer(a + b) : isDecimalDifferenceForm(form) ? decimalAnswer(a - b) : isDecimalProductForm(form) ? decimalAnswer((a * b) / 100) : isDecimalQuotientForm(form) || isPlaceQuotientForm(form) ? decimalAnswer((a * 100) / b) : isFractionDecimalForm(form) ? fractionDecimalAnswer(a, b) : isDecimalFractionForm(form) ? decimalFractionAnswer(a, b) : isMixedFractionForm(form) ? mixedFractionAnswer(a, b, instance.c ?? 1) : isFractionMixedForm(form) ? fractionMixedAnswer(a, b) : isSimplifyForm(form) ? simplifyAnswer(a, b) : isFractionTimesForm(form) ? fractionTimesAnswer(a, b, c ?? 1) : isFractionShareForm(form) ? fractionShareAnswer(a, b, c ?? 1) : isWholeByFractionForm(form) ? wholeByFractionAnswer(a, b, c ?? 1) : isFractionQuotientForm(form) ? quotientAnswer([a, b, c, d]) : isFractionProductForm(form) ? productAnswer([a, b, c, d]) : isUnlikeForm(form) ? unlikeAnswer(form, [a, b, c, d]) : isProbabilityForm(form) ? probabilityAnswer(instance) : isFraction(instance) ? fractionAnswer(instance) : { kind: "integer", value } };
       if (instance.c !== undefined) answer.c = instance.c;
       if (instance.d !== undefined) answer.d = instance.d;
       return answer;

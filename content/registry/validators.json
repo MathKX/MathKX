@@ -907,6 +907,24 @@
       ]
     },
     {
+      "name": "circle-area-answer",
+      "version": 1,
+      "form": "circle-area",
+      "artifact": {
+        "type": "decimal"
+      },
+      "emits": [
+        "carea.circumference",
+        "carea.once",
+        "carea.diameter",
+        "carea.pi",
+        "carea.three",
+        "carea.point",
+        "carea.near",
+        "carea.generic"
+      ]
+    },
+    {
       "name": "substitution-answer",
       "version": 1,
       "form": "substitution",

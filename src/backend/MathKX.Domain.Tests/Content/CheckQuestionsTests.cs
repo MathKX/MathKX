@@ -351,6 +351,13 @@ public sealed class CheckQuestionsTests
     }
 
     [Fact]
+    public void The_circle_area_check_resolves_to_the_reviewed_questions()
+    {
+        // specs/077: nothing its lesson works through or leaves to try.
+        Assert.Equal(["area(circle, radius 9)", "area(circle, radius 16)", "area(circle, diameter 16)", "area(circle, diameter 28)"], Instances(Catalog, Catalog.Checks["geometry.circle-area.check@1"]).Select(i => i.Prompt));
+    }
+
+    [Fact]
     public void The_circle_circumference_check_resolves_to_the_reviewed_questions()
     {
         // specs/076: no circle its lesson works through or leaves to try.

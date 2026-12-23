@@ -1032,6 +1032,38 @@
       "validator": "circle-circumference-answer"
     },
     {
+      "code": "carea.circumference",
+      "validator": "circle-area-answer"
+    },
+    {
+      "code": "carea.once",
+      "validator": "circle-area-answer"
+    },
+    {
+      "code": "carea.diameter",
+      "validator": "circle-area-answer"
+    },
+    {
+      "code": "carea.pi",
+      "validator": "circle-area-answer"
+    },
+    {
+      "code": "carea.three",
+      "validator": "circle-area-answer"
+    },
+    {
+      "code": "carea.point",
+      "validator": "circle-area-answer"
+    },
+    {
+      "code": "carea.near",
+      "validator": "circle-area-answer"
+    },
+    {
+      "code": "carea.generic",
+      "validator": "circle-area-answer"
+    },
+    {
       "code": "subst.joined",
       "validator": "substitution-answer"
     },

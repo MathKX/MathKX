@@ -935,6 +935,37 @@ RELATIONS["decimal-round"] = {
   },
 };
 
+/**
+ * A relation whose parameters are the operands a, b, c, and d in order, few enough that every question can be tried (specs/077).
+ * `supports` takes the operands; `asks` names a question, `gives` what the parameters cannot give, and `rule` what is asked.
+ */
+const triedRelation = ({ limits, supports, asks, gives, rule }) => {
+  const names = Object.keys(limits);
+  const letters = [..."abcd"].slice(0, names.length);
+  const some = (box, chosen) => {
+    const i = chosen.length;
+    if (i === names.length) return supports(...chosen);
+    const [low, high] = box[names[i]] ?? limits[names[i]];
+    for (let n = Math.max(low, limits[names[i]][0]); n <= Math.min(high, limits[names[i]][1]); n++) if (some(box, [...chosen, n])) return true;
+    return false;
+  };
+  return {
+    derive: (question) => Object.fromEntries(names.map((name, i) => [name, [question[letters[i]], question[letters[i]]]])),
+    feasible: (box) => some(box, []),
+    infeasible: (box) => `no ${signedBounds(box, names)} give ${gives}, with ${rule}`,
+    unsolvable(question) {
+      const operands = Object.fromEntries(letters.map((letter) => [letter, question[letter]]));
+      const missing = integers(asks, operands);
+      if (missing) return missing;
+      return supports(...Object.values(operands)) ? undefined : `${asks} needs ${rule}; here ${letters.map((letter) => `${letter} is ${operands[letter]}`).join(" and ")}`;
+    },
+  };
+};
+
+/** specs/077: the area of a circle. */
+const CIRCLE_AREA = { length: [3, 30], given: [1, 2] };
+RELATIONS["circle-area"] = triedRelation({ limits: CIRCLE_AREA, asks: "a question on the area of a circle", gives: "the area of a circle", rule: "an even diameter a, with b 1, from 6 to 30 cm and not 20, or a radius a, with b 2, from 3 to 19 cm and not 10", supports: (a, b) => (b === 1 && a >= 6 && a <= 30 && a % 2 === 0 && a !== 20) || (b === 2 && a >= 3 && a <= 19 && a !== 10) });
+
 /** specs/076: the circumference of a circle; `length` is its diameter when `given` is 1, and its radius when it is 2. */
 const CIRCLE = { length: [3, 30], given: [1, 2] };
 const CIRCLE_RULE = "a diameter a, with b 1, from 3 to 30 cm and not 4 or 8, or a radius a, with b 2, from 3 to 15 cm";
@@ -2439,6 +2470,7 @@ export const FORM_LIMITS = {
   "decimal-round": { number: DECIMAL_ROUNDED, kept: [0, 1] },
   "fraction-decimal": { bottom: [2, 50], top: [1, 149] },
   "decimal-fraction": { top: [1, 299], places: [1, 2] },
+  "circle-area": CIRCLE_AREA,
   "circle-circumference": CIRCLE,
   "mixed-fraction": MIXED,
   "fraction-mixed": MIXED,
@@ -2539,6 +2571,7 @@ export const FORM_RELATIONS = {
   "decimal-round": "decimal-round",
   "fraction-decimal": "fraction-decimal",
   "decimal-fraction": "decimal-fraction",
+  "circle-area": "circle-area",
   "circle-circumference": "circle-circumference",
   "mixed-fraction": "mixed-fraction",
   "fraction-mixed": "fraction-mixed",

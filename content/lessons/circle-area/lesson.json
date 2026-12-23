@@ -1,0 +1,39 @@
+{
+  "$schema": "../../../schemas/lesson.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "circle-area",
+  "version": 1,
+  "status": "draft",
+  "skills": [
+    "geometry.circle-area"
+  ],
+  "prerequisites": [
+    "geometry.circle-circumference",
+    "numbers.powers"
+  ],
+  "relatedLessons": [
+    "circle-circumference",
+    "parallelogram-area"
+  ],
+  "practice": [
+    {
+      "definition": "geometry.circle-area.circle-area-small",
+      "version": 1
+    },
+    {
+      "definition": "geometry.circle-area.circle-area-medium",
+      "version": 1
+    },
+    {
+      "definition": "geometry.circle-area.circle-area-large",
+      "version": 1
+    }
+  ],
+  "visuals": [
+    "circle-area"
+  ],
+  "translations": {
+    "nb": "nb.md",
+    "en": "en.md"
+  }
+}
