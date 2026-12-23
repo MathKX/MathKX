@@ -1367,6 +1367,24 @@
       ]
     },
     {
+      "name": "whole-by-fraction-answer",
+      "version": 1,
+      "form": "whole-by-fraction",
+      "artifact": {
+        "type": "fraction"
+      },
+      "emits": [
+        "wfrac.parts",
+        "wfrac.multiplied",
+        "wfrac.numerator",
+        "wfrac.flipped",
+        "wfrac.subtracted",
+        "wfrac.wholes",
+        "wfrac.remainder",
+        "wfrac.generic"
+      ]
+    },
+    {
       "name": "percent-whole-answer",
       "version": 1,
       "form": "percent-whole",

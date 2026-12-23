@@ -351,6 +351,13 @@ public sealed class CheckQuestionsTests
     }
 
     [Fact]
+    public void The_dividing_whole_numbers_by_fractions_check_resolves_to_the_reviewed_questions()
+    {
+        // specs/075: no question its lesson works through or leaves to try.
+        Assert.Equal(["2 : 1/3 = ?", "6 : 3/4 = ?", "3 : 4/5 = ?", "4 : 5/7 = ?"], Instances(Catalog, Catalog.Checks["numbers.dividing-whole-numbers-by-fractions.check@1"]).Select(i => i.Prompt));
+    }
+
+    [Fact]
     public void The_dividing_fractions_by_whole_numbers_check_resolves_to_the_reviewed_questions()
     {
         // specs/074: no question its lesson works through or leaves to try.

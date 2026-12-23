@@ -299,6 +299,8 @@ export function LessonPage({ id, api = practiceApi }: { id: string; api?: Practi
           // specs/073: a times the fraction b/c.
         case "fraction-share":
           // specs/074: a/b divided by c.
+        case "whole-by-fraction":
+          // specs/075: a divided by the fraction b/c.
         case "substitution":
           // specs/051: the value of a · x + b when x = c.
         case "cuboid-volume":

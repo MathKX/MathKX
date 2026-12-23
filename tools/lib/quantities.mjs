@@ -1024,6 +1024,32 @@ RELATIONS["fraction-times"] = {
   },
 };
 
+/** specs/075: a whole number divided by a fraction, a : b/c; `rest` is 1 when the fraction does not fit a whole number of times. */
+const FIT = { wholes: [2, 10], top: [1, 9], bottom: [2, 10], rest: [0, 1] };
+const FIT_RULE = "a from 2 to 10, c from 2 to 10, b below c with no common factor with c, a and b not equal, and a times c at most 40";
+const fitSupports = (a, b, c) => [a, b, c].every(isInteger) && within(a, FIT.wholes) && within(c, FIT.bottom) && b >= 1 && b < c && a !== b && a * c <= 40 && sharedFactor(b, c) === 1;
+const fitRest = (a, b, c) => ((a * c) % b === 0 ? 0 : 1);
+RELATIONS["whole-by-fraction"] = {
+  derive({ a, b, c }) {
+    if (![a, b, c].every((n) => isInteger(n) && n > 0)) return {};
+    return { wholes: [a, a], top: [b, b], bottom: [c, c], rest: [fitRest(a, b, c), fitRest(a, b, c)] };
+  },
+  feasible({ wholes = FIT.wholes, top = FIT.top, bottom = FIT.bottom, rest = FIT.rest }) {
+    for (let a = Math.max(wholes[0], FIT.wholes[0]); a <= Math.min(wholes[1], FIT.wholes[1]); a++)
+      for (let b = Math.max(top[0], FIT.top[0]); b <= Math.min(top[1], FIT.top[1]); b++)
+        for (let c = Math.max(bottom[0], FIT.bottom[0]); c <= Math.min(bottom[1], FIT.bottom[1]); c++) if (fitSupports(a, b, c) && within(fitRest(a, b, c), rest)) return true;
+    return false;
+  },
+  infeasible(box) {
+    return `no ${signedBounds(box, ["wholes", "top", "bottom", "rest"])} give a whole number divided by a fraction, with ${FIT_RULE}`;
+  },
+  unsolvable({ a, b, c }) {
+    const missing = integers("a question on a whole number divided by a fraction", { a, b, c });
+    if (missing) return missing;
+    return fitSupports(a, b, c) ? undefined : `a question on a whole number divided by a fraction needs ${FIT_RULE}, but a is ${a}, b is ${b}, and c is ${c}`;
+  },
+};
+
 /** specs/074: a fraction divided by a whole number, a/b : c; `cut` is 1 when c does not go into a, and each part is cut. */
 const SHARE = { top: [1, 9], bottom: [2, 10], shares: [2, 5], cut: [0, 1] };
 const SHARE_RULE = "b from 2 to 10, c from 2 to 5, a below b with no common factor with b, not both a equal to 4 and c equal to 2, and not both b and c equal to 2";
@@ -2393,6 +2419,7 @@ export const FORM_LIMITS = {
   "simplify-fraction": SIMPLIFY,
   "fraction-times": TIMES,
   "fraction-share": SHARE,
+  "whole-by-fraction": FIT,
   "fraction-quotient": { first: FACTOR_PARTS, second: FACTOR_PARTS, cuts: QUOTIENT_CUTS },
   "unlike-fraction-difference": { first: PARTS, second: PARTS },
 };
@@ -2491,6 +2518,7 @@ export const FORM_RELATIONS = {
   "simplify-fraction": "simplify-fraction",
   "fraction-times": "fraction-times",
   "fraction-share": "fraction-share",
+  "whole-by-fraction": "whole-by-fraction",
   "unlike-fraction-difference": "unlike-fraction-difference",
 };
 

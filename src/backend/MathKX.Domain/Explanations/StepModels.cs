@@ -363,6 +363,13 @@ public static class StepModels
         "explain.fractionShare.solvedShared",
         "explain.fractionShare.solved",
         "explain.fractionShare.solvedLowest",
+        "explain.wholeByFraction.start",
+        "explain.wholeByFraction.each",
+        "explain.wholeByFraction.cut",
+        "explain.wholeByFraction.solvedUnit",
+        "explain.wholeByFraction.solvedWhole",
+        "explain.wholeByFraction.solved",
+        "explain.wholeByFraction.solvedLowest",
         "explain.percentWhole.start",
         "explain.percentWhole.parts",
         "explain.percentWhole.partsOne",
@@ -402,7 +409,7 @@ public static class StepModels
     ];
 
     /// <summary>The representations that read a third number without a fourth: one of them alone would explain another question.</summary>
-    private static readonly HashSet<string> ReadThird = new(StringComparer.Ordinal) { "balance-two-step", "fraction-cut", "fraction-parts", "part-bar", "inverse-steps", "order-steps", "place-table", "unit-ladder", "time-ladder", "volume-ladder", "mass-ladder", "angle-figure", "mean-bars", "cuboid-layers", "cuboid-faces", "rate-table", "ratio-bar", "box-height-layers", "mean-missing-bars", "trapezoid-double", "substitute-steps", "mixed-bars", "repeated-bars", "shared-grid" };
+    private static readonly HashSet<string> ReadThird = new(StringComparer.Ordinal) { "balance-two-step", "fraction-cut", "fraction-parts", "part-bar", "inverse-steps", "order-steps", "place-table", "unit-ladder", "time-ladder", "volume-ladder", "mass-ladder", "angle-figure", "mean-bars", "cuboid-layers", "cuboid-faces", "rate-table", "ratio-bar", "box-height-layers", "mean-missing-bars", "trapezoid-double", "substitute-steps", "mixed-bars", "repeated-bars", "shared-grid", "fit-bar" };
 
     public static bool TryParseKind(string? text, out StepKind kind)
     {
@@ -525,6 +532,7 @@ public static class StepModels
             ("joined-bar", _) when form == QuestionForms.SimplifyFraction && SimplifyFraction.Supports(a, b) => JoinedBar(a, b),
             ("repeated-bars", _) when form == QuestionForms.FractionTimes && c is int cells && FractionTimes.Supports(a, b, cells) => RepeatedBars(a, b, cells),
             ("shared-grid", _) when form == QuestionForms.FractionShare && c is int among && FractionShare.Supports(a, b, among) => SharedGrid(a, b, among),
+            ("fit-bar", _) when form == QuestionForms.WholeByFraction && c is int pieces && WholeByFraction.Supports(a, b, pieces) => FitBar(a, b, pieces),
             ("product-grid", _) when form == QuestionForms.FractionProduct && c is int top && d is int bottom && FractionProduct.Supports(a, b, top, bottom) => ProductGrid(a, b, top, bottom),
             ("probability-balls", _) when form == QuestionForms.Probability && Probability.Supports(a, b) => ProbabilityBalls(a, b),
             ("percent-whole-bar", _) when form == QuestionForms.PercentWhole && PercentWhole.Supports(a, b) => PercentWholeBar(a, b),
@@ -1886,6 +1894,51 @@ public static class StepModels
             lowest == x
                 ? new(true, V([.. cut, ("taken", taken), ("x", x)]), new StepText("explain.fractionShare.solved", V(solved)))
                 : new(true, V([.. cut, ("taken", taken), ("x", x), ("lowest", lowest)]), new StepText("explain.fractionShare.solvedLowest", V([.. solved, ("y", lowest)]))),
+        ];
+    }
+
+    /// <summary>
+    /// A whole number divided by a fraction, on a bar of <c>wholes</c> (specs/075 FR-003); then every whole cut in
+    /// <c>parts</c>, <c>size</c> of which are the fraction, with how many there are in <c>all</c> unless that is the answer; then,
+    /// on the last step only, how many whole <c>times</c> the fraction fits, the parts left, <c>rest</c>, the quotient <c>x</c>, and
+    /// <c>lowest</c> when it can be simplified.
+    /// </summary>
+    private static List<Raw> FitBar(int a, int b, int c)
+    {
+        var all = a * c;
+        var (top, bottom) = WholeByFraction.Answer(a, b, c);
+        var x = bottom == 1 ? top.ToString(CultureInfo.InvariantCulture) : Fraction(top, bottom);
+        var (times, rest) = (all / b, all % b);
+        (string, object)[] asked = [("a", a), ("b", b), ("c", c)];
+        (string, object)[] counted = [.. asked, ("n", all)];
+        (string, object)[] cut = [("wholes", a), ("parts", c), ("size", b)];
+        var solved = V([.. cut, ("all", all), ("times", times), ("rest", rest), ("x", x)]);
+        var (lowestTop, lowestBottom) = WholeByFraction.Lowest(a, b, c);
+        StepText last;
+        if (rest == 0)
+        {
+            last = b == 1
+                ? new StepText("explain.wholeByFraction.solvedUnit", V([.. asked, ("x", x)]))
+                : new StepText("explain.wholeByFraction.solvedWhole", V([.. counted, ("x", x)]));
+        }
+        else if (lowestBottom == bottom)
+        {
+            last = new StepText("explain.wholeByFraction.solved", V([.. counted, ("t", times), ("r", rest), ("x", x)]));
+        }
+        else
+        {
+            var lowest = Fraction(lowestTop, lowestBottom);
+            solved["lowest"] = lowest;
+            last = new StepText("explain.wholeByFraction.solvedLowest", V([.. counted, ("t", times), ("r", rest), ("x", x), ("y", lowest)]));
+        }
+
+        return
+        [
+            new(false, V(("wholes", a)), new StepText("explain.wholeByFraction.start", V(asked))),
+            b == 1 // all the parts are then the answer
+                ? new(false, V(cut), new StepText("explain.wholeByFraction.each", V(asked)))
+                : new(false, V([.. cut, ("all", all)]), new StepText("explain.wholeByFraction.cut", V(counted))),
+            new(true, solved, last),
         ];
     }
 

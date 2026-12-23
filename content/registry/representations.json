@@ -1932,6 +1932,35 @@
       }
     },
     {
+      "name": "fit-bar",
+      "role": [
+        "help",
+        "explanation"
+      ],
+      "forms": [
+        "whole-by-fraction"
+      ],
+      "reads": [
+        "a",
+        "b",
+        "c"
+      ],
+      "supports": {
+        "wholes": {
+          "min": 2,
+          "max": 10
+        },
+        "top": {
+          "min": 1,
+          "max": 9
+        },
+        "bottom": {
+          "min": 2,
+          "max": 10
+        }
+      }
+    },
+    {
       "name": "percent-whole-bar",
       "role": [
         "help",
