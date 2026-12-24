@@ -47,6 +47,7 @@ import { RemainderStep, type RemainderState } from "./math/RemainderBar";
 import { TwoDigitQuotientStep, type TwoDigitQuotientState } from "./math/TwoDigitQuotient";
 import { SimilarStep, type SimilarState } from "./math/SimilarTriangles";
 import { LongProductStep, type LongProductState } from "./math/LongProduct";
+import { ExpectedStep, type ExpectedState } from "./math/ExpectedCount";
 import { CircleStep, type CircleState } from "./math/CircleFigure";
 import { TrapezoidAreaStep, type TrapezoidAreaState } from "./math/TrapezoidAreaFigure";
 import { SubstitutionStep, type SubstitutionState } from "./math/SubstitutionFigure";
@@ -211,6 +212,8 @@ export function StepPanel({ kind, instance, steps, currentIndex, lang, onNext }:
         <SimilarStep a={instance.a} b={instance.b} c={instance.c ?? 0} state={visual as SimilarState} lang={lang} />
       ) : representation === "four-parts" ? (
         <LongProductStep a={instance.a} b={instance.b} state={visual as LongProductState} lang={lang} />
+      ) : representation === "draws-bar" ? (
+        <ExpectedStep a={instance.a} b={instance.b} c={instance.c ?? 0} state={visual as ExpectedState} lang={lang} />
       ) : representation === "circle-unroll" ? (
         <CircleStep a={instance.a} b={instance.b} state={visual as CircleState} lang={lang} />
       ) : representation === "trapezoid-double" ? (

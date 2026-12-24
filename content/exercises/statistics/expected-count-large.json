@@ -1,0 +1,47 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "statistics.expected-number.expected-count-large",
+  "version": 1,
+  "skill": "statistics.expected-number",
+  "source": "generated",
+  "validator": {
+    "name": "expected-count-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "expected-count",
+    "version": 1,
+    "parameters": {
+      "red": {
+        "min": 6,
+        "max": 14
+      },
+      "blue": {
+        "min": 2,
+        "max": 14
+      },
+      "draws": {
+        "min": 60,
+        "max": 300
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "draws-bar"
+    ],
+    "explanation": [
+      "draws-bar"
+    ]
+  },
+  "misconceptionCodes": [
+    "expect.other",
+    "expect.part",
+    "expect.half",
+    "expect.times",
+    "expect.toOther",
+    "expect.balls",
+    "expect.generic"
+  ]
+}

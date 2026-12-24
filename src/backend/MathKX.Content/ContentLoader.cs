@@ -462,6 +462,8 @@ public static class ContentLoader
                 "a fixed question on sides of similar triangles needs sides a and b of one triangle and the side c of the other that matches a, where the smaller triangle has two different sides from 2 to 20 cm, the other has sides 1.5, 2, 3, 4, or 5 times as long and at most 60 cm, or the first is 2, 3, 4, or 5 times as large, and b, c, and the answer are different, and the answer is neither a nor the number of times",
             QuestionForms.LongProduct when !(a is int first && b is int second && LongProduct.Supports(first, second)) =>
                 "a fixed question on multiplying two two-digit numbers needs two numbers a and b from 11 to 99 that are not whole tens",
+            QuestionForms.ExpectedCount when !(a is int red && b is int blue && c is int draws && ExpectedCount.Supports(red, blue, draws)) =>
+                "a fixed question on expected numbers needs different numbers a of red and b of blue balls, at least 2 of each and at most 20 in all, and a number c of draws, 20 to 300 in tens, that is at least twice the number of balls and can be divided by it",
             QuestionForms.CircleCircumference when !(a is int length && b is int given && CircleCircumference.Supports(length, given)) =>
                 "a fixed question on the circumference of a circle needs a diameter a, with b 1, from 3 to 30 cm and not 4 or 8, or a radius a, with b 2, from 3 to 15 cm",
             QuestionForms.TrapezoidArea when !(a is int bottom && b is int top && c is int high && TrapezoidArea.Supports(bottom, top, high)) =>

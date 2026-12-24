@@ -613,10 +613,10 @@ public static partial class LessonDisclosure
         {
             // specs/038 FR-005: a visual of the same question, or one part and then Ada's share, each written with its
             // result, as 30 : 5 = 6 (or \frac{30}{5} = 6) and 2 · 6 = 12.
-            var shown = facts.Visuals.Any(v => v.Type == QuestionForms.RatioShare
-                && v.Attributes.TryGetValue("a", out var va) && va == instance.A
-                && v.Attributes.TryGetValue("b", out var vb) && vb == instance.B
-                && v.Attributes.TryGetValue("c", out var vc) && vc == ratioWhole);
+            // The same share of the draws from a bag is the same working (specs/101).
+            var shown = facts.Visuals.Any(v => (Attribute(v, "a"), Attribute(v, "b"), Attribute(v, "c")) is var (va, vb, vc) && vc == ratioWhole && (v.Type == QuestionForms.RatioShare
+                ? (va, vb) == (instance.A, instance.B)
+                : v.Type == QuestionForms.ExpectedCount && ExpectedCount.Supports(va, vb, vc) && va * instance.B == vb * instance.A));
             if (shown)
             {
                 return new DisclosureDecision(true, DisclosureSource.Visual);
@@ -907,6 +907,24 @@ public static partial class LessonDisclosure
             return ForSimplifyFraction(facts, instance.A, instance.B);
         }
 
+        if (instance.Form == QuestionForms.ExpectedCount && instance.C is int expectedDraws && ExpectedCount.Supports(instance.A, instance.B, expectedDraws))
+        {
+            // The red share of the draws, as it stands or in lowest terms, or the last calculation of the help (specs/101).
+            var (red, balls) = (instance.A, instance.A + instance.B);
+            var (lowestRed, lowestBalls) = Probability.Lowest(red, instance.B);
+            var expectedRed = ExpectedCount.Answer(red, instance.B, expectedDraws);
+            string[] shares = [Text($"{red}/{balls}"), Text($"{lowestRed}/{lowestBalls}")];
+            if (facts.Expressions.Select(e => e.Normalized.Replace('÷', '/').Split('=')).Any(sides => sides.Contains(Text($"{expectedRed}/{expectedDraws}"), StringComparer.Ordinal) && sides.Any(shares.Contains))
+                || Written(facts, [.. new[] { (red, balls), (lowestRed, lowestBalls) }.SelectMany(s => new[] { Text($"{s.Item1 * expectedDraws}÷{s.Item2}"), Text($"{s.Item1 * expectedDraws}/{s.Item2}") })], expectedRed)
+                || WritesCalculation(facts, expectedRed, numbers => numbers.Contains(expectedDraws) && (numbers.Length > 2 || numbers.Any(n => n < 1))))
+            {
+                return new DisclosureDecision(true, DisclosureSource.Expression);
+            }
+
+            DisclosureDecision[] ways = [ForShare(facts, red, balls, expectedDraws), ForShare(facts, lowestRed, lowestBalls, expectedDraws), ForTimes(facts, red, expectedDraws / balls)];
+            return ways.FirstOrDefault(way => way.Discloses) ?? DisclosureDecision.No;
+        }
+
         if (instance.Form == QuestionForms.SimilarTriangles && instance.C is int similarC && SimilarTriangles.Supports(instance.A, instance.B, similarC))
         {
             return ForSimilar(facts, instance.A, instance.B, similarC);
@@ -1111,7 +1129,7 @@ public static partial class LessonDisclosure
         {
             "groups-of" or "times" => Same(v),
             QuestionForms.ExpandBrackets or QuestionForms.FactorOut => BracketProduct(v) is var (one, other) && ((one, other) == (a, b) || (one, other) == (b, a)),
-            QuestionForms.LongProduct or QuestionForms.DecimalProduct or QuestionForms.GridArea or QuestionForms.SideArea or QuestionForms.Hypotenuse or QuestionForms.Leg or QuestionForms.TimeUnit or QuestionForms.TriangleArea or QuestionForms.ParallelogramArea or QuestionForms.LArea or QuestionForms.SquareNumber or QuestionForms.FractionOf or QuestionForms.PercentOf or QuestionForms.SimilarTriangles or QuestionForms.Mean or QuestionForms.MeanMissing or QuestionForms.UnitRate or QuestionForms.RatioShare or QuestionForms.TravelSpeed or QuestionForms.TwoDigitQuotient or QuestionForms.MixedFraction or QuestionForms.Substitution or QuestionForms.Distance or QuestionForms.DivisionRemainder or QuestionForms.FractionMixed or QuestionForms.TwoDigitProduct or QuestionForms.PlusTimes or QuestionForms.MinusTimes or QuestionForms.BracketsTimes => ProductFacts(v).Any(f => f == (a, b) || f == (b, a)), // specs/096
+            QuestionForms.ExpectedCount or QuestionForms.LongProduct or QuestionForms.DecimalProduct or QuestionForms.GridArea or QuestionForms.SideArea or QuestionForms.Hypotenuse or QuestionForms.Leg or QuestionForms.TimeUnit or QuestionForms.TriangleArea or QuestionForms.ParallelogramArea or QuestionForms.LArea or QuestionForms.SquareNumber or QuestionForms.FractionOf or QuestionForms.PercentOf or QuestionForms.SimilarTriangles or QuestionForms.Mean or QuestionForms.MeanMissing or QuestionForms.UnitRate or QuestionForms.RatioShare or QuestionForms.TravelSpeed or QuestionForms.TwoDigitQuotient or QuestionForms.MixedFraction or QuestionForms.Substitution or QuestionForms.Distance or QuestionForms.DivisionRemainder or QuestionForms.FractionMixed or QuestionForms.TwoDigitProduct or QuestionForms.PlusTimes or QuestionForms.MinusTimes or QuestionForms.BracketsTimes => ProductFacts(v).Any(f => f == (a, b) || f == (b, a)), // specs/096
             QuestionForms.FractionTimes => CountsParts(v) && Same(v),
             QuestionForms.CircleCircumference or QuestionForms.CircleArea or QuestionForms.CircleDiameter or QuestionForms.CylinderVolume => CircleFacts(v).Any(f => f.Product == x && ((f.One, f.Other) == (a, b) || (f.One, f.Other) == (b, a))),
             QuestionForms.WholeByFraction => FitFacts(v).Any(f => f.Product == x && ((f.One, f.Other) == (a, b) || (f.One, f.Other) == (b, a))),
@@ -1149,7 +1167,7 @@ public static partial class LessonDisclosure
         {
             "quotient" => Attribute(v, "a") == a && Attribute(v, "b") == b,
             QuestionForms.ExpandBrackets or QuestionForms.FactorOut => BracketProduct(v) is var (one, other) && ((one, other) == (x, b) || (one, other) == (b, x)), // PR 171 review
-            QuestionForms.LongProduct or QuestionForms.DecimalProduct or QuestionForms.GridArea or QuestionForms.SideArea or QuestionForms.Hypotenuse or QuestionForms.Leg or QuestionForms.TimeUnit or QuestionForms.TriangleArea or QuestionForms.ParallelogramArea or QuestionForms.LArea or QuestionForms.SquareNumber or QuestionForms.FractionOf or QuestionForms.PercentOf or QuestionForms.SimilarTriangles or QuestionForms.Mean or QuestionForms.MeanMissing or QuestionForms.UnitRate or QuestionForms.RatioShare or QuestionForms.TravelSpeed or QuestionForms.TwoDigitQuotient or QuestionForms.MixedFraction or QuestionForms.Substitution or QuestionForms.Distance or QuestionForms.DivisionRemainder or QuestionForms.FractionMixed or QuestionForms.TwoDigitProduct or QuestionForms.PlusTimes or QuestionForms.MinusTimes or QuestionForms.BracketsTimes => ProductFacts(v).Any(f => f == (x, b) || f == (b, x)), // specs/096
+            QuestionForms.ExpectedCount or QuestionForms.LongProduct or QuestionForms.DecimalProduct or QuestionForms.GridArea or QuestionForms.SideArea or QuestionForms.Hypotenuse or QuestionForms.Leg or QuestionForms.TimeUnit or QuestionForms.TriangleArea or QuestionForms.ParallelogramArea or QuestionForms.LArea or QuestionForms.SquareNumber or QuestionForms.FractionOf or QuestionForms.PercentOf or QuestionForms.SimilarTriangles or QuestionForms.Mean or QuestionForms.MeanMissing or QuestionForms.UnitRate or QuestionForms.RatioShare or QuestionForms.TravelSpeed or QuestionForms.TwoDigitQuotient or QuestionForms.MixedFraction or QuestionForms.Substitution or QuestionForms.Distance or QuestionForms.DivisionRemainder or QuestionForms.FractionMixed or QuestionForms.TwoDigitProduct or QuestionForms.PlusTimes or QuestionForms.MinusTimes or QuestionForms.BracketsTimes => ProductFacts(v).Any(f => f == (x, b) || f == (b, x)), // specs/096
             "groups-of" or "times" => (Attribute(v, "a"), Attribute(v, "b")) is var (va, vb) && ((va, vb) == (x, b) || (va, vb) == (b, x)),
             QuestionForms.CircleCircumference or QuestionForms.CircleArea or QuestionForms.CircleDiameter or QuestionForms.CylinderVolume => CircleFacts(v).Any(f => f.Product == a && (f.One == b || f.Other == b)),
             QuestionForms.WholeByFraction => FitFacts(v).Any(f => f.Product == a && (f.One == b || f.Other == b)),
@@ -1198,6 +1216,14 @@ public static partial class LessonDisclosure
                 case "fraction-of" when Value("b") > 0:
                     yield return new Share(Value("a"), Value("b"), Value("c"));
                     yield return new Share(1, Value("b"), Value("c"));
+                    break;
+                case QuestionForms.ExpectedCount when ExpectedCount.Supports(Value("a"), Value("b"), Value("c")):
+                    yield return new Share(Value("a"), Value("a") + Value("b"), Value("c")); // specs/101
+                    yield return new Share(1, Value("a") + Value("b"), Value("c"));
+                    break;
+                case QuestionForms.RatioShare when RatioShare.Supports(Value("a"), Value("b"), Value("c")):
+                    yield return new Share(Value("a"), Value("a") + Value("b"), Value("c")); // specs/038, counted from specs/101
+                    yield return new Share(1, Value("a") + Value("b"), Value("c"));
                     break;
                 case QuestionForms.WholeByFraction when WholeByFraction.Supports(Value("a"), Value("b"), Value("c")) && WholeByFraction.Fits(Value("a"), Value("b"), Value("c")):
                     // 4 : 2/3 = 6, so 2/3 of 6 is 4 (specs/075).
@@ -2032,7 +2058,7 @@ public static partial class LessonDisclosure
 
     /// <summary>
     /// The products a visual writes: those of the tens, of the ones, and of the whole number when a two-digit number is multiplied
-    /// (specs/096); that of the whole groups when a number is divided (specs/097), when a mixed number is made a fraction, or when a value is put in for a letter; how far something goes; the same three, as divisions, when a larger number is divided (specs/098); two sides and how many times as long they are in a similar triangle (specs/099); the whole and the four parts of two two-digit numbers (specs/100); the sum of three numbers from their mean, a price for several from the price of one, the shares of a ratio, and a distance from whole hours; or the one in the order of operations.
+    /// (specs/096); that of the whole groups when a number is divided (specs/097), when a mixed number is made a fraction, or when a value is put in for a letter; how far something goes; the same three, as divisions, when a larger number is divided (specs/098); two sides and how many times as long they are in a similar triangle (specs/099); the whole and the four parts of two two-digit numbers (specs/100); the draws for each ball, times all the balls and times the red ones (specs/101); the sum of three numbers from their mean, a price for several from the price of one, the shares of a ratio, and a distance from whole hours; or the one in the order of operations.
     /// </summary>
     private static (int One, int Other)[] ProductFacts(LessonVisual visual)
     {
@@ -2074,6 +2100,12 @@ public static partial class LessonDisclosure
                 QuestionForms.PercentOf => a > 0 && PercentParts.Of(a) is var (taken, all) && b % all == 0 ? [(all, b / all), (taken, b / all)] : [],
                 _ => [(a, b)],
             };
+        }
+
+        if (visual.Type == QuestionForms.ExpectedCount)
+        {
+            var (a, b, c) = (Attribute(visual, "a"), Attribute(visual, "b"), Attribute(visual, "c"));
+            return ExpectedCount.Supports(a, b, c) ? [(a + b, ExpectedCount.Each(a, b, c)), (a, ExpectedCount.Each(a, b, c))] : [];
         }
 
         if (visual.Type == QuestionForms.LongProduct)

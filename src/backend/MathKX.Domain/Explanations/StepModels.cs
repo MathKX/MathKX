@@ -238,6 +238,9 @@ public static class StepModels
         "explain.circumference.diameter",
         "explain.circumference.unroll",
         "explain.circumference.solved",
+        "explain.expect.share",
+        "explain.expect.part",
+        "explain.expect.solved",
         "explain.longProd.split",
         "explain.longProd.tens",
         "explain.longProd.ones",
@@ -534,7 +537,7 @@ public static class StepModels
     ];
 
     /// <summary>The representations that read a third number without a fourth: one of them alone would explain another question.</summary>
-    private static readonly HashSet<string> ReadThird = new(StringComparer.Ordinal) { "balance-two-step", "fraction-cut", "fraction-parts", "part-bar", "inverse-steps", "order-steps", "place-table", "unit-ladder", "time-ladder", "volume-ladder", "mass-ladder", "angle-figure", "mean-bars", "cuboid-layers", "cuboid-faces", "rate-table", "ratio-bar", "box-height-layers", "mean-missing-bars", "trapezoid-double", "substitute-steps", "mixed-bars", "repeated-bars", "shared-grid", "fit-bar", "cylinder-base", "scale-ruler", "interest-bar", "growth-years", "similar-pair", "choice-grid", "factor-rows", "tens-ladder", "x-tiles", "bracket-box" };
+    private static readonly HashSet<string> ReadThird = new(StringComparer.Ordinal) { "balance-two-step", "fraction-cut", "fraction-parts", "part-bar", "inverse-steps", "order-steps", "place-table", "unit-ladder", "time-ladder", "volume-ladder", "mass-ladder", "angle-figure", "mean-bars", "cuboid-layers", "cuboid-faces", "rate-table", "ratio-bar", "box-height-layers", "mean-missing-bars", "trapezoid-double", "substitute-steps", "mixed-bars", "repeated-bars", "shared-grid", "fit-bar", "cylinder-base", "scale-ruler", "interest-bar", "growth-years", "draws-bar", "similar-pair", "choice-grid", "factor-rows", "tens-ladder", "x-tiles", "bracket-box" };
 
     public static bool TryParseKind(string? text, out StepKind kind)
     {
@@ -691,6 +694,7 @@ public static class StepModels
             ("split-quotient", _) when form == QuestionForms.TwoDigitQuotient && TwoDigitQuotient.Supports(a, b) => SplitQuotient(a, b),
             ("similar-pair", _) when form == QuestionForms.SimilarTriangles && c is int match && SimilarTriangles.Supports(a, b, match) => SimilarPair(a, b, match),
             ("four-parts", _) when form == QuestionForms.LongProduct && LongProduct.Supports(a, b) => FourParts(a, b),
+            ("draws-bar", _) when form == QuestionForms.ExpectedCount && c is int draws && ExpectedCount.Supports(a, b, draws) => DrawsBar(a, b, draws),
             ("circle-unroll", _) when form == QuestionForms.CircleCircumference && CircleCircumference.Supports(a, b) => CircleUnroll(a, b),
             ("trapezoid-double", _) when form == QuestionForms.TrapezoidArea && c is int high && TrapezoidArea.Supports(a, b, high) => TrapezoidDouble(a, b, high),
             ("substitute-steps", _) when form == QuestionForms.Substitution && c is int high && Substitution.Supports(a, b, high) => SubstituteSteps(a, b, high),
@@ -1797,6 +1801,23 @@ public static class StepModels
             new(false, V(upper), new StepText("explain.longProd.tens", V(("m", m), ("n", n), ("k", k), ("p", p), ("q", q), ("b", b)))),
             new(false, V(upper, lower), new StepText("explain.longProd.ones", V(("m", m), ("n", n), ("l", l), ("r", r), ("s", s), ("b", b)))),
             new(true, V(upper, lower, ("x", x)), new StepText("explain.longProd.solved", V(("p", p), ("q", q), ("r", r), ("s", s), ("x", x)))),
+        ];
+    }
+
+    /// <summary>
+    /// Expected numbers (specs/101 FR-003): the draws in as many equal <c>parts</c> as there are balls, with one <c>marked</c> for each
+    /// red ball; then how many draws a part is, <c>each</c>; and on the last step only, the marked ones together, <c>x</c>. The app
+    /// computes nothing.
+    /// </summary>
+    private static List<Raw> DrawsBar(int a, int b, int c)
+    {
+        var (parts, each, x) = (a + b, ExpectedCount.Each(a, b, c), ExpectedCount.Answer(a, b, c));
+        (string, object)[] bar = [("parts", parts), ("marked", a)];
+        return
+        [
+            new(false, V(bar), new StepText("explain.expect.share", V(("a", a), ("n", parts), ("c", c)))),
+            new(false, V([.. bar, ("each", each)]), new StepText("explain.expect.part", V(("c", c), ("n", parts), ("k", each)))),
+            new(true, V([.. bar, ("each", each), ("x", x)]), new StepText("explain.expect.solved", V(("a", a), ("k", each), ("x", x)))),
         ];
     }
 

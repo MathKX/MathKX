@@ -3495,6 +3495,19 @@ test("accepts each family of two two-digit numbers, and no whole tens", (t) =>
     ["long-product-small", onlyParameters({ first: { min: 20, max: 20 }, second: { min: 11, max: 19 } }), /give two two-digit numbers/],
   ]));
 
+test("accepts each family of expected numbers, and only draws that the balls can share", (t) =>
+  checkTopic(t, "statistics.expected-number", [
+    ["expected-count-small", (d) => d],
+    ["expected-count-medium", (d) => d],
+    ["expected-count-large", (d) => d],
+    ["expected-count-small", fixedAs({ a: 3, b: 2, c: 50 }, 30)],
+    ["expected-count-large", fixedAs({ a: 8, b: 12, c: 100 }, 40)],
+    ["expected-count-small", fixedAs({ a: 3, b: 4, c: 50 }, 21), /a question on expected numbers needs .*; here a is 3 and b is 4 and c is 50/],
+    ["expected-count-small", fixedAs({ a: 3, b: 3, c: 60 }, 30), /here a is 3 and b is 3 and c is 60/],
+    ["expected-count-small", fixedAs({ a: 3, b: 2 }, 30), /expected numbers needs c/],
+    ["expected-count-large", onlyParameters({ red: { min: 3, max: 3 }, blue: { min: 4, max: 4 }, draws: { min: 20, max: 60 } }), /give a bag and a number of draws/],
+  ]));
+
 async function addCircle(f, file, mutate = (d) => d) {
   const skill = "geometry.circle-circumference";
   await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Omkrets.", en: "Circumference." } }] });

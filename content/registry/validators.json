@@ -907,6 +907,25 @@
       ]
     },
     {
+      "name": "expected-count-answer",
+      "version": 1,
+      "form": "expected-count",
+      "artifact": {
+        "type": "integer",
+        "min": -1000000,
+        "max": 1000000
+      },
+      "emits": [
+        "expect.other",
+        "expect.part",
+        "expect.half",
+        "expect.times",
+        "expect.toOther",
+        "expect.balls",
+        "expect.generic"
+      ]
+    },
+    {
       "name": "long-product-answer",
       "version": 1,
       "form": "long-product",

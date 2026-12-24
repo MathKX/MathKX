@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../schemas/self-check.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "statistics.expected-number.check",
+  "version": 1,
+  "skill": "statistics.expected-number",
+  "title": {
+    "nb": "Forventet antall",
+    "en": "Expected number"
+  },
+  "scope": {
+    "nb": "Finn omtrent hvor mange ganger noe skjer når du gjør det samme mange ganger.",
+    "en": "Find about how many times something happens when you do the same thing many times."
+  },
+  "questions": [
+    {
+      "definition": "statistics.expected-number.expected-count-small",
+      "version": 1,
+      "seed": "4"
+    },
+    {
+      "definition": "statistics.expected-number.expected-count-small",
+      "version": 1,
+      "seed": "8"
+    },
+    {
+      "definition": "statistics.expected-number.expected-count-medium",
+      "version": 1,
+      "seed": "1"
+    },
+    {
+      "definition": "statistics.expected-number.expected-count-large",
+      "version": 1,
+      "seed": "10"
+    }
+  ]
+}

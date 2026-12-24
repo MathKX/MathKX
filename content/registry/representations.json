@@ -1211,6 +1211,35 @@
       }
     },
     {
+      "name": "draws-bar",
+      "role": [
+        "help",
+        "explanation"
+      ],
+      "forms": [
+        "expected-count"
+      ],
+      "reads": [
+        "a",
+        "b",
+        "c"
+      ],
+      "supports": {
+        "red": {
+          "min": 2,
+          "max": 18
+        },
+        "blue": {
+          "min": 2,
+          "max": 18
+        },
+        "draws": {
+          "min": 20,
+          "max": 300
+        }
+      }
+    },
+    {
       "name": "four-parts",
       "role": [
         "help",
