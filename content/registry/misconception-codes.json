@@ -1032,6 +1032,26 @@
       "validator": "circle-circumference-answer"
     },
     {
+      "code": "pair.other",
+      "validator": "equation-pair-answer"
+    },
+    {
+      "code": "pair.undivided",
+      "validator": "equation-pair-answer"
+    },
+    {
+      "code": "pair.wrongway",
+      "validator": "equation-pair-answer"
+    },
+    {
+      "code": "pair.ignored",
+      "validator": "equation-pair-answer"
+    },
+    {
+      "code": "pair.generic",
+      "validator": "equation-pair-answer"
+    },
+    {
       "code": "regrow.years",
       "validator": "repeated-growth-answer"
     },

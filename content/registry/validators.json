@@ -907,6 +907,23 @@
       ]
     },
     {
+      "name": "equation-pair-answer",
+      "version": 1,
+      "form": "equation-pair",
+      "artifact": {
+        "type": "integer",
+        "min": -1000000,
+        "max": 1000000
+      },
+      "emits": [
+        "pair.other",
+        "pair.undivided",
+        "pair.wrongway",
+        "pair.ignored",
+        "pair.generic"
+      ]
+    },
+    {
       "name": "repeated-growth-answer",
       "version": 1,
       "form": "repeated-growth",

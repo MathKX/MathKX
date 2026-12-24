@@ -1173,6 +1173,39 @@
       ]
     },
     {
+      "name": "equation-pair",
+      "version": 1,
+      "relation": "equation-pair",
+      "parameters": {
+        "first": {
+          "quantity": "first",
+          "min": 1,
+          "max": 5
+        },
+        "second": {
+          "quantity": "second",
+          "min": -4,
+          "max": 4
+        },
+        "total": {
+          "quantity": "total",
+          "min": 2,
+          "max": 72
+        },
+        "secondTotal": {
+          "quantity": "secondTotal",
+          "min": 1,
+          "max": 60
+        }
+      },
+      "produces": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ]
+    },
+    {
       "name": "repeated-growth",
       "version": 1,
       "relation": "repeated-growth",

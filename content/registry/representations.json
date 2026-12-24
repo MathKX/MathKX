@@ -1211,6 +1211,40 @@
       }
     },
     {
+      "name": "equation-columns",
+      "role": [
+        "help",
+        "explanation"
+      ],
+      "forms": [
+        "equation-pair"
+      ],
+      "reads": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "supports": {
+        "first": {
+          "min": 1,
+          "max": 5
+        },
+        "second": {
+          "min": -4,
+          "max": 4
+        },
+        "total": {
+          "min": 2,
+          "max": 72
+        },
+        "secondTotal": {
+          "min": 1,
+          "max": 60
+        }
+      }
+    },
+    {
       "name": "growth-years",
       "role": [
         "help",

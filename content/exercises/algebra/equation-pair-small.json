@@ -1,0 +1,49 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "algebra.equation-pairs.equation-pair-small",
+  "version": 1,
+  "skill": "algebra.equation-pairs",
+  "source": "generated",
+  "validator": {
+    "name": "equation-pair-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "equation-pair",
+    "version": 1,
+    "parameters": {
+      "first": {
+        "min": 1,
+        "max": 1
+      },
+      "second": {
+        "min": -1,
+        "max": -1
+      },
+      "total": {
+        "min": 3,
+        "max": 24
+      },
+      "secondTotal": {
+        "min": 1,
+        "max": 11
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "equation-columns"
+    ],
+    "explanation": [
+      "equation-columns"
+    ]
+  },
+  "misconceptionCodes": [
+    "pair.other",
+    "pair.undivided",
+    "pair.wrongway",
+    "pair.ignored",
+    "pair.generic"
+  ]
+}

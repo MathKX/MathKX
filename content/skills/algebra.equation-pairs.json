@@ -1,0 +1,39 @@
+{
+  "$schema": "../../schemas/skill.schema.json",
+  "schemaVersion": "0.1",
+  "id": "algebra.equation-pairs",
+  "name": {
+    "nb": "To likninger med to ukjente",
+    "en": "Two equations with two unknowns"
+  },
+  "prerequisites": [
+    "algebra.like-terms",
+    "algebra.two-step-equations"
+  ],
+  "ladder": [
+    {
+      "definition": "algebra.equation-pairs.equation-pair-small",
+      "version": 1,
+      "description": {
+        "nb": "Legg sammen to likninger med én x i hver.",
+        "en": "Add two equations with one x in each."
+      }
+    },
+    {
+      "definition": "algebra.equation-pairs.equation-pair-medium",
+      "version": 1,
+      "description": {
+        "nb": "Legg sammen to likninger med flere x‑er.",
+        "en": "Add two equations with more x’s."
+      }
+    },
+    {
+      "definition": "algebra.equation-pairs.equation-pair-large",
+      "version": 1,
+      "description": {
+        "nb": "Trekk den ene likningen fra den andre.",
+        "en": "Subtract one equation from the other."
+      }
+    }
+  ]
+}

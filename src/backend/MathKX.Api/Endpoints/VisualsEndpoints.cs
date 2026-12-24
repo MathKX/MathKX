@@ -176,7 +176,7 @@ public static class VisualsEndpoints
         if (component.Form is QuestionForms.GridPerimeter or QuestionForms.SidePerimeter or QuestionForms.GridArea or QuestionForms.SideArea or QuestionForms.LArea or QuestionForms.LPerimeter
             or QuestionForms.SquareNumber or QuestionForms.Power or QuestionForms.SquareRoot or QuestionForms.Hypotenuse or QuestionForms.Leg
             or QuestionForms.GroupsOf or QuestionForms.Times or QuestionForms.Quotient or QuestionForms.UnlikeFractionSum or QuestionForms.UnlikeFractionDifference
-            or QuestionForms.CommonFactor or QuestionForms.CommonMultiple or QuestionForms.Round or QuestionForms.PlaceValue or QuestionForms.Slope or QuestionForms.Intercept or QuestionForms.DataRange or QuestionForms.NumberSequence or QuestionForms.Median or QuestionForms.FractionProduct or QuestionForms.FractionQuotient or QuestionForms.DecimalSum or QuestionForms.DecimalDifference or QuestionForms.DecimalProduct or QuestionForms.DecimalQuotient or QuestionForms.DecimalShift or QuestionForms.PlaceQuotient or QuestionForms.DecimalRound or QuestionForms.FractionDecimal or QuestionForms.DecimalFraction or QuestionForms.FractionMixed or QuestionForms.SimplifyFraction)
+            or QuestionForms.CommonFactor or QuestionForms.CommonMultiple or QuestionForms.Round or QuestionForms.PlaceValue or QuestionForms.Slope or QuestionForms.Intercept or QuestionForms.DataRange or QuestionForms.NumberSequence or QuestionForms.Median or QuestionForms.FractionProduct or QuestionForms.FractionQuotient or QuestionForms.EquationPair or QuestionForms.DecimalSum or QuestionForms.DecimalDifference or QuestionForms.DecimalProduct or QuestionForms.DecimalQuotient or QuestionForms.DecimalShift or QuestionForms.PlaceQuotient or QuestionForms.DecimalRound or QuestionForms.FractionDecimal or QuestionForms.DecimalFraction or QuestionForms.FractionMixed or QuestionForms.SimplifyFraction)
         {
             return ShapeSteps(type, a, b, c, d, component, representation);
         }
@@ -224,7 +224,7 @@ public static class VisualsEndpoints
     /// </summary>
     private static IResult ShapeSteps(string type, string? a, string? b, string? c, string? d, VisualComponentEntry component, RepresentationEntry representation)
     {
-        var shaped = QuestionForms.IsLShape(component.Form!) || QuestionForms.IsUnlike(component.Form!) || component.Form == QuestionForms.Slope || component.Form == QuestionForms.Intercept || component.Form == QuestionForms.DataRange || component.Form == QuestionForms.NumberSequence || component.Form == QuestionForms.Median || component.Form == QuestionForms.FractionProduct || component.Form == QuestionForms.FractionQuotient;
+        var shaped = QuestionForms.IsLShape(component.Form!) || QuestionForms.IsUnlike(component.Form!) || component.Form == QuestionForms.Slope || component.Form == QuestionForms.Intercept || component.Form == QuestionForms.DataRange || component.Form == QuestionForms.NumberSequence || component.Form == QuestionForms.Median || component.Form == QuestionForms.FractionProduct || component.Form == QuestionForms.FractionQuotient || component.Form == QuestionForms.EquationPair;
         int? cut = int.TryParse(c, out var vc) ? vc : null;
         int? up = int.TryParse(d, out var vd) ? vd : null;
         var cutFits = shaped ? cut is int cw && up is int ch && InAttribute(component, "c", cw) && InAttribute(component, "d", ch) : c is null && d is null;
