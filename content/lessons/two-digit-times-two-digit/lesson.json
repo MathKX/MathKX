@@ -1,0 +1,38 @@
+{
+  "$schema": "../../../schemas/lesson.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "two-digit-times-two-digit",
+  "version": 1,
+  "status": "draft",
+  "skills": [
+    "numbers.two-digit-times-two-digit"
+  ],
+  "prerequisites": [
+    "numbers.multiplying-two-digit-numbers"
+  ],
+  "relatedLessons": [
+    "multiplying-two-digit-numbers",
+    "dividing-larger-numbers"
+  ],
+  "practice": [
+    {
+      "definition": "numbers.two-digit-times-two-digit.long-product-small",
+      "version": 1
+    },
+    {
+      "definition": "numbers.two-digit-times-two-digit.long-product-medium",
+      "version": 1
+    },
+    {
+      "definition": "numbers.two-digit-times-two-digit.long-product-large",
+      "version": 1
+    }
+  ],
+  "visuals": [
+    "long-product"
+  ],
+  "translations": {
+    "nb": "nb.md",
+    "en": "en.md"
+  }
+}

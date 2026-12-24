@@ -960,6 +960,16 @@ public sealed class SignedGenerator : IGenerator
         select new Operands(question.Value.A, question.Value.B, question.Value.C));
 
     /// <summary>
+    /// Multiplying two two-digit numbers (specs/100): <c>long-product@1</c>, with the parameters <c>first</c> (<c>a</c>) and
+    /// <c>second</c> (<c>b</c>), enumerated in that order.
+    /// </summary>
+    public static SignedGenerator LongProduct() => new(QuestionForms.LongProduct, [("first", Explanations.LongProduct.Max), ("second", Explanations.LongProduct.Max)], given =>
+        from a in Range(given.Parameters["first"])
+        from b in Range(given.Parameters["second"])
+        where Explanations.LongProduct.Supports(a, b)
+        select new Operands(a, b));
+
+    /// <summary>
     /// The circumference of a circle (specs/076): <c>circle-circumference@1</c>, with the parameters <c>length</c> (<c>a</c>) and
     /// <c>given</c> (<c>b</c>), 1 for the diameter and 2 for the radius, enumerated by <c>given</c> and then <c>length</c>.
     /// </summary>

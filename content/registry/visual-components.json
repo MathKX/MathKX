@@ -1284,6 +1284,25 @@
       "form": "circle-circumference"
     },
     {
+      "type": "long-product",
+      "attributes": {
+        "a": {
+          "type": "integer",
+          "min": 11,
+          "max": 99,
+          "required": true
+        },
+        "b": {
+          "type": "integer",
+          "min": 11,
+          "max": 99,
+          "required": true
+        }
+      },
+      "representation": "four-parts",
+      "form": "long-product"
+    },
+    {
       "type": "similar-triangles",
       "attributes": {
         "a": {

@@ -1173,6 +1173,27 @@
       ]
     },
     {
+      "name": "long-product",
+      "version": 1,
+      "relation": "long-product",
+      "parameters": {
+        "first": {
+          "quantity": "first",
+          "min": 11,
+          "max": 99
+        },
+        "second": {
+          "quantity": "second",
+          "min": 11,
+          "max": 99
+        }
+      },
+      "produces": [
+        "a",
+        "b"
+      ]
+    },
+    {
       "name": "similar-triangles",
       "version": 1,
       "relation": "similar-triangles",

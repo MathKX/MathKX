@@ -238,6 +238,10 @@ public static class StepModels
         "explain.circumference.diameter",
         "explain.circumference.unroll",
         "explain.circumference.solved",
+        "explain.longProd.split",
+        "explain.longProd.tens",
+        "explain.longProd.ones",
+        "explain.longProd.solved",
         "explain.similar.pair",
         "explain.similar.timesUp",
         "explain.similar.timesDown",
@@ -686,6 +690,7 @@ public static class StepModels
             ("remainder-bar", _) when form == QuestionForms.DivisionRemainder && DivisionRemainder.Supports(a, b) => RemainderBar(a, b),
             ("split-quotient", _) when form == QuestionForms.TwoDigitQuotient && TwoDigitQuotient.Supports(a, b) => SplitQuotient(a, b),
             ("similar-pair", _) when form == QuestionForms.SimilarTriangles && c is int match && SimilarTriangles.Supports(a, b, match) => SimilarPair(a, b, match),
+            ("four-parts", _) when form == QuestionForms.LongProduct && LongProduct.Supports(a, b) => FourParts(a, b),
             ("circle-unroll", _) when form == QuestionForms.CircleCircumference && CircleCircumference.Supports(a, b) => CircleUnroll(a, b),
             ("trapezoid-double", _) when form == QuestionForms.TrapezoidArea && c is int high && TrapezoidArea.Supports(a, b, high) => TrapezoidDouble(a, b, high),
             ("substitute-steps", _) when form == QuestionForms.Substitution && c is int high && Substitution.Supports(a, b, high) => SubstituteSteps(a, b, high),
@@ -1773,6 +1778,25 @@ public static class StepModels
             new(false, V(sides), new StepText("explain.similar.pair", V(("a", a), ("c", c)))),
             new(false, V([.. sides, ("times", times)]), new StepText($"explain.similar.times{way}", V(("a", a), ("c", c), ("k", times)))),
             new(true, V([.. sides, ("times", times), ("x", x)]), new StepText($"explain.similar.solved{way}", V(("b", b), ("k", times), ("x", x)))),
+        ];
+    }
+
+    /// <summary>
+    /// Multiplying two two-digit numbers (specs/100 FR-003): a rectangle split into tens and ones both ways. The <c>upper</c> two parts
+    /// are the tens of <c>b</c> times each part of <c>a</c>, the <c>lower</c> two its ones; and on the last step only, all four together,
+    /// <c>x</c>. The app computes nothing.
+    /// </summary>
+    private static List<Raw> FourParts(int a, int b)
+    {
+        var (m, n, k, l) = LongProduct.Split(a, b);
+        var (p, q, r, s, x) = (m * k, n * k, m * l, n * l, a * b);
+        (string, object) upper = ("upper", new[] { p, q }), lower = ("lower", new[] { r, s });
+        return
+        [
+            new(false, V(), new StepText("explain.longProd.split", V(("a", a), ("m", m), ("n", n), ("b", b), ("k", k), ("l", l)))),
+            new(false, V(upper), new StepText("explain.longProd.tens", V(("m", m), ("n", n), ("k", k), ("p", p), ("q", q), ("b", b)))),
+            new(false, V(upper, lower), new StepText("explain.longProd.ones", V(("m", m), ("n", n), ("l", l), ("r", r), ("s", s), ("b", b)))),
+            new(true, V(upper, lower, ("x", x)), new StepText("explain.longProd.solved", V(("p", p), ("q", q), ("r", r), ("s", s), ("x", x)))),
         ];
     }
 

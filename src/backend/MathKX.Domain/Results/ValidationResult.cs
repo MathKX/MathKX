@@ -267,6 +267,9 @@ public static class FeedbackCodes
     /// <summary>specs/099: sides of similar triangles.</summary>
     public static readonly IReadOnlyList<string> SimilarTrianglesMisconceptions = ["similar.added", "similar.factor", "similar.direction", "similar.given", "similar.product", "similar.generic"];
 
+    /// <summary>specs/100: multiplying two two-digit numbers.</summary>
+    public static readonly IReadOnlyList<string> LongProductMisconceptions = ["longprod.added", "longprod.corners", "longprod.place", "longprod.part", "longprod.zeros", "longprod.sum", "longprod.generic"];
+
     /// <summary>specs/076: the circumference of a circle.</summary>
     public static readonly IReadOnlyList<string> CircumferenceMisconceptions = ["circ.radius", "circ.doubled", "circ.area", "circ.three", "circ.added", "circ.point", "circ.near", "circ.generic"];
 

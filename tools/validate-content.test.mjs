@@ -3483,6 +3483,18 @@ test("accepts each family of similar triangles, and only sides that make a quest
     ["similar-triangles-large", onlyParameters({ side: { min: 2, max: 3 }, other: { min: 2, max: 3 }, change: { min: 15, max: 15 } }), /give two similar triangles/],
   ]));
 
+test("accepts each family of two two-digit numbers, and no whole tens", (t) =>
+  checkTopic(t, "numbers.two-digit-times-two-digit", [
+    ["long-product-small", (d) => d],
+    ["long-product-medium", (d) => d],
+    ["long-product-large", (d) => d],
+    ["long-product-small", fixedAs({ a: 23, b: 14 }, 322)],
+    ["long-product-small", fixedAs({ a: 20, b: 14 }, 280), /a question on multiplying two two-digit numbers needs .*; here a is 20 and b is 14/],
+    ["long-product-small", fixedAs({ a: 23, b: 9 }, 207), /here a is 23 and b is 9/],
+    ["long-product-small", fixedAs({ a: 23 }, 322), /multiplying two two-digit numbers needs b/],
+    ["long-product-small", onlyParameters({ first: { min: 20, max: 20 }, second: { min: 11, max: 19 } }), /give two two-digit numbers/],
+  ]));
+
 async function addCircle(f, file, mutate = (d) => d) {
   const skill = "geometry.circle-circumference";
   await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Omkrets.", en: "Circumference." } }] });
