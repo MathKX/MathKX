@@ -11,6 +11,7 @@ import { PageHeading } from "../components/PageHeading";
 import { formatDate, formatNumber, localDecimal, translate, translateCode, type Lang } from "../i18n";
 import { FractionText } from "../components/math/Fraction";
 import { accessibleQuestion, formOf, writtenQuestion } from "../components/math/MathExpr";
+import { answerText } from "../components/math/Decimals";
 import { listAnswers } from "../state/observations";
 import { Link } from "../router";
 import { isUnfinished, summarizeRun, type CheckRun } from "../state/checks";
@@ -168,7 +169,7 @@ export function RecordPage({ api = practiceApi }: { api?: PracticeApi }) {
                           <strong>{translateCode(lang, "outcome", q.derived.outcome)}</strong>
                           <span className="mkx-record__meta">
                             {formatDate(lang, q.delivery.startedAt)}
-                            {q.derived.submissions.length > 0 ? <> · {<FractionText text={translate(lang, "record.answers", { answers: listAnswers(formOf(q.delivery.instance), q.derived.submissions.map((s) => (typeof s.value === "string" ? localDecimal(lang, s.value) : formatNumber(s.value)))) })} lang={lang} />}</> : null}
+                            {q.derived.submissions.length > 0 ? <> · {<FractionText text={translate(lang, "record.answers", { answers: listAnswers(formOf(q.delivery.instance), q.derived.submissions.map((s) => (typeof s.value === "string" ? localDecimal(lang, answerText(formOf(q.delivery.instance), s.value)) : formatNumber(s.value)))) })} lang={lang} />}</> : null}
                           </span>
                           {q.tags.length > 0 || q.repeat || q.delivery.provenance === "guest-import" ? (
                             <ul className="mkx-tags">

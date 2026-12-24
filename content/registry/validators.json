@@ -907,6 +907,23 @@
       ]
     },
     {
+      "name": "repeated-growth-answer",
+      "version": 1,
+      "form": "repeated-growth",
+      "artifact": {
+        "type": "decimal"
+      },
+      "emits": [
+        "regrow.years",
+        "regrow.simple",
+        "regrow.change",
+        "regrow.direction",
+        "regrow.times",
+        "regrow.place",
+        "regrow.generic"
+      ]
+    },
+    {
       "name": "growth-factor-answer",
       "version": 1,
       "form": "growth-factor",

@@ -21,10 +21,12 @@ public sealed class DecimalAnswerValidator : IAnswerValidator
     private readonly Func<Instance, decimal, string> _slip;
     private readonly Func<int, object> _operand;
     private readonly IReadOnlyList<string> _units;
+    private readonly Func<decimal, string> _shown;
 
-    private DecimalAnswerValidator(string form, string codes, Func<Instance, int> hundredths, Func<Instance, decimal, string> slip, Func<int, object>? operand = null, IReadOnlyList<string>? units = null)
+    private DecimalAnswerValidator(string form, string codes, Func<Instance, int> hundredths, Func<Instance, decimal, string> slip, Func<int, object>? operand = null, IReadOnlyList<string>? units = null, Func<decimal, string>? shown = null)
     {
         _units = units ?? [];
+        _shown = shown ?? DecimalText.Written;
         Identity = new NamedVersion($"{form}-answer", 1);
         Form = form;
         _codes = codes;
@@ -84,6 +86,9 @@ public sealed class DecimalAnswerValidator : IAnswerValidator
     /// <summary>The growth factor of a change in percent (specs/090).</summary>
     public static DecimalAnswerValidator GrowthFactor() => new(QuestionForms.GrowthFactor, "growth", q => Explanations.GrowthFactor.After(q.A, q.B), (q, number) => Explanations.GrowthFactor.Slip(q.A, q.B, number), n => n);
 
+    /// <summary>An amount after several years of growth (specs/091).</summary>
+    public static DecimalAnswerValidator RepeatedGrowth() => new(QuestionForms.RepeatedGrowth, "regrow", q => Explanations.RepeatedGrowth.Answer(q.A, q.B, q.C ?? 0), (q, number) => Explanations.RepeatedGrowth.Slip(q.A, q.B, q.C ?? 0, number), n => n, SignedAnswerValidator.Kroner, number => Explanations.RepeatedGrowth.Written((int)number));
+
     public NamedVersion Identity { get; }
 
     public string Form { get; }
@@ -108,7 +113,7 @@ public sealed class DecimalAnswerValidator : IAnswerValidator
         var values = new Dictionary<string, object> { ["a"] = _operand(instance.A), ["b"] = _operand(instance.B), ["v"] = written };
         if (number * DecimalSum.One == _hundredths(instance))
         {
-            values["x"] = written; // only a correct result carries the answer, as the learner wrote it
+            values["x"] = _shown(number); // only a correct result carries the answer: as the learner wrote it, or as the topic writes its numbers
             return new ValidationResult(ValidationStatus.Correct, $"{_codes}.correct", values, Identity);
         }
 

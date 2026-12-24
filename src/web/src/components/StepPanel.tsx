@@ -37,6 +37,7 @@ import { LikeTermsStep, type LikeTermsState } from "./math/XTiles";
 import { BracketBoxStep, type BracketBoxState } from "./math/BracketBox";
 import { FactorBoxStep, type FactorBoxState } from "./math/FactorBox";
 import { GrowthStep, type GrowthState } from "./math/GrowthBar";
+import { GrowthYearsStep, type GrowthYearsState } from "./math/GrowthYears";
 import { CircleStep, type CircleState } from "./math/CircleFigure";
 import { TrapezoidAreaStep, type TrapezoidAreaState } from "./math/TrapezoidAreaFigure";
 import { SubstitutionStep, type SubstitutionState } from "./math/SubstitutionFigure";
@@ -181,6 +182,8 @@ export function StepPanel({ kind, instance, steps, currentIndex, lang, onNext }:
         <FactorBoxStep a={instance.a} b={instance.b} state={visual as FactorBoxState} lang={lang} />
       ) : representation === "growth-bar" ? (
         <GrowthStep a={instance.a} b={instance.b} state={visual as GrowthState} lang={lang} />
+      ) : representation === "growth-years" ? (
+        <GrowthYearsStep a={instance.a} b={instance.b} c={instance.c ?? 0} state={visual as GrowthYearsState} lang={lang} />
       ) : representation === "circle-unroll" ? (
         <CircleStep a={instance.a} b={instance.b} state={visual as CircleState} lang={lang} />
       ) : representation === "trapezoid-double" ? (

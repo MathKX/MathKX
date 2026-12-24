@@ -238,6 +238,11 @@ public static class StepModels
         "explain.circumference.diameter",
         "explain.circumference.unroll",
         "explain.circumference.solved",
+        "explain.regrow.startUp",
+        "explain.regrow.startDown",
+        "explain.regrow.first",
+        "explain.regrow.both",
+        "explain.regrow.solved",
         "explain.growth.startUp",
         "explain.growth.startDown",
         "explain.growth.afterUp",
@@ -492,7 +497,7 @@ public static class StepModels
     ];
 
     /// <summary>The representations that read a third number without a fourth: one of them alone would explain another question.</summary>
-    private static readonly HashSet<string> ReadThird = new(StringComparer.Ordinal) { "balance-two-step", "fraction-cut", "fraction-parts", "part-bar", "inverse-steps", "order-steps", "place-table", "unit-ladder", "time-ladder", "volume-ladder", "mass-ladder", "angle-figure", "mean-bars", "cuboid-layers", "cuboid-faces", "rate-table", "ratio-bar", "box-height-layers", "mean-missing-bars", "trapezoid-double", "substitute-steps", "mixed-bars", "repeated-bars", "shared-grid", "fit-bar", "cylinder-base", "scale-ruler", "interest-bar", "choice-grid", "factor-rows", "tens-ladder", "x-tiles", "bracket-box" };
+    private static readonly HashSet<string> ReadThird = new(StringComparer.Ordinal) { "balance-two-step", "fraction-cut", "fraction-parts", "part-bar", "inverse-steps", "order-steps", "place-table", "unit-ladder", "time-ladder", "volume-ladder", "mass-ladder", "angle-figure", "mean-bars", "cuboid-layers", "cuboid-faces", "rate-table", "ratio-bar", "box-height-layers", "mean-missing-bars", "trapezoid-double", "substitute-steps", "mixed-bars", "repeated-bars", "shared-grid", "fit-bar", "cylinder-base", "scale-ruler", "interest-bar", "growth-years", "choice-grid", "factor-rows", "tens-ladder", "x-tiles", "bracket-box" };
 
     public static bool TryParseKind(string? text, out StepKind kind)
     {
@@ -639,6 +644,7 @@ public static class StepModels
             ("bracket-box", _) when form == QuestionForms.ExpandBrackets && c is int inside && ExpandBrackets.Supports(a, b, inside) => BracketBox(a, b, inside),
             ("factor-box", _) when form == QuestionForms.FactorOut && FactorOut.Supports(a, b) => FactorBox(a, b),
             ("growth-bar", _) when form == QuestionForms.GrowthFactor && GrowthFactor.Supports(a, b) => GrowthBar(a, b),
+            ("growth-years", _) when form == QuestionForms.RepeatedGrowth && c is int count && RepeatedGrowth.Supports(a, b, count) => GrowthYears(a, b, count),
             ("circle-unroll", _) when form == QuestionForms.CircleCircumference && CircleCircumference.Supports(a, b) => CircleUnroll(a, b),
             ("trapezoid-double", _) when form == QuestionForms.TrapezoidArea && c is int high && TrapezoidArea.Supports(a, b, high) => TrapezoidDouble(a, b, high),
             ("substitute-steps", _) when form == QuestionForms.Substitution && c is int high && Substitution.Supports(a, b, high) => SubstituteSteps(a, b, high),
@@ -1553,6 +1559,31 @@ public static class StepModels
             new(false, V(change), new StepText($"explain.growth.start{way}", V(("a", a)))),
             new(false, V([.. change, ("after", after)]), new StepText($"explain.growth.after{way}", V(("a", a), ("n", after)))),
             new(true, V([.. change, ("after", after), ("x", x)]), new StepText("explain.growth.solved", V(("n", after), ("x", x)))),
+        ];
+    }
+
+    /// <summary>
+    /// An amount after several years of growth (specs/091 FR-003): the amount and the growth <c>factor</c> of a year; then the
+    /// <c>amounts</c> after every year but the last; and on the last step only, the last one too, <c>x</c>. The app computes nothing.
+    /// </summary>
+    private static List<Raw> GrowthYears(int a, int b, int c)
+    {
+        var amounts = RepeatedGrowth.Amount(a, b, c);
+        var (factor, x) = (DecimalText.OfHundredths(DecimalSum.One + b), amounts[^1]);
+        static string Kroner(int n) => RepeatedGrowth.Written(n);
+        Raw Step(bool last, int shown, StepText text)
+        {
+            (string, object)[] known = [("factor", factor), ("amounts", amounts[..shown])];
+            return new(last, V(last ? [.. known, ("x", x)] : known), text);
+        }
+
+        return
+        [
+            Step(false, 1, new StepText(b < 0 ? "explain.regrow.startDown" : "explain.regrow.startUp", V(("p", Math.Abs(b)), ("f", factor)))),
+            Step(false, c, c == RepeatedGrowth.MinYears
+                ? new StepText("explain.regrow.first", V(("f", factor), ("a", Kroner(a)), ("v", Kroner(amounts[1]))))
+                : new StepText("explain.regrow.both", V(("f", factor)))),
+            Step(true, c + 1, new StepText("explain.regrow.solved", V(("f", factor), ("a", Kroner(amounts[^2])), ("n", c), ("x", Kroner(x))))),
         ];
     }
 

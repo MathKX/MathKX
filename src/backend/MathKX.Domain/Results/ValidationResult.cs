@@ -240,6 +240,9 @@ public static class FeedbackCodes
     /// <summary>specs/090: the growth factor of a change in percent.</summary>
     public static readonly IReadOnlyList<string> GrowthFactorMisconceptions = ["growth.part", "growth.direction", "growth.percent", "growth.place", "growth.point", "growth.generic"];
 
+    /// <summary>specs/091: an amount after several years of growth.</summary>
+    public static readonly IReadOnlyList<string> RepeatedGrowthMisconceptions = ["regrow.years", "regrow.simple", "regrow.change", "regrow.direction", "regrow.times", "regrow.place", "regrow.generic"];
+
     /// <summary>specs/076: the circumference of a circle.</summary>
     public static readonly IReadOnlyList<string> CircumferenceMisconceptions = ["circ.radius", "circ.doubled", "circ.area", "circ.three", "circ.added", "circ.point", "circ.near", "circ.generic"];
 

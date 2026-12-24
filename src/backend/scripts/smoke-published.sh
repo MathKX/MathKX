@@ -433,3 +433,8 @@ curl -fsS "http://127.0.0.1:$port/api/visuals/factor-out?a=12&b=18" | grep -q '"
 curl -fsS "http://127.0.0.1:$port/api/lessons/growth-factors" | grep -q '"id":"growth-factors"' || { echo "the growth-factors lesson did not resolve"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/instances/numbers.growth-factors.growth-factor-small/1/1/answer" | grep -q '"kind":"decimal"' || { echo "the growth-factors practice did not answer"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/visuals/growth-factor?a=25&b=1" | grep -q '"x":"1.25"' || { echo "the growth-factors working did not resolve"; exit 1; }
+
+# specs/091: and the lesson on an amount after several years of growth.
+curl -fsS "http://127.0.0.1:$port/api/lessons/repeated-growth" | grep -q '"id":"repeated-growth"' || { echo "the repeated-growth lesson did not resolve"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/instances/numbers.repeated-growth.repeated-growth-small/1/1/answer" | grep -q '"kind":"decimal"' || { echo "the repeated-growth practice did not answer"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/visuals/repeated-growth?a=2000&b=5&c=2" | grep -q '"x":2205' || { echo "the repeated-growth working did not resolve"; exit 1; }

@@ -860,6 +860,18 @@ public sealed class SignedGenerator : IGenerator
         select new Operands(a, b));
 
     /// <summary>
+    /// An amount after several years of growth (specs/091): <c>repeated-growth@1</c>, with the parameters <c>amount</c>
+    /// (<c>a</c>), <c>rate</c> (<c>b</c>, below 0 for a fall), and <c>years</c> (<c>c</c>), enumerated in that order.
+    /// </summary>
+    public static SignedGenerator RepeatedGrowth() => new(QuestionForms.RepeatedGrowth, [("amount", Explanations.RepeatedGrowth.MaxAmount), ("rate", Explanations.RepeatedGrowth.MaxRate), ("years", Explanations.RepeatedGrowth.MaxYears)], given =>
+        from a in Explanations.RepeatedGrowth.Amounts
+        where Range(given.Parameters["amount"]).Contains(a)
+        from b in Range(given.Parameters["rate"])
+        from c in Range(given.Parameters["years"])
+        where Explanations.RepeatedGrowth.Supports(a, b, c)
+        select new Operands(a, b, c));
+
+    /// <summary>
     /// The circumference of a circle (specs/076): <c>circle-circumference@1</c>, with the parameters <c>length</c> (<c>a</c>) and
     /// <c>given</c> (<c>b</c>), 1 for the diameter and 2 for the radius, enumerated by <c>given</c> and then <c>length</c>.
     /// </summary>

@@ -1032,6 +1032,34 @@
       "validator": "circle-circumference-answer"
     },
     {
+      "code": "regrow.years",
+      "validator": "repeated-growth-answer"
+    },
+    {
+      "code": "regrow.simple",
+      "validator": "repeated-growth-answer"
+    },
+    {
+      "code": "regrow.change",
+      "validator": "repeated-growth-answer"
+    },
+    {
+      "code": "regrow.direction",
+      "validator": "repeated-growth-answer"
+    },
+    {
+      "code": "regrow.times",
+      "validator": "repeated-growth-answer"
+    },
+    {
+      "code": "regrow.place",
+      "validator": "repeated-growth-answer"
+    },
+    {
+      "code": "regrow.generic",
+      "validator": "repeated-growth-answer"
+    },
+    {
       "code": "growth.part",
       "validator": "growth-factor-answer"
     },

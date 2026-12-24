@@ -442,6 +442,8 @@ public static class ContentLoader
                 "a fixed question on the largest number that can be taken outside brackets needs a number a before x and a number b without it, negative when it is subtracted, both up to 60, with a greatest common factor from 2 to 9 that leaves two numbers from 2 to 9 in the brackets, and that is not what the two numbers come to together",
             QuestionForms.GrowthFactor when !(a is int percent && b is int direction && GrowthFactor.Supports(percent, direction)) =>
                 "a fixed question on the growth factor of a change in percent needs a percent a from 1 to 99 and a direction b, 1 up or 2 down, and not 50 percent down",
+            QuestionForms.RepeatedGrowth when !(a is int amount && b is int rate && c is int count && RepeatedGrowth.Supports(amount, rate, count)) =>
+                "a fixed question on an amount after several years of growth needs an amount a of 2000 to 20000 in whole thousands that grows by b percent, 2, 3, 4, 5, 6, 8, 10, 15, or 20, or of 100000 to 400000 in whole ten thousands that falls, with b -5, -10, -15, or -20, for c years, 2 or 3, and with whole kroner after every year",
             QuestionForms.CircleCircumference when !(a is int length && b is int given && CircleCircumference.Supports(length, given)) =>
                 "a fixed question on the circumference of a circle needs a diameter a, with b 1, from 3 to 30 cm and not 4 or 8, or a radius a, with b 2, from 3 to 15 cm",
             QuestionForms.TrapezoidArea when !(a is int bottom && b is int top && c is int high && TrapezoidArea.Supports(bottom, top, high)) =>

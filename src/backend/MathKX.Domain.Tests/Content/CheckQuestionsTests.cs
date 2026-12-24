@@ -449,6 +449,13 @@ public sealed class CheckQuestionsTests
     }
 
     [Fact]
+    public void The_repeated_growth_check_resolves_to_the_reviewed_questions()
+    {
+        // specs/091: nothing its lesson works through or leaves to try.
+        Assert.Equal(["growth(5000 kr, +2%, 2 years)", "growth(3000 kr, +10%, 3 years)", "growth(360000 kr, -10%, 2 years)", "growth(230000 kr, -20%, 3 years)"], Instances(Catalog, Catalog.Checks["numbers.repeated-growth.check@1"]).Select(i => i.Prompt));
+    }
+
+    [Fact]
     public void The_circle_circumference_check_resolves_to_the_reviewed_questions()
     {
         // specs/076: no circle its lesson works through or leaves to try.

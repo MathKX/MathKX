@@ -1,0 +1,41 @@
+{
+  "$schema": "../../../schemas/lesson.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "repeated-growth",
+  "version": 1,
+  "status": "draft",
+  "skills": [
+    "numbers.repeated-growth"
+  ],
+  "prerequisites": [
+    "numbers.growth-factors",
+    "numbers.powers",
+    "numbers.multiplying-decimals"
+  ],
+  "relatedLessons": [
+    "growth-factors",
+    "simple-interest",
+    "powers"
+  ],
+  "practice": [
+    {
+      "definition": "numbers.repeated-growth.repeated-growth-small",
+      "version": 1
+    },
+    {
+      "definition": "numbers.repeated-growth.repeated-growth-medium",
+      "version": 1
+    },
+    {
+      "definition": "numbers.repeated-growth.repeated-growth-large",
+      "version": 1
+    }
+  ],
+  "visuals": [
+    "repeated-growth"
+  ],
+  "translations": {
+    "nb": "nb.md",
+    "en": "en.md"
+  }
+}
