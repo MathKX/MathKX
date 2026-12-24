@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../schemas/self-check.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.repeated-growth.check",
+  "version": 1,
+  "skill": "numbers.repeated-growth",
+  "title": {
+    "nb": "Vekst over flere år",
+    "en": "Growth over several years"
+  },
+  "scope": {
+    "nb": "Finn hvor mye et beløp blir når det vokser eller synker med like mange prosent hvert år.",
+    "en": "Find what an amount becomes when it grows or falls by the same percent every year."
+  },
+  "questions": [
+    {
+      "definition": "numbers.repeated-growth.repeated-growth-small",
+      "version": 1,
+      "seed": "8"
+    },
+    {
+      "definition": "numbers.repeated-growth.repeated-growth-medium",
+      "version": 1,
+      "seed": "22"
+    },
+    {
+      "definition": "numbers.repeated-growth.repeated-growth-large",
+      "version": 1,
+      "seed": "5"
+    },
+    {
+      "definition": "numbers.repeated-growth.repeated-growth-large",
+      "version": 1,
+      "seed": "15"
+    }
+  ]
+}

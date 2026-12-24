@@ -9,12 +9,13 @@ import { growthFactor } from "./growthFactorFake";
 import { likeTerms } from "./likeTermsFake";
 import { mapScale } from "./mapScaleFake";
 import { powerRule } from "./powerRuleFake";
+import { repeatedGrowth } from "./repeatedGrowthFake";
 import { simpleInterest } from "./simpleInterestFake";
 import { standardForm } from "./standardFormFake";
 import { travelSpeed } from "./travelSpeedFake";
 import { travelTime } from "./travelTimeFake";
 import type { TopicFake } from "./topicFake";
 
-export const TOPICS: TopicFake[] = [circleArea, circleMeasure, cylinder, travelTime, travelSpeed, mapScale, simpleInterest, combinations, powerRule, standardForm, likeTerms, expandBrackets, factorOut, growthFactor];
+export const TOPICS: TopicFake[] = [circleArea, circleMeasure, cylinder, travelTime, travelSpeed, mapScale, simpleInterest, combinations, powerRule, standardForm, likeTerms, expandBrackets, factorOut, growthFactor, repeatedGrowth];
 
 export const topicOf = (form: string | undefined) => TOPICS.find((topic) => topic.form === form);

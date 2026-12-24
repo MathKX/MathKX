@@ -1,0 +1,47 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.repeated-growth.repeated-growth-large",
+  "version": 1,
+  "skill": "numbers.repeated-growth",
+  "source": "generated",
+  "validator": {
+    "name": "repeated-growth-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "repeated-growth",
+    "version": 1,
+    "parameters": {
+      "amount": {
+        "min": 100000,
+        "max": 400000
+      },
+      "rate": {
+        "min": -20,
+        "max": -5
+      },
+      "years": {
+        "min": 2,
+        "max": 3
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "growth-years"
+    ],
+    "explanation": [
+      "growth-years"
+    ]
+  },
+  "misconceptionCodes": [
+    "regrow.years",
+    "regrow.simple",
+    "regrow.change",
+    "regrow.direction",
+    "regrow.times",
+    "regrow.place",
+    "regrow.generic"
+  ]
+}

@@ -3371,6 +3371,19 @@ test("accepts each family of growth factors, and no change without one", (t) =>
     ["growth-factor-medium", onlyParameters({ percent: { min: 50, max: 50 }, direction: { min: 2, max: 2 } }), /no .*percent within 50–50.* give a change to find the growth factor of/],
   ]));
 
+test("accepts each family of growth over several years, and no amount outside whole kroner", (t) =>
+  checkTopic(t, "numbers.repeated-growth", [
+    ["repeated-growth-small", (d) => d],
+    ["repeated-growth-medium", (d) => d],
+    ["repeated-growth-large", (d) => d],
+    ["repeated-growth-small", fixedAs({ a: 2000, b: 5, c: 2 }, "2205")],
+    ["repeated-growth-large", fixedAs({ a: 200000, b: -10, c: 3 }, "145800")],
+    ["repeated-growth-small", fixedAs({ a: 3000, b: 5, c: 2 }, "3307.5"), /a question on an amount after several years of growth needs .*; here a is 3000 and b is 5 and c is 2/],
+    ["repeated-growth-small", fixedAs({ a: 2000, b: -10, c: 2 }, "1620"), /here a is 2000 and b is -10 and c is 2/],
+    ["repeated-growth-small", fixedAs({ a: 2000, b: 5 }, "2205"), /an amount after several years of growth needs c/],
+    ["repeated-growth-small", onlyParameters({ amount: { min: 21000, max: 99000 } }), /no .*amount within 21000–99000.* give an amount after several years of growth/],
+  ]));
+
 async function addCircle(f, file, mutate = (d) => d) {
   const skill = "geometry.circle-circumference";
   await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Omkrets.", en: "Circumference." } }] });

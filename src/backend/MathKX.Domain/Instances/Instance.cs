@@ -138,6 +138,8 @@ public sealed record Instance(
         QuestionForms.FactorOut => FormattableString.Invariant($"{A}x {(B < 0 ? '-' : '+')} {Math.Abs(B)}"),
         // specs/090: the growth factor of a change in percent.
         QuestionForms.GrowthFactor => FormattableString.Invariant($"growth({(B == Explanations.GrowthFactor.Down ? '-' : '+')}{A}%)"),
+        // specs/091: an amount after several years of growth.
+        QuestionForms.RepeatedGrowth => string.Create(CultureInfo.InvariantCulture, $"growth({A} kr, {B:+0;-0}%, {C} years)"),
         // specs/076: the circumference of a circle with a diameter or a radius of A cm.
         QuestionForms.CircleCircumference => string.Create(CultureInfo.InvariantCulture, $"circumference({(B == Explanations.CircleCircumference.Radius ? "radius" : "diameter")} {A})"),
         // specs/050: the area of a trapezoid with parallel sides A and B and height C.

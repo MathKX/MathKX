@@ -13,7 +13,7 @@ import { accessibleQuestion, formOf, isSaidApart, writtenQuestion } from "../com
 import { formatDate, translate, translateCode, type Lang } from "../i18n";
 import { Link, hasNavigatedInApp } from "../router";
 import { summarizeRun, type CheckQuestionRef, type CheckRun } from "../state/checks";
-import { decimalText } from "../components/math/Decimals";
+import { answerText, decimalText } from "../components/math/Decimals";
 import { answerKindOf, identityOf, listAnswers, sameQuestion, type AnswerValue, type Delivery, type ShownQuestion } from "../state/observations";
 import { derive } from "../state/outcomes";
 
@@ -28,8 +28,8 @@ const GROUPS: { group: Group; key: string }[] = [
 type Fetched<T> = { kind: "loading" } | { kind: "matched"; value: T } | { kind: "unavailable" };
 
 /** The service's answer, as a learner's answer is recorded: a fraction is "3/4" (specs/016), and a mixed number "2 3/4" (specs/071). */
-const answerOf = ({ answer }: AnswerDto): AnswerValue =>
-  answer.kind === "decimal" ? decimalText(answer.value, answer.denominator) : answer.denominator === undefined ? answer.value : answer.kind === "mixed" ? mixedText(answer.wholes ?? 0, answer.value, answer.denominator) : `${answer.value}/${answer.denominator}`;
+const answerOf = ({ form, answer }: AnswerDto): AnswerValue =>
+  answer.kind === "decimal" ? answerText(formOf({ form }), decimalText(answer.value, answer.denominator)) : answer.denominator === undefined ? answer.value : answer.kind === "mixed" ? mixedText(answer.wholes ?? 0, answer.value, answer.denominator) : `${answer.value}/${answer.denominator}`;
 
 /** The question as My work writes it, in its own form (specs/013 FR-001). */
 function Expression({ question, lang }: { question: ShownQuestion; lang: Lang }) {

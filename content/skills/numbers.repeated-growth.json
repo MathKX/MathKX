@@ -1,0 +1,40 @@
+{
+  "$schema": "../../schemas/skill.schema.json",
+  "schemaVersion": "0.1",
+  "id": "numbers.repeated-growth",
+  "name": {
+    "nb": "Vekst over flere år",
+    "en": "Growth over several years"
+  },
+  "prerequisites": [
+    "numbers.growth-factors",
+    "numbers.powers",
+    "numbers.multiplying-decimals"
+  ],
+  "ladder": [
+    {
+      "definition": "numbers.repeated-growth.repeated-growth-small",
+      "version": 1,
+      "description": {
+        "nb": "Finn beløpet etter to år med vekst.",
+        "en": "Find the amount after two years of growth."
+      }
+    },
+    {
+      "definition": "numbers.repeated-growth.repeated-growth-medium",
+      "version": 1,
+      "description": {
+        "nb": "Finn beløpet etter tre år med vekst.",
+        "en": "Find the amount after three years of growth."
+      }
+    },
+    {
+      "definition": "numbers.repeated-growth.repeated-growth-large",
+      "version": 1,
+      "description": {
+        "nb": "Finn hva en bil er verdt når verdien synker hvert år.",
+        "en": "Find what a car is worth when its value falls every year."
+      }
+    }
+  ]
+}

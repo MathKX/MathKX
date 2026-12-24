@@ -1079,6 +1079,13 @@ RELATIONS["factor-out"] = triedRelation({
 const GROWTH_FACTOR = { percent: [1, 99], direction: [1, 2] };
 RELATIONS["growth-factor"] = triedRelation({ limits: GROWTH_FACTOR, asks: "a question on the growth factor of a change in percent", gives: "a change to find the growth factor of", rule: "a percent a from 1 to 99 and a direction b, 1 up or 2 down, and not 50 percent down", supports: (a, b) => isInteger(a) && a >= 1 && a <= 99 && (b === 1 || (b === 2 && a !== 50)) });
 
+/** specs/091: an amount after several years of growth. */
+const GROWTH_VALUES = { amount: [...Array.from({ length: 19 }, (_, i) => (i + 2) * 1000), ...Array.from({ length: 31 }, (_, i) => (i + 10) * 10000)] };
+const supportsRepeatedGrowth = (a, b, c) =>
+  GROWTH_VALUES.amount.includes(a) && (c === 2 || c === 3) && (a < 100000 ? [2, 3, 4, 5, 6, 8, 10, 15, 20] : [-5, -10, -15, -20]).includes(b) && (a * (100 + b) ** c) % 100 ** c === 0;
+const REPEATED_GROWTH = { amount: [2000, 400000], rate: [-20, 20], years: [2, 3] };
+RELATIONS["repeated-growth"] = triedRelation({ limits: REPEATED_GROWTH, values: GROWTH_VALUES, asks: "a question on an amount after several years of growth", gives: "an amount after several years of growth", rule: "an amount a of 2000 to 20000 in whole thousands that grows by b percent, 2, 3, 4, 5, 6, 8, 10, 15, or 20, or of 100000 to 400000 in whole ten thousands that falls, with b -5, -10, -15, or -20, for c years, 2 or 3, and with whole kroner after every year", supports: supportsRepeatedGrowth });
+
 /** specs/076: the circumference of a circle; `length` is its diameter when `given` is 1, and its radius when it is 2. */
 const CIRCLE = { length: [3, 30], given: [1, 2] };
 const CIRCLE_RULE = "a diameter a, with b 1, from 3 to 30 cm and not 4 or 8, or a radius a, with b 2, from 3 to 15 cm";
@@ -2596,6 +2603,7 @@ export const FORM_LIMITS = {
   "expand-brackets": EXPAND_BRACKETS,
   "factor-out": FACTOR_OUT,
   "growth-factor": GROWTH_FACTOR,
+  "repeated-growth": REPEATED_GROWTH,
   "circle-circumference": CIRCLE,
   "mixed-fraction": MIXED,
   "fraction-mixed": MIXED,
@@ -2710,6 +2718,7 @@ export const FORM_RELATIONS = {
   "expand-brackets": "expand-brackets",
   "factor-out": "factor-out",
   "growth-factor": "growth-factor",
+  "repeated-growth": "repeated-growth",
   "circle-circumference": "circle-circumference",
   "mixed-fraction": "mixed-fraction",
   "fraction-mixed": "fraction-mixed",

@@ -367,6 +367,11 @@ public static partial class LessonDisclosure
                 : DisclosureDecision.No;
         }
 
+        if (instance.Form == QuestionForms.RepeatedGrowth && instance.C is int growing && RepeatedGrowth.Supports(instance.A, instance.B, growing))
+        {
+            return ForRepeatedGrowth(facts, instance.A, instance.B, growing);
+        }
+
         if (instance.Form == QuestionForms.GrowthFactor && GrowthFactor.Supports(instance.A, instance.B))
         {
             return ForGrowthFactor(facts, instance.A, instance.B);
@@ -3031,6 +3036,97 @@ public static partial class LessonDisclosure
     }
 
     /// <summary>
+    /// An amount after several years of growth (specs/091 FR-004): in one equality the lesson writes the last amount and also the first
+    /// one, or that after any year between, times the factor once for each year left, as a product or a power; or the last amount as
+    /// that before it with the change added or subtracted; or that amount divided back. The factor may be written as 1.05, 105 %, or
+    /// 1 + 0.05. Or it has a visual that works out the last year.
+    /// </summary>
+    private static DisclosureDecision ForRepeatedGrowth(LessonFacts facts, int a, int b, int c)
+    {
+        var (amounts, factor) = (RepeatedGrowth.Amount(a, b, c), (100 + b) / 100m);
+        var (x, last) = (amounts[^1], amounts[^2]);
+        // The factor as often as there are years left, with one more number.
+        bool Grown(decimal[] numbers, int with, int left) => numbers.Contains(with) && numbers.Length == left + 1 && numbers.Count(n => n == factor) == left;
+        bool Shows((decimal Value, decimal[] Numbers)?[] sides) =>
+            sides.OfType<(decimal Value, decimal[] Numbers)>().ToArray() is var read
+            && amounts[..^1].Where((amount, year) =>
+                (read.Any(side => side.Value == x && Grown(side.Numbers, amount, c - year)) && read.Any(side => side.Numbers is [var n] && n == x))
+                || (read.Any(side => side.Value == amount && Grown(side.Numbers, x, c - year)) && read.Any(side => side.Numbers is [var n] && n == amount))).Any();
+        if (facts.Expressions.Select(e => Factors(Bracketed(Raised(e.Source))).Split('=')).Any(parts => Shows([.. parts.Select(Calculated)])
+            || (parts.Any(part => Changes(part, last, x - last)) && parts.Contains(Text($"{x}")))))
+        {
+            return new DisclosureDecision(true, DisclosureSource.Expression);
+        }
+
+        // Another number of years, or another start, may work out the same last year.
+        return facts.Visuals.Any(v => GrowthOver(v) is var (first, rate, years) && rate == b
+                && RepeatedGrowth.Amount(first, rate, years) is var shown && shown.Zip(shown.Skip(1)).Contains((last, x)))
+            ? new DisclosureDecision(true, DisclosureSource.Visual)
+            : DisclosureDecision.No;
+    }
+
+    /// <summary>The amount, the percent, and the years of a visual of growth, if it can be shown (specs/091).</summary>
+    private static (int A, int B, int C)? GrowthOver(LessonVisual v) =>
+        v.Type == QuestionForms.RepeatedGrowth && Attribute(v, "a") is int a && Attribute(v, "b") is int b && Attribute(v, "c") is int c && RepeatedGrowth.Supports(a, b, c) ? (a, b, c) : null;
+
+    /// <summary>
+    /// Growth factors as decimals, and powers of them as products: (1+0.05)^2, (1+5÷100)^2, 105%^2, and ((100+5)÷(100))^2 are
+    /// (1.05·1.05). Only sums and quotients of numbers below 1000 in brackets are worked out, from the innermost, so no amount is.
+    /// </summary>
+    private static string Factors(string bracketed)
+    {
+        var text = bracketed;
+        for (var before = string.Empty; before != text;)
+        {
+            before = text;
+            text = SmallSum().Replace(text, match =>
+            {
+                var total = 0m;
+                foreach (var term in match.Groups["term"].Captures.Select(term => term.Value))
+                {
+                    var parts = term.TrimStart('+', '-').Split('÷').Select(n => decimal.Parse(n.TrimEnd('%'), CultureInfo.InvariantCulture) / (n.EndsWith('%') ? 100 : 1)).ToArray();
+                    if (parts.Skip(1).Contains(0))
+                    {
+                        return match.Value;
+                    }
+
+                    var value = parts.Aggregate((n, by) => n / by);
+                    total += term[0] == '-' ? -value : value;
+                }
+
+                return total > 0 ? total.ToString("0.#########", CultureInfo.InvariantCulture) : match.Value;
+            });
+        }
+
+        return SmallPower().Replace(text, match => $"({string.Join('·', Enumerable.Repeat(match.Groups["base"].Value, match.Groups["n"].Value[0] - '0'))})");
+    }
+
+    /// <summary>Whether a side is one amount with a change added or subtracted, worked out or not: 2100+105, 2100+2100·5% (PR 174 review).</summary>
+    private static bool Changes(string side, int amount, int change)
+    {
+        var depth = 0;
+        for (var i = 0; i < side.Length; i++)
+        {
+            depth += side[i] == '(' ? 1 : side[i] == ')' ? -1 : 0;
+            if (depth == 0 && i > 0 && (side[i] is '+' or '-'))
+            {
+                var sign = side[i] == '-' ? -1 : 1;
+                return Calculated(side[..i]) is var (first, _) && Calculated(side[(i + 1)..]) is var (second, _)
+                    && ((first == amount && sign * second == change) || (sign == 1 && second == amount && first == change));
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>Numbers below 1000, or quotients of them, added and subtracted in brackets: (1+0.05), (100%-5%), (1+5÷100), (105÷100).</summary>
+    [GeneratedRegex(@"\((?<term>[0-9]{1,3}(?:\.[0-9]{1,9})?%?(?:÷[0-9]{1,3}(?:\.[0-9]{1,9})?%?)?)(?<term>[-+][0-9]{1,3}(?:\.[0-9]{1,9})?%?(?:÷[0-9]{1,3}(?:\.[0-9]{1,9})?%?)?){0,3}\)", RegexOptions.CultureInvariant)]
+    private static partial Regex SmallSum();
+
+    [GeneratedRegex(@"(?<base>(?<![0-9.])[0-9]{1,3}(?:\.[0-9]{1,6})?%?|\([0-9.%]{1,12}\))\^\{?(?<n>[1-5])\}?(?![0-9])", RegexOptions.CultureInvariant)]
+    private static partial Regex SmallPower();
+
+    /// <summary>
     /// The growth factor of a change in percent (specs/090 FR-004): in one equality the lesson writes the factor as a decimal and also
     /// the change added to or subtracted from the whole, as 100 % + 25 %, 1 + 0.25, or (100 + 25) : 100, or what that comes to, as
     /// 125 % or 125 : 100; or it has a visual of the same change, or shows the last division or subtraction as a lesson on it would.
@@ -3053,7 +3149,9 @@ public static partial class LessonDisclosure
             return new DisclosureDecision(true, DisclosureSource.Expression);
         }
 
-        if (facts.Visuals.Any(v => v.Type == QuestionForms.GrowthFactor && (Attribute(v, "a"), Attribute(v, "b")) == (a, b)))
+        // The first step of several years of growth gives the factor of one (specs/091).
+        if (facts.Visuals.Any(v => (v.Type == QuestionForms.GrowthFactor && (Attribute(v, "a"), Attribute(v, "b")) == (a, b))
+            || (GrowthOver(v) is var (_, rate, _) && rate == (b == GrowthFactor.Down ? -a : a))))
         {
             return new DisclosureDecision(true, DisclosureSource.Visual);
         }

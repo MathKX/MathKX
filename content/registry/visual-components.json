@@ -1284,6 +1284,31 @@
       "form": "circle-circumference"
     },
     {
+      "type": "repeated-growth",
+      "attributes": {
+        "a": {
+          "type": "integer",
+          "min": 2000,
+          "max": 400000,
+          "required": true
+        },
+        "b": {
+          "type": "integer",
+          "min": -20,
+          "max": 20,
+          "required": true
+        },
+        "c": {
+          "type": "integer",
+          "min": 2,
+          "max": 3,
+          "required": true
+        }
+      },
+      "representation": "growth-years",
+      "form": "repeated-growth"
+    },
+    {
       "type": "growth-factor",
       "attributes": {
         "a": {

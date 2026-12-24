@@ -319,6 +319,8 @@ export function LessonPage({ id, api = practiceApi }: { id: string; api?: Practi
           // specs/086: the tenths in front, the exponent, and 1 to write the number out or 2 to find the exponent.
         case "power-rule":
           // specs/085: the base, the first exponent, and the second, negative when the powers are divided.
+        case "repeated-growth":
+          // specs/091: an amount a that changes by b percent a year, below 0 for a fall, for c years.
         case "simple-interest":
           // specs/083: an amount a at b percent a year for c months.
         case "map-scale":
