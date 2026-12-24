@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../schemas/self-check.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.adding-two-digit-numbers.check",
+  "version": 1,
+  "skill": "numbers.adding-two-digit-numbers",
+  "title": {
+    "nb": "Legge sammen tosifrede tall",
+    "en": "Adding two-digit numbers"
+  },
+  "scope": {
+    "nb": "Legg sammen to tosifrede tall.",
+    "en": "Add two two-digit numbers."
+  },
+  "questions": [
+    {
+      "definition": "numbers.adding-two-digit-numbers.two-digit-sum-small",
+      "version": 1,
+      "seed": "1"
+    },
+    {
+      "definition": "numbers.adding-two-digit-numbers.two-digit-sum-medium",
+      "version": 1,
+      "seed": "1"
+    },
+    {
+      "definition": "numbers.adding-two-digit-numbers.two-digit-sum-medium",
+      "version": 1,
+      "seed": "2"
+    },
+    {
+      "definition": "numbers.adding-two-digit-numbers.two-digit-sum-large",
+      "version": 1,
+      "seed": "2"
+    }
+  ]
+}

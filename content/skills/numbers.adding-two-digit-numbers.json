@@ -1,0 +1,39 @@
+{
+  "$schema": "../../schemas/skill.schema.json",
+  "schemaVersion": "0.1",
+  "id": "numbers.adding-two-digit-numbers",
+  "name": {
+    "nb": "Legge sammen tosifrede tall",
+    "en": "Adding two-digit numbers"
+  },
+  "prerequisites": [
+    "numbers.addition-within-20",
+    "numbers.place-value"
+  ],
+  "ladder": [
+    {
+      "definition": "numbers.adding-two-digit-numbers.two-digit-sum-small",
+      "version": 1,
+      "description": {
+        "nb": "Legg sammen når enerne blir under 10.",
+        "en": "Add when the ones come to less than 10."
+      }
+    },
+    {
+      "definition": "numbers.adding-two-digit-numbers.two-digit-sum-medium",
+      "version": 1,
+      "description": {
+        "nb": "Legg sammen når enerne blir 10 eller mer.",
+        "en": "Add when the ones come to 10 or more."
+      }
+    },
+    {
+      "definition": "numbers.adding-two-digit-numbers.two-digit-sum-large",
+      "version": 1,
+      "description": {
+        "nb": "Legg sammen når svaret blir over 100.",
+        "en": "Add when the answer is above 100."
+      }
+    }
+  ]
+}

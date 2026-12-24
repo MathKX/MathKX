@@ -1032,6 +1032,30 @@
       "validator": "circle-circumference-answer"
     },
     {
+      "code": "twosum.carry",
+      "validator": "two-digit-sum-answer"
+    },
+    {
+      "code": "twosum.joined",
+      "validator": "two-digit-sum-answer"
+    },
+    {
+      "code": "twosum.part",
+      "validator": "two-digit-sum-answer"
+    },
+    {
+      "code": "twosum.subtracted",
+      "validator": "two-digit-sum-answer"
+    },
+    {
+      "code": "twosum.near",
+      "validator": "two-digit-sum-answer"
+    },
+    {
+      "code": "twosum.generic",
+      "validator": "two-digit-sum-answer"
+    },
+    {
       "code": "away.added",
       "validator": "take-away-answer"
     },

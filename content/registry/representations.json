@@ -1211,6 +1211,34 @@
       }
     },
     {
+      "name": "tens-and-ones",
+      "role": [
+        "help",
+        "explanation"
+      ],
+      "forms": [
+        "two-digit-sum"
+      ],
+      "reads": [
+        "a",
+        "b"
+      ],
+      "supports": {
+        "first": {
+          "min": 11,
+          "max": 89
+        },
+        "ones": {
+          "min": 2,
+          "max": 18
+        },
+        "sum": {
+          "min": 22,
+          "max": 178
+        }
+      }
+    },
+    {
       "name": "counters-crossed",
       "role": [
         "help",

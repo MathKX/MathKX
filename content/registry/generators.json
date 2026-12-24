@@ -1173,6 +1173,32 @@
       ]
     },
     {
+      "name": "two-digit-sum",
+      "version": 1,
+      "relation": "two-digit-sum",
+      "parameters": {
+        "first": {
+          "quantity": "first",
+          "min": 11,
+          "max": 89
+        },
+        "ones": {
+          "quantity": "ones",
+          "min": 2,
+          "max": 18
+        },
+        "sum": {
+          "quantity": "sum",
+          "min": 22,
+          "max": 178
+        }
+      },
+      "produces": [
+        "a",
+        "b"
+      ]
+    },
+    {
       "name": "take-away",
       "version": 1,
       "relation": "take-away",

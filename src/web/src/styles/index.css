@@ -482,6 +482,12 @@
   .mkx-counters-crossed__cell { fill: none; stroke: var(--ds-color-neutral-border-strong, #555); stroke-width: 1; }
   .mkx-counters-crossed__counter { fill: var(--ds-color-accent-base-default, #1e6a75); }
   .mkx-counters-crossed__counter--gone { fill: none; stroke: var(--ds-color-neutral-text-default, #222); stroke-width: 1.5; }
+  /* specs/094: a number as tens and ones. */
+  .mkx-blocks { max-width: 15rem; }
+  .mkx-blocks__part { fill: var(--ds-color-neutral-surface-default, #fff); stroke: var(--ds-color-neutral-text-default, #222); stroke-width: 1; }
+  .mkx-blocks__part--strong { fill: var(--ds-color-accent-base-default, #1e6a75); }
+  .mkx-blocks__mark { stroke: var(--ds-color-neutral-text-default, #222); stroke-width: 0.5; }
+  .mkx-blocks__part--strong ~ .mkx-blocks__mark { stroke: var(--ds-color-accent-base-contrast-default, #fff); }
   /* specs/092: two equations in columns. */
   .mkx-pair { max-width: 16rem; }
   /* specs/085: the line through a factor that is crossed out. */

@@ -907,6 +907,24 @@
       ]
     },
     {
+      "name": "two-digit-sum-answer",
+      "version": 1,
+      "form": "two-digit-sum",
+      "artifact": {
+        "type": "integer",
+        "min": -1000000,
+        "max": 1000000
+      },
+      "emits": [
+        "twosum.carry",
+        "twosum.joined",
+        "twosum.part",
+        "twosum.subtracted",
+        "twosum.near",
+        "twosum.generic"
+      ]
+    },
+    {
       "name": "take-away-answer",
       "version": 1,
       "form": "take-away",
