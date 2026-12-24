@@ -1211,6 +1211,30 @@
       }
     },
     {
+      "name": "polygon-fan",
+      "role": [
+        "help",
+        "explanation"
+      ],
+      "forms": [
+        "polygon-angles"
+      ],
+      "reads": [
+        "a",
+        "b"
+      ],
+      "supports": {
+        "sides": {
+          "min": 4,
+          "max": 12
+        },
+        "known": {
+          "min": 0,
+          "max": 1040
+        }
+      }
+    },
+    {
       "name": "draws-bar",
       "role": [
         "help",

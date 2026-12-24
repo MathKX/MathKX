@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../schemas/self-check.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "geometry.polygon-angles.check",
+  "version": 1,
+  "skill": "geometry.polygon-angles",
+  "title": {
+    "nb": "Vinkler i mangekanter",
+    "en": "Angles in polygons"
+  },
+  "scope": {
+    "nb": "Finn vinklene i en mangekant ved å dele den i trekanter.",
+    "en": "Find the angles of a polygon by splitting it into triangles."
+  },
+  "questions": [
+    {
+      "definition": "geometry.polygon-angles.polygon-sum",
+      "version": 1,
+      "seed": "1"
+    },
+    {
+      "definition": "geometry.polygon-angles.polygon-each",
+      "version": 1,
+      "seed": "1"
+    },
+    {
+      "definition": "geometry.polygon-angles.polygon-last",
+      "version": 1,
+      "seed": "2"
+    },
+    {
+      "definition": "geometry.polygon-angles.polygon-last",
+      "version": 1,
+      "seed": "5"
+    }
+  ]
+}

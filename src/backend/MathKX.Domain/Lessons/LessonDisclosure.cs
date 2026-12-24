@@ -742,7 +742,8 @@ public static partial class LessonDisclosure
             var asked = AngleSet(instance.A, instance.B, figure);
             var shown = facts.Visuals.Any(v => v.Type == QuestionForms.MissingAngle
                 && v.Attributes.TryGetValue("a", out var va) && v.Attributes.TryGetValue("b", out var vb) && v.Attributes.TryGetValue("c", out var vc)
-                && vc == figure && Angles.Supports(va, vb, vc) && AngleSet(va, vb, vc).SequenceEqual(asked));
+                && vc == figure && Angles.Supports(va, vb, vc) && AngleSet(va, vb, vc).SequenceEqual(asked))
+                || facts.Visuals.Any(v => v.Type == QuestionForms.PolygonAngles && Difference(v) == (Angles.Total(figure), instance.A + instance.B)); // specs/102
             return shown ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No;
         }
 
@@ -905,6 +906,45 @@ public static partial class LessonDisclosure
         if (instance.Form == QuestionForms.SimplifyFraction && SimplifyFraction.Supports(instance.A, instance.B))
         {
             return ForSimplifyFraction(facts, instance.A, instance.B);
+        }
+
+        if (instance.Form == QuestionForms.PolygonAngles && PolygonAngles.Supports(instance.A, instance.B))
+        {
+            // The last calculation, also with the number of triangles worked out in it or each known angle on its own; or a visual that ends
+            // on it, and for the sum any visual of a polygon with as many sides (specs/102).
+            var (sides, known) = (instance.A, instance.B);
+            var (triangles, sum, angle) = (PolygonAngles.Triangles(sides), PolygonAngles.Sum(sides), PolygonAngles.Answer(sides, known));
+            var plain = facts with { Expressions = [.. facts.Expressions.Select(e => new LessonExpression(LessonFacts.Normalize(e.Source).Replace($"({sides}-2)", Text($"{triangles}"), StringComparison.Ordinal)))] };
+            if (facts.Visuals.Any(v => v.Type == QuestionForms.PolygonAngles && Attribute(v, "a") == sides && PolygonAngles.Supports(sides, Attribute(v, "b")) && (known == PolygonAngles.AskSum || Attribute(v, "b") == known)))
+            {
+                return new DisclosureDecision(true, DisclosureSource.Visual);
+            }
+
+            // 360 - 100 - 80 - 110 = 70, 360 - (100 + 80 + 110) = 70, or 100 + 80 + 110 + 70 = 360, with every angle in it.
+            bool EachAngle(string[] parts) =>
+                (parts.Contains(Text($"{angle}"), StringComparer.Ordinal) && parts.Any(p => TakenAway().Match(p) is { Success: true } m && m.Groups[1].Value == Text($"{sum}")
+                    && Terms(m.Groups[2].Value + m.Groups[3].Value) is var taken && taken.Length == sides - 1 && taken.Sum() == known))
+                || (parts.Contains(Text($"{sum}"), StringComparer.Ordinal) && parts.Any(p => Added().IsMatch(p) && Terms(p) is var all && all.Length == sides && all.Contains(angle) && all.Sum() == sum));
+            static int[] Terms(string part) => [.. part.Split(['+', '-'], StringSplitOptions.RemoveEmptyEntries).Select(n => int.Parse(n, CultureInfo.InvariantCulture))];
+            var shown = known switch
+            {
+                PolygonAngles.AskSum => false,
+                PolygonAngles.AskEach => WritesCalculation(plain, angle, numbers => numbers.Length > 2 && numbers.Contains(180) && numbers.Contains(triangles) && numbers.Contains(sides)),
+                _ => Written(plain, [Text($"{sum}-{known}"), Text($"{triangles}·180-{known}"), Text($"180·{triangles}-{known}")], angle)
+                    || Written(plain, [Text($"{known}+{angle}"), Text($"{angle}+{known}")], sum)
+                    || plain.Expressions.Any(e => EachAngle(e.Normalized.Split('='))),
+            };
+            if (shown)
+            {
+                return new DisclosureDecision(true, DisclosureSource.Expression);
+            }
+
+            return known switch
+            {
+                PolygonAngles.AskSum => ForTimes(plain, triangles, 180),
+                PolygonAngles.AskEach => ForQuotient(plain, sum, sides),
+                _ => facts.Visuals.Any(v => Subtracts(v, sum, known)) ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No,
+            };
         }
 
         if (instance.Form == QuestionForms.ExpectedCount && instance.C is int expectedDraws && ExpectedCount.Supports(instance.A, instance.B, expectedDraws))
@@ -1129,7 +1169,7 @@ public static partial class LessonDisclosure
         {
             "groups-of" or "times" => Same(v),
             QuestionForms.ExpandBrackets or QuestionForms.FactorOut => BracketProduct(v) is var (one, other) && ((one, other) == (a, b) || (one, other) == (b, a)),
-            QuestionForms.ExpectedCount or QuestionForms.LongProduct or QuestionForms.DecimalProduct or QuestionForms.GridArea or QuestionForms.SideArea or QuestionForms.Hypotenuse or QuestionForms.Leg or QuestionForms.TimeUnit or QuestionForms.TriangleArea or QuestionForms.ParallelogramArea or QuestionForms.LArea or QuestionForms.SquareNumber or QuestionForms.FractionOf or QuestionForms.PercentOf or QuestionForms.SimilarTriangles or QuestionForms.Mean or QuestionForms.MeanMissing or QuestionForms.UnitRate or QuestionForms.RatioShare or QuestionForms.TravelSpeed or QuestionForms.TwoDigitQuotient or QuestionForms.MixedFraction or QuestionForms.Substitution or QuestionForms.Distance or QuestionForms.DivisionRemainder or QuestionForms.FractionMixed or QuestionForms.TwoDigitProduct or QuestionForms.PlusTimes or QuestionForms.MinusTimes or QuestionForms.BracketsTimes => ProductFacts(v).Any(f => f == (a, b) || f == (b, a)), // specs/096
+            QuestionForms.PolygonAngles or QuestionForms.ExpectedCount or QuestionForms.LongProduct or QuestionForms.DecimalProduct or QuestionForms.GridArea or QuestionForms.SideArea or QuestionForms.Hypotenuse or QuestionForms.Leg or QuestionForms.TimeUnit or QuestionForms.TriangleArea or QuestionForms.ParallelogramArea or QuestionForms.LArea or QuestionForms.SquareNumber or QuestionForms.FractionOf or QuestionForms.PercentOf or QuestionForms.SimilarTriangles or QuestionForms.Mean or QuestionForms.MeanMissing or QuestionForms.UnitRate or QuestionForms.RatioShare or QuestionForms.TravelSpeed or QuestionForms.TwoDigitQuotient or QuestionForms.MixedFraction or QuestionForms.Substitution or QuestionForms.Distance or QuestionForms.DivisionRemainder or QuestionForms.FractionMixed or QuestionForms.TwoDigitProduct or QuestionForms.PlusTimes or QuestionForms.MinusTimes or QuestionForms.BracketsTimes => ProductFacts(v).Any(f => f == (a, b) || f == (b, a)), // specs/096
             QuestionForms.FractionTimes => CountsParts(v) && Same(v),
             QuestionForms.CircleCircumference or QuestionForms.CircleArea or QuestionForms.CircleDiameter or QuestionForms.CylinderVolume => CircleFacts(v).Any(f => f.Product == x && ((f.One, f.Other) == (a, b) || (f.One, f.Other) == (b, a))),
             QuestionForms.WholeByFraction => FitFacts(v).Any(f => f.Product == x && ((f.One, f.Other) == (a, b) || (f.One, f.Other) == (b, a))),
@@ -1167,7 +1207,7 @@ public static partial class LessonDisclosure
         {
             "quotient" => Attribute(v, "a") == a && Attribute(v, "b") == b,
             QuestionForms.ExpandBrackets or QuestionForms.FactorOut => BracketProduct(v) is var (one, other) && ((one, other) == (x, b) || (one, other) == (b, x)), // PR 171 review
-            QuestionForms.ExpectedCount or QuestionForms.LongProduct or QuestionForms.DecimalProduct or QuestionForms.GridArea or QuestionForms.SideArea or QuestionForms.Hypotenuse or QuestionForms.Leg or QuestionForms.TimeUnit or QuestionForms.TriangleArea or QuestionForms.ParallelogramArea or QuestionForms.LArea or QuestionForms.SquareNumber or QuestionForms.FractionOf or QuestionForms.PercentOf or QuestionForms.SimilarTriangles or QuestionForms.Mean or QuestionForms.MeanMissing or QuestionForms.UnitRate or QuestionForms.RatioShare or QuestionForms.TravelSpeed or QuestionForms.TwoDigitQuotient or QuestionForms.MixedFraction or QuestionForms.Substitution or QuestionForms.Distance or QuestionForms.DivisionRemainder or QuestionForms.FractionMixed or QuestionForms.TwoDigitProduct or QuestionForms.PlusTimes or QuestionForms.MinusTimes or QuestionForms.BracketsTimes => ProductFacts(v).Any(f => f == (x, b) || f == (b, x)), // specs/096
+            QuestionForms.PolygonAngles or QuestionForms.ExpectedCount or QuestionForms.LongProduct or QuestionForms.DecimalProduct or QuestionForms.GridArea or QuestionForms.SideArea or QuestionForms.Hypotenuse or QuestionForms.Leg or QuestionForms.TimeUnit or QuestionForms.TriangleArea or QuestionForms.ParallelogramArea or QuestionForms.LArea or QuestionForms.SquareNumber or QuestionForms.FractionOf or QuestionForms.PercentOf or QuestionForms.SimilarTriangles or QuestionForms.Mean or QuestionForms.MeanMissing or QuestionForms.UnitRate or QuestionForms.RatioShare or QuestionForms.TravelSpeed or QuestionForms.TwoDigitQuotient or QuestionForms.MixedFraction or QuestionForms.Substitution or QuestionForms.Distance or QuestionForms.DivisionRemainder or QuestionForms.FractionMixed or QuestionForms.TwoDigitProduct or QuestionForms.PlusTimes or QuestionForms.MinusTimes or QuestionForms.BracketsTimes => ProductFacts(v).Any(f => f == (x, b) || f == (b, x)), // specs/096
             "groups-of" or "times" => (Attribute(v, "a"), Attribute(v, "b")) is var (va, vb) && ((va, vb) == (x, b) || (va, vb) == (b, x)),
             QuestionForms.CircleCircumference or QuestionForms.CircleArea or QuestionForms.CircleDiameter or QuestionForms.CylinderVolume => CircleFacts(v).Any(f => f.Product == a && (f.One == b || f.Other == b)),
             QuestionForms.WholeByFraction => FitFacts(v).Any(f => f.Product == a && (f.One == b || f.Other == b)),
@@ -1512,6 +1552,13 @@ public static partial class LessonDisclosure
             && Ordered(one.Sum(t => t[0]), other.Sum(t => t[0])) == Ordered(a, b);
         return facts.Expressions.Select(e => e.Normalized.Split('=')).Any(sides => sides.Contains(x, StringComparer.Ordinal) && sides.Any(Bracketed));
     }
+
+    /// <summary>Numbers taken away one by one, or added together in brackets: 360-100-80-110 or 360-(100+80+110).</summary>
+    [GeneratedRegex(@"^([0-9]{1,5})(?:((?:-[0-9]{1,5})+)|-\(([0-9]{1,5}(?:\+[0-9]{1,5})+)\))$", RegexOptions.CultureInvariant)]
+    private static partial Regex TakenAway();
+
+    [GeneratedRegex(@"^[0-9]{1,5}(?:\+[0-9]{1,5})+$", RegexOptions.CultureInvariant)]
+    private static partial Regex Added();
 
     /// <summary>The terms of a sum, each as its factors, without the brackets around a term; or null when it is anything else.</summary>
     private static int[][]? Terms(string part, string times)
@@ -2034,7 +2081,7 @@ public static partial class LessonDisclosure
 
     /// <summary>
     /// The subtraction a visual writes on its way: the known values from the total of a mean, the smallest number from the largest, a
-    /// discount from a price, a side from half the perimeter, one price from another, or what the whole groups take from the number divided.
+    /// discount from a price, a side from half the perimeter, one price from another, the known angles from all those of a polygon or another figure, or what the whole groups take from the number divided.
     /// </summary>
     private static (int From, int Taken)? Difference(LessonVisual visual)
     {
@@ -2047,6 +2094,8 @@ public static partial class LessonDisclosure
             QuestionForms.PerimeterSide when PerimeterSide.Supports(a, b) => (PerimeterSide.Half(a), b),
             QuestionForms.CutPercent when CutPercent.Supports(a, b) => (a, b),
             QuestionForms.RisePercent when RisePercent.Supports(a, b) => (b, a),
+            QuestionForms.PolygonAngles when b > PolygonAngles.AskEach && PolygonAngles.Supports(a, b) => (PolygonAngles.Sum(a), b),
+            QuestionForms.MissingAngle when Angles.Supports(a, b, c) => (Angles.Total(c), a + b),
             _ when Groups(visual) is var (whole, by) => (whole, whole - (whole % by)),
             _ => null,
         };
@@ -2058,7 +2107,7 @@ public static partial class LessonDisclosure
 
     /// <summary>
     /// The products a visual writes: those of the tens, of the ones, and of the whole number when a two-digit number is multiplied
-    /// (specs/096); that of the whole groups when a number is divided (specs/097), when a mixed number is made a fraction, or when a value is put in for a letter; how far something goes; the same three, as divisions, when a larger number is divided (specs/098); two sides and how many times as long they are in a similar triangle (specs/099); the whole and the four parts of two two-digit numbers (specs/100); the draws for each ball, times all the balls and times the red ones (specs/101); the sum of three numbers from their mean, a price for several from the price of one, the shares of a ratio, and a distance from whole hours; or the one in the order of operations.
+    /// (specs/096); that of the whole groups when a number is divided (specs/097), when a mixed number is made a fraction, or when a value is put in for a letter; how far something goes; the same three, as divisions, when a larger number is divided (specs/098); two sides and how many times as long they are in a similar triangle (specs/099); the whole and the four parts of two two-digit numbers (specs/100); the draws for each ball, times all the balls and times the red ones (specs/101); the triangles of a polygon, and its equal angles (specs/102); the sum of three numbers from their mean, a price for several from the price of one, the shares of a ratio, and a distance from whole hours; or the one in the order of operations.
     /// </summary>
     private static (int One, int Other)[] ProductFacts(LessonVisual visual)
     {
@@ -2100,6 +2149,14 @@ public static partial class LessonDisclosure
                 QuestionForms.PercentOf => a > 0 && PercentParts.Of(a) is var (taken, all) && b % all == 0 ? [(all, b / all), (taken, b / all)] : [],
                 _ => [(a, b)],
             };
+        }
+
+        if (visual.Type == QuestionForms.PolygonAngles)
+        {
+            var (a, b) = (Attribute(visual, "a"), Attribute(visual, "b"));
+            return !PolygonAngles.Supports(a, b) ? []
+                : b == PolygonAngles.AskEach ? [(PolygonAngles.Triangles(a), 180), (a, PolygonAngles.Answer(a, b))]
+                : [(PolygonAngles.Triangles(a), 180)];
         }
 
         if (visual.Type == QuestionForms.ExpectedCount)

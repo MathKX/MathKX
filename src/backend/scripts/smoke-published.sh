@@ -488,3 +488,8 @@ curl -fsS "http://127.0.0.1:$port/api/visuals/long-product?a=23&b=14" | grep -q 
 curl -fsS "http://127.0.0.1:$port/api/lessons/expected-number" | grep -q '"id":"expected-number"' || { echo "the expected-number lesson did not resolve"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/instances/statistics.expected-number.expected-count-small/1/1/answer" | grep -q '"kind":"integer"' || { echo "the expected-number practice did not answer"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/visuals/expected-count?a=3&b=2&c=50" | grep -q '"x":30' || { echo "the expected-number working did not resolve"; exit 1; }
+
+# specs/102: and the lesson on the angles of a polygon.
+curl -fsS "http://127.0.0.1:$port/api/lessons/polygon-angles" | grep -q '"id":"polygon-angles"' || { echo "the polygon-angles lesson did not resolve"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/instances/geometry.polygon-angles.polygon-sum/1/1/answer" | grep -q '"kind":"integer"' || { echo "the polygon-angles practice did not answer"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/visuals/polygon-angles?a=6&b=1" | grep -q '"x":120' || { echo "the polygon-angles working did not resolve"; exit 1; }

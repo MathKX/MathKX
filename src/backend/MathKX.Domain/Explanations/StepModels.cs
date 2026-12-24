@@ -238,6 +238,12 @@ public static class StepModels
         "explain.circumference.diameter",
         "explain.circumference.unroll",
         "explain.circumference.solved",
+        "explain.poly.split",
+        "explain.poly.splitOne",
+        "explain.poly.sum",
+        "explain.poly.solvedSum",
+        "explain.poly.solvedEach",
+        "explain.poly.solvedLast",
         "explain.expect.share",
         "explain.expect.part",
         "explain.expect.solved",
@@ -695,6 +701,7 @@ public static class StepModels
             ("similar-pair", _) when form == QuestionForms.SimilarTriangles && c is int match && SimilarTriangles.Supports(a, b, match) => SimilarPair(a, b, match),
             ("four-parts", _) when form == QuestionForms.LongProduct && LongProduct.Supports(a, b) => FourParts(a, b),
             ("draws-bar", _) when form == QuestionForms.ExpectedCount && c is int draws && ExpectedCount.Supports(a, b, draws) => DrawsBar(a, b, draws),
+            ("polygon-fan", _) when form == QuestionForms.PolygonAngles && PolygonAngles.Supports(a, b) => PolygonFan(a, b),
             ("circle-unroll", _) when form == QuestionForms.CircleCircumference && CircleCircumference.Supports(a, b) => CircleUnroll(a, b),
             ("trapezoid-double", _) when form == QuestionForms.TrapezoidArea && c is int high && TrapezoidArea.Supports(a, b, high) => TrapezoidDouble(a, b, high),
             ("substitute-steps", _) when form == QuestionForms.Substitution && c is int high && Substitution.Supports(a, b, high) => SubstituteSteps(a, b, high),
@@ -1818,6 +1825,31 @@ public static class StepModels
             new(false, V(bar), new StepText("explain.expect.share", V(("a", a), ("n", parts), ("c", c)))),
             new(false, V([.. bar, ("each", each)]), new StepText("explain.expect.part", V(("c", c), ("n", parts), ("k", each)))),
             new(true, V([.. bar, ("each", each), ("x", x)]), new StepText("explain.expect.solved", V(("a", a), ("k", each), ("x", x)))),
+        ];
+    }
+
+    /// <summary>
+    /// The angles of a polygon (specs/102 FR-003): its <c>sides</c>, and how many <c>triangles</c> the lines from one corner make; then,
+    /// unless it is the answer, what all the angles make, <c>altogether</c>; and on the last step only, the answer, <c>x</c>. The app
+    /// draws the polygon and computes no answer.
+    /// </summary>
+    private static List<Raw> PolygonFan(int a, int b)
+    {
+        var (t, s, x) = (PolygonAngles.Triangles(a), PolygonAngles.Sum(a), PolygonAngles.Answer(a, b));
+        (string, object)[] fan = [("sides", a), ("triangles", t)];
+        var split = new Raw(false, V(fan), new StepText(t == 2 ? "explain.poly.splitOne" : "explain.poly.split", V(("a", a), ("t", t))));
+        if (b == PolygonAngles.AskSum)
+        {
+            return [split, new(true, V([.. fan, ("x", x)]), new StepText("explain.poly.solvedSum", V(("t", t), ("x", x))))];
+        }
+
+        return
+        [
+            split,
+            new(false, V([.. fan, ("altogether", s)]), new StepText("explain.poly.sum", V(("t", t), ("s", s)))),
+            b == PolygonAngles.AskEach
+                ? new(true, V([.. fan, ("altogether", s), ("x", x)]), new StepText("explain.poly.solvedEach", V(("a", a), ("s", s), ("x", x))))
+                : new(true, V([.. fan, ("altogether", s), ("x", x)]), new StepText("explain.poly.solvedLast", V(("b", b), ("s", s), ("x", x)))),
         ];
     }
 

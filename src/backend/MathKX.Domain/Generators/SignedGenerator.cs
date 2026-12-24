@@ -981,6 +981,16 @@ public sealed class SignedGenerator : IGenerator
         select new Operands(a, b, c));
 
     /// <summary>
+    /// The angles of a polygon (specs/102): <c>polygon-angles@1</c>, with the parameters <c>sides</c> (<c>a</c>) and <c>known</c>
+    /// (<c>b</c>: 0 for the sum, 1 for each of equal angles, or the degrees of all the angles but the last), enumerated in that order.
+    /// </summary>
+    public static SignedGenerator PolygonAngles() => new(QuestionForms.PolygonAngles, [("sides", Explanations.PolygonAngles.MaxSides), ("known", Explanations.PolygonAngles.MaxKnown)], given =>
+        from a in Range(given.Parameters["sides"])
+        from b in Range(given.Parameters["known"])
+        where Explanations.PolygonAngles.Supports(a, b)
+        select new Operands(a, b));
+
+    /// <summary>
     /// The circumference of a circle (specs/076): <c>circle-circumference@1</c>, with the parameters <c>length</c> (<c>a</c>) and
     /// <c>given</c> (<c>b</c>), 1 for the diameter and 2 for the radius, enumerated by <c>given</c> and then <c>length</c>.
     /// </summary>

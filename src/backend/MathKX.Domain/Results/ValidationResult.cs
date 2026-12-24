@@ -273,6 +273,9 @@ public static class FeedbackCodes
     /// <summary>specs/101: expected numbers.</summary>
     public static readonly IReadOnlyList<string> ExpectedCountMisconceptions = ["expect.other", "expect.part", "expect.half", "expect.times", "expect.toOther", "expect.balls", "expect.generic"];
 
+    /// <summary>specs/102: the angles of a polygon.</summary>
+    public static readonly IReadOnlyList<string> PolygonAnglesMisconceptions = ["polygon.triangles", "polygon.sum", "polygon.known", "polygon.outside", "polygon.turn", "polygon.all", "polygon.count", "polygon.even", "polygon.generic"];
+
     /// <summary>specs/076: the circumference of a circle.</summary>
     public static readonly IReadOnlyList<string> CircumferenceMisconceptions = ["circ.radius", "circ.doubled", "circ.area", "circ.three", "circ.added", "circ.point", "circ.near", "circ.generic"];
 

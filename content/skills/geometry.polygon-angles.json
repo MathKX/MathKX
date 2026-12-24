@@ -1,0 +1,40 @@
+{
+  "$schema": "../../schemas/skill.schema.json",
+  "schemaVersion": "0.1",
+  "id": "geometry.polygon-angles",
+  "name": {
+    "nb": "Vinkler i mangekanter",
+    "en": "Angles in polygons"
+  },
+  "prerequisites": [
+    "geometry.angles",
+    "numbers.multiplying-two-digit-numbers",
+    "numbers.dividing-larger-numbers"
+  ],
+  "ladder": [
+    {
+      "definition": "geometry.polygon-angles.polygon-sum",
+      "version": 1,
+      "description": {
+        "nb": "Finn hvor mange grader alle vinklene er til sammen.",
+        "en": "Find how many degrees all the angles make together."
+      }
+    },
+    {
+      "definition": "geometry.polygon-angles.polygon-each",
+      "version": 1,
+      "description": {
+        "nb": "Finn hver vinkel når alle er like store.",
+        "en": "Find each angle when all are equal."
+      }
+    },
+    {
+      "definition": "geometry.polygon-angles.polygon-last",
+      "version": 1,
+      "description": {
+        "nb": "Finn den siste vinkelen når du kjenner de andre.",
+        "en": "Find the last angle when you know the others."
+      }
+    }
+  ]
+}
