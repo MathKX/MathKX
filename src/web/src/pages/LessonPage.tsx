@@ -335,6 +335,8 @@ export function LessonPage({ id, api = practiceApi }: { id: string; api?: Practi
         case "unlike-fraction-sum":
         case "unlike-fraction-difference":
           // specs/022: two fractions, a/b and c/d.
+        case "equation-pair":
+          // specs/092: ax + y = c and bx + y = d, with b below 0 when y is subtracted in the second.
         case "fraction-product":
           // specs/059: and two to multiply.
         case "fraction-quotient":

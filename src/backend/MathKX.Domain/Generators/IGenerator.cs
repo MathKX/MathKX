@@ -109,6 +109,7 @@ public sealed class GeneratorRegistry
         registry.Register(SignedGenerator.ParallelogramArea());
         registry.Register(SignedGenerator.TrapezoidArea());
         registry.Register(SignedGenerator.CircleCircumference());
+        registry.Register(SignedGenerator.EquationPair());
         registry.Register(SignedGenerator.RepeatedGrowth());
         registry.Register(SignedGenerator.GrowthFactor());
         registry.Register(SignedGenerator.FactorOut());

@@ -1086,6 +1086,22 @@ const supportsRepeatedGrowth = (a, b, c) =>
 const REPEATED_GROWTH = { amount: [2000, 400000], rate: [-20, 20], years: [2, 3] };
 RELATIONS["repeated-growth"] = triedRelation({ limits: REPEATED_GROWTH, values: GROWTH_VALUES, asks: "a question on an amount after several years of growth", gives: "an amount after several years of growth", rule: "an amount a of 2000 to 20000 in whole thousands that grows by b percent, 2, 3, 4, 5, 6, 8, 10, 15, or 20, or of 100000 to 400000 in whole ten thousands that falls, with b -5, -10, -15, or -20, for c years, 2 or 3, and with whole kroner after every year", supports: supportsRepeatedGrowth });
 
+/** specs/092: whether ax + y = c and bx + y = d, or |b|x - y = d for a b below 0, can be asked: see EquationPair.cs. */
+const equationPairFits = (a, b, c, d) => {
+  if (![a, b, c, d].every(isInteger) || a < 1 || a > 5 || b < -4 || b > 4 || b === 0 || a - b < 2 || d < 1) return false;
+  const [total, wrong] = b < 0 ? [c + d, c - d] : [c - d, c + d];
+  const x = total / (a - b);
+  const y = c - a * x;
+  if (![x, y].every((n) => isInteger(n) && n >= 1 && n <= 12) || x === a - b) return false;
+  const shared = (n, by) => (by !== 0 && n % by === 0 ? [n / by] : []);
+  const slips = [[y], [total], [wrong, ...shared(wrong, a + b)], [...shared(c, a), ...shared(d, Math.abs(b))], [x]].flatMap((values) => [...new Set(values)].map((n) => n + 0));
+  return new Set(slips).size === slips.length;
+};
+
+/** specs/092: x in two equations with two unknowns. */
+const EQUATION_PAIR = { first: [1, 5], second: [-4, 4], total: [2, 72], secondTotal: [1, 60] };
+RELATIONS["equation-pair"] = triedRelation({ limits: EQUATION_PAIR, asks: "a question on two equations with two unknowns", gives: "two equations with two unknowns", rule: "numbers a from 1 to 5 and b from -4 to 4 before x, not 0 and at least 2 apart, and totals c and d that give two different whole numbers x and y from 1 to 12, with x not a - b, and with no slip that gives the answer or the number of another slip", supports: equationPairFits });
+
 /** specs/076: the circumference of a circle; `length` is its diameter when `given` is 1, and its radius when it is 2. */
 const CIRCLE = { length: [3, 30], given: [1, 2] };
 const CIRCLE_RULE = "a diameter a, with b 1, from 3 to 30 cm and not 4 or 8, or a radius a, with b 2, from 3 to 15 cm";
@@ -2604,6 +2620,7 @@ export const FORM_LIMITS = {
   "factor-out": FACTOR_OUT,
   "growth-factor": GROWTH_FACTOR,
   "repeated-growth": REPEATED_GROWTH,
+  "equation-pair": EQUATION_PAIR,
   "circle-circumference": CIRCLE,
   "mixed-fraction": MIXED,
   "fraction-mixed": MIXED,
@@ -2719,6 +2736,7 @@ export const FORM_RELATIONS = {
   "factor-out": "factor-out",
   "growth-factor": "growth-factor",
   "repeated-growth": "repeated-growth",
+  "equation-pair": "equation-pair",
   "circle-circumference": "circle-circumference",
   "mixed-fraction": "mixed-fraction",
   "fraction-mixed": "fraction-mixed",

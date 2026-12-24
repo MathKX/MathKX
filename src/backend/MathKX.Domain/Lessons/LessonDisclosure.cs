@@ -387,6 +387,11 @@ public static partial class LessonDisclosure
             return ForExpandBrackets(facts, instance.A, instance.B, inside);
         }
 
+        if (instance.Form == QuestionForms.EquationPair && instance.C is int firstTotal && instance.D is int secondTotal && EquationPair.Supports(instance.A, instance.B, firstTotal, secondTotal))
+        {
+            return ForEquationPair(facts, instance.A, instance.B, firstTotal, secondTotal);
+        }
+
         if (instance.Form == QuestionForms.LikeTerms && instance.C is int last && LikeTerms.Supports(instance.A, instance.B, last))
         {
             return ForLikeTerms(facts, instance.A, last);
@@ -1093,6 +1098,7 @@ public static partial class LessonDisclosure
             QuestionForms.Combinations or QuestionForms.CuboidVolume => ChoiceFacts(v).Any(f => f.Product == x && ((f.One, f.Other) == (a, b) || (f.One, f.Other) == (b, a))),
             QuestionForms.FractionShare => ShareFact(v) is var (all, one, other) && all == x && ((one, other) == (a, b) || (one, other) == (b, a)),
             "quotient" => Attribute(v, "a") == x && (Attribute(v, "b") == a || Attribute(v, "b") == b),
+            QuestionForms.EquationPair => PairSolved(v) is var (count, _, each) && ((count, each) == (a, b) || (each, count) == (a, b)), // specs/092
             "times-explorer" => Multiplication.TimesSupports(a, b),
             _ => false,
         });
@@ -1129,6 +1135,7 @@ public static partial class LessonDisclosure
             QuestionForms.Combinations or QuestionForms.CuboidVolume => ChoiceFacts(v).Any(f => f.Product == a && (f.One == b || f.Other == b)),
             QuestionForms.FractionShare => ShareFact(v) is var (all, one, other) && all == a && (one == b || other == b),
             QuestionForms.FractionTimes => CountsParts(v) && (Attribute(v, "a"), Attribute(v, "b")) is var (va, vb) && ((va, vb) == (x, b) || (va, vb) == (b, x)),
+            QuestionForms.EquationPair => PairSolved(v) is var (count, total, _) && total == a && (count == b || count == x), // specs/092
             "times-explorer" => Multiplication.TimesSupports(x, b),
             _ => false,
         });
@@ -1705,6 +1712,190 @@ public static partial class LessonDisclosure
         };
 
     /// <summary>
+    /// Two equations with two unknowns (specs/092 FR-004): <c>x</c> and its value follow both equations before one begins that x and y
+    /// do not fit, or that cannot be read. An equation may be written in any order, multiplied or divided by a number, or with y alone, and in any two letters,
+    /// either of them for x (PR 175 review). Or the lesson has a visual of the same equations, in either order when both add y.
+    /// </summary>
+    private static DisclosureDecision ForEquationPair(LessonFacts facts, int a, int b, int c, int d)
+    {
+        var (x, y) = (EquationPair.Answer(a, b, c, d), EquationPair.Other(a, b, c, d));
+        var equations = facts.Expressions.SelectMany(e => PairSeparator().Split(e.Source)).SelectMany(line => PairComma().Split(line))
+            .Select(line => Bracketed(line).Replace(';', '.').ToLowerInvariant().Split('=')).Where(members => members.Length > 1)
+            .Select(members => (Members: members, Letters: string.Concat(members.SelectMany(member => Letter().Matches(member)).Select(letter => letter.Value).Distinct().Order()))).ToArray();
+
+        bool Follows(char one, char other)
+        {
+            var (upper, lower) = (false, false);
+            foreach (var (members, letters) in equations.Where(equation => equation.Letters.Length > 0))
+            {
+                if (upper && lower && ((members.Contains($"{one}") && members.Contains(Text($"{x}")))
+                    || (members.Contains($"({one}.{other})") && members.Contains(Text($"({x}.{y})")))
+                    || (members.Contains($"({other}.{one})") && members.Contains(Text($"({y}.{x})")))))
+                {
+                    return true;
+                }
+
+                // An equation that x and y fit goes on with the working; any other, or one that cannot be read, begins a new one.
+                var sides = members.Select(member => Affine(member, one, other)).ToArray();
+                var asks = letters.Length == 2;
+                if (asks && AreEquation(sides, a, 1, c))
+                {
+                    upper = true;
+                }
+                else if (asks && AreEquation(sides, Math.Abs(b), Math.Sign(b), d))
+                {
+                    lower = true;
+                }
+                else if (!AreEqual(sides, x, y))
+                {
+                    (upper, lower) = (false, false);
+                }
+            }
+
+            return false;
+        }
+
+        if (equations.Select(equation => equation.Letters).Where(letters => letters.Length == 2).Distinct().Any(letters => Follows(letters[0], letters[1]) || Follows(letters[1], letters[0])))
+        {
+            return new DisclosureDecision(true, DisclosureSource.Expression);
+        }
+
+        return facts.Visuals.Any(v => PairOf(v) is var (va, vb, vc, vd) && ((va, vb, vc, vd) == (a, b, c, d) || (vb > 0 && (vb, va, vd, vc) == (a, b, c, d))))
+            ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No;
+    }
+
+    /// <summary>The numbers of a visual of two equations, if it can be shown (specs/092).</summary>
+    private static (int A, int B, int C, int D)? PairOf(LessonVisual v) =>
+        v.Type == QuestionForms.EquationPair && (Attribute(v, "a"), Attribute(v, "b"), Attribute(v, "c"), Attribute(v, "d")) is var (a, b, c, d) && EquationPair.Supports(a, b, c, d) ? (a, b, c, d) : null;
+
+    /// <summary>The equation without y that such a visual solves, as 5x = 15 and x = 3.</summary>
+    private static (int Count, int Total, int X)? PairSolved(LessonVisual v) =>
+        PairOf(v) is var (a, b, c, d) && EquationPair.Together(a, b, c, d) is var (count, total) ? (count, total, total / count) : null;
+
+    /// <summary>What two equal numbers may differ by when a third has been rounded, as 1/3 is.</summary>
+    private const decimal Tiny = 0.000_000_000_001m;
+
+    /// <summary>Whether every side can be read, and they all come to the same at x and y, next to how large their terms are.</summary>
+    private static bool AreEqual((decimal X, decimal Y, decimal Alone)?[] sides, int x, int y)
+    {
+        var read = sides.OfType<(decimal X, decimal Y, decimal Alone)>().Select(side => (Terms: new[] { side.X * x, side.Y * y, side.Alone }, Value: (side.X * x) + (side.Y * y) + side.Alone)).ToArray();
+        return read.Length == sides.Length && read.Max(side => side.Value) - read.Min(side => side.Value) <= Tiny * read.Max(side => side.Terms.Max(Math.Abs));
+    }
+
+    /// <summary>Whether two sides are the equation <c>number · x + sign · y = total</c>, times any number but 0.</summary>
+    private static bool AreEquation((decimal X, decimal Y, decimal Alone)?[] sides, int number, int sign, int total)
+    {
+        if (sides is not [var (leftX, leftY, left), var (rightX, rightY, right)] || (leftY - rightY) * sign is var times && times == 0)
+        {
+            return false;
+        }
+
+        return Math.Abs(leftX - rightX - (number * times)) <= Tiny * Math.Abs(times) && Math.Abs(right - left - (total * times)) <= Tiny * Math.Abs(times);
+    }
+
+    /// <summary>
+    /// How many x, how many y, and what alone a side with brackets, multiplications, and divisions comes to, as 2(x − 1) + y/3 is
+    /// 2, 1/3, and −2; <c>one</c> is the letter for x. Null for anything else: another letter, letters multiplied together, a
+    /// division by a letter or by zero, a number too large to matter, and a side too long to be one (PR 175 review).
+    /// </summary>
+    private static (decimal X, decimal Y, decimal Alone)? Affine(string side, char one, char other)
+    {
+        const decimal Large = 1_000_000_000;
+        const int Long = 200;
+        if (side.Length > Long)
+        {
+            return null;
+        }
+
+        var at = 0;
+        bool Next(params ReadOnlySpan<char> signs) => at < side.Length && signs.Contains(side[at]);
+        static (decimal X, decimal Y, decimal Alone)? Within(decimal x, decimal y, decimal alone) =>
+            Math.Abs(x) <= Large && Math.Abs(y) <= Large && Math.Abs(alone) <= Large ? (x, y, alone) : null;
+        static (decimal X, decimal Y, decimal Alone)? Times((decimal X, decimal Y, decimal Alone) each, decimal by) => Within(each.X * by, each.Y * by, each.Alone * by);
+
+        (decimal X, decimal Y, decimal Alone)? Factor()
+        {
+            if (Next('-', '+'))
+            {
+                var sign = side[at++] == '-' ? -1 : 1;
+                return Factor() is { } signed ? Times(signed, sign) : null;
+            }
+
+            if (Next('('))
+            {
+                at++;
+                var inner = Sum();
+                return inner is not null && at < side.Length && side[at++] == ')' ? inner : null;
+            }
+
+            if (Next(one, other))
+            {
+                return side[at++] == one ? (1, 0, 0) : (0, 1, 0);
+            }
+
+            var number = LetterNumber().Match(side, at);
+            at += number.Length;
+            return number.Success && decimal.TryParse(number.Value, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var alone) ? Within(0, 0, alone) : null;
+        }
+
+        (decimal X, decimal Y, decimal Alone)? Chain()
+        {
+            var value = Factor();
+            while (value is { } first && at < side.Length && !Next('+', '-', ')'))
+            {
+                var divide = Next('÷', '/');
+                at += divide || Next('·') ? 1 : 0;
+                value = Factor() is not { } next ? null
+                    : divide ? (next.X == 0 && next.Y == 0 && next.Alone != 0 ? Within(first.X / next.Alone, first.Y / next.Alone, first.Alone / next.Alone) : null)
+                    : next.X == 0 && next.Y == 0 ? Times(first, next.Alone)
+                    : first.X == 0 && first.Y == 0 ? Times(next, first.Alone)
+                    : null;
+            }
+
+            return value;
+        }
+
+        (decimal X, decimal Y, decimal Alone)? Sum()
+        {
+            var value = Chain();
+            while (value is { } first && Next('+', '-'))
+            {
+                var sign = side[at++] == '-' ? -1 : 1;
+                value = Chain() is { } next ? Within(first.X + (sign * next.X), first.Y + (sign * next.Y), first.Alone + (sign * next.Alone)) : null;
+            }
+
+            return value;
+        }
+
+        try
+        {
+            return Sum() is { } value && at == side.Length ? value : null;
+        }
+        catch (OverflowException)
+        {
+            return null;
+        }
+    }
+
+    [GeneratedRegex(@"\G[0-9]+(?:\.[0-9]+)?(?![0-9.])", RegexOptions.CultureInvariant)]
+    private static partial Regex LetterNumber();
+
+    /// <summary>A letter that is not part of a command, also when it is multiplied by the next, as in xy.</summary>
+    [GeneratedRegex(@"(?<!\\[a-z]*)[a-z]", RegexOptions.CultureInvariant)]
+    private static partial Regex Letter();
+
+    /// <summary>What stands between two equations in one expression: a word, an arrow, a new line, a semicolon, or a comma with a space.</summary>
+    [GeneratedRegex(@"\\text\{[^}]*\}|\\q?quad|\\to(?![a-z])|\\\\|&|\\(?:begin|end)\{[a-z*]+\}|(?<!\\)(?:;|,\s)(?![^()]*\))", RegexOptions.CultureInvariant)]
+    private static partial Regex PairSeparator();
+
+    /// <summary>
+    /// A comma without a space between two equations: it follows a letter or a bracket, or an equals sign with a letter before it comes
+    /// on both sides, so that <c>x = 1,5</c> is one equation (PR 175 review). A number before it may have a decimal comma of its own.
+    /// </summary>
+    [GeneratedRegex(@"(?:(?<=[A-Za-z)]),|(?<==[^,=]*(?:,[0-9]+)?),(?=[^,=}]*(?<![\\A-Za-z])[A-Za-z](?![A-Za-z])[^=]*=))(?![^()]*\))", RegexOptions.CultureInvariant)]
+    private static partial Regex PairComma();
+
+    /// <summary>
     /// Like terms (specs/087 FR-004): the lesson writes the same two terms, in either order, of any letter, and with any numbers
     /// without one, and what they come to in the same equality; or the same calculation with the numbers before the letter alone; or
     /// has a visual of the same two terms. The number without a letter does not change the answer.
@@ -1729,17 +1920,20 @@ public static partial class LessonDisclosure
             ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No;
     }
 
-    /// <summary>The numbers before x that a like-terms visual collects, the last negative when it is subtracted; null for any other visual.</summary>
+    /// <summary>The numbers before x that a visual of like terms, or of two equations (specs/092), collects, the last negative when it is subtracted; null for any other visual.</summary>
     private static (int First, int Last)? LikeTermsOf(LessonVisual visual) =>
-        visual.Type == QuestionForms.LikeTerms && visual.Attributes.TryGetValue("a", out var a) && visual.Attributes.TryGetValue("b", out var b) && visual.Attributes.TryGetValue("c", out var c)
+        PairOf(visual) is var (one, other, _, _) ? (one, -other)
+        : visual.Type == QuestionForms.LikeTerms && visual.Attributes.TryGetValue("a", out var a) && visual.Attributes.TryGetValue("b", out var b) && visual.Attributes.TryGetValue("c", out var c)
         && LikeTerms.Supports(a, b, c) ? (a, c) : null;
 
     /// <summary>Whether a like-terms visual works out <c>a + b</c>, as 3 + 5 = 8 for 3x + 4 + 5x, on its last step (PR 170 review).</summary>
     private static bool AddsLikeTerms(LessonVisual visual, int a, int b) =>
-        LikeTermsOf(visual) is var (first, last) && last > 0 && ((first, last) == (a, b) || (first, last) == (b, a));
+        (LikeTermsOf(visual) is var (first, last) && last > 0 && ((first, last) == (a, b) || (first, last) == (b, a)))
+        || (PairOf(visual) is var (_, second, upper, lower) && second < 0 && ((upper, lower) == (a, b) || (upper, lower) == (b, a))); // the totals of two equations (specs/092)
 
     /// <summary>Whether a like-terms visual works out <c>a − b</c>, as 2 − 6 = −4 for 2x + 3 − 6x, on its last step.</summary>
-    private static bool SubtractsLikeTerms(LessonVisual visual, int a, int b) => LikeTermsOf(visual) is var (first, last) && last < 0 && (first, -last) == (a, b);
+    private static bool SubtractsLikeTerms(LessonVisual visual, int a, int b) => (LikeTermsOf(visual) is var (first, last) && last < 0 && (first, -last) == (a, b))
+        || (PairOf(visual) is var (_, second, upper, lower) && second > 0 && (upper, lower) == (a, b));
 
     /// <summary>
     /// The terms with a letter in an expression, with the number before each, as 3x and −5x in 3x + 4 − 5x, also written with
@@ -2469,7 +2663,7 @@ public static partial class LessonDisclosure
         {
             var shown = visual.Type == (difference ? "number-line-difference" : "number-line-sum")
                 ? visual.Attributes.TryGetValue("a", out var va) && visual.Attributes.TryGetValue("b", out var vb) && ((va, vb) == (a, b) || (!difference && (va, vb) == (b, a)))
-                : visual.Type == QuestionForms.LikeTerms // specs/087
+                : visual.Type is QuestionForms.LikeTerms or QuestionForms.EquationPair // specs/087, specs/092
                 ? difference ? SubtractsLikeTerms(visual, a, b) : AddsLikeTerms(visual, a, b)
                 : visual.Type == "number-line-explorer" && b > 0 && visual.Attributes.TryGetValue("start", out var from) && from == a && NumberLineExplorer.Supports(answer);
             if (shown)
@@ -2621,7 +2815,8 @@ public static partial class LessonDisclosure
                 return new DisclosureDecision(true, DisclosureSource.Visual);
             }
 
-            if (BothSidesVisual(visual) is var (ba, bc, bd, bb) && (long)ba - bd == a && (long)bb - bc == b)
+            if ((BothSidesVisual(visual) is var (ba, bc, bd, bb) && (long)ba - bd == a && (long)bb - bc == b)
+                || (PairSolved(visual) is var (count, total, _) && (count, total) == (a, b))) // two equations without y (specs/092)
             {
                 return new DisclosureDecision(true, DisclosureSource.Visual);
             }

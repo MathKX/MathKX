@@ -150,6 +150,10 @@ public sealed class SignedAnswerValidator : IAnswerValidator
     public static SignedAnswerValidator FactorOut() => new(QuestionForms.FactorOut, "outside", q => Explanations.FactorOut.Supports(q.A, q.B) ? Explanations.FactorOut.Answer(q.A, q.B) : null, (q, v, _) =>
         Explanations.FactorOut.Slip(q.A, q.B, v));
 
+    /// <summary>X in two equations with two unknowns (specs/092): <c>equation-pair-answer@1</c>, with the codes <c>pair.other</c>, <c>pair.undivided</c>, <c>pair.wrongway</c>, <c>pair.ignored</c>, and <c>pair.generic</c>.</summary>
+    public static SignedAnswerValidator EquationPair() => new(QuestionForms.EquationPair, "pair", q => q.C is int c && q.D is int d && Explanations.EquationPair.Supports(q.A, q.B, c, d) ? Explanations.EquationPair.Answer(q.A, q.B, c, d) : null, (q, v, _) =>
+        Explanations.EquationPair.Slip(q.A, q.B, q.C!.Value, q.D!.Value, v));
+
     /// <summary>The area of a trapezoid (specs/050): <c>trapezoid-area-answer@1</c>, with the codes <c>trap.whole</c>, <c>trap.side</c>, <c>trap.height</c>, and <c>trap.generic</c>.</summary>
     public static SignedAnswerValidator TrapezoidArea() => new(QuestionForms.TrapezoidArea, "trap", q => q.C is int c && Explanations.TrapezoidArea.Supports(q.A, q.B, c) ? Explanations.TrapezoidArea.Answer(q.A, q.B, c) : null, (q, v, _) =>
         Explanations.TrapezoidArea.Slip(q.A, q.B, q.C ?? 0, v), ShapeAnswerValidator.SquareCentimetres);

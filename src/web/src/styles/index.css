@@ -477,6 +477,8 @@
   .mkx-choice__mark { fill: var(--ds-color-neutral-text-default, #222); }
   /* specs/087: what a tile stands for. */
   .mkx-tile__text { font-size: 12px; font-weight: 600; fill: var(--ds-color-neutral-text-default, #222); }
+  /* specs/092: two equations in columns. */
+  .mkx-pair { max-width: 16rem; }
   /* specs/085: the line through a factor that is crossed out. */
   .mkx-power-rule__crossed { stroke: var(--ds-color-neutral-text-default, #222); stroke-width: 2.5; }
   /* specs/053: the road for the slope from a speed and a time, one equal part for each hour, the hours marked under it. */

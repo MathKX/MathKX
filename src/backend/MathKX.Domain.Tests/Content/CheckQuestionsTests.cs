@@ -456,6 +456,13 @@ public sealed class CheckQuestionsTests
     }
 
     [Fact]
+    public void The_equation_pairs_check_resolves_to_the_reviewed_questions()
+    {
+        // specs/092: nothing its lesson works through or leaves to try.
+        Assert.Equal(["x + y = 9, x - y = 5, x = ?", "3x + y = 38, 2x - y = 17, x = ?", "5x + y = 48, 2x + y = 21, x = ?", "5x + y = 31, 2x + y = 16, x = ?"], Instances(Catalog, Catalog.Checks["algebra.equation-pairs.check@1"]).Select(i => i.Prompt));
+    }
+
+    [Fact]
     public void The_circle_circumference_check_resolves_to_the_reviewed_questions()
     {
         // specs/076: no circle its lesson works through or leaves to try.

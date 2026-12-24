@@ -238,6 +238,11 @@ public static class StepModels
         "explain.circumference.diameter",
         "explain.circumference.unroll",
         "explain.circumference.solved",
+        "explain.pair.startAdd",
+        "explain.pair.startSubtract",
+        "explain.pair.added",
+        "explain.pair.subtracted",
+        "explain.pair.solved",
         "explain.regrow.startUp",
         "explain.regrow.startDown",
         "explain.regrow.first",
@@ -544,7 +549,7 @@ public static class StepModels
     {
         // Only some representations read c alone, and only the both-sides balance reads d; another representation would
         // explain another equation (PR 65 review, specs/012).
-        if ((c is not null && d is null && !ReadThird.Contains(representation)) || (d is not null && representation is not ("balance-both-sides" or "grid-l-shape" or "common-parts" or "product-grid" or "quotient-bars" or "slope-grid" or "intercept-grid" or "range-line" or "sequence-steps" or "median-line")))
+        if ((c is not null && d is null && !ReadThird.Contains(representation)) || (d is not null && representation is not ("balance-both-sides" or "grid-l-shape" or "common-parts" or "product-grid" or "quotient-bars" or "slope-grid" or "intercept-grid" or "range-line" or "sequence-steps" or "median-line" or "equation-columns")))
         {
             throw new UnsupportedStepsException(representation, kind);
         }
@@ -645,6 +650,7 @@ public static class StepModels
             ("factor-box", _) when form == QuestionForms.FactorOut && FactorOut.Supports(a, b) => FactorBox(a, b),
             ("growth-bar", _) when form == QuestionForms.GrowthFactor && GrowthFactor.Supports(a, b) => GrowthBar(a, b),
             ("growth-years", _) when form == QuestionForms.RepeatedGrowth && c is int count && RepeatedGrowth.Supports(a, b, count) => GrowthYears(a, b, count),
+            ("equation-columns", _) when form == QuestionForms.EquationPair && c is int total && d is int under && EquationPair.Supports(a, b, total, under) => EquationColumns(a, b, total, under),
             ("circle-unroll", _) when form == QuestionForms.CircleCircumference && CircleCircumference.Supports(a, b) => CircleUnroll(a, b),
             ("trapezoid-double", _) when form == QuestionForms.TrapezoidArea && c is int high && TrapezoidArea.Supports(a, b, high) => TrapezoidDouble(a, b, high),
             ("substitute-steps", _) when form == QuestionForms.Substitution && c is int high && Substitution.Supports(a, b, high) => SubstituteSteps(a, b, high),
@@ -1584,6 +1590,25 @@ public static class StepModels
                 ? new StepText("explain.regrow.first", V(("f", factor), ("a", Kroner(a)), ("v", Kroner(amounts[1]))))
                 : new StepText("explain.regrow.both", V(("f", factor)))),
             Step(true, c + 1, new StepText("explain.regrow.solved", V(("f", factor), ("a", Kroner(amounts[^2])), ("n", c), ("x", Kroner(x))))),
+        ];
+    }
+
+    /// <summary>
+    /// Two equations with two unknowns (specs/092 FR-003): whether to <c>combine</c> them, <c>add</c> or <c>subtract</c>, so that y is
+    /// gone; then how many x there are, <c>count</c>, and what they come to, <c>amount</c>; and on the last step only, <c>x</c>.
+    /// The app computes nothing.
+    /// </summary>
+    private static List<Raw> EquationColumns(int a, int b, int c, int d)
+    {
+        var (add, x) = (b < 0, EquationPair.Answer(a, b, c, d));
+        var (count, total) = EquationPair.Together(a, b, c, d);
+        (string, object)[] combined = [("combine", add ? "add" : "subtract")];
+        (string, object)[] together = [.. combined, ("count", count), ("amount", total)];
+        return
+        [
+            new(false, V(combined), new StepText(add ? "explain.pair.startAdd" : "explain.pair.startSubtract", V())),
+            new(false, V(together), new StepText(add ? "explain.pair.added" : "explain.pair.subtracted", V(("m", count), ("n", total)))),
+            new(true, V([.. together, ("x", x)]), new StepText("explain.pair.solved", V(("m", count), ("n", total), ("x", x)))),
         ];
     }
 

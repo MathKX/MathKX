@@ -872,6 +872,18 @@ public sealed class SignedGenerator : IGenerator
         select new Operands(a, b, c));
 
     /// <summary>
+    /// Two equations with two unknowns (specs/092): <c>equation-pair@1</c>, with the parameters <c>first</c> (<c>a</c>),
+    /// <c>second</c> (<c>b</c>, below 0 when y is subtracted), <c>total</c> (<c>c</c>), and <c>secondTotal</c> (<c>d</c>), enumerated in that order.
+    /// </summary>
+    public static SignedGenerator EquationPair() => new(QuestionForms.EquationPair, [("first", Explanations.EquationPair.MaxFirst), ("second", Explanations.EquationPair.MaxSecond), ("total", Explanations.EquationPair.MaxTotal), ("secondTotal", Explanations.EquationPair.MaxSecondTotal)], given =>
+        from a in Range(given.Parameters["first"])
+        from b in Range(given.Parameters["second"])
+        from c in Range(given.Parameters["total"])
+        from d in Range(given.Parameters["secondTotal"])
+        where Explanations.EquationPair.Supports(a, b, c, d)
+        select new Operands(a, b, c, d));
+
+    /// <summary>
     /// The circumference of a circle (specs/076): <c>circle-circumference@1</c>, with the parameters <c>length</c> (<c>a</c>) and
     /// <c>given</c> (<c>b</c>), 1 for the diameter and 2 for the radius, enumerated by <c>given</c> and then <c>length</c>.
     /// </summary>

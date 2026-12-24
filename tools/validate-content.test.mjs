@@ -3384,6 +3384,19 @@ test("accepts each family of growth over several years, and no amount outside wh
     ["repeated-growth-small", onlyParameters({ amount: { min: 21000, max: 99000 } }), /no .*amount within 21000–99000.* give an amount after several years of growth/],
   ]));
 
+test("accepts each family of two equations, and none whose slips cannot be told apart", (t) =>
+  checkTopic(t, "algebra.equation-pairs", [
+    ["equation-pair-small", (d) => d],
+    ["equation-pair-medium", (d) => d],
+    ["equation-pair-large", (d) => d],
+    ["equation-pair-small", fixedAs({ a: 1, b: -1, c: 10, d: 4 }, 7)],
+    ["equation-pair-large", fixedAs({ a: 3, b: 1, c: 19, d: 9 }, 5)],
+    ["equation-pair-small", fixedAs({ a: 1, b: -1, c: 12, d: 4 }, 8), /a question on two equations with two unknowns needs .*; here a is 1 and b is -1 and c is 12 and d is 4/],
+    ["equation-pair-small", fixedAs({ a: 1, b: -1, c: 11, d: 4 }, 7), /here a is 1 and b is -1 and c is 11 and d is 4/],
+    ["equation-pair-small", fixedAs({ a: 1, b: -1, c: 10 }, 7), /two equations with two unknowns needs d/],
+    ["equation-pair-small", onlyParameters({ first: { min: 1, max: 1 }, second: { min: -1, max: -1 }, total: { min: 3, max: 3 }, secondTotal: { min: 5, max: 9 } }), /no .*secondTotal within 5–9.* give two equations with two unknowns/],
+  ]));
+
 async function addCircle(f, file, mutate = (d) => d) {
   const skill = "geometry.circle-circumference";
   await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Omkrets.", en: "Circumference." } }] });

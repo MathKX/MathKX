@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../schemas/self-check.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "algebra.equation-pairs.check",
+  "version": 1,
+  "skill": "algebra.equation-pairs",
+  "title": {
+    "nb": "To likninger med to ukjente",
+    "en": "Two equations with two unknowns"
+  },
+  "scope": {
+    "nb": "Finn x når to likninger med x og y skal stemme samtidig.",
+    "en": "Find x when two equations with x and y both have to be true."
+  },
+  "questions": [
+    {
+      "definition": "algebra.equation-pairs.equation-pair-small",
+      "version": 1,
+      "seed": "1"
+    },
+    {
+      "definition": "algebra.equation-pairs.equation-pair-medium",
+      "version": 1,
+      "seed": "3"
+    },
+    {
+      "definition": "algebra.equation-pairs.equation-pair-large",
+      "version": 1,
+      "seed": "3"
+    },
+    {
+      "definition": "algebra.equation-pairs.equation-pair-large",
+      "version": 1,
+      "seed": "4"
+    }
+  ]
+}
