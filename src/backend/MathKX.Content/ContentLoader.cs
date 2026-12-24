@@ -446,6 +446,8 @@ public static class ContentLoader
                 "a fixed question on an amount after several years of growth needs an amount a of 2000 to 20000 in whole thousands that grows by b percent, 2, 3, 4, 5, 6, 8, 10, 15, or 20, or of 100000 to 400000 in whole ten thousands that falls, with b -5, -10, -15, or -20, for c years, 2 or 3, and with whole kroner after every year",
             QuestionForms.EquationPair when !(a is int first && b is int second && c is int total && d is int secondTotal && EquationPair.Supports(first, second, total, secondTotal)) =>
                 "a fixed question on x in two equations with two unknowns needs numbers a from 1 to 5 and b from -4 to 4 before x, not 0 and at least 2 apart, and totals c and d that give two different whole numbers x and y from 1 to 12, with x not a - b, and with no slip that gives the answer or the number of another slip",
+            QuestionForms.TakeAway when !(a is int first && b is int second && TakeAway.Supports(first, second)) =>
+                "a fixed question on subtraction within 20 needs a first number a from 2 to 20 and a number b from 1 to 9 to take away, with at least 1 left",
             QuestionForms.CircleCircumference when !(a is int length && b is int given && CircleCircumference.Supports(length, given)) =>
                 "a fixed question on the circumference of a circle needs a diameter a, with b 1, from 3 to 30 cm and not 4 or 8, or a radius a, with b 2, from 3 to 15 cm",
             QuestionForms.TrapezoidArea when !(a is int bottom && b is int top && c is int high && TrapezoidArea.Supports(bottom, top, high)) =>

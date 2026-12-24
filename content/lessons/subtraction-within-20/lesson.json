@@ -1,0 +1,38 @@
+{
+  "$schema": "../../../schemas/lesson.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "subtraction-within-20",
+  "version": 1,
+  "status": "draft",
+  "skills": [
+    "numbers.subtraction-within-20"
+  ],
+  "prerequisites": [
+    "numbers.addition-within-20"
+  ],
+  "relatedLessons": [
+    "number-bonds-to-ten",
+    "negative-numbers"
+  ],
+  "practice": [
+    {
+      "definition": "numbers.subtraction-within-20.take-away-small",
+      "version": 1
+    },
+    {
+      "definition": "numbers.subtraction-within-20.take-away-medium",
+      "version": 1
+    },
+    {
+      "definition": "numbers.subtraction-within-20.take-away-large",
+      "version": 1
+    }
+  ],
+  "visuals": [
+    "take-away"
+  ],
+  "translations": {
+    "nb": "nb.md",
+    "en": "en.md"
+  }
+}

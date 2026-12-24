@@ -477,6 +477,11 @@
   .mkx-choice__mark { fill: var(--ds-color-neutral-text-default, #222); }
   /* specs/087: what a tile stands for. */
   .mkx-tile__text { font-size: 12px; font-weight: 600; fill: var(--ds-color-neutral-text-default, #222); }
+  /* specs/093: counters in ten-frames, some of them taken away. */
+  .mkx-counters-crossed { max-width: 20rem; }
+  .mkx-counters-crossed__cell { fill: none; stroke: var(--ds-color-neutral-border-strong, #555); stroke-width: 1; }
+  .mkx-counters-crossed__counter { fill: var(--ds-color-accent-base-default, #1e6a75); }
+  .mkx-counters-crossed__counter--gone { fill: none; stroke: var(--ds-color-neutral-text-default, #222); stroke-width: 1.5; }
   /* specs/092: two equations in columns. */
   .mkx-pair { max-width: 16rem; }
   /* specs/085: the line through a factor that is crossed out. */

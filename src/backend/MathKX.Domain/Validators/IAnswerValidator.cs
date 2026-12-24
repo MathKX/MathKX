@@ -175,6 +175,9 @@ public static class QuestionForms
     /// <summary>The circumference of a circle with a diameter, <c>b</c> = 1, or a radius, <c>b</c> = 2, of <c>a</c> cm (specs/076): the answer is 3.14 times the diameter, in cm.</summary>
     public const string CircleCircumference = "circle-circumference";
 
+    /// <summary><c>a − b</c> with whole numbers up to 20 and something left (specs/093).</summary>
+    public const string TakeAway = "take-away";
+
     /// <summary><c>x</c> when <c>a · x + y = c</c> and <c>b · x + y = d</c>; a <c>b</c> below 0 stands for <c>|b| · x − y = d</c> (specs/092).</summary>
     public const string EquationPair = "equation-pair";
 
@@ -445,6 +448,7 @@ public sealed class ValidatorRegistry
         registry.Register(SignedAnswerValidator.ParallelogramArea());
         registry.Register(SignedAnswerValidator.TrapezoidArea());
         registry.Register(DecimalAnswerValidator.Circumference());
+        registry.Register(SignedAnswerValidator.TakeAway());
         registry.Register(SignedAnswerValidator.EquationPair());
         registry.Register(DecimalAnswerValidator.RepeatedGrowth());
         registry.Register(DecimalAnswerValidator.GrowthFactor());

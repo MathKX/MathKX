@@ -3397,6 +3397,18 @@ test("accepts each family of two equations, and none whose slips cannot be told 
     ["equation-pair-small", onlyParameters({ first: { min: 1, max: 1 }, second: { min: -1, max: -1 }, total: { min: 3, max: 3 }, secondTotal: { min: 5, max: 9 } }), /no .*secondTotal within 5–9.* give two equations with two unknowns/],
   ]));
 
+test("accepts each family of subtraction within 20, and nothing with nothing left", (t) =>
+  checkTopic(t, "numbers.subtraction-within-20", [
+    ["take-away-small", (d) => d],
+    ["take-away-medium", (d) => d],
+    ["take-away-large", (d) => d],
+    ["take-away-large", fixedAs({ a: 13, b: 5 }, 8)],
+    ["take-away-small", fixedAs({ a: 5, b: 5 }, 0), /a question on subtraction within 20 needs .*; here a is 5 and b is 5/],
+    ["take-away-small", fixedAs({ a: 5, b: 7 }, -2), /here a is 5 and b is 7/],
+    ["take-away-large", fixedAs({ a: 21, b: 5 }, 16), /here a is 21 and b is 5/],
+    ["take-away-small", onlyParameters({ first: { min: 3, max: 4 }, left: { min: 5, max: 9 } }), /no .*left within 5–9.* give a subtraction within 20/],
+  ]));
+
 async function addCircle(f, file, mutate = (d) => d) {
   const skill = "geometry.circle-circumference";
   await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Omkrets.", en: "Circumference." } }] });

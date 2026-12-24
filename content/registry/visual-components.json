@@ -1284,6 +1284,25 @@
       "form": "circle-circumference"
     },
     {
+      "type": "take-away",
+      "attributes": {
+        "a": {
+          "type": "integer",
+          "min": 2,
+          "max": 20,
+          "required": true
+        },
+        "b": {
+          "type": "integer",
+          "min": 1,
+          "max": 9,
+          "required": true
+        }
+      },
+      "representation": "counters-crossed",
+      "form": "take-away"
+    },
+    {
       "type": "equation-pair",
       "attributes": {
         "a": {

@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../schemas/self-check.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.subtraction-within-20.check",
+  "version": 1,
+  "skill": "numbers.subtraction-within-20",
+  "title": {
+    "nb": "Subtraksjon opp til 20",
+    "en": "Subtraction within 20"
+  },
+  "scope": {
+    "nb": "Trekk fra med tall opp til 20.",
+    "en": "Subtract with numbers up to 20."
+  },
+  "questions": [
+    {
+      "definition": "numbers.subtraction-within-20.take-away-small",
+      "version": 1,
+      "seed": "1"
+    },
+    {
+      "definition": "numbers.subtraction-within-20.take-away-medium",
+      "version": 1,
+      "seed": "3"
+    },
+    {
+      "definition": "numbers.subtraction-within-20.take-away-large",
+      "version": 1,
+      "seed": "1"
+    },
+    {
+      "definition": "numbers.subtraction-within-20.take-away-large",
+      "version": 1,
+      "seed": "2"
+    }
+  ]
+}

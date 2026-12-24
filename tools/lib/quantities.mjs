@@ -1102,6 +1102,10 @@ const equationPairFits = (a, b, c, d) => {
 const EQUATION_PAIR = { first: [1, 5], second: [-4, 4], total: [2, 72], secondTotal: [1, 60] };
 RELATIONS["equation-pair"] = triedRelation({ limits: EQUATION_PAIR, asks: "a question on two equations with two unknowns", gives: "two equations with two unknowns", rule: "numbers a from 1 to 5 and b from -4 to 4 before x, not 0 and at least 2 apart, and totals c and d that give two different whole numbers x and y from 1 to 12, with x not a - b, and with no slip that gives the answer or the number of another slip", supports: equationPairFits });
 
+/** specs/093: subtraction within 20. */
+const TAKE_AWAY = { first: [2, 20], left: [1, 19] };
+RELATIONS["take-away"] = triedRelation({ limits: TAKE_AWAY, parameters: ({ a, b }) => [a, a - b], asks: "a question on subtraction within 20", gives: "a subtraction within 20", rule: "a first number a from 2 to 20 and a number b from 1 to 9 to take away, with at least 1 left", supports: (first, left) => [first, left].every(isInteger) && first <= 20 && left >= 1 && first - left >= 1 && first - left <= 9 });
+
 /** specs/076: the circumference of a circle; `length` is its diameter when `given` is 1, and its radius when it is 2. */
 const CIRCLE = { length: [3, 30], given: [1, 2] };
 const CIRCLE_RULE = "a diameter a, with b 1, from 3 to 30 cm and not 4 or 8, or a radius a, with b 2, from 3 to 15 cm";
@@ -2621,6 +2625,7 @@ export const FORM_LIMITS = {
   "growth-factor": GROWTH_FACTOR,
   "repeated-growth": REPEATED_GROWTH,
   "equation-pair": EQUATION_PAIR,
+  "take-away": TAKE_AWAY,
   "circle-circumference": CIRCLE,
   "mixed-fraction": MIXED,
   "fraction-mixed": MIXED,
@@ -2737,6 +2742,7 @@ export const FORM_RELATIONS = {
   "growth-factor": "growth-factor",
   "repeated-growth": "repeated-growth",
   "equation-pair": "equation-pair",
+  "take-away": "take-away",
   "circle-circumference": "circle-circumference",
   "mixed-fraction": "mixed-fraction",
   "fraction-mixed": "fraction-mixed",

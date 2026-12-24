@@ -884,6 +884,16 @@ public sealed class SignedGenerator : IGenerator
         select new Operands(a, b, c, d));
 
     /// <summary>
+    /// Subtraction within 20 (specs/093): <c>take-away@1</c>, with the parameters <c>first</c> (<c>a</c>) and <c>left</c>, what is
+    /// left when <c>b</c> is taken away, enumerated in that order.
+    /// </summary>
+    public static SignedGenerator TakeAway() => new(QuestionForms.TakeAway, [("first", Explanations.TakeAway.Max), ("left", Explanations.TakeAway.Max)], given =>
+        from a in Range(given.Parameters["first"])
+        from left in Range(given.Parameters["left"])
+        where Explanations.TakeAway.Supports(a, a - left)
+        select new Operands(a, a - left));
+
+    /// <summary>
     /// The circumference of a circle (specs/076): <c>circle-circumference@1</c>, with the parameters <c>length</c> (<c>a</c>) and
     /// <c>given</c> (<c>b</c>), 1 for the diameter and 2 for the radius, enumerated by <c>given</c> and then <c>length</c>.
     /// </summary>
