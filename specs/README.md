@@ -103,6 +103,7 @@ Specifications follow the backlog order recorded in the decision log (feature ve
 | [093-subtraction-within-20](093-subtraction-within-20/spec.md) | Owner, 2026-12-24 | Subtraction with whole numbers up to 20, across ten by way of ten. Draft before the educator review (DL-044). |
 | [094-adding-two-digit-numbers](094-adding-two-digit-numbers/spec.md) | Owner, 2026-12-24 | Adding two-digit numbers by adding the tens and the ones, also above 100. Draft before the educator review (DL-044). |
 | [095-subtracting-two-digit-numbers](095-subtracting-two-digit-numbers/spec.md) | Owner, 2026-12-24 | Subtracting two-digit numbers by jumping back, the tens first, also from numbers of 100 or more. Draft before the educator review (DL-044). |
+| [096-multiplying-two-digit-numbers](096-multiplying-two-digit-numbers/spec.md) | Owner, 2026-12-24 | Multiplying a two-digit number by a one-digit number by splitting it into tens and ones. Draft before the educator review (DL-044). |
 
 ## Working on a checked-in specification
 

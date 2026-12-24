@@ -1284,6 +1284,25 @@
       "form": "circle-circumference"
     },
     {
+      "type": "two-digit-product",
+      "attributes": {
+        "a": {
+          "type": "integer",
+          "min": 11,
+          "max": 99,
+          "required": true
+        },
+        "b": {
+          "type": "integer",
+          "min": 2,
+          "max": 9,
+          "required": true
+        }
+      },
+      "representation": "split-rectangle",
+      "form": "two-digit-product"
+    },
+    {
       "type": "two-digit-difference",
       "attributes": {
         "a": {

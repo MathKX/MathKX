@@ -1211,6 +1211,34 @@
       }
     },
     {
+      "name": "split-rectangle",
+      "role": [
+        "help",
+        "explanation"
+      ],
+      "forms": [
+        "two-digit-product"
+      ],
+      "reads": [
+        "a",
+        "b"
+      ],
+      "supports": {
+        "first": {
+          "min": 11,
+          "max": 99
+        },
+        "times": {
+          "min": 2,
+          "max": 9
+        },
+        "ones": {
+          "min": 2,
+          "max": 81
+        }
+      }
+    },
+    {
       "name": "jumps-back",
       "role": [
         "help",

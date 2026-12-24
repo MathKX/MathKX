@@ -907,6 +907,24 @@
       ]
     },
     {
+      "name": "two-digit-product-answer",
+      "version": 1,
+      "form": "two-digit-product",
+      "artifact": {
+        "type": "integer",
+        "min": -1000000,
+        "max": 1000000
+      },
+      "emits": [
+        "twoprod.added",
+        "twoprod.carry",
+        "twoprod.joined",
+        "twoprod.part",
+        "twoprod.once",
+        "twoprod.generic"
+      ]
+    },
+    {
       "name": "two-digit-difference-answer",
       "version": 1,
       "form": "two-digit-difference",
