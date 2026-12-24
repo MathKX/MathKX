@@ -3409,6 +3409,18 @@ test("accepts each family of subtraction within 20, and nothing with nothing lef
     ["take-away-small", onlyParameters({ first: { min: 3, max: 4 }, left: { min: 5, max: 9 } }), /no .*left within 5–9.* give a subtraction within 20/],
   ]));
 
+test("accepts each family of adding two-digit numbers, and no whole tens", (t) =>
+  checkTopic(t, "numbers.adding-two-digit-numbers", [
+    ["two-digit-sum-small", (d) => d],
+    ["two-digit-sum-medium", (d) => d],
+    ["two-digit-sum-large", (d) => d],
+    ["two-digit-sum-medium", fixedAs({ a: 38, b: 45 }, 83)],
+    ["two-digit-sum-small", fixedAs({ a: 38, b: 40 }, 78), /a question on adding two-digit numbers needs .*; here a is 38 and b is 40/],
+    ["two-digit-sum-small", fixedAs({ a: 9, b: 45 }, 54), /here a is 9 and b is 45/],
+    ["two-digit-sum-small", fixedAs({ a: 38 }, 38), /adding two-digit numbers needs b/],
+    ["two-digit-sum-small", onlyParameters({ first: { min: 11, max: 11 }, ones: { min: 9, max: 9 }, sum: { min: 22, max: 25 } }), /no .*sum within 22–25.* give a sum of two two-digit numbers/],
+  ]));
+
 async function addCircle(f, file, mutate = (d) => d) {
   const skill = "geometry.circle-circumference";
   await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Omkrets.", en: "Circumference." } }] });

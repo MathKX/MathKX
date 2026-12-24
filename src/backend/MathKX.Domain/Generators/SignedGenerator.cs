@@ -894,6 +894,16 @@ public sealed class SignedGenerator : IGenerator
         select new Operands(a, a - left));
 
     /// <summary>
+    /// Adding two-digit numbers (specs/094): <c>two-digit-sum@1</c>, with the parameters <c>first</c> (<c>a</c>), <c>ones</c>, what the
+    /// ones come to, and <c>sum</c>, enumerated by the first number and the sum.
+    /// </summary>
+    public static SignedGenerator TwoDigitSum() => new(QuestionForms.TwoDigitSum, [("first", Explanations.TwoDigitSum.Max), ("ones", Explanations.TwoDigitSum.MaxOnes), ("sum", 2 * Explanations.TwoDigitSum.Max)], given =>
+        from a in Range(given.Parameters["first"])
+        from sum in Range(given.Parameters["sum"])
+        where Explanations.TwoDigitSum.Supports(a, sum - a) && Range(given.Parameters["ones"]).Contains(Explanations.TwoDigitSum.Ones(a, sum - a))
+        select new Operands(a, sum - a));
+
+    /// <summary>
     /// The circumference of a circle (specs/076): <c>circle-circumference@1</c>, with the parameters <c>length</c> (<c>a</c>) and
     /// <c>given</c> (<c>b</c>), 1 for the diameter and 2 for the radius, enumerated by <c>given</c> and then <c>length</c>.
     /// </summary>

@@ -448,3 +448,8 @@ curl -fsS "http://127.0.0.1:$port/api/visuals/equation-pair?a=2&b=-3&c=11&d=4" |
 curl -fsS "http://127.0.0.1:$port/api/lessons/subtraction-within-20" | grep -q '"id":"subtraction-within-20"' || { echo "the subtraction-within-20 lesson did not resolve"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/instances/numbers.subtraction-within-20.take-away-small/1/1/answer" | grep -q '"kind":"integer"' || { echo "the subtraction-within-20 practice did not answer"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/visuals/take-away?a=13&b=5" | grep -q '"x":8' || { echo "the subtraction-within-20 working did not resolve"; exit 1; }
+
+# specs/094: and the lesson on adding two-digit numbers.
+curl -fsS "http://127.0.0.1:$port/api/lessons/adding-two-digit-numbers" | grep -q '"id":"adding-two-digit-numbers"' || { echo "the adding-two-digit-numbers lesson did not resolve"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/instances/numbers.adding-two-digit-numbers.two-digit-sum-small/1/1/answer" | grep -q '"kind":"integer"' || { echo "the adding-two-digit-numbers practice did not answer"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/visuals/two-digit-sum?a=38&b=45" | grep -q '"x":83' || { echo "the adding-two-digit-numbers working did not resolve"; exit 1; }

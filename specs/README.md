@@ -101,6 +101,7 @@ Specifications follow the backlog order recorded in the decision log (feature ve
 | [091-repeated-growth](091-repeated-growth/spec.md) | Owner, 2026-12-24 | What an amount becomes when it grows or falls by the same percent every year. Draft before the educator review (DL-044). |
 | [092-equation-pairs](092-equation-pairs/spec.md) | Owner, 2026-12-24 | Finding x in two equations with x and y by adding them or subtracting one from the other. Draft before the educator review (DL-044). |
 | [093-subtraction-within-20](093-subtraction-within-20/spec.md) | Owner, 2026-12-24 | Subtraction with whole numbers up to 20, across ten by way of ten. Draft before the educator review (DL-044). |
+| [094-adding-two-digit-numbers](094-adding-two-digit-numbers/spec.md) | Owner, 2026-12-24 | Adding two-digit numbers by adding the tens and the ones, also above 100. Draft before the educator review (DL-044). |
 
 ## Working on a checked-in specification
 

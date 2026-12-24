@@ -238,6 +238,9 @@ public static class StepModels
         "explain.circumference.diameter",
         "explain.circumference.unroll",
         "explain.circumference.solved",
+        "explain.twoSum.tens",
+        "explain.twoSum.ones",
+        "explain.twoSum.solved",
         "explain.away.start",
         "explain.away.take",
         "explain.away.solved",
@@ -658,6 +661,7 @@ public static class StepModels
             ("growth-years", _) when form == QuestionForms.RepeatedGrowth && c is int count && RepeatedGrowth.Supports(a, b, count) => GrowthYears(a, b, count),
             ("equation-columns", _) when form == QuestionForms.EquationPair && c is int total && d is int under && EquationPair.Supports(a, b, total, under) => EquationColumns(a, b, total, under),
             ("counters-crossed", _) when form == QuestionForms.TakeAway && TakeAway.Supports(a, b) => CountersCrossed(a, b),
+            ("tens-and-ones", _) when form == QuestionForms.TwoDigitSum && TwoDigitSum.Supports(a, b) => TensAndOnes(a, b),
             ("circle-unroll", _) when form == QuestionForms.CircleCircumference && CircleCircumference.Supports(a, b) => CircleUnroll(a, b),
             ("trapezoid-double", _) when form == QuestionForms.TrapezoidArea && c is int high && TrapezoidArea.Supports(a, b, high) => TrapezoidDouble(a, b, high),
             ("substitute-steps", _) when form == QuestionForms.Substitution && c is int high && Substitution.Supports(a, b, high) => SubstituteSteps(a, b, high),
@@ -1642,6 +1646,21 @@ public static class StepModels
             new(false, V(("all", a), ("gone", over)), new StepText("explain.away.toTen", V(("a", a), ("m", over)))),
             new(false, V(("all", a), ("gone", b)), new StepText("explain.away.rest", V(("b", b), ("m", over), ("n", rest)))),
             new(true, V(("all", a), ("gone", b), ("x", x)), new StepText("explain.away.solvedFromTen", V(("a", a), ("b", b), ("n", rest), ("x", x)))),
+        ];
+    }
+
+    /// <summary>
+    /// Adding two-digit numbers (specs/094 FR-003): both numbers as tens and ones. The <c>tens</c> are added first, then the
+    /// <c>ones</c>, and on the last step only, the two together, <c>x</c>. The app computes nothing.
+    /// </summary>
+    private static List<Raw> TensAndOnes(int a, int b)
+    {
+        var (tens, ones, x) = (TwoDigitSum.Tens(a, b), TwoDigitSum.Ones(a, b), TwoDigitSum.Answer(a, b));
+        return
+        [
+            new(false, V(("tens", tens)), new StepText("explain.twoSum.tens", V(("m", a - (a % 10)), ("n", b - (b % 10)), ("t", tens)))),
+            new(false, V(("tens", tens), ("ones", ones)), new StepText("explain.twoSum.ones", V(("m", a % 10), ("n", b % 10), ("e", ones)))),
+            new(true, V(("tens", tens), ("ones", ones), ("x", x)), new StepText("explain.twoSum.solved", V(("t", tens), ("e", ones), ("x", x)))),
         ];
     }
 

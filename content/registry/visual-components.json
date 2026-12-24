@@ -1284,6 +1284,25 @@
       "form": "circle-circumference"
     },
     {
+      "type": "two-digit-sum",
+      "attributes": {
+        "a": {
+          "type": "integer",
+          "min": 11,
+          "max": 89,
+          "required": true
+        },
+        "b": {
+          "type": "integer",
+          "min": 11,
+          "max": 89,
+          "required": true
+        }
+      },
+      "representation": "tens-and-ones",
+      "form": "two-digit-sum"
+    },
+    {
       "type": "take-away",
       "attributes": {
         "a": {

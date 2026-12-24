@@ -470,6 +470,13 @@ public sealed class CheckQuestionsTests
     }
 
     [Fact]
+    public void The_adding_two_digit_numbers_check_resolves_to_the_reviewed_questions()
+    {
+        // specs/094: nothing its lesson works through or leaves to try.
+        Assert.Equal(["12 + 81", "47 + 27", "16 + 55", "48 + 84"], Instances(Catalog, Catalog.Checks["numbers.adding-two-digit-numbers.check@1"]).Select(i => i.Prompt));
+    }
+
+    [Fact]
     public void The_circle_circumference_check_resolves_to_the_reviewed_questions()
     {
         // specs/076: no circle its lesson works through or leaves to try.

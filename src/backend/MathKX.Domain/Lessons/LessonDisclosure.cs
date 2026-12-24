@@ -510,17 +510,18 @@ public static partial class LessonDisclosure
         if (instance.Form == QuestionForms.DataRange && instance.C is int rangeC && instance.D is int rangeD && DataRange.Supports(instance.A, instance.B, rangeC, rangeD))
         {
             // specs/054 FR-005: a visual of the same four numbers, in the same order; or the largest less the smallest written
-            // with the result, as 10 - 3 = 7, or 6 - (-4) = 10 and 6 + 4 = 10 when the smallest is below 0.
+            // with the result, as 10 - 3 = 7, or 6 - (-4) = 10 and 6 + 4 = 10 when the smallest is below 0; or another visual that writes that.
             var (ra, rb) = (instance.A, instance.B);
+            var (low, high) = (DataRange.Low(ra, rb, rangeC, rangeD), DataRange.High(ra, rb, rangeC, rangeD));
             var shown = facts.Visuals.Any(v => v.Type == QuestionForms.DataRange
                 && v.Attributes.TryGetValue("a", out var va) && va == ra && v.Attributes.TryGetValue("b", out var vb) && vb == rb
-                && v.Attributes.TryGetValue("c", out var vc) && vc == rangeC && v.Attributes.TryGetValue("d", out var vd) && vd == rangeD);
+                && v.Attributes.TryGetValue("c", out var vc) && vc == rangeC && v.Attributes.TryGetValue("d", out var vd) && vd == rangeD)
+                || facts.Visuals.Any(v => Subtracts(v, high, low) || (low < 0 && (Adds(v, high, -low) || Adds(v, -low, high))));
             if (shown)
             {
                 return new DisclosureDecision(true, DisclosureSource.Visual);
             }
 
-            var (low, high) = (DataRange.Low(ra, rb, rangeC, rangeD), DataRange.High(ra, rb, rangeC, rangeD));
             string[] spans = low < 0 ? [Text($"{high}-({low})"), Text($"{high}+{-low}"), Text($"{-low}+{high}")] : [Text($"{high}-{low}")];
             return Written(facts, spans, DataRange.Answer(ra, rb, rangeC, rangeD))
                 ? new DisclosureDecision(true, DisclosureSource.Expression)
@@ -831,6 +832,11 @@ public static partial class LessonDisclosure
         if (instance.Form == QuestionForms.MissingPart)
         {
             return ForMissingPart(facts, instance.A, instance.B);
+        }
+
+        if (instance.Form == QuestionForms.TwoDigitSum && TwoDigitSum.Supports(instance.A, instance.B))
+        {
+            return ForTwoDigitSum(facts, instance.A, instance.B);
         }
 
         if (instance.Form == QuestionForms.TakeAway && TakeAway.Supports(instance.A, instance.B))
@@ -1901,6 +1907,57 @@ public static partial class LessonDisclosure
     private static partial Regex PairComma();
 
     /// <summary>
+    /// Adding two-digit numbers (specs/094 FR-004): the lesson writes the addition in either order with the sum in one equality; or a
+    /// visual shows the addition. The tens and the ones added by themselves do not show the sum.
+    /// </summary>
+    private static DisclosureDecision ForTwoDigitSum(LessonFacts facts, int a, int b) =>
+        Written(facts, [Text($"{a}+{b}"), Text($"{b}+{a}")], TwoDigitSum.Answer(a, b))
+            ? new DisclosureDecision(true, DisclosureSource.Expression)
+            : new[] { ForIntegers(facts, a, b, difference: false), ForIntegers(facts, b, a, difference: false) }.FirstOrDefault(d => d.Discloses) ?? DisclosureDecision.No; // an explorer walks from its start only
+
+    /// <summary>
+    /// Whether a visual writes the sum <c>a + b</c>, in either order, whatever its own question is (PR 177 review): on a number line, by way
+    /// of ten, with the tens and ones, for like terms or two equations, for the two known values of a mean, or last in <c>a + m · n</c>. An
+    /// explorer walks from its start only, so it keeps the order.
+    /// </summary>
+    private static bool Adds(LessonVisual visual, int a, int b)
+    {
+        bool Shown(int one, int other) => (one, other) == (a, b) || (other, one) == (a, b);
+        return AddsLikeTerms(visual, a, b) || AddsTensAndOnes(visual, a, b)
+            || (visual.Type is "number-line-sum" or "make-ten" && Shown(Attribute(visual, "a"), Attribute(visual, "b")))
+            || Explores(visual, a, b, a + (long)b)
+            || (visual.Type == QuestionForms.MeanMissing && (Attribute(visual, "a"), Attribute(visual, "b"), Attribute(visual, "c")) is var (mean, known, last) && MeanMissing.Supports(mean, known, last) && Shown(known, last))
+            || (visual.Type == QuestionForms.PlusTimes && Order(visual) is var (start, one, other) && Shown(start, one * other))
+            || (visual.Type == QuestionForms.BracketsTimes && Order(visual) is var (left, right, _) && Shown(left, right));
+    }
+
+    /// <summary>Whether a visual writes the difference <c>a − b</c>, whatever its own question is: on a number line, with counters taken away, for like terms or two equations, or last in <c>a − m · n</c>.</summary>
+    private static bool Subtracts(LessonVisual visual, int a, int b) =>
+        SubtractsLikeTerms(visual, a, b) || TakesAway(visual, a, b) || Explores(visual, a, b, a - (long)b)
+        || (visual.Type == "number-line-difference" && Attribute(visual, "a") == a && Attribute(visual, "b") == b)
+        || (visual.Type == QuestionForms.MinusTimes && Order(visual) is var (start, one, other) && (start, one * other) == (a, b));
+
+    /// <summary>Whether a learner can walk <c>b</c> steps from <c>a</c> to <paramref name="end"/> on a number-line explorer, which writes it as a sum or a difference.</summary>
+    private static bool Explores(LessonVisual visual, int a, int b, long end) =>
+        visual.Type == "number-line-explorer" && b > 0 && Attribute(visual, "start") == a && end is >= NumberLineExplorer.Min and <= NumberLineExplorer.Max;
+
+    /// <summary>The numbers of a visual on the order of operations that can be shown.</summary>
+    private static (int A, int B, int C)? Order(LessonVisual visual) =>
+        (Attribute(visual, "a"), Attribute(visual, "b"), Attribute(visual, "c")) is var (a, b, c) && OrderOfOperations.Supports(visual.Type, a, b, c) ? (a, b, c) : null;
+
+    /// <summary>Whether a visual of adding two-digit numbers shows <c>a + b</c>, in either order: the numbers, their tens, their ones, or the two sums of these.</summary>
+    private static bool AddsTensAndOnes(LessonVisual visual, int a, int b)
+    {
+        if (visual.Type != QuestionForms.TwoDigitSum || !visual.Attributes.TryGetValue("a", out var first) || !visual.Attributes.TryGetValue("b", out var second) || !TwoDigitSum.Supports(first, second))
+        {
+            return false;
+        }
+
+        (int, int)[] shown = [(first, second), (first - (first % 10), second - (second % 10)), (first % 10, second % 10), (TwoDigitSum.Tens(first, second), TwoDigitSum.Ones(first, second))];
+        return shown.Contains((a, b)) || shown.Contains((b, a));
+    }
+
+    /// <summary>
     /// Subtraction within 20 (specs/093 FR-004): the lesson writes the subtraction and what is left in one equality, in either order;
     /// or the addition that checks it, as 8 + 5 = 13 for 13 − 5; or has a visual that shows the subtraction.
     /// </summary>
@@ -1914,7 +1971,7 @@ public static partial class LessonDisclosure
 
     /// <summary>Whether a visual of a subtraction within 20 shows <c>a − b</c>: the one it is about, or on the way across ten, down to ten, how many are left to take away, and the last one from ten.</summary>
     private static bool TakesAway(LessonVisual visual, int a, int b) =>
-        visual.Attributes.TryGetValue("a", out var from) && visual.Attributes.TryGetValue("b", out var taken) && TakeAway.Supports(from, taken)
+        visual.Type == QuestionForms.TakeAway && visual.Attributes.TryGetValue("a", out var from) && visual.Attributes.TryGetValue("b", out var taken) && TakeAway.Supports(from, taken)
         && ((from, taken) == (a, b) || (TakeAway.OverTen(from, taken) is > 0 and var over && ((from, over) == (a, b) || (taken, over) == (a, b) || (a, TakeAway.Rest(from, taken)) == (10, b))));
 
     /// <summary>
@@ -1938,7 +1995,7 @@ public static partial class LessonDisclosure
             return new DisclosureDecision(true, DisclosureSource.Expression);
         }
 
-        return facts.Visuals.Any(v => LikeTermsOf(v) is var (first, last) && ((first, last) == (a, c) || (first, last) == (c, a)))
+        return facts.Visuals.Any(v => (LikeTermsOf(v) is var (first, last) && ((first, last) == (a, c) || (first, last) == (c, a))) || Adds(v, a, c) || Adds(v, c, a) || (c < 0 && Subtracts(v, a, -c)))
             ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No;
     }
 
@@ -2100,7 +2157,7 @@ public static partial class LessonDisclosure
         }
 
         var shown = facts.Visuals.Any(v => v.Type == QuestionForms.PowerRule && Attribute(v, "a") is var a && Attribute(v, "b") is var first && Attribute(v, "c") is var second
-            && PowerRule.Supports(a, first, second) && Same(Exponents(first, second)));
+            && PowerRule.Supports(a, first, second) && Same(Exponents(first, second))) || facts.Visuals.Any(v => Adds(v, one, other) || Adds(v, other, one) || Subtracts(v, all, one) || Subtracts(v, all, other));
         return shown ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No;
     }
 
@@ -2683,14 +2740,7 @@ public static partial class LessonDisclosure
 
         foreach (var visual in facts.Visuals)
         {
-            var shown = visual.Type == QuestionForms.TakeAway // specs/093
-                ? difference && TakesAway(visual, a, b)
-                : visual.Type == (difference ? "number-line-difference" : "number-line-sum")
-                ? visual.Attributes.TryGetValue("a", out var va) && visual.Attributes.TryGetValue("b", out var vb) && ((va, vb) == (a, b) || (!difference && (va, vb) == (b, a)))
-                : visual.Type is QuestionForms.LikeTerms or QuestionForms.EquationPair // specs/087, specs/092
-                ? difference ? SubtractsLikeTerms(visual, a, b) : AddsLikeTerms(visual, a, b)
-                : visual.Type == "number-line-explorer" && b > 0 && visual.Attributes.TryGetValue("start", out var from) && from == a && NumberLineExplorer.Supports(answer);
-            if (shown)
+            if (difference ? Subtracts(visual, a, b) : Adds(visual, a, b))
             {
                 return new DisclosureDecision(true, DisclosureSource.Visual);
             }
@@ -2738,7 +2788,7 @@ public static partial class LessonDisclosure
 
         foreach (var visual in facts.Visuals)
         {
-            if (AddsLikeTerms(visual, a, b) || (WorkedVisuals.Contains(visual.Type)
+            if (Adds(visual, a, b) || (WorkedVisuals.Contains(visual.Type)
                 && visual.Attributes.TryGetValue("a", out var va)
                 && visual.Attributes.TryGetValue("b", out var vb)
                 && ((va == a && vb == b) || (va == b && vb == a))))

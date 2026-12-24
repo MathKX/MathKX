@@ -939,9 +939,9 @@ RELATIONS["decimal-round"] = {
  * A relation whose parameters are the operands a, b, c, and d in order, few enough that every question can be tried (specs/077).
  * Where they are not, `parameters` gives them from a question (specs/078). `supports` takes the parameters; `asks` names a question, `gives` what the parameters cannot give, and `rule` what is asked.
  */
-const triedRelation = ({ limits, supports, asks, gives, rule, parameters, values = {} }) => {
+const triedRelation = ({ limits, supports, asks, gives, rule, parameters, operands: count, values = {} }) => {
   const names = Object.keys(limits);
-  const letters = [..."abcd"].slice(0, names.length);
+  const letters = [..."abcd"].slice(0, count ?? names.length); // as many numbers as parameters, unless a question has fewer (specs/094)
   const read = parameters ?? ((question) => letters.map((letter) => question[letter]));
   const some = (box, chosen) => {
     const i = chosen.length;
@@ -1105,6 +1105,10 @@ RELATIONS["equation-pair"] = triedRelation({ limits: EQUATION_PAIR, asks: "a que
 /** specs/093: subtraction within 20. */
 const TAKE_AWAY = { first: [2, 20], left: [1, 19] };
 RELATIONS["take-away"] = triedRelation({ limits: TAKE_AWAY, parameters: ({ a, b }) => [a, a - b], asks: "a question on subtraction within 20", gives: "a subtraction within 20", rule: "a first number a from 2 to 20 and a number b from 1 to 9 to take away, with at least 1 left", supports: (first, left) => [first, left].every(isInteger) && first <= 20 && left >= 1 && first - left >= 1 && first - left <= 9 });
+
+/** specs/094: adding two-digit numbers. */
+const TWO_DIGIT_SUM = { first: [11, 89], ones: [2, 18], sum: [22, 178] };
+RELATIONS["two-digit-sum"] = triedRelation({ limits: TWO_DIGIT_SUM, operands: 2, parameters: ({ a, b }) => [a, (a % 10) + (b % 10), a + b], asks: "a question on adding two-digit numbers", gives: "a sum of two two-digit numbers", rule: "two numbers a and b from 11 to 89, neither of them whole tens", supports: (first, ones, sum) => [first, sum - first].every((n) => isInteger(n) && n >= 11 && n <= 89 && n % 10 !== 0) && (first % 10) + ((sum - first) % 10) === ones });
 
 /** specs/076: the circumference of a circle; `length` is its diameter when `given` is 1, and its radius when it is 2. */
 const CIRCLE = { length: [3, 30], given: [1, 2] };
@@ -2626,6 +2630,7 @@ export const FORM_LIMITS = {
   "repeated-growth": REPEATED_GROWTH,
   "equation-pair": EQUATION_PAIR,
   "take-away": TAKE_AWAY,
+  "two-digit-sum": TWO_DIGIT_SUM,
   "circle-circumference": CIRCLE,
   "mixed-fraction": MIXED,
   "fraction-mixed": MIXED,
@@ -2743,6 +2748,7 @@ export const FORM_RELATIONS = {
   "repeated-growth": "repeated-growth",
   "equation-pair": "equation-pair",
   "take-away": "take-away",
+  "two-digit-sum": "two-digit-sum",
   "circle-circumference": "circle-circumference",
   "mixed-fraction": "mixed-fraction",
   "fraction-mixed": "fraction-mixed",

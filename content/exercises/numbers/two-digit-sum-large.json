@@ -1,0 +1,46 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.adding-two-digit-numbers.two-digit-sum-large",
+  "version": 1,
+  "skill": "numbers.adding-two-digit-numbers",
+  "source": "generated",
+  "validator": {
+    "name": "two-digit-sum-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "two-digit-sum",
+    "version": 1,
+    "parameters": {
+      "first": {
+        "min": 31,
+        "max": 89
+      },
+      "ones": {
+        "min": 2,
+        "max": 18
+      },
+      "sum": {
+        "min": 101,
+        "max": 140
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "tens-and-ones"
+    ],
+    "explanation": [
+      "tens-and-ones"
+    ]
+  },
+  "misconceptionCodes": [
+    "twosum.carry",
+    "twosum.joined",
+    "twosum.part",
+    "twosum.subtracted",
+    "twosum.near",
+    "twosum.generic"
+  ]
+}
