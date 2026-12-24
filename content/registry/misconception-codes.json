@@ -1032,6 +1032,34 @@
       "validator": "circle-circumference-answer"
     },
     {
+      "code": "speedunit.way",
+      "validator": "speed-unit-answer"
+    },
+    {
+      "code": "speedunit.metres",
+      "validator": "speed-unit-answer"
+    },
+    {
+      "code": "speedunit.minute",
+      "validator": "speed-unit-answer"
+    },
+    {
+      "code": "speedunit.same",
+      "validator": "speed-unit-answer"
+    },
+    {
+      "code": "speedunit.about",
+      "validator": "speed-unit-answer"
+    },
+    {
+      "code": "speedunit.point",
+      "validator": "speed-unit-answer"
+    },
+    {
+      "code": "speedunit.generic",
+      "validator": "speed-unit-answer"
+    },
+    {
       "code": "polygon.triangles",
       "validator": "polygon-angles-answer"
     },

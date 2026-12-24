@@ -162,6 +162,8 @@ public sealed record Instance(
         QuestionForms.ExpectedCount => string.Create(CultureInfo.InvariantCulture, $"expected({A} red, {B} blue, {C} draws)"),
         // specs/102: the angles of a polygon.
         QuestionForms.PolygonAngles => B switch { 0 => string.Create(CultureInfo.InvariantCulture, $"polygon({A} sides, sum)"), 1 => string.Create(CultureInfo.InvariantCulture, $"polygon({A} equal sides, each)"), _ => string.Create(CultureInfo.InvariantCulture, $"polygon({A} sides, last after {B})") },
+        // specs/103: a speed in another unit.
+        QuestionForms.SpeedUnit => string.Create(CultureInfo.InvariantCulture, $"speed({A} {(B == Explanations.SpeedUnit.ToMetres ? "km/h in m/s" : "m/s in km/h")})"),
         // specs/076: the circumference of a circle with a diameter or a radius of A cm.
         QuestionForms.CircleCircumference => string.Create(CultureInfo.InvariantCulture, $"circumference({(B == Explanations.CircleCircumference.Radius ? "radius" : "diameter")} {A})"),
         // specs/050: the area of a trapezoid with parallel sides A and B and height C.

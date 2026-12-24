@@ -3522,6 +3522,17 @@ test("accepts each family of angles in polygons, and only polygons that make a q
     ["polygon-each", onlyParameters({ sides: { min: 7, max: 7 }, known: { min: 1, max: 1 } }), /give a polygon/],
   ]));
 
+test("accepts each family of speeds, and only speeds with a short answer", (t) =>
+  checkTopic(t, "numbers.speed-units", [
+    ["speed-unit-small", (d) => d],
+    ["speed-unit-medium", (d) => d],
+    ["speed-unit-large", (d) => d],
+    ["speed-unit-small", fixedAs({ a: 5, b: 1 }, "18")],
+    ["speed-unit-large", fixedAs({ a: 45, b: 2 }, "12.5")],
+    ["speed-unit-large", fixedAs({ a: 100, b: 2 }, "27.8"), /a question on a speed in another unit needs .*; here a is 100 and b is 2/],
+    ["speed-unit-large", onlyParameters({ speed: { min: 10, max: 17 }, direction: { min: 2, max: 2 } }), /give a speed/],
+  ]));
+
 async function addCircle(f, file, mutate = (d) => d) {
   const skill = "geometry.circle-circumference";
   await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Omkrets.", en: "Circumference." } }] });

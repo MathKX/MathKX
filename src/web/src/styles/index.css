@@ -620,6 +620,9 @@
   .mkx-rate { border-collapse: collapse; font-size: 1.25rem; margin: 0.5rem 0; }
   .mkx-rate th, .mkx-rate td { border: 1px solid var(--ds-color-neutral-border-default, #8a96a3); padding: 0.35rem 1rem; text-align: right; }
   .mkx-rate th { font-weight: 600; text-align: left; }
+  /* specs/103: units stay with their numbers on a phone. */
+  .mkx-rate--narrow td { white-space: nowrap; }
+  .mkx-rate--narrow th, .mkx-rate--narrow td { padding: 0.35rem 0.6rem; }
   .mkx-rate__one td { background: var(--ds-color-ochre-surface-tinted, #fbefd5); font-weight: 600; }
   /* specs/036: the triangle on its grid, the parts of the rectangle outside it shaded when the help marks the halves. */
   .mkx-triangle-area { max-width: 22rem; }

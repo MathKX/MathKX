@@ -533,6 +533,13 @@ public sealed class CheckQuestionsTests
     }
 
     [Fact]
+    public void The_speed_units_check_resolves_to_the_reviewed_questions()
+    {
+        // specs/103: nothing its lesson works through or leaves to try.
+        Assert.Equal(["speed(11 m/s in km/h)", "speed(26 m/s in km/h)", "speed(135 km/h in m/s)", "speed(63 km/h in m/s)"], Instances(Catalog, Catalog.Checks["numbers.speed-units.check@1"]).Select(i => i.Prompt));
+    }
+
+    [Fact]
     public void The_circle_circumference_check_resolves_to_the_reviewed_questions()
     {
         // specs/076: no circle its lesson works through or leaves to try.
