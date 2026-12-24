@@ -160,6 +160,9 @@ public sealed class SignedAnswerValidator : IAnswerValidator
     /// <summary>Adding two-digit numbers (specs/094): <c>two-digit-sum-answer@1</c>, with the codes <c>twosum.carry</c>, <c>twosum.joined</c>, <c>twosum.part</c>, <c>twosum.subtracted</c>, <c>twosum.near</c>, and <c>twosum.generic</c>.</summary>
     public static SignedAnswerValidator TwoDigitSum() => new(QuestionForms.TwoDigitSum, "twosum", q => Explanations.TwoDigitSum.Supports(q.A, q.B) ? Explanations.TwoDigitSum.Answer(q.A, q.B) : null, (q, v, _) => Explanations.TwoDigitSum.Slip(q.A, q.B, v));
 
+    /// <summary>Subtracting two-digit numbers (specs/095): <c>two-digit-difference-answer@1</c>, with the codes <c>twodiff.added</c>, <c>twodiff.ten</c>, <c>twodiff.part</c>, <c>twodiff.ones</c>, <c>twodiff.near</c>, and <c>twodiff.generic</c>.</summary>
+    public static SignedAnswerValidator TwoDigitDifference() => new(QuestionForms.TwoDigitDifference, "twodiff", q => Explanations.TwoDigitDifference.Supports(q.A, q.B) ? Explanations.TwoDigitDifference.Answer(q.A, q.B) : null, (q, v, _) => Explanations.TwoDigitDifference.Slip(q.A, q.B, v));
+
     /// <summary>The area of a trapezoid (specs/050): <c>trapezoid-area-answer@1</c>, with the codes <c>trap.whole</c>, <c>trap.side</c>, <c>trap.height</c>, and <c>trap.generic</c>.</summary>
     public static SignedAnswerValidator TrapezoidArea() => new(QuestionForms.TrapezoidArea, "trap", q => q.C is int c && Explanations.TrapezoidArea.Supports(q.A, q.B, c) ? Explanations.TrapezoidArea.Answer(q.A, q.B, c) : null, (q, v, _) =>
         Explanations.TrapezoidArea.Slip(q.A, q.B, q.C ?? 0, v), ShapeAnswerValidator.SquareCentimetres);

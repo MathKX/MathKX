@@ -146,6 +146,8 @@ public sealed record Instance(
         QuestionForms.TakeAway => string.Create(CultureInfo.InvariantCulture, $"{A} − {B}"),
         // specs/094: adding two-digit numbers.
         QuestionForms.TwoDigitSum => string.Create(CultureInfo.InvariantCulture, $"{A} + {B}"),
+        // specs/095: subtracting two-digit numbers.
+        QuestionForms.TwoDigitDifference => string.Create(CultureInfo.InvariantCulture, $"{A} − {B}"),
         // specs/076: the circumference of a circle with a diameter or a radius of A cm.
         QuestionForms.CircleCircumference => string.Create(CultureInfo.InvariantCulture, $"circumference({(B == Explanations.CircleCircumference.Radius ? "radius" : "diameter")} {A})"),
         // specs/050: the area of a trapezoid with parallel sides A and B and height C.

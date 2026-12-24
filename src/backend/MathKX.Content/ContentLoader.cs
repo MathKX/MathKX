@@ -450,6 +450,8 @@ public static class ContentLoader
                 "a fixed question on subtraction within 20 needs a first number a from 2 to 20 and a number b from 1 to 9 to take away, with at least 1 left",
             QuestionForms.TwoDigitSum when !(a is int first && b is int second && TwoDigitSum.Supports(first, second)) =>
                 "a fixed question on adding two-digit numbers needs two numbers a and b from 11 to 89, neither of them whole tens",
+            QuestionForms.TwoDigitDifference when !(a is int first && b is int second && TwoDigitDifference.Supports(first, second)) =>
+                "a fixed question on subtracting two-digit numbers needs a first number a up to 140 and a number b from 11 to 89, not whole tens, to take away, with at least 1 left",
             QuestionForms.CircleCircumference when !(a is int length && b is int given && CircleCircumference.Supports(length, given)) =>
                 "a fixed question on the circumference of a circle needs a diameter a, with b 1, from 3 to 30 cm and not 4 or 8, or a radius a, with b 2, from 3 to 15 cm",
             QuestionForms.TrapezoidArea when !(a is int bottom && b is int top && c is int high && TrapezoidArea.Supports(bottom, top, high)) =>

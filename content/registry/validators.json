@@ -907,6 +907,24 @@
       ]
     },
     {
+      "name": "two-digit-difference-answer",
+      "version": 1,
+      "form": "two-digit-difference",
+      "artifact": {
+        "type": "integer",
+        "min": -1000000,
+        "max": 1000000
+      },
+      "emits": [
+        "twodiff.added",
+        "twodiff.ten",
+        "twodiff.part",
+        "twodiff.ones",
+        "twodiff.near",
+        "twodiff.generic"
+      ]
+    },
+    {
       "name": "two-digit-sum-answer",
       "version": 1,
       "form": "two-digit-sum",

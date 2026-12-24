@@ -904,6 +904,17 @@ public sealed class SignedGenerator : IGenerator
         select new Operands(a, sum - a));
 
     /// <summary>
+    /// Subtracting two-digit numbers (specs/095): <c>two-digit-difference@1</c>, with the parameters <c>first</c> (<c>a</c>),
+    /// <c>missing</c>, how many ones <c>a</c> lacks to take away those of <c>b</c>, and <c>left</c>, enumerated by the first number
+    /// and what is left.
+    /// </summary>
+    public static SignedGenerator TwoDigitDifference() => new(QuestionForms.TwoDigitDifference, [("first", Explanations.TwoDigitDifference.Max), ("missing", 9), ("left", Explanations.TwoDigitDifference.Max)], given =>
+        from a in Range(given.Parameters["first"])
+        from left in Range(given.Parameters["left"])
+        where Explanations.TwoDigitDifference.Supports(a, a - left) && Range(given.Parameters["missing"]).Contains(Explanations.TwoDigitDifference.Missing(a, a - left))
+        select new Operands(a, a - left));
+
+    /// <summary>
     /// The circumference of a circle (specs/076): <c>circle-circumference@1</c>, with the parameters <c>length</c> (<c>a</c>) and
     /// <c>given</c> (<c>b</c>), 1 for the diameter and 2 for the radius, enumerated by <c>given</c> and then <c>length</c>.
     /// </summary>

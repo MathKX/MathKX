@@ -1173,6 +1173,32 @@
       ]
     },
     {
+      "name": "two-digit-difference",
+      "version": 1,
+      "relation": "two-digit-difference",
+      "parameters": {
+        "first": {
+          "quantity": "first",
+          "min": 12,
+          "max": 140
+        },
+        "missing": {
+          "quantity": "missing",
+          "min": 0,
+          "max": 9
+        },
+        "left": {
+          "quantity": "left",
+          "min": 1,
+          "max": 129
+        }
+      },
+      "produces": [
+        "a",
+        "b"
+      ]
+    },
+    {
       "name": "two-digit-sum",
       "version": 1,
       "relation": "two-digit-sum",

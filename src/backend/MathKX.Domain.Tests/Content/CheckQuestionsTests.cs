@@ -477,6 +477,13 @@ public sealed class CheckQuestionsTests
     }
 
     [Fact]
+    public void The_subtracting_two_digit_numbers_check_resolves_to_the_reviewed_questions()
+    {
+        // specs/095: nothing its lesson works through or leaves to try.
+        Assert.Equal(["55 − 32", "85 − 19", "47 − 28", "101 − 24"], Instances(Catalog, Catalog.Checks["numbers.subtracting-two-digit-numbers.check@1"]).Select(i => i.Prompt));
+    }
+
+    [Fact]
     public void The_circle_circumference_check_resolves_to_the_reviewed_questions()
     {
         // specs/076: no circle its lesson works through or leaves to try.

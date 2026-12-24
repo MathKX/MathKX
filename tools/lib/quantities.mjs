@@ -1110,6 +1110,10 @@ RELATIONS["take-away"] = triedRelation({ limits: TAKE_AWAY, parameters: ({ a, b 
 const TWO_DIGIT_SUM = { first: [11, 89], ones: [2, 18], sum: [22, 178] };
 RELATIONS["two-digit-sum"] = triedRelation({ limits: TWO_DIGIT_SUM, operands: 2, parameters: ({ a, b }) => [a, (a % 10) + (b % 10), a + b], asks: "a question on adding two-digit numbers", gives: "a sum of two two-digit numbers", rule: "two numbers a and b from 11 to 89, neither of them whole tens", supports: (first, ones, sum) => [first, sum - first].every((n) => isInteger(n) && n >= 11 && n <= 89 && n % 10 !== 0) && (first % 10) + ((sum - first) % 10) === ones });
 
+/** specs/095: subtracting two-digit numbers. */
+const TWO_DIGIT_DIFFERENCE = { first: [12, 140], missing: [0, 9], left: [1, 129] };
+RELATIONS["two-digit-difference"] = triedRelation({ limits: TWO_DIGIT_DIFFERENCE, operands: 2, parameters: ({ a, b }) => [a, Math.max(0, (b % 10) - (a % 10)), a - b], asks: "a question on subtracting two-digit numbers", gives: "a subtraction of a two-digit number", rule: "a first number a up to 140 and a number b from 11 to 89, not whole tens, to take away, with at least 1 left", supports: (first, missing, left) => [first, left].every(isInteger) && first <= 140 && left >= 1 && first - left >= 11 && first - left <= 89 && (first - left) % 10 !== 0 && Math.max(0, ((first - left) % 10) - (first % 10)) === missing });
+
 /** specs/076: the circumference of a circle; `length` is its diameter when `given` is 1, and its radius when it is 2. */
 const CIRCLE = { length: [3, 30], given: [1, 2] };
 const CIRCLE_RULE = "a diameter a, with b 1, from 3 to 30 cm and not 4 or 8, or a radius a, with b 2, from 3 to 15 cm";
@@ -2631,6 +2635,7 @@ export const FORM_LIMITS = {
   "equation-pair": EQUATION_PAIR,
   "take-away": TAKE_AWAY,
   "two-digit-sum": TWO_DIGIT_SUM,
+  "two-digit-difference": TWO_DIGIT_DIFFERENCE,
   "circle-circumference": CIRCLE,
   "mixed-fraction": MIXED,
   "fraction-mixed": MIXED,
@@ -2749,6 +2754,7 @@ export const FORM_RELATIONS = {
   "equation-pair": "equation-pair",
   "take-away": "take-away",
   "two-digit-sum": "two-digit-sum",
+  "two-digit-difference": "two-digit-difference",
   "circle-circumference": "circle-circumference",
   "mixed-fraction": "mixed-fraction",
   "fraction-mixed": "fraction-mixed",

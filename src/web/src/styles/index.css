@@ -488,6 +488,10 @@
   .mkx-blocks__part--strong { fill: var(--ds-color-accent-base-default, #1e6a75); }
   .mkx-blocks__mark { stroke: var(--ds-color-neutral-text-default, #222); stroke-width: 0.5; }
   .mkx-blocks__part--strong ~ .mkx-blocks__mark { stroke: var(--ds-color-accent-base-contrast-default, #fff); }
+  /* specs/095: jumps back on a number line without a scale. */
+  .mkx-jumps { max-width: 22rem; }
+  .mkx-jumps__line { stroke: var(--ds-color-neutral-text-default, #222); stroke-width: 1.5; }
+  .mkx-jumps__jump { fill: none; stroke: var(--ds-color-accent-base-default, #1e6a75); stroke-width: 2; }
   /* specs/092: two equations in columns. */
   .mkx-pair { max-width: 16rem; }
   /* specs/085: the line through a factor that is crossed out. */

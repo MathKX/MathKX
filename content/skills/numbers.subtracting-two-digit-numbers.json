@@ -1,0 +1,39 @@
+{
+  "$schema": "../../schemas/skill.schema.json",
+  "schemaVersion": "0.1",
+  "id": "numbers.subtracting-two-digit-numbers",
+  "name": {
+    "nb": "Trekke fra tosifrede tall",
+    "en": "Subtracting two-digit numbers"
+  },
+  "prerequisites": [
+    "numbers.subtraction-within-20",
+    "numbers.adding-two-digit-numbers"
+  ],
+  "ladder": [
+    {
+      "definition": "numbers.subtracting-two-digit-numbers.two-digit-difference-small",
+      "version": 1,
+      "description": {
+        "nb": "Trekk fra når det er nok enere.",
+        "en": "Subtract when there are enough ones."
+      }
+    },
+    {
+      "definition": "numbers.subtracting-two-digit-numbers.two-digit-difference-medium",
+      "version": 1,
+      "description": {
+        "nb": "Trekk fra når det er for få enere.",
+        "en": "Subtract when there are too few ones."
+      }
+    },
+    {
+      "definition": "numbers.subtracting-two-digit-numbers.two-digit-difference-large",
+      "version": 1,
+      "description": {
+        "nb": "Trekk fra et tall som er 100 eller mer.",
+        "en": "Subtract from a number that is 100 or more."
+      }
+    }
+  ]
+}
