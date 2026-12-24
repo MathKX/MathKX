@@ -8,7 +8,8 @@
     "numbers.negative-numbers"
   ],
   "prerequisites": [
-    "numbers.addition-within-20"
+    "numbers.addition-within-20",
+    "numbers.subtraction-within-20"
   ],
   "relatedLessons": [
     "adding-negative-numbers"

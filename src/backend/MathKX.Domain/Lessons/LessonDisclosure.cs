@@ -833,6 +833,11 @@ public static partial class LessonDisclosure
             return ForMissingPart(facts, instance.A, instance.B);
         }
 
+        if (instance.Form == QuestionForms.TakeAway && TakeAway.Supports(instance.A, instance.B))
+        {
+            return ForTakeAway(facts, instance.A, instance.B);
+        }
+
         if (instance.Form is QuestionForms.IntegerSum or QuestionForms.IntegerDifference)
         {
             return ForIntegers(facts, instance.A, instance.B, instance.Form == QuestionForms.IntegerDifference);
@@ -1896,6 +1901,23 @@ public static partial class LessonDisclosure
     private static partial Regex PairComma();
 
     /// <summary>
+    /// Subtraction within 20 (specs/093 FR-004): the lesson writes the subtraction and what is left in one equality, in either order;
+    /// or the addition that checks it, as 8 + 5 = 13 for 13 − 5; or has a visual that shows the subtraction.
+    /// </summary>
+    private static DisclosureDecision ForTakeAway(LessonFacts facts, int a, int b)
+    {
+        var x = TakeAway.Answer(a, b);
+        return Written(facts, [Text($"{a}-{b}"), Text($"{a}-({b})")], x) || Written(facts, [Text($"{x}+{b}"), Text($"{b}+{x}")], a)
+            ? new DisclosureDecision(true, DisclosureSource.Expression)
+            : new[] { ForIntegers(facts, a, b, difference: true), ForIntegers(facts, x, b, difference: false), ForIntegers(facts, b, x, difference: false) }.FirstOrDefault(d => d.Discloses) is { } shown ? shown : ForSum(facts, x, b);
+    }
+
+    /// <summary>Whether a visual of a subtraction within 20 shows <c>a − b</c>: the one it is about, or on the way across ten, down to ten, how many are left to take away, and the last one from ten.</summary>
+    private static bool TakesAway(LessonVisual visual, int a, int b) =>
+        visual.Attributes.TryGetValue("a", out var from) && visual.Attributes.TryGetValue("b", out var taken) && TakeAway.Supports(from, taken)
+        && ((from, taken) == (a, b) || (TakeAway.OverTen(from, taken) is > 0 and var over && ((from, over) == (a, b) || (taken, over) == (a, b) || (a, TakeAway.Rest(from, taken)) == (10, b))));
+
+    /// <summary>
     /// Like terms (specs/087 FR-004): the lesson writes the same two terms, in either order, of any letter, and with any numbers
     /// without one, and what they come to in the same equality; or the same calculation with the numbers before the letter alone; or
     /// has a visual of the same two terms. The number without a letter does not change the answer.
@@ -2661,7 +2683,9 @@ public static partial class LessonDisclosure
 
         foreach (var visual in facts.Visuals)
         {
-            var shown = visual.Type == (difference ? "number-line-difference" : "number-line-sum")
+            var shown = visual.Type == QuestionForms.TakeAway // specs/093
+                ? difference && TakesAway(visual, a, b)
+                : visual.Type == (difference ? "number-line-difference" : "number-line-sum")
                 ? visual.Attributes.TryGetValue("a", out var va) && visual.Attributes.TryGetValue("b", out var vb) && ((va, vb) == (a, b) || (!difference && (va, vb) == (b, a)))
                 : visual.Type is QuestionForms.LikeTerms or QuestionForms.EquationPair // specs/087, specs/092
                 ? difference ? SubtractsLikeTerms(visual, a, b) : AddsLikeTerms(visual, a, b)

@@ -246,6 +246,9 @@ public static class FeedbackCodes
     /// <summary>specs/092: x in two equations with two unknowns.</summary>
     public static readonly IReadOnlyList<string> EquationPairMisconceptions = ["pair.other", "pair.undivided", "pair.wrongway", "pair.ignored", "pair.generic"];
 
+    /// <summary>specs/093: subtraction within 20.</summary>
+    public static readonly IReadOnlyList<string> TakeAwayMisconceptions = ["away.added", "away.ones", "away.near", "away.generic"];
+
     /// <summary>specs/076: the circumference of a circle.</summary>
     public static readonly IReadOnlyList<string> CircumferenceMisconceptions = ["circ.radius", "circ.doubled", "circ.area", "circ.three", "circ.added", "circ.point", "circ.near", "circ.generic"];
 

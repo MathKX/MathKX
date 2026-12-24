@@ -1173,6 +1173,27 @@
       ]
     },
     {
+      "name": "take-away",
+      "version": 1,
+      "relation": "take-away",
+      "parameters": {
+        "first": {
+          "quantity": "first",
+          "min": 2,
+          "max": 20
+        },
+        "left": {
+          "quantity": "left",
+          "min": 1,
+          "max": 19
+        }
+      },
+      "produces": [
+        "a",
+        "b"
+      ]
+    },
+    {
       "name": "equation-pair",
       "version": 1,
       "relation": "equation-pair",

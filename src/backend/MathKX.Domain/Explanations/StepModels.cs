@@ -238,6 +238,12 @@ public static class StepModels
         "explain.circumference.diameter",
         "explain.circumference.unroll",
         "explain.circumference.solved",
+        "explain.away.start",
+        "explain.away.take",
+        "explain.away.solved",
+        "explain.away.toTen",
+        "explain.away.rest",
+        "explain.away.solvedFromTen",
         "explain.pair.startAdd",
         "explain.pair.startSubtract",
         "explain.pair.added",
@@ -651,6 +657,7 @@ public static class StepModels
             ("growth-bar", _) when form == QuestionForms.GrowthFactor && GrowthFactor.Supports(a, b) => GrowthBar(a, b),
             ("growth-years", _) when form == QuestionForms.RepeatedGrowth && c is int count && RepeatedGrowth.Supports(a, b, count) => GrowthYears(a, b, count),
             ("equation-columns", _) when form == QuestionForms.EquationPair && c is int total && d is int under && EquationPair.Supports(a, b, total, under) => EquationColumns(a, b, total, under),
+            ("counters-crossed", _) when form == QuestionForms.TakeAway && TakeAway.Supports(a, b) => CountersCrossed(a, b),
             ("circle-unroll", _) when form == QuestionForms.CircleCircumference && CircleCircumference.Supports(a, b) => CircleUnroll(a, b),
             ("trapezoid-double", _) when form == QuestionForms.TrapezoidArea && c is int high && TrapezoidArea.Supports(a, b, high) => TrapezoidDouble(a, b, high),
             ("substitute-steps", _) when form == QuestionForms.Substitution && c is int high && Substitution.Supports(a, b, high) => SubstituteSteps(a, b, high),
@@ -1609,6 +1616,32 @@ public static class StepModels
             new(false, V(combined), new StepText(add ? "explain.pair.startAdd" : "explain.pair.startSubtract", V())),
             new(false, V(together), new StepText(add ? "explain.pair.added" : "explain.pair.subtracted", V(("m", count), ("n", total)))),
             new(true, V([.. together, ("x", x)]), new StepText("explain.pair.solved", V(("m", count), ("n", total), ("x", x)))),
+        ];
+    }
+
+    /// <summary>
+    /// Subtraction within 20 (specs/093 FR-003): <c>all</c> counters in ten-frames, of which <c>gone</c> are crossed out. Across ten,
+    /// the counters over ten go first, so that ten are left, and then the rest. On the last step only, what is left, <c>x</c>. The app
+    /// computes nothing.
+    /// </summary>
+    private static List<Raw> CountersCrossed(int a, int b)
+    {
+        var (x, over, rest) = (TakeAway.Answer(a, b), TakeAway.OverTen(a, b), TakeAway.Rest(a, b));
+        if (over == 0)
+        {
+            return
+            [
+                new(false, V(("all", a), ("gone", 0)), new StepText("explain.away.start", V(("a", a)))),
+                new(false, V(("all", a), ("gone", b)), new StepText("explain.away.take", V(("b", b)))),
+                new(true, V(("all", a), ("gone", b), ("x", x)), new StepText("explain.away.solved", V(("a", a), ("b", b), ("x", x)))),
+            ];
+        }
+
+        return
+        [
+            new(false, V(("all", a), ("gone", over)), new StepText("explain.away.toTen", V(("a", a), ("m", over)))),
+            new(false, V(("all", a), ("gone", b)), new StepText("explain.away.rest", V(("b", b), ("m", over), ("n", rest)))),
+            new(true, V(("all", a), ("gone", b), ("x", x)), new StepText("explain.away.solvedFromTen", V(("a", a), ("b", b), ("n", rest), ("x", x)))),
         ];
     }
 

@@ -142,6 +142,8 @@ public sealed record Instance(
         QuestionForms.RepeatedGrowth => string.Create(CultureInfo.InvariantCulture, $"growth({A} kr, {B:+0;-0}%, {C} years)"),
         // specs/092: x in two equations with two unknowns.
         QuestionForms.EquationPair => string.Create(CultureInfo.InvariantCulture, $"{(A == 1 ? "" : A)}x + y = {C}, {(Math.Abs(B) == 1 ? "" : Math.Abs(B))}x {(B < 0 ? "-" : "+")} y = {D}, x = ?"),
+        // specs/093: subtraction within 20.
+        QuestionForms.TakeAway => string.Create(CultureInfo.InvariantCulture, $"{A} − {B}"),
         // specs/076: the circumference of a circle with a diameter or a radius of A cm.
         QuestionForms.CircleCircumference => string.Create(CultureInfo.InvariantCulture, $"circumference({(B == Explanations.CircleCircumference.Radius ? "radius" : "diameter")} {A})"),
         // specs/050: the area of a trapezoid with parallel sides A and B and height C.

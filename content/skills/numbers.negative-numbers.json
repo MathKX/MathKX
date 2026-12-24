@@ -4,7 +4,8 @@
   "id": "numbers.negative-numbers",
   "name": { "nb": "Negative tall", "en": "Negative numbers" },
   "prerequisites": [
-    "numbers.addition-within-20"
+    "numbers.addition-within-20",
+    "numbers.subtraction-within-20"
   ],
   "ladder": [
     {

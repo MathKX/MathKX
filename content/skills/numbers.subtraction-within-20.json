@@ -1,0 +1,38 @@
+{
+  "$schema": "../../schemas/skill.schema.json",
+  "schemaVersion": "0.1",
+  "id": "numbers.subtraction-within-20",
+  "name": {
+    "nb": "Subtraksjon opp til 20",
+    "en": "Subtraction within 20"
+  },
+  "prerequisites": [
+    "numbers.addition-within-20"
+  ],
+  "ladder": [
+    {
+      "definition": "numbers.subtraction-within-20.take-away-small",
+      "version": 1,
+      "description": {
+        "nb": "Trekk fra med tall opp til 10.",
+        "en": "Subtract with numbers up to 10."
+      }
+    },
+    {
+      "definition": "numbers.subtraction-within-20.take-away-medium",
+      "version": 1,
+      "description": {
+        "nb": "Trekk fra et tall over 10, så det blir 10 eller mer igjen.",
+        "en": "Subtract from a number above 10, with 10 or more left."
+      }
+    },
+    {
+      "definition": "numbers.subtraction-within-20.take-away-large",
+      "version": 1,
+      "description": {
+        "nb": "Trekk fra, og gå forbi 10.",
+        "en": "Subtract across ten."
+      }
+    }
+  ]
+}

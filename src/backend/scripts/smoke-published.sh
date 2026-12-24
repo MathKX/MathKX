@@ -443,3 +443,8 @@ curl -fsS "http://127.0.0.1:$port/api/visuals/repeated-growth?a=2000&b=5&c=2" | 
 curl -fsS "http://127.0.0.1:$port/api/lessons/equation-pairs" | grep -q '"id":"equation-pairs"' || { echo "the equation-pairs lesson did not resolve"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/instances/algebra.equation-pairs.equation-pair-small/1/1/answer" | grep -q '"kind":"integer"' || { echo "the equation-pairs practice did not answer"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/visuals/equation-pair?a=2&b=-3&c=11&d=4" | grep -q '"x":3' || { echo "the equation-pairs working did not resolve"; exit 1; }
+
+# specs/093: and the lesson on subtraction within 20.
+curl -fsS "http://127.0.0.1:$port/api/lessons/subtraction-within-20" | grep -q '"id":"subtraction-within-20"' || { echo "the subtraction-within-20 lesson did not resolve"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/instances/numbers.subtraction-within-20.take-away-small/1/1/answer" | grep -q '"kind":"integer"' || { echo "the subtraction-within-20 practice did not answer"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/visuals/take-away?a=13&b=5" | grep -q '"x":8' || { echo "the subtraction-within-20 working did not resolve"; exit 1; }

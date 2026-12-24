@@ -907,6 +907,22 @@
       ]
     },
     {
+      "name": "take-away-answer",
+      "version": 1,
+      "form": "take-away",
+      "artifact": {
+        "type": "integer",
+        "min": -1000000,
+        "max": 1000000
+      },
+      "emits": [
+        "away.added",
+        "away.ones",
+        "away.near",
+        "away.generic"
+      ]
+    },
+    {
       "name": "equation-pair-answer",
       "version": 1,
       "form": "equation-pair",

@@ -154,6 +154,9 @@ public sealed class SignedAnswerValidator : IAnswerValidator
     public static SignedAnswerValidator EquationPair() => new(QuestionForms.EquationPair, "pair", q => q.C is int c && q.D is int d && Explanations.EquationPair.Supports(q.A, q.B, c, d) ? Explanations.EquationPair.Answer(q.A, q.B, c, d) : null, (q, v, _) =>
         Explanations.EquationPair.Slip(q.A, q.B, q.C!.Value, q.D!.Value, v));
 
+    /// <summary>Subtraction within 20 (specs/093): <c>take-away-answer@1</c>, with the codes <c>away.added</c>, <c>away.ones</c>, <c>away.near</c>, and <c>away.generic</c>.</summary>
+    public static SignedAnswerValidator TakeAway() => new(QuestionForms.TakeAway, "away", q => Explanations.TakeAway.Supports(q.A, q.B) ? Explanations.TakeAway.Answer(q.A, q.B) : null, (q, v, _) => Explanations.TakeAway.Slip(q.A, q.B, v));
+
     /// <summary>The area of a trapezoid (specs/050): <c>trapezoid-area-answer@1</c>, with the codes <c>trap.whole</c>, <c>trap.side</c>, <c>trap.height</c>, and <c>trap.generic</c>.</summary>
     public static SignedAnswerValidator TrapezoidArea() => new(QuestionForms.TrapezoidArea, "trap", q => q.C is int c && Explanations.TrapezoidArea.Supports(q.A, q.B, c) ? Explanations.TrapezoidArea.Answer(q.A, q.B, c) : null, (q, v, _) =>
         Explanations.TrapezoidArea.Slip(q.A, q.B, q.C ?? 0, v), ShapeAnswerValidator.SquareCentimetres);

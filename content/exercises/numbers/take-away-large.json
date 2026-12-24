@@ -1,0 +1,40 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.subtraction-within-20.take-away-large",
+  "version": 1,
+  "skill": "numbers.subtraction-within-20",
+  "source": "generated",
+  "validator": {
+    "name": "take-away-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "take-away",
+    "version": 1,
+    "parameters": {
+      "first": {
+        "min": 11,
+        "max": 18
+      },
+      "left": {
+        "min": 2,
+        "max": 9
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "counters-crossed"
+    ],
+    "explanation": [
+      "counters-crossed"
+    ]
+  },
+  "misconceptionCodes": [
+    "away.added",
+    "away.ones",
+    "away.near",
+    "away.generic"
+  ]
+}

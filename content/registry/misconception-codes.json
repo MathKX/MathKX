@@ -1032,6 +1032,22 @@
       "validator": "circle-circumference-answer"
     },
     {
+      "code": "away.added",
+      "validator": "take-away-answer"
+    },
+    {
+      "code": "away.ones",
+      "validator": "take-away-answer"
+    },
+    {
+      "code": "away.near",
+      "validator": "take-away-answer"
+    },
+    {
+      "code": "away.generic",
+      "validator": "take-away-answer"
+    },
+    {
       "code": "pair.other",
       "validator": "equation-pair-answer"
     },
