@@ -97,6 +97,7 @@ Specifications follow the backlog order recorded in the decision log (feature ve
 | [087-like-terms](087-like-terms/spec.md) | Owner, 2026-12-23 | The number before x when two terms with x are collected and a number without x is left on its own. Draft before the educator review (DL-044). |
 | [088-expanding-brackets](088-expanding-brackets/spec.md) | Owner, 2026-12-23 | The number without x when a number is multiplied into brackets with a term with x and a number. Draft before the educator review (DL-044). |
 | [089-factorizing](089-factorizing/spec.md) | Owner, 2026-12-23 | The largest number that can be taken outside brackets, when the two terms of an expression have a common factor. Draft before the educator review (DL-044). |
+| [090-growth-factors](090-growth-factors/spec.md) | Owner, 2026-12-24 | The number to multiply by when something goes up or down by a percent. Draft before the educator review (DL-044). |
 
 ## Working on a checked-in specification
 

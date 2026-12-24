@@ -428,3 +428,8 @@ curl -fsS "http://127.0.0.1:$port/api/visuals/expand-brackets?a=3&b=1&c=4" | gre
 curl -fsS "http://127.0.0.1:$port/api/lessons/factorizing" | grep -q '"id":"factorizing"' || { echo "the factorizing lesson did not resolve"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/instances/algebra.factorizing.factor-out-small/1/1/answer" | grep -q '"kind":"integer"' || { echo "the factorizing practice did not answer"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/visuals/factor-out?a=12&b=18" | grep -q '"x":6' || { echo "the factorizing working did not resolve"; exit 1; }
+
+# specs/090: and the lesson on the growth factor of a change in percent.
+curl -fsS "http://127.0.0.1:$port/api/lessons/growth-factors" | grep -q '"id":"growth-factors"' || { echo "the growth-factors lesson did not resolve"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/instances/numbers.growth-factors.growth-factor-small/1/1/answer" | grep -q '"kind":"decimal"' || { echo "the growth-factors practice did not answer"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/visuals/growth-factor?a=25&b=1" | grep -q '"x":"1.25"' || { echo "the growth-factors working did not resolve"; exit 1; }

@@ -1075,6 +1075,10 @@ RELATIONS["factor-out"] = triedRelation({
   supports: (factor, b, a) => (a === undefined ? [2, 3, 4, 5, 6, 7, 8, 9].some((left) => outsideFits(factor * left, b) && outsideOf(factor * left, b) === factor) : outsideFits(a, b)),
 });
 
+/** specs/090: the growth factor of a change in percent. */
+const GROWTH_FACTOR = { percent: [1, 99], direction: [1, 2] };
+RELATIONS["growth-factor"] = triedRelation({ limits: GROWTH_FACTOR, asks: "a question on the growth factor of a change in percent", gives: "a change to find the growth factor of", rule: "a percent a from 1 to 99 and a direction b, 1 up or 2 down, and not 50 percent down", supports: (a, b) => isInteger(a) && a >= 1 && a <= 99 && (b === 1 || (b === 2 && a !== 50)) });
+
 /** specs/076: the circumference of a circle; `length` is its diameter when `given` is 1, and its radius when it is 2. */
 const CIRCLE = { length: [3, 30], given: [1, 2] };
 const CIRCLE_RULE = "a diameter a, with b 1, from 3 to 30 cm and not 4 or 8, or a radius a, with b 2, from 3 to 15 cm";
@@ -2591,6 +2595,7 @@ export const FORM_LIMITS = {
   "like-terms": LIKE_TERMS,
   "expand-brackets": EXPAND_BRACKETS,
   "factor-out": FACTOR_OUT,
+  "growth-factor": GROWTH_FACTOR,
   "circle-circumference": CIRCLE,
   "mixed-fraction": MIXED,
   "fraction-mixed": MIXED,
@@ -2704,6 +2709,7 @@ export const FORM_RELATIONS = {
   "like-terms": "like-terms",
   "expand-brackets": "expand-brackets",
   "factor-out": "factor-out",
+  "growth-factor": "growth-factor",
   "circle-circumference": "circle-circumference",
   "mixed-fraction": "mixed-fraction",
   "fraction-mixed": "fraction-mixed",

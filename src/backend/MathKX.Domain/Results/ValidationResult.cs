@@ -237,6 +237,9 @@ public static class FeedbackCodes
     /// <summary>specs/089: the largest number that can be taken outside brackets.</summary>
     public static readonly IReadOnlyList<string> FactorOutMisconceptions = ["outside.smaller", "outside.oneSide", "outside.collected", "outside.sign", "outside.generic"];
 
+    /// <summary>specs/090: the growth factor of a change in percent.</summary>
+    public static readonly IReadOnlyList<string> GrowthFactorMisconceptions = ["growth.part", "growth.direction", "growth.percent", "growth.place", "growth.point", "growth.generic"];
+
     /// <summary>specs/076: the circumference of a circle.</summary>
     public static readonly IReadOnlyList<string> CircumferenceMisconceptions = ["circ.radius", "circ.doubled", "circ.area", "circ.three", "circ.added", "circ.point", "circ.near", "circ.generic"];
 

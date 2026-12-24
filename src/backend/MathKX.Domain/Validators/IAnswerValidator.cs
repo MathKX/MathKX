@@ -175,6 +175,9 @@ public static class QuestionForms
     /// <summary>The circumference of a circle with a diameter, <c>b</c> = 1, or a radius, <c>b</c> = 2, of <c>a</c> cm (specs/076): the answer is 3.14 times the diameter, in cm.</summary>
     public const string CircleCircumference = "circle-circumference";
 
+    /// <summary>The number to multiply by when something goes up (<c>b</c> = 1) or down (<c>b</c> = 2) by <c>a</c> percent (specs/090).</summary>
+    public const string GrowthFactor = "growth-factor";
+
     /// <summary>The largest number that can be taken outside brackets in <c>a · x + b</c>; <c>b</c> is negative when it is subtracted (specs/089).</summary>
     public const string FactorOut = "factor-out";
 
@@ -436,6 +439,7 @@ public sealed class ValidatorRegistry
         registry.Register(SignedAnswerValidator.ParallelogramArea());
         registry.Register(SignedAnswerValidator.TrapezoidArea());
         registry.Register(DecimalAnswerValidator.Circumference());
+        registry.Register(DecimalAnswerValidator.GrowthFactor());
         registry.Register(SignedAnswerValidator.FactorOut());
         registry.Register(SignedAnswerValidator.ExpandBrackets());
         registry.Register(SignedAnswerValidator.LikeTerms());

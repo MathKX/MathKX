@@ -1211,6 +1211,30 @@
       }
     },
     {
+      "name": "growth-bar",
+      "role": [
+        "help",
+        "explanation"
+      ],
+      "forms": [
+        "growth-factor"
+      ],
+      "reads": [
+        "a",
+        "b"
+      ],
+      "supports": {
+        "percent": {
+          "min": 1,
+          "max": 99
+        },
+        "direction": {
+          "min": 1,
+          "max": 2
+        }
+      }
+    },
+    {
       "name": "factor-box",
       "role": [
         "help",

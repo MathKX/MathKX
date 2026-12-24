@@ -367,6 +367,11 @@ public static partial class LessonDisclosure
                 : DisclosureDecision.No;
         }
 
+        if (instance.Form == QuestionForms.GrowthFactor && GrowthFactor.Supports(instance.A, instance.B))
+        {
+            return ForGrowthFactor(facts, instance.A, instance.B);
+        }
+
         if (instance.Form == QuestionForms.FactorOut && FactorOut.Supports(instance.A, instance.B))
         {
             return ForFactorOut(facts, instance.A, instance.B);
@@ -3026,6 +3031,40 @@ public static partial class LessonDisclosure
     }
 
     /// <summary>
+    /// The growth factor of a change in percent (specs/090 FR-004): in one equality the lesson writes the factor as a decimal and also
+    /// the change added to or subtracted from the whole, as 100 % + 25 %, 1 + 0.25, or (100 + 25) : 100, or what that comes to, as
+    /// 125 % or 125 : 100; or it has a visual of the same change, or shows the last division or subtraction as a lesson on it would.
+    /// </summary>
+    private static DisclosureDecision ForGrowthFactor(LessonFacts facts, int a, int b)
+    {
+        static string Bare(string part) => PlainFractions(part).Replace("(", string.Empty, StringComparison.Ordinal).Replace(")", string.Empty, StringComparison.Ordinal);
+        static bool IsHundredths(string part, int n) => part == Text($"{n}%") || part == Text($"{n}÷100") || IsNumber(part, n, DecimalSum.One);
+        var (after, sign) = (GrowthFactor.After(a, b), b == GrowthFactor.Down ? '-' : '+');
+        string[] together = [Text($"{DecimalSum.One}{sign}{a}"), .. b == GrowthFactor.Down ? Array.Empty<string>() : [Text($"{a}+{DecimalSum.One}")]];
+        bool Factor(string part) => IsNumber(part, after, DecimalSum.One) && !part.Contains('/', StringComparison.Ordinal);
+        bool Asked(string part) => part == Text($"{after}%") || part == Text($"{after}/100") || part == Text($"{after}÷100")
+            || together.Any(sum => part == $"{sum}%" || part == $"{sum}/100" || part == $"{sum}÷100" || part == $"\\frac{{{sum}}}{{100}}")
+            || (part.Split(sign) is [var p, var q] && ((IsHundredths(p, DecimalSum.One) && IsHundredths(q, a)) || (sign == '+' && IsHundredths(q, DecimalSum.One) && IsHundredths(p, a))));
+        // As for a division, the factor times 100 with its result shows it too.
+        bool Checked(string part) => part.Split('·') is [var p, var q] && ((Factor(p) && q is "100" or "100%") || (p is "100" or "100%" && Factor(q)));
+        if (facts.Expressions.Select(e => LessonFacts.Normalize(e.Source.Replace("\\%", "%", StringComparison.Ordinal)).Split('=').Select(Bare).ToArray())
+            .Any(parts => (parts.Any(Factor) && parts.Any(Asked)) || (parts.Any(Checked) && parts.Any(part => part == Text($"{after}") || part == Text($"{after}%")))))
+        {
+            return new DisclosureDecision(true, DisclosureSource.Expression);
+        }
+
+        if (facts.Visuals.Any(v => v.Type == QuestionForms.GrowthFactor && (Attribute(v, "a"), Attribute(v, "b")) == (a, b)))
+        {
+            return new DisclosureDecision(true, DisclosureSource.Visual);
+        }
+
+        // Only their visuals: an equality must have the factor as a decimal, which 125 : 100 = 5/4 has not (PR 173 review).
+        facts = facts with { Expressions = [] };
+        var divided = ForDecimals(facts, QuestionForms.PlaceQuotient, after * DecimalSum.One, DecimalSum.One * DecimalSum.One);
+        return divided.Discloses || b == GrowthFactor.Up ? divided : ForDecimals(facts, QuestionForms.DecimalDifference, DecimalSum.One, a);
+    }
+
+    /// <summary>
     /// <c>a + b</c> for two decimals in hundredths (specs/061 FR-006): the two numbers added in either order, each written
     /// in any way, as <c>0,3 + 0,25</c>, <c>(0.30 + 0.25)</c>, or as fractions or mixed numbers, and any number equal to their sum in the same
     /// equality; or a visual for the same two numbers in either order. <c>a − b</c> (specs/062 FR-005) is the same,
@@ -3135,10 +3174,15 @@ public static partial class LessonDisclosure
         };
     }
 
+    /// <summary>The percent after the change that a visual of a growth factor divides by 100, if it can be shown (specs/090).</summary>
+    private static int? GrowthOf(LessonVisual v) =>
+        v.Type == QuestionForms.GrowthFactor && Attribute(v, "a") is int a && Attribute(v, "b") is int b && GrowthFactor.Supports(a, b) ? GrowthFactor.After(a, b) : null;
+
     /// <summary>Whether a visual works <c>a : b = x</c>, or its check <c>x · b = a</c>, all three in hundredths.</summary>
     private static bool ShowsDivision(LessonVisual v, int a, int b, int x) =>
         v.Attributes.TryGetValue("a", out var va) && v.Attributes.TryGetValue("b", out var vb)
         && (v.Type is QuestionForms.DecimalQuotient or QuestionForms.PlaceQuotient ? (va, vb) == (a, b)
+            : v.Type == QuestionForms.GrowthFactor ? GrowthOf(v) is int after && (a, b) == (after * DecimalSum.One, DecimalSum.One * DecimalSum.One) // 125 : 100 (specs/090)
             : v.Type is QuestionForms.DecimalProduct or QuestionForms.DecimalShift && ((va, vb) == (x, b) || (va, vb) == (b, x)));
 
     /// <summary>
@@ -3157,7 +3201,8 @@ public static partial class LessonDisclosure
 
         var shown = facts.Visuals.Any(v => v.Attributes.TryGetValue("a", out var va) && v.Attributes.TryGetValue("b", out var vb)
             && (v.Type is QuestionForms.DecimalFraction or QuestionForms.FractionDecimal || (v.Type == QuestionForms.PlaceQuotient && va % DecimalSum.One == 0))
-            && (long)va * b == (long)a * vb);
+            && (long)va * b == (long)a * vb)
+            || facts.Visuals.Any(v => GrowthOf(v) is int after && after * b == a * DecimalSum.One); // 85 : 100 = 0.85 (specs/090)
         return shown ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No;
     }
 

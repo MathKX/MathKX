@@ -442,6 +442,13 @@ public sealed class CheckQuestionsTests
     }
 
     [Fact]
+    public void The_growth_factors_check_resolves_to_the_reviewed_questions()
+    {
+        // specs/090: nothing its lesson works through or leaves to try.
+        Assert.Equal(["growth(+73%)", "growth(-26%)", "growth(-3%)", "growth(+5%)"], Instances(Catalog, Catalog.Checks["numbers.growth-factors.check@1"]).Select(i => i.Prompt));
+    }
+
+    [Fact]
     public void The_circle_circumference_check_resolves_to_the_reviewed_questions()
     {
         // specs/076: no circle its lesson works through or leaves to try.

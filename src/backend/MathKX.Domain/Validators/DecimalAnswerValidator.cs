@@ -81,6 +81,9 @@ public sealed class DecimalAnswerValidator : IAnswerValidator
     /// <summary>The interest on an amount (specs/083).</summary>
     public static DecimalAnswerValidator SimpleInterest() => new(QuestionForms.SimpleInterest, "interest", q => Explanations.SimpleInterest.Answer(q.A, q.B, q.C ?? 0), (q, number) => Explanations.SimpleInterest.Slip(q.A, q.B, q.C ?? 0, number), n => n, SignedAnswerValidator.Kroner);
 
+    /// <summary>The growth factor of a change in percent (specs/090).</summary>
+    public static DecimalAnswerValidator GrowthFactor() => new(QuestionForms.GrowthFactor, "growth", q => Explanations.GrowthFactor.After(q.A, q.B), (q, number) => Explanations.GrowthFactor.Slip(q.A, q.B, number), n => n);
+
     public NamedVersion Identity { get; }
 
     public string Form { get; }
