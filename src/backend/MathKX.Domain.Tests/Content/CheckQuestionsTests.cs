@@ -491,6 +491,13 @@ public sealed class CheckQuestionsTests
     }
 
     [Fact]
+    public void The_division_with_remainder_check_resolves_to_the_reviewed_questions()
+    {
+        // specs/097: nothing its lesson works through or leaves to try.
+        Assert.Equal(["remainder(17, 4)", "remainder(61, 8)", "remainder(66, 7)", "remainder(62, 6)"], Instances(Catalog, Catalog.Checks["numbers.division-with-remainder.check@1"]).Select(i => i.Prompt));
+    }
+
+    [Fact]
     public void The_circle_circumference_check_resolves_to_the_reviewed_questions()
     {
         // specs/076: no circle its lesson works through or leaves to try.

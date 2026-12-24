@@ -907,6 +907,11 @@ public static partial class LessonDisclosure
             return ForSimplifyFraction(facts, instance.A, instance.B);
         }
 
+        if (instance.Form == QuestionForms.DivisionRemainder && DivisionRemainder.Supports(instance.A, instance.B))
+        {
+            return ForRemainder(facts, instance.A, instance.B);
+        }
+
         if (instance.Form == QuestionForms.FractionMixed && FractionMixed.Supports(instance.A, instance.B))
         {
             return ForFractionMixed(facts, instance.A, instance.B);
@@ -1101,7 +1106,7 @@ public static partial class LessonDisclosure
         {
             "groups-of" or "times" => Same(v),
             QuestionForms.ExpandBrackets or QuestionForms.FactorOut => BracketProduct(v) is var (one, other) && ((one, other) == (a, b) || (one, other) == (b, a)),
-            QuestionForms.TwoDigitProduct or QuestionForms.PlusTimes or QuestionForms.MinusTimes or QuestionForms.BracketsTimes => ProductFacts(v).Any(f => f == (a, b) || f == (b, a)), // specs/096
+            QuestionForms.MixedFraction or QuestionForms.Substitution or QuestionForms.Distance or QuestionForms.DivisionRemainder or QuestionForms.FractionMixed or QuestionForms.TwoDigitProduct or QuestionForms.PlusTimes or QuestionForms.MinusTimes or QuestionForms.BracketsTimes => ProductFacts(v).Any(f => f == (a, b) || f == (b, a)), // specs/096
             QuestionForms.FractionTimes => CountsParts(v) && Same(v),
             QuestionForms.CircleCircumference or QuestionForms.CircleArea or QuestionForms.CircleDiameter or QuestionForms.CylinderVolume => CircleFacts(v).Any(f => f.Product == x && ((f.One, f.Other) == (a, b) || (f.One, f.Other) == (b, a))),
             QuestionForms.WholeByFraction => FitFacts(v).Any(f => f.Product == x && ((f.One, f.Other) == (a, b) || (f.One, f.Other) == (b, a))),
@@ -1139,7 +1144,7 @@ public static partial class LessonDisclosure
         {
             "quotient" => Attribute(v, "a") == a && Attribute(v, "b") == b,
             QuestionForms.ExpandBrackets or QuestionForms.FactorOut => BracketProduct(v) is var (one, other) && ((one, other) == (x, b) || (one, other) == (b, x)), // PR 171 review
-            QuestionForms.TwoDigitProduct or QuestionForms.PlusTimes or QuestionForms.MinusTimes or QuestionForms.BracketsTimes => ProductFacts(v).Any(f => f == (x, b) || f == (b, x)), // specs/096
+            QuestionForms.MixedFraction or QuestionForms.Substitution or QuestionForms.Distance or QuestionForms.DivisionRemainder or QuestionForms.FractionMixed or QuestionForms.TwoDigitProduct or QuestionForms.PlusTimes or QuestionForms.MinusTimes or QuestionForms.BracketsTimes => ProductFacts(v).Any(f => f == (x, b) || f == (b, x)), // specs/096
             "groups-of" or "times" => (Attribute(v, "a"), Attribute(v, "b")) is var (va, vb) && ((va, vb) == (x, b) || (va, vb) == (b, x)),
             QuestionForms.CircleCircumference or QuestionForms.CircleArea or QuestionForms.CircleDiameter or QuestionForms.CylinderVolume => CircleFacts(v).Any(f => f.Product == a && (f.One == b || f.Other == b)),
             QuestionForms.WholeByFraction => FitFacts(v).Any(f => f.Product == a && (f.One == b || f.Other == b)),
@@ -1919,7 +1924,7 @@ public static partial class LessonDisclosure
 
     /// <summary>
     /// Whether a visual writes the sum <c>a + b</c>, in either order, whatever its own question is (PR 177 review): on a number line, by way
-    /// of ten, with the tens and ones, for like terms or two equations, for the two known values of a mean, for the two parts of a product, or last in <c>a + m · n</c>. An
+    /// of ten, with the tens and ones, for like terms or two equations, for the two known values of a mean, for the two parts of a product, or last in <c>a + m · n</c> or <c>m · n + a</c>. An
     /// explorer walks from its start only, so it keeps the order.
     /// </summary>
     private static bool Adds(LessonVisual visual, int a, int b)
@@ -1929,6 +1934,7 @@ public static partial class LessonDisclosure
             || (visual.Type is "number-line-sum" or "make-ten" && Shown(Attribute(visual, "a"), Attribute(visual, "b")))
             || Explores(visual, a, b, a + (long)b)
             || (visual.Type == QuestionForms.MeanMissing && (Attribute(visual, "a"), Attribute(visual, "b"), Attribute(visual, "c")) is var (mean, known, last) && MeanMissing.Supports(mean, known, last) && Shown(known, last))
+            || (PartsAndMore(visual) is var (each, count, more) && Shown(each * count, more))
             || (visual.Type == QuestionForms.PlusTimes && Order(visual) is var (start, one, other) && Shown(start, one * other))
             || (visual.Type == QuestionForms.BracketsTimes && Order(visual) is var (left, right, _) && Shown(left, right))
             || (visual.Type == QuestionForms.TwoDigitProduct && (Attribute(visual, "a"), Attribute(visual, "b")) is var (number, times) && TwoDigitProduct.Supports(number, times) && Shown(TwoDigitProduct.Tens(number, times), TwoDigitProduct.Ones(number, times)));
@@ -1942,7 +1948,7 @@ public static partial class LessonDisclosure
 
     /// <summary>
     /// The subtraction a visual writes on its way: the known values from the total of a mean, the smallest number from the largest, a
-    /// discount from a price, a side from half the perimeter, or one price from another.
+    /// discount from a price, a side from half the perimeter, one price from another, or what the whole groups take from the number divided.
     /// </summary>
     private static (int From, int Taken)? Difference(LessonVisual visual)
     {
@@ -1955,6 +1961,7 @@ public static partial class LessonDisclosure
             QuestionForms.PerimeterSide when PerimeterSide.Supports(a, b) => (PerimeterSide.Half(a), b),
             QuestionForms.CutPercent when CutPercent.Supports(a, b) => (a, b),
             QuestionForms.RisePercent when RisePercent.Supports(a, b) => (b, a),
+            _ when Groups(visual) is var (whole, by) => (whole, whole - (whole % by)),
             _ => null,
         };
     }
@@ -1965,7 +1972,7 @@ public static partial class LessonDisclosure
 
     /// <summary>
     /// The products a visual writes: those of the tens, of the ones, and of the whole number when a two-digit number is multiplied
-    /// (specs/096); or the one in the order of operations.
+    /// (specs/096); that of the whole groups when a number is divided (specs/097), when a mixed number is made a fraction, or when a value is put in for a letter; how far something goes; or the one in the order of operations.
     /// </summary>
     private static (int One, int Other)[] ProductFacts(LessonVisual visual)
     {
@@ -1973,6 +1980,22 @@ public static partial class LessonDisclosure
         {
             var (a, b) = (Attribute(visual, "a"), Attribute(visual, "b"));
             return TwoDigitProduct.Supports(a, b) ? [(a, b), (a - (a % 10), b), (a % 10, b)] : [];
+        }
+
+        if (Groups(visual) is var (whole, by))
+        {
+            return [(whole / by, by)];
+        }
+
+        if (PartsAndMore(visual) is var (each, count, _))
+        {
+            return [(each, count)];
+        }
+
+        if (visual.Type == QuestionForms.Distance)
+        {
+            var (speed, hours) = (Attribute(visual, "a"), Attribute(visual, "b"));
+            return Distance.Supports(speed, hours) ? [(speed, hours)] : [];
         }
 
         return Order(visual) is not var (start, one, other) ? [] : visual.Type == QuestionForms.BracketsTimes ? [(start + one, other)] : [(one, other)];
@@ -1993,6 +2016,38 @@ public static partial class LessonDisclosure
         (int, int)[] shown = [(first, second), (first - (first % 10), second - (second % 10)), (first % 10, second % 10), (TwoDigitSum.Tens(first, second), TwoDigitSum.Ones(first, second))];
         return shown.Contains((a, b)) || shown.Contains((b, a));
     }
+
+    /// <summary>
+    /// What is left over in a division (specs/097 FR-004): a visual of the same division; the groups and the remainder written together,
+    /// as 17 = 3 · 5 + 2; or what the groups take subtracted from the whole, written or in a visual.
+    /// </summary>
+    private static DisclosureDecision ForRemainder(LessonFacts facts, int a, int b)
+    {
+        var (times, used, x) = (DivisionRemainder.Times(a, b), DivisionRemainder.Used(a, b), DivisionRemainder.Answer(a, b));
+        if (facts.Visuals.Any(v => Groups(v) == (a, b)))
+        {
+            return new DisclosureDecision(true, DisclosureSource.Visual);
+        }
+
+        return Written(facts, [Text($"{times}·{b}+{x}"), Text($"{b}·{times}+{x}"), Text($"{x}+{times}·{b}"), Text($"{x}+{b}·{times}")], a)
+            || Written(facts, [Text($"{a}-{times}·{b}"), Text($"{a}-{b}·{times}")], x)
+            ? new DisclosureDecision(true, DisclosureSource.Expression)
+            : ForDifference(facts, a, used);
+    }
+
+    /// <summary>The numbers of a visual that ends with <c>m · n + a</c>: a mixed number made a fraction, as 3 · 5 + 2 = 17, or a value put in for a letter.</summary>
+    private static (int Each, int Count, int More)? PartsAndMore(LessonVisual visual) =>
+        (Attribute(visual, "a"), Attribute(visual, "b"), Attribute(visual, "c")) is var (a, b, c)
+        && ((visual.Type == QuestionForms.MixedFraction && MixedFraction.Supports(a, b, c)) || (visual.Type == QuestionForms.Substitution && Substitution.Supports(a, b, c)))
+            ? (a, c, b)
+            : null;
+
+    /// <summary>The numbers of a visual that splits <c>a</c> into groups of <c>b</c> and writes what is left over: a division with a remainder, or a fraction as a mixed number.</summary>
+    private static (int Whole, int By)? Groups(LessonVisual visual) =>
+        (Attribute(visual, "a"), Attribute(visual, "b")) is var (a, b)
+        && ((visual.Type == QuestionForms.DivisionRemainder && DivisionRemainder.Supports(a, b)) || (visual.Type == QuestionForms.FractionMixed && FractionMixed.Supports(a, b)))
+            ? (a, b)
+            : null;
 
     /// <summary>
     /// Subtraction within 20 (specs/093 FR-004), and of two-digit numbers (specs/095 FR-004): the lesson writes the subtraction and what is left in one equality, in either order;

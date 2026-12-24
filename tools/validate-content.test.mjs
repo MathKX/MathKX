@@ -3445,6 +3445,18 @@ test("accepts each family of multiplying two-digit numbers, and no whole tens", 
     ["two-digit-product-small", onlyParameters({ first: { min: 11, max: 11 }, times: { min: 2, max: 3 }, ones: { min: 5, max: 9 } }), /no .*ones within 5–9.* give a two-digit number times a one-digit number/],
   ]));
 
+test("accepts each family of division with a remainder, and nothing without one", (t) =>
+  checkTopic(t, "numbers.division-with-remainder", [
+    ["division-remainder-small", (d) => d],
+    ["division-remainder-medium", (d) => d],
+    ["division-remainder-large", (d) => d],
+    ["division-remainder-medium", fixedAs({ a: 17, b: 5 }, 2)],
+    ["division-remainder-small", fixedAs({ a: 15, b: 5 }, 0), /a question on division with a remainder needs .*; here a is 15 and b is 5/],
+    ["division-remainder-small", fixedAs({ a: 12, b: 5 }, 2), /here a is 12 and b is 5/],
+    ["division-remainder-small", fixedAs({ a: 17 }, 2), /division with a remainder needs b/],
+    ["division-remainder-small", onlyParameters({ by: { min: 2, max: 3 }, times: { min: 2, max: 9 }, rest: { min: 5, max: 8 } }), /no .*rest within 5–8.* give a division with a remainder/],
+  ]));
+
 async function addCircle(f, file, mutate = (d) => d) {
   const skill = "geometry.circle-circumference";
   await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Omkrets.", en: "Circumference." } }] });

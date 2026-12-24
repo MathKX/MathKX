@@ -1118,6 +1118,10 @@ RELATIONS["two-digit-difference"] = triedRelation({ limits: TWO_DIGIT_DIFFERENCE
 const TWO_DIGIT_PRODUCT = { first: [11, 99], times: [2, 9], ones: [2, 81] };
 RELATIONS["two-digit-product"] = triedRelation({ limits: TWO_DIGIT_PRODUCT, operands: 2, parameters: ({ a, b }) => [a, b, (a % 10) * b], asks: "a question on multiplying two-digit numbers", gives: "a two-digit number times a one-digit number", rule: "a number a from 11 to 99, not whole tens, and a number b from 2 to 9", supports: (first, times, ones) => [first, times].every(isInteger) && first >= 11 && first <= 99 && first % 10 !== 0 && times >= 2 && times <= 9 && (first % 10) * times === ones });
 
+/** specs/097: division with a remainder. */
+const DIVISION_REMAINDER = { by: [2, 9], times: [2, 49], rest: [1, 8] };
+RELATIONS["division-remainder"] = triedRelation({ limits: DIVISION_REMAINDER, operands: 2, parameters: ({ a, b }) => [b, Math.floor(a / b), a % b], asks: "a question on division with a remainder", gives: "a division with a remainder", rule: "a number a up to 99 and a number b from 2 to 9 that goes into a at least twice, with a remainder that is not also the number of times", supports: (by, times, rest) => [by, times, rest].every(isInteger) && by >= 2 && by <= 9 && times >= 2 && rest >= 1 && rest < by && rest !== times && times * by + rest <= 99 });
+
 /** specs/076: the circumference of a circle; `length` is its diameter when `given` is 1, and its radius when it is 2. */
 const CIRCLE = { length: [3, 30], given: [1, 2] };
 const CIRCLE_RULE = "a diameter a, with b 1, from 3 to 30 cm and not 4 or 8, or a radius a, with b 2, from 3 to 15 cm";
@@ -2641,6 +2645,7 @@ export const FORM_LIMITS = {
   "two-digit-sum": TWO_DIGIT_SUM,
   "two-digit-difference": TWO_DIGIT_DIFFERENCE,
   "two-digit-product": TWO_DIGIT_PRODUCT,
+  "division-remainder": DIVISION_REMAINDER,
   "circle-circumference": CIRCLE,
   "mixed-fraction": MIXED,
   "fraction-mixed": MIXED,
@@ -2761,6 +2766,7 @@ export const FORM_RELATIONS = {
   "two-digit-sum": "two-digit-sum",
   "two-digit-difference": "two-digit-difference",
   "two-digit-product": "two-digit-product",
+  "division-remainder": "division-remainder",
   "circle-circumference": "circle-circumference",
   "mixed-fraction": "mixed-fraction",
   "fraction-mixed": "fraction-mixed",

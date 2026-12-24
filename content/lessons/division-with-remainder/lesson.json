@@ -1,0 +1,39 @@
+{
+  "$schema": "../../../schemas/lesson.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "division-with-remainder",
+  "version": 1,
+  "status": "draft",
+  "skills": [
+    "numbers.division-with-remainder"
+  ],
+  "prerequisites": [
+    "numbers.division",
+    "numbers.subtracting-two-digit-numbers"
+  ],
+  "relatedLessons": [
+    "division",
+    "subtracting-two-digit-numbers"
+  ],
+  "practice": [
+    {
+      "definition": "numbers.division-with-remainder.division-remainder-small",
+      "version": 1
+    },
+    {
+      "definition": "numbers.division-with-remainder.division-remainder-medium",
+      "version": 1
+    },
+    {
+      "definition": "numbers.division-with-remainder.division-remainder-large",
+      "version": 1
+    }
+  ],
+  "visuals": [
+    "division-remainder"
+  ],
+  "translations": {
+    "nb": "nb.md",
+    "en": "en.md"
+  }
+}

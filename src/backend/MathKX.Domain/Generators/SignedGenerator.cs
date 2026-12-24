@@ -925,6 +925,17 @@ public sealed class SignedGenerator : IGenerator
         select new Operands(a, b));
 
     /// <summary>
+    /// Division with a remainder (specs/097): <c>division-remainder@1</c>, with the parameters <c>by</c> (<c>b</c>), <c>times</c>, how
+    /// many times <c>b</c> goes into <c>a</c>, and <c>rest</c>, the remainder, enumerated in that order.
+    /// </summary>
+    public static SignedGenerator DivisionRemainder() => new(QuestionForms.DivisionRemainder, [("by", Explanations.DivisionRemainder.MaxBy), ("times", Explanations.DivisionRemainder.MaxTimes), ("rest", Explanations.DivisionRemainder.MaxRest)], given =>
+        from b in Range(given.Parameters["by"])
+        from times in Range(given.Parameters["times"])
+        from rest in Range(given.Parameters["rest"])
+        where rest < b && Explanations.DivisionRemainder.Supports((times * b) + rest, b)
+        select new Operands((times * b) + rest, b));
+
+    /// <summary>
     /// The circumference of a circle (specs/076): <c>circle-circumference@1</c>, with the parameters <c>length</c> (<c>a</c>) and
     /// <c>given</c> (<c>b</c>), 1 for the diameter and 2 for the radius, enumerated by <c>given</c> and then <c>length</c>.
     /// </summary>

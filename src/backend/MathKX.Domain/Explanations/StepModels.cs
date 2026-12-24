@@ -238,6 +238,9 @@ public static class StepModels
         "explain.circumference.diameter",
         "explain.circumference.unroll",
         "explain.circumference.solved",
+        "explain.remainder.start",
+        "explain.remainder.groups",
+        "explain.remainder.solved",
         "explain.twoProd.tens",
         "explain.twoProd.ones",
         "explain.twoProd.solved",
@@ -671,6 +674,7 @@ public static class StepModels
             ("tens-and-ones", _) when form == QuestionForms.TwoDigitSum && TwoDigitSum.Supports(a, b) => TensAndOnes(a, b),
             ("jumps-back", _) when form == QuestionForms.TwoDigitDifference && TwoDigitDifference.Supports(a, b) => JumpsBack(a, b),
             ("split-rectangle", _) when form == QuestionForms.TwoDigitProduct && TwoDigitProduct.Supports(a, b) => SplitRectangle(a, b),
+            ("remainder-bar", _) when form == QuestionForms.DivisionRemainder && DivisionRemainder.Supports(a, b) => RemainderBar(a, b),
             ("circle-unroll", _) when form == QuestionForms.CircleCircumference && CircleCircumference.Supports(a, b) => CircleUnroll(a, b),
             ("trapezoid-double", _) when form == QuestionForms.TrapezoidArea && c is int high && TrapezoidArea.Supports(a, b, high) => TrapezoidDouble(a, b, high),
             ("substitute-steps", _) when form == QuestionForms.Substitution && c is int high && Substitution.Supports(a, b, high) => SubstituteSteps(a, b, high),
@@ -1708,6 +1712,21 @@ public static class StepModels
             new(false, V(("tens", tens)), new StepText("explain.twoProd.tens", V(("m", a - (a % 10)), ("b", b), ("t", tens)))),
             new(false, V(("tens", tens), ("ones", ones)), new StepText("explain.twoProd.ones", V(("m", a % 10), ("b", b), ("e", ones)))),
             new(true, V(("tens", tens), ("ones", ones), ("x", x)), new StepText("explain.twoProd.solved", V(("t", tens), ("e", ones), ("x", x)))),
+        ];
+    }
+
+    /// <summary>
+    /// Division with a remainder (specs/097 FR-003): a bar as long as <c>a</c>. Then as many groups of <c>b</c> as there is room for,
+    /// <c>groups</c>, which take <c>used</c>; and on the last step only, what is left over, <c>x</c>. The app computes nothing.
+    /// </summary>
+    private static List<Raw> RemainderBar(int a, int b)
+    {
+        var (groups, used, x) = (DivisionRemainder.Times(a, b), DivisionRemainder.Used(a, b), DivisionRemainder.Answer(a, b));
+        return
+        [
+            new(false, V(("a", a), ("b", b)), new StepText("explain.remainder.start", V(("a", a), ("b", b)))),
+            new(false, V(("a", a), ("b", b), ("groups", groups), ("used", used)), new StepText("explain.remainder.groups", V(("n", groups), ("b", b), ("u", used), ("m", used + b)))),
+            new(true, V(("a", a), ("b", b), ("groups", groups), ("used", used), ("x", x)), new StepText("explain.remainder.solved", V(("a", a), ("u", used), ("x", x)))),
         ];
     }
 

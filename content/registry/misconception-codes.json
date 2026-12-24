@@ -1032,6 +1032,30 @@
       "validator": "circle-circumference-answer"
     },
     {
+      "code": "rem.count",
+      "validator": "division-remainder-answer"
+    },
+    {
+      "code": "rem.used",
+      "validator": "division-remainder-answer"
+    },
+    {
+      "code": "rem.large",
+      "validator": "division-remainder-answer"
+    },
+    {
+      "code": "rem.none",
+      "validator": "division-remainder-answer"
+    },
+    {
+      "code": "rem.missing",
+      "validator": "division-remainder-answer"
+    },
+    {
+      "code": "rem.generic",
+      "validator": "division-remainder-answer"
+    },
+    {
       "code": "twoprod.added",
       "validator": "two-digit-product-answer"
     },
