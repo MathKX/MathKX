@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../schemas/self-check.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.dividing-larger-numbers.check",
+  "version": 1,
+  "skill": "numbers.dividing-larger-numbers",
+  "title": {
+    "nb": "Dele større tall",
+    "en": "Dividing larger numbers"
+  },
+  "scope": {
+    "nb": "Del et tall på et ensifret tall når svaret er over 10.",
+    "en": "Divide a number by a one-digit number when the answer is above 10."
+  },
+  "questions": [
+    {
+      "definition": "numbers.dividing-larger-numbers.two-digit-quotient-small",
+      "version": 1,
+      "seed": "5"
+    },
+    {
+      "definition": "numbers.dividing-larger-numbers.two-digit-quotient-medium",
+      "version": 1,
+      "seed": "2"
+    },
+    {
+      "definition": "numbers.dividing-larger-numbers.two-digit-quotient-medium",
+      "version": 1,
+      "seed": "4"
+    },
+    {
+      "definition": "numbers.dividing-larger-numbers.two-digit-quotient-large",
+      "version": 1,
+      "seed": "4"
+    }
+  ]
+}

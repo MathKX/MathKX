@@ -498,6 +498,13 @@ public sealed class CheckQuestionsTests
     }
 
     [Fact]
+    public void The_dividing_larger_numbers_check_resolves_to_the_reviewed_questions()
+    {
+        // specs/098: nothing its lesson works through or leaves to try.
+        Assert.Equal(["46 : 2", "75 : 3", "64 : 4", "228 : 3"], Instances(Catalog, Catalog.Checks["numbers.dividing-larger-numbers.check@1"]).Select(i => i.Prompt));
+    }
+
+    [Fact]
     public void The_circle_circumference_check_resolves_to_the_reviewed_questions()
     {
         // specs/076: no circle its lesson works through or leaves to try.

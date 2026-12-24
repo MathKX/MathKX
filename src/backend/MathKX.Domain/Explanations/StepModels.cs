@@ -238,6 +238,10 @@ public static class StepModels
         "explain.circumference.diameter",
         "explain.circumference.unroll",
         "explain.circumference.solved",
+        "explain.twoQuot.split",
+        "explain.twoQuot.tens",
+        "explain.twoQuot.ones",
+        "explain.twoQuot.solved",
         "explain.remainder.start",
         "explain.remainder.groups",
         "explain.remainder.solved",
@@ -675,6 +679,7 @@ public static class StepModels
             ("jumps-back", _) when form == QuestionForms.TwoDigitDifference && TwoDigitDifference.Supports(a, b) => JumpsBack(a, b),
             ("split-rectangle", _) when form == QuestionForms.TwoDigitProduct && TwoDigitProduct.Supports(a, b) => SplitRectangle(a, b),
             ("remainder-bar", _) when form == QuestionForms.DivisionRemainder && DivisionRemainder.Supports(a, b) => RemainderBar(a, b),
+            ("split-quotient", _) when form == QuestionForms.TwoDigitQuotient && TwoDigitQuotient.Supports(a, b) => SplitQuotient(a, b),
             ("circle-unroll", _) when form == QuestionForms.CircleCircumference && CircleCircumference.Supports(a, b) => CircleUnroll(a, b),
             ("trapezoid-double", _) when form == QuestionForms.TrapezoidArea && c is int high && TrapezoidArea.Supports(a, b, high) => TrapezoidDouble(a, b, high),
             ("substitute-steps", _) when form == QuestionForms.Substitution && c is int high && Substitution.Supports(a, b, high) => SubstituteSteps(a, b, high),
@@ -1727,6 +1732,24 @@ public static class StepModels
             new(false, V(("a", a), ("b", b)), new StepText("explain.remainder.start", V(("a", a), ("b", b)))),
             new(false, V(("a", a), ("b", b), ("groups", groups), ("used", used)), new StepText("explain.remainder.groups", V(("n", groups), ("b", b), ("u", used), ("m", used + b)))),
             new(true, V(("a", a), ("b", b), ("groups", groups), ("used", used), ("x", x)), new StepText("explain.remainder.solved", V(("a", a), ("u", used), ("x", x)))),
+        ];
+    }
+
+    /// <summary>
+    /// Dividing larger numbers (specs/098 FR-003): a rectangle <c>b</c> high that holds <c>a</c>, split in two parts that <c>b</c> goes
+    /// into, <c>large</c> and <c>small</c>. Then how long the first is, <c>tens</c>, and the second, <c>ones</c>; and on the last step
+    /// only, the two together, <c>x</c>. The app computes nothing.
+    /// </summary>
+    private static List<Raw> SplitQuotient(int a, int b)
+    {
+        var (tens, ones, x) = (TwoDigitQuotient.Tens(a, b), TwoDigitQuotient.Ones(a, b), TwoDigitQuotient.Answer(a, b));
+        (string, object)[] parts = [("large", tens * b), ("small", ones * b)];
+        return
+        [
+            new(false, V(parts), new StepText("explain.twoQuot.split", V(("a", a), ("m", tens * b), ("n", ones * b), ("b", b)))),
+            new(false, V([.. parts, ("tens", tens)]), new StepText("explain.twoQuot.tens", V(("m", tens * b), ("b", b), ("t", tens)))),
+            new(false, V([.. parts, ("tens", tens), ("ones", ones)]), new StepText("explain.twoQuot.ones", V(("m", ones * b), ("b", b), ("e", ones)))),
+            new(true, V([.. parts, ("tens", tens), ("ones", ones), ("x", x)]), new StepText("explain.twoQuot.solved", V(("t", tens), ("e", ones), ("x", x)))),
         ];
     }
 

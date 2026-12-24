@@ -907,6 +907,25 @@
       ]
     },
     {
+      "name": "two-digit-quotient-answer",
+      "version": 1,
+      "form": "two-digit-quotient",
+      "artifact": {
+        "type": "integer",
+        "min": -1000000,
+        "max": 1000000
+      },
+      "emits": [
+        "twoquot.times",
+        "twoquot.part",
+        "twoquot.regroup",
+        "twoquot.joined",
+        "twoquot.ten",
+        "twoquot.near",
+        "twoquot.generic"
+      ]
+    },
+    {
       "name": "division-remainder-answer",
       "version": 1,
       "form": "division-remainder",

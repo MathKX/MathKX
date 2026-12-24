@@ -19,9 +19,10 @@ import { travelSpeed } from "./travelSpeedFake";
 import { travelTime } from "./travelTimeFake";
 import { twoDigitDifference } from "./twoDigitDifferenceFake";
 import { twoDigitProduct } from "./twoDigitProductFake";
+import { twoDigitQuotient } from "./twoDigitQuotientFake";
 import { twoDigitSum } from "./twoDigitSumFake";
 import type { TopicFake } from "./topicFake";
 
-export const TOPICS: TopicFake[] = [circleArea, circleMeasure, cylinder, travelTime, travelSpeed, mapScale, simpleInterest, combinations, powerRule, standardForm, likeTerms, expandBrackets, factorOut, growthFactor, repeatedGrowth, equationPair, takeAway, twoDigitSum, twoDigitDifference, twoDigitProduct, divisionRemainder];
+export const TOPICS: TopicFake[] = [circleArea, circleMeasure, cylinder, travelTime, travelSpeed, mapScale, simpleInterest, combinations, powerRule, standardForm, likeTerms, expandBrackets, factorOut, growthFactor, repeatedGrowth, equationPair, takeAway, twoDigitSum, twoDigitDifference, twoDigitProduct, divisionRemainder, twoDigitQuotient];
 
 export const topicOf = (form: string | undefined) => TOPICS.find((topic) => topic.form === form);

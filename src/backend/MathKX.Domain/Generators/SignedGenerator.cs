@@ -936,6 +936,16 @@ public sealed class SignedGenerator : IGenerator
         select new Operands((times * b) + rest, b));
 
     /// <summary>
+    /// Dividing larger numbers (specs/098): <c>two-digit-quotient@1</c>, with the parameters <c>whole</c> (<c>a</c>), <c>by</c>
+    /// (<c>b</c>), and <c>over</c>, how many tens are left when the tens of <c>a</c> are shared, enumerated by the two numbers.
+    /// </summary>
+    public static SignedGenerator TwoDigitQuotient() => new(QuestionForms.TwoDigitQuotient, [("whole", Explanations.TwoDigitQuotient.Max), ("by", Explanations.TwoDigitQuotient.MaxBy), ("over", Explanations.TwoDigitQuotient.MaxOver)], given =>
+        from a in Range(given.Parameters["whole"])
+        from b in Range(given.Parameters["by"])
+        where Explanations.TwoDigitQuotient.Supports(a, b) && Range(given.Parameters["over"]).Contains(Explanations.TwoDigitQuotient.Over(a, b))
+        select new Operands(a, b));
+
+    /// <summary>
     /// The circumference of a circle (specs/076): <c>circle-circumference@1</c>, with the parameters <c>length</c> (<c>a</c>) and
     /// <c>given</c> (<c>b</c>), 1 for the diameter and 2 for the radius, enumerated by <c>given</c> and then <c>length</c>.
     /// </summary>

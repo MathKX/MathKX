@@ -3457,6 +3457,18 @@ test("accepts each family of division with a remainder, and nothing without one"
     ["division-remainder-small", onlyParameters({ by: { min: 2, max: 3 }, times: { min: 2, max: 9 }, rest: { min: 5, max: 8 } }), /no .*rest within 5–8.* give a division with a remainder/],
   ]));
 
+test("accepts each family of dividing larger numbers, and nothing left over", (t) =>
+  checkTopic(t, "numbers.dividing-larger-numbers", [
+    ["two-digit-quotient-small", (d) => d],
+    ["two-digit-quotient-medium", (d) => d],
+    ["two-digit-quotient-large", (d) => d],
+    ["two-digit-quotient-medium", fixedAs({ a: 84, b: 6 }, 14)],
+    ["two-digit-quotient-small", fixedAs({ a: 85, b: 6 }, 14), /a question on dividing larger numbers needs .*; here a is 85 and b is 6/],
+    ["two-digit-quotient-small", fixedAs({ a: 80, b: 4 }, 20), /here a is 80 and b is 4/],
+    ["two-digit-quotient-small", fixedAs({ a: 84 }, 14), /dividing larger numbers needs b/],
+    ["two-digit-quotient-small", onlyParameters({ whole: { min: 22, max: 99 }, by: { min: 2, max: 2 }, over: { min: 5, max: 8 } }), /no .*over within 5–8.* give a larger number to divide/],
+  ]));
+
 async function addCircle(f, file, mutate = (d) => d) {
   const skill = "geometry.circle-circumference";
   await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Omkrets.", en: "Circumference." } }] });

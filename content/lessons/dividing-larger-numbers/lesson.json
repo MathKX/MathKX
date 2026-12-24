@@ -1,0 +1,40 @@
+{
+  "$schema": "../../../schemas/lesson.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "dividing-larger-numbers",
+  "version": 1,
+  "status": "draft",
+  "skills": [
+    "numbers.dividing-larger-numbers"
+  ],
+  "prerequisites": [
+    "numbers.division",
+    "numbers.multiplying-two-digit-numbers"
+  ],
+  "relatedLessons": [
+    "division",
+    "multiplying-two-digit-numbers",
+    "division-with-remainder"
+  ],
+  "practice": [
+    {
+      "definition": "numbers.dividing-larger-numbers.two-digit-quotient-small",
+      "version": 1
+    },
+    {
+      "definition": "numbers.dividing-larger-numbers.two-digit-quotient-medium",
+      "version": 1
+    },
+    {
+      "definition": "numbers.dividing-larger-numbers.two-digit-quotient-large",
+      "version": 1
+    }
+  ],
+  "visuals": [
+    "two-digit-quotient"
+  ],
+  "translations": {
+    "nb": "nb.md",
+    "en": "en.md"
+  }
+}

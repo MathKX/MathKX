@@ -1032,6 +1032,34 @@
       "validator": "circle-circumference-answer"
     },
     {
+      "code": "twoquot.times",
+      "validator": "two-digit-quotient-answer"
+    },
+    {
+      "code": "twoquot.part",
+      "validator": "two-digit-quotient-answer"
+    },
+    {
+      "code": "twoquot.regroup",
+      "validator": "two-digit-quotient-answer"
+    },
+    {
+      "code": "twoquot.joined",
+      "validator": "two-digit-quotient-answer"
+    },
+    {
+      "code": "twoquot.ten",
+      "validator": "two-digit-quotient-answer"
+    },
+    {
+      "code": "twoquot.near",
+      "validator": "two-digit-quotient-answer"
+    },
+    {
+      "code": "twoquot.generic",
+      "validator": "two-digit-quotient-answer"
+    },
+    {
       "code": "rem.count",
       "validator": "division-remainder-answer"
     },
