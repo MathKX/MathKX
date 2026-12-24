@@ -907,6 +907,24 @@
       ]
     },
     {
+      "name": "similar-triangles-answer",
+      "version": 1,
+      "form": "similar-triangles",
+      "artifact": {
+        "type": "integer",
+        "min": -1000000,
+        "max": 1000000
+      },
+      "emits": [
+        "similar.added",
+        "similar.factor",
+        "similar.direction",
+        "similar.given",
+        "similar.product",
+        "similar.generic"
+      ]
+    },
+    {
       "name": "two-digit-quotient-answer",
       "version": 1,
       "form": "two-digit-quotient",

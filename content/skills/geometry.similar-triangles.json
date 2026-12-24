@@ -1,0 +1,41 @@
+{
+  "$schema": "../../schemas/skill.schema.json",
+  "schemaVersion": "0.1",
+  "id": "geometry.similar-triangles",
+  "name": {
+    "nb": "Formlike trekanter",
+    "en": "Similar triangles"
+  },
+  "prerequisites": [
+    "numbers.ratio",
+    "numbers.multiplying-two-digit-numbers",
+    "numbers.division",
+    "numbers.multiplying-decimals"
+  ],
+  "ladder": [
+    {
+      "definition": "geometry.similar-triangles.similar-triangles-small",
+      "version": 1,
+      "description": {
+        "nb": "Finn en side i en trekant som er 2, 3, 4 eller 5 ganger så stor.",
+        "en": "Find a side of a triangle that is 2, 3, 4, or 5 times as large."
+      }
+    },
+    {
+      "definition": "geometry.similar-triangles.similar-triangles-medium",
+      "version": 1,
+      "description": {
+        "nb": "Finn en side i en trekant som er mindre.",
+        "en": "Find a side of a triangle that is smaller."
+      }
+    },
+    {
+      "definition": "geometry.similar-triangles.similar-triangles-large",
+      "version": 1,
+      "description": {
+        "nb": "Finn en side i en trekant som er halvannen gang så stor.",
+        "en": "Find a side of a triangle that is one and a half times as large."
+      }
+    }
+  ]
+}

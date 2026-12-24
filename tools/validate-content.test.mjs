@@ -3469,6 +3469,20 @@ test("accepts each family of dividing larger numbers, and nothing left over", (t
     ["two-digit-quotient-small", onlyParameters({ whole: { min: 22, max: 99 }, by: { min: 2, max: 2 }, over: { min: 5, max: 8 } }), /no .*over within 5–8.* give a larger number to divide/],
   ]));
 
+test("accepts each family of similar triangles, and only sides that make a question", (t) =>
+  checkTopic(t, "geometry.similar-triangles", [
+    ["similar-triangles-small", (d) => d],
+    ["similar-triangles-medium", (d) => d],
+    ["similar-triangles-large", (d) => d],
+    ["similar-triangles-small", fixedAs({ a: 4, b: 6, c: 12 }, 18)],
+    ["similar-triangles-medium", fixedAs({ a: 20, b: 12, c: 5 }, 3)],
+    ["similar-triangles-large", fixedAs({ a: 8, b: 10, c: 12 }, 15)],
+    ["similar-triangles-small", fixedAs({ a: 4, b: 6, c: 10 }, 15), /a question on sides of similar triangles needs .*; here a is 4 and b is 6 and c is 10/],
+    ["similar-triangles-small", fixedAs({ a: 6, b: 2, c: 18 }, 6), /here a is 6 and b is 2 and c is 18/],
+    ["similar-triangles-small", fixedAs({ a: 4, b: 6 }, 18), /similar triangles needs c/],
+    ["similar-triangles-large", onlyParameters({ side: { min: 2, max: 3 }, other: { min: 2, max: 3 }, change: { min: 15, max: 15 } }), /give two similar triangles/],
+  ]));
+
 async function addCircle(f, file, mutate = (d) => d) {
   const skill = "geometry.circle-circumference";
   await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Omkrets.", en: "Circumference." } }] });

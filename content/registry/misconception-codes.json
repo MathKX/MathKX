@@ -1032,6 +1032,30 @@
       "validator": "circle-circumference-answer"
     },
     {
+      "code": "similar.added",
+      "validator": "similar-triangles-answer"
+    },
+    {
+      "code": "similar.factor",
+      "validator": "similar-triangles-answer"
+    },
+    {
+      "code": "similar.direction",
+      "validator": "similar-triangles-answer"
+    },
+    {
+      "code": "similar.given",
+      "validator": "similar-triangles-answer"
+    },
+    {
+      "code": "similar.product",
+      "validator": "similar-triangles-answer"
+    },
+    {
+      "code": "similar.generic",
+      "validator": "similar-triangles-answer"
+    },
+    {
       "code": "twoquot.times",
       "validator": "two-digit-quotient-answer"
     },

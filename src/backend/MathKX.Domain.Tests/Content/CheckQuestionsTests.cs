@@ -505,6 +505,13 @@ public sealed class CheckQuestionsTests
     }
 
     [Fact]
+    public void The_similar_triangles_check_resolves_to_the_reviewed_questions()
+    {
+        // specs/099: nothing its lesson works through or leaves to try.
+        Assert.Equal(["similar(9, 11, 27)", "similar(5, 6, 20)", "similar(33, 6, 11)", "similar(16, 18, 24)"], Instances(Catalog, Catalog.Checks["geometry.similar-triangles.check@1"]).Select(i => i.Prompt));
+    }
+
+    [Fact]
     public void The_circle_circumference_check_resolves_to_the_reviewed_questions()
     {
         // specs/076: no circle its lesson works through or leaves to try.

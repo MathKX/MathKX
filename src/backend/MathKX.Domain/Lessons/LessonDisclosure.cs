@@ -907,6 +907,11 @@ public static partial class LessonDisclosure
             return ForSimplifyFraction(facts, instance.A, instance.B);
         }
 
+        if (instance.Form == QuestionForms.SimilarTriangles && instance.C is int similarC && SimilarTriangles.Supports(instance.A, instance.B, similarC))
+        {
+            return ForSimilar(facts, instance.A, instance.B, similarC);
+        }
+
         if (instance.Form == QuestionForms.DivisionRemainder && DivisionRemainder.Supports(instance.A, instance.B))
         {
             return ForRemainder(facts, instance.A, instance.B);
@@ -1106,7 +1111,7 @@ public static partial class LessonDisclosure
         {
             "groups-of" or "times" => Same(v),
             QuestionForms.ExpandBrackets or QuestionForms.FactorOut => BracketProduct(v) is var (one, other) && ((one, other) == (a, b) || (one, other) == (b, a)),
-            QuestionForms.Mean or QuestionForms.MeanMissing or QuestionForms.UnitRate or QuestionForms.RatioShare or QuestionForms.TravelSpeed or QuestionForms.TwoDigitQuotient or QuestionForms.MixedFraction or QuestionForms.Substitution or QuestionForms.Distance or QuestionForms.DivisionRemainder or QuestionForms.FractionMixed or QuestionForms.TwoDigitProduct or QuestionForms.PlusTimes or QuestionForms.MinusTimes or QuestionForms.BracketsTimes => ProductFacts(v).Any(f => f == (a, b) || f == (b, a)), // specs/096
+            QuestionForms.SimilarTriangles or QuestionForms.Mean or QuestionForms.MeanMissing or QuestionForms.UnitRate or QuestionForms.RatioShare or QuestionForms.TravelSpeed or QuestionForms.TwoDigitQuotient or QuestionForms.MixedFraction or QuestionForms.Substitution or QuestionForms.Distance or QuestionForms.DivisionRemainder or QuestionForms.FractionMixed or QuestionForms.TwoDigitProduct or QuestionForms.PlusTimes or QuestionForms.MinusTimes or QuestionForms.BracketsTimes => ProductFacts(v).Any(f => f == (a, b) || f == (b, a)), // specs/096
             QuestionForms.FractionTimes => CountsParts(v) && Same(v),
             QuestionForms.CircleCircumference or QuestionForms.CircleArea or QuestionForms.CircleDiameter or QuestionForms.CylinderVolume => CircleFacts(v).Any(f => f.Product == x && ((f.One, f.Other) == (a, b) || (f.One, f.Other) == (b, a))),
             QuestionForms.WholeByFraction => FitFacts(v).Any(f => f.Product == x && ((f.One, f.Other) == (a, b) || (f.One, f.Other) == (b, a))),
@@ -1144,7 +1149,7 @@ public static partial class LessonDisclosure
         {
             "quotient" => Attribute(v, "a") == a && Attribute(v, "b") == b,
             QuestionForms.ExpandBrackets or QuestionForms.FactorOut => BracketProduct(v) is var (one, other) && ((one, other) == (x, b) || (one, other) == (b, x)), // PR 171 review
-            QuestionForms.Mean or QuestionForms.MeanMissing or QuestionForms.UnitRate or QuestionForms.RatioShare or QuestionForms.TravelSpeed or QuestionForms.TwoDigitQuotient or QuestionForms.MixedFraction or QuestionForms.Substitution or QuestionForms.Distance or QuestionForms.DivisionRemainder or QuestionForms.FractionMixed or QuestionForms.TwoDigitProduct or QuestionForms.PlusTimes or QuestionForms.MinusTimes or QuestionForms.BracketsTimes => ProductFacts(v).Any(f => f == (x, b) || f == (b, x)), // specs/096
+            QuestionForms.SimilarTriangles or QuestionForms.Mean or QuestionForms.MeanMissing or QuestionForms.UnitRate or QuestionForms.RatioShare or QuestionForms.TravelSpeed or QuestionForms.TwoDigitQuotient or QuestionForms.MixedFraction or QuestionForms.Substitution or QuestionForms.Distance or QuestionForms.DivisionRemainder or QuestionForms.FractionMixed or QuestionForms.TwoDigitProduct or QuestionForms.PlusTimes or QuestionForms.MinusTimes or QuestionForms.BracketsTimes => ProductFacts(v).Any(f => f == (x, b) || f == (b, x)), // specs/096
             "groups-of" or "times" => (Attribute(v, "a"), Attribute(v, "b")) is var (va, vb) && ((va, vb) == (x, b) || (va, vb) == (b, x)),
             QuestionForms.CircleCircumference or QuestionForms.CircleArea or QuestionForms.CircleDiameter or QuestionForms.CylinderVolume => CircleFacts(v).Any(f => f.Product == a && (f.One == b || f.Other == b)),
             QuestionForms.WholeByFraction => FitFacts(v).Any(f => f.Product == a && (f.One == b || f.Other == b)),
@@ -1974,7 +1979,7 @@ public static partial class LessonDisclosure
 
     /// <summary>
     /// The products a visual writes: those of the tens, of the ones, and of the whole number when a two-digit number is multiplied
-    /// (specs/096); that of the whole groups when a number is divided (specs/097), when a mixed number is made a fraction, or when a value is put in for a letter; how far something goes; the same three, as divisions, when a larger number is divided (specs/098); the sum of three numbers from their mean, a price for several from the price of one, the shares of a ratio, and a distance from whole hours; or the one in the order of operations.
+    /// (specs/096); that of the whole groups when a number is divided (specs/097), when a mixed number is made a fraction, or when a value is put in for a letter; how far something goes; the same three, as divisions, when a larger number is divided (specs/098); two sides and how many times as long they are in a similar triangle (specs/099); the sum of three numbers from their mean, a price for several from the price of one, the shares of a ratio, and a distance from whole hours; or the one in the order of operations.
     /// </summary>
     private static (int One, int Other)[] ProductFacts(LessonVisual visual)
     {
@@ -1995,6 +2000,15 @@ public static partial class LessonDisclosure
                 QuestionForms.RatioShare => RatioShare.Supports(a, b, c) ? [(a + b, RatioShare.Part(a, b, c)), (a, RatioShare.Part(a, b, c))] : [],
                 _ => TravelSpeed.Supports(a, b) && b % 2 == 0 ? [(b / 2, TravelSpeed.Answer(a, b))] : [], // whole hours
             };
+        }
+
+        if (visual.Type == QuestionForms.SimilarTriangles)
+        {
+            // The sides of the smaller triangle, each with the number of times; 1.5 is no product of whole numbers.
+            var (a, b, c) = (Attribute(visual, "a"), Attribute(visual, "b"), Attribute(visual, "c"));
+            return SimilarTriangles.Answer(a, b, c) is int x && Math.Max(a, c) % Math.Min(a, c) == 0
+                ? [(Math.Min(a, c), Math.Max(a, c) / Math.Min(a, c)), (Math.Min(b, x), Math.Max(b, x) / Math.Min(b, x))]
+                : [];
         }
 
         if (visual.Type == QuestionForms.TwoDigitQuotient)
@@ -2036,6 +2050,54 @@ public static partial class LessonDisclosure
 
         (int, int)[] shown = [(first, second), (first - (first % 10), second - (second % 10)), (first % 10, second % 10), (TwoDigitSum.Tens(first, second), TwoDigitSum.Ones(first, second))];
         return shown.Contains((a, b)) || shown.Contains((b, a));
+    }
+
+    /// <summary>
+    /// One and a half times <c>b</c> (specs/099 FR-004), written with a decimal, <c>10 · 1,5 = 15</c>, or a fraction; or in a visual of
+    /// triangles where the second is that much larger and either side is <c>b</c>, or of the two multiplied as decimals.
+    /// </summary>
+    private static DisclosureDecision ForHalfMore(LessonFacts facts, int b, int x)
+    {
+        var points = facts with { Expressions = [.. facts.Expressions.Select(e => new LessonExpression(e.Source.Replace("{,}", ".", StringComparison.Ordinal).Replace(',', '.')))] };
+        if (Written(points, [Text($"{b}·1.5"), Text($"1.5·{b}"), Text($"{b}·3/2"), Text($"3/2·{b}")], x))
+        {
+            return new DisclosureDecision(true, DisclosureSource.Expression);
+        }
+
+        var shown = facts.Visuals.Any(v =>
+        {
+            var (va, vb, vc) = (Attribute(v, "a"), Attribute(v, "b"), Attribute(v, "c"));
+            return v.Type == QuestionForms.SimilarTriangles ? SimilarTriangles.Supports(va, vb, vc) && 2 * vc == 3 * va && (va == b || vb == b)
+                : v.Type == QuestionForms.DecimalProduct && DecimalProduct.Supports(va, vb) && ((va, vb) == (150, b * DecimalSum.One) || (va, vb) == (b * DecimalSum.One, 150));
+        });
+        return shown ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No;
+    }
+
+    /// <summary>
+    /// A side of a similar triangle (specs/099 FR-004): a visual of the same triangles; the last calculation with its result, as
+    /// 6 · 3 = 18, written or in a visual; or the two ratios written as equal, as 18/6 = 12/4, or the other way up.
+    /// </summary>
+    private static DisclosureDecision ForSimilar(LessonFacts facts, int a, int b, int c)
+    {
+        var x = b * c / a;
+        if (facts.Visuals.Any(v => v.Type == QuestionForms.SimilarTriangles && (Attribute(v, "a"), Attribute(v, "b"), Attribute(v, "c")) == (a, b, c)))
+        {
+            return new DisclosureDecision(true, DisclosureSource.Visual);
+        }
+
+        bool Equal(int top, int under, int other, int below) => facts.Expressions.Any(e =>
+        {
+            var parts = e.Normalized.Split('=');
+            bool Has(int over, int down) => parts.Contains(Text($"{over}/{down}"), StringComparer.Ordinal) || parts.Contains(Text($"{over}÷{down}"), StringComparer.Ordinal);
+            return Has(top, under) && Has(other, below);
+        });
+
+        if (Equal(x, b, c, a) || Equal(b, x, a, c) || Equal(x, c, b, a) || Equal(c, x, a, b))
+        {
+            return new DisclosureDecision(true, DisclosureSource.Expression);
+        }
+
+        return c < a ? ForQuotient(facts, b, a / c) : c % a == 0 ? ForTimes(facts, b, c / a) : ForHalfMore(facts, b, x);
     }
 
     /// <summary>

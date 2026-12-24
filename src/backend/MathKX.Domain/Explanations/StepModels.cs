@@ -238,6 +238,11 @@ public static class StepModels
         "explain.circumference.diameter",
         "explain.circumference.unroll",
         "explain.circumference.solved",
+        "explain.similar.pair",
+        "explain.similar.timesUp",
+        "explain.similar.timesDown",
+        "explain.similar.solvedUp",
+        "explain.similar.solvedDown",
         "explain.twoQuot.split",
         "explain.twoQuot.tens",
         "explain.twoQuot.ones",
@@ -525,7 +530,7 @@ public static class StepModels
     ];
 
     /// <summary>The representations that read a third number without a fourth: one of them alone would explain another question.</summary>
-    private static readonly HashSet<string> ReadThird = new(StringComparer.Ordinal) { "balance-two-step", "fraction-cut", "fraction-parts", "part-bar", "inverse-steps", "order-steps", "place-table", "unit-ladder", "time-ladder", "volume-ladder", "mass-ladder", "angle-figure", "mean-bars", "cuboid-layers", "cuboid-faces", "rate-table", "ratio-bar", "box-height-layers", "mean-missing-bars", "trapezoid-double", "substitute-steps", "mixed-bars", "repeated-bars", "shared-grid", "fit-bar", "cylinder-base", "scale-ruler", "interest-bar", "growth-years", "choice-grid", "factor-rows", "tens-ladder", "x-tiles", "bracket-box" };
+    private static readonly HashSet<string> ReadThird = new(StringComparer.Ordinal) { "balance-two-step", "fraction-cut", "fraction-parts", "part-bar", "inverse-steps", "order-steps", "place-table", "unit-ladder", "time-ladder", "volume-ladder", "mass-ladder", "angle-figure", "mean-bars", "cuboid-layers", "cuboid-faces", "rate-table", "ratio-bar", "box-height-layers", "mean-missing-bars", "trapezoid-double", "substitute-steps", "mixed-bars", "repeated-bars", "shared-grid", "fit-bar", "cylinder-base", "scale-ruler", "interest-bar", "growth-years", "similar-pair", "choice-grid", "factor-rows", "tens-ladder", "x-tiles", "bracket-box" };
 
     public static bool TryParseKind(string? text, out StepKind kind)
     {
@@ -680,6 +685,7 @@ public static class StepModels
             ("split-rectangle", _) when form == QuestionForms.TwoDigitProduct && TwoDigitProduct.Supports(a, b) => SplitRectangle(a, b),
             ("remainder-bar", _) when form == QuestionForms.DivisionRemainder && DivisionRemainder.Supports(a, b) => RemainderBar(a, b),
             ("split-quotient", _) when form == QuestionForms.TwoDigitQuotient && TwoDigitQuotient.Supports(a, b) => SplitQuotient(a, b),
+            ("similar-pair", _) when form == QuestionForms.SimilarTriangles && c is int match && SimilarTriangles.Supports(a, b, match) => SimilarPair(a, b, match),
             ("circle-unroll", _) when form == QuestionForms.CircleCircumference && CircleCircumference.Supports(a, b) => CircleUnroll(a, b),
             ("trapezoid-double", _) when form == QuestionForms.TrapezoidArea && c is int high && TrapezoidArea.Supports(a, b, high) => TrapezoidDouble(a, b, high),
             ("substitute-steps", _) when form == QuestionForms.Substitution && c is int high && Substitution.Supports(a, b, high) => SubstituteSteps(a, b, high),
@@ -1750,6 +1756,23 @@ public static class StepModels
             new(false, V([.. parts, ("tens", tens)]), new StepText("explain.twoQuot.tens", V(("m", tens * b), ("b", b), ("t", tens)))),
             new(false, V([.. parts, ("tens", tens), ("ones", ones)]), new StepText("explain.twoQuot.ones", V(("m", ones * b), ("b", b), ("e", ones)))),
             new(true, V([.. parts, ("tens", tens), ("ones", ones), ("x", x)]), new StepText("explain.twoQuot.solved", V(("t", tens), ("e", ones), ("x", x)))),
+        ];
+    }
+
+    /// <summary>
+    /// Sides of similar triangles (specs/099 FR-003): the two sides that match; how many <c>times</c> as long the one is; and on the last
+    /// step only, the side asked for, <c>x</c>. The app computes nothing.
+    /// </summary>
+    private static List<Raw> SimilarPair(int a, int b, int c)
+    {
+        var (grows, times, x) = (c > a, SimilarTriangles.Times(a, c), SimilarTriangles.Answer(a, b, c)!.Value);
+        var way = grows ? "Up" : "Down";
+        (string, object)[] sides = [("a", a), ("b", b), ("c", c)];
+        return
+        [
+            new(false, V(sides), new StepText("explain.similar.pair", V(("a", a), ("c", c)))),
+            new(false, V([.. sides, ("times", times)]), new StepText($"explain.similar.times{way}", V(("a", a), ("c", c), ("k", times)))),
+            new(true, V([.. sides, ("times", times), ("x", x)]), new StepText($"explain.similar.solved{way}", V(("b", b), ("k", times), ("x", x)))),
         ];
     }
 

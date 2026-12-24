@@ -1126,6 +1126,19 @@ RELATIONS["division-remainder"] = triedRelation({ limits: DIVISION_REMAINDER, op
 const TWO_DIGIT_QUOTIENT = { whole: [22, 999], by: [2, 9], over: [0, 8] };
 RELATIONS["two-digit-quotient"] = triedRelation({ limits: TWO_DIGIT_QUOTIENT, operands: 2, parameters: ({ a, b }) => [a, b, Math.floor(a / 10) % b], asks: "a question on dividing larger numbers", gives: "a larger number to divide", rule: "a number a up to 999 and a number b from 2 to 9 that goes into it from 11 to 99 times, and not a whole number of tens", supports: (whole, by, over) => [whole, by].every(isInteger) && by >= 2 && by <= 9 && whole % by === 0 && whole / by >= 11 && whole / by <= 99 && (whole / by) % 10 !== 0 && Math.floor(whole / 10) % by === over });
 
+/** specs/099: whether two sides of the smaller of two similar triangles, and how many tenths as large the second is, make a question. */
+const supportsSimilar = (side, other, change) => {
+  const [large, longer] = [(side * Math.abs(change)) / 10, (other * Math.abs(change)) / 10];
+  if (![side, other, change, large, longer].every(isInteger) || ![-50, -40, -30, -20, 15, 20, 30, 40, 50].includes(change)) return false;
+  if (side === other || Math.min(side, other) < 2 || Math.max(side, other) > 20 || Math.max(large, longer) > 60) return false;
+  const [a, b, c, x] = change > 0 ? [side, other, large, longer] : [large, longer, side, other];
+  return x !== a && b !== c && x * 10 !== Math.abs(change);
+};
+
+/** specs/099: sides of similar triangles. */
+const SIMILAR_TRIANGLES = { side: [2, 20], other: [2, 20], change: [-50, 50] };
+RELATIONS["similar-triangles"] = triedRelation({ limits: SIMILAR_TRIANGLES, values: { change: [-50, -40, -30, -20, 15, 20, 30, 40, 50] }, parameters: ({ a, b, c }) => (c > a ? [a, b, (c * 10) / a] : [c, (b * c) / a, (a * -10) / c]), asks: "a question on sides of similar triangles", gives: "two similar triangles", rule: "sides a and b of one triangle and the side c of the other that matches a, where the smaller triangle has two different sides from 2 to 20 cm, the other has sides 1.5, 2, 3, 4, or 5 times as long and at most 60 cm, or the first is 2, 3, 4, or 5 times as large, and b, c, and the answer are different, and the answer is neither a nor the number of times", supports: supportsSimilar });
+
 /** specs/076: the circumference of a circle; `length` is its diameter when `given` is 1, and its radius when it is 2. */
 const CIRCLE = { length: [3, 30], given: [1, 2] };
 const CIRCLE_RULE = "a diameter a, with b 1, from 3 to 30 cm and not 4 or 8, or a radius a, with b 2, from 3 to 15 cm";
@@ -2651,6 +2664,7 @@ export const FORM_LIMITS = {
   "two-digit-product": TWO_DIGIT_PRODUCT,
   "division-remainder": DIVISION_REMAINDER,
   "two-digit-quotient": TWO_DIGIT_QUOTIENT,
+  "similar-triangles": SIMILAR_TRIANGLES,
   "circle-circumference": CIRCLE,
   "mixed-fraction": MIXED,
   "fraction-mixed": MIXED,
@@ -2773,6 +2787,7 @@ export const FORM_RELATIONS = {
   "two-digit-product": "two-digit-product",
   "division-remainder": "division-remainder",
   "two-digit-quotient": "two-digit-quotient",
+  "similar-triangles": "similar-triangles",
   "circle-circumference": "circle-circumference",
   "mixed-fraction": "mixed-fraction",
   "fraction-mixed": "fraction-mixed",
