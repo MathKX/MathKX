@@ -1284,6 +1284,25 @@
       "form": "circle-circumference"
     },
     {
+      "type": "growth-factor",
+      "attributes": {
+        "a": {
+          "type": "integer",
+          "min": 1,
+          "max": 99,
+          "required": true
+        },
+        "b": {
+          "type": "integer",
+          "min": 1,
+          "max": 2,
+          "required": true
+        }
+      },
+      "representation": "growth-bar",
+      "form": "growth-factor"
+    },
+    {
       "type": "factor-out",
       "attributes": {
         "a": {

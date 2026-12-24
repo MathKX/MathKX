@@ -1,0 +1,40 @@
+{
+  "$schema": "../../schemas/skill.schema.json",
+  "schemaVersion": "0.1",
+  "id": "numbers.growth-factors",
+  "name": {
+    "nb": "Vekstfaktor",
+    "en": "Growth factors"
+  },
+  "prerequisites": [
+    "numbers.markup",
+    "numbers.discount",
+    "numbers.dividing-by-ten"
+  ],
+  "ladder": [
+    {
+      "definition": "numbers.growth-factors.growth-factor-small",
+      "version": 1,
+      "description": {
+        "nb": "Finn vekstfaktoren når noe går opp, som med 25 %.",
+        "en": "Find the growth factor when something goes up, as by 25%."
+      }
+    },
+    {
+      "definition": "numbers.growth-factors.growth-factor-medium",
+      "version": 1,
+      "description": {
+        "nb": "Finn vekstfaktoren når noe går ned, som med 15 %.",
+        "en": "Find the growth factor when something goes down, as by 15%."
+      }
+    },
+    {
+      "definition": "numbers.growth-factors.growth-factor-large",
+      "version": 1,
+      "description": {
+        "nb": "Finn vekstfaktoren når endringen er under 10 %, som 4 % opp.",
+        "en": "Find the growth factor when the change is under 10%, as 4% up."
+      }
+    }
+  ]
+}

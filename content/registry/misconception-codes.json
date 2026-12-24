@@ -1032,6 +1032,30 @@
       "validator": "circle-circumference-answer"
     },
     {
+      "code": "growth.part",
+      "validator": "growth-factor-answer"
+    },
+    {
+      "code": "growth.direction",
+      "validator": "growth-factor-answer"
+    },
+    {
+      "code": "growth.percent",
+      "validator": "growth-factor-answer"
+    },
+    {
+      "code": "growth.place",
+      "validator": "growth-factor-answer"
+    },
+    {
+      "code": "growth.point",
+      "validator": "growth-factor-answer"
+    },
+    {
+      "code": "growth.generic",
+      "validator": "growth-factor-answer"
+    },
+    {
       "code": "outside.smaller",
       "validator": "factor-out-answer"
     },

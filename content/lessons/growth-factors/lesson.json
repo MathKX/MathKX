@@ -1,0 +1,41 @@
+{
+  "$schema": "../../../schemas/lesson.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "growth-factors",
+  "version": 1,
+  "status": "draft",
+  "skills": [
+    "numbers.growth-factors"
+  ],
+  "prerequisites": [
+    "numbers.markup",
+    "numbers.discount",
+    "numbers.dividing-by-ten"
+  ],
+  "relatedLessons": [
+    "markup",
+    "discount",
+    "dividing-by-ten"
+  ],
+  "practice": [
+    {
+      "definition": "numbers.growth-factors.growth-factor-small",
+      "version": 1
+    },
+    {
+      "definition": "numbers.growth-factors.growth-factor-medium",
+      "version": 1
+    },
+    {
+      "definition": "numbers.growth-factors.growth-factor-large",
+      "version": 1
+    }
+  ],
+  "visuals": [
+    "growth-factor"
+  ],
+  "translations": {
+    "nb": "nb.md",
+    "en": "en.md"
+  }
+}

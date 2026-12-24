@@ -238,6 +238,11 @@ public static class StepModels
         "explain.circumference.diameter",
         "explain.circumference.unroll",
         "explain.circumference.solved",
+        "explain.growth.startUp",
+        "explain.growth.startDown",
+        "explain.growth.afterUp",
+        "explain.growth.afterDown",
+        "explain.growth.solved",
         "explain.factorOut.start",
         "explain.factorOut.lists",
         "explain.factorOut.solved",
@@ -633,6 +638,7 @@ public static class StepModels
             ("x-tiles", _) when form == QuestionForms.LikeTerms && c is int last && LikeTerms.Supports(a, b, last) => XTiles(a, b, last),
             ("bracket-box", _) when form == QuestionForms.ExpandBrackets && c is int inside && ExpandBrackets.Supports(a, b, inside) => BracketBox(a, b, inside),
             ("factor-box", _) when form == QuestionForms.FactorOut && FactorOut.Supports(a, b) => FactorBox(a, b),
+            ("growth-bar", _) when form == QuestionForms.GrowthFactor && GrowthFactor.Supports(a, b) => GrowthBar(a, b),
             ("circle-unroll", _) when form == QuestionForms.CircleCircumference && CircleCircumference.Supports(a, b) => CircleUnroll(a, b),
             ("trapezoid-double", _) when form == QuestionForms.TrapezoidArea && c is int high && TrapezoidArea.Supports(a, b, high) => TrapezoidDouble(a, b, high),
             ("substitute-steps", _) when form == QuestionForms.Substitution && c is int high && Substitution.Supports(a, b, high) => SubstituteSteps(a, b, high),
@@ -1529,6 +1535,24 @@ public static class StepModels
             new(false, V(box), new StepText("explain.factorOut.start", V(("a", a), ("n", size)))),
             new(false, V(listed), new StepText("explain.factorOut.lists", V(("a", a), ("n", size)))),
             new(true, V([.. listed, ("common", CommonFactors.Common(QuestionForms.CommonFactor, a, size)), ("first", a / x), ("last", b / x), ("x", x)]), new StepText("explain.factorOut.solved", V(("x", x)))),
+        ];
+    }
+
+    /// <summary>
+    /// The growth factor of a change in percent (specs/090 FR-003): a bar for what there was, which is 100 percent. Then one for what
+    /// there is after the change, <c>after</c> percent; and on the last step only, that as a decimal, <c>x</c>. The app computes
+    /// nothing.
+    /// </summary>
+    private static List<Raw> GrowthBar(int a, int b)
+    {
+        var (after, x) = (GrowthFactor.After(a, b), DecimalText.OfHundredths(GrowthFactor.After(a, b)));
+        var way = b == GrowthFactor.Down ? "Down" : "Up";
+        (string, object)[] change = [("a", a), ("b", b)];
+        return
+        [
+            new(false, V(change), new StepText($"explain.growth.start{way}", V(("a", a)))),
+            new(false, V([.. change, ("after", after)]), new StepText($"explain.growth.after{way}", V(("a", a), ("n", after)))),
+            new(true, V([.. change, ("after", after), ("x", x)]), new StepText("explain.growth.solved", V(("n", after), ("x", x)))),
         ];
     }
 

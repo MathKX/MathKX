@@ -3360,6 +3360,17 @@ test("accepts each family of numbers to take outside brackets, and none that a s
     ["factor-out-small", onlyParameters({ factor: { min: 2, max: 2 }, constant: { min: 5, max: 5 } }), /no .*constant within 5–5.* give a number to take outside brackets/],
   ]));
 
+test("accepts each family of growth factors, and no change without one", (t) =>
+  checkTopic(t, "numbers.growth-factors", [
+    ["growth-factor-small", (d) => d],
+    ["growth-factor-medium", (d) => d],
+    ["growth-factor-large", (d) => d],
+    ["growth-factor-small", fixedAs({ a: 25, b: 1 }, "1.25")],
+    ["growth-factor-medium", fixedAs({ a: 15, b: 2 }, "0.85")],
+    ["growth-factor-medium", fixedAs({ a: 50, b: 2 }, "0.5"), /a question on the growth factor of a change in percent needs .*; here a is 50 and b is 2/],
+    ["growth-factor-medium", onlyParameters({ percent: { min: 50, max: 50 }, direction: { min: 2, max: 2 } }), /no .*percent within 50–50.* give a change to find the growth factor of/],
+  ]));
+
 async function addCircle(f, file, mutate = (d) => d) {
   const skill = "geometry.circle-circumference";
   await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Omkrets.", en: "Circumference." } }] });

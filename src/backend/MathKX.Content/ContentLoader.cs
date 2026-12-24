@@ -440,6 +440,8 @@ public static class ContentLoader
                 "a fixed question on the number without x when brackets are expanded needs a number a from 2 to 9 or from -5 to -2 before the brackets, and in them a number b from 1 to 5 before x and a number c from 2 to 9 or from -9 to -2, with an answer that no usual slip gives, and no two slips that give the same number",
             QuestionForms.FactorOut when !(a is int beforeX && b is int withoutX && FactorOut.Supports(beforeX, withoutX)) =>
                 "a fixed question on the largest number that can be taken outside brackets needs a number a before x and a number b without it, negative when it is subtracted, both up to 60, with a greatest common factor from 2 to 9 that leaves two numbers from 2 to 9 in the brackets, and that is not what the two numbers come to together",
+            QuestionForms.GrowthFactor when !(a is int percent && b is int direction && GrowthFactor.Supports(percent, direction)) =>
+                "a fixed question on the growth factor of a change in percent needs a percent a from 1 to 99 and a direction b, 1 up or 2 down, and not 50 percent down",
             QuestionForms.CircleCircumference when !(a is int length && b is int given && CircleCircumference.Supports(length, given)) =>
                 "a fixed question on the circumference of a circle needs a diameter a, with b 1, from 3 to 30 cm and not 4 or 8, or a radius a, with b 2, from 3 to 15 cm",
             QuestionForms.TrapezoidArea when !(a is int bottom && b is int top && c is int high && TrapezoidArea.Supports(bottom, top, high)) =>

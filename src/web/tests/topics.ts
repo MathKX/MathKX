@@ -5,6 +5,7 @@ import { combinations } from "./combinationsFake";
 import { cylinder } from "./cylinderFake";
 import { expandBrackets } from "./expandBracketsFake";
 import { factorOut } from "./factorOutFake";
+import { growthFactor } from "./growthFactorFake";
 import { likeTerms } from "./likeTermsFake";
 import { mapScale } from "./mapScaleFake";
 import { powerRule } from "./powerRuleFake";
@@ -14,6 +15,6 @@ import { travelSpeed } from "./travelSpeedFake";
 import { travelTime } from "./travelTimeFake";
 import type { TopicFake } from "./topicFake";
 
-export const TOPICS: TopicFake[] = [circleArea, circleMeasure, cylinder, travelTime, travelSpeed, mapScale, simpleInterest, combinations, powerRule, standardForm, likeTerms, expandBrackets, factorOut];
+export const TOPICS: TopicFake[] = [circleArea, circleMeasure, cylinder, travelTime, travelSpeed, mapScale, simpleInterest, combinations, powerRule, standardForm, likeTerms, expandBrackets, factorOut, growthFactor];
 
 export const topicOf = (form: string | undefined) => TOPICS.find((topic) => topic.form === form);

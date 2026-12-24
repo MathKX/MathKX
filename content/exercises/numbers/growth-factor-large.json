@@ -1,0 +1,42 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.growth-factors.growth-factor-large",
+  "version": 1,
+  "skill": "numbers.growth-factors",
+  "source": "generated",
+  "validator": {
+    "name": "growth-factor-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "growth-factor",
+    "version": 1,
+    "parameters": {
+      "percent": {
+        "min": 1,
+        "max": 9
+      },
+      "direction": {
+        "min": 1,
+        "max": 2
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "growth-bar"
+    ],
+    "explanation": [
+      "growth-bar"
+    ]
+  },
+  "misconceptionCodes": [
+    "growth.part",
+    "growth.direction",
+    "growth.percent",
+    "growth.place",
+    "growth.point",
+    "growth.generic"
+  ]
+}

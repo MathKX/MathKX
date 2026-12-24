@@ -907,6 +907,22 @@
       ]
     },
     {
+      "name": "growth-factor-answer",
+      "version": 1,
+      "form": "growth-factor",
+      "artifact": {
+        "type": "decimal"
+      },
+      "emits": [
+        "growth.part",
+        "growth.direction",
+        "growth.percent",
+        "growth.place",
+        "growth.point",
+        "growth.generic"
+      ]
+    },
+    {
       "name": "factor-out-answer",
       "version": 1,
       "form": "factor-out",
