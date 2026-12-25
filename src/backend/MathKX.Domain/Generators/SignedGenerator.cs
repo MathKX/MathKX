@@ -946,6 +946,20 @@ public sealed class SignedGenerator : IGenerator
         select new Operands(a, b));
 
     /// <summary>
+    /// Sides of similar triangles (specs/099): <c>similar-triangles@1</c>, with the parameters <c>side</c> and <c>other</c>, two sides of
+    /// the smaller triangle, and <c>change</c>, how many tenths as large the second is, or below 0 how many times smaller, in tenths;
+    /// enumerated in that order.
+    /// </summary>
+    public static SignedGenerator SimilarTriangles() => new(QuestionForms.SimilarTriangles, [("side", Explanations.SimilarTriangles.MaxSmall), ("other", Explanations.SimilarTriangles.MaxSmall), ("change", Explanations.SimilarTriangles.MaxChange)], given =>
+        from side in Range(given.Parameters["side"])
+        from other in Range(given.Parameters["other"])
+        from change in Explanations.SimilarTriangles.Changes
+        where Range(given.Parameters["change"]).Contains(change)
+        let question = Explanations.SimilarTriangles.Sides(side, other, change)
+        where question is not null && Explanations.SimilarTriangles.Supports(question.Value.A, question.Value.B, question.Value.C)
+        select new Operands(question.Value.A, question.Value.B, question.Value.C));
+
+    /// <summary>
     /// The circumference of a circle (specs/076): <c>circle-circumference@1</c>, with the parameters <c>length</c> (<c>a</c>) and
     /// <c>given</c> (<c>b</c>), 1 for the diameter and 2 for the radius, enumerated by <c>given</c> and then <c>length</c>.
     /// </summary>

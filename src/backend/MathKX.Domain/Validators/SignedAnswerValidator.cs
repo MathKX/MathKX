@@ -172,6 +172,9 @@ public sealed class SignedAnswerValidator : IAnswerValidator
     /// <summary>Dividing larger numbers (specs/098): <c>two-digit-quotient-answer@1</c>, with the codes <c>twoquot.times</c>, <c>twoquot.part</c>, <c>twoquot.regroup</c>, <c>twoquot.joined</c>, <c>twoquot.ten</c>, <c>twoquot.near</c>, and <c>twoquot.generic</c>.</summary>
     public static SignedAnswerValidator TwoDigitQuotient() => new(QuestionForms.TwoDigitQuotient, "twoquot", q => Explanations.TwoDigitQuotient.Supports(q.A, q.B) ? Explanations.TwoDigitQuotient.Answer(q.A, q.B) : null, (q, v, _) => Explanations.TwoDigitQuotient.Slip(q.A, q.B, v));
 
+    /// <summary>Sides of similar triangles (specs/099): <c>similar-triangles-answer@1</c>, with the codes <c>similar.added</c>, <c>similar.factor</c>, <c>similar.direction</c>, <c>similar.given</c>, <c>similar.product</c>, and <c>similar.generic</c>.</summary>
+    public static SignedAnswerValidator SimilarTriangles() => new(QuestionForms.SimilarTriangles, "similar", q => Explanations.SimilarTriangles.Answer(q.A, q.B, q.C ?? 0), (q, v, _) => Explanations.SimilarTriangles.Slip(q.A, q.B, q.C ?? 0, v), ShapeAnswerValidator.Centimetres);
+
     /// <summary>The area of a trapezoid (specs/050): <c>trapezoid-area-answer@1</c>, with the codes <c>trap.whole</c>, <c>trap.side</c>, <c>trap.height</c>, and <c>trap.generic</c>.</summary>
     public static SignedAnswerValidator TrapezoidArea() => new(QuestionForms.TrapezoidArea, "trap", q => q.C is int c && Explanations.TrapezoidArea.Supports(q.A, q.B, c) ? Explanations.TrapezoidArea.Answer(q.A, q.B, c) : null, (q, v, _) =>
         Explanations.TrapezoidArea.Slip(q.A, q.B, q.C ?? 0, v), ShapeAnswerValidator.SquareCentimetres);

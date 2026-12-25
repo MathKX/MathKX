@@ -106,6 +106,7 @@ Specifications follow the backlog order recorded in the decision log (feature ve
 | [096-multiplying-two-digit-numbers](096-multiplying-two-digit-numbers/spec.md) | Owner, 2026-12-24 | Multiplying a two-digit number by a one-digit number by splitting it into tens and ones. Draft before the educator review (DL-044). |
 | [097-division-with-a-remainder](097-division-with-a-remainder/spec.md) | Owner, 2026-12-24 | Finding what is left over when one number does not go into another exactly. Draft before the educator review (DL-044). |
 | [098-dividing-larger-numbers](098-dividing-larger-numbers/spec.md) | Owner, 2026-12-24 | Dividing a number by a one-digit number by splitting it into two parts that are easy to divide. Draft before the educator review (DL-044). |
+| [099-similar-triangles](099-similar-triangles/spec.md) | Owner, 2026-12-24 | Finding an unknown side when two triangles are similar. Draft before the educator review (DL-044). |
 
 ## Working on a checked-in specification
 

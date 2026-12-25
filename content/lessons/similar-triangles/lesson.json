@@ -1,0 +1,41 @@
+{
+  "$schema": "../../../schemas/lesson.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "similar-triangles",
+  "version": 1,
+  "status": "draft",
+  "skills": [
+    "geometry.similar-triangles"
+  ],
+  "prerequisites": [
+    "numbers.ratio",
+    "numbers.multiplying-two-digit-numbers",
+    "numbers.division",
+    "numbers.multiplying-decimals"
+  ],
+  "relatedLessons": [
+    "map-scale",
+    "ratio"
+  ],
+  "practice": [
+    {
+      "definition": "geometry.similar-triangles.similar-triangles-small",
+      "version": 1
+    },
+    {
+      "definition": "geometry.similar-triangles.similar-triangles-medium",
+      "version": 1
+    },
+    {
+      "definition": "geometry.similar-triangles.similar-triangles-large",
+      "version": 1
+    }
+  ],
+  "visuals": [
+    "similar-triangles"
+  ],
+  "translations": {
+    "nb": "nb.md",
+    "en": "en.md"
+  }
+}

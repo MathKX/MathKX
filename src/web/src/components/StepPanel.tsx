@@ -45,6 +45,7 @@ import { TwoDigitDifferenceStep, type TwoDigitDifferenceState } from "./math/Two
 import { TwoDigitProductStep, type TwoDigitProductState } from "./math/TwoDigitProduct";
 import { RemainderStep, type RemainderState } from "./math/RemainderBar";
 import { TwoDigitQuotientStep, type TwoDigitQuotientState } from "./math/TwoDigitQuotient";
+import { SimilarStep, type SimilarState } from "./math/SimilarTriangles";
 import { CircleStep, type CircleState } from "./math/CircleFigure";
 import { TrapezoidAreaStep, type TrapezoidAreaState } from "./math/TrapezoidAreaFigure";
 import { SubstitutionStep, type SubstitutionState } from "./math/SubstitutionFigure";
@@ -205,6 +206,8 @@ export function StepPanel({ kind, instance, steps, currentIndex, lang, onNext }:
         <RemainderStep a={instance.a} b={instance.b} state={visual as RemainderState} lang={lang} />
       ) : representation === "split-quotient" ? (
         <TwoDigitQuotientStep a={instance.a} b={instance.b} state={visual as TwoDigitQuotientState} lang={lang} />
+      ) : representation === "similar-pair" ? (
+        <SimilarStep a={instance.a} b={instance.b} c={instance.c ?? 0} state={visual as SimilarState} lang={lang} />
       ) : representation === "circle-unroll" ? (
         <CircleStep a={instance.a} b={instance.b} state={visual as CircleState} lang={lang} />
       ) : representation === "trapezoid-double" ? (

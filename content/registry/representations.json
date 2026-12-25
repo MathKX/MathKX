@@ -1211,6 +1211,35 @@
       }
     },
     {
+      "name": "similar-pair",
+      "role": [
+        "help",
+        "explanation"
+      ],
+      "forms": [
+        "similar-triangles"
+      ],
+      "reads": [
+        "a",
+        "b",
+        "c"
+      ],
+      "supports": {
+        "side": {
+          "min": 2,
+          "max": 20
+        },
+        "other": {
+          "min": 2,
+          "max": 20
+        },
+        "change": {
+          "min": -50,
+          "max": 50
+        }
+      }
+    },
+    {
       "name": "split-quotient",
       "role": [
         "help",

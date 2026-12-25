@@ -473,3 +473,8 @@ curl -fsS "http://127.0.0.1:$port/api/visuals/division-remainder?a=17&b=5" | gre
 curl -fsS "http://127.0.0.1:$port/api/lessons/dividing-larger-numbers" | grep -q '"id":"dividing-larger-numbers"' || { echo "the dividing-larger-numbers lesson did not resolve"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/instances/numbers.dividing-larger-numbers.two-digit-quotient-small/1/1/answer" | grep -q '"kind":"integer"' || { echo "the dividing-larger-numbers practice did not answer"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/visuals/two-digit-quotient?a=84&b=6" | grep -q '"x":14' || { echo "the dividing-larger-numbers working did not resolve"; exit 1; }
+
+# specs/099: and the lesson on sides of similar triangles.
+curl -fsS "http://127.0.0.1:$port/api/lessons/similar-triangles" | grep -q '"id":"similar-triangles"' || { echo "the similar-triangles lesson did not resolve"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/instances/geometry.similar-triangles.similar-triangles-small/1/1/answer" | grep -q '"kind":"integer"' || { echo "the similar-triangles practice did not answer"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/visuals/similar-triangles?a=4&b=6&c=12" | grep -q '"x":18' || { echo "the similar-triangles working did not resolve"; exit 1; }

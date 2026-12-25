@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../schemas/self-check.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "geometry.similar-triangles.check",
+  "version": 1,
+  "skill": "geometry.similar-triangles",
+  "title": {
+    "nb": "Formlike trekanter",
+    "en": "Similar triangles"
+  },
+  "scope": {
+    "nb": "Finn en ukjent side når to trekanter er formlike. Svaret er i cm.",
+    "en": "Find an unknown side when two triangles are similar. The answer is in cm."
+  },
+  "questions": [
+    {
+      "definition": "geometry.similar-triangles.similar-triangles-small",
+      "version": 1,
+      "seed": "4"
+    },
+    {
+      "definition": "geometry.similar-triangles.similar-triangles-small",
+      "version": 1,
+      "seed": "8"
+    },
+    {
+      "definition": "geometry.similar-triangles.similar-triangles-medium",
+      "version": 1,
+      "seed": "3"
+    },
+    {
+      "definition": "geometry.similar-triangles.similar-triangles-large",
+      "version": 1,
+      "seed": "1"
+    }
+  ]
+}

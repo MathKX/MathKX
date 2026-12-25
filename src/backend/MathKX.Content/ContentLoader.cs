@@ -458,6 +458,8 @@ public static class ContentLoader
                 "a fixed question on division with a remainder needs a number a up to 99 and a number b from 2 to 9 that goes into a at least twice, with a remainder that is not also the number of times",
             QuestionForms.TwoDigitQuotient when !(a is int whole && b is int by && TwoDigitQuotient.Supports(whole, by)) =>
                 "a fixed question on dividing larger numbers needs a number a up to 999 and a number b from 2 to 9 that goes into it from 11 to 99 times, and not a whole number of tens",
+            QuestionForms.SimilarTriangles when !(a is int side && b is int other && c is int match && SimilarTriangles.Supports(side, other, match)) =>
+                "a fixed question on sides of similar triangles needs sides a and b of one triangle and the side c of the other that matches a, where the smaller triangle has two different sides from 2 to 20 cm, the other has sides 1.5, 2, 3, 4, or 5 times as long and at most 60 cm, or the first is 2, 3, 4, or 5 times as large, and b, c, and the answer are different, and the answer is neither a nor the number of times",
             QuestionForms.CircleCircumference when !(a is int length && b is int given && CircleCircumference.Supports(length, given)) =>
                 "a fixed question on the circumference of a circle needs a diameter a, with b 1, from 3 to 30 cm and not 4 or 8, or a radius a, with b 2, from 3 to 15 cm",
             QuestionForms.TrapezoidArea when !(a is int bottom && b is int top && c is int high && TrapezoidArea.Supports(bottom, top, high)) =>

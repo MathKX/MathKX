@@ -1284,6 +1284,31 @@
       "form": "circle-circumference"
     },
     {
+      "type": "similar-triangles",
+      "attributes": {
+        "a": {
+          "type": "integer",
+          "min": 2,
+          "max": 60,
+          "required": true
+        },
+        "b": {
+          "type": "integer",
+          "min": 2,
+          "max": 60,
+          "required": true
+        },
+        "c": {
+          "type": "integer",
+          "min": 2,
+          "max": 60,
+          "required": true
+        }
+      },
+      "representation": "similar-pair",
+      "form": "similar-triangles"
+    },
+    {
       "type": "two-digit-quotient",
       "attributes": {
         "a": {

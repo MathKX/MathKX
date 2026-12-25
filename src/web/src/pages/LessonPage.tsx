@@ -321,6 +321,8 @@ export function LessonPage({ id, api = practiceApi }: { id: string; api?: Practi
           // specs/085: the base, the first exponent, and the second, negative when the powers are divided.
         case "repeated-growth":
           // specs/091: an amount a that changes by b percent a year, below 0 for a fall, for c years.
+        case "similar-triangles":
+          // specs/099: two sides a and b of a triangle, and the side c of a similar one that matches a.
         case "simple-interest":
           // specs/083: an amount a at b percent a year for c months.
         case "map-scale":

@@ -1,0 +1,45 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "geometry.similar-triangles.similar-triangles-large",
+  "version": 1,
+  "skill": "geometry.similar-triangles",
+  "source": "generated",
+  "validator": {
+    "name": "similar-triangles-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "similar-triangles",
+    "version": 1,
+    "parameters": {
+      "side": {
+        "min": 2,
+        "max": 20
+      },
+      "other": {
+        "min": 2,
+        "max": 20
+      },
+      "change": {
+        "min": 15,
+        "max": 15
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "similar-pair"
+    ],
+    "explanation": [
+      "similar-pair"
+    ]
+  },
+  "misconceptionCodes": [
+    "similar.added",
+    "similar.direction",
+    "similar.given",
+    "similar.product",
+    "similar.generic"
+  ]
+}
