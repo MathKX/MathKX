@@ -994,12 +994,11 @@ public static partial class LessonDisclosure
             var (lowestRed, lowestBalls) = Probability.Lowest(red, instance.B);
             var expectedRed = ExpectedCount.Answer(red, instance.B, expectedDraws);
             // A fraction of the draws and another equal to it, as 4/10 = 40/100, are the share and the answer (PR 184 review).
-            var asked = Text($"{expectedRed}/{expectedDraws}");
-            bool SameShare(string side) => side != asked && side.Split('/') is [var top, var bottom]
-                && FactorValue(top) is decimal over && FactorValue(bottom) is decimal under && under != 0 && over * expectedDraws == expectedRed * under;
+            var asked = (Top: (decimal)expectedRed, Bottom: (decimal)expectedDraws);
+            bool SameShare((decimal Top, decimal Bottom)? side) => side is var (top, bottom) && side != asked && bottom != 0 && top * expectedDraws == expectedRed * bottom;
             // The draws times that share, whichever way it is written: 50 · 3 : (3 + 2), but not 5 · 300 : 50.
             bool OfTheDraws(string side) => Factored(side) is var (value, over) && over.Length > 0 && over.Contains(expectedDraws) && Math.Round(value, 6) == expectedRed;
-            if (facts.Expressions.Select(e => e.Normalized.Replace('÷', '/').Split('=')).Any(sides => sides.Contains(asked, StringComparer.Ordinal) && sides.Any(SameShare))
+            if (facts.Expressions.Select(e => e.Normalized.Replace('÷', '/').Split('=')).Select(sides => sides.Select(FractionParts).ToArray()).Any(sides => sides.Contains(asked) && sides.Any(SameShare))
                 || Written(facts, [.. new[] { (red, balls), (lowestRed, lowestBalls) }.SelectMany(s => new[] { Text($"{s.Item1 * expectedDraws}÷{s.Item2}"), Text($"{s.Item1 * expectedDraws}/{s.Item2}") })], expectedRed)
                 || facts.Expressions.Select(e => Bracketed(e.Source).Split('=')).Any(sides => sides.Any(OfTheDraws) && sides.Any(side => IsNumber(side, expectedRed, 1))))
             {
@@ -4509,6 +4508,16 @@ public static partial class LessonDisclosure
         return DecimalPattern().Match(part) is { Success: true } written
             && decimal.Parse($"{written.Groups[1].Value}.{written.Groups[2].Value}", CultureInfo.InvariantCulture) * bottom == top;
     }
+
+    /// <summary>The two numbers of a fraction alone, whole or with decimals, as <c>3.0/5</c> or <c>\frac{3{,}0}{5}</c> (PR 188 review).</summary>
+    private static (decimal Top, decimal Bottom)? FractionParts(string side)
+    {
+        static decimal Value(string number) => decimal.Parse(number.Replace("{,}", ".", StringComparison.Ordinal).Replace(',', '.'), NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture);
+        return FractionAlone().Match(side) is { Success: true } match ? (Value(match.Groups["top"].Value), Value(match.Groups["bottom"].Value)) : null;
+    }
+
+    [GeneratedRegex(@"^(?:\\frac\{(?<top>[0-9]{1,9}(?:(?:[.,]|\{,\})[0-9]{1,9})?)\}\{(?<bottom>[0-9]{1,9}(?:(?:[.,]|\{,\})[0-9]{1,9})?)\}|(?<top>[0-9]{1,9}(?:(?:[.,]|\{,\})[0-9]{1,9})?)/(?<bottom>[0-9]{1,9}(?:(?:[.,]|\{,\})[0-9]{1,9})?))$", RegexOptions.CultureInvariant)]
+    private static partial Regex FractionAlone();
 
     /// <summary>A decimal, <c>1.125</c>, <c>1,125</c>, or as mathematics writes its comma, <c>1{,}125</c>.</summary>
     [GeneratedRegex(@"^([0-9]{1,9})(?:[.,]|\{,\})([0-9]{1,9})$", RegexOptions.CultureInvariant)]
