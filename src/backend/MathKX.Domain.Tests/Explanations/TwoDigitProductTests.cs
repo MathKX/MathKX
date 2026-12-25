@@ -53,6 +53,7 @@ public sealed class TwoDigitProductTests
     [InlineData(23, 4, "27", "twoprod.added")]
     [InlineData(23, 4, "82", "twoprod.carry")]
     [InlineData(23, 4, "812", "twoprod.joined")]
+    [InlineData(23, 4, "8012", "twoprod.joined")] // as the parts stand in the help
     [InlineData(23, 4, "80", "twoprod.part")]
     [InlineData(23, 4, "12", "twoprod.part")]
     [InlineData(23, 4, "83", "twoprod.part")]

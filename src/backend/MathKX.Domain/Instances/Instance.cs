@@ -161,7 +161,7 @@ public sealed record Instance(
         // specs/101: expected numbers.
         QuestionForms.ExpectedCount => string.Create(CultureInfo.InvariantCulture, $"expected({A} red, {B} blue, {C} draws)"),
         // specs/102: the angles of a polygon.
-        QuestionForms.PolygonAngles => B switch { 0 => string.Create(CultureInfo.InvariantCulture, $"polygon({A} sides, sum)"), 1 => string.Create(CultureInfo.InvariantCulture, $"polygon({A} equal sides, each)"), _ => string.Create(CultureInfo.InvariantCulture, $"polygon({A} sides, last after {B})") },
+        QuestionForms.PolygonAngles => B switch { 0 => string.Create(CultureInfo.InvariantCulture, $"polygon({A} sides, sum)"), 1 => string.Create(CultureInfo.InvariantCulture, $"polygon(regular, {A} sides, each)"), _ => string.Create(CultureInfo.InvariantCulture, $"polygon({A} sides, last after {B})") },
         // specs/103: a speed in another unit.
         QuestionForms.SpeedUnit => string.Create(CultureInfo.InvariantCulture, $"speed({A} {(B == Explanations.SpeedUnit.ToMetres ? "km/h in m/s" : "m/s in km/h")})"),
         // specs/104: where a line crosses the x-axis.

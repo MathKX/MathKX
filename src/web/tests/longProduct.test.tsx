@@ -4,6 +4,7 @@ import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it } from "vitest";
 import { answerLabel, spokenQuestion, writtenQuestion } from "../src/components/math/MathExpr";
+import { LongProductStep } from "../src/components/math/LongProduct";
 import { StepVisual } from "../src/components/math/StepVisual";
 import { createFakeApi } from "./fakeApi";
 import { longProduct } from "./longProductFake";
@@ -71,6 +72,12 @@ describe("practice", () => {
 });
 
 describe("the lesson and the self-check", () => {
+  it("shows the rectangle in one piece until the first step splits it", () => {
+    render(<LongProductStep a={23} b={14} state={{}} lang="nb" />);
+    expect(screen.getByRole("img", { name: "Rektangel med lengde 23 og høyde 14." }).textContent).toBe("2314");
+    expect(screen.queryByTestId("grid-part")).toBeNull();
+  });
+
   it("steps through an authored product", async () => {
     const api = createFakeApi();
     const user = userEvent.setup();

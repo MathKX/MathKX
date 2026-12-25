@@ -616,7 +616,8 @@ public static partial class LessonDisclosure
             // The same share of the draws from a bag is the same working (specs/101).
             var shown = facts.Visuals.Any(v => (Attribute(v, "a"), Attribute(v, "b"), Attribute(v, "c")) is var (va, vb, vc) && vc == ratioWhole && (v.Type == QuestionForms.RatioShare
                 ? (va, vb) == (instance.A, instance.B)
-                : v.Type == QuestionForms.ExpectedCount && ExpectedCount.Supports(va, vb, vc) && va * instance.B == vb * instance.A));
+                : v.Type == QuestionForms.ExpectedCount && ExpectedCount.Supports(va, vb, vc)
+                    && (va * instance.B == vb * instance.A || (instance.A == 1 && va + vb == 1 + instance.B)))); // one part is all of Ada's (PR 184 review)
             if (shown)
             {
                 return new DisclosureDecision(true, DisclosureSource.Visual);
@@ -919,18 +920,27 @@ public static partial class LessonDisclosure
             // The two speeds with 3.6; the last line of the working, 18 000 : 1000 or 90 000 : 3600; the whole way on one line, from
             // either speed to the other; or a visual that works out either of them (specs/103).
             var (perSecond, perHour) = SpeedUnit.Both(instance.A, instance.B);
-            if (WritesProduct(facts, perSecond, SpeedUnit.Factor)
-                || (instance.B == SpeedUnit.ToMetres && WritesProduct(facts, perSecond, SpeedUnit.Seconds))
-                || (instance.B == SpeedUnit.ToKilometres && WritesCalculation(facts, perHour, numbers => numbers.Contains(SpeedUnit.Metres(instance.A, instance.B)) && numbers.Contains(1000)))
-                || WritesCalculation(facts, perHour, numbers => numbers.Contains(perSecond) && numbers.Contains(1000))
-                || WritesCalculation(facts, perSecond, numbers => numbers.Contains(perHour) && numbers.Contains(1000)))
+            // Three digits after a space are thousands here, and not the top of a mixed number: 90 000/3600 (PR 186 review).
+            var speeds = facts with { Expressions = [.. facts.Expressions.Select(e => new LessonExpression(Thousands().Replace(e.Source, string.Empty)))] };
+            var metres = SpeedUnit.Metres(instance.A, instance.B);
+            DisclosureDecision[] decimals =
+            [
+                ForDecimals(speeds, QuestionForms.DecimalProduct, (int)(perSecond * DecimalSum.One), (int)(SpeedUnit.Factor * DecimalSum.One)),
+                ForDecimals(speeds, QuestionForms.DecimalQuotient, (int)(perHour * DecimalSum.One), (int)(SpeedUnit.Factor * DecimalSum.One)),
+            ];
+            if (WritesProduct(speeds, perSecond, SpeedUnit.Factor)
+                || (instance.B == SpeedUnit.ToMetres && (WritesProduct(speeds, perSecond, SpeedUnit.Seconds) || WritesCalculation(speeds, perSecond, numbers => numbers.Contains(metres) && numbers.Count(n => n == 60) == 2)))
+                || (instance.B == SpeedUnit.ToKilometres && WritesCalculation(speeds, perHour, numbers => numbers.Contains(metres) && numbers.Contains(1000)))
+                || WritesCalculation(speeds, perHour, numbers => numbers.Contains(perSecond) && numbers.Contains(1000))
+                || WritesCalculation(speeds, perSecond, numbers => numbers.Contains(perHour) && numbers.Contains(1000))
+                || decimals.Any(d => d.Where == DisclosureSource.Expression))
             {
                 return new DisclosureDecision(true, DisclosureSource.Expression);
             }
 
             return facts.Visuals.Any(v => v.Type == QuestionForms.SpeedUnit && SpeedUnit.Supports(Attribute(v, "a"), Attribute(v, "b")) && SpeedUnit.Both(Attribute(v, "a"), Attribute(v, "b")) == (perSecond, perHour))
-                || ForDecimals(facts, QuestionForms.DecimalProduct, (int)(perSecond * DecimalSum.One), (int)(SpeedUnit.Factor * DecimalSum.One)).Discloses
-                || ForDecimals(facts, QuestionForms.DecimalQuotient, (int)(perHour * DecimalSum.One), (int)(SpeedUnit.Factor * DecimalSum.One)).Discloses
+                || decimals.Any(d => d.Discloses)
+                || (instance.B == SpeedUnit.ToKilometres && metres % 1000 == 0 && ForLength(facts, metres, 1000, 1_000_000).Discloses) // the last line, 18 000 m = 18 km
                 ? new DisclosureDecision(true, DisclosureSource.Visual)
                 : DisclosureDecision.No;
         }
@@ -942,6 +952,9 @@ public static partial class LessonDisclosure
             var (sides, known) = (instance.A, instance.B);
             var (triangles, sum, angle) = (PolygonAngles.Triangles(sides), PolygonAngles.Sum(sides), PolygonAngles.Answer(sides, known));
             var plain = facts with { Expressions = [.. facts.Expressions.Select(e => new LessonExpression(LessonFacts.Normalize(e.Source).Replace($"({sides}-2)", Text($"{triangles}"), StringComparison.Ordinal)))] };
+            // The triangles times 180 in a longer calculation, as 2 · 180 - (100 + 80 + 110), are what all the angles make (PR 185 review).
+            var product = $"(?:{triangles}·180|180·{triangles})";
+            string Totalled(string text) => Regex.Replace(text, $@"(?<![0-9·÷/.,^])(?:\({product}\)|{product})(?![0-9·÷/.,^])", Text($"{sum}"), RegexOptions.CultureInvariant);
             if (facts.Visuals.Any(v => v.Type == QuestionForms.PolygonAngles && Attribute(v, "a") == sides && PolygonAngles.Supports(sides, Attribute(v, "b")) && (known == PolygonAngles.AskSum || Attribute(v, "b") == known)))
             {
                 return new DisclosureDecision(true, DisclosureSource.Visual);
@@ -959,7 +972,7 @@ public static partial class LessonDisclosure
                 PolygonAngles.AskEach => WritesCalculation(plain, angle, numbers => numbers.Length > 2 && numbers.Contains(180) && numbers.Contains(triangles) && numbers.Contains(sides)),
                 _ => Written(plain, [Text($"{sum}-{known}"), Text($"{triangles}·180-{known}"), Text($"180·{triangles}-{known}")], angle)
                     || Written(plain, [Text($"{known}+{angle}"), Text($"{angle}+{known}")], sum)
-                    || plain.Expressions.Any(e => EachAngle(e.Normalized.Split('='))),
+                    || plain.Expressions.Any(e => EachAngle(Totalled(e.Normalized).Split('='))),
             };
             if (shown)
             {
@@ -980,15 +993,31 @@ public static partial class LessonDisclosure
             var (red, balls) = (instance.A, instance.A + instance.B);
             var (lowestRed, lowestBalls) = Probability.Lowest(red, instance.B);
             var expectedRed = ExpectedCount.Answer(red, instance.B, expectedDraws);
-            string[] shares = [Text($"{red}/{balls}"), Text($"{lowestRed}/{lowestBalls}")];
-            if (facts.Expressions.Select(e => e.Normalized.Replace('÷', '/').Split('=')).Any(sides => sides.Contains(Text($"{expectedRed}/{expectedDraws}"), StringComparer.Ordinal) && sides.Any(shares.Contains))
+            // A fraction of the draws and another equal to it, as 4/10 = 40/100, are the share and the answer (PR 184 review).
+            var asked = (Top: (decimal)expectedRed, Bottom: (decimal)expectedDraws);
+            bool SameShare((decimal Top, decimal Bottom)? side) => side is var (top, bottom) && side != asked && bottom != 0 && top * expectedDraws == expectedRed * bottom;
+            // The draws times that share, whichever way it is written: 50 · 3 : (3 + 2), but not 5 · 300 : 50.
+            bool OfTheDraws(string side) => Factored(side) is var (value, over) && over.Length > 0 && over.Contains(expectedDraws) && Math.Round(value, 6) == expectedRed;
+            if (facts.Expressions.Select(e => e.Normalized.Replace('÷', '/').Split('=')).Select(sides => sides.Select(FractionParts).ToArray()).Any(sides => sides.Contains(asked) && sides.Any(SameShare))
                 || Written(facts, [.. new[] { (red, balls), (lowestRed, lowestBalls) }.SelectMany(s => new[] { Text($"{s.Item1 * expectedDraws}÷{s.Item2}"), Text($"{s.Item1 * expectedDraws}/{s.Item2}") })], expectedRed)
-                || WritesCalculation(facts, expectedRed, numbers => numbers.Contains(expectedDraws) && (numbers.Length > 2 || numbers.Any(n => n < 1))))
+                || facts.Expressions.Select(e => Bracketed(e.Source).Split('=')).Any(sides => sides.Any(OfTheDraws) && sides.Any(side => IsNumber(side, expectedRed, 1))))
             {
                 return new DisclosureDecision(true, DisclosureSource.Expression);
             }
 
+            // What is written comes before any visual, one that writes the answer over the draws beside an equal fraction too (PR 188 review).
             DisclosureDecision[] ways = [ForShare(facts, red, balls, expectedDraws), ForShare(facts, lowestRed, lowestBalls, expectedDraws), ForTimes(facts, red, expectedDraws / balls)];
+            if (ways.FirstOrDefault(way => way.Where == DisclosureSource.Expression) is { } written)
+            {
+                return written;
+            }
+
+            if (facts.Visuals.Any(v => WrittenInLowestTerms(v).Contains((expectedRed, expectedDraws))
+                || (v.Type == QuestionForms.EqualFraction && Attribute(v, "c") == expectedDraws && Attribute(v, "a") * (long)expectedDraws == (long)expectedRed * Attribute(v, "b"))))
+            {
+                return new DisclosureDecision(true, DisclosureSource.Visual);
+            }
+
             return ways.FirstOrDefault(way => way.Discloses) ?? DisclosureDecision.No;
         }
 
@@ -1199,7 +1228,6 @@ public static partial class LessonDisclosure
         {
             "groups-of" or "times" => Same(v),
             QuestionForms.ExpandBrackets or QuestionForms.FactorOut => BracketProduct(v) is var (one, other) && ((one, other) == (a, b) || (one, other) == (b, a)),
-            QuestionForms.LineZero or QuestionForms.SpeedUnit or QuestionForms.PolygonAngles or QuestionForms.ExpectedCount or QuestionForms.LongProduct or QuestionForms.DecimalProduct or QuestionForms.GridArea or QuestionForms.SideArea or QuestionForms.Hypotenuse or QuestionForms.Leg or QuestionForms.TimeUnit or QuestionForms.TriangleArea or QuestionForms.ParallelogramArea or QuestionForms.LArea or QuestionForms.SquareNumber or QuestionForms.FractionOf or QuestionForms.PercentOf or QuestionForms.SimilarTriangles or QuestionForms.Mean or QuestionForms.MeanMissing or QuestionForms.UnitRate or QuestionForms.RatioShare or QuestionForms.TravelSpeed or QuestionForms.TwoDigitQuotient or QuestionForms.MixedFraction or QuestionForms.Substitution or QuestionForms.Distance or QuestionForms.DivisionRemainder or QuestionForms.FractionMixed or QuestionForms.TwoDigitProduct or QuestionForms.PlusTimes or QuestionForms.MinusTimes or QuestionForms.BracketsTimes => ProductFacts(v).Any(f => f == (a, b) || f == (b, a)), // specs/096
             QuestionForms.FractionTimes => CountsParts(v) && Same(v),
             QuestionForms.CircleCircumference or QuestionForms.CircleArea or QuestionForms.CircleDiameter or QuestionForms.CylinderVolume => CircleFacts(v).Any(f => f.Product == x && ((f.One, f.Other) == (a, b) || (f.One, f.Other) == (b, a))),
             QuestionForms.WholeByFraction => FitFacts(v).Any(f => f.Product == x && ((f.One, f.Other) == (a, b) || (f.One, f.Other) == (b, a))),
@@ -1210,7 +1238,7 @@ public static partial class LessonDisclosure
             "quotient" => Attribute(v, "a") == x && (Attribute(v, "b") == a || Attribute(v, "b") == b),
             QuestionForms.EquationPair => PairSolved(v) is var (count, _, each) && ((count, each) == (a, b) || (each, count) == (a, b)), // specs/092
             "times-explorer" => Multiplication.TimesSupports(a, b),
-            _ => false,
+            _ => ProductFacts(v).Any(f => f == (a, b) || f == (b, a)) || Divisions(v).Any(d => d.Whole == x && (d.By == a || d.By == b)), // specs/096
         });
         return shown ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No;
     }
@@ -1237,7 +1265,6 @@ public static partial class LessonDisclosure
         {
             "quotient" => Attribute(v, "a") == a && Attribute(v, "b") == b,
             QuestionForms.ExpandBrackets or QuestionForms.FactorOut => BracketProduct(v) is var (one, other) && ((one, other) == (x, b) || (one, other) == (b, x)), // PR 171 review
-            QuestionForms.LineZero or QuestionForms.SpeedUnit or QuestionForms.PolygonAngles or QuestionForms.ExpectedCount or QuestionForms.LongProduct or QuestionForms.DecimalProduct or QuestionForms.GridArea or QuestionForms.SideArea or QuestionForms.Hypotenuse or QuestionForms.Leg or QuestionForms.TimeUnit or QuestionForms.TriangleArea or QuestionForms.ParallelogramArea or QuestionForms.LArea or QuestionForms.SquareNumber or QuestionForms.FractionOf or QuestionForms.PercentOf or QuestionForms.SimilarTriangles or QuestionForms.Mean or QuestionForms.MeanMissing or QuestionForms.UnitRate or QuestionForms.RatioShare or QuestionForms.TravelSpeed or QuestionForms.TwoDigitQuotient or QuestionForms.MixedFraction or QuestionForms.Substitution or QuestionForms.Distance or QuestionForms.DivisionRemainder or QuestionForms.FractionMixed or QuestionForms.TwoDigitProduct or QuestionForms.PlusTimes or QuestionForms.MinusTimes or QuestionForms.BracketsTimes => ProductFacts(v).Any(f => f == (x, b) || f == (b, x)), // specs/096
             "groups-of" or "times" => (Attribute(v, "a"), Attribute(v, "b")) is var (va, vb) && ((va, vb) == (x, b) || (va, vb) == (b, x)),
             QuestionForms.CircleCircumference or QuestionForms.CircleArea or QuestionForms.CircleDiameter or QuestionForms.CylinderVolume => CircleFacts(v).Any(f => f.Product == a && (f.One == b || f.Other == b)),
             QuestionForms.WholeByFraction => FitFacts(v).Any(f => f.Product == a && (f.One == b || f.Other == b)),
@@ -1248,7 +1275,7 @@ public static partial class LessonDisclosure
             QuestionForms.FractionTimes => CountsParts(v) && (Attribute(v, "a"), Attribute(v, "b")) is var (va, vb) && ((va, vb) == (x, b) || (va, vb) == (b, x)),
             QuestionForms.EquationPair => PairSolved(v) is var (count, total, _) && total == a && (count == b || count == x), // specs/092
             "times-explorer" => Multiplication.TimesSupports(x, b),
-            _ => false,
+            _ => ProductFacts(v).Any(f => f == (x, b) || f == (b, x)) || Divisions(v).Contains((a, b)), // specs/096
         });
         return shown ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No;
     }
@@ -1405,6 +1432,7 @@ public static partial class LessonDisclosure
         var shown = facts.Visuals.Any(v => v.Type switch
         {
             "grid-area" or "side-area" => Sized(v, a, b),
+            QuestionForms.LongProduct or QuestionForms.TwoDigitProduct => ProductFacts(v).Any(f => f == (a, b) || f == (b, a)), // drawn as rectangles (PR 183 review)
             "l-area" => LShapeOf(v) is var (va, vb, vc, vd) && LShapeFigure.Cut(va, vb, vc, vd) is var (bottom, top)
                 && new[] { bottom, top }.Any(r => (r.Width, r.Height) == (a, b) || (r.Width, r.Height) == (b, a)),
             "area-explorer" => RectangleExplorer.Supports(a, b),
@@ -1541,9 +1569,21 @@ public static partial class LessonDisclosure
         // The result may stand on either side of the calculation: 56 = 7·8 answers 7·8 as much as 7·8 = 56 does (PR 101
         // review). A calculation alone, with no result in the same equality, still reveals nothing.
         var parts = e.Normalized.Split('=');
-        var at = Array.FindIndex(parts, p => calculations.Contains(p, StringComparer.Ordinal) || calculations.Contains(Bare(p), StringComparer.Ordinal));
-        return at >= 0 && parts.Where((_, i) => i != at).Any(p => Bare(p) == Text($"{result}"));
+        var at = Array.FindIndex(parts, p => new[] { p, Bare(p), Ungrouped(Bare(p)) }.Any(written => calculations.Contains(written, StringComparer.Ordinal)));
+        return at >= 0 && parts.Where((_, i) => i != at).Any(p => Ungrouped(Bare(p)) == Text($"{result}"));
     });
+
+    /// <summary>Without the brackets that change nothing: round a number, a product that is a term, or the whole, as in 17 - (3 · 5) (PR 180 review).</summary>
+    private static string Ungrouped(string part) => GroupedWhole().Replace(GroupedTerm().Replace(GroupedNumber().Replace(part, "$1"), "$1"), "$1");
+
+    [GeneratedRegex(@"(?<=^|[-+·÷/(])\(([0-9]+)\)(?=$|[-+·÷/)])", RegexOptions.CultureInvariant)]
+    private static partial Regex GroupedNumber();
+
+    [GeneratedRegex(@"(?<=^|[-+])\(([0-9]+(?:·[0-9]+)+)\)(?=$|[-+])", RegexOptions.CultureInvariant)]
+    private static partial Regex GroupedTerm();
+
+    [GeneratedRegex(@"^\(([^()]*)\)$", RegexOptions.CultureInvariant)]
+    private static partial Regex GroupedWhole();
 
     /// <summary>
     /// A product worked out in parts (specs/100 FR-004): one or both numbers split into tens and ones, as <c>23 · 10 + 23 · 4 = 322</c>, the
@@ -1560,6 +1600,29 @@ public static partial class LessonDisclosure
         {
             return true;
         }
+        // The parts added in any rounds, as 200 + 12 = 212, 30 + 80 = 110, and 212 + 110 = 322 (PR 183 review). A set of parts, one bit for
+        // each, is found when it is a part written with its value, or a sum of found sets that share none, written with its value.
+        bool InRounds((int One, int Other)[] parts)
+        {
+            int Worth(int set) => parts.Where((_, i) => (set >> i & 1) == 1).Sum(p => p.One * p.Other);
+            var found = Enumerable.Range(0, parts.Length).Where(i => Known(parts[i].One, parts[i].Other)).Select(i => 1 << i).ToHashSet();
+            var sums = facts.Expressions.Select(e => e.Normalized.Split('=').Select(Ungrouped).ToArray())
+                .SelectMany(sides => sides.Select(side => Terms(side, "·")).OfType<int[][]>().Where(terms => terms.Length > 1 && terms.All(t => t.Length == 1))
+                    .Select(terms => terms.Select(t => t[0]).ToArray()).Where(terms => sides.Contains(Text($"{terms.Sum()}"), StringComparer.Ordinal))).ToList();
+            IEnumerable<int> Sets(int[] terms, int at, int taken) => at == terms.Length ? [taken]
+                : found.Where(set => (set & taken) == 0 && Worth(set) == terms[at]).ToList().SelectMany(set => Sets(terms, at + 1, taken | set));
+            for (var before = -1; before != found.Count;)
+            {
+                before = found.Count;
+                foreach (var set in sums.Where(terms => terms.Length <= parts.Length).SelectMany(terms => Sets(terms, 0, 0)).ToList())
+                {
+                    found.Add(set);
+                }
+            }
+
+            return found.Contains((1 << parts.Length) - 1);
+        }
+
         static (int, int) Ordered(int one, int other) => (Math.Min(one, other), Math.Max(one, other));
 
         int[][] firsts = [[a], Split(a)];
@@ -1568,9 +1631,8 @@ public static partial class LessonDisclosure
         foreach (var parts in firsts.SelectMany(_ => seconds, (first, second) => first.SelectMany(_ => second, Ordered).Order().ToArray()).Where(parts => parts.Length > 1))
         {
             bool Products(string part) => Terms(part, "·") is { } terms && terms.All(t => t.Length == 2) && terms.Select(t => Ordered(t[0], t[1])).Order().SequenceEqual(parts);
-            bool Sum(string part) => Terms(part, "·") is { } terms && terms.All(t => t.Length == 1) && terms.Select(t => t[0]).Order().SequenceEqual(parts.Select(p => p.Item1 * p.Item2).Order());
             bool Equal(Func<string, bool> working) => facts.Expressions.Select(e => e.Normalized.Split('=')).Any(sides => sides.Contains(x, StringComparer.Ordinal) && sides.Any(working));
-            if (Equal(Products) || (Equal(Sum) && parts.All(p => Known(p.Item1, p.Item2))))
+            if (Equal(Products) || InRounds(parts))
             {
                 return true;
             }
@@ -1579,7 +1641,7 @@ public static partial class LessonDisclosure
         // A bracket for one of the numbers, or for both: the split number is added up inside it.
         bool Bracketed(string part) => part.Contains('(', StringComparison.Ordinal) && SplitFactors().Match(part) is { Success: true } match
             && Terms(match.Groups["one"].Value.Trim('(', ')'), "·") is { } one && Terms(match.Groups["other"].Value.Trim('(', ')'), "·") is { } other
-            && Ordered(one.Sum(t => t[0]), other.Sum(t => t[0])) == Ordered(a, b);
+            && Ordered(one.Sum(t => t[0]), other.Sum(t => t[0])) == Ordered(a, b); // any number of terms in it
         return facts.Expressions.Select(e => e.Normalized.Split('=')).Any(sides => sides.Contains(x, StringComparer.Ordinal) && sides.Any(Bracketed));
     }
 
@@ -1602,7 +1664,7 @@ public static partial class LessonDisclosure
     [GeneratedRegex(@"\(([0-9]+·[0-9]+)\)", RegexOptions.CultureInvariant)]
     private static partial Regex PlainProduct();
 
-    [GeneratedRegex(@"^(?<one>[0-9]+|\([0-9]+\+[0-9]+\))·?(?<other>[0-9]+|\([0-9]+\+[0-9]+\))$", RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"^(?<one>[0-9]+|\([0-9]+(?:\+[0-9]+)+\))·?(?<other>[0-9]+|\([0-9]+(?:\+[0-9]+)+\))$", RegexOptions.CultureInvariant)]
     private static partial Regex SplitFactors();
 
     private static string Text(FormattableString value) => value.ToString(CultureInfo.InvariantCulture);
@@ -2085,13 +2147,16 @@ public static partial class LessonDisclosure
 
     /// <summary>
     /// Whether a visual writes the sum <c>a + b</c>, in either order, whatever its own question is (PR 177 review): on a number line, by way
-    /// of ten, with the tens and ones, for like terms or two equations, for the two known values of a mean, for the two parts of a product or of a division, or last in <c>a + m · n</c> or <c>m · n + a</c>. An
+    /// of ten, with the tens and ones, for like terms or two equations, for the two known values of a mean, for the squares on two sides of a right triangle, for a sequence that rises, for the two parts of a product or of a division, or last in <c>a + m · n</c> or <c>m · n + a</c>. An
     /// explorer walks from its start only, so it keeps the order.
     /// </summary>
     private static bool Adds(LessonVisual visual, int a, int b)
     {
         bool Shown(int one, int other) => (one, other) == (a, b) || (other, one) == (a, b);
         return AddsLikeTerms(visual, a, b) || AddsTensAndOnes(visual, a, b)
+            || (visual.Type == QuestionForms.Hypotenuse && (Attribute(visual, "a"), Attribute(visual, "b")) is var (across, up) && RightTriangle.Hypotenuse(across, up) is not null && Shown(across * across, up * up))
+            || (visual.Type == QuestionForms.NumberSequence && (Attribute(visual, "a"), Attribute(visual, "b"), Attribute(visual, "d")) is var (term, next, position)
+                && NumberSequence.Supports(term, next, Attribute(visual, "c"), position) && next > term && Shown(term, NumberSequence.Moved(term, next, position)))
             || (visual.Type is "number-line-sum" or "make-ten" && Shown(Attribute(visual, "a"), Attribute(visual, "b")))
             || Explores(visual, a, b, a + (long)b)
             || (visual.Type == QuestionForms.MeanMissing && (Attribute(visual, "a"), Attribute(visual, "b"), Attribute(visual, "c")) is var (mean, known, last) && MeanMissing.Supports(mean, known, last) && Shown(known, last))
@@ -2111,7 +2176,7 @@ public static partial class LessonDisclosure
 
     /// <summary>
     /// The subtraction a visual writes on its way: the known values from the total of a mean, the smallest number from the largest, a
-    /// discount from a price, a side from half the perimeter, one price from another, the known angles from all those of a polygon or another figure, or what the whole groups take from the number divided.
+    /// discount from a price, a side from half the perimeter, the square on a side of a right triangle, a sequence that falls, one price from another, the known angles from all those of a polygon or another figure, or what the whole groups take from the number divided.
     /// </summary>
     private static (int From, int Taken)? Difference(LessonVisual visual)
     {
@@ -2122,6 +2187,8 @@ public static partial class LessonDisclosure
             QuestionForms.DataRange when DataRange.Supports(a, b, c, d) => (DataRange.High(a, b, c, d), DataRange.Low(a, b, c, d)),
             QuestionForms.Discount when Discount.Supports(a, b) => (a, Discount.Cut(a, b)),
             QuestionForms.PerimeterSide when PerimeterSide.Supports(a, b) => (PerimeterSide.Half(a), b),
+            QuestionForms.Leg when RightTriangle.Leg(a, b) is not null => (b * b, a * a),
+            QuestionForms.NumberSequence when NumberSequence.Supports(a, b, c, d) && b < a => (a, NumberSequence.Moved(a, b, d)),
             QuestionForms.CutPercent when CutPercent.Supports(a, b) => (a, b),
             QuestionForms.RisePercent when RisePercent.Supports(a, b) => (b, a),
             QuestionForms.PolygonAngles when b > PolygonAngles.AskEach && PolygonAngles.Supports(a, b) => (PolygonAngles.Sum(a), b),
@@ -2136,8 +2203,27 @@ public static partial class LessonDisclosure
         visual.Type == "number-line-explorer" && b > 0 && Attribute(visual, "start") == a && end is >= NumberLineExplorer.Min and <= NumberLineExplorer.Max;
 
     /// <summary>
+    /// The divisions a visual writes without the product that checks them (PR 178-187 reviews): the constant of a line by its slope, the
+    /// rectangle around a triangle and the perimeter of a rectangle by 2, and a distance by an odd number of half hours. 6 : 2 = 3 does
+    /// not show 6 : 3.
+    /// </summary>
+    private static (int Whole, int By)[] Divisions(LessonVisual visual)
+    {
+        var (a, b) = (Attribute(visual, "a"), Attribute(visual, "b"));
+        return visual.Type switch
+        {
+            QuestionForms.LineZero when LineZero.Supports(a, b) && a > 0 && b < 0 => [(-b, a)], // the others divide by or into a negative number
+            QuestionForms.TriangleArea when TriangleArea.Supports(a, b) => [(TriangleArea.Rectangle(a, b), 2)],
+            QuestionForms.PerimeterSide when PerimeterSide.Supports(a, b) => [(a, 2)],
+            QuestionForms.PercentWhole when PercentWhole.Supports(a, b) && PercentWhole.Top(b) > 1 => [(a, PercentWhole.Top(b))], // one part of those known
+            QuestionForms.TravelSpeed when TravelSpeed.Supports(a, b) && b % 2 != 0 => [(a, b)],
+            _ => [],
+        };
+    }
+
+    /// <summary>
     /// The products a visual writes: those of the tens, of the ones, and of the whole number when a two-digit number is multiplied
-    /// (specs/096); that of the whole groups when a number is divided (specs/097), when a mixed number is made a fraction, or when a value is put in for a letter; how far something goes; the same three, as divisions, when a larger number is divided (specs/098); two sides and how many times as long they are in a similar triangle (specs/099); the whole and the four parts of two two-digit numbers (specs/100); the draws for each ball, times all the balls and times the red ones (specs/101); the triangles of a polygon, and its equal angles (specs/102); the seconds of an hour, and the metres in one (specs/103); the slope of a line and where it crosses the x-axis (specs/104); the sum of three numbers from their mean, a price for several from the price of one, the shares of a ratio, and a distance from whole hours; or the one in the order of operations.
+    /// (specs/096); that of the whole groups when a number is divided (specs/097), when a mixed number is made a fraction, or when a value is put in for a letter; how far something goes; the same three, as divisions, when a larger number is divided (specs/098); two sides and how many times as long they are in a similar triangle (specs/099); the whole and the four parts of two two-digit numbers (specs/100); the draws for each ball, times all the balls and times the red ones (specs/101); the triangles of a polygon, and its equal angles (specs/102); the seconds of an hour, and the metres in one (specs/103); one part of the whole found from a percentage, times all; how far a sequence moves; the sum of three numbers from their mean, a price for several from the price of one, the shares of a ratio, and a distance from whole hours; or the one in the order of operations.
     /// </summary>
     private static (int One, int Other)[] ProductFacts(LessonVisual visual)
     {
@@ -2156,7 +2242,9 @@ public static partial class LessonDisclosure
                 QuestionForms.MeanMissing => MeanMissing.Supports(a, b, c) ? [(3, a)] : [],
                 QuestionForms.UnitRate => UnitRate.Supports(a, b, c) ? [(a, UnitRate.One(a, b)), (c, UnitRate.One(a, b))] : [],
                 QuestionForms.RatioShare => RatioShare.Supports(a, b, c) ? [(a + b, RatioShare.Part(a, b, c)), (a, RatioShare.Part(a, b, c))] : [],
-                _ => TravelSpeed.Supports(a, b) && b % 2 == 0 ? [(b / 2, TravelSpeed.Answer(a, b))] : [], // whole hours
+                _ => !TravelSpeed.Supports(a, b) ? []
+                    : b % 2 == 0 ? [(b / 2, TravelSpeed.Answer(a, b))]
+                    : [(a / b, 2)], // half an hour, and then an hour
             };
         }
 
@@ -2181,10 +2269,16 @@ public static partial class LessonDisclosure
             };
         }
 
-        if (visual.Type == QuestionForms.LineZero)
+        if (visual.Type == QuestionForms.PercentWhole)
         {
             var (a, b) = (Attribute(visual, "a"), Attribute(visual, "b"));
-            return LineZero.Supports(a, b) && a > 0 && b < 0 ? [(a, LineZero.Answer(a, b))] : []; // the others divide by or into a negative number
+            return PercentWhole.Supports(a, b) ? [(PercentWhole.Bottom(b), PercentWhole.Each(a, b))] : [];
+        }
+
+        if (visual.Type == QuestionForms.NumberSequence)
+        {
+            var (a, b, d) = (Attribute(visual, "a"), Attribute(visual, "b"), Attribute(visual, "d"));
+            return NumberSequence.Supports(a, b, Attribute(visual, "c"), d) ? [(NumberSequence.Steps(d), NumberSequence.Size(a, b))] : [];
         }
 
         if (visual.Type == QuestionForms.SpeedUnit)
@@ -2273,8 +2367,7 @@ public static partial class LessonDisclosure
     /// </summary>
     private static DisclosureDecision ForHalfMore(LessonFacts facts, int b, int x)
     {
-        var points = facts with { Expressions = [.. facts.Expressions.Select(e => new LessonExpression(e.Source.Replace("{,}", ".", StringComparison.Ordinal).Replace(',', '.')))] };
-        if (Written(points, [Text($"{b}·1.5"), Text($"1.5·{b}"), Text($"{b}·3/2"), Text($"3/2·{b}")], x))
+        if (WritesProduct(facts, b, 1.5m) || Written(facts, [Text($"{b}·3/2"), Text($"3/2·{b}")], x))
         {
             return new DisclosureDecision(true, DisclosureSource.Expression);
         }
@@ -2283,7 +2376,8 @@ public static partial class LessonDisclosure
         {
             var (va, vb, vc) = (Attribute(v, "a"), Attribute(v, "b"), Attribute(v, "c"));
             return v.Type == QuestionForms.SimilarTriangles ? SimilarTriangles.Supports(va, vb, vc) && 2 * vc == 3 * va && (va == b || vb == b)
-                : v.Type == QuestionForms.DecimalProduct && DecimalProduct.Supports(va, vb) && ((va, vb) == (150, b * DecimalSum.One) || (va, vb) == (b * DecimalSum.One, 150));
+                : ((v.Type == QuestionForms.DecimalProduct && DecimalProduct.Supports(va, vb)) || (v.Type == QuestionForms.DecimalShift && DecimalShift.Supports(va, vb)))
+                    && ((va, vb) == (150, b * DecimalSum.One) || (va, vb) == (b * DecimalSum.One, 150));
         });
         return shown ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No;
     }
@@ -2322,15 +2416,32 @@ public static partial class LessonDisclosure
     private static DisclosureDecision ForRemainder(LessonFacts facts, int a, int b)
     {
         var (times, used, x) = (DivisionRemainder.Times(a, b), DivisionRemainder.Used(a, b), DivisionRemainder.Answer(a, b));
-        if (facts.Visuals.Any(v => Groups(v) == (a, b)))
+        var subtracted = ForDifference(facts, a, used);
+        if (subtracted.Where == DisclosureSource.Expression
+            || Written(facts, [Text($"{times}·{b}+{x}"), Text($"{b}·{times}+{x}"), Text($"{x}+{times}·{b}"), Text($"{x}+{b}·{times}")], a)
+            || Written(facts, [Text($"{a}-{times}·{b}"), Text($"{a}-{b}·{times}")], x))
         {
-            return new DisclosureDecision(true, DisclosureSource.Visual);
+            return new DisclosureDecision(true, DisclosureSource.Expression);
         }
 
-        return Written(facts, [Text($"{times}·{b}+{x}"), Text($"{b}·{times}+{x}"), Text($"{x}+{times}·{b}"), Text($"{x}+{b}·{times}")], a)
-            || Written(facts, [Text($"{a}-{times}·{b}"), Text($"{a}-{b}·{times}")], x)
-            ? new DisclosureDecision(true, DisclosureSource.Expression)
-            : ForDifference(facts, a, used);
+        return facts.Visuals.Any(v => Groups(v) == (a, b) || PartsLeft(v) == (a, b)) ? new DisclosureDecision(true, DisclosureSource.Visual) : subtracted;
+    }
+
+    /// <summary>
+    /// The equal parts a visual of a division by a fraction groups, and how many a group takes, when some are left over: 9 thirds in pairs
+    /// for 3 : 2/3 (PR 180 review). It says how many are left, but writes neither the product nor the difference.
+    /// </summary>
+    private static (int Whole, int By)? PartsLeft(LessonVisual visual)
+    {
+        var (a, b, c, d) = (Attribute(visual, "a"), Attribute(visual, "b"), Attribute(visual, "c"), Attribute(visual, "d"));
+        if (visual.Type == QuestionForms.WholeByFraction)
+        {
+            return WholeByFraction.Supports(a, b, c) && !WholeByFraction.Fits(a, b, c) ? (a * c, b) : null;
+        }
+
+        return visual.Type == QuestionForms.FractionQuotient && FractionQuotient.Supports(a, b, c, d) && UnlikeFractions.Rewritten(a, b, c, d) is var (_, first, second) && first % second != 0
+            ? (first, second)
+            : null;
     }
 
     /// <summary>The numbers of a visual that ends with <c>m · n + a</c>: a mixed number made a fraction, as 3 · 5 + 2 = 17, or a value put in for a letter.</summary>
@@ -2791,6 +2902,70 @@ public static partial class LessonDisclosure
     private static partial Regex PlainNumber();
 
     /// <summary>
+    /// The value of a calculation with <see cref="Bracketed"/> signs, and the factors multiplied in it, not those divided by. A sum in
+    /// brackets is one factor, worth what it comes to. Null for anything else, and for a sum outside brackets no factors (PR 184 review).
+    /// </summary>
+    private static (decimal Value, decimal[] Over)? Factored(string side)
+    {
+        var at = 0;
+        bool Next(params char[] signs) => at < side.Length && signs.Contains(side[at]);
+        (decimal Value, decimal[] Over, decimal[] Under)? Factor()
+        {
+            if (Next('('))
+            {
+                at++;
+                var inner = Sum();
+                return inner is { } whole && Next(')') && at++ >= 0 ? (whole.Over.Length == 0 ? (whole.Value, [whole.Value], []) : whole) : null;
+            }
+
+            var match = PlainNumber().Match(side, at);
+            if (!match.Success)
+            {
+                return null;
+            }
+
+            at += match.Length;
+            var number = decimal.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture) / (match.Groups[2].Success ? 100 : 1);
+            return (number, [number], []);
+        }
+
+        (decimal Value, decimal[] Over, decimal[] Under)? Chain()
+        {
+            var value = Factor();
+            while (value is { } first && Next('·', '÷', '/'))
+            {
+                var divide = side[at++] != '·';
+                value = Factor() is not { } next || (divide && next.Value == 0) ? null
+                    : divide ? (first.Value / next.Value, [.. first.Over, .. next.Under], [.. first.Under, .. next.Over])
+                    : (first.Value * next.Value, [.. first.Over, .. next.Over], [.. first.Under, .. next.Under]);
+            }
+
+            return value;
+        }
+
+        (decimal Value, decimal[] Over, decimal[] Under)? Sum()
+        {
+            var value = Chain();
+            while (value is { } first && Next('+', '-'))
+            {
+                var sign = side[at++] == '-' ? -1 : 1;
+                value = Chain() is { } next ? (first.Value + (sign * next.Value), [], []) : null;
+            }
+
+            return value;
+        }
+
+        try
+        {
+            return Sum() is { } all && at == side.Length ? (all.Value, all.Over) : null;
+        }
+        catch (OverflowException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>
     /// A drive (specs/080 FR-004): <c>far</c> km at <c>speed</c> km/h takes <c>time</c> hundredths of an hour. The lesson writes the
     /// speed times the time equal to the distance, or the distance divided by one of them equal to the other; or a visual steps
     /// through the same drive, whichever of the three it asks for.
@@ -2807,7 +2982,9 @@ public static partial class LessonDisclosure
             return new DisclosureDecision(true, DisclosureSource.Expression);
         }
 
-        return facts.Visuals.Any(v => Drive(v) == (far, speed, time) || ShowsDivision(v, far * One, speed * One, time))
+        // In whole hours it is a division of whole numbers, which other visuals write too: the equal angles of a polygon (PR 185 review).
+        return facts.Visuals.Any(v => Drive(v) == (far, speed, time) || ShowsDivision(v, far * One, speed * One, time)
+                || (time % One == 0 && (ProductFacts(v).Any(f => f == (speed, time / One) || f == (time / One, speed)) || Divisions(v).Any(d => d == (far, speed) || d == (far, time / One)))))
             ? new DisclosureDecision(true, DisclosureSource.Visual)
             : DisclosureDecision.No;
     }
@@ -3381,7 +3558,11 @@ public static partial class LessonDisclosure
         foreach (var expression in facts.Expressions)
         {
             var normalized = expression.Normalized;
-            var members = normalized.Split('=');
+            var written = normalized.Split('=');
+
+            // A line set to zero in one go, y = 2x - 6 = 0, is that equation (PR 187 review).
+            var members = written.Length == 3 && written.Count(member => member == "y") == 1 ? [.. written.Where(member => member != "y")] : written;
+            normalized = string.Join('=', members);
 
             // The same equation the other way round: 0 = 2x - 6 (specs/104).
             if (members is [var number, var side] && side.Contains('x', StringComparison.Ordinal) && SignedNumberPattern().IsMatch(number))
@@ -3407,7 +3588,7 @@ public static partial class LessonDisclosure
             {
                 // An equation with x on both sides, such as 3x + 9 = x + 3, begins working of its own (PR 104 review); a line
                 // that does the same to both sides, such as x + 7 − 7 = 3 − 7, continues this one.
-                if (members.Skip(1).Any(member => member.Contains('x', StringComparison.Ordinal)))
+                if (written.Skip(1).Any(member => member.Contains('x', StringComparison.Ordinal)))
                 {
                     solving.Clear();
                 }
@@ -3415,7 +3596,7 @@ public static partial class LessonDisclosure
                 continue;
             }
 
-            var factor = equation.Groups[1].Value switch { "" => 1L, "-" => -1L, var written => long.Parse(written, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture) };
+            var factor = equation.Groups[1].Value switch { "" => 1L, "-" => -1L, var digits => long.Parse(digits, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture) };
             var addend = equation.Groups[2].Success ? long.Parse(equation.Groups[3].Value, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture) * (equation.Groups[2].Value == "-" ? -1 : 1) : 0;
             var right = long.Parse(equation.Groups[4].Value, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture);
             var halfway = solving.Count == 1 && solving[0] is var (sa, sc, sb) && factor == sa && addend == 0 && right == sb - sc;
@@ -3672,9 +3853,16 @@ public static partial class LessonDisclosure
         var asked = new HashSet<(int, int)> { (a, b), (LengthUnits.Answer(a, b, c), c) };
         var shown = facts.Visuals.Any(v => v.Type == QuestionForms.LengthUnit
             && v.Attributes.TryGetValue("a", out var va) && v.Attributes.TryGetValue("b", out var vb) && v.Attributes.TryGetValue("c", out var vc)
-            && LengthUnits.Supports(va, vb, vc) && asked.SetEquals([(va, vb), (LengthUnits.Answer(va, vb, vc), vc)]));
+            && LengthUnits.Supports(va, vb, vc) && asked.SetEquals([(va, vb), (LengthUnits.Answer(va, vb, vc), vc)]))
+            // The metres and kilometres of the same hour, 18 000 m = 18 km, in the table of a speed (PR 186 review).
+            || facts.Visuals.Any(v => v.Type == QuestionForms.SpeedUnit && SpeedUnit.Supports(Attribute(v, "a"), Attribute(v, "b"))
+                && SpeedUnit.Metres(Attribute(v, "a"), Attribute(v, "b")) is var metres && metres % 1000 == 0 && asked.SetEquals([(metres, 1000), (metres / 1000, 1_000_000)]));
         return shown ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No;
     }
+
+    /// <summary>The space between groups of three digits in a large number.</summary>
+    [GeneratedRegex(@"(?<=[0-9])(?:\s|\\,)+(?=[0-9]{3}(?![0-9]))", RegexOptions.CultureInvariant)]
+    private static partial Regex Thousands();
 
     [GeneratedRegex(@",\s+", RegexOptions.CultureInvariant)]
     private static partial Regex ListSeparator();
@@ -4282,8 +4470,7 @@ public static partial class LessonDisclosure
 
     /// <summary>
     /// Every mixed number as one fraction, <c>2\frac{1}{4}</c> as <c>9/4</c>, before normalizing takes away the space or the
-    /// command that parts the whole number from the fraction (PR 145 review). Three digits after a space are thousands: 90 000/3600 is one
-    /// fraction, not 90 and 000/3600 (specs/103).
+    /// command that parts the whole number from the fraction (PR 145 review). As the app reads it, <c>2 500/1000</c> is 2500 over 1000.
     /// </summary>
     private static string Improper(string source) => MixedNumber().Replace(source, match =>
     {
@@ -4291,7 +4478,7 @@ public static partial class LessonDisclosure
         return string.Create(CultureInfo.InvariantCulture, $"{(Part("whole") * Part("bottom")) + Part("top")}/{Part("bottom")}");
     });
 
-    [GeneratedRegex(@"(?<![0-9.,}])(?<whole>[0-9]{1,4})(?:\s*\\frac\s*\{\s*(?<top>[0-9]{1,4})\s*\}\s*\{\s*(?<bottom>[0-9]{1,4})\s*\}|\s+(?!\s|[0-9]{3}\s*/)(?<top>[0-9]{1,4})\s*/\s*(?<bottom>[0-9]{1,4}))", RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"(?<![0-9.,}])(?<whole>[0-9]{1,4})(?:\s*\\frac\s*\{\s*(?<top>[0-9]{1,4})\s*\}\s*\{\s*(?<bottom>[0-9]{1,4})\s*\}|(?:(?<=[0-9]{4})|(?! [0-9]{3}(?![0-9])))\s+(?<top>[0-9]{1,4})\s*/\s*(?<bottom>[0-9]{1,4}))", RegexOptions.CultureInvariant)]
     private static partial Regex MixedNumber();
 
     /// <summary>With one sign for each operation, and no brackets round a fraction: (2/3) · (4/5) is 2/3 · 4/5 (PR 142 review).</summary>
@@ -4321,6 +4508,16 @@ public static partial class LessonDisclosure
         return DecimalPattern().Match(part) is { Success: true } written
             && decimal.Parse($"{written.Groups[1].Value}.{written.Groups[2].Value}", CultureInfo.InvariantCulture) * bottom == top;
     }
+
+    /// <summary>The two numbers of a fraction alone, whole or with decimals, as <c>3.0/5</c> or <c>\frac{3{,}0}{5}</c> (PR 188 review).</summary>
+    private static (decimal Top, decimal Bottom)? FractionParts(string side)
+    {
+        static decimal Value(string number) => decimal.Parse(number.Replace("{,}", ".", StringComparison.Ordinal).Replace(',', '.'), NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture);
+        return FractionAlone().Match(side) is { Success: true } match ? (Value(match.Groups["top"].Value), Value(match.Groups["bottom"].Value)) : null;
+    }
+
+    [GeneratedRegex(@"^(?:\\frac\{(?<top>[0-9]{1,9}(?:(?:[.,]|\{,\})[0-9]{1,9})?)\}\{(?<bottom>[0-9]{1,9}(?:(?:[.,]|\{,\})[0-9]{1,9})?)\}|(?<top>[0-9]{1,9}(?:(?:[.,]|\{,\})[0-9]{1,9})?)/(?<bottom>[0-9]{1,9}(?:(?:[.,]|\{,\})[0-9]{1,9})?))$", RegexOptions.CultureInvariant)]
+    private static partial Regex FractionAlone();
 
     /// <summary>A decimal, <c>1.125</c>, <c>1,125</c>, or as mathematics writes its comma, <c>1{,}125</c>.</summary>
     [GeneratedRegex(@"^([0-9]{1,9})(?:[.,]|\{,\})([0-9]{1,9})$", RegexOptions.CultureInvariant)]

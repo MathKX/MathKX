@@ -17,11 +17,12 @@ export const longProduct: TopicFake = {
     const { a, b } = question;
     const { m, n, k, l, parts: [p, q, r, s] } = split(question);
     const [upper, lower, x] = [[p, q], [r, s], a * b];
+    const split4 = { across: [m, n], down: [k, l] };
     return [
-      [{}, "explain.longProd.split", { a, m, n, b, k, l }],
-      [{ upper }, "explain.longProd.tens", { m, n, k, p, q, b }],
-      [{ upper, lower }, "explain.longProd.ones", { m, n, l, r, s, b }],
-      [{ upper, lower, x }, "explain.longProd.solved", { p, q, r, s, x }],
+      [split4, "explain.longProd.split", { a, m, n, b, k, l }],
+      [{ ...split4, upper }, "explain.longProd.tens", { m, n, k, p, q, b }],
+      [{ ...split4, upper, lower }, "explain.longProd.ones", { m, n, l, r, s, b }],
+      [{ ...split4, upper, lower, x }, "explain.longProd.solved", { p, q, r, s, x }],
     ];
   },
   answer: ({ a, b }) => ({ kind: "integer", value: a * b }),

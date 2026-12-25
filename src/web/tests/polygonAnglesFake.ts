@@ -11,7 +11,7 @@ export const polygonAngles: TopicFake = {
   skill: "geometry.polygon-angles",
   name: { nb: "Vinkler i mangekanter", en: "Angles in polygons" },
   questions: { "polygon-sum": [5, 0], "polygon-each": [8, 1], "polygon-last": [4, 290] }, // 540, 135, and 70 degrees
-  prompt: ({ a, b }) => (b === 0 ? `polygon(${a} sides, sum)` : b === 1 ? `polygon(${a} equal sides, each)` : `polygon(${a} sides, last after ${b})`),
+  prompt: ({ a, b }) => (b === 0 ? `polygon(${a} sides, sum)` : b === 1 ? `polygon(regular, ${a} sides, each)` : `polygon(${a} sides, last after ${b})`),
   representation: "polygon-fan",
   steps(q) {
     const { a, b } = q;

@@ -1,6 +1,6 @@
 // specs/099: sides of similar triangles, against the real service and the built app.
 import { expect, test, type Page } from "@playwright/test";
-import { nextStep } from "./help";
+import { nextStep, pinSeeds } from "./help";
 import { check, expectLessonFits, takeCheck } from "./topic";
 
 test.beforeEach(async ({ page }) => {
@@ -17,8 +17,11 @@ async function sides(page: Page) {
 }
 
 test("1. practice is judged by the service, and adding is named", async ({ page }) => {
+  // 3, 5, and 12: in some questions the copied side is also what dividing gives, and that is named first.
+  await pinSeeds(page, ["9"]);
   await page.goto("/practice/geometry.similar-triangles");
   const { a, b, c, x } = await sides(page);
+  expect([a, b, c]).toEqual([3, 5, 12]);
   await check(page, String(b + c - a));
   await expect(page.getByTestId("result")).toContainText("forskjellen er like stor");
   await check(page, String(c));

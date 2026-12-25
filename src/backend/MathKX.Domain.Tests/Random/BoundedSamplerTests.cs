@@ -92,4 +92,13 @@ public sealed class BoundedSamplerTests
             return values[_index++];
         }
     }
+
+    /// <summary>The content tool works the same out before a definition reaches the service (tools/lib/seeds.mjs); its test has these sizes too.</summary>
+    [Theory]
+    [InlineData(4681, true)]
+    [InlineData(4682, false)]
+    [InlineData(6561, true)]
+    [InlineData(8000, false)]
+    public void The_seeds_a_pool_tries_reach_every_question_of_some_sizes(int size, bool all) =>
+        Assert.Equal(all, Enumerable.Range(0, (int)MathKX.Domain.Generators.QuestionPool.DefaultLimit).Select(seed => BoundedSampler.NextBelow(new SplitMix64(new Seed((ulong)seed)), (ulong)size)).Distinct().Count() == size);
 }

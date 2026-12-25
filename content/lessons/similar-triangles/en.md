@@ -38,7 +38,7 @@ You can also work it out like this: 10 and half of 10 is $10 + 5 = 15$.
 ## Slips to look out for {#slip}
 
 - You add instead of multiplying. From 4 cm to 12 cm is 8 cm more, but the other side does not also become 8 cm longer. That would give the triangle a different shape.
-- You use sides that do not belong together. Look for the sides that are in the same place.
+- You use sides that do not belong together. Two sides belong together when they are opposite equal angles. In the figures here they are also in the same place, but a triangle can be turned.
 - You multiply when the second triangle is smaller. Then you should divide.
 
 ## Try it yourself {#try}

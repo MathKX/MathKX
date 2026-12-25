@@ -6,6 +6,7 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
 import { FORM_LIMITS, FORM_RELATIONS, feasible } from "./lib/quantities.mjs";
+import { seedsCover } from "./lib/seeds.mjs";
 
 const repoRoot = fileURLToPath(new URL("../", import.meta.url));
 const validator = path.join(repoRoot, "tools/validate-content.mjs");
@@ -172,6 +173,12 @@ Make ten first: $8 + 5 = 13$.
 
 // ---------------------------------------------------------------------------------------------
 // Existing behaviour (0.1 skills and exercises)
+
+test("knows which sizes of family the service's seeds reach every question of", () => {
+  // BoundedSamplerTests holds the same sizes.
+  for (const [size, all] of [[0, false], [1, true], [4681, true], [4682, false], [6561, true], [8000, false], [65537, false]]) assert.equal(seedsCover(size), all, `${size}`);
+  assert.equal(feasible("long-product", { first: [11, 99], second: [11, 99] }), true); // 6561 questions
+});
 
 test("accepts a valid definition and referenced skill", async (t) => {
   const f = await fixture(t);
@@ -3430,6 +3437,7 @@ test("accepts each family of subtracting two-digit numbers, and no whole tens to
     ["two-digit-difference-small", fixedAs({ a: 52, b: 20 }, 32), /a question on subtracting two-digit numbers needs .*; here a is 52 and b is 20/],
     ["two-digit-difference-small", fixedAs({ a: 28, b: 52 }, -24), /here a is 28 and b is 52/],
     ["two-digit-difference-small", fixedAs({ a: 52 }, 52), /subtracting two-digit numbers needs b/],
+    ["two-digit-difference-small", onlyParameters({ first: { min: 12, max: 140 }, missing: { min: 0, max: 9 }, left: { min: 1, max: 129 } }), /give more questions than the 65536 seeds the service tries reach/],
     ["two-digit-difference-small", onlyParameters({ first: { min: 22, max: 22 }, missing: { min: 0, max: 0 }, left: { min: 12, max: 20 } }), /no .*left within 12–20.* give a subtraction of a two-digit number/],
   ]));
 

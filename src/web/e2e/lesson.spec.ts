@@ -2,26 +2,10 @@
 // Questions are pinned to golden seeds of addition-pair-v1.golden.json: an init script makes the next 8-byte
 // crypto.getRandomValues call (the app's newSeed) yield the seed's big-endian bytes; nothing in the app changes.
 import { expect, test, type Page, type Request } from "@playwright/test";
-import { nextStep } from "./help";
+import { nextStep, pinSeeds } from "./help";
 
 const LESSON = "/lessons/number-bonds-to-ten";
 const CONTENT = "/api/lessons/number-bonds-to-ten/content/";
-
-async function pinSeeds(page: Page, seeds: string[]) {
-  await page.addInitScript((queue: string[]) => {
-    const original = crypto.getRandomValues.bind(crypto);
-    crypto.getRandomValues = (<T extends ArrayBufferView | null>(array: T): T => {
-      const next = array instanceof Uint8Array && array.length === 8 ? queue.shift() : undefined;
-      if (next === undefined || !(array instanceof Uint8Array)) return original(array as never) as T;
-      let value = BigInt(next);
-      for (let i = 7; i >= 0; i--) {
-        array[i] = Number(value & 0xffn);
-        value >>= 8n;
-      }
-      return array;
-    }) as typeof crypto.getRandomValues;
-  }, seeds);
-}
 
 /** Starts practice on a definition from the lesson page, in English, with the next seed pinned. */
 async function startOn(page: Page, definition: string, seed: string) {

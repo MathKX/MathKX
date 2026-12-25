@@ -2,6 +2,7 @@
 // Registries and definitions name quantities; this module is the one place that knows how
 // concrete values relate to them. A box is { quantity: [min, max] } with integer bounds.
 import { range } from "./diagnostics.mjs";
+import { SEEDS_TRIED, seedsCover } from "./seeds.mjs";
 
 export const RELATIONS = {
   "sum-of-two-operands": {
@@ -939,28 +940,33 @@ RELATIONS["decimal-round"] = {
  * A relation whose parameters are the operands a, b, c, and d in order, few enough that every question can be tried (specs/077).
  * Where they are not, `parameters` gives them from a question (specs/078). `supports` takes the parameters; `asks` names a question, `gives` what the parameters cannot give, and `rule` what is asked.
  */
-const triedRelation = ({ limits, supports, asks, gives, rule, parameters, operands: count, values = {} }) => {
+const triedRelation = ({ limits, supports, asks, gives, rule, parameters, operands, values = {} }) => {
   const names = Object.keys(limits);
-  const letters = [..."abcd"].slice(0, count ?? names.length); // as many numbers as parameters, unless a question has fewer (specs/094)
+  const letters = [..."abcd"].slice(0, operands ?? names.length); // as many numbers as parameters, unless a question has fewer (specs/094)
   const read = parameters ?? ((question) => letters.map((letter) => question[letter]));
-  const some = (box, chosen) => {
+  // How many questions the bounds give, counted no further than `most`.
+  const count = (box, most, chosen = []) => {
     const i = chosen.length;
-    if (i === names.length) return supports(...chosen);
+    if (i === names.length) return supports(...chosen) ? 1 : 0;
     const [low, high] = box[names[i]] ?? limits[names[i]];
     // Few values spread over a wide range, as the scales of maps, are listed instead of tried one by one (PR 165 review).
-    if (values[names[i]]) return values[names[i]].some((n) => n >= low && n <= high && some(box, [...chosen, n]));
-    for (let n = Math.max(low, limits[names[i]][0]); n <= Math.min(high, limits[names[i]][1]); n++) if (some(box, [...chosen, n])) return true;
-    return false;
+    const [first, last] = [Math.max(low, limits[names[i]][0]), Math.min(high, limits[names[i]][1])];
+    const tried = values[names[i]]?.filter((n) => n >= low && n <= high) ?? Array.from({ length: Math.max(0, last - first + 1) }, (_, k) => first + k);
+    let found = 0;
+    for (const n of tried) if ((found += count(box, most - found, [...chosen, n])) >= most) return found;
+    return found;
   };
   return {
     derive: (question) => Object.fromEntries(read(question).map((value, i) => [names[i], [value, value]])),
-    feasible: (box) => some(box, []),
-    infeasible: (box) => `no ${signedBounds(box, names)} give ${gives}, with ${rule}`,
+    feasible: (box) => seedsCover(count(box, SEEDS_TRIED + 1)),
+    infeasible: (box) => count(box, 1) > 0
+      ? `${signedBounds(box, names)} give more questions than the ${SEEDS_TRIED} seeds the service tries reach`
+      : `no ${signedBounds(box, names)} give ${gives}, with ${rule}`,
     unsolvable(question) {
-      const operands = Object.fromEntries(letters.map((letter) => [letter, question[letter]]));
-      const missing = integers(asks, operands);
+      const numbers = Object.fromEntries(letters.map((letter) => [letter, question[letter]]));
+      const missing = integers(asks, numbers);
       if (missing) return missing;
-      return supports(...read(operands), operands.a) ? undefined : `${asks} needs ${rule}; here ${letters.map((letter) => `${letter} is ${operands[letter]}`).join(" and ")}`;
+      return supports(...read(numbers), numbers.a) ? undefined : `${asks} needs ${rule}; here ${letters.map((letter) => `${letter} is ${numbers[letter]}`).join(" and ")}`;
     },
   };
 };

@@ -27,7 +27,7 @@ export const twoDigitProduct: TopicFake = {
     const slip = (v: number) =>
       v === q.a + q.b ? "added"
       : ones >= 10 && v === tens + (ones % 10) ? "carry"
-      : ones >= 10 && v === tens * 10 + ones ? "joined"
+      : ones >= 10 && [tens * 10 + ones, tens * 100 + ones].includes(v) ? "joined"
       : [tens, ones, tens + down, q.a - down + ones].includes(v) ? "part"
       : Math.abs(v - x) === q.a ? "once"
       : "generic";

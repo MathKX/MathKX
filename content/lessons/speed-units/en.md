@@ -14,7 +14,7 @@ The wind blows at 5 m/s. Find how many metres that is in a whole hour, and then 
 :::visual{type="speed-unit" a="5" b="1"}
 :::
 
-You multiply by 3600 and divide by 1000. That is the same as multiplying by **3.6**, since 3600 ÷ 1000 = 3.6:
+You multiply by 3600 and divide by 1000. That is the same as multiplying by **3.6**, since $3600 ÷ 1000 = 3.6$:
 
 $$5 \cdot 3.6 = 18$$
 
@@ -35,7 +35,7 @@ The speed is 25 m/s. So the car travels 25 metres every second.
 
 ## Multiply or divide? {#which}
 
-The number of km/h is always greater than the number of m/s. From m/s to km/h the number should get greater, so you multiply by 3.6. From km/h to m/s it should get smaller, so you divide.
+When something is moving, the number of km/h is always greater than the number of m/s. From m/s to km/h the number should get greater, so you multiply by 3.6. From km/h to m/s it should get smaller, so you divide.
 
 ## Slips to look out for {#slip}
 
