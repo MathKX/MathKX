@@ -1,0 +1,45 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.subtracting-two-digit-numbers.two-digit-difference-small",
+  "version": 1,
+  "skill": "numbers.subtracting-two-digit-numbers",
+  "source": "generated",
+  "validator": {
+    "name": "two-digit-difference-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "two-digit-difference",
+    "version": 1,
+    "parameters": {
+      "first": {
+        "min": 22,
+        "max": 99
+      },
+      "missing": {
+        "min": 0,
+        "max": 0
+      },
+      "left": {
+        "min": 10,
+        "max": 88
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "jumps-back"
+    ],
+    "explanation": [
+      "jumps-back"
+    ]
+  },
+  "misconceptionCodes": [
+    "twodiff.added",
+    "twodiff.ten",
+    "twodiff.part",
+    "twodiff.near",
+    "twodiff.generic"
+  ]
+}

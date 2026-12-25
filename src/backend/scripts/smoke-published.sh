@@ -453,3 +453,8 @@ curl -fsS "http://127.0.0.1:$port/api/visuals/take-away?a=13&b=5" | grep -q '"x"
 curl -fsS "http://127.0.0.1:$port/api/lessons/adding-two-digit-numbers" | grep -q '"id":"adding-two-digit-numbers"' || { echo "the adding-two-digit-numbers lesson did not resolve"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/instances/numbers.adding-two-digit-numbers.two-digit-sum-small/1/1/answer" | grep -q '"kind":"integer"' || { echo "the adding-two-digit-numbers practice did not answer"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/visuals/two-digit-sum?a=38&b=45" | grep -q '"x":83' || { echo "the adding-two-digit-numbers working did not resolve"; exit 1; }
+
+# specs/095: and the lesson on subtracting two-digit numbers.
+curl -fsS "http://127.0.0.1:$port/api/lessons/subtracting-two-digit-numbers" | grep -q '"id":"subtracting-two-digit-numbers"' || { echo "the subtracting-two-digit-numbers lesson did not resolve"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/instances/numbers.subtracting-two-digit-numbers.two-digit-difference-small/1/1/answer" | grep -q '"kind":"integer"' || { echo "the subtracting-two-digit-numbers practice did not answer"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/visuals/two-digit-difference?a=52&b=28" | grep -q '"x":24' || { echo "the subtracting-two-digit-numbers working did not resolve"; exit 1; }

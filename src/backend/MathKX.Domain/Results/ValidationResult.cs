@@ -252,6 +252,9 @@ public static class FeedbackCodes
     /// <summary>specs/094: adding two-digit numbers.</summary>
     public static readonly IReadOnlyList<string> TwoDigitSumMisconceptions = ["twosum.carry", "twosum.joined", "twosum.part", "twosum.subtracted", "twosum.near", "twosum.generic"];
 
+    /// <summary>specs/095: subtracting two-digit numbers.</summary>
+    public static readonly IReadOnlyList<string> TwoDigitDifferenceMisconceptions = ["twodiff.added", "twodiff.ten", "twodiff.part", "twodiff.ones", "twodiff.near", "twodiff.generic"];
+
     /// <summary>specs/076: the circumference of a circle.</summary>
     public static readonly IReadOnlyList<string> CircumferenceMisconceptions = ["circ.radius", "circ.doubled", "circ.area", "circ.three", "circ.added", "circ.point", "circ.near", "circ.generic"];
 

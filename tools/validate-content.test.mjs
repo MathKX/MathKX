@@ -3421,6 +3421,18 @@ test("accepts each family of adding two-digit numbers, and no whole tens", (t) =
     ["two-digit-sum-small", onlyParameters({ first: { min: 11, max: 11 }, ones: { min: 9, max: 9 }, sum: { min: 22, max: 25 } }), /no .*sum within 22–25.* give a sum of two two-digit numbers/],
   ]));
 
+test("accepts each family of subtracting two-digit numbers, and no whole tens to take away", (t) =>
+  checkTopic(t, "numbers.subtracting-two-digit-numbers", [
+    ["two-digit-difference-small", (d) => d],
+    ["two-digit-difference-medium", (d) => d],
+    ["two-digit-difference-large", (d) => d],
+    ["two-digit-difference-medium", fixedAs({ a: 52, b: 28 }, 24)],
+    ["two-digit-difference-small", fixedAs({ a: 52, b: 20 }, 32), /a question on subtracting two-digit numbers needs .*; here a is 52 and b is 20/],
+    ["two-digit-difference-small", fixedAs({ a: 28, b: 52 }, -24), /here a is 28 and b is 52/],
+    ["two-digit-difference-small", fixedAs({ a: 52 }, 52), /subtracting two-digit numbers needs b/],
+    ["two-digit-difference-small", onlyParameters({ first: { min: 22, max: 22 }, missing: { min: 0, max: 0 }, left: { min: 12, max: 20 } }), /no .*left within 12–20.* give a subtraction of a two-digit number/],
+  ]));
+
 async function addCircle(f, file, mutate = (d) => d) {
   const skill = "geometry.circle-circumference";
   await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Omkrets.", en: "Circumference." } }] });

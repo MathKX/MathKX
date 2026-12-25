@@ -119,7 +119,7 @@ public sealed class TakeAwayTests
         // The numbers are so small that a number to take away may be the answer too, as in 8 − 4: it is never given as what is left.
         var steps = Topic.Steps(q);
         Assert.Equal([false, false, true], steps.Select(s => s.Reveals));
-        Assert.Equal([false, false, true], steps.Select(s => s.Visual.ContainsKey("x") && s.Text.Values.ContainsKey("x")));
+        Assert.Equal([(false, false), (false, false), (true, true)], steps.Select(s => (s.Visual.ContainsKey("x"), s.Text.Values.ContainsKey("x"))));
         Assert.Equal(TakeAway.Answer(q.A, q.B), (int)steps[^1].Visual["x"]);
         Assert.All(steps, s => Assert.Contains(s.Text.Code, StepModels.TextCodes));
     });

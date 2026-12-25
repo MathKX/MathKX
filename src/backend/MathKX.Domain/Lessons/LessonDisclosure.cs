@@ -516,7 +516,7 @@ public static partial class LessonDisclosure
             var shown = facts.Visuals.Any(v => v.Type == QuestionForms.DataRange
                 && v.Attributes.TryGetValue("a", out var va) && va == ra && v.Attributes.TryGetValue("b", out var vb) && vb == rb
                 && v.Attributes.TryGetValue("c", out var vc) && vc == rangeC && v.Attributes.TryGetValue("d", out var vd) && vd == rangeD)
-                || facts.Visuals.Any(v => Subtracts(v, high, low) || (low < 0 && (Adds(v, high, -low) || Adds(v, -low, high))));
+                || facts.Visuals.Any(v => (v.Type != QuestionForms.DataRange && Subtracts(v, high, low)) || (low < 0 && (Adds(v, high, -low) || Adds(v, -low, high))));
             if (shown)
             {
                 return new DisclosureDecision(true, DisclosureSource.Visual);
@@ -839,9 +839,9 @@ public static partial class LessonDisclosure
             return ForTwoDigitSum(facts, instance.A, instance.B);
         }
 
-        if (instance.Form == QuestionForms.TakeAway && TakeAway.Supports(instance.A, instance.B))
+        if ((instance.Form == QuestionForms.TakeAway && TakeAway.Supports(instance.A, instance.B)) || (instance.Form == QuestionForms.TwoDigitDifference && TwoDigitDifference.Supports(instance.A, instance.B)))
         {
-            return ForTakeAway(facts, instance.A, instance.B);
+            return ForDifference(facts, instance.A, instance.B);
         }
 
         if (instance.Form is QuestionForms.IntegerSum or QuestionForms.IntegerDifference)
@@ -1931,11 +1931,30 @@ public static partial class LessonDisclosure
             || (visual.Type == QuestionForms.BracketsTimes && Order(visual) is var (left, right, _) && Shown(left, right));
     }
 
-    /// <summary>Whether a visual writes the difference <c>a − b</c>, whatever its own question is: on a number line, with counters taken away, for like terms or two equations, or last in <c>a − m · n</c>.</summary>
+    /// <summary>Whether a visual writes the difference <c>a − b</c>, whatever its own question is: on a number line, with counters taken away, by jumps back, for like terms or two equations, or last in <c>a − m · n</c>.</summary>
     private static bool Subtracts(LessonVisual visual, int a, int b) =>
-        SubtractsLikeTerms(visual, a, b) || TakesAway(visual, a, b) || Explores(visual, a, b, a - (long)b)
+        SubtractsLikeTerms(visual, a, b) || Difference(visual) == (a, b) || TakesAway(visual, a, b) || JumpsBack(visual, a, b) || Explores(visual, a, b, a - (long)b)
         || (visual.Type == "number-line-difference" && Attribute(visual, "a") == a && Attribute(visual, "b") == b)
         || (visual.Type == QuestionForms.MinusTimes && Order(visual) is var (start, one, other) && (start, one * other) == (a, b));
+
+    /// <summary>
+    /// The subtraction a visual writes on its way: the known values from the total of a mean, the smallest number from the largest, a
+    /// discount from a price, a side from half the perimeter, or one price from another.
+    /// </summary>
+    private static (int From, int Taken)? Difference(LessonVisual visual)
+    {
+        var (a, b, c, d) = (Attribute(visual, "a"), Attribute(visual, "b"), Attribute(visual, "c"), Attribute(visual, "d"));
+        return visual.Type switch
+        {
+            QuestionForms.MeanMissing when MeanMissing.Supports(a, b, c) => (MeanMissing.Total(a), MeanMissing.Known(b, c)),
+            QuestionForms.DataRange when DataRange.Supports(a, b, c, d) => (DataRange.High(a, b, c, d), DataRange.Low(a, b, c, d)),
+            QuestionForms.Discount when Discount.Supports(a, b) => (a, Discount.Cut(a, b)),
+            QuestionForms.PerimeterSide when PerimeterSide.Supports(a, b) => (PerimeterSide.Half(a), b),
+            QuestionForms.CutPercent when CutPercent.Supports(a, b) => (a, b),
+            QuestionForms.RisePercent when RisePercent.Supports(a, b) => (b, a),
+            _ => null,
+        };
+    }
 
     /// <summary>Whether a learner can walk <c>b</c> steps from <c>a</c> to <paramref name="end"/> on a number-line explorer, which writes it as a sum or a difference.</summary>
     private static bool Explores(LessonVisual visual, int a, int b, long end) =>
@@ -1958,15 +1977,31 @@ public static partial class LessonDisclosure
     }
 
     /// <summary>
-    /// Subtraction within 20 (specs/093 FR-004): the lesson writes the subtraction and what is left in one equality, in either order;
+    /// Subtraction within 20 (specs/093 FR-004), and of two-digit numbers (specs/095 FR-004): the lesson writes the subtraction and what is left in one equality, in either order;
     /// or the addition that checks it, as 8 + 5 = 13 for 13 − 5; or has a visual that shows the subtraction.
     /// </summary>
-    private static DisclosureDecision ForTakeAway(LessonFacts facts, int a, int b)
+    private static DisclosureDecision ForDifference(LessonFacts facts, int a, int b)
     {
-        var x = TakeAway.Answer(a, b);
+        var x = a - b;
         return Written(facts, [Text($"{a}-{b}"), Text($"{a}-({b})")], x) || Written(facts, [Text($"{x}+{b}"), Text($"{b}+{x}")], a)
             ? new DisclosureDecision(true, DisclosureSource.Expression)
             : new[] { ForIntegers(facts, a, b, difference: true), ForIntegers(facts, x, b, difference: false), ForIntegers(facts, b, x, difference: false) }.FirstOrDefault(d => d.Discloses) is { } shown ? shown : ForSum(facts, x, b);
+    }
+
+    /// <summary>
+    /// Whether a visual of subtracting two-digit numbers shows <c>a − b</c>: the one it is about, or on the way its tens taken away, and
+    /// then its ones, at once or by way of whole tens; and how many of the ones are left to take away then.
+    /// </summary>
+    private static bool JumpsBack(LessonVisual visual, int a, int b)
+    {
+        if (visual.Type != QuestionForms.TwoDigitDifference || !visual.Attributes.TryGetValue("a", out var from) || !visual.Attributes.TryGetValue("b", out var taken) || !TwoDigitDifference.Supports(from, taken))
+        {
+            return false;
+        }
+
+        var (low, ones, down, missing) = (TwoDigitDifference.WithoutTens(from, taken), taken % 10, from % 10, TwoDigitDifference.Missing(from, taken));
+        return (a, b) == (from, taken) || (a, b) == (from, taken - ones)
+            || (missing == 0 || down == 0 ? (a, b) == (low, ones) : (a, b) == (low, down) || (a, b) == (low - down, missing) || (a, b) == (ones, down));
     }
 
     /// <summary>Whether a visual of a subtraction within 20 shows <c>a − b</c>: the one it is about, or on the way across ten, down to ten, how many are left to take away, and the last one from ten.</summary>

@@ -1032,6 +1032,30 @@
       "validator": "circle-circumference-answer"
     },
     {
+      "code": "twodiff.added",
+      "validator": "two-digit-difference-answer"
+    },
+    {
+      "code": "twodiff.ten",
+      "validator": "two-digit-difference-answer"
+    },
+    {
+      "code": "twodiff.part",
+      "validator": "two-digit-difference-answer"
+    },
+    {
+      "code": "twodiff.ones",
+      "validator": "two-digit-difference-answer"
+    },
+    {
+      "code": "twodiff.near",
+      "validator": "two-digit-difference-answer"
+    },
+    {
+      "code": "twodiff.generic",
+      "validator": "two-digit-difference-answer"
+    },
+    {
       "code": "twosum.carry",
       "validator": "two-digit-sum-answer"
     },

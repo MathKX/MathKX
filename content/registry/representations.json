@@ -1211,6 +1211,34 @@
       }
     },
     {
+      "name": "jumps-back",
+      "role": [
+        "help",
+        "explanation"
+      ],
+      "forms": [
+        "two-digit-difference"
+      ],
+      "reads": [
+        "a",
+        "b"
+      ],
+      "supports": {
+        "first": {
+          "min": 12,
+          "max": 140
+        },
+        "missing": {
+          "min": 0,
+          "max": 9
+        },
+        "left": {
+          "min": 1,
+          "max": 129
+        }
+      }
+    },
+    {
       "name": "tens-and-ones",
       "role": [
         "help",

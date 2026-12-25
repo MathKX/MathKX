@@ -238,6 +238,10 @@ public static class StepModels
         "explain.circumference.diameter",
         "explain.circumference.unroll",
         "explain.circumference.solved",
+        "explain.twoDiff.tens",
+        "explain.twoDiff.solved",
+        "explain.twoDiff.toTen",
+        "explain.twoDiff.solvedFromTen",
         "explain.twoSum.tens",
         "explain.twoSum.ones",
         "explain.twoSum.solved",
@@ -662,6 +666,7 @@ public static class StepModels
             ("equation-columns", _) when form == QuestionForms.EquationPair && c is int total && d is int under && EquationPair.Supports(a, b, total, under) => EquationColumns(a, b, total, under),
             ("counters-crossed", _) when form == QuestionForms.TakeAway && TakeAway.Supports(a, b) => CountersCrossed(a, b),
             ("tens-and-ones", _) when form == QuestionForms.TwoDigitSum && TwoDigitSum.Supports(a, b) => TensAndOnes(a, b),
+            ("jumps-back", _) when form == QuestionForms.TwoDigitDifference && TwoDigitDifference.Supports(a, b) => JumpsBack(a, b),
             ("circle-unroll", _) when form == QuestionForms.CircleCircumference && CircleCircumference.Supports(a, b) => CircleUnroll(a, b),
             ("trapezoid-double", _) when form == QuestionForms.TrapezoidArea && c is int high && TrapezoidArea.Supports(a, b, high) => TrapezoidDouble(a, b, high),
             ("substitute-steps", _) when form == QuestionForms.Substitution && c is int high && Substitution.Supports(a, b, high) => SubstituteSteps(a, b, high),
@@ -1661,6 +1666,28 @@ public static class StepModels
             new(false, V(("tens", tens)), new StepText("explain.twoSum.tens", V(("m", a - (a % 10)), ("n", b - (b % 10)), ("t", tens)))),
             new(false, V(("tens", tens), ("ones", ones)), new StepText("explain.twoSum.ones", V(("m", a % 10), ("n", b % 10), ("e", ones)))),
             new(true, V(("tens", tens), ("ones", ones), ("x", x)), new StepText("explain.twoSum.solved", V(("t", tens), ("e", ones), ("x", x)))),
+        ];
+    }
+
+    /// <summary>
+    /// Subtracting two-digit numbers (specs/095 FR-003): jumps back on a number line. The tens go first, down to <c>low</c>, and then
+    /// the ones; when there are too few of them, by way of the whole <c>ten</c> below. On the last step only, what is left, <c>x</c>.
+    /// The app computes nothing.
+    /// </summary>
+    private static List<Raw> JumpsBack(int a, int b)
+    {
+        var (low, ones, down, x) = (TwoDigitDifference.WithoutTens(a, b), b % 10, a % 10, TwoDigitDifference.Answer(a, b));
+        var tens = new Raw(false, V(("low", low)), new StepText("explain.twoDiff.tens", V(("a", a), ("n", b - ones), ("m", low))));
+        if (TwoDigitDifference.Missing(a, b) is not (> 0 and var rest) || down == 0)
+        {
+            return [tens, new(true, V(("low", low), ("x", x)), new StepText("explain.twoDiff.solved", V(("m", low), ("n", ones), ("x", x))))];
+        }
+
+        return
+        [
+            tens,
+            new(false, V(("low", low), ("ten", low - down)), new StepText("explain.twoDiff.toTen", V(("e", ones), ("m", low), ("n", down), ("t", low - down)))),
+            new(true, V(("low", low), ("ten", low - down), ("x", x)), new StepText("explain.twoDiff.solvedFromTen", V(("t", low - down), ("n", rest), ("x", x)))),
         ];
     }
 
