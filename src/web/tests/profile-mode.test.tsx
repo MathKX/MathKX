@@ -827,6 +827,20 @@ describe("a tab that is seen again", () => {
     await screen.findByTestId("record-empty");
   });
 
+  // The lesson list may stay on the screen through all of it (specs/105): its search goes with the learner.
+  it("takes the search in the lesson list away from the next learner", async () => {
+    const api = signedIn();
+    for (const next of [() => api.signInAs("MKX-22222222"), () => api.expire()]) {
+      api.signInAs(ID);
+      const user = open(api, "/");
+      await user.type(await screen.findByTestId("lesson-search"), "bonds");
+      setVisibility("hidden");
+      next();
+      setVisibility("visible");
+      await waitFor(() => expect((screen.getByTestId("lesson-search") as HTMLInputElement).value).toBe(""));
+    }
+  });
+
   it("is shown by the newest check only, when an older one is answered late", async () => {
     const api = signedIn();
     api.record.deliveries = [delivery({ id: "a-delivery-id", startedAt: at(1), events: [correct(8)] })];

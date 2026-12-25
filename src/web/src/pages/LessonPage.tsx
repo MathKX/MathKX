@@ -438,6 +438,11 @@ export function LessonPage({ id, api = practiceApi }: { id: string; api?: Practi
     <article className="mkx-prose mkx-lesson" data-testid="lesson-page">
       {visit.detour && visit.question && visit.back ? <ReturnBanner form={visit.question.form} a={visit.question.a} b={visit.question.b} c={visit.question.c} d={visit.question.d} href={visit.back} lang={lang} /> : null}
       <PageHeading stays={toSection}>{lesson.titles[lang]}</PageHeading>
+      <p>
+        <span className="mkx-status" data-status={lesson.status} data-testid="lesson-status">
+          {translate(lang, `lesson.status.${lesson.status}`)}
+        </span>
+      </p>
       <Paragraph data-size="lg">{lesson.objectives[lang]}</Paragraph>
       {!visit.gateOpen && visit.question ? (
         <LessonGate

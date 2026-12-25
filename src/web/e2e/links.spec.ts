@@ -57,14 +57,14 @@ async function expectOwnLook(link: Locator, label: string) {
 const profilesOn = async (page: Page) => ((await (await page.request.get("/api/session")).json()) as { profiles: string }).profiles === "available";
 
 for (const scheme of SCHEMES) {
-  test(`text links look like links, and the app bar and lesson cards as they were (${scheme})`, async ({ page }) => {
+  test(`text links look like links, and the app bar and the lesson list as they were (${scheme})`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: scheme });
     await page.goto("/");
     await page.evaluate(() => window.localStorage.clear());
     await page.goto("/");
     await expectOwnLook(page.locator(".mkx-brand"), "the brand");
     for (const link of await page.locator(".mkx-nav a").all()) await expectOwnLook(link, "a navigation link");
-    await expectOwnLook(page.locator(".mkx-lesson-card__link").first(), "a lesson card");
+    await expectOwnLook(page.locator(".mkx-lesson-row__link").first(), "a lesson in the list");
 
     await page.goto(LESSON);
     await expectTextLink(page.locator("[data-testid^=check-entry-]").first(), "Check my understanding");

@@ -93,9 +93,11 @@ export interface LessonSummary {
   skills: string[];
   titles: Localized;
   practice: PracticeEntry[];
+  /** The area it is listed under (specs/105); the list comes in the areas' order, and each area's own. */
+  area: { id: string; name: Localized };
 }
 
-export interface LessonDetail extends LessonSummary {
+export interface LessonDetail extends Omit<LessonSummary, "area"> {
   objectives: Localized;
   visuals: string[];
   translations: Localized;

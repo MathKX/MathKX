@@ -84,6 +84,9 @@ public sealed record LadderEntry(string Definition, int Version, Localized Descr
 }
 
 /// <summary>A skill: its stable ID, its learner-facing name per language (specs/004; never an identity), its prerequisites, and its optional ladder.</summary>
+/// <summary>An area of the lesson list (specs/105), with its lessons in the order shown. It is for finding a lesson, never evidence or a prerequisite.</summary>
+public sealed record LessonArea(string Id, Localized Name, IReadOnlyList<string> Lessons);
+
 public sealed record Skill(string Id, Localized Name, IReadOnlyList<string> Prerequisites, IReadOnlyList<LadderEntry>? Ladder);
 
 public sealed record PracticeRef(string Definition, int Version)

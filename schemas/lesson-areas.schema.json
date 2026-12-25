@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MathKX Lesson areas (pilot)",
+  "description": "Pilot contract (specs/105). One file, content/lesson-areas.json: the areas the lesson list is grouped into, in the order shown, each with its lessons in learning order. Areas are for finding a lesson; they carry no grade level, no curriculum, and no claim about prerequisites, which stay with the skills.",
+  "type": "object",
+  "required": [
+    "$schema",
+    "schemaVersion",
+    "areas"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "format": "uri-reference"
+    },
+    "schemaVersion": {
+      "const": "0.1-pilot"
+    },
+    "areas": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/area"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(?:[.-][a-z0-9]+)*$"
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "area": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "lessons"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "type": "object",
+          "required": [
+            "nb",
+            "en"
+          ],
+          "properties": {
+            "nb": {
+              "$ref": "#/$defs/text"
+            },
+            "en": {
+              "$ref": "#/$defs/text"
+            }
+          },
+          "additionalProperties": false
+        },
+        "lessons": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

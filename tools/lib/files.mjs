@@ -8,6 +8,7 @@ export const SCHEMAS = {
   skill: "skill.schema.json",
   exercise: "exercise.schema.json", // exploratory 0.1, unchanged
   lesson: "lesson.schema.json",
+  areas: "lesson-areas.schema.json",
   definition: "exercise-definition.pilot.schema.json",
   registry: "registry.schema.json",
   check: "self-check.pilot.schema.json",

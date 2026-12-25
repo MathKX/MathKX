@@ -6,7 +6,7 @@ Part of [plan.md](../plan.md) Phase 1. What the React app must show and preserve
 
 | Route | Screen |
 | --- | --- |
-| `/` | Lesson list from `GET /api/lessons` (title in the active language, status) |
+| `/` | Lesson list from `GET /api/lessons` (title in the active language, status), under areas, with a search and the way back ([spec 105](../../105-front-page/spec.md)) |
 | `/lessons/:id` | Lesson page: title and objective from the front matter for the active language, the practice entries as buttons ("Practise: Addition within ten"), a note that the lesson text arrives with a later release. No Markdown body. |
 | `/practice/:skillId` | The practice screen (below) |
 | `/record` | The session record: deliveries with outcome labels and tags, the summary counts, the "kept in this browser only" or "not being kept" notice, and a "Clear my work" action with confirmation |

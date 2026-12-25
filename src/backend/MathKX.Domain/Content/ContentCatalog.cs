@@ -14,7 +14,8 @@ public sealed class ContentCatalog
         IReadOnlyDictionary<string, LessonMetadata> lessons,
         IReadOnlyDictionary<(string LessonId, string Language), LessonTranslation> translations,
         IReadOnlyDictionary<string, IReadOnlyList<string>> assets,
-        IReadOnlyDictionary<string, SelfCheck> checks)
+        IReadOnlyDictionary<string, SelfCheck> checks,
+        IReadOnlyList<LessonArea> areas)
     {
         Generators = generators;
         Validators = validators;
@@ -28,6 +29,7 @@ public sealed class ContentCatalog
         FrontMatters = translations.ToDictionary(t => t.Key, t => t.Value.FrontMatter);
         _assets = assets;
         Checks = checks;
+        Areas = areas;
     }
 
     private readonly IReadOnlyDictionary<string, IReadOnlyList<string>> _assets;
@@ -50,6 +52,9 @@ public sealed class ContentCatalog
     public IReadOnlyDictionary<string, ExerciseDefinition> Definitions { get; }
 
     public IReadOnlyDictionary<string, LessonMetadata> Lessons { get; }
+
+    /// <summary>The areas of the lesson list, in the order shown; every lesson is in exactly one (specs/105).</summary>
+    public IReadOnlyList<LessonArea> Areas { get; }
 
     /// <summary>Self-checks keyed by <c>id@version</c> (specs/006).</summary>
     public IReadOnlyDictionary<string, SelfCheck> Checks { get; }

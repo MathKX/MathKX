@@ -13,7 +13,7 @@ import { SignOutFailed } from "./components/SignOutFailed";
 import { CoverFailed, DeletionStatus, RecordFailed, SavingStatus, SessionEnded, UnsavedWork } from "./components/ProfileNotices";
 import { LanguageSwitch } from "./components/LanguageSwitch";
 import { UNKNOWN } from "./components/math/MathExpr";
-import { LessonListPage } from "./pages/LessonListPage";
+import { FRESH_VIEW, LessonListPage } from "./pages/LessonListPage";
 import { LessonPage } from "./pages/LessonPage";
 import { PracticePage } from "./pages/PracticePage";
 import { PrivacyPage } from "./pages/PrivacyPage";
@@ -43,6 +43,18 @@ function Shell({ api }: { api?: PracticeApi }) {
   const settingUp = state.mode === "guest" || (state.mode === "profile" && state.created);
   const notTheirs = (signingIn && state.mode !== "guest") || (matched.name === "setup" && !settingUp) || (matched.name === "settings" && state.mode !== "profile" && state.endedAt === null) || (matched.name === "privacy" && state.mode === "unavailable");
   const route = notTheirs ? ({ name: "unknown" } as const) : matched;
+
+  // The lesson list's search and open areas, kept while the learner is on another page; another learner starts afresh, and so does a guest who clears their work.
+  const list = useRef(FRESH_VIEW);
+  const listLearner = useRef(state.learnerId);
+  const forgetList = () => {
+    list.current = FRESH_VIEW;
+  };
+  if (listLearner.current !== state.learnerId) {
+    listLearner.current = state.learnerId;
+    forgetList();
+  }
+  const lessonList = <LessonListPage key={state.learnerId ?? "guest"} kept={list} {...(api ? { api } : {})} />;
 
   // The record is out of sight, not gone, while the service is asked whose session this is: the page keeps its place and
   // what it was doing, and gives the focus back.
@@ -105,10 +117,10 @@ function Shell({ api }: { api?: PracticeApi }) {
                 <>
                   <SavingStatus />
                   <LeftOutStatus />
-                  {route.name === "lessons" ? <LessonListPage {...(api ? { api } : {})} /> : null}
+                  {route.name === "lessons" ? lessonList : null}
                   {route.name === "lesson" ? <LessonPage key={route.id} id={route.id} {...(api ? { api } : {})} /> : null}
                   {route.name === "practice" ? <PracticePage skillId={route.skillId} {...(api ? { api } : {})} /> : null}
-                  {route.name === "record" ? <RecordPage {...(api ? { api } : {})} /> : null}
+                  {route.name === "record" ? <RecordPage onCleared={forgetList} {...(api ? { api } : {})} /> : null}
                   {route.name === "replay" ? <ReplayPage key={route.deliveryId} deliveryId={route.deliveryId} {...(api ? { api } : {})} /> : null}
                   {route.name === "session" ? <SessionPage {...(api ? { api } : {})} /> : null}
                   {route.name === "check" ? <CheckStartPage key={route.checkId} checkId={route.checkId} {...(api ? { api } : {})} /> : null}
@@ -118,7 +130,7 @@ function Shell({ api }: { api?: PracticeApi }) {
                   {route.name === "recover" ? <RecoverPage /> : null}
                   {route.name === "settings" ? <SettingsPage key={state.learnerId} /> : null}
                   {route.name === "privacy" ? <PrivacyPage /> : null}
-                  {route.name === "unknown" ? <LessonListPage {...(api ? { api } : {})} /> : null}
+                  {route.name === "unknown" ? lessonList : null}
                 </>
               )}
             </div>

@@ -77,13 +77,17 @@ public sealed record LocalizedDto(string Nb, string En);
 
 public sealed record PracticeEntryDto(string Definition, int Version, string Skill);
 
+/// <summary>The area a lesson is listed under (specs/105).</summary>
+public sealed record LessonAreaDto(string Id, LocalizedDto Name);
+
 public sealed record LessonSummaryDto(
     string Id,
     int Version,
     string Status,
     IReadOnlyList<string> Skills,
     LocalizedDto Titles,
-    IReadOnlyList<PracticeEntryDto> Practice);
+    IReadOnlyList<PracticeEntryDto> Practice,
+    LessonAreaDto Area);
 
 public sealed record LessonDto(
     string Id,

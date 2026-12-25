@@ -8,7 +8,7 @@ namespace MathKX.Content;
 
 /// <summary>
 /// Loads content/ into a <see cref="ContentCatalog"/>: registries, skills, pilot definitions, lessons,
-/// each translation's front matter, and self-checks. Schemas are not re-validated here (the content checks in CI do that);
+/// each translation's front matter, self-checks, and the lesson areas. Schemas are not re-validated here (the content checks in CI do that);
 /// the loader fails fast with the file path on anything it cannot use.
 /// </summary>
 public static class ContentLoader
@@ -37,6 +37,7 @@ public static class ContentLoader
         var assets = new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal);
         var checks = new Dictionary<string, SelfCheck>(StringComparer.Ordinal);
         var checkFiles = new Dictionary<string, string>(StringComparer.Ordinal); // id@version -> the file it was read from
+        IReadOnlyList<LessonArea>? areas = null;
 
         foreach (var file in EnumerateJson(root))
         {
@@ -88,6 +89,14 @@ public static class ContentLoader
                     Add(checks, check, c => c.Key, relative);
                     checkFiles[check.Key] = relative;
                     break;
+                case "lesson-areas.schema.json":
+                    if (relative != AreasFile)
+                    {
+                        throw new ContentLoadException(relative, $"the lesson areas belong in {AreasFile}");
+                    }
+
+                    areas = Deserialize<LessonAreasFile>(document, relative).Areas;
+                    break;
                 case "exercise.schema.json":
                     break; // the exploratory 0.1 example is not resolvable content
                 default:
@@ -97,8 +106,52 @@ public static class ContentLoader
 
         CheckReferences(definitions, definitionFiles, generators, validators, representations, codes);
         CheckCheckReferences(checks, checkFiles, skills, definitions);
+        CheckAreas(areas, lessons);
 
-        return new ContentCatalog(generators, validators, representations, components, codes, skills, definitions, lessons, translations, assets, checks);
+        return new ContentCatalog(generators, validators, representations, components, codes, skills, definitions, lessons, translations, assets, checks, areas ?? []);
+    }
+
+    private const string AreasFile = "lesson-areas.json";
+
+    private sealed record LessonAreasFile(IReadOnlyList<LessonArea> Areas);
+
+    /// <summary>
+    /// Every lesson is in exactly one area (specs/105): the list is built from the areas, so a lesson in none would be
+    /// left out of it without a word. The order inside an area is for the content check.
+    /// </summary>
+    private static void CheckAreas(IReadOnlyList<LessonArea>? areas, Dictionary<string, LessonMetadata> lessons)
+    {
+        var placed = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var area in areas ?? [])
+        {
+            if (string.IsNullOrWhiteSpace(area.Name?.Nb) || string.IsNullOrWhiteSpace(area.Name?.En))
+            {
+                throw new ContentLoadException(AreasFile, $"area {area.Id}: a name in nb and en is required");
+            }
+
+            if (area.Lessons is not { Count: > 0 })
+            {
+                throw new ContentLoadException(AreasFile, $"area {area.Id}: it has no lessons");
+            }
+
+            foreach (var id in area.Lessons)
+            {
+                if (!lessons.ContainsKey(id))
+                {
+                    throw new ContentLoadException(AreasFile, $"area {area.Id}: {id} is not a defined lesson");
+                }
+
+                if (!placed.Add(id))
+                {
+                    throw new ContentLoadException(AreasFile, $"area {area.Id}: {id} is listed already");
+                }
+            }
+        }
+
+        if (lessons.Keys.Order(StringComparer.Ordinal).FirstOrDefault(id => !placed.Contains(id)) is { } missing)
+        {
+            throw new ContentLoadException(AreasFile, $"lesson {missing} is in no area");
+        }
     }
 
     private static readonly Regex AssetName = new("^[A-Za-z0-9][A-Za-z0-9._-]*$", RegexOptions.CultureInvariant);

@@ -68,7 +68,7 @@
   /* One focus ring. Designsystemet's buttons, fields, and links show it; the app's own links and the language
      buttons are plain elements, so they take the same rule and tokens here instead of the browser's default
      (self-checks walkthrough, 2026-11-19). :where() keeps it below any element's own focus rule. */
-  :where(a[href], .mkx-language__button):focus-visible {
+  :where(a[href], .mkx-language__button, .mkx-area__toggle):focus-visible {
     box-shadow: var(--_ds--focus, var(--dsc-focus-boxShadow));
     outline: var(--_ds--focus, var(--dsc-focus-outline));
     outline-offset: var(--_ds--focus, var(--ds-border-width-focus));
@@ -76,7 +76,7 @@
 
   /* Text links in the page and the footer look like Designsystemet's links: its link colour and an underline, so they are
      told from the text around them without hover or focus (profiles keyboard walkthrough, 2026-12-17). Preflight gives
-     every link the text's colour and no underline. :where() keeps this below any link's own class, so the lesson cards
+     every link the text's colour and no underline. :where() keeps this below any link's own class, so the lesson rows
      and a section's # keep their look; the app bar is outside both. The colour follows an alert's data-color, as
      Designsystemet's does. */
   :where(#main, .mkx-footer) :where(a[href]) {
@@ -110,21 +110,37 @@
   .mkx-footer a { display: inline-flex; align-items: center; min-height: var(--mkx-target); }
   .mkx-privacy > section { display: grid; gap: 0.75rem; margin-top: 2rem; }
 
-  /* Cards: the white surface that holds a question, a lesson, a lesson in the list, or a skill in "My work". */
-  .mkx-exercise, .mkx-lesson, .mkx-lesson-card, .mkx-skill {
+  /* Cards: the white surface that holds a question, a lesson, an area of the list, or a skill in "My work". */
+  .mkx-exercise, .mkx-lesson, .mkx-area, .mkx-left-off, .mkx-skill {
     background: var(--ds-color-neutral-surface-default);
     border: 1px solid var(--ds-color-accent-border-subtle);
     border-radius: 1rem;
   }
 
-  /* The lesson list (direction A): one card per lesson; the title link covers the card. */
-  .mkx-lesson-cards { list-style: none; margin: 1.5rem 0 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); }
-  .mkx-lesson-card { position: relative; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 1rem; min-height: 8rem; padding: 1.25rem; border-inline-start: 0.4rem solid var(--ds-color-accent-base-default); transition: border-color 150ms, background-color 150ms; }
-  .mkx-lesson-card:hover { border-color: var(--ds-color-accent-border-default); border-inline-start-color: var(--ds-color-accent-base-default); }
-  .mkx-lesson-card:has(.mkx-lesson-card__link:focus-visible) { outline: 2px solid var(--ds-color-accent-border-strong); outline-offset: 2px; }
-  .mkx-lesson-card__link { font-size: 1.2rem; font-weight: 600; line-height: 1.3; color: var(--ds-color-accent-text-default); text-decoration: none; }
-  .mkx-lesson-card__link::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
-  .mkx-lesson-card__link:focus-visible { box-shadow: none; outline: none; }
+  /* The lesson list (specs/105): one card per area, one row per lesson; the title link covers its row. */
+  .mkx-lesson-list > * + * { margin-top: 1rem; }
+  .mkx-left-off { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.25rem; padding: 0.6rem 1.25rem; border-inline-start: 0.4rem solid var(--ds-color-accent-base-default); }
+  .mkx-lesson-search { display: flex; flex-wrap: wrap; align-items: end; gap: 0.5rem; }
+  .mkx-lesson-search > :first-child { flex: 1 1 14rem; max-width: 30rem; }
+  .mkx-lesson-search .mkx-target { min-height: 3rem; } /* as high as the field */
+  .mkx-lesson-search input::-webkit-search-cancel-button { display: none; } /* "Clear the search" stands beside it */
+  .mkx-lesson-found:empty { margin: 0; }
+  .mkx-area { padding: 0.25rem; }
+  .mkx-area__heading { margin: 0; }
+  .mkx-area__toggle { position: relative; display: flex; flex-wrap: wrap; align-items: baseline; align-content: center; gap: 0.25rem 0.75rem; width: 100%; min-height: 3.25rem; padding: 0.75rem 3rem 0.75rem 1rem; text-align: start; font: inherit; color: var(--ds-color-accent-text-default); background: transparent; border: 0; border-radius: 0.75rem; cursor: pointer; }
+  .mkx-area__toggle:hover { background: var(--ds-color-accent-surface-tinted); }
+  .mkx-area__toggle::after { content: ""; position: absolute; inset-block-start: calc(50% - 0.3rem); inset-inline-end: 1.25rem; width: 0.6rem; height: 0.6rem; border: solid currentColor; border-width: 0 0.15rem 0.15rem 0; transform: translateY(-25%) rotate(45deg); }
+  .mkx-area__toggle[aria-expanded="true"]::after { transform: translateY(25%) rotate(225deg); }
+  .mkx-area__count { font-size: 0.9rem; font-weight: 400; color: var(--ds-color-neutral-text-subtle); }
+  .mkx-lesson-rows { list-style: none; margin: 0; padding: 0 0.25rem 0.5rem; display: grid; gap: 0 0.5rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); }
+  .mkx-lesson-row { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; min-height: var(--mkx-target); padding: 0.5rem 0.75rem; border-radius: 0.5rem; }
+  .mkx-lesson-row:hover { background: var(--ds-color-accent-surface-tinted); }
+  .mkx-lesson-row:has(.mkx-lesson-row__link:focus-visible) { outline: 2px solid var(--ds-color-accent-border-strong); outline-offset: -2px; }
+  .mkx-lesson-row__link { line-height: 1.3; color: var(--ds-color-neutral-text-default); text-decoration: none; }
+  .mkx-lesson-row__link::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+  .mkx-lesson-row__link:focus-visible { box-shadow: none; outline: none; }
+  .mkx-mark { flex: none; font-size: 0.85rem; font-weight: 600; padding: 0.15rem 0.6rem; border-radius: 999px; border: 1px solid var(--ds-color-accent-border-default); color: var(--ds-color-accent-text-default); }
+  .mkx-mark[data-mark="practised"] { background: var(--ds-color-accent-surface-active); }
   .mkx-status { font-size: 0.85rem; font-weight: 600; padding: 0.15rem 0.6rem; border-radius: 999px; background: var(--ds-color-neutral-surface-tinted); color: var(--ds-color-neutral-text-default); }
   .mkx-status[data-status="draft"] { background: var(--ds-color-ochre-surface-tinted); color: var(--ds-color-ochre-text-default); }
   .mkx-status[data-status="pilot"] { background: var(--ds-color-accent-surface-tinted); color: var(--ds-color-accent-text-default); }

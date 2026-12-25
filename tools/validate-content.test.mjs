@@ -67,6 +67,12 @@ async function fixture(t) {
     await definition("addition-crossing-ten", baseCrossingTen);
     await definition("addition-4-plus-4", baseFourPlusFour);
   }
+  // Every lesson the helper adds is put in one area, in the order added, so each fixture is whole (specs/105).
+  const listed = [];
+  const areas = (list) => write("content/lesson-areas.json", {
+    $schema: "../schemas/lesson-areas.schema.json", schemaVersion: "0.1-pilot",
+    areas: list.map(([id, ...lessons]) => ({ id, name: { nb: id, en: id }, lessons })),
+  });
   async function lesson(id, { json: meta = {}, nb = NB, en = EN, files = {} } = {}) {
     const folder = `content/lessons/${id}`;
     await write(`${folder}/lesson.json`, { ...baseLesson(id), ...meta });
@@ -74,11 +80,13 @@ async function fixture(t) {
     if (en !== null) await writeText(`${folder}/en.md`, en);
     await writeText(`${folder}/assets/ten-frame-3-7.svg`, "<svg xmlns='http://www.w3.org/2000/svg'/>");
     for (const [name, content] of Object.entries(files)) await writeText(`${folder}/${name}`, content);
+    if (!listed.includes(id)) listed.push(id);
+    await areas([["all", ...listed]]);
   }
   await skill("algebra.linear-equations");
   await write(exercisePath, baseExercise);
   return {
-    root, write, writeText, skill, registry, definition, pilot, lesson,
+    root, write, writeText, skill, registry, definition, pilot, lesson, areas,
     run() {
       const result = spawnSync(process.execPath, [validator, "--root", root], { encoding: "utf8", timeout: 30000 });
       assert.ifError(result.error);
@@ -4172,5 +4180,59 @@ test("rejects questions on the percentage a price is raised by that would show t
     const f = await fixture(t);
     await addRisePercent(f, file, mutate);
     expectFailure(f.run(), pattern);
+  }
+});
+
+// Lesson areas (specs/105).
+async function twoLessons(t) {
+  const f = await fixture(t);
+  await f.pilot();
+  await f.lesson("bonds", { json: { skills: ["numbers.number-bonds-to-ten", "numbers.addition-within-20"] } });
+  await f.skill("numbers.later", ["numbers.addition-within-20"]);
+  await f.lesson("later", { json: { skills: ["numbers.later", "numbers.addition-within-20"] } });
+  return f;
+}
+
+test("accepts every lesson in one area, after those it builds on", async (t) => {
+  const f = await twoLessons(t);
+  await f.areas([["first", "bonds"], ["second", "later"]]);
+  expectPass(f.run(), /2 lesson\(s\)/);
+  // The order is within an area: areas may build on each other both ways.
+  await f.areas([["second", "later"], ["first", "bonds"]]);
+  expectPass(f.run());
+});
+
+test("rejects lessons without areas, and areas in another file", async (t) => {
+  const f = await twoLessons(t);
+  await rm(path.join(f.root, "content/lesson-areas.json"));
+  expectFailure(f.run(), /content\/lesson-areas\.json no lesson areas/);
+  await f.write("content/more-areas.json", { $schema: "../schemas/lesson-areas.schema.json", schemaVersion: "0.1-pilot", areas: [{ id: "all", name: { nb: "a", en: "a" }, lessons: ["bonds", "later"] }] });
+  expectFailure(f.run(), /content\/more-areas\.json the lesson areas belong in content\/lesson-areas\.json/);
+});
+
+test("rejects a lesson in no area, in two, or unknown, and a duplicate area", async (t) => {
+  const f = await twoLessons(t);
+  await f.areas([["first", "bonds", "nope"], ["first", "bonds"]]);
+  expectFailure(f.run(),
+    /areas\[0\]\.lessons\[1\]: nope is not a defined lesson/,
+    /areas\[1\]\.id: duplicate area first/,
+    /areas\[1\]\.lessons\[0\]: bonds is listed already, in first/,
+    /areas: lesson later is in no area/);
+});
+
+test("rejects a lesson before one it builds on, directly or through another skill", async (t) => {
+  const f = await twoLessons(t);
+  await f.skill("numbers.between", ["numbers.addition-within-20"]);
+  await f.skill("numbers.later", ["numbers.between"]);
+  await f.lesson("later", { json: { skills: ["numbers.later"] } });
+  await f.areas([["all", "later", "bonds"]]);
+  expectFailure(f.run(), /areas\[0\]\.lessons\[0\]: later builds on numbers\.(addition-within-20|number-bonds-to-ten), which bonds teaches further down/);
+  // The lesson's own prerequisites count too: when its skills name none, and when it teaches the skill again.
+  // That skill builds on nothing, so only the lesson's own field can ask for it.
+  await f.skill("numbers.later");
+  for (const skills of [["numbers.later"], ["numbers.later", "numbers.number-bonds-to-ten"]]) {
+    await f.lesson("later", { json: { skills, prerequisites: ["numbers.number-bonds-to-ten"] } });
+    await f.areas([["all", "later", "bonds"]]);
+    expectFailure(f.run(), /areas\[0\]\.lessons\[0\]: later builds on numbers\.number-bonds-to-ten, which bonds teaches further down/);
   }
 });
