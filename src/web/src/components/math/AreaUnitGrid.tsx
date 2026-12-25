@@ -16,7 +16,7 @@ export interface AreaUnitState {
 }
 
 const SIZE = 200;
-const LEFT = 104;
+const LEFT = 126;
 const TOP = 30;
 const PARTS = 10;
 
@@ -32,7 +32,7 @@ export function AreaUnitStep({ a, b, c, state, lang }: { a: number; b: number; c
   const corner = squares !== undefined && side !== undefined && side > PARTS;
   const label = [
     translate(lang, "a11y.areaUnitSquare", { big, s: smallSide === undefined ? bigSide : `${bigSide} = ${smallSide}` }),
-    ...(squares === undefined || corner || side === undefined ? [] : [translate(lang, "a11y.areaUnitSplit", { f: side })]),
+    ...(squares === undefined ? [] : [translate(lang, "a11y.areaUnitSplit", { f: PARTS })]),
   ].join(" ");
   const lines: [string, string][] = [
     ...(squares === undefined || side === undefined ? [] : [[`${side} · ${side}`, `= ${kronerText(squares)}`] as [string, string]]),

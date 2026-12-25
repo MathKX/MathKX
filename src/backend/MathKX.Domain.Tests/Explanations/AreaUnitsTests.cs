@@ -139,6 +139,14 @@ public sealed class AreaUnitsTests
     [InlineData("3 \\cdot 100 \\cdot 100 = 30000", true)]
     [InlineData("30000 : 10000 = 3", true)]
     [InlineData("30000 : 100 : 100 = 3", true)]
+    [InlineData("3 \\cdot 10^4 = 30000", true)]
+    [InlineData("3 \\cdot 10^{4} = 30\\,000", true)]
+    [InlineData("3 · 10⁴ = 30000", true)]
+    [InlineData("3 \\cdot 100^2 = 30000", true)]
+    [InlineData("3 · 100² = 30000", true)]
+    [InlineData("30000 : 10^4 = 3", true)]
+    [InlineData("3 \\cdot 10^2 \\cdot 10^2 = 30000", true)]
+    [InlineData("3 \\cdot 10^3 = 3000", false)]
     [InlineData("3 \\cdot 100 = 300", false)]
     [InlineData("100 \\cdot 100 = 10000", false)]
     [InlineData("3 \\cdot 10000", false)]
@@ -160,6 +168,9 @@ public sealed class AreaUnitsTests
         Assert.True(TopicHarness.Shown(Topic.Asked(QuestionForms.Times, 10, 10), QuestionForms.AreaUnit, 3, 100, 10));
         Assert.True(TopicHarness.Shown(Topic.Asked(QuestionForms.Times, 3, 100), QuestionForms.AreaUnit, 3, 100, 10));
         Assert.True(TopicHarness.Shown(Topic.Asked(QuestionForms.Quotient, 700, 100), QuestionForms.AreaUnit, 700, 1, 10));
+        Assert.True(TopicHarness.Shown(Topic.Asked(QuestionForms.SideArea, 10, 10), QuestionForms.AreaUnit, 3, 100, 10));
+        Assert.False(TopicHarness.Shown(Topic.Asked(QuestionForms.SideArea, 3, 100), QuestionForms.AreaUnit, 3, 100, 10)); // not drawn
+        Assert.False(TopicHarness.Shown(Topic.Asked(QuestionForms.SideArea, 10, 10), QuestionForms.AreaUnit, 2, 1000, 10)); // 100 by 100
         Assert.True(TopicHarness.Shown(Topic.Asked(QuestionForms.Power, 10, 2), QuestionForms.AreaUnit, 3, 100, 10));
         Assert.False(TopicHarness.Shown(Topic.Asked(QuestionForms.Power, 10, 3), QuestionForms.AreaUnit, 3, 100, 10));
         Assert.True(TopicHarness.Shown(Topic.Asked(QuestionForms.SquareRoot, 100, 2), QuestionForms.AreaUnit, 3, 100, 10));

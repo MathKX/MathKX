@@ -911,11 +911,11 @@ public static partial class LessonDisclosure
 
         if (instance.Form == QuestionForms.AreaUnit && instance.C is int areaUnit && AreaUnits.Supports(instance.A, instance.B, areaUnit))
         {
-            // 3 · 10 000 = 30 000, the division back, or either with the side twice, 3 · 100 · 100; or a visual of the same two areas,
+            // 3 · 10 000 = 30 000, also as 3 · 10⁴, the division back, or either with the side twice, 3 · 100 · 100; or a visual of the same two areas,
             // either way round (specs/106).
             var (large, small) = AreaUnits.Both(instance.A, instance.B, areaUnit);
             var (side, squares) = (LengthUnits.Factor(instance.B, areaUnit), AreaUnits.Squares(instance.B, areaUnit));
-            var areas = facts with { Expressions = [.. facts.Expressions.Select(e => new LessonExpression(Thousands().Replace(e.Source, string.Empty)))] };
+            var areas = facts with { Expressions = [.. facts.Expressions.Select(e => new LessonExpression(Thousands().Replace(PowersOfTen(Raised(e.Source)), string.Empty)))] };
             if (WritesProduct(areas, large, squares)
                 || WritesCalculation(areas, small, numbers => numbers.Contains(large) && numbers.Count(n => n == side) == 2)
                 || WritesCalculation(areas, large, numbers => numbers.Contains(small) && numbers.Count(n => n == side) == 2))
@@ -1456,6 +1456,7 @@ public static partial class LessonDisclosure
             "l-area" => LShapeOf(v) is var (va, vb, vc, vd) && LShapeFigure.Cut(va, vb, vc, vd) is var (bottom, top)
                 && new[] { bottom, top }.Any(r => (r.Width, r.Height) == (a, b) || (r.Width, r.Height) == (b, a)),
             "area-explorer" => RectangleExplorer.Supports(a, b),
+            QuestionForms.AreaUnit => a == b && AreaUnitOf(v) is var (from, to, _, _) && LengthUnits.Factor(from, to) == a, // the square drawn, 10 cm by 10 cm (PR 190 review)
             _ => false,
         });
         return shown ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No;

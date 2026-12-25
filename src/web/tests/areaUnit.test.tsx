@@ -51,7 +51,7 @@ describe("practice", () => {
   it("splits one corner when the squares are too many to draw, in English", async () => {
     const user = await practise(areaUnit, "area-two-steps", "en");
     const steps = await helpSteps(user, 3, read);
-    expect(steps[1]).toMatchObject({ grid: 1, corner: 1, label: "A square of 1 m². Its side is 1 m = 100 cm.", working: ["100 · 100 = 10 000"] });
+    expect(steps[1]).toMatchObject({ grid: 1, corner: 1, label: "A square of 1 m². Its side is 1 m = 100 cm. It is split into squares, 10 across and 10 down.", working: ["100 · 100 = 10 000"] });
     expect(plain(screen.getByTestId("area-unit-note").textContent)).toBe("Each square is 1 dm². The one in the corner is split into 100 squares of 1 cm².");
     expect(steps[2]?.working).toEqual(["100 · 100 = 10 000", "30 000 ÷ 10 000 = 3", "30 000 cm² = 3 m²"]);
     expect((await answer(user, "3")).textContent).toContain("Correct!");
