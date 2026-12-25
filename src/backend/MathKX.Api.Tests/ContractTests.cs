@@ -57,6 +57,21 @@ public sealed class ContractTests : IClassFixture<GuestApiFactory>
         Assert.DoesNotContain(PropertyNames(body), name => name is "sum" or "validation");
     }
 
+    // specs/105: the app shows the list as it comes, each area's lessons together.
+    [Fact]
+    public async Task Lessons_come_under_their_areas_in_learning_order()
+    {
+        using var client = _factory.CreateClient();
+        using var document = JsonDocument.Parse(await client.GetStringAsync("/api/lessons"));
+        var lessons = document.RootElement.EnumerateArray().ToList();
+        var areas = lessons.Select(l => l.GetProperty("area").GetProperty("id").GetString()).ToList();
+
+        Assert.Equal("number-bonds-to-ten", lessons[0].GetProperty("id").GetString());
+        Assert.Equal("Hele tall", lessons[0].GetProperty("area").GetProperty("name").GetProperty("nb").GetString());
+        Assert.Equal("Whole numbers", lessons[0].GetProperty("area").GetProperty("name").GetProperty("en").GetString());
+        Assert.Equal(areas.Distinct().Count(), areas.Zip(areas.Skip(1)).Count(p => p.First != p.Second) + 1); // no area is split
+    }
+
     [Fact]
     public async Task Incorrect_and_invalid_results_carry_no_sum_but_a_correct_one_does()
     {

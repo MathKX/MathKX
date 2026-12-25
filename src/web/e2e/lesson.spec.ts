@@ -86,7 +86,7 @@ test.describe("the detour from a question to its lesson", () => {
     const requests = contentRequests(page);
     await expect(page.getByTestId("prompt-spoken")).toHaveText("9 plus 1. What is the sum?");
     await page.getByRole("link", { name: "Lessons" }).click();
-    await page.getByRole("link", { name: "Number bonds to ten" }).click();
+    await page.getByRole("link", { name: "Number bonds to ten", exact: true }).click();
     await expect(page.getByTestId("lesson-gate")).toBeVisible();
     expect(requests).toHaveLength(0);
   });
@@ -248,7 +248,7 @@ test.describe("opening a lesson (profiles keyboard walkthrough, 2026-12-17)", ()
 
     await page.goto("/");
     await expect(page).toHaveTitle("Leksjoner – MathKX");
-    await page.getByRole("link", { name: "Tiervenner" }).focus();
+    await page.getByRole("link", { name: /^Tiervenner/ }).focus();
     await page.keyboard.press("Enter");
     await expect(heading).toContainText("Tiervenner");
     await expect(heading).toBeFocused();

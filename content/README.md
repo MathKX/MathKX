@@ -9,6 +9,7 @@ content/
   skills/       curriculum-independent mathematical skills, their prerequisites, and optional challenge ladders
   exercises/    exercise definitions: generated families and fixed tasks (examples/ holds the exploratory 0.1 fixture)
   lessons/      one folder per lesson: lesson.json, nb.md, en.md, assets/
+  lesson-areas.json  the areas of the front page, each with its lessons in learning order
   checks/       self-checks: short authored lists of questions on one skill
   registry/     reviewed lists of generators, validators, representations, visual components, and misconception codes
   _templates/   copyable lesson template with placeholders (the only folder the check skips)

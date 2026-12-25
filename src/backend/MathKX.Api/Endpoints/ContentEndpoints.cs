@@ -8,7 +8,8 @@ public static class ContentEndpoints
 {
     public static IEndpointRouteBuilder MapContent(this IEndpointRouteBuilder app)
     {
-        app.MapGet("/api/lessons", (ContentCatalog catalog) => Results.Ok(catalog.Lessons.Values.OrderBy(l => l.Id, StringComparer.Ordinal).Select(l => Summary(catalog, l)).ToList()));
+        // In the areas' order, and each area's own (specs/105): the app shows the list as it comes.
+        app.MapGet("/api/lessons", (ContentCatalog catalog) => Results.Ok(catalog.Areas.SelectMany(a => a.Lessons.Select(id => Summary(catalog, catalog.Lessons[id], a))).ToList()));
         app.MapGet("/api/lessons/{id}", (string id, ContentCatalog catalog) =>
             catalog.Lessons.TryGetValue(id, out var lesson)
                 ? Results.Ok(Detail(catalog, lesson))
@@ -81,13 +82,14 @@ public static class ContentEndpoints
         return Results.File(file.FullName, type);
     }
 
-    private static LessonSummaryDto Summary(ContentCatalog catalog, LessonMetadata lesson) => new(
+    private static LessonSummaryDto Summary(ContentCatalog catalog, LessonMetadata lesson, LessonArea area) => new(
         lesson.Id,
         lesson.Version,
         lesson.Status,
         lesson.Skills,
         Titles(catalog, lesson),
-        Practice(catalog, lesson));
+        Practice(catalog, lesson),
+        new LessonAreaDto(area.Id, new LocalizedDto(area.Name.Nb, area.Name.En)));
 
     private static LessonDto Detail(ContentCatalog catalog, LessonMetadata lesson) => new(
         lesson.Id,

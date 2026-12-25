@@ -911,7 +911,7 @@ export function createFakeApi(options: FakeOptions = {}): PracticeApi & FakeCont
       if (options.lessonsFail) throw new Error("unreachable");
       return lessonIds.map((id): LessonSummary => {
         const l = lessonFor(id);
-        return { id: l.id, version: l.version, status: l.status, skills: l.skills, titles: l.titles, practice: l.practice };
+        return { id: l.id, version: l.version, status: l.status, skills: l.skills, titles: l.titles, practice: l.practice, area: { id: "whole-numbers", name: { nb: "Hele tall", en: "Whole numbers" } } };
       });
     },
     getLesson: async (id) => {

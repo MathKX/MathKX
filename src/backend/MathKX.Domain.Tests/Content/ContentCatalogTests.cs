@@ -245,6 +245,48 @@ public sealed class ContentCatalogTests
         Assert.Equal("Addition within 20", catalog.Skills["numbers.addition-within-20"].Name.En);
     }
 
+    // specs/105: the lesson list is built from the areas, so a lesson in none must stop the service, not vanish.
+    [Fact]
+    public void Puts_every_lesson_in_exactly_one_area()
+    {
+        var catalog = ContentLoader.Load(RepositoryContent.Root);
+
+        Assert.Equal(catalog.Lessons.Keys.Order(StringComparer.Ordinal), catalog.Areas.SelectMany(a => a.Lessons).Order(StringComparer.Ordinal));
+        Assert.Equal(("whole-numbers", "Hele tall", "Whole numbers"), (catalog.Areas[0].Id, catalog.Areas[0].Name.Nb, catalog.Areas[0].Name.En));
+    }
+
+    [Theory]
+    [InlineData("\"place-value\",", "", "lesson place-value is in no area")]
+    [InlineData("\"place-value\",", "\"nope\",", "area whole-numbers: nope is not a defined lesson")]
+    [InlineData("\"place-value\",", "\"place-value\", \"place-value\",", "area whole-numbers: place-value is listed already")]
+    [InlineData("\"nb\": \"Hele tall\"", "\"nb\": \" \"", "area whole-numbers: a name in nb and en is required")]
+    public void Fails_fast_on_areas_that_do_not_fit_the_lessons(string original, string broken, string message)
+    {
+        using var temp = new TempContent();
+        temp.CopyRepositoryContent();
+        temp.Rewrite("lesson-areas.json", text =>
+        {
+            Assert.Contains(original, text, StringComparison.Ordinal); // the rewrite must change the file
+            return text.Replace(original, broken, StringComparison.Ordinal);
+        });
+
+        var error = Assert.Throws<ContentLoadException>(() => ContentLoader.Load(temp.Root));
+
+        Assert.Equal($"lesson-areas.json: {message}", error.Message);
+    }
+
+    [Fact]
+    public void Fails_fast_without_the_areas_or_with_them_in_another_file()
+    {
+        using var temp = new TempContent();
+        temp.CopyRepositoryContent();
+        File.Move(Path.Combine(temp.Root, "lesson-areas.json"), Path.Combine(temp.Root, "other.json"));
+        Assert.Equal("other.json: the lesson areas belong in lesson-areas.json", Assert.Throws<ContentLoadException>(() => ContentLoader.Load(temp.Root)).Message);
+
+        File.Delete(Path.Combine(temp.Root, "other.json"));
+        Assert.Contains("is in no area", Assert.Throws<ContentLoadException>(() => ContentLoader.Load(temp.Root)).Message, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void Lists_the_definitions_of_each_skill()
     {

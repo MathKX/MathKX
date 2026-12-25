@@ -11,7 +11,7 @@ Part of [plan.md](../plan.md) Phase 1. A thin, stateless JSON service. No authen
 
 ## `GET /api/lessons`
 
-Lists lessons with the metadata the learner app needs to show entry points.
+Lists lessons with the metadata the learner app needs to show entry points, in the order of `content/lesson-areas.json` ([spec 105](../../105-front-page/spec.md)).
 
 ```json
 [
@@ -24,7 +24,8 @@ Lists lessons with the metadata the learner app needs to show entry points.
     "practice": [
       { "definition": "numbers.addition.within-10", "version": 1, "skill": "numbers.addition-within-20" },
       { "definition": "numbers.addition.crossing-ten", "version": 1, "skill": "numbers.addition-within-20" }
-    ]
+    ],
+    "area": { "id": "whole-numbers", "name": { "nb": "Hele tall", "en": "Whole numbers" } }
   }
 ]
 ```

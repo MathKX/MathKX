@@ -1,0 +1,201 @@
+{
+  "$schema": "../schemas/lesson-areas.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "areas": [
+    {
+      "id": "whole-numbers",
+      "name": {
+        "nb": "Hele tall",
+        "en": "Whole numbers"
+      },
+      "lessons": [
+        "number-bonds-to-ten",
+        "subtraction-within-20",
+        "place-value",
+        "adding-two-digit-numbers",
+        "subtracting-two-digit-numbers",
+        "rounding",
+        "multiplication",
+        "multiplication-tables",
+        "division",
+        "division-with-remainder",
+        "multiplying-two-digit-numbers",
+        "two-digit-times-two-digit",
+        "dividing-larger-numbers",
+        "order-of-operations",
+        "factors-and-multiples"
+      ]
+    },
+    {
+      "id": "fractions",
+      "name": {
+        "nb": "Brøk",
+        "en": "Fractions"
+      },
+      "lessons": [
+        "fractions",
+        "equal-fractions",
+        "adding-fractions",
+        "unlike-fractions",
+        "simplifying-fractions",
+        "fraction-of-a-number",
+        "mixed-numbers-as-fractions",
+        "fractions-as-mixed-numbers",
+        "fractions-times-whole-numbers",
+        "multiplying-fractions",
+        "dividing-fractions-by-whole-numbers",
+        "dividing-whole-numbers-by-fractions",
+        "dividing-fractions"
+      ]
+    },
+    {
+      "id": "decimals",
+      "name": {
+        "nb": "Desimaltall",
+        "en": "Decimals"
+      },
+      "lessons": [
+        "adding-decimals",
+        "subtracting-decimals",
+        "rounding-decimals",
+        "decimals-times-ten",
+        "dividing-by-ten",
+        "multiplying-decimals",
+        "dividing-decimals",
+        "fractions-as-decimals",
+        "decimals-as-fractions"
+      ]
+    },
+    {
+      "id": "percent",
+      "name": {
+        "nb": "Prosent",
+        "en": "Percent"
+      },
+      "lessons": [
+        "percent",
+        "percent-of-a-number",
+        "find-the-percent",
+        "whole-from-percent",
+        "discount",
+        "markup",
+        "cut-percent",
+        "rise-percent",
+        "simple-interest",
+        "growth-factors",
+        "repeated-growth"
+      ]
+    },
+    {
+      "id": "negative-numbers",
+      "name": {
+        "nb": "Negative tall",
+        "en": "Negative numbers"
+      },
+      "lessons": [
+        "negative-numbers",
+        "adding-negative-numbers",
+        "multiplying-negative-numbers"
+      ]
+    },
+    {
+      "id": "powers-and-roots",
+      "name": {
+        "nb": "Potenser og røtter",
+        "en": "Powers and roots"
+      },
+      "lessons": [
+        "powers",
+        "square-roots",
+        "power-rules",
+        "standard-form"
+      ]
+    },
+    {
+      "id": "algebra-and-functions",
+      "name": {
+        "nb": "Algebra og funksjoner",
+        "en": "Algebra and functions"
+      },
+      "lessons": [
+        "one-step-equations",
+        "two-step-equations",
+        "both-sides-equations",
+        "signed-equations",
+        "substitution",
+        "like-terms",
+        "expanding-brackets",
+        "factorizing",
+        "equation-pairs",
+        "number-sequences",
+        "slope",
+        "intercept",
+        "line-zero"
+      ]
+    },
+    {
+      "id": "geometry",
+      "name": {
+        "nb": "Geometri",
+        "en": "Geometry"
+      },
+      "lessons": [
+        "angles",
+        "polygon-angles",
+        "perimeter",
+        "perimeter-side",
+        "area",
+        "area-and-perimeter",
+        "area-side",
+        "parallelogram-area",
+        "triangle-area",
+        "trapezoid-area",
+        "circle-circumference",
+        "circle-diameter",
+        "circle-area",
+        "cuboid-volume",
+        "box-height",
+        "cuboid-surface-area",
+        "cylinder-volume",
+        "similar-triangles",
+        "pythagoras"
+      ]
+    },
+    {
+      "id": "measurement-and-ratio",
+      "name": {
+        "nb": "Måling, fart og forhold",
+        "en": "Measurement, speed, and ratio"
+      },
+      "lessons": [
+        "length-units",
+        "mass-units",
+        "volume-units",
+        "time-units",
+        "unit-rate",
+        "ratio",
+        "map-scale",
+        "distance",
+        "travel-speed",
+        "travel-time",
+        "speed-units"
+      ]
+    },
+    {
+      "id": "statistics-and-probability",
+      "name": {
+        "nb": "Statistikk og sannsynlighet",
+        "en": "Statistics and probability"
+      },
+      "lessons": [
+        "mean",
+        "mean-missing",
+        "median",
+        "range",
+        "probability",
+        "expected-number",
+        "counting-combinations"
+      ]
+    }
+  ]
+}

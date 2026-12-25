@@ -13,6 +13,7 @@ This file applies to everything under `content/` in addition to the root [AGENTS
 - Every exercise must reference a skill defined under `content/skills/`. Add the skill in the same change if it does not exist.
 - Exercise `(id, version)` pairs must be unique. Localized content must share mathematical identity rather than duplicate definitions under the same ID and version.
 - Lessons: one folder per lesson under `content/lessons/`, named after its `id`, with `lesson.json`, `nb.md`, and `en.md`. Both languages ship together. The two files share the same anchors, the same directives by identity, and the same mathematics per section; prose and order are free.
+- Every lesson is in exactly one area of `content/lesson-areas.json`, after the lessons of that area it builds on. Areas carry no grade level.
 - Exercise definitions name generators, validators, representations, and misconception codes by registered name and version only. Every representation a definition lists must cover the definition's whole value range; the check refuses a family its help cannot show.
 - Registries under `content/registry/` are reviewed data describing what tested code provides. Change a registry only together with the code it describes, in the same change.
 - The first release requires Norwegian and English learning content, including help and accessible descriptions. The exploratory English-only `0.1` exercise is not release-ready content.

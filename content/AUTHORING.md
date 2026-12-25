@@ -15,7 +15,8 @@ It never stops at the first problem. Each line reads `path[:line] field: message
 1. Copy `content/_templates/lesson/` to `content/lessons/<lesson-id>/`. The folder name is the lesson's `id`.
 2. Fill in `lesson.json`, then write `nb.md` and `en.md`. Delete the `_comment` line and every `<placeholder>`.
 3. Put images under `assets/` and give each one alternative text in both languages.
-4. Run `npm run validate`.
+4. Put the lesson in one area of `content/lesson-areas.json`, after the lessons of that area it builds on. The front page lists the lessons in this order.
+5. Run `npm run validate`.
 
 ### `lesson.json`
 
