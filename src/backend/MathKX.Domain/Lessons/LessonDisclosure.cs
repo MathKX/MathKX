@@ -919,7 +919,7 @@ public static partial class LessonDisclosure
             if (WritesProduct(areas, large, squares)
                 || WritesProduct(areas, small, 1m / squares) // 30 000 · 10⁻⁴ = 3 (PR 190 review)
                 || WritesCalculation(areas, small, numbers => numbers.Contains(large) && numbers.Count(n => n == side) == 2)
-                || WritesCalculation(areas, large, numbers => numbers.Contains(small) && numbers.Count(n => n == side) == 2))
+                || WritesCalculation(areas, large, numbers => numbers.Contains(small) && (numbers.Count(n => n == side) == 2 || numbers.Count(n => n == 1m / side) == 2)))
             {
                 return new DisclosureDecision(true, DisclosureSource.Expression);
             }
@@ -1457,7 +1457,7 @@ public static partial class LessonDisclosure
             "l-area" => LShapeOf(v) is var (va, vb, vc, vd) && LShapeFigure.Cut(va, vb, vc, vd) is var (bottom, top)
                 && new[] { bottom, top }.Any(r => (r.Width, r.Height) == (a, b) || (r.Width, r.Height) == (b, a)),
             "area-explorer" => RectangleExplorer.Supports(a, b),
-            QuestionForms.AreaUnit => a == b && AreaUnitOf(v) is var (from, to, _, _) && (a == AreaUnits.Drawn || a == LengthUnits.Factor(from, to)), // the squares drawn, and the sides written (PR 190 reviews)
+            QuestionForms.AreaUnit => a == b && SquaresAcross(v, a),
             _ => false,
         });
         return shown ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No;
@@ -1503,7 +1503,7 @@ public static partial class LessonDisclosure
         var shown = facts.Visuals.Any(v => v.Type switch
         {
             "square-number" or "power" => Attribute(v, "a") == a && Attribute(v, "b") == b,
-            QuestionForms.AreaUnit => b == 2 && AreaUnitOf(v) is var (from, to, _, _) && LengthUnits.Factor(from, to) == a, // 10 · 10 = 100 (specs/106)
+            QuestionForms.AreaUnit => b == 2 && SquaresAcross(v, a),
             "square-root" => b == 2 && Attribute(v, "a") == a * a,
             "square-explorer" => b == 2 && SquareExplorer.Supports(a),
             _ => false,
@@ -1526,7 +1526,7 @@ public static partial class LessonDisclosure
 
         var shown = facts.Visuals.Any(v => v.Type switch
         {
-            QuestionForms.AreaUnit => AreaUnitOf(v) is var (from, to, _, _) && LengthUnits.Factor(from, to) == root,
+            QuestionForms.AreaUnit => SquaresAcross(v, root),
             "square-root" => Attribute(v, "a") == square,
             "square-number" or "power" => Attribute(v, "a") == root && Attribute(v, "b") == 2,
             "square-explorer" => SquareExplorer.Supports(root),
@@ -2317,7 +2317,7 @@ public static partial class LessonDisclosure
         if (AreaUnitOf(visual) is var (from, to, large, _))
         {
             var side = LengthUnits.Factor(from, to);
-            return [(side, side), (large, side * side)]; // the squares in one of the larger, and in all of them (specs/106)
+            return [(AreaUnits.Drawn, AreaUnits.Drawn), (side, side), (large, side * side)]; // the squares drawn, in one of the larger, and in all of them (specs/106)
         }
 
         if (visual.Type == QuestionForms.PolygonAngles)
@@ -3864,6 +3864,10 @@ public static partial class LessonDisclosure
         visual.Type == QuestionForms.AreaUnit && (Attribute(visual, "a"), Attribute(visual, "b"), Attribute(visual, "c")) is var (a, b, c) && AreaUnits.Supports(a, b, c)
             ? (b, c, AreaUnits.Both(a, b, c).Large, AreaUnits.Both(a, b, c).Small)
             : null;
+
+    /// <summary>Whether an area in another unit is shown on a square so many squares across: as many as are drawn, or as its side says (PR 190 reviews).</summary>
+    private static bool SquaresAcross(LessonVisual visual, int across) =>
+        AreaUnitOf(visual) is var (from, to, _, _) && (across == AreaUnits.Drawn || across == LengthUnits.Factor(from, to));
 
     /// <summary>The separator of a list of numbers: a comma and then a space (specs/025).</summary>
     /// <summary>

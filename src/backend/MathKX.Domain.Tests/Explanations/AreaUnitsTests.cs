@@ -149,7 +149,9 @@ public sealed class AreaUnitsTests
     [InlineData("30000 \\cdot 10^{-4} = 3", true)]
     [InlineData("30 000 · 10⁻⁴ = 3", true)]
     [InlineData("30000 \\cdot 0,0001 = 3", true)]
+    [InlineData("30 000 · 10⁻² · 10⁻² = 3", true)]
     [InlineData("30000 \\cdot 10^{-4}", false)]
+    [InlineData("30000 \\cdot 10^{-2} = 300", false)]
     [InlineData("3 \\cdot 10^3 = 3000", false)]
     [InlineData("3 \\cdot 100 = 300", false)]
     [InlineData("100 \\cdot 100 = 10000", false)]
@@ -176,6 +178,9 @@ public sealed class AreaUnitsTests
         Assert.False(TopicHarness.Shown(Topic.Asked(QuestionForms.SideArea, 3, 100), QuestionForms.AreaUnit, 3, 100, 10)); // not drawn
         Assert.True(TopicHarness.Shown(Topic.Asked(QuestionForms.GridArea, 10, 10), QuestionForms.AreaUnit, 2, 1000, 10)); // the grid of dm²
         Assert.True(TopicHarness.Shown(Topic.Asked(QuestionForms.SideArea, 100, 100), QuestionForms.AreaUnit, 2, 1000, 10));
+        Assert.True(TopicHarness.Shown(Topic.Asked(QuestionForms.Times, 10, 10), QuestionForms.AreaUnit, 2, 1000, 10));
+        Assert.True(TopicHarness.Shown(Topic.Asked(QuestionForms.Quotient, 100, 10), QuestionForms.AreaUnit, 2, 1000, 10));
+        Assert.True(TopicHarness.Shown(Topic.Asked(QuestionForms.Power, 10, 2), QuestionForms.AreaUnit, 2, 1000, 10));
         Assert.False(TopicHarness.Shown(Topic.Asked(QuestionForms.SideArea, 100, 100), QuestionForms.AreaUnit, 3, 100, 10));
         Assert.True(TopicHarness.Shown(Topic.Asked(QuestionForms.Power, 10, 2), QuestionForms.AreaUnit, 3, 100, 10));
         Assert.False(TopicHarness.Shown(Topic.Asked(QuestionForms.Power, 10, 3), QuestionForms.AreaUnit, 3, 100, 10));
