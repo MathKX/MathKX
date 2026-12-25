@@ -38,7 +38,7 @@ Du kan også regne slik: 10 og halvparten av 10 er $10 + 5 = 15$.
 ## Vanlige feil {#slip}
 
 - Du legger til i stedet for å gange. Fra 4 cm til 12 cm er det 8 cm mer, men den andre siden blir ikke også 8 cm lengre. Da får trekanten en annen form.
-- Du bruker sider som ikke hører sammen. Se etter sidene som ligger på samme plass.
+- Du bruker sider som ikke hører sammen. To sider hører sammen når de ligger rett overfor like store vinkler. I figurene her ligger de også på samme plass, men en trekant kan være snudd.
 - Du ganger når den andre trekanten er mindre. Da skal du dele.
 
 ## Prøv selv {#try}

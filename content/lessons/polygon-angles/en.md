@@ -5,7 +5,7 @@ objective: You learn to find the angles of a polygon by splitting it into triang
 
 ## What is a polygon? {#meaning}
 
-A polygon is a closed figure with straight sides. Triangles and quadrilaterals are polygons, and a pentagon has five sides. A polygon has as many angles as sides.
+A polygon is a closed figure with straight sides. Triangles and quadrilaterals are polygons, and a pentagon has five sides. A polygon has as many angles as sides. The polygons here have no corners that point inwards.
 
 ## Split into triangles {#triangles}
 

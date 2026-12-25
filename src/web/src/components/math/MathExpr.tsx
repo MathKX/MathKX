@@ -222,7 +222,7 @@ export const answerHint = (lang: Lang, form: QuestionForm, b = 0, c = 0) => {
   if (form === "repeated-growth") return undefined; // specs/091: every answer is a whole number of kroner
   if (form === "simplify-fraction") return translate(lang, "practice.simplifyHint"); // specs/072: no other equal fraction is right
   if (form === "whole-by-fraction" || form === "fraction-quotient") return translate(lang, "practice.quotientHint"); // specs/075: the answer may be a whole number
-  return kind === "fraction" ? translate(lang, "practice.fractionHint") : kind === "decimal" ? translate(lang, form === "decimal-round" ? "practice.decimalRoundHint" : "practice.decimalHint") : undefined; // specs/061 FR-003
+  return kind === "fraction" ? translate(lang, "practice.fractionHint") : kind === "decimal" ? translate(lang, form === "decimal-round" || form === "speed-unit" ? "practice.decimalRoundHint" : "practice.decimalHint") : undefined; // specs/061 FR-003
 };
 
 /** A number in MathML; after an operator, a negative one is in brackets. */

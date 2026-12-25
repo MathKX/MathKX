@@ -5,7 +5,7 @@ objective: Du lærer å finne vinklene i en mangekant ved å dele den i trekante
 
 ## Hva er en mangekant? {#meaning}
 
-En mangekant er en lukket figur med rette sider. Trekanter og firkanter er mangekanter, og en femkant har fem sider. En mangekant har like mange vinkler som sider.
+En mangekant er en lukket figur med rette sider. Trekanter og firkanter er mangekanter, og en femkant har fem sider. En mangekant har like mange vinkler som sider. Mangekantene her har ingen hjørner som peker innover.
 
 ## Del i trekanter {#triangles}
 

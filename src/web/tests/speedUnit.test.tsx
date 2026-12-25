@@ -3,7 +3,7 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it } from "vitest";
-import { accessibleQuestion, answerLabel, writtenQuestion } from "../src/components/math/MathExpr";
+import { accessibleQuestion, answerHint, answerLabel, writtenQuestion } from "../src/components/math/MathExpr";
 import { StepVisual } from "../src/components/math/StepVisual";
 import { createFakeApi } from "./fakeApi";
 import { speedUnit } from "./speedUnitFake";
@@ -28,6 +28,7 @@ describe("a question", () => {
     expect(accessibleQuestion("nb", "speed-unit", 90, 2)).toBe("Farten er 90 kilometer i timen. Hvor mange meter per sekund er det?");
     expect(answerLabel("nb", "speed-unit", 1)).toBe("Svar i km/t");
     expect(answerLabel("en", "speed-unit", 2)).toBe("Answer in m/s");
+    expect(answerHint("en", "speed-unit", 1)).toBe("If the answer has decimals, write them after a decimal point, like this: 40.25"); // 5 m/s is 18 km/h
   });
 });
 

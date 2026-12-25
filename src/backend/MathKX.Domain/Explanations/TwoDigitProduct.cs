@@ -23,7 +23,7 @@ public static class TwoDigitProduct
 
     /// <summary>
     /// The code of a wrong answer (specs/096 FR-001): the numbers <c>added</c>; the tens from the ones forgotten, as 82 for 23 · 4,
-    /// <c>carry</c>; the two parts written side by side, as 812, <c>joined</c>; only the tens or only the ones multiplied, <c>part</c>; or
+    /// <c>carry</c>; the two parts written side by side, as 812 or 8012, <c>joined</c>; only the tens or only the ones multiplied, <c>part</c>; or
     /// <c>a</c> counted <c>once</c> too many or too few.
     /// </summary>
     public static string Slip(int a, int b, long value)
@@ -31,7 +31,7 @@ public static class TwoDigitProduct
         var (tens, ones, x, down) = (Tens(a, b), Ones(a, b), Answer(a, b), a % Ten);
         return value == a + b ? "added"
             : ones >= Ten && value == x - (ones - (ones % Ten)) ? "carry"
-            : ones >= Ten && value == (tens * Ten) + ones ? "joined"
+            : ones >= Ten && (value == (tens * Ten) + ones || value == (tens * Ten * Ten) + ones) ? "joined"
             : value == tens || value == ones || value == tens + down || value == a - down + ones ? "part"
             : value == x + a || value == x - a ? "once"
             : "generic";

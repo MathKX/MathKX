@@ -5,7 +5,7 @@ objective: You learn to work out where a straight line crosses the x-axis.
 
 ## What is a zero? {#meaning}
 
-A straight line can be written $y = ax + b$. The constant $b$ says where the line crosses the y-axis. Where the line crosses the x-axis, $y$ is 0. The value of $x$ at that point is called the **zero** of the line.
+A straight line that rises or falls can be written $y = ax + b$, where $a$ is not 0. It crosses the x-axis in one place. The constant $b$ says where the line crosses the y-axis. Where the line crosses the x-axis, $y$ is 0. The value of $x$ at that point is called the **zero** of the line.
 
 You find the zero by putting 0 in for $y$ and solving the equation.
 

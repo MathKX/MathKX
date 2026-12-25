@@ -5,7 +5,7 @@ objective: Du lærer å regne ut hvor en rett linje krysser x-aksen.
 
 ## Hva er et nullpunkt? {#meaning}
 
-En rett linje kan skrives $y = ax + b$. Konstantleddet $b$ sier hvor linjen krysser y-aksen. Der linjen krysser x-aksen, er $y$ lik 0. Verdien av $x$ i det punktet kalles **nullpunktet**.
+En rett linje som stiger eller synker, kan skrives $y = ax + b$, der $a$ ikke er 0. Den krysser x-aksen ett sted. Konstantleddet $b$ sier hvor linjen krysser y-aksen. Der linjen krysser x-aksen, er $y$ lik 0. Verdien av $x$ i det punktet kalles **nullpunktet**.
 
 Du finner nullpunktet ved å sette 0 inn for $y$ og løse likningen.
 

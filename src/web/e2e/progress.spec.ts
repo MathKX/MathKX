@@ -1,5 +1,6 @@
 // The end-to-end checks of specs/004 (quickstart scenarios), against the real service and the built app.
 import { expect, test, type Page } from "@playwright/test";
+import { pinSeeds } from "./help";
 import { focusShows, recordUnfocused, tabTo } from "./focus";
 
 const LESSON = "/lessons/number-bonds-to-ten";
@@ -15,23 +16,6 @@ async function answer(page: Page, value: number, status: "correct" | "incorrect"
   await page.getByTestId("answer").fill(String(value));
   await page.getByTestId("check").click();
   await expect(page.getByTestId("result")).toHaveAttribute("data-status", status);
-}
-
-/** Pins the next 8-byte crypto.getRandomValues calls (the app's newSeed) to golden seeds, as e2e/lesson.spec.ts does. */
-async function pinSeeds(page: Page, seeds: string[]) {
-  await page.addInitScript((queue: string[]) => {
-    const original = crypto.getRandomValues.bind(crypto);
-    crypto.getRandomValues = (<T extends ArrayBufferView | null>(array: T): T => {
-      const next = array instanceof Uint8Array && array.length === 8 ? queue.shift() : undefined;
-      if (next === undefined || !(array instanceof Uint8Array)) return original(array as never) as T;
-      let value = BigInt(next);
-      for (let i = 7; i >= 0; i--) {
-        array[i] = Number(value & 0xffn);
-        value >>= 8n;
-      }
-      return array;
-    }) as typeof crypto.getRandomValues;
-  }, seeds);
 }
 
 async function next(page: Page) {

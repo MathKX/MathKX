@@ -36,7 +36,7 @@ Legg det du tok bort, til svaret ditt. Da skal du få tallet du startet med: $24
 
 ## Vanlige feil {#slip}
 
-- Du bytter om enerne. I $52 - 28$ kan du ikke regne $8 - 2$. Det er 8 som skal bort.
+- Du bytter om enerne og svarer 36 på $52 - 28$. Du kan regne $8 - 2 = 6$, men det er de 6 som er igjen å ta bort når du har kommet til 30. Det er ikke enerne i svaret.
 - Du tar bare bort tierne og glemmer enerne.
 - Du havner 10 feil når du går forbi en hel tier.
 

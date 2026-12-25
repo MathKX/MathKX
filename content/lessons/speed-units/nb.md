@@ -14,7 +14,7 @@ Vinden blåser med 5 m/s. Finn ut hvor mange meter det blir på en hel time, og 
 :::visual{type="speed-unit" a="5" b="1"}
 :::
 
-Du ganger med 3600 og deler på 1000. Det er det samme som å gange med **3,6**, siden 3600 : 1000 = 3,6:
+Du ganger med 3600 og deler på 1000. Det er det samme som å gange med **3,6**, siden $3600 : 1000 = 3,6$:
 
 $$5 \cdot 3,6 = 18$$
 
@@ -35,7 +35,7 @@ Farten er 25 m/s. Bilen kjører altså 25 meter hvert sekund.
 
 ## Skal du gange eller dele? {#which}
 
-Tallet for km/t er alltid større enn tallet for m/s. Fra m/s til km/t skal tallet bli større, så da ganger du med 3,6. Fra km/t til m/s skal det bli mindre, så da deler du.
+Når noe er i bevegelse, er tallet for km/t alltid større enn tallet for m/s. Fra m/s til km/t skal tallet bli større, så da ganger du med 3,6. Fra km/t til m/s skal det bli mindre, så da deler du.
 
 ## Vanlige feil {#slip}
 

@@ -36,7 +36,7 @@ Add what you took away to your answer. You should get the number you started wit
 
 ## Slips to look out for {#slip}
 
-- You swap the ones. In $52 - 28$ you cannot work out $8 - 2$. It is 8 that must go.
+- You swap the ones and answer 36 to $52 - 28$. You can work out $8 - 2 = 6$, but those are the 6 still to take away when you have come to 30. They are not the ones of the answer.
 - You take away only the tens and forget the ones.
 - You end up 10 off when you go past whole tens.
 

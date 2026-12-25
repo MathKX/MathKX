@@ -1804,7 +1804,7 @@ public static class StepModels
     }
 
     /// <summary>
-    /// Multiplying two two-digit numbers (specs/100 FR-003): a rectangle split into tens and ones both ways. The <c>upper</c> two parts
+    /// Multiplying two two-digit numbers (specs/100 FR-003): a rectangle split into tens and ones both ways, <c>across</c> and <c>down</c>. The <c>upper</c> two parts
     /// are the tens of <c>b</c> times each part of <c>a</c>, the <c>lower</c> two its ones; and on the last step only, all four together,
     /// <c>x</c>. The app computes nothing.
     /// </summary>
@@ -1813,12 +1813,13 @@ public static class StepModels
         var (m, n, k, l) = LongProduct.Split(a, b);
         var (p, q, r, s, x) = (m * k, n * k, m * l, n * l, a * b);
         (string, object) upper = ("upper", new[] { p, q }), lower = ("lower", new[] { r, s });
+        (string, object)[] split = [("across", new[] { m, n }), ("down", new[] { k, l })];
         return
         [
-            new(false, V(), new StepText("explain.longProd.split", V(("a", a), ("m", m), ("n", n), ("b", b), ("k", k), ("l", l)))),
-            new(false, V(upper), new StepText("explain.longProd.tens", V(("m", m), ("n", n), ("k", k), ("p", p), ("q", q), ("b", b)))),
-            new(false, V(upper, lower), new StepText("explain.longProd.ones", V(("m", m), ("n", n), ("l", l), ("r", r), ("s", s), ("b", b)))),
-            new(true, V(upper, lower, ("x", x)), new StepText("explain.longProd.solved", V(("p", p), ("q", q), ("r", r), ("s", s), ("x", x)))),
+            new(false, V(split), new StepText("explain.longProd.split", V(("a", a), ("m", m), ("n", n), ("b", b), ("k", k), ("l", l)))),
+            new(false, V([.. split, upper]), new StepText("explain.longProd.tens", V(("m", m), ("n", n), ("k", k), ("p", p), ("q", q), ("b", b)))),
+            new(false, V([.. split, upper, lower]), new StepText("explain.longProd.ones", V(("m", m), ("n", n), ("l", l), ("r", r), ("s", s), ("b", b)))),
+            new(true, V([.. split, upper, lower, ("x", x)]), new StepText("explain.longProd.solved", V(("p", p), ("q", q), ("r", r), ("s", s), ("x", x)))),
         ];
     }
 
