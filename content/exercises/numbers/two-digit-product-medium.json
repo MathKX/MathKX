@@ -1,0 +1,46 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.multiplying-two-digit-numbers.two-digit-product-medium",
+  "version": 1,
+  "skill": "numbers.multiplying-two-digit-numbers",
+  "source": "generated",
+  "validator": {
+    "name": "two-digit-product-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "two-digit-product",
+    "version": 1,
+    "parameters": {
+      "first": {
+        "min": 12,
+        "max": 49
+      },
+      "times": {
+        "min": 2,
+        "max": 9
+      },
+      "ones": {
+        "min": 10,
+        "max": 81
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "split-rectangle"
+    ],
+    "explanation": [
+      "split-rectangle"
+    ]
+  },
+  "misconceptionCodes": [
+    "twoprod.added",
+    "twoprod.carry",
+    "twoprod.joined",
+    "twoprod.part",
+    "twoprod.once",
+    "twoprod.generic"
+  ]
+}

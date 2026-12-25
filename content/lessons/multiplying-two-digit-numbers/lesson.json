@@ -1,0 +1,39 @@
+{
+  "$schema": "../../../schemas/lesson.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "multiplying-two-digit-numbers",
+  "version": 1,
+  "status": "draft",
+  "skills": [
+    "numbers.multiplying-two-digit-numbers"
+  ],
+  "prerequisites": [
+    "numbers.multiplication-tables",
+    "numbers.adding-two-digit-numbers"
+  ],
+  "relatedLessons": [
+    "multiplication-tables",
+    "adding-two-digit-numbers"
+  ],
+  "practice": [
+    {
+      "definition": "numbers.multiplying-two-digit-numbers.two-digit-product-small",
+      "version": 1
+    },
+    {
+      "definition": "numbers.multiplying-two-digit-numbers.two-digit-product-medium",
+      "version": 1
+    },
+    {
+      "definition": "numbers.multiplying-two-digit-numbers.two-digit-product-large",
+      "version": 1
+    }
+  ],
+  "visuals": [
+    "two-digit-product"
+  ],
+  "translations": {
+    "nb": "nb.md",
+    "en": "en.md"
+  }
+}

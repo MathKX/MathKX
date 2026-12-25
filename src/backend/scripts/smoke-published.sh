@@ -458,3 +458,8 @@ curl -fsS "http://127.0.0.1:$port/api/visuals/two-digit-sum?a=38&b=45" | grep -q
 curl -fsS "http://127.0.0.1:$port/api/lessons/subtracting-two-digit-numbers" | grep -q '"id":"subtracting-two-digit-numbers"' || { echo "the subtracting-two-digit-numbers lesson did not resolve"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/instances/numbers.subtracting-two-digit-numbers.two-digit-difference-small/1/1/answer" | grep -q '"kind":"integer"' || { echo "the subtracting-two-digit-numbers practice did not answer"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/visuals/two-digit-difference?a=52&b=28" | grep -q '"x":24' || { echo "the subtracting-two-digit-numbers working did not resolve"; exit 1; }
+
+# specs/096: and the lesson on multiplying two-digit numbers.
+curl -fsS "http://127.0.0.1:$port/api/lessons/multiplying-two-digit-numbers" | grep -q '"id":"multiplying-two-digit-numbers"' || { echo "the multiplying-two-digit-numbers lesson did not resolve"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/instances/numbers.multiplying-two-digit-numbers.two-digit-product-small/1/1/answer" | grep -q '"kind":"integer"' || { echo "the multiplying-two-digit-numbers practice did not answer"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/visuals/two-digit-product?a=23&b=4" | grep -q '"x":92' || { echo "the multiplying-two-digit-numbers working did not resolve"; exit 1; }

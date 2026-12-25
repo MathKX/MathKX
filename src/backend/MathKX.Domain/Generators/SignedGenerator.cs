@@ -915,6 +915,16 @@ public sealed class SignedGenerator : IGenerator
         select new Operands(a, a - left));
 
     /// <summary>
+    /// Multiplying two-digit numbers (specs/096): <c>two-digit-product@1</c>, with the parameters <c>first</c> (<c>a</c>), <c>times</c>
+    /// (<c>b</c>), and <c>ones</c>, what the ones come to, enumerated by the two numbers.
+    /// </summary>
+    public static SignedGenerator TwoDigitProduct() => new(QuestionForms.TwoDigitProduct, [("first", Explanations.TwoDigitProduct.Max), ("times", Explanations.TwoDigitProduct.MaxTimes), ("ones", Explanations.TwoDigitProduct.MaxOnes)], given =>
+        from a in Range(given.Parameters["first"])
+        from b in Range(given.Parameters["times"])
+        where Explanations.TwoDigitProduct.Supports(a, b) && Range(given.Parameters["ones"]).Contains(Explanations.TwoDigitProduct.Ones(a, b))
+        select new Operands(a, b));
+
+    /// <summary>
     /// The circumference of a circle (specs/076): <c>circle-circumference@1</c>, with the parameters <c>length</c> (<c>a</c>) and
     /// <c>given</c> (<c>b</c>), 1 for the diameter and 2 for the radius, enumerated by <c>given</c> and then <c>length</c>.
     /// </summary>

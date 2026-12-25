@@ -1173,6 +1173,32 @@
       ]
     },
     {
+      "name": "two-digit-product",
+      "version": 1,
+      "relation": "two-digit-product",
+      "parameters": {
+        "first": {
+          "quantity": "first",
+          "min": 11,
+          "max": 99
+        },
+        "times": {
+          "quantity": "times",
+          "min": 2,
+          "max": 9
+        },
+        "ones": {
+          "quantity": "ones",
+          "min": 2,
+          "max": 81
+        }
+      },
+      "produces": [
+        "a",
+        "b"
+      ]
+    },
+    {
       "name": "two-digit-difference",
       "version": 1,
       "relation": "two-digit-difference",

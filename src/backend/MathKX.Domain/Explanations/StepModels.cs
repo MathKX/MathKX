@@ -238,6 +238,9 @@ public static class StepModels
         "explain.circumference.diameter",
         "explain.circumference.unroll",
         "explain.circumference.solved",
+        "explain.twoProd.tens",
+        "explain.twoProd.ones",
+        "explain.twoProd.solved",
         "explain.twoDiff.tens",
         "explain.twoDiff.solved",
         "explain.twoDiff.toTen",
@@ -667,6 +670,7 @@ public static class StepModels
             ("counters-crossed", _) when form == QuestionForms.TakeAway && TakeAway.Supports(a, b) => CountersCrossed(a, b),
             ("tens-and-ones", _) when form == QuestionForms.TwoDigitSum && TwoDigitSum.Supports(a, b) => TensAndOnes(a, b),
             ("jumps-back", _) when form == QuestionForms.TwoDigitDifference && TwoDigitDifference.Supports(a, b) => JumpsBack(a, b),
+            ("split-rectangle", _) when form == QuestionForms.TwoDigitProduct && TwoDigitProduct.Supports(a, b) => SplitRectangle(a, b),
             ("circle-unroll", _) when form == QuestionForms.CircleCircumference && CircleCircumference.Supports(a, b) => CircleUnroll(a, b),
             ("trapezoid-double", _) when form == QuestionForms.TrapezoidArea && c is int high && TrapezoidArea.Supports(a, b, high) => TrapezoidDouble(a, b, high),
             ("substitute-steps", _) when form == QuestionForms.Substitution && c is int high && Substitution.Supports(a, b, high) => SubstituteSteps(a, b, high),
@@ -1688,6 +1692,22 @@ public static class StepModels
             tens,
             new(false, V(("low", low), ("ten", low - down)), new StepText("explain.twoDiff.toTen", V(("e", ones), ("m", low), ("n", down), ("t", low - down)))),
             new(true, V(("low", low), ("ten", low - down), ("x", x)), new StepText("explain.twoDiff.solvedFromTen", V(("t", low - down), ("n", rest), ("x", x)))),
+        ];
+    }
+
+    /// <summary>
+    /// Multiplying two-digit numbers (specs/096 FR-003): a rectangle <c>a</c> long and <c>b</c> high, split where the tens of <c>a</c>
+    /// end. The <c>tens</c> are multiplied first, then the <c>ones</c>, and on the last step only, the two together, <c>x</c>. The app
+    /// computes nothing.
+    /// </summary>
+    private static List<Raw> SplitRectangle(int a, int b)
+    {
+        var (tens, ones, x) = (TwoDigitProduct.Tens(a, b), TwoDigitProduct.Ones(a, b), TwoDigitProduct.Answer(a, b));
+        return
+        [
+            new(false, V(("tens", tens)), new StepText("explain.twoProd.tens", V(("m", a - (a % 10)), ("b", b), ("t", tens)))),
+            new(false, V(("tens", tens), ("ones", ones)), new StepText("explain.twoProd.ones", V(("m", a % 10), ("b", b), ("e", ones)))),
+            new(true, V(("tens", tens), ("ones", ones), ("x", x)), new StepText("explain.twoProd.solved", V(("t", tens), ("e", ones), ("x", x)))),
         ];
     }
 

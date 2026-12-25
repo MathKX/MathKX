@@ -484,6 +484,13 @@ public sealed class CheckQuestionsTests
     }
 
     [Fact]
+    public void The_multiplying_two_digit_numbers_check_resolves_to_the_reviewed_questions()
+    {
+        // specs/096: nothing its lesson works through or leaves to try.
+        Assert.Equal(["12 · 3", "36 · 5", "16 · 6", "76 · 5"], Instances(Catalog, Catalog.Checks["numbers.multiplying-two-digit-numbers.check@1"]).Select(i => i.Prompt));
+    }
+
+    [Fact]
     public void The_circle_circumference_check_resolves_to_the_reviewed_questions()
     {
         // specs/076: no circle its lesson works through or leaves to try.

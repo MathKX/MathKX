@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../schemas/self-check.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.multiplying-two-digit-numbers.check",
+  "version": 1,
+  "skill": "numbers.multiplying-two-digit-numbers",
+  "title": {
+    "nb": "Gange tosifrede tall",
+    "en": "Multiplying two-digit numbers"
+  },
+  "scope": {
+    "nb": "Gang et tosifret tall med et ensifret tall.",
+    "en": "Multiply a two-digit number by a one-digit number."
+  },
+  "questions": [
+    {
+      "definition": "numbers.multiplying-two-digit-numbers.two-digit-product-small",
+      "version": 1,
+      "seed": "1"
+    },
+    {
+      "definition": "numbers.multiplying-two-digit-numbers.two-digit-product-medium",
+      "version": 1,
+      "seed": "1"
+    },
+    {
+      "definition": "numbers.multiplying-two-digit-numbers.two-digit-product-medium",
+      "version": 1,
+      "seed": "2"
+    },
+    {
+      "definition": "numbers.multiplying-two-digit-numbers.two-digit-product-large",
+      "version": 1,
+      "seed": "1"
+    }
+  ]
+}

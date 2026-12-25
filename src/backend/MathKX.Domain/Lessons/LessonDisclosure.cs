@@ -992,7 +992,7 @@ public static partial class LessonDisclosure
             return ForTriangle(facts, instance.A, leg, instance.B, leg);
         }
 
-        if (instance.Form is QuestionForms.GroupsOf or QuestionForms.Times)
+        if (instance.Form is QuestionForms.GroupsOf or QuestionForms.Times || (instance.Form == QuestionForms.TwoDigitProduct && TwoDigitProduct.Supports(instance.A, instance.B)))
         {
             return ForTimes(facts, instance.A, instance.B);
         }
@@ -1101,6 +1101,7 @@ public static partial class LessonDisclosure
         {
             "groups-of" or "times" => Same(v),
             QuestionForms.ExpandBrackets or QuestionForms.FactorOut => BracketProduct(v) is var (one, other) && ((one, other) == (a, b) || (one, other) == (b, a)),
+            QuestionForms.TwoDigitProduct or QuestionForms.PlusTimes or QuestionForms.MinusTimes or QuestionForms.BracketsTimes => ProductFacts(v).Any(f => f == (a, b) || f == (b, a)), // specs/096
             QuestionForms.FractionTimes => CountsParts(v) && Same(v),
             QuestionForms.CircleCircumference or QuestionForms.CircleArea or QuestionForms.CircleDiameter or QuestionForms.CylinderVolume => CircleFacts(v).Any(f => f.Product == x && ((f.One, f.Other) == (a, b) || (f.One, f.Other) == (b, a))),
             QuestionForms.WholeByFraction => FitFacts(v).Any(f => f.Product == x && ((f.One, f.Other) == (a, b) || (f.One, f.Other) == (b, a))),
@@ -1138,6 +1139,7 @@ public static partial class LessonDisclosure
         {
             "quotient" => Attribute(v, "a") == a && Attribute(v, "b") == b,
             QuestionForms.ExpandBrackets or QuestionForms.FactorOut => BracketProduct(v) is var (one, other) && ((one, other) == (x, b) || (one, other) == (b, x)), // PR 171 review
+            QuestionForms.TwoDigitProduct or QuestionForms.PlusTimes or QuestionForms.MinusTimes or QuestionForms.BracketsTimes => ProductFacts(v).Any(f => f == (x, b) || f == (b, x)), // specs/096
             "groups-of" or "times" => (Attribute(v, "a"), Attribute(v, "b")) is var (va, vb) && ((va, vb) == (x, b) || (va, vb) == (b, x)),
             QuestionForms.CircleCircumference or QuestionForms.CircleArea or QuestionForms.CircleDiameter or QuestionForms.CylinderVolume => CircleFacts(v).Any(f => f.Product == a && (f.One == b || f.Other == b)),
             QuestionForms.WholeByFraction => FitFacts(v).Any(f => f.Product == a && (f.One == b || f.Other == b)),
@@ -1917,7 +1919,7 @@ public static partial class LessonDisclosure
 
     /// <summary>
     /// Whether a visual writes the sum <c>a + b</c>, in either order, whatever its own question is (PR 177 review): on a number line, by way
-    /// of ten, with the tens and ones, for like terms or two equations, for the two known values of a mean, or last in <c>a + m · n</c>. An
+    /// of ten, with the tens and ones, for like terms or two equations, for the two known values of a mean, for the two parts of a product, or last in <c>a + m · n</c>. An
     /// explorer walks from its start only, so it keeps the order.
     /// </summary>
     private static bool Adds(LessonVisual visual, int a, int b)
@@ -1928,7 +1930,8 @@ public static partial class LessonDisclosure
             || Explores(visual, a, b, a + (long)b)
             || (visual.Type == QuestionForms.MeanMissing && (Attribute(visual, "a"), Attribute(visual, "b"), Attribute(visual, "c")) is var (mean, known, last) && MeanMissing.Supports(mean, known, last) && Shown(known, last))
             || (visual.Type == QuestionForms.PlusTimes && Order(visual) is var (start, one, other) && Shown(start, one * other))
-            || (visual.Type == QuestionForms.BracketsTimes && Order(visual) is var (left, right, _) && Shown(left, right));
+            || (visual.Type == QuestionForms.BracketsTimes && Order(visual) is var (left, right, _) && Shown(left, right))
+            || (visual.Type == QuestionForms.TwoDigitProduct && (Attribute(visual, "a"), Attribute(visual, "b")) is var (number, times) && TwoDigitProduct.Supports(number, times) && Shown(TwoDigitProduct.Tens(number, times), TwoDigitProduct.Ones(number, times)));
     }
 
     /// <summary>Whether a visual writes the difference <c>a − b</c>, whatever its own question is: on a number line, with counters taken away, by jumps back, for like terms or two equations, or last in <c>a − m · n</c>.</summary>
@@ -1959,6 +1962,21 @@ public static partial class LessonDisclosure
     /// <summary>Whether a learner can walk <c>b</c> steps from <c>a</c> to <paramref name="end"/> on a number-line explorer, which writes it as a sum or a difference.</summary>
     private static bool Explores(LessonVisual visual, int a, int b, long end) =>
         visual.Type == "number-line-explorer" && b > 0 && Attribute(visual, "start") == a && end is >= NumberLineExplorer.Min and <= NumberLineExplorer.Max;
+
+    /// <summary>
+    /// The products a visual writes: those of the tens, of the ones, and of the whole number when a two-digit number is multiplied
+    /// (specs/096); or the one in the order of operations.
+    /// </summary>
+    private static (int One, int Other)[] ProductFacts(LessonVisual visual)
+    {
+        if (visual.Type == QuestionForms.TwoDigitProduct)
+        {
+            var (a, b) = (Attribute(visual, "a"), Attribute(visual, "b"));
+            return TwoDigitProduct.Supports(a, b) ? [(a, b), (a - (a % 10), b), (a % 10, b)] : [];
+        }
+
+        return Order(visual) is not var (start, one, other) ? [] : visual.Type == QuestionForms.BracketsTimes ? [(start + one, other)] : [(one, other)];
+    }
 
     /// <summary>The numbers of a visual on the order of operations that can be shown.</summary>
     private static (int A, int B, int C)? Order(LessonVisual visual) =>

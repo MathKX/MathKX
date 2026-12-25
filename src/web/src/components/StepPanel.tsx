@@ -42,6 +42,7 @@ import { EquationPairStep, type EquationPairState } from "./math/EquationPair";
 import { TakeAwayStep, type TakeAwayState } from "./math/TakeAway";
 import { TwoDigitSumStep, type TwoDigitSumState } from "./math/TwoDigitSum";
 import { TwoDigitDifferenceStep, type TwoDigitDifferenceState } from "./math/TwoDigitDifference";
+import { TwoDigitProductStep, type TwoDigitProductState } from "./math/TwoDigitProduct";
 import { CircleStep, type CircleState } from "./math/CircleFigure";
 import { TrapezoidAreaStep, type TrapezoidAreaState } from "./math/TrapezoidAreaFigure";
 import { SubstitutionStep, type SubstitutionState } from "./math/SubstitutionFigure";
@@ -196,6 +197,8 @@ export function StepPanel({ kind, instance, steps, currentIndex, lang, onNext }:
         <TwoDigitSumStep a={instance.a} b={instance.b} state={visual as TwoDigitSumState} lang={lang} />
       ) : representation === "jumps-back" ? (
         <TwoDigitDifferenceStep a={instance.a} b={instance.b} state={visual as TwoDigitDifferenceState} lang={lang} />
+      ) : representation === "split-rectangle" ? (
+        <TwoDigitProductStep a={instance.a} b={instance.b} state={visual as TwoDigitProductState} lang={lang} />
       ) : representation === "circle-unroll" ? (
         <CircleStep a={instance.a} b={instance.b} state={visual as CircleState} lang={lang} />
       ) : representation === "trapezoid-double" ? (
