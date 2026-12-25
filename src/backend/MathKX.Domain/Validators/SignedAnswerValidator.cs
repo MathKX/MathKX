@@ -175,6 +175,9 @@ public sealed class SignedAnswerValidator : IAnswerValidator
     /// <summary>Sides of similar triangles (specs/099): <c>similar-triangles-answer@1</c>, with the codes <c>similar.added</c>, <c>similar.factor</c>, <c>similar.direction</c>, <c>similar.given</c>, <c>similar.product</c>, and <c>similar.generic</c>.</summary>
     public static SignedAnswerValidator SimilarTriangles() => new(QuestionForms.SimilarTriangles, "similar", q => Explanations.SimilarTriangles.Answer(q.A, q.B, q.C ?? 0), (q, v, _) => Explanations.SimilarTriangles.Slip(q.A, q.B, q.C ?? 0, v), ShapeAnswerValidator.Centimetres);
 
+    /// <summary>Multiplying two two-digit numbers (specs/100): <c>long-product-answer@1</c>, with the codes <c>longprod.added</c>, <c>longprod.corners</c>, <c>longprod.place</c>, <c>longprod.part</c>, <c>longprod.zeros</c>, <c>longprod.sum</c>, and <c>longprod.generic</c>.</summary>
+    public static SignedAnswerValidator LongProduct() => new(QuestionForms.LongProduct, "longprod", q => Explanations.LongProduct.Supports(q.A, q.B) ? q.A * q.B : null, (q, v, _) => Explanations.LongProduct.Slip(q.A, q.B, v));
+
     /// <summary>The area of a trapezoid (specs/050): <c>trapezoid-area-answer@1</c>, with the codes <c>trap.whole</c>, <c>trap.side</c>, <c>trap.height</c>, and <c>trap.generic</c>.</summary>
     public static SignedAnswerValidator TrapezoidArea() => new(QuestionForms.TrapezoidArea, "trap", q => q.C is int c && Explanations.TrapezoidArea.Supports(q.A, q.B, c) ? Explanations.TrapezoidArea.Answer(q.A, q.B, c) : null, (q, v, _) =>
         Explanations.TrapezoidArea.Slip(q.A, q.B, q.C ?? 0, v), ShapeAnswerValidator.SquareCentimetres);

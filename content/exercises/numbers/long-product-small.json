@@ -1,0 +1,43 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.two-digit-times-two-digit.long-product-small",
+  "version": 1,
+  "skill": "numbers.two-digit-times-two-digit",
+  "source": "generated",
+  "validator": {
+    "name": "long-product-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "long-product",
+    "version": 1,
+    "parameters": {
+      "first": {
+        "min": 11,
+        "max": 49
+      },
+      "second": {
+        "min": 11,
+        "max": 19
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "four-parts"
+    ],
+    "explanation": [
+      "four-parts"
+    ]
+  },
+  "misconceptionCodes": [
+    "longprod.added",
+    "longprod.corners",
+    "longprod.place",
+    "longprod.part",
+    "longprod.zeros",
+    "longprod.sum",
+    "longprod.generic"
+  ]
+}

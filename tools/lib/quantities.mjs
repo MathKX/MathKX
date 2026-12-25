@@ -1139,6 +1139,10 @@ const supportsSimilar = (side, other, change) => {
 const SIMILAR_TRIANGLES = { side: [2, 20], other: [2, 20], change: [-50, 50] };
 RELATIONS["similar-triangles"] = triedRelation({ limits: SIMILAR_TRIANGLES, values: { change: [-50, -40, -30, -20, 15, 20, 30, 40, 50] }, parameters: ({ a, b, c }) => (c > a ? [a, b, (c * 10) / a] : [c, (b * c) / a, (a * -10) / c]), asks: "a question on sides of similar triangles", gives: "two similar triangles", rule: "sides a and b of one triangle and the side c of the other that matches a, where the smaller triangle has two different sides from 2 to 20 cm, the other has sides 1.5, 2, 3, 4, or 5 times as long and at most 60 cm, or the first is 2, 3, 4, or 5 times as large, and b, c, and the answer are different, and the answer is neither a nor the number of times", supports: supportsSimilar });
 
+/** specs/100: multiplying two two-digit numbers. */
+const LONG_PRODUCT = { first: [11, 99], second: [11, 99] };
+RELATIONS["long-product"] = triedRelation({ limits: LONG_PRODUCT, asks: "a question on multiplying two two-digit numbers", gives: "two two-digit numbers", rule: "two numbers a and b from 11 to 99 that are not whole tens", supports: (first, second) => [first, second].every((n) => isInteger(n) && n >= 11 && n <= 99 && n % 10 !== 0) });
+
 /** specs/076: the circumference of a circle; `length` is its diameter when `given` is 1, and its radius when it is 2. */
 const CIRCLE = { length: [3, 30], given: [1, 2] };
 const CIRCLE_RULE = "a diameter a, with b 1, from 3 to 30 cm and not 4 or 8, or a radius a, with b 2, from 3 to 15 cm";
@@ -2665,6 +2669,7 @@ export const FORM_LIMITS = {
   "division-remainder": DIVISION_REMAINDER,
   "two-digit-quotient": TWO_DIGIT_QUOTIENT,
   "similar-triangles": SIMILAR_TRIANGLES,
+  "long-product": LONG_PRODUCT,
   "circle-circumference": CIRCLE,
   "mixed-fraction": MIXED,
   "fraction-mixed": MIXED,
@@ -2788,6 +2793,7 @@ export const FORM_RELATIONS = {
   "division-remainder": "division-remainder",
   "two-digit-quotient": "two-digit-quotient",
   "similar-triangles": "similar-triangles",
+  "long-product": "long-product",
   "circle-circumference": "circle-circumference",
   "mixed-fraction": "mixed-fraction",
   "fraction-mixed": "fraction-mixed",

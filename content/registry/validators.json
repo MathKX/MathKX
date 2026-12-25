@@ -907,6 +907,25 @@
       ]
     },
     {
+      "name": "long-product-answer",
+      "version": 1,
+      "form": "long-product",
+      "artifact": {
+        "type": "integer",
+        "min": -1000000,
+        "max": 1000000
+      },
+      "emits": [
+        "longprod.added",
+        "longprod.corners",
+        "longprod.place",
+        "longprod.part",
+        "longprod.zeros",
+        "longprod.sum",
+        "longprod.generic"
+      ]
+    },
+    {
       "name": "similar-triangles-answer",
       "version": 1,
       "form": "similar-triangles",

@@ -1032,6 +1032,34 @@
       "validator": "circle-circumference-answer"
     },
     {
+      "code": "longprod.added",
+      "validator": "long-product-answer"
+    },
+    {
+      "code": "longprod.corners",
+      "validator": "long-product-answer"
+    },
+    {
+      "code": "longprod.place",
+      "validator": "long-product-answer"
+    },
+    {
+      "code": "longprod.part",
+      "validator": "long-product-answer"
+    },
+    {
+      "code": "longprod.zeros",
+      "validator": "long-product-answer"
+    },
+    {
+      "code": "longprod.sum",
+      "validator": "long-product-answer"
+    },
+    {
+      "code": "longprod.generic",
+      "validator": "long-product-answer"
+    },
+    {
       "code": "similar.added",
       "validator": "similar-triangles-answer"
     },

@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../schemas/self-check.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.two-digit-times-two-digit.check",
+  "version": 1,
+  "skill": "numbers.two-digit-times-two-digit",
+  "title": {
+    "nb": "Gange to tosifrede tall",
+    "en": "Multiplying two two-digit numbers"
+  },
+  "scope": {
+    "nb": "Gang to tosifrede tall med hverandre.",
+    "en": "Multiply two two-digit numbers by each other."
+  },
+  "questions": [
+    {
+      "definition": "numbers.two-digit-times-two-digit.long-product-small",
+      "version": 1,
+      "seed": "1"
+    },
+    {
+      "definition": "numbers.two-digit-times-two-digit.long-product-small",
+      "version": 1,
+      "seed": "2"
+    },
+    {
+      "definition": "numbers.two-digit-times-two-digit.long-product-medium",
+      "version": 1,
+      "seed": "1"
+    },
+    {
+      "definition": "numbers.two-digit-times-two-digit.long-product-large",
+      "version": 1,
+      "seed": "1"
+    }
+  ]
+}

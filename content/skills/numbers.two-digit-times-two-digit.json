@@ -1,0 +1,38 @@
+{
+  "$schema": "../../schemas/skill.schema.json",
+  "schemaVersion": "0.1",
+  "id": "numbers.two-digit-times-two-digit",
+  "name": {
+    "nb": "Gange to tosifrede tall",
+    "en": "Multiplying two two-digit numbers"
+  },
+  "prerequisites": [
+    "numbers.multiplying-two-digit-numbers"
+  ],
+  "ladder": [
+    {
+      "definition": "numbers.two-digit-times-two-digit.long-product-small",
+      "version": 1,
+      "description": {
+        "nb": "Gang med et tall mellom 10 og 20.",
+        "en": "Multiply by a number between 10 and 20."
+      }
+    },
+    {
+      "definition": "numbers.two-digit-times-two-digit.long-product-medium",
+      "version": 1,
+      "description": {
+        "nb": "Gang to tall mellom 20 og 50.",
+        "en": "Multiply two numbers between 20 and 50."
+      }
+    },
+    {
+      "definition": "numbers.two-digit-times-two-digit.long-product-large",
+      "version": 1,
+      "description": {
+        "nb": "Gang når det ene tallet er over 50.",
+        "en": "Multiply when one number is above 50."
+      }
+    }
+  ]
+}

@@ -478,3 +478,8 @@ curl -fsS "http://127.0.0.1:$port/api/visuals/two-digit-quotient?a=84&b=6" | gre
 curl -fsS "http://127.0.0.1:$port/api/lessons/similar-triangles" | grep -q '"id":"similar-triangles"' || { echo "the similar-triangles lesson did not resolve"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/instances/geometry.similar-triangles.similar-triangles-small/1/1/answer" | grep -q '"kind":"integer"' || { echo "the similar-triangles practice did not answer"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/visuals/similar-triangles?a=4&b=6&c=12" | grep -q '"x":18' || { echo "the similar-triangles working did not resolve"; exit 1; }
+
+# specs/100: and the lesson on multiplying two two-digit numbers.
+curl -fsS "http://127.0.0.1:$port/api/lessons/two-digit-times-two-digit" | grep -q '"id":"two-digit-times-two-digit"' || { echo "the two-digit-times-two-digit lesson did not resolve"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/instances/numbers.two-digit-times-two-digit.long-product-small/1/1/answer" | grep -q '"kind":"integer"' || { echo "the two-digit-times-two-digit practice did not answer"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/visuals/long-product?a=23&b=14" | grep -q '"x":322' || { echo "the two-digit-times-two-digit working did not resolve"; exit 1; }

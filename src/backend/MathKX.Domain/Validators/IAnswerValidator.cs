@@ -175,6 +175,9 @@ public static class QuestionForms
     /// <summary>The circumference of a circle with a diameter, <c>b</c> = 1, or a radius, <c>b</c> = 2, of <c>a</c> cm (specs/076): the answer is 3.14 times the diameter, in cm.</summary>
     public const string CircleCircumference = "circle-circumference";
 
+    /// <summary><c>a · b</c> where both have two digits and are not whole tens (specs/100).</summary>
+    public const string LongProduct = "long-product";
+
     /// <summary>Two similar triangles: the sides <c>a</c> and <c>b</c> of the first, and the side <c>c</c> of the second that matches <c>a</c> (specs/099).</summary>
     public const string SimilarTriangles = "similar-triangles";
 
@@ -466,6 +469,7 @@ public sealed class ValidatorRegistry
         registry.Register(SignedAnswerValidator.ParallelogramArea());
         registry.Register(SignedAnswerValidator.TrapezoidArea());
         registry.Register(DecimalAnswerValidator.Circumference());
+        registry.Register(SignedAnswerValidator.LongProduct());
         registry.Register(SignedAnswerValidator.SimilarTriangles());
         registry.Register(SignedAnswerValidator.TwoDigitQuotient());
         registry.Register(SignedAnswerValidator.DivisionRemainder());

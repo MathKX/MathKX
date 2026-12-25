@@ -1211,6 +1211,30 @@
       }
     },
     {
+      "name": "four-parts",
+      "role": [
+        "help",
+        "explanation"
+      ],
+      "forms": [
+        "long-product"
+      ],
+      "reads": [
+        "a",
+        "b"
+      ],
+      "supports": {
+        "first": {
+          "min": 11,
+          "max": 99
+        },
+        "second": {
+          "min": 11,
+          "max": 99
+        }
+      }
+    },
+    {
       "name": "similar-pair",
       "role": [
         "help",
