@@ -129,7 +129,12 @@ public static class ContentLoader
                 throw new ContentLoadException(AreasFile, $"area {area.Id}: a name in nb and en is required");
             }
 
-            foreach (var id in area.Lessons ?? [])
+            if (area.Lessons is not { Count: > 0 })
+            {
+                throw new ContentLoadException(AreasFile, $"area {area.Id}: it has no lessons");
+            }
+
+            foreach (var id in area.Lessons)
             {
                 if (!lessons.ContainsKey(id))
                 {

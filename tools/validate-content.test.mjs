@@ -4227,9 +4227,12 @@ test("rejects a lesson before one it builds on, directly or through another skil
   await f.lesson("later", { json: { skills: ["numbers.later"] } });
   await f.areas([["all", "later", "bonds"]]);
   expectFailure(f.run(), /areas\[0\]\.lessons\[0\]: later builds on numbers\.(addition-within-20|number-bonds-to-ten), which bonds teaches further down/);
-  // The lesson's own prerequisites count too, when its skills name none.
+  // The lesson's own prerequisites count too: when its skills name none, and when it teaches the skill again.
+  // That skill builds on nothing, so only the lesson's own field can ask for it.
   await f.skill("numbers.later");
-  await f.lesson("later", { json: { skills: ["numbers.later"], prerequisites: ["numbers.addition-within-20"] } });
-  await f.areas([["all", "later", "bonds"]]);
-  expectFailure(f.run(), /areas\[0\]\.lessons\[0\]: later builds on numbers\.(addition-within-20|number-bonds-to-ten), which bonds teaches further down/);
+  for (const skills of [["numbers.later"], ["numbers.later", "numbers.number-bonds-to-ten"]]) {
+    await f.lesson("later", { json: { skills, prerequisites: ["numbers.number-bonds-to-ten"] } });
+    await f.areas([["all", "later", "bonds"]]);
+    expectFailure(f.run(), /areas\[0\]\.lessons\[0\]: later builds on numbers\.number-bonds-to-ten, which bonds teaches further down/);
+  }
 });

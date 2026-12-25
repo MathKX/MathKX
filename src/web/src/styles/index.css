@@ -127,8 +127,7 @@
   .mkx-lesson-found:empty { margin: 0; }
   .mkx-area { padding: 0.25rem; }
   .mkx-area__heading { margin: 0; }
-  .mkx-area__toggle, .mkx-area__heading > .mkx-area__name { display: flex; width: 100%; align-items: baseline; gap: 0.25rem 0.75rem; min-height: 3.25rem; padding: 0.75rem 1rem; }
-  .mkx-area__toggle { position: relative; flex-wrap: wrap; align-content: center; padding-inline-end: 3rem; text-align: start; font: inherit; color: var(--ds-color-accent-text-default); background: transparent; border: 0; border-radius: 0.75rem; cursor: pointer; }
+  .mkx-area__toggle { position: relative; display: flex; flex-wrap: wrap; align-items: baseline; align-content: center; gap: 0.25rem 0.75rem; width: 100%; min-height: 3.25rem; padding: 0.75rem 3rem 0.75rem 1rem; text-align: start; font: inherit; color: var(--ds-color-accent-text-default); background: transparent; border: 0; border-radius: 0.75rem; cursor: pointer; }
   .mkx-area__toggle:hover { background: var(--ds-color-accent-surface-tinted); }
   .mkx-area__toggle::after { content: ""; position: absolute; inset-block-start: calc(50% - 0.3rem); inset-inline-end: 1.25rem; width: 0.6rem; height: 0.6rem; border: solid currentColor; border-width: 0 0.15rem 0.15rem 0; transform: translateY(-25%) rotate(45deg); }
   .mkx-area__toggle[aria-expanded="true"]::after { transform: translateY(25%) rotate(225deg); }

@@ -125,6 +125,10 @@ describe("the front page", () => {
     await user.type(field, "prosent");
     expect(screen.getAllByTestId("lesson-row").map((r) => r.dataset.lesson)).toEqual(["percent", "discount"]);
     expect(screen.getByTestId("lesson-found").textContent).toBe("2 leksjoner passer til søket.");
+    const percent = screen.getByRole("button", { name: "Prosent 2 leksjoner" }); // can be closed in the search too
+    await user.click(percent);
+    expect(percent.getAttribute("aria-expanded")).toBe("false");
+    expect(screen.queryByRole("link", { name: "Prisavslag" })).toBeNull();
     await user.type(field, "x");
     expect(screen.queryAllByTestId("lesson-area")).toHaveLength(0);
     expect(screen.getByTestId("lesson-found").textContent).toContain("«prosentx»");
@@ -142,6 +146,31 @@ describe("the front page", () => {
     expect(back.getAttribute("href")).toBe(`/practice/${SKILL}`);
     expect(screen.getAllByTestId("lesson-mark").map((m) => m.textContent)).toEqual(["Øvd", "Åpnet"]);
     expect(screen.getByRole("link", { name: "Tiervenner" })).toBeTruthy(); // the mark is outside the link's name
+  });
+
+  it("keeps an area closed in a search after a visit to a lesson, and forgets it with the next search", async () => {
+    const user = await open();
+    await user.type(await screen.findByLabelText("Søk i leksjonene"), "p");
+    await user.click(screen.getByRole("button", { name: /^Hele tall/ }));
+    await user.click(screen.getByRole("link", { name: "Prisavslag" }));
+    await user.click(within(screen.getByRole("navigation")).getByRole("link", { name: "Leksjoner" }));
+    expect((await screen.findByRole("button", { name: /^Hele tall/ })).getAttribute("aria-expanded")).toBe("false");
+    await user.type(screen.getByTestId("lesson-search"), "l");
+    expect(screen.getByRole("link", { name: "Plassverdi" })).toBeTruthy();
+  });
+
+  it("forgets the search and the open areas when a guest clears their work", async () => {
+    narrow();
+    store({});
+    const user = await open();
+    await user.click(await screen.findByRole("button", { name: /^Prosent/ }));
+    await user.type(screen.getByTestId("lesson-search"), "pris");
+    await user.click(screen.getByRole("link", { name: "Mitt arbeid" }));
+    await user.click(await screen.findByTestId("clear"));
+    await user.click(screen.getByTestId("confirm-clear"));
+    await user.click(within(screen.getByRole("navigation")).getByRole("link", { name: "Leksjoner" }));
+    expect(((await screen.findByTestId("lesson-search")) as HTMLInputElement).value).toBe("");
+    expect(screen.queryAllByRole("link", { name: "Prisavslag" })).toHaveLength(0);
   });
 
   it("says when the lessons cannot be loaded, and tries again", async () => {

@@ -260,6 +260,7 @@ public sealed class ContentCatalogTests
     [InlineData("\"place-value\",", "\"nope\",", "area whole-numbers: nope is not a defined lesson")]
     [InlineData("\"place-value\",", "\"place-value\", \"place-value\",", "area whole-numbers: place-value is listed already")]
     [InlineData("\"nb\": \"Hele tall\"", "\"nb\": \" \"", "area whole-numbers: a name in nb and en is required")]
+    [InlineData("\"areas\": [", "\"areas\": [{ \"id\": \"empty\", \"name\": { \"nb\": \"a\", \"en\": \"a\" } },", "area empty: it has no lessons")]
     public void Fails_fast_on_areas_that_do_not_fit_the_lessons(string original, string broken, string message)
     {
         using var temp = new TempContent();

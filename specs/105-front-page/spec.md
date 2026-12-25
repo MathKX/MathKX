@@ -17,8 +17,8 @@ The front page was one flat list of 105 cards in the order of the lessons' IDs. 
 1. **Given** a new learner, **When** they open MathKX, **Then** the page says in one line what it is for, and shows the areas from whole numbers to statistics and probability.
 2. **Given** a wide screen (iPad landscape and up), **Then** the areas stand open. **Given** a narrower one, **Then** they are closed until the learner opens them, and all ten fit in about two screens on a phone.
 3. **Given** an area, **Then** its lessons come from the basic to the more advanced, and none comes before a lesson in the same area that it builds on.
-4. **When** the learner types in the search, **Then** the lessons whose title or area has every word are shown under their areas, closed areas included, and the number found is said aloud. When none is found, the page says what to do.
-5. **When** the learner comes back from a lesson, **Then** the search and the open areas are as they left them. A reload, or another learner, starts afresh.
+4. **When** the learner types in the search, **Then** the lessons whose title or area has every word are shown under their areas, closed areas included, and the number found is said aloud. An area can be closed in the search too, which changes nothing outside it. When none is found, the page says what to do.
+5. **When** the learner comes back from a lesson, **Then** the search and the open areas are as they left them. A reload, another learner, or clearing "My work" starts afresh.
 
 ### User Story 2 – Go on where I left off (Priority: P2)
 

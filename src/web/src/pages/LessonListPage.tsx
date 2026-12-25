@@ -9,11 +9,15 @@ import { Link } from "../router";
 import { byArea, leftOff, marks, search, type Mark } from "../state/lessonList";
 import { useStore } from "../state/store";
 
-/** The search, and which areas are open, by ID. The app keeps it while the learner is in a lesson, so the list is as they left it. */
+/** The list as the learner left it. The app keeps it while they are in a lesson. */
 export interface ListView {
   query: string;
-  open: Record<string, boolean>;
+  /** The areas they opened or closed themselves, by ID; the others follow the width of the screen. */
+  open: ReadonlyMap<string, boolean>;
+  /** The areas they closed in this search: a search opens them all, and leaves their choices for after it. */
+  closed: ReadonlySet<string>;
 }
+export const FRESH_VIEW: ListView = { query: "", open: new Map(), closed: new Set() };
 
 /** Wide enough for the areas to stand open side by side in columns: iPad landscape and desktop (`--breakpoint-lg`). */
 const wideQuery = () => (typeof window !== "undefined" && typeof window.matchMedia === "function" ? window.matchMedia("(min-width: 62rem)") : null);
@@ -54,15 +58,15 @@ function LessonRows({ lessons, marked, lang }: { lessons: LessonSummary[]; marke
   );
 }
 
-export function LessonListPage({ api = practiceApi, view }: { api?: PracticeApi; view?: ListView }) {
+export function LessonListPage({ api = practiceApi, kept }: { api?: PracticeApi; kept?: { current: ListView } }) {
   const { state } = useStore();
   const lang = state.language;
   const [lessons, setLessons] = useState<LessonSummary[] | "failed" | null>(null);
   const [attempt, setAttempt] = useState(0);
-  const [query, setQuery] = useState(view?.query ?? "");
+  const [view, setView] = useState(kept?.current ?? FRESH_VIEW);
+  const { query, open, closed } = view;
   const field = useRef<HTMLInputElement>(null);
   const startOpen = useSyncExternalStore(onWidth, isWide);
-  const [open, setOpen] = useState<Record<string, boolean>>(view?.open ?? {});
   const baseId = useId();
   useEffect(() => {
     let cancelled = false;
@@ -84,14 +88,17 @@ export function LessonListPage({ api = practiceApi, view }: { api?: PracticeApi;
   const found = useMemo(() => (searching ? search(known, query, lang) : known), [known, query, lang, searching]);
   const areas = useMemo(() => byArea(found), [found]);
 
-  const find = (next: string) => {
-    setQuery(next);
-    if (view) view.query = next;
+  const show = (next: ListView) => {
+    setView(next);
+    if (kept) kept.current = next;
   };
+  const find = (next: string) => show({ ...view, query: next, closed: new Set() });
   const toggle = (id: string, isOpen: boolean) => {
-    const next = { ...open, [id]: !isOpen };
-    setOpen(next);
-    if (view) view.open = next;
+    if (!searching) return show({ ...view, open: new Map(open).set(id, !isOpen) });
+    const next = new Set(closed);
+    if (isOpen) next.add(id);
+    else next.delete(id);
+    show({ ...view, closed: next });
   };
 
   return (
@@ -137,19 +144,15 @@ export function LessonListPage({ api = practiceApi, view }: { api?: PracticeApi;
             </Paragraph>
           ) : null}
           {areas.map((area) => {
-            const isOpen = searching || (open[area.id] ?? startOpen);
+            const isOpen = searching ? !closed.has(area.id) : (open.get(area.id) ?? startOpen);
             const count = translate(lang, area.lessons.length === 1 ? "lessonList.countOne" : "lessonList.count", { n: area.lessons.length });
             const headingId = `${baseId}-${area.id}`;
             return (
               <section key={area.id} className="mkx-area" aria-labelledby={headingId} data-testid="lesson-area" data-area={area.id}>
                 <Heading level={2} data-size="xs" className="mkx-area__heading" id={headingId}>
-                  {searching ? (
-                    <span className="mkx-area__name">{area.name[lang]}</span>
-                  ) : (
-                    <button type="button" className="mkx-area__toggle" aria-expanded={isOpen} aria-controls={`${headingId}-lessons`} onClick={() => toggle(area.id, isOpen)}>
-                      <span className="mkx-area__name">{area.name[lang]}</span> <span className="mkx-area__count">{count}</span>
-                    </button>
-                  )}
+                  <button type="button" className="mkx-area__toggle" aria-expanded={isOpen} aria-controls={`${headingId}-lessons`} onClick={() => toggle(area.id, isOpen)}>
+                    <span className="mkx-area__name">{area.name[lang]}</span> <span className="mkx-area__count">{count}</span>
+                  </button>
                 </Heading>
                 <div id={`${headingId}-lessons`} hidden={!isOpen}>
                   <LessonRows lessons={area.lessons} marked={marked} lang={lang} />

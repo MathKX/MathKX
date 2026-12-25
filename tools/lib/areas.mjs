@@ -42,9 +42,10 @@ function checkOrder(area, i, { known, skills, file, diagnostics }) {
   const taught = area.lessons.map((id) => new Set(known.get(id)?.skills ?? []));
   area.lessons.forEach((id, j) => {
     const own = known.get(id)?.prerequisites ?? [];
-    const needed = new Set([...own, ...prerequisitesOf([...taught[j], ...own], skills)]);
+    // A skill the lesson teaches too is no reason to wait for another lesson, unless it says that itself.
+    const needed = prerequisitesOf([...taught[j], ...own], skills);
     for (let later = j + 1; later < area.lessons.length; later++) {
-      const skill = [...taught[later]].find((s) => needed.has(s) && !taught[j].has(s));
+      const skill = [...taught[later]].find((s) => own.includes(s) || (needed.has(s) && !taught[j].has(s)));
       if (skill) diagnostics.error(file, `${id} builds on ${skill}, which ${area.lessons[later]} teaches further down`, { field: `areas[${i}].lessons[${j}]`, expected: "a lesson after those it builds on" });
     }
   });

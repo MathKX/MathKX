@@ -55,7 +55,7 @@ function RunLine({ run, lang }: { run: CheckRun; lang: Lang }) {
   );
 }
 
-export function RecordPage({ api = practiceApi }: { api?: PracticeApi }) {
+export function RecordPage({ api = practiceApi, onCleared }: { api?: PracticeApi; onCleared?: () => void }) {
   const store = useStore();
   const { state } = store;
   const lang = state.language;
@@ -221,7 +221,7 @@ export function RecordPage({ api = practiceApi }: { api?: PracticeApi }) {
       ) : (
         <div role="group" aria-label={translate(lang, "record.confirmClear")}>
           <Paragraph>{translate(lang, "record.confirmClear")}</Paragraph>
-          <Button variant="primary" data-color="danger" data-size="md" className="mkx-target" onClick={() => { store.clearRecord(); setConfirming(false); }} data-testid="confirm-clear">
+          <Button variant="primary" data-color="danger" data-size="md" className="mkx-target" onClick={() => { store.clearRecord(); onCleared?.(); setConfirming(false); }} data-testid="confirm-clear">
             {translate(lang, "record.confirm")}
           </Button>{" "}
           <Button variant="secondary" data-size="md" className="mkx-target" onClick={() => setConfirming(false)}>
