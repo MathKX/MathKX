@@ -175,6 +175,9 @@ public static class QuestionForms
     /// <summary>The circumference of a circle with a diameter, <c>b</c> = 1, or a radius, <c>b</c> = 2, of <c>a</c> cm (specs/076): the answer is 3.14 times the diameter, in cm.</summary>
     public const string CircleCircumference = "circle-circumference";
 
+    /// <summary>The x where the line <c>y = ax + b</c> crosses the x-axis (specs/104).</summary>
+    public const string LineZero = "line-zero";
+
     /// <summary>A speed of <c>a</c> metres per second in kilometres per hour (<c>b</c> = 1), or of <c>a</c> kilometres per hour in metres per second (<c>b</c> = 2) (specs/103).</summary>
     public const string SpeedUnit = "speed-unit";
 
@@ -478,6 +481,7 @@ public sealed class ValidatorRegistry
         registry.Register(SignedAnswerValidator.ParallelogramArea());
         registry.Register(SignedAnswerValidator.TrapezoidArea());
         registry.Register(DecimalAnswerValidator.Circumference());
+        registry.Register(SignedAnswerValidator.LineZero());
         registry.Register(DecimalAnswerValidator.SpeedUnit());
         registry.Register(SignedAnswerValidator.PolygonAngles());
         registry.Register(SignedAnswerValidator.ExpectedCount());

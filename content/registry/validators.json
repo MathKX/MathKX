@@ -907,6 +907,24 @@
       ]
     },
     {
+      "name": "line-zero-answer",
+      "version": 1,
+      "form": "line-zero",
+      "artifact": {
+        "type": "integer",
+        "min": -1000000,
+        "max": 1000000
+      },
+      "emits": [
+        "zero.sign",
+        "zero.intercept",
+        "zero.undivided",
+        "zero.slope",
+        "zero.minus",
+        "zero.generic"
+      ]
+    },
+    {
       "name": "speed-unit-answer",
       "version": 1,
       "form": "speed-unit",

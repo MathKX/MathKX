@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../schemas/self-check.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "functions.line-zero.check",
+  "version": 1,
+  "skill": "functions.line-zero",
+  "title": {
+    "nb": "Nullpunkt",
+    "en": "Where a line crosses the x-axis"
+  },
+  "scope": {
+    "nb": "Finn x der en rett linje krysser x-aksen.",
+    "en": "Find x where a straight line crosses the x-axis."
+  },
+  "questions": [
+    {
+      "definition": "functions.line-zero.line-zero-small",
+      "version": 1,
+      "seed": "4"
+    },
+    {
+      "definition": "functions.line-zero.line-zero-medium",
+      "version": 1,
+      "seed": "9"
+    },
+    {
+      "definition": "functions.line-zero.line-zero-large",
+      "version": 1,
+      "seed": "7"
+    },
+    {
+      "definition": "functions.line-zero.line-zero-large",
+      "version": 1,
+      "seed": "2"
+    }
+  ]
+}

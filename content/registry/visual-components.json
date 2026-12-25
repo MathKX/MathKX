@@ -1284,6 +1284,25 @@
       "form": "circle-circumference"
     },
     {
+      "type": "line-zero",
+      "attributes": {
+        "a": {
+          "type": "integer",
+          "min": -6,
+          "max": 6,
+          "required": true
+        },
+        "b": {
+          "type": "integer",
+          "min": -40,
+          "max": 40,
+          "required": true
+        }
+      },
+      "representation": "line-axes",
+      "form": "line-zero"
+    },
+    {
       "type": "speed-unit",
       "attributes": {
         "a": {

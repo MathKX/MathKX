@@ -50,6 +50,7 @@ import { LongProductStep, type LongProductState } from "./math/LongProduct";
 import { ExpectedStep, type ExpectedState } from "./math/ExpectedCount";
 import { PolygonStep, type PolygonState } from "./math/PolygonFan";
 import { SpeedStep, type SpeedState } from "./math/SpeedTable";
+import { LineZeroStep, type LineZeroState } from "./math/LineZero";
 import { CircleStep, type CircleState } from "./math/CircleFigure";
 import { TrapezoidAreaStep, type TrapezoidAreaState } from "./math/TrapezoidAreaFigure";
 import { SubstitutionStep, type SubstitutionState } from "./math/SubstitutionFigure";
@@ -220,6 +221,8 @@ export function StepPanel({ kind, instance, steps, currentIndex, lang, onNext }:
         <PolygonStep a={instance.a} b={instance.b} state={visual as PolygonState} lang={lang} />
       ) : representation === "speed-table" ? (
         <SpeedStep a={instance.a} b={instance.b} state={visual as SpeedState} lang={lang} />
+      ) : representation === "line-axes" ? (
+        <LineZeroStep a={instance.a} b={instance.b} state={visual as LineZeroState} lang={lang} />
       ) : representation === "circle-unroll" ? (
         <CircleStep a={instance.a} b={instance.b} state={visual as CircleState} lang={lang} />
       ) : representation === "trapezoid-double" ? (

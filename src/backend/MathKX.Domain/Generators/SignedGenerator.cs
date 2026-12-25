@@ -1001,6 +1001,16 @@ public sealed class SignedGenerator : IGenerator
         select new Operands(a, b));
 
     /// <summary>
+    /// Where a line crosses the x-axis (specs/104): <c>line-zero@1</c>, with the parameters <c>slope</c> (<c>a</c>) and
+    /// <c>constant</c> (<c>b</c>), enumerated in that order.
+    /// </summary>
+    public static SignedGenerator LineZero() => new(QuestionForms.LineZero, [("slope", Explanations.LineZero.MaxSlope), ("constant", Explanations.LineZero.MaxConstant)], given =>
+        from a in Range(given.Parameters["slope"])
+        from b in Range(given.Parameters["constant"])
+        where Explanations.LineZero.Supports(a, b)
+        select new Operands(a, b));
+
+    /// <summary>
     /// The circumference of a circle (specs/076): <c>circle-circumference@1</c>, with the parameters <c>length</c> (<c>a</c>) and
     /// <c>given</c> (<c>b</c>), 1 for the diameter and 2 for the radius, enumerated by <c>given</c> and then <c>length</c>.
     /// </summary>

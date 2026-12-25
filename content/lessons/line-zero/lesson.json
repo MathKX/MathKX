@@ -1,0 +1,39 @@
+{
+  "$schema": "../../../schemas/lesson.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "line-zero",
+  "version": 1,
+  "status": "draft",
+  "skills": [
+    "functions.line-zero"
+  ],
+  "prerequisites": [
+    "functions.intercept",
+    "algebra.linear-equations"
+  ],
+  "relatedLessons": [
+    "intercept",
+    "signed-equations"
+  ],
+  "practice": [
+    {
+      "definition": "functions.line-zero.line-zero-small",
+      "version": 1
+    },
+    {
+      "definition": "functions.line-zero.line-zero-medium",
+      "version": 1
+    },
+    {
+      "definition": "functions.line-zero.line-zero-large",
+      "version": 1
+    }
+  ],
+  "visuals": [
+    "line-zero"
+  ],
+  "translations": {
+    "nb": "nb.md",
+    "en": "en.md"
+  }
+}

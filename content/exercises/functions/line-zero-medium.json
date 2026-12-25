@@ -1,0 +1,42 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "functions.line-zero.line-zero-medium",
+  "version": 1,
+  "skill": "functions.line-zero",
+  "source": "generated",
+  "validator": {
+    "name": "line-zero-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "line-zero",
+    "version": 1,
+    "parameters": {
+      "slope": {
+        "min": 2,
+        "max": 6
+      },
+      "constant": {
+        "min": 2,
+        "max": 40
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "line-axes"
+    ],
+    "explanation": [
+      "line-axes"
+    ]
+  },
+  "misconceptionCodes": [
+    "zero.sign",
+    "zero.intercept",
+    "zero.undivided",
+    "zero.slope",
+    "zero.minus",
+    "zero.generic"
+  ]
+}

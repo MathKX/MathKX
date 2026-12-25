@@ -1,0 +1,39 @@
+{
+  "$schema": "../../schemas/skill.schema.json",
+  "schemaVersion": "0.1",
+  "id": "functions.line-zero",
+  "name": {
+    "nb": "Nullpunkt",
+    "en": "Where a line crosses the x-axis"
+  },
+  "prerequisites": [
+    "functions.intercept",
+    "algebra.linear-equations"
+  ],
+  "ladder": [
+    {
+      "definition": "functions.line-zero.line-zero-small",
+      "version": 1,
+      "description": {
+        "nb": "Finn nullpunktet når linjen stiger og konstantleddet er negativt, som y = 2x − 6.",
+        "en": "Find where a rising line crosses the x-axis when the constant is negative, as y = 2x − 6."
+      }
+    },
+    {
+      "definition": "functions.line-zero.line-zero-medium",
+      "version": 1,
+      "description": {
+        "nb": "Finn nullpunktet når linjen stiger og konstantleddet er positivt, som y = 3x + 12.",
+        "en": "Find where a rising line crosses the x-axis when the constant is positive, as y = 3x + 12."
+      }
+    },
+    {
+      "definition": "functions.line-zero.line-zero-large",
+      "version": 1,
+      "description": {
+        "nb": "Finn nullpunktet når linjen synker, som y = −2x + 10.",
+        "en": "Find where a falling line crosses the x-axis, as y = −2x + 10."
+      }
+    }
+  ]
+}

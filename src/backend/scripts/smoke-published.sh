@@ -498,3 +498,8 @@ curl -fsS "http://127.0.0.1:$port/api/visuals/polygon-angles?a=6&b=1" | grep -q 
 curl -fsS "http://127.0.0.1:$port/api/lessons/speed-units" | grep -q '"id":"speed-units"' || { echo "the speed-units lesson did not resolve"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/instances/numbers.speed-units.speed-unit-small/1/1/answer" | grep -q '"kind":"decimal"' || { echo "the speed-units practice did not answer"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/visuals/speed-unit?a=90&b=2" | grep -q '"x":"25"' || { echo "the speed-units working did not resolve"; exit 1; }
+
+# specs/104: and the lesson on where a line crosses the x-axis.
+curl -fsS "http://127.0.0.1:$port/api/lessons/line-zero" | grep -q '"id":"line-zero"' || { echo "the line-zero lesson did not resolve"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/instances/functions.line-zero.line-zero-small/1/1/answer" | grep -q '"kind":"integer"' || { echo "the line-zero practice did not answer"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/visuals/line-zero?a=2&b=-6" | grep -q '"x":3' || { echo "the line-zero working did not resolve"; exit 1; }
