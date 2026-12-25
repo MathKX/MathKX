@@ -547,6 +547,13 @@ public sealed class CheckQuestionsTests
     }
 
     [Fact]
+    public void The_area_units_check_resolves_to_the_reviewed_questions()
+    {
+        // specs/106: nothing its lesson works through or leaves to try.
+        Assert.Equal(["areaunit(5, 100, 10)", "areaunit(1600, 1, 10)", "areaunit(12, 1000, 10)", "areaunit(50000, 10, 1000)"], Instances(Catalog, Catalog.Checks["geometry.area-units.check@1"]).Select(i => i.Prompt));
+    }
+
+    [Fact]
     public void The_circle_circumference_check_resolves_to_the_reviewed_questions()
     {
         // specs/076: no circle its lesson works through or leaves to try.

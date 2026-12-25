@@ -907,6 +907,23 @@
       ]
     },
     {
+      "name": "area-unit-answer",
+      "version": 1,
+      "form": "area-unit",
+      "artifact": {
+        "type": "integer",
+        "min": -1000000,
+        "max": 1000000
+      },
+      "emits": [
+        "areaunit.length",
+        "areaunit.way",
+        "areaunit.same",
+        "areaunit.factor",
+        "areaunit.generic"
+      ]
+    },
+    {
       "name": "line-zero-answer",
       "version": 1,
       "form": "line-zero",

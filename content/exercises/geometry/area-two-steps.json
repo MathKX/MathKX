@@ -1,0 +1,49 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "geometry.area-units.area-two-steps",
+  "version": 1,
+  "skill": "geometry.area-units",
+  "source": "generated",
+  "validator": {
+    "name": "area-unit-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "area-unit",
+    "version": 1,
+    "parameters": {
+      "direction": {
+        "min": 0,
+        "max": 1
+      },
+      "large": {
+        "min": 3,
+        "max": 3
+      },
+      "steps": {
+        "min": 2,
+        "max": 2
+      },
+      "amount": {
+        "min": 2,
+        "max": 20
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "area-grid"
+    ],
+    "explanation": [
+      "area-grid"
+    ]
+  },
+  "misconceptionCodes": [
+    "areaunit.length",
+    "areaunit.way",
+    "areaunit.same",
+    "areaunit.factor",
+    "areaunit.generic"
+  ]
+}

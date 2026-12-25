@@ -3561,6 +3561,19 @@ test("accepts each family of lines, and only lines with a whole zero", (t) =>
     ["line-zero-large", onlyParameters({ slope: { min: -1, max: 1 }, constant: { min: -40, max: 40 } }), /give a line/],
   ]));
 
+test("accepts each family of area units, and only whole areas in units near each other", (t) =>
+  checkTopic(t, "geometry.area-units", [
+    ["area-to-smaller", (d) => d],
+    ["area-to-larger", (d) => d],
+    ["area-two-steps", (d) => d],
+    ["area-to-smaller", fixedAs({ a: 3, b: 100, c: 10 }, 300)],
+    ["area-two-steps", fixedAs({ a: 50000, b: 10, c: 1000 }, 5)],
+    ["area-to-larger", fixedAs({ a: 350, b: 10, c: 100 }, 3), /a question on an area in another unit needs .*; here a is 350 and b is 10 and c is 100/],
+    ["area-to-smaller", fixedAs({ a: 3, b: 1000, c: 1 }, 3000000), /here a is 3 and b is 1000 and c is 1/],
+    ["area-to-smaller", fixedAs({ a: 3, b: 7, c: 10 }, 300), /here a is 3 and b is 7/],
+    ["area-to-smaller", onlyParameters({ direction: { min: 0, max: 0 }, large: { min: 1, max: 1 }, steps: { min: 2, max: 2 }, amount: { min: 2, max: 20 } }), /give an area to change/],
+  ]));
+
 async function addCircle(f, file, mutate = (d) => d) {
   const skill = "geometry.circle-circumference";
   await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Omkrets.", en: "Circumference." } }] });

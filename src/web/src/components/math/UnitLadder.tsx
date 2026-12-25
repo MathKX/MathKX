@@ -6,6 +6,7 @@
 // specs/030 and 031: units of volume climb the same ladder from l to ml, and units of mass the ladder t, kg, hg, g, a unit given as its volume in millilitres; `kind` picks
 // the symbols, and the questions and step texts are the same as for lengths.
 import { translate, type Lang } from "../../i18n";
+import { kronerText } from "./Decimals";
 import { divisionSign } from "./MultiplicationFigures";
 
 export interface UnitLadderState {
@@ -18,17 +19,19 @@ export interface UnitLadderState {
   x?: number;
 }
 
-export type LadderKind = "length" | "volume" | "mass";
+export type LadderKind = "length" | "volume" | "mass" | "area";
 
 const SYMBOLS: Record<LadderKind, Record<number, string>> = {
   length: { 1: "mm", 10: "cm", 100: "dm", 1000: "m", 1000000: "km" },
   volume: { 1: "ml", 10: "cl", 100: "dl", 1000: "l" },
   mass: { 1: "g", 100: "hg", 1000: "kg", 1000000: "t" },
+  area: { 1: "mm²", 10: "cm²", 100: "dm²", 1000: "m²" }, // specs/106: by the side of the square, on a figure of its own
 };
 const NAMES: Record<LadderKind, Record<number, string>> = {
   length: { 1: "Mm", 10: "Cm", 100: "Dm", 1000: "M", 1000000: "Km" },
   volume: { 1: "Ml", 10: "Cl", 100: "Dl", 1000: "L" },
   mass: { 1: "G", 100: "Hg", 1000: "Kg", 1000000: "T" },
+  area: { 1: "SquareMm", 10: "SquareCm", 100: "SquareDm", 1000: "SquareM" },
 };
 
 export const isLengthForm = (form: string | undefined) =>
@@ -63,7 +66,7 @@ export const lengthText = (
   kind: LadderKind = "length",
 ) =>
   translate(lang, "record.lengthUnit", {
-    a,
+    a: kind === "area" ? kronerText(a) : a,
     from: unitSymbol(b, kind),
     to: unitSymbol(c, kind),
   });

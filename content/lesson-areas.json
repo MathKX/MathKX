@@ -171,6 +171,7 @@
         "length-units",
         "mass-units",
         "volume-units",
+        "area-units",
         "time-units",
         "unit-rate",
         "ratio",

@@ -1032,6 +1032,26 @@
       "validator": "circle-circumference-answer"
     },
     {
+      "code": "areaunit.length",
+      "validator": "area-unit-answer"
+    },
+    {
+      "code": "areaunit.way",
+      "validator": "area-unit-answer"
+    },
+    {
+      "code": "areaunit.same",
+      "validator": "area-unit-answer"
+    },
+    {
+      "code": "areaunit.factor",
+      "validator": "area-unit-answer"
+    },
+    {
+      "code": "areaunit.generic",
+      "validator": "area-unit-answer"
+    },
+    {
       "code": "zero.sign",
       "validator": "line-zero-answer"
     },

@@ -503,3 +503,8 @@ curl -fsS "http://127.0.0.1:$port/api/visuals/speed-unit?a=90&b=2" | grep -q '"x
 curl -fsS "http://127.0.0.1:$port/api/lessons/line-zero" | grep -q '"id":"line-zero"' || { echo "the line-zero lesson did not resolve"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/instances/functions.line-zero.line-zero-small/1/1/answer" | grep -q '"kind":"integer"' || { echo "the line-zero practice did not answer"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/visuals/line-zero?a=2&b=-6" | grep -q '"x":3' || { echo "the line-zero working did not resolve"; exit 1; }
+
+# specs/106: and the lesson on an area in another unit.
+curl -fsS "http://127.0.0.1:$port/api/lessons/area-units" | grep -q '"id":"area-units"' || { echo "the area-units lesson did not resolve"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/instances/geometry.area-units.area-to-smaller/1/1/answer" | grep -q '"kind":"integer"' || { echo "the area-units practice did not answer"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/visuals/area-unit?a=3&b=1000&c=10" | grep -q '"x":30000' || { echo "the area-units working did not resolve"; exit 1; }

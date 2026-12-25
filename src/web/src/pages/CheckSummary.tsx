@@ -6,7 +6,7 @@
 // percentage, streak, time, or mastery word.
 import { useEffect, useRef, useState } from "react";
 import { Button, Heading, Paragraph } from "@digdir/designsystemet-react";
-import type { AnswerDto, Identity, InstanceDto, PracticeApi, StepDto } from "../api/types";
+import type { AnswerDto, Identity, InstanceDto, PracticeApi, QuestionForm, StepDto } from "../api/types";
 import { StepPanel } from "../components/StepPanel";
 import { FractionText, mixedText, typedMixed } from "../components/math/Fraction";
 import { accessibleQuestion, formOf, isSaidApart, writtenQuestion } from "../components/math/MathExpr";
@@ -28,8 +28,14 @@ const GROUPS: { group: Group; key: string }[] = [
 type Fetched<T> = { kind: "loading" } | { kind: "matched"; value: T } | { kind: "unavailable" };
 
 /** The service's answer, as a learner's answer is recorded: a fraction is "3/4" (specs/016), and a mixed number "2 3/4" (specs/071). */
-const answerOf = ({ form, answer }: AnswerDto): AnswerValue =>
-  answer.kind === "decimal" ? answerText(formOf({ form }), decimalText(answer.value, answer.denominator)) : answer.denominator === undefined ? answer.value : answer.kind === "mixed" ? mixedText(answer.wholes ?? 0, answer.value, answer.denominator) : `${answer.value}/${answer.denominator}`;
+const answerOf = ({ answer }: AnswerDto): AnswerValue =>
+  answer.kind === "decimal" ? decimalText(answer.value, answer.denominator) : answer.denominator === undefined ? answer.value : answer.kind === "mixed" ? mixedText(answer.wholes ?? 0, answer.value, answer.denominator) : `${answer.value}/${answer.denominator}`;
+
+/** The correct answer as its topic writes its numbers, 30 000 for an area, whether it is the service's or the learner's own (specs/106). */
+const writtenAnswer = (form: QuestionForm, value: AnswerValue): AnswerValue => {
+  const text = answerText(form, String(value));
+  return text === String(value) ? value : text;
+};
 
 /** The question as My work writes it, in its own form (specs/013 FR-001). */
 function Expression({ question, lang }: { question: ShownQuestion; lang: Lang }) {
@@ -125,7 +131,7 @@ function CorrectAnswer({ delivery, lang, api }: { delivery: Delivery; lang: Lang
 
   if (answer.kind === "loading") return null;
   if (answer.kind === "unavailable") return <Paragraph data-testid="check-answer-unavailable">{translate(lang, "check.answerUnavailable")}</Paragraph>;
-  return <Paragraph data-testid="check-correct-answer"><FractionText text={translate(lang, "check.correctAnswer", { a: answer.value })} lang={lang} /></Paragraph>;
+  return <Paragraph data-testid="check-correct-answer"><FractionText text={translate(lang, "check.correctAnswer", { a: writtenAnswer(formOf(delivery.instance), answer.value) })} lang={lang} /></Paragraph>;
 }
 
 /** The learner's answers: every submission in order (a supported question can have several), the skip, or none. */
@@ -200,7 +206,7 @@ function UnreachedQuestion({ question, position, lang, api }: { question: CheckQ
         <Expression question={shown} lang={lang} />
       </Paragraph>
       <Paragraph data-testid="check-your-answer">{translate(lang, "check.noAnswer")}</Paragraph>
-      <Paragraph data-testid="check-correct-answer"><FractionText text={translate(lang, "check.correctAnswer", { a: value })} lang={lang} /></Paragraph>
+      <Paragraph data-testid="check-correct-answer"><FractionText text={translate(lang, "check.correctAnswer", { a: writtenAnswer(formOf(shown), value) })} lang={lang} /></Paragraph>
       <Explanation identity={question} question={shown} lang={lang} api={api} />
     </li>
   );

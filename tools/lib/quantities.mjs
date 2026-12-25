@@ -1183,6 +1183,18 @@ const lineZeroFits = (a, b) => {
 const LINE_ZERO = { slope: [-6, 6], constant: [-40, 40] };
 RELATIONS["line-zero"] = triedRelation({ limits: LINE_ZERO, asks: "a question on where a line crosses the x-axis", gives: "a line", rule: "a slope a from 2 to 6 or from -6 to -2, and a constant b from -40 to 40 that is a times a whole number from 2 to 9 or from -9 to -2, not as large as a itself", supports: lineZeroFits });
 
+/** specs/106: the direction, the larger unit, the steps between the two, and how many of the larger there are, from a question. */
+const areaUnitParameters = ({ a, b, c }) => {
+  const [from, to] = [b, c].map((side) => [1, 10, 100, 1000].indexOf(side));
+  if (from < 0 || to < 0) return [0, NaN, NaN, NaN];
+  const steps = Math.abs(from - to);
+  return [from > to ? 0 : 1, Math.max(from, to), steps, from > to ? a : a / 100 ** steps];
+};
+
+/** specs/106: an area in another unit. */
+const AREA_UNIT = { direction: [0, 1], large: [1, 3], steps: [1, 2], amount: [2, 20] };
+RELATIONS["area-unit"] = triedRelation({ limits: AREA_UNIT, operands: 3, parameters: areaUnitParameters, asks: "a question on an area in another unit", gives: "an area to change", rule: "an area a in the unit b, written in the unit c, each unit given by its side in millimetres, 1, 10, 100, or 1000, one or two steps apart, and from 2 to 20 of the larger unit, not 10", supports: (direction, large, steps, amount) => [direction, large, steps, amount].every(isInteger) && (direction === 0 || direction === 1) && large <= 3 && (steps === 1 || steps === 2) && large - steps >= 0 && amount >= 2 && amount <= 20 && amount !== 10 });
+
 /** specs/076: the circumference of a circle; `length` is its diameter when `given` is 1, and its radius when it is 2. */
 const CIRCLE = { length: [3, 30], given: [1, 2] };
 const CIRCLE_RULE = "a diameter a, with b 1, from 3 to 30 cm and not 4 or 8, or a radius a, with b 2, from 3 to 15 cm";
@@ -2714,6 +2726,7 @@ export const FORM_LIMITS = {
   "polygon-angles": POLYGON_ANGLES,
   "speed-unit": SPEED_UNIT,
   "line-zero": LINE_ZERO,
+  "area-unit": AREA_UNIT,
   "circle-circumference": CIRCLE,
   "mixed-fraction": MIXED,
   "fraction-mixed": MIXED,
@@ -2842,6 +2855,7 @@ export const FORM_RELATIONS = {
   "polygon-angles": "polygon-angles",
   "speed-unit": "speed-unit",
   "line-zero": "line-zero",
+  "area-unit": "area-unit",
   "circle-circumference": "circle-circumference",
   "mixed-fraction": "mixed-fraction",
   "fraction-mixed": "fraction-mixed",

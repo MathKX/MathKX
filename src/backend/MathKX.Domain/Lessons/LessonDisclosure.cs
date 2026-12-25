@@ -909,6 +909,26 @@ public static partial class LessonDisclosure
             return ForSimplifyFraction(facts, instance.A, instance.B);
         }
 
+        if (instance.Form == QuestionForms.AreaUnit && instance.C is int areaUnit && AreaUnits.Supports(instance.A, instance.B, areaUnit))
+        {
+            // 3 · 10 000 = 30 000, the division back, or either with the side twice, 3 · 100 · 100; or a visual of the same two areas,
+            // either way round (specs/106).
+            var (large, small) = AreaUnits.Both(instance.A, instance.B, areaUnit);
+            var (side, squares) = (LengthUnits.Factor(instance.B, areaUnit), AreaUnits.Squares(instance.B, areaUnit));
+            var areas = facts with { Expressions = [.. facts.Expressions.Select(e => new LessonExpression(Thousands().Replace(e.Source, string.Empty)))] };
+            if (WritesProduct(areas, large, squares)
+                || WritesCalculation(areas, small, numbers => numbers.Contains(large) && numbers.Count(n => n == side) == 2)
+                || WritesCalculation(areas, large, numbers => numbers.Contains(small) && numbers.Count(n => n == side) == 2))
+            {
+                return new DisclosureDecision(true, DisclosureSource.Expression);
+            }
+
+            var units = (Math.Max(instance.B, areaUnit), Math.Min(instance.B, areaUnit));
+            return facts.Visuals.Any(v => AreaUnitOf(v) is var (from, to, one, other) && (Math.Max(from, to), Math.Min(from, to)) == units && (one, other) == (large, small))
+                ? new DisclosureDecision(true, DisclosureSource.Visual)
+                : DisclosureDecision.No;
+        }
+
         if (instance.Form == QuestionForms.LineZero && LineZero.Supports(instance.A, instance.B))
         {
             // The equation ax + b = 0 solved, in writing or by a visual (specs/104).
@@ -1481,6 +1501,7 @@ public static partial class LessonDisclosure
         var shown = facts.Visuals.Any(v => v.Type switch
         {
             "square-number" or "power" => Attribute(v, "a") == a && Attribute(v, "b") == b,
+            QuestionForms.AreaUnit => b == 2 && AreaUnitOf(v) is var (from, to, _, _) && LengthUnits.Factor(from, to) == a, // 10 · 10 = 100 (specs/106)
             "square-root" => b == 2 && Attribute(v, "a") == a * a,
             "square-explorer" => b == 2 && SquareExplorer.Supports(a),
             _ => false,
@@ -1503,6 +1524,7 @@ public static partial class LessonDisclosure
 
         var shown = facts.Visuals.Any(v => v.Type switch
         {
+            QuestionForms.AreaUnit => AreaUnitOf(v) is var (from, to, _, _) && LengthUnits.Factor(from, to) == root,
             "square-root" => Attribute(v, "a") == square,
             "square-number" or "power" => Attribute(v, "a") == root && Attribute(v, "b") == 2,
             "square-explorer" => SquareExplorer.Supports(root),
@@ -2288,6 +2310,12 @@ public static partial class LessonDisclosure
                 : b == SpeedUnit.ToKilometres ? [(60, 60), (a, SpeedUnit.Seconds)]
                 : SpeedUnit.Answer(a, b) % DecimalSum.One == 0 ? [(60, 60), (a, 1000), (SpeedUnit.Answer(a, b) / DecimalSum.One, SpeedUnit.Seconds)]
                 : [(60, 60), (a, 1000)];
+        }
+
+        if (AreaUnitOf(visual) is var (from, to, large, _))
+        {
+            var side = LengthUnits.Factor(from, to);
+            return [(side, side), (large, side * side)]; // the squares in one of the larger, and in all of them (specs/106)
         }
 
         if (visual.Type == QuestionForms.PolygonAngles)
@@ -3828,6 +3856,12 @@ public static partial class LessonDisclosure
 
     private static int Number(string digits) =>
         int.TryParse(digits, NumberStyles.None, CultureInfo.InvariantCulture, out var n) ? n : -1;
+
+    /// <summary>The two units of area a visual changes between, and how many there are of the larger and of the smaller (specs/106).</summary>
+    private static (int From, int To, int Large, int Small)? AreaUnitOf(LessonVisual visual) =>
+        visual.Type == QuestionForms.AreaUnit && (Attribute(visual, "a"), Attribute(visual, "b"), Attribute(visual, "c")) is var (a, b, c) && AreaUnits.Supports(a, b, c)
+            ? (b, c, AreaUnits.Both(a, b, c).Large, AreaUnits.Both(a, b, c).Small)
+            : null;
 
     /// <summary>The separator of a list of numbers: a comma and then a space (specs/025).</summary>
     /// <summary>

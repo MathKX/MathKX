@@ -166,6 +166,8 @@ public sealed record Instance(
         QuestionForms.SpeedUnit => string.Create(CultureInfo.InvariantCulture, $"speed({A} {(B == Explanations.SpeedUnit.ToMetres ? "km/h in m/s" : "m/s in km/h")})"),
         // specs/104: where a line crosses the x-axis.
         QuestionForms.LineZero => string.Create(CultureInfo.InvariantCulture, $"zero(y = {A}x {(B < 0 ? '-' : '+')} {Math.Abs(B)})"),
+        // specs/106: an area in another unit.
+        QuestionForms.AreaUnit => string.Create(CultureInfo.InvariantCulture, $"areaunit({A}, {B}, {C})"),
         // specs/076: the circumference of a circle with a diameter or a radius of A cm.
         QuestionForms.CircleCircumference => string.Create(CultureInfo.InvariantCulture, $"circumference({(B == Explanations.CircleCircumference.Radius ? "radius" : "diameter")} {A})"),
         // specs/050: the area of a trapezoid with parallel sides A and B and height C.

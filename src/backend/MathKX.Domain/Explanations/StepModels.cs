@@ -238,6 +238,10 @@ public static class StepModels
         "explain.circumference.diameter",
         "explain.circumference.unroll",
         "explain.circumference.solved",
+        "explain.areaUnit.start",
+        "explain.areaUnit.fill",
+        "explain.areaUnit.times",
+        "explain.areaUnit.divided",
         "explain.lineZero.start",
         "explain.lineZero.add",
         "explain.lineZero.take",
@@ -552,7 +556,7 @@ public static class StepModels
     ];
 
     /// <summary>The representations that read a third number without a fourth: one of them alone would explain another question.</summary>
-    private static readonly HashSet<string> ReadThird = new(StringComparer.Ordinal) { "balance-two-step", "fraction-cut", "fraction-parts", "part-bar", "inverse-steps", "order-steps", "place-table", "unit-ladder", "time-ladder", "volume-ladder", "mass-ladder", "angle-figure", "mean-bars", "cuboid-layers", "cuboid-faces", "rate-table", "ratio-bar", "box-height-layers", "mean-missing-bars", "trapezoid-double", "substitute-steps", "mixed-bars", "repeated-bars", "shared-grid", "fit-bar", "cylinder-base", "scale-ruler", "interest-bar", "growth-years", "draws-bar", "similar-pair", "choice-grid", "factor-rows", "tens-ladder", "x-tiles", "bracket-box" };
+    private static readonly HashSet<string> ReadThird = new(StringComparer.Ordinal) { "balance-two-step", "fraction-cut", "fraction-parts", "part-bar", "inverse-steps", "order-steps", "place-table", "unit-ladder", "time-ladder", "volume-ladder", "mass-ladder", "angle-figure", "mean-bars", "cuboid-layers", "cuboid-faces", "rate-table", "ratio-bar", "box-height-layers", "mean-missing-bars", "trapezoid-double", "substitute-steps", "mixed-bars", "repeated-bars", "shared-grid", "fit-bar", "cylinder-base", "scale-ruler", "interest-bar", "growth-years", "area-grid", "draws-bar", "similar-pair", "choice-grid", "factor-rows", "tens-ladder", "x-tiles", "bracket-box" };
 
     public static bool TryParseKind(string? text, out StepKind kind)
     {
@@ -713,6 +717,7 @@ public static class StepModels
             ("polygon-fan", _) when form == QuestionForms.PolygonAngles && PolygonAngles.Supports(a, b) => PolygonFan(a, b),
             ("speed-table", _) when form == QuestionForms.SpeedUnit && SpeedUnit.Supports(a, b) => SpeedTable(a, b),
             ("line-axes", _) when form == QuestionForms.LineZero && LineZero.Supports(a, b) => LineAxes(a, b),
+            ("area-grid", _) when form == QuestionForms.AreaUnit && c is int areaUnit && AreaUnits.Supports(a, b, areaUnit) => AreaGrid(a, b, areaUnit),
             ("circle-unroll", _) when form == QuestionForms.CircleCircumference && CircleCircumference.Supports(a, b) => CircleUnroll(a, b),
             ("trapezoid-double", _) when form == QuestionForms.TrapezoidArea && c is int high && TrapezoidArea.Supports(a, b, high) => TrapezoidDouble(a, b, high),
             ("substitute-steps", _) when form == QuestionForms.Substitution && c is int high && Substitution.Supports(a, b, high) => SubstituteSteps(a, b, high),
@@ -1902,6 +1907,25 @@ public static class StepModels
             new(false, V(line), new StepText("explain.lineZero.start", V(("e", LineZero.Written(a, b))))),
             new(false, V([.. line, ("right", right)]), new StepText(b < 0 ? "explain.lineZero.add" : "explain.lineZero.take", V(("n", Math.Abs(b)), ("t", LineZero.Term(a)), ("r", right)))),
             new(true, V([.. line, ("right", right), ("x", x)]), new StepText("explain.lineZero.solved", V(("a", a), ("x", x)))),
+        ];
+    }
+
+    /// <summary>
+    /// An area in another unit (specs/106 FR-003): a square of the larger unit, its side in the smaller one, <c>side</c>; how many of the
+    /// smaller squares fill it, <c>squares</c>; and on the last step only, the area asked for, <c>x</c>. The app computes nothing.
+    /// </summary>
+    private static List<Raw> AreaGrid(int a, int b, int c)
+    {
+        var down = b > c;
+        var (side, squares, x) = (LengthUnits.Factor(b, c), AreaUnits.Squares(b, c), AreaUnits.Answer(a, b, c));
+        var (big, small) = (LengthUnits.Symbol(Math.Max(b, c)), LengthUnits.Symbol(Math.Min(b, c)));
+        var n = AreaUnits.Written(squares);
+        return
+        [
+            new(false, V(("side", side)), new StepText("explain.areaUnit.start", V(("big", big), ("small", small), ("f", side)))),
+            new(false, V(("side", side), ("squares", squares)), new StepText("explain.areaUnit.fill", V(("big", big), ("small", small), ("f", side), ("n", n)))),
+            new(true, V(("side", side), ("squares", squares), ("x", x)), new StepText(down ? "explain.areaUnit.times" : "explain.areaUnit.divided",
+                V(("big", big), ("small", small), ("n", n), ("a", AreaUnits.Written(a)), ("x", AreaUnits.Written(x))))),
         ];
     }
 

@@ -282,6 +282,9 @@ public static class FeedbackCodes
     /// <summary>specs/104: where a line crosses the x-axis.</summary>
     public static readonly IReadOnlyList<string> LineZeroMisconceptions = ["zero.sign", "zero.intercept", "zero.undivided", "zero.slope", "zero.minus", "zero.generic"];
 
+    /// <summary>specs/106: an area in another unit.</summary>
+    public static readonly IReadOnlyList<string> AreaUnitMisconceptions = ["areaunit.length", "areaunit.way", "areaunit.same", "areaunit.factor", "areaunit.generic"];
+
     /// <summary>specs/076: the circumference of a circle.</summary>
     public static readonly IReadOnlyList<string> CircumferenceMisconceptions = ["circ.radius", "circ.doubled", "circ.area", "circ.three", "circ.added", "circ.point", "circ.near", "circ.generic"];
 

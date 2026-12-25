@@ -169,7 +169,7 @@ export function RecordPage({ api = practiceApi, onCleared }: { api?: PracticeApi
                           <strong>{translateCode(lang, "outcome", q.derived.outcome)}</strong>
                           <span className="mkx-record__meta">
                             {formatDate(lang, q.delivery.startedAt)}
-                            {q.derived.submissions.length > 0 ? <> · {<FractionText text={translate(lang, "record.answers", { answers: listAnswers(formOf(q.delivery.instance), q.derived.submissions.map((s) => (typeof s.value === "string" ? localDecimal(lang, answerText(formOf(q.delivery.instance), s.value)) : formatNumber(s.value)))) })} lang={lang} />}</> : null}
+                            {q.derived.submissions.length > 0 ? <> · {<FractionText text={translate(lang, "record.answers", { answers: listAnswers(formOf(q.delivery.instance), q.derived.submissions.map((s) => (typeof s.value === "string" ? localDecimal(lang, answerText(formOf(q.delivery.instance), s.value)) : answerText(formOf(q.delivery.instance), formatNumber(s.value))))) })} lang={lang} />}</> : null}
                           </span>
                           {q.tags.length > 0 || q.repeat || q.delivery.provenance === "guest-import" ? (
                             <ul className="mkx-tags">

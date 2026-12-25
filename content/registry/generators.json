@@ -1173,6 +1173,38 @@
       ]
     },
     {
+      "name": "area-unit",
+      "version": 1,
+      "relation": "area-unit",
+      "parameters": {
+        "direction": {
+          "quantity": "direction",
+          "min": 0,
+          "max": 1
+        },
+        "large": {
+          "quantity": "large",
+          "min": 1,
+          "max": 3
+        },
+        "steps": {
+          "quantity": "steps",
+          "min": 1,
+          "max": 2
+        },
+        "amount": {
+          "quantity": "amount",
+          "min": 2,
+          "max": 20
+        }
+      },
+      "produces": [
+        "a",
+        "b",
+        "c"
+      ]
+    },
+    {
       "name": "line-zero",
       "version": 1,
       "relation": "line-zero",
