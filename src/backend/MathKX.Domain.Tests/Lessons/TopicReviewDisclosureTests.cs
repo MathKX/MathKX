@@ -43,6 +43,10 @@ public class TopicReviewDisclosureTests
     [InlineData(QuestionForms.ExpectedCount, new[] { 3, 2, 50 }, "0,6 \\cdot 50 = 30", true)]
     [InlineData(QuestionForms.ExpectedCount, new[] { 3, 2, 50 }, "50 \\cdot 3 : (3 + 2)", false)]
     [InlineData(QuestionForms.ExpectedCount, new[] { 3, 2, 50 }, "50 - 20 = 30", false)]
+    [InlineData(QuestionForms.ExpectedCount, new[] { 3, 2, 50 }, "0.6 \\cdot 50 = 30.0", true)]
+    [InlineData(QuestionForms.ExpectedCount, new[] { 3, 2, 50 }, "0,6 \\cdot 50 = 30,0", true)]
+    [InlineData(QuestionForms.ExpectedCount, new[] { 3, 2, 50 }, "0,6 \\cdot 50 = 30,5", false)]
+    [InlineData(QuestionForms.ExpectedCount, new[] { 2, 4, 30 }, "2/6 = 10/30", true)]
     [InlineData(QuestionForms.ExpectedCount, new[] { 8, 12, 100 }, "4/10 = 40/100", true)]
     [InlineData(QuestionForms.ExpectedCount, new[] { 8, 12, 100 }, "\\frac{40}{100} = \\frac{2}{5}", true)]
     [InlineData(QuestionForms.ExpectedCount, new[] { 8, 12, 100 }, "40/100 = 40/100", false)]
@@ -59,8 +63,11 @@ public class TopicReviewDisclosureTests
     [InlineData(QuestionForms.SpeedUnit, new[] { 90, 2 }, "90\\,000 : 3600 = 25", true)]
     [InlineData(QuestionForms.SpeedUnit, new[] { 90, 2 }, "90 000/3600 = 25", true)]
     [InlineData(QuestionForms.SpeedUnit, new[] { 90, 2 }, "90 000 : 60 = 1500", false)]
-    // A mixed number keeps a top of three digits.
-    [InlineData(QuestionForms.FractionMixed, new[] { 5, 2 }, "5/2 = 2 100/200", true)]
+    // Three digits after one space are thousands, as the app reads them, and not the top of a mixed number.
+    [InlineData(QuestionForms.FractionMixed, new[] { 5, 2 }, "5/2 = 2 100/200", false)]
+    [InlineData(QuestionForms.FractionMixed, new[] { 5, 2 }, "5/2 = 2\\frac{100}{200}", true)]
+    [InlineData(QuestionForms.FractionMixed, new[] { 5, 2 }, "2 500/1000 = 2 1/2", true)]
+    [InlineData(QuestionForms.FractionMixed, new[] { 5, 2 }, "5/2 = 2 1/2", true)]
     // A line set to zero in one go.
     [InlineData(QuestionForms.LineZero, new[] { 2, -8 }, "y = 2x - 6 = 0", false)]
     public void An_expression_shows_the_answer_or_does_not(string form, int[] numbers, string expression, bool discloses) =>
@@ -80,6 +87,9 @@ public class TopicReviewDisclosureTests
     [InlineData(QuestionForms.TwoDigitProduct, new[] { 12, 3 }, QuestionForms.SideArea, new[] { 3, 12 }, true)]
     [InlineData(QuestionForms.LongProduct, new[] { 25, 12 }, QuestionForms.PercentWhole, new[] { 12, 4 }, true)]
     [InlineData(QuestionForms.LongProduct, new[] { 24, 12 }, QuestionForms.PercentWhole, new[] { 12, 4 }, false)]
+    [InlineData(QuestionForms.Quotient, new[] { 12, 3 }, QuestionForms.PercentWhole, new[] { 12, 30 }, true)]
+    [InlineData(QuestionForms.Times, new[] { 10, 4 }, QuestionForms.PercentWhole, new[] { 12, 30 }, true)]
+    [InlineData(QuestionForms.Quotient, new[] { 12, 4 }, QuestionForms.PercentWhole, new[] { 12, 30 }, false)] // never worked out
     [InlineData(QuestionForms.SideArea, new[] { 13, 14 }, QuestionForms.LongProduct, new[] { 13, 14 }, true)]
     [InlineData(QuestionForms.GridArea, new[] { 3, 4 }, QuestionForms.LongProduct, new[] { 13, 14 }, true)]
     [InlineData(QuestionForms.GridArea, new[] { 3, 5 }, QuestionForms.LongProduct, new[] { 13, 14 }, false)]
@@ -134,6 +144,8 @@ public class TopicReviewDisclosureTests
         var facts = new LessonFacts([new LessonExpression("17 = 3 \\cdot 5 + 2")], [new LessonVisual(QuestionForms.DivisionRemainder, new Dictionary<string, int> { ["a"] = 17, ["b"] = 5 })]);
         Assert.Equal(DisclosureSource.Expression, LessonDisclosure.For(facts, Asked(QuestionForms.DivisionRemainder, [17, 5])).Where);
         Assert.Equal(DisclosureSource.Visual, LessonDisclosure.For(facts with { Expressions = [] }, Asked(QuestionForms.DivisionRemainder, [17, 5])).Where);
+        var share = new LessonFacts([new LessonExpression("3 \\cdot 4 = 12")], [new LessonVisual(QuestionForms.SimplifyFraction, new Dictionary<string, int> { ["a"] = 12, ["b"] = 20 })]);
+        Assert.Equal(DisclosureSource.Expression, LessonDisclosure.For(share, Asked(QuestionForms.ExpectedCount, [3, 2, 20])).Where);
         Assert.Equal(DisclosureSource.Expression, Written(Asked(QuestionForms.SpeedUnit, [5, 1]), "5 \\cdot 3.6 = 18/1").Where);
     }
 

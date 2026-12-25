@@ -2,6 +2,7 @@
 // Registries and definitions name quantities; this module is the one place that knows how
 // concrete values relate to them. A box is { quantity: [min, max] } with integer bounds.
 import { range } from "./diagnostics.mjs";
+import { SEEDS_TRIED, seedsCover } from "./seeds.mjs";
 
 export const RELATIONS = {
   "sum-of-two-operands": {
@@ -939,7 +940,6 @@ RELATIONS["decimal-round"] = {
  * A relation whose parameters are the operands a, b, c, and d in order, few enough that every question can be tried (specs/077).
  * Where they are not, `parameters` gives them from a question (specs/078). `supports` takes the parameters; `asks` names a question, `gives` what the parameters cannot give, and `rule` what is asked.
  */
-const TRIED_POOL_LIMIT = 4500;
 const triedRelation = ({ limits, supports, asks, gives, rule, parameters, operands, values = {} }) => {
   const names = Object.keys(limits);
   const letters = [..."abcd"].slice(0, operands ?? names.length); // as many numbers as parameters, unless a question has fewer (specs/094)
@@ -958,9 +958,9 @@ const triedRelation = ({ limits, supports, asks, gives, rule, parameters, operan
   };
   return {
     derive: (question) => Object.fromEntries(read(question).map((value, i) => [names[i], [value, value]])),
-    feasible: (box) => { const found = count(box, TRIED_POOL_LIMIT + 1); return found > 0 && found <= TRIED_POOL_LIMIT; },
+    feasible: (box) => seedsCover(count(box, SEEDS_TRIED + 1)),
     infeasible: (box) => count(box, 1) > 0
-      ? `${signedBounds(box, names)} give more than the ${TRIED_POOL_LIMIT} questions the service's seeds cover`
+      ? `${signedBounds(box, names)} give more questions than the ${SEEDS_TRIED} seeds the service tries reach`
       : `no ${signedBounds(box, names)} give ${gives}, with ${rule}`,
     unsolvable(question) {
       const numbers = Object.fromEntries(letters.map((letter) => [letter, question[letter]]));

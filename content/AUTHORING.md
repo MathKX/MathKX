@@ -457,6 +457,8 @@ A question is an identity, never operands or an answer. Any question form may be
 
 **Finding a seed.** Read the definition's pool from the service, `GET /api/definitions/{id}/{version}/pool`. It lists every question the definition admits, each with the smallest seed that gives it. Pick the questions you want and copy their seeds. In the pilot, seed `22` of `numbers.addition.within-10@1` is 7 + 3, and seed `105` of `numbers.addition.crossing-ten@1` is 8 + 5. A fixed task such as `numbers.addition.four-plus-four@1` is one question and takes no seed.
 
+**How large a family may be.** The service tries the seeds 0 to 65 535 and does not start if a question of a family has none. Every family of up to 4681 questions is reached. Some larger ones are too, and the content check works out whether yours is. Keep to 4500 if you can; several generators allow no more.
+
 **Rules across files.** The content check (`npm run validate`) reports each of these with the file and the field:
 
 | Rule | Diagnostic |

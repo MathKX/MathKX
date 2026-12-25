@@ -995,24 +995,29 @@ public static partial class LessonDisclosure
             var expectedRed = ExpectedCount.Answer(red, instance.B, expectedDraws);
             // A fraction of the draws and another equal to it, as 4/10 = 40/100, are the share and the answer (PR 184 review).
             var asked = Text($"{expectedRed}/{expectedDraws}");
-            bool SameShare(string side) => side != asked && side.Split('/') is [_, _] && FactorValue(side) is decimal share && share * expectedDraws == expectedRed;
+            bool SameShare(string side) => side != asked && side.Contains('/', StringComparison.Ordinal) && IsNumber(side, expectedRed, expectedDraws);
             // The draws times that share, whichever way it is written: 50 · 3 : (3 + 2), but not 5 · 300 : 50.
             bool OfTheDraws(string side) => Factored(side) is var (value, over) && over.Length > 0 && over.Contains(expectedDraws) && Math.Round(value, 6) == expectedRed;
             if (facts.Expressions.Select(e => e.Normalized.Replace('÷', '/').Split('=')).Any(sides => sides.Contains(asked, StringComparer.Ordinal) && sides.Any(SameShare))
                 || Written(facts, [.. new[] { (red, balls), (lowestRed, lowestBalls) }.SelectMany(s => new[] { Text($"{s.Item1 * expectedDraws}÷{s.Item2}"), Text($"{s.Item1 * expectedDraws}/{s.Item2}") })], expectedRed)
-                || facts.Expressions.Select(e => Bracketed(e.Source).Split('=')).Any(sides => sides.Any(OfTheDraws) && sides.Any(side => side == Text($"{expectedRed}"))))
+                || facts.Expressions.Select(e => Bracketed(e.Source).Split('=')).Any(sides => sides.Any(OfTheDraws) && sides.Any(side => IsNumber(side, expectedRed, 1))))
             {
                 return new DisclosureDecision(true, DisclosureSource.Expression);
             }
 
-            // Or a visual that writes the answer over the draws beside an equal fraction.
+            // What is written comes before any visual, one that writes the answer over the draws beside an equal fraction too (PR 188 review).
+            DisclosureDecision[] ways = [ForShare(facts, red, balls, expectedDraws), ForShare(facts, lowestRed, lowestBalls, expectedDraws), ForTimes(facts, red, expectedDraws / balls)];
+            if (ways.FirstOrDefault(way => way.Where == DisclosureSource.Expression) is { } written)
+            {
+                return written;
+            }
+
             if (facts.Visuals.Any(v => WrittenInLowestTerms(v).Contains((expectedRed, expectedDraws))
                 || (v.Type == QuestionForms.EqualFraction && Attribute(v, "c") == expectedDraws && Attribute(v, "a") * (long)expectedDraws == (long)expectedRed * Attribute(v, "b"))))
             {
                 return new DisclosureDecision(true, DisclosureSource.Visual);
             }
 
-            DisclosureDecision[] ways = [ForShare(facts, red, balls, expectedDraws), ForShare(facts, lowestRed, lowestBalls, expectedDraws), ForTimes(facts, red, expectedDraws / balls)];
             return ways.FirstOrDefault(way => way.Discloses) ?? DisclosureDecision.No;
         }
 
@@ -2210,6 +2215,7 @@ public static partial class LessonDisclosure
             QuestionForms.LineZero when LineZero.Supports(a, b) && a > 0 && b < 0 => [(-b, a)], // the others divide by or into a negative number
             QuestionForms.TriangleArea when TriangleArea.Supports(a, b) => [(TriangleArea.Rectangle(a, b), 2)],
             QuestionForms.PerimeterSide when PerimeterSide.Supports(a, b) => [(a, 2)],
+            QuestionForms.PercentWhole when PercentWhole.Supports(a, b) && PercentWhole.Top(b) > 1 => [(a, PercentWhole.Top(b))], // one part of those known
             QuestionForms.TravelSpeed when TravelSpeed.Supports(a, b) && b % 2 != 0 => [(a, b)],
             _ => [],
         };
@@ -2217,7 +2223,7 @@ public static partial class LessonDisclosure
 
     /// <summary>
     /// The products a visual writes: those of the tens, of the ones, and of the whole number when a two-digit number is multiplied
-    /// (specs/096); that of the whole groups when a number is divided (specs/097), when a mixed number is made a fraction, or when a value is put in for a letter; how far something goes; the same three, as divisions, when a larger number is divided (specs/098); two sides and how many times as long they are in a similar triangle (specs/099); the whole and the four parts of two two-digit numbers (specs/100); the draws for each ball, times all the balls and times the red ones (specs/101); the triangles of a polygon, and its equal angles (specs/102); the seconds of an hour, and the metres in one (specs/103); one part of the whole found from a percentage, times those known and times all; how far a sequence moves; the sum of three numbers from their mean, a price for several from the price of one, the shares of a ratio, and a distance from whole hours; or the one in the order of operations.
+    /// (specs/096); that of the whole groups when a number is divided (specs/097), when a mixed number is made a fraction, or when a value is put in for a letter; how far something goes; the same three, as divisions, when a larger number is divided (specs/098); two sides and how many times as long they are in a similar triangle (specs/099); the whole and the four parts of two two-digit numbers (specs/100); the draws for each ball, times all the balls and times the red ones (specs/101); the triangles of a polygon, and its equal angles (specs/102); the seconds of an hour, and the metres in one (specs/103); one part of the whole found from a percentage, times all; how far a sequence moves; the sum of three numbers from their mean, a price for several from the price of one, the shares of a ratio, and a distance from whole hours; or the one in the order of operations.
     /// </summary>
     private static (int One, int Other)[] ProductFacts(LessonVisual visual)
     {
@@ -2266,7 +2272,7 @@ public static partial class LessonDisclosure
         if (visual.Type == QuestionForms.PercentWhole)
         {
             var (a, b) = (Attribute(visual, "a"), Attribute(visual, "b"));
-            return PercentWhole.Supports(a, b) ? [(PercentWhole.Top(b), PercentWhole.Each(a, b)), (PercentWhole.Bottom(b), PercentWhole.Each(a, b))] : [];
+            return PercentWhole.Supports(a, b) ? [(PercentWhole.Bottom(b), PercentWhole.Each(a, b))] : [];
         }
 
         if (visual.Type == QuestionForms.NumberSequence)
@@ -4464,7 +4470,7 @@ public static partial class LessonDisclosure
 
     /// <summary>
     /// Every mixed number as one fraction, <c>2\frac{1}{4}</c> as <c>9/4</c>, before normalizing takes away the space or the
-    /// command that parts the whole number from the fraction (PR 145 review).
+    /// command that parts the whole number from the fraction (PR 145 review). As the app reads it, <c>2 500/1000</c> is 2500 over 1000.
     /// </summary>
     private static string Improper(string source) => MixedNumber().Replace(source, match =>
     {
@@ -4472,7 +4478,7 @@ public static partial class LessonDisclosure
         return string.Create(CultureInfo.InvariantCulture, $"{(Part("whole") * Part("bottom")) + Part("top")}/{Part("bottom")}");
     });
 
-    [GeneratedRegex(@"(?<![0-9.,}])(?<whole>[0-9]{1,4})(?:\s*\\frac\s*\{\s*(?<top>[0-9]{1,4})\s*\}\s*\{\s*(?<bottom>[0-9]{1,4})\s*\}|\s+(?<top>[0-9]{1,4})\s*/\s*(?<bottom>[0-9]{1,4}))", RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"(?<![0-9.,}])(?<whole>[0-9]{1,4})(?:\s*\\frac\s*\{\s*(?<top>[0-9]{1,4})\s*\}\s*\{\s*(?<bottom>[0-9]{1,4})\s*\}|(?:(?<=[0-9]{4})|(?! [0-9]{3}(?![0-9])))\s+(?<top>[0-9]{1,4})\s*/\s*(?<bottom>[0-9]{1,4}))", RegexOptions.CultureInvariant)]
     private static partial Regex MixedNumber();
 
     /// <summary>With one sign for each operation, and no brackets round a fraction: (2/3) · (4/5) is 2/3 · 4/5 (PR 142 review).</summary>
