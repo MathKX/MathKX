@@ -995,7 +995,8 @@ public static partial class LessonDisclosure
             var expectedRed = ExpectedCount.Answer(red, instance.B, expectedDraws);
             // A fraction of the draws and another equal to it, as 4/10 = 40/100, are the share and the answer (PR 184 review).
             var asked = Text($"{expectedRed}/{expectedDraws}");
-            bool SameShare(string side) => side != asked && side.Contains('/', StringComparison.Ordinal) && IsNumber(side, expectedRed, expectedDraws);
+            bool SameShare(string side) => side != asked && side.Split('/') is [var top, var bottom]
+                && FactorValue(top) is decimal over && FactorValue(bottom) is decimal under && under != 0 && over * expectedDraws == expectedRed * under;
             // The draws times that share, whichever way it is written: 50 · 3 : (3 + 2), but not 5 · 300 : 50.
             bool OfTheDraws(string side) => Factored(side) is var (value, over) && over.Length > 0 && over.Contains(expectedDraws) && Math.Round(value, 6) == expectedRed;
             if (facts.Expressions.Select(e => e.Normalized.Replace('÷', '/').Split('=')).Any(sides => sides.Contains(asked, StringComparer.Ordinal) && sides.Any(SameShare))

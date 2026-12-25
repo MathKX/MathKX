@@ -47,6 +47,8 @@ public class TopicReviewDisclosureTests
     [InlineData(QuestionForms.ExpectedCount, new[] { 3, 2, 50 }, "0,6 \\cdot 50 = 30,0", true)]
     [InlineData(QuestionForms.ExpectedCount, new[] { 3, 2, 50 }, "0,6 \\cdot 50 = 30,5", false)]
     [InlineData(QuestionForms.ExpectedCount, new[] { 2, 4, 30 }, "2/6 = 10/30", true)]
+    [InlineData(QuestionForms.ExpectedCount, new[] { 3, 2, 50 }, "3.0/5 = 30/50", true)]
+    [InlineData(QuestionForms.ExpectedCount, new[] { 3, 2, 50 }, "0/0 = 30/50", false)]
     [InlineData(QuestionForms.ExpectedCount, new[] { 8, 12, 100 }, "4/10 = 40/100", true)]
     [InlineData(QuestionForms.ExpectedCount, new[] { 8, 12, 100 }, "\\frac{40}{100} = \\frac{2}{5}", true)]
     [InlineData(QuestionForms.ExpectedCount, new[] { 8, 12, 100 }, "40/100 = 40/100", false)]
