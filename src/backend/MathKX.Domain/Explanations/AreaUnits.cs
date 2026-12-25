@@ -12,6 +12,9 @@ public static class AreaUnits
     public const int MaxAmount = 20;
     private const int MinAmount = 2;
 
+    /// <summary>How many squares the figure draws along each side, whether each is one of the smaller unit or 100 of them.</summary>
+    public const int Drawn = 10;
+
     public static bool Supports(int a, int b, int c)
     {
         if (b is not (1 or 10 or 100 or 1000) || c is not (1 or 10 or 100 or 1000) || LengthUnits.Factor(b, c) is not (10 or 100))

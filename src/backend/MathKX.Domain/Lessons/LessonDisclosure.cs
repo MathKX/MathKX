@@ -917,6 +917,7 @@ public static partial class LessonDisclosure
             var (side, squares) = (LengthUnits.Factor(instance.B, areaUnit), AreaUnits.Squares(instance.B, areaUnit));
             var areas = facts with { Expressions = [.. facts.Expressions.Select(e => new LessonExpression(Thousands().Replace(PowersOfTen(Raised(e.Source)), string.Empty)))] };
             if (WritesProduct(areas, large, squares)
+                || WritesProduct(areas, small, 1m / squares) // 30 000 · 10⁻⁴ = 3 (PR 190 review)
                 || WritesCalculation(areas, small, numbers => numbers.Contains(large) && numbers.Count(n => n == side) == 2)
                 || WritesCalculation(areas, large, numbers => numbers.Contains(small) && numbers.Count(n => n == side) == 2))
             {
@@ -1456,7 +1457,7 @@ public static partial class LessonDisclosure
             "l-area" => LShapeOf(v) is var (va, vb, vc, vd) && LShapeFigure.Cut(va, vb, vc, vd) is var (bottom, top)
                 && new[] { bottom, top }.Any(r => (r.Width, r.Height) == (a, b) || (r.Width, r.Height) == (b, a)),
             "area-explorer" => RectangleExplorer.Supports(a, b),
-            QuestionForms.AreaUnit => a == b && AreaUnitOf(v) is var (from, to, _, _) && LengthUnits.Factor(from, to) == a, // the square drawn, 10 cm by 10 cm (PR 190 review)
+            QuestionForms.AreaUnit => a == b && AreaUnitOf(v) is var (from, to, _, _) && (a == AreaUnits.Drawn || a == LengthUnits.Factor(from, to)), // the squares drawn, and the sides written (PR 190 reviews)
             _ => false,
         });
         return shown ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No;
