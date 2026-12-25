@@ -1,0 +1,42 @@
+{
+  "$schema": "../../schemas/skill.schema.json",
+  "schemaVersion": "0.1",
+  "id": "numbers.speed-units",
+  "name": {
+    "nb": "Fart i km/t og m/s",
+    "en": "Speed in km/h and m/s"
+  },
+  "prerequisites": [
+    "numbers.travel-speed",
+    "numbers.multiplying-decimals",
+    "numbers.dividing-decimals",
+    "geometry.length-units",
+    "geometry.time-units"
+  ],
+  "ladder": [
+    {
+      "definition": "numbers.speed-units.speed-unit-small",
+      "version": 1,
+      "description": {
+        "nb": "Gjør om fra m/s til km/t når farten er høyst 20 m/s.",
+        "en": "Change from m/s to km/h when the speed is at most 20 m/s."
+      }
+    },
+    {
+      "definition": "numbers.speed-units.speed-unit-medium",
+      "version": 1,
+      "description": {
+        "nb": "Gjør om fra m/s til km/t når farten er over 20 m/s.",
+        "en": "Change from m/s to km/h when the speed is above 20 m/s."
+      }
+    },
+    {
+      "definition": "numbers.speed-units.speed-unit-large",
+      "version": 1,
+      "description": {
+        "nb": "Gjør om fra km/t til m/s.",
+        "en": "Change from km/h to m/s."
+      }
+    }
+  ]
+}

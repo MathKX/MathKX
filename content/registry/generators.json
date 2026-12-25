@@ -1173,6 +1173,27 @@
       ]
     },
     {
+      "name": "speed-unit",
+      "version": 1,
+      "relation": "speed-unit",
+      "parameters": {
+        "speed": {
+          "quantity": "speed",
+          "min": 2,
+          "max": 144
+        },
+        "direction": {
+          "quantity": "direction",
+          "min": 1,
+          "max": 2
+        }
+      },
+      "produces": [
+        "a",
+        "b"
+      ]
+    },
+    {
       "name": "polygon-angles",
       "version": 1,
       "relation": "polygon-angles",

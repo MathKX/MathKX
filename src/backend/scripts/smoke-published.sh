@@ -493,3 +493,8 @@ curl -fsS "http://127.0.0.1:$port/api/visuals/expected-count?a=3&b=2&c=50" | gre
 curl -fsS "http://127.0.0.1:$port/api/lessons/polygon-angles" | grep -q '"id":"polygon-angles"' || { echo "the polygon-angles lesson did not resolve"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/instances/geometry.polygon-angles.polygon-sum/1/1/answer" | grep -q '"kind":"integer"' || { echo "the polygon-angles practice did not answer"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/visuals/polygon-angles?a=6&b=1" | grep -q '"x":120' || { echo "the polygon-angles working did not resolve"; exit 1; }
+
+# specs/103: and the lesson on a speed in another unit.
+curl -fsS "http://127.0.0.1:$port/api/lessons/speed-units" | grep -q '"id":"speed-units"' || { echo "the speed-units lesson did not resolve"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/instances/numbers.speed-units.speed-unit-small/1/1/answer" | grep -q '"kind":"decimal"' || { echo "the speed-units practice did not answer"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/visuals/speed-unit?a=90&b=2" | grep -q '"x":"25"' || { echo "the speed-units working did not resolve"; exit 1; }

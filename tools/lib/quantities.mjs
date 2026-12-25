@@ -1162,6 +1162,10 @@ const polygonFits = (sides, known) => {
 const POLYGON_ANGLES = { sides: [4, 12], known: [0, 1040] };
 RELATIONS["polygon-angles"] = triedRelation({ limits: POLYGON_ANGLES, asks: "a question on the angles of a polygon", gives: "a polygon", rule: "4 to 12 sides a, with b 0; 5, 6, 8, 9, 10, or 12 sides with b 1; or 4 to 8 sides and in b what every angle but the last makes together, in fives, that leaves a last angle from 40 to 170 degrees that is not the mean of them all", supports: polygonFits });
 
+/** specs/103: a speed in another unit. */
+const SPEED_UNIT = { speed: [2, 144], direction: [1, 2] };
+RELATIONS["speed-unit"] = triedRelation({ limits: SPEED_UNIT, asks: "a question on a speed in another unit", gives: "a speed", rule: "a whole number a from 2 to 50 of metres per second with b 1, or a multiple of 9 from 9 to 144 of kilometres per hour with b 2", supports: (a, b) => isInteger(a) && ((b === 1 && a >= 2 && a <= 50) || (b === 2 && a >= 9 && a <= 144 && a % 9 === 0)) });
+
 /** specs/076: the circumference of a circle; `length` is its diameter when `given` is 1, and its radius when it is 2. */
 const CIRCLE = { length: [3, 30], given: [1, 2] };
 const CIRCLE_RULE = "a diameter a, with b 1, from 3 to 30 cm and not 4 or 8, or a radius a, with b 2, from 3 to 15 cm";
@@ -2691,6 +2695,7 @@ export const FORM_LIMITS = {
   "long-product": LONG_PRODUCT,
   "expected-count": EXPECTED_COUNT,
   "polygon-angles": POLYGON_ANGLES,
+  "speed-unit": SPEED_UNIT,
   "circle-circumference": CIRCLE,
   "mixed-fraction": MIXED,
   "fraction-mixed": MIXED,
@@ -2817,6 +2822,7 @@ export const FORM_RELATIONS = {
   "long-product": "long-product",
   "expected-count": "expected-count",
   "polygon-angles": "polygon-angles",
+  "speed-unit": "speed-unit",
   "circle-circumference": "circle-circumference",
   "mixed-fraction": "mixed-fraction",
   "fraction-mixed": "fraction-mixed",

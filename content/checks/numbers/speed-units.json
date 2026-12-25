@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../schemas/self-check.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.speed-units.check",
+  "version": 1,
+  "skill": "numbers.speed-units",
+  "title": {
+    "nb": "Fart i km/t og m/s",
+    "en": "Speed in km/h and m/s"
+  },
+  "scope": {
+    "nb": "Gjør om en fart mellom kilometer i timen og meter per sekund.",
+    "en": "Change a speed between kilometres per hour and metres per second."
+  },
+  "questions": [
+    {
+      "definition": "numbers.speed-units.speed-unit-small",
+      "version": 1,
+      "seed": "1"
+    },
+    {
+      "definition": "numbers.speed-units.speed-unit-medium",
+      "version": 1,
+      "seed": "1"
+    },
+    {
+      "definition": "numbers.speed-units.speed-unit-large",
+      "version": 1,
+      "seed": "2"
+    },
+    {
+      "definition": "numbers.speed-units.speed-unit-large",
+      "version": 1,
+      "seed": "8"
+    }
+  ]
+}

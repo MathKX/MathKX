@@ -991,6 +991,16 @@ public sealed class SignedGenerator : IGenerator
         select new Operands(a, b));
 
     /// <summary>
+    /// A speed in another unit (specs/103): <c>speed-unit@1</c>, with the parameters <c>speed</c> (<c>a</c>) and <c>direction</c>
+    /// (<c>b</c>, 1 to kilometres per hour and 2 to metres per second), enumerated in that order.
+    /// </summary>
+    public static SignedGenerator SpeedUnit() => new(QuestionForms.SpeedUnit, [("speed", Explanations.SpeedUnit.MaxKilometres), ("direction", Explanations.SpeedUnit.ToMetres)], given =>
+        from a in Range(given.Parameters["speed"])
+        from b in Range(given.Parameters["direction"])
+        where Explanations.SpeedUnit.Supports(a, b)
+        select new Operands(a, b));
+
+    /// <summary>
     /// The circumference of a circle (specs/076): <c>circle-circumference@1</c>, with the parameters <c>length</c> (<c>a</c>) and
     /// <c>given</c> (<c>b</c>), 1 for the diameter and 2 for the radius, enumerated by <c>given</c> and then <c>length</c>.
     /// </summary>

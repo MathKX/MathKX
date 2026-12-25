@@ -1,0 +1,43 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.speed-units.speed-unit-large",
+  "version": 1,
+  "skill": "numbers.speed-units",
+  "source": "generated",
+  "validator": {
+    "name": "speed-unit-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "speed-unit",
+    "version": 1,
+    "parameters": {
+      "speed": {
+        "min": 9,
+        "max": 144
+      },
+      "direction": {
+        "min": 2,
+        "max": 2
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "speed-table"
+    ],
+    "explanation": [
+      "speed-table"
+    ]
+  },
+  "misconceptionCodes": [
+    "speedunit.way",
+    "speedunit.metres",
+    "speedunit.minute",
+    "speedunit.same",
+    "speedunit.about",
+    "speedunit.point",
+    "speedunit.generic"
+  ]
+}

@@ -907,6 +907,23 @@
       ]
     },
     {
+      "name": "speed-unit-answer",
+      "version": 1,
+      "form": "speed-unit",
+      "artifact": {
+        "type": "decimal"
+      },
+      "emits": [
+        "speedunit.way",
+        "speedunit.metres",
+        "speedunit.minute",
+        "speedunit.same",
+        "speedunit.about",
+        "speedunit.point",
+        "speedunit.generic"
+      ]
+    },
+    {
       "name": "polygon-angles-answer",
       "version": 1,
       "form": "polygon-angles",

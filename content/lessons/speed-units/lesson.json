@@ -1,0 +1,43 @@
+{
+  "$schema": "../../../schemas/lesson.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "speed-units",
+  "version": 1,
+  "status": "draft",
+  "skills": [
+    "numbers.speed-units"
+  ],
+  "prerequisites": [
+    "numbers.travel-speed",
+    "numbers.multiplying-decimals",
+    "numbers.dividing-decimals",
+    "geometry.length-units",
+    "geometry.time-units"
+  ],
+  "relatedLessons": [
+    "travel-speed",
+    "multiplying-decimals",
+    "dividing-decimals"
+  ],
+  "practice": [
+    {
+      "definition": "numbers.speed-units.speed-unit-small",
+      "version": 1
+    },
+    {
+      "definition": "numbers.speed-units.speed-unit-medium",
+      "version": 1
+    },
+    {
+      "definition": "numbers.speed-units.speed-unit-large",
+      "version": 1
+    }
+  ],
+  "visuals": [
+    "speed-unit"
+  ],
+  "translations": {
+    "nb": "nb.md",
+    "en": "en.md"
+  }
+}

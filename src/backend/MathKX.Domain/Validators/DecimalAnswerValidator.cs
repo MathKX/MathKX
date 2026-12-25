@@ -89,6 +89,9 @@ public sealed class DecimalAnswerValidator : IAnswerValidator
     /// <summary>An amount after several years of growth (specs/091).</summary>
     public static DecimalAnswerValidator RepeatedGrowth() => new(QuestionForms.RepeatedGrowth, "regrow", q => Explanations.RepeatedGrowth.Answer(q.A, q.B, q.C ?? 0), (q, number) => Explanations.RepeatedGrowth.Slip(q.A, q.B, q.C ?? 0, number), n => n, SignedAnswerValidator.Kroner, number => Explanations.RepeatedGrowth.Written((int)number));
 
+    /// <summary>A speed in another unit (specs/103).</summary>
+    public static DecimalAnswerValidator SpeedUnit() => new(QuestionForms.SpeedUnit, "speedunit", q => Explanations.SpeedUnit.Answer(q.A, q.B), (q, number) => Explanations.SpeedUnit.Slip(q.A, q.B, number), n => n);
+
     public NamedVersion Identity { get; }
 
     public string Form { get; }

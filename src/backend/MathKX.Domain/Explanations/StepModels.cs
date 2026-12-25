@@ -238,6 +238,11 @@ public static class StepModels
         "explain.circumference.diameter",
         "explain.circumference.unroll",
         "explain.circumference.solved",
+        "explain.speedUnit.hour",
+        "explain.speedUnit.far",
+        "explain.speedUnit.solvedKilometres",
+        "explain.speedUnit.metres",
+        "explain.speedUnit.solvedMetres",
         "explain.poly.split",
         "explain.poly.splitOne",
         "explain.poly.sum",
@@ -702,6 +707,7 @@ public static class StepModels
             ("four-parts", _) when form == QuestionForms.LongProduct && LongProduct.Supports(a, b) => FourParts(a, b),
             ("draws-bar", _) when form == QuestionForms.ExpectedCount && c is int draws && ExpectedCount.Supports(a, b, draws) => DrawsBar(a, b, draws),
             ("polygon-fan", _) when form == QuestionForms.PolygonAngles && PolygonAngles.Supports(a, b) => PolygonFan(a, b),
+            ("speed-table", _) when form == QuestionForms.SpeedUnit && SpeedUnit.Supports(a, b) => SpeedTable(a, b),
             ("circle-unroll", _) when form == QuestionForms.CircleCircumference && CircleCircumference.Supports(a, b) => CircleUnroll(a, b),
             ("trapezoid-double", _) when form == QuestionForms.TrapezoidArea && c is int high && TrapezoidArea.Supports(a, b, high) => TrapezoidDouble(a, b, high),
             ("substitute-steps", _) when form == QuestionForms.Substitution && c is int high && Substitution.Supports(a, b, high) => SubstituteSteps(a, b, high),
@@ -1851,6 +1857,30 @@ public static class StepModels
                 ? new(true, V([.. fan, ("altogether", s), ("x", x)]), new StepText("explain.poly.solvedEach", V(("a", a), ("s", s), ("x", x))))
                 : new(true, V([.. fan, ("altogether", s), ("x", x)]), new StepText("explain.poly.solvedLast", V(("b", b), ("s", s), ("x", x)))),
         ];
+    }
+
+    /// <summary>
+    /// A speed in another unit (specs/103 FR-003): how far in one second and in one hour. The <c>seconds</c> of an hour, and how many
+    /// <c>metres</c> it is in an hour; and on the last step only, the speed asked for, <c>x</c>. The app computes nothing.
+    /// </summary>
+    private static List<Raw> SpeedTable(int a, int b)
+    {
+        const int Seconds = SpeedUnit.Seconds;
+        var (m, x) = (MapScale.Spaced(SpeedUnit.Metres(a, b)), DecimalText.OfHundredths(SpeedUnit.Answer(a, b)));
+        (string, object) seconds = ("seconds", Seconds), metres = ("metres", m);
+        return b == SpeedUnit.ToMetres
+            ?
+            [
+                new(false, V(metres), new StepText("explain.speedUnit.metres", V(("a", a), ("m", m)))),
+                new(false, V(metres, seconds), new StepText("explain.speedUnit.hour", V(("s", Seconds)))),
+                new(true, V(metres, seconds, ("x", x)), new StepText("explain.speedUnit.solvedMetres", V(("m", m), ("s", Seconds), ("x", x)))),
+            ]
+            :
+            [
+                new(false, V(seconds), new StepText("explain.speedUnit.hour", V(("s", Seconds)))),
+                new(false, V(seconds, metres), new StepText("explain.speedUnit.far", V(("a", a), ("s", Seconds), ("m", m)))),
+                new(true, V(seconds, metres, ("x", x)), new StepText("explain.speedUnit.solvedKilometres", V(("m", m), ("x", x)))),
+            ];
     }
 
     /// <summary>
