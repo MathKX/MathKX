@@ -29,8 +29,8 @@ export const shownDecimal = (lang: Lang, hundredths: number) => localDecimal(lan
 /** A whole number with a no-break space between its thousands, "50 000", the same in both languages. */
 export const spacedNumber = (n: number) => String(n).replace(/\B(?=(\d{3})+$)/g, "\u00a0");
 
-/** A number of kroner, with that space from 10 000 only (specs/091). */
+/** A number of kroner (specs/091) or of squares (specs/106), with that space from 10 000 only. */
 export const kronerText = (n: number) => (n < 10000 ? String(n) : spacedNumber(n));
 
-/** An answer as its topic writes its numbers: an amount after several years with that space (specs/091, PR 174 review). */
-export const answerText = (form: QuestionForm, value: string) => (form === "repeated-growth" && /^\d+$/.test(value) ? kronerText(Number(value)) : value);
+/** An answer as its topic writes its numbers: an amount after several years with that space (specs/091, PR 174 review), and an area in small squares (specs/106). */
+export const answerText = (form: QuestionForm, value: string) => ((form === "repeated-growth" || form === "area-unit") && /^\d+$/.test(value) ? kronerText(Number(value)) : value);

@@ -1,0 +1,39 @@
+{
+  "$schema": "../../schemas/skill.schema.json",
+  "schemaVersion": "0.1",
+  "id": "geometry.area-units",
+  "name": {
+    "nb": "Arealenheter",
+    "en": "Units of area"
+  },
+  "prerequisites": [
+    "geometry.length-units",
+    "geometry.area"
+  ],
+  "ladder": [
+    {
+      "definition": "geometry.area-units.area-to-smaller",
+      "version": 1,
+      "description": {
+        "nb": "Gjør om til enheten rett under, som 3 dm² til cm².",
+        "en": "Change to the next smaller unit, as 3 dm² to cm²."
+      }
+    },
+    {
+      "definition": "geometry.area-units.area-to-larger",
+      "version": 1,
+      "description": {
+        "nb": "Gjør om til enheten rett over, som 500 cm² til dm².",
+        "en": "Change to the next larger unit, as 500 cm² to dm²."
+      }
+    },
+    {
+      "definition": "geometry.area-units.area-two-steps",
+      "version": 1,
+      "description": {
+        "nb": "Gjør om mellom m² og cm², begge veier.",
+        "en": "Change between m² and cm², both ways."
+      }
+    }
+  ]
+}

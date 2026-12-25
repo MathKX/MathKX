@@ -1284,6 +1284,31 @@
       "form": "circle-circumference"
     },
     {
+      "type": "area-unit",
+      "attributes": {
+        "a": {
+          "type": "integer",
+          "min": 2,
+          "max": 200000,
+          "required": true
+        },
+        "b": {
+          "type": "integer",
+          "min": 1,
+          "max": 1000,
+          "required": true
+        },
+        "c": {
+          "type": "integer",
+          "min": 1,
+          "max": 1000,
+          "required": true
+        }
+      },
+      "representation": "area-grid",
+      "form": "area-unit"
+    },
+    {
       "type": "line-zero",
       "attributes": {
         "a": {

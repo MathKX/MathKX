@@ -1011,6 +1011,23 @@ public sealed class SignedGenerator : IGenerator
         select new Operands(a, b));
 
     /// <summary>
+    /// An area in another unit (specs/106): <c>area-unit@1</c>, with the parameters <c>direction</c>, 0 to a smaller unit and 1 to a
+    /// larger; <c>large</c>, the larger unit from 1 for cm² to 3 for m²; <c>steps</c>, how many units down the smaller is; and
+    /// <c>amount</c>, how many of the larger unit it is, enumerated in that order.
+    /// </summary>
+    public static SignedGenerator AreaUnit() => new(QuestionForms.AreaUnit, [("direction", 1), ("large", 3), ("steps", 2), ("amount", AreaUnits.MaxAmount)], given =>
+        from direction in Range(given.Parameters["direction"])
+        from large in Range(given.Parameters["large"])
+        from steps in Range(given.Parameters["steps"])
+        from amount in Range(given.Parameters["amount"])
+        where direction is 0 or 1 && steps >= 1 && large - steps >= 0 && amount is >= 1 and <= AreaUnits.MaxAmount
+        let big = LengthUnits.Unit(large)
+        let little = LengthUnits.Unit(large - steps)
+        let q = direction == 1 ? new Operands(amount * AreaUnits.Squares(big, little), little, big) : new Operands(amount, big, little)
+        where AreaUnits.Supports(q.A, q.B, q.C ?? 0)
+        select q);
+
+    /// <summary>
     /// The circumference of a circle (specs/076): <c>circle-circumference@1</c>, with the parameters <c>length</c> (<c>a</c>) and
     /// <c>given</c> (<c>b</c>), 1 for the diameter and 2 for the radius, enumerated by <c>given</c> and then <c>length</c>.
     /// </summary>
