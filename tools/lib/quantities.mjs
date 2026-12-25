@@ -1143,6 +1143,14 @@ RELATIONS["similar-triangles"] = triedRelation({ limits: SIMILAR_TRIANGLES, valu
 const LONG_PRODUCT = { first: [11, 99], second: [11, 99] };
 RELATIONS["long-product"] = triedRelation({ limits: LONG_PRODUCT, asks: "a question on multiplying two two-digit numbers", gives: "two two-digit numbers", rule: "two numbers a and b from 11 to 99 that are not whole tens", supports: (first, second) => [first, second].every((n) => isInteger(n) && n >= 11 && n <= 99 && n % 10 !== 0) });
 
+/** specs/101: whether a bag and a number of draws make a question. */
+const supportsExpected = (red, blue, draws) =>
+  [red, blue, draws].every(isInteger) && red !== blue && Math.min(red, blue) >= 2 && red + blue <= 20 && draws >= 20 && draws <= 300 && draws % 10 === 0 && draws % (red + blue) === 0 && draws >= 2 * (red + blue);
+
+/** specs/101: expected numbers. */
+const EXPECTED_COUNT = { red: [2, 18], blue: [2, 18], draws: [20, 300] };
+RELATIONS["expected-count"] = triedRelation({ limits: EXPECTED_COUNT, values: { draws: Array.from({ length: 29 }, (_, i) => (i + 2) * 10) }, asks: "a question on expected numbers", gives: "a bag and a number of draws", rule: "different numbers a of red and b of blue balls, at least 2 of each and at most 20 in all, and a number c of draws, 20 to 300 in tens, that is at least twice the number of balls and can be divided by it", supports: supportsExpected });
+
 /** specs/076: the circumference of a circle; `length` is its diameter when `given` is 1, and its radius when it is 2. */
 const CIRCLE = { length: [3, 30], given: [1, 2] };
 const CIRCLE_RULE = "a diameter a, with b 1, from 3 to 30 cm and not 4 or 8, or a radius a, with b 2, from 3 to 15 cm";
@@ -2670,6 +2678,7 @@ export const FORM_LIMITS = {
   "two-digit-quotient": TWO_DIGIT_QUOTIENT,
   "similar-triangles": SIMILAR_TRIANGLES,
   "long-product": LONG_PRODUCT,
+  "expected-count": EXPECTED_COUNT,
   "circle-circumference": CIRCLE,
   "mixed-fraction": MIXED,
   "fraction-mixed": MIXED,
@@ -2794,6 +2803,7 @@ export const FORM_RELATIONS = {
   "two-digit-quotient": "two-digit-quotient",
   "similar-triangles": "similar-triangles",
   "long-product": "long-product",
+  "expected-count": "expected-count",
   "circle-circumference": "circle-circumference",
   "mixed-fraction": "mixed-fraction",
   "fraction-mixed": "fraction-mixed",

@@ -1,0 +1,39 @@
+{
+  "$schema": "../../schemas/skill.schema.json",
+  "schemaVersion": "0.1",
+  "id": "statistics.expected-number",
+  "name": {
+    "nb": "Forventet antall",
+    "en": "Expected number"
+  },
+  "prerequisites": [
+    "statistics.probability",
+    "numbers.fraction-of-a-number"
+  ],
+  "ladder": [
+    {
+      "definition": "statistics.expected-number.expected-count-small",
+      "version": 1,
+      "description": {
+        "nb": "Finn forventet antall når det er få kuler og opptil 100 trekninger.",
+        "en": "Find the expected number with few balls and up to 100 draws."
+      }
+    },
+    {
+      "definition": "statistics.expected-number.expected-count-medium",
+      "version": 1,
+      "description": {
+        "nb": "Finn forventet antall når det er få kuler og over 100 trekninger.",
+        "en": "Find the expected number with few balls and more than 100 draws."
+      }
+    },
+    {
+      "definition": "statistics.expected-number.expected-count-large",
+      "version": 1,
+      "description": {
+        "nb": "Finn forventet antall når det er flere kuler i posen.",
+        "en": "Find the expected number with more balls in the bag."
+      }
+    }
+  ]
+}

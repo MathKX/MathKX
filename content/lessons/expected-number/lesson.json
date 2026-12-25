@@ -1,0 +1,39 @@
+{
+  "$schema": "../../../schemas/lesson.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "expected-number",
+  "version": 1,
+  "status": "draft",
+  "skills": [
+    "statistics.expected-number"
+  ],
+  "prerequisites": [
+    "statistics.probability",
+    "numbers.fraction-of-a-number"
+  ],
+  "relatedLessons": [
+    "probability",
+    "fraction-of-a-number"
+  ],
+  "practice": [
+    {
+      "definition": "statistics.expected-number.expected-count-small",
+      "version": 1
+    },
+    {
+      "definition": "statistics.expected-number.expected-count-medium",
+      "version": 1
+    },
+    {
+      "definition": "statistics.expected-number.expected-count-large",
+      "version": 1
+    }
+  ],
+  "visuals": [
+    "expected-count"
+  ],
+  "translations": {
+    "nb": "nb.md",
+    "en": "en.md"
+  }
+}

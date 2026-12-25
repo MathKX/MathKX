@@ -519,6 +519,13 @@ public sealed class CheckQuestionsTests
     }
 
     [Fact]
+    public void The_expected_number_check_resolves_to_the_reviewed_questions()
+    {
+        // specs/101: nothing its lesson works through or leaves to try.
+        Assert.Equal(["expected(2 red, 4 blue, 60 draws)", "expected(4 red, 3 blue, 70 draws)", "expected(4 red, 3 blue, 140 draws)", "expected(12 red, 8 blue, 160 draws)"], Instances(Catalog, Catalog.Checks["statistics.expected-number.check@1"]).Select(i => i.Prompt));
+    }
+
+    [Fact]
     public void The_circle_circumference_check_resolves_to_the_reviewed_questions()
     {
         // specs/076: no circle its lesson works through or leaves to try.

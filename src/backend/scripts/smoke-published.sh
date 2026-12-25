@@ -483,3 +483,8 @@ curl -fsS "http://127.0.0.1:$port/api/visuals/similar-triangles?a=4&b=6&c=12" | 
 curl -fsS "http://127.0.0.1:$port/api/lessons/two-digit-times-two-digit" | grep -q '"id":"two-digit-times-two-digit"' || { echo "the two-digit-times-two-digit lesson did not resolve"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/instances/numbers.two-digit-times-two-digit.long-product-small/1/1/answer" | grep -q '"kind":"integer"' || { echo "the two-digit-times-two-digit practice did not answer"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/visuals/long-product?a=23&b=14" | grep -q '"x":322' || { echo "the two-digit-times-two-digit working did not resolve"; exit 1; }
+
+# specs/101: and the lesson on expected numbers.
+curl -fsS "http://127.0.0.1:$port/api/lessons/expected-number" | grep -q '"id":"expected-number"' || { echo "the expected-number lesson did not resolve"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/instances/statistics.expected-number.expected-count-small/1/1/answer" | grep -q '"kind":"integer"' || { echo "the expected-number practice did not answer"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/visuals/expected-count?a=3&b=2&c=50" | grep -q '"x":30' || { echo "the expected-number working did not resolve"; exit 1; }

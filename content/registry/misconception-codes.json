@@ -1032,6 +1032,34 @@
       "validator": "circle-circumference-answer"
     },
     {
+      "code": "expect.other",
+      "validator": "expected-count-answer"
+    },
+    {
+      "code": "expect.part",
+      "validator": "expected-count-answer"
+    },
+    {
+      "code": "expect.half",
+      "validator": "expected-count-answer"
+    },
+    {
+      "code": "expect.times",
+      "validator": "expected-count-answer"
+    },
+    {
+      "code": "expect.toOther",
+      "validator": "expected-count-answer"
+    },
+    {
+      "code": "expect.balls",
+      "validator": "expected-count-answer"
+    },
+    {
+      "code": "expect.generic",
+      "validator": "expected-count-answer"
+    },
+    {
       "code": "longprod.added",
       "validator": "long-product-answer"
     },

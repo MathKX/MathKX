@@ -1173,6 +1173,33 @@
       ]
     },
     {
+      "name": "expected-count",
+      "version": 1,
+      "relation": "expected-count",
+      "parameters": {
+        "red": {
+          "quantity": "red",
+          "min": 2,
+          "max": 18
+        },
+        "blue": {
+          "quantity": "blue",
+          "min": 2,
+          "max": 18
+        },
+        "draws": {
+          "quantity": "draws",
+          "min": 20,
+          "max": 300
+        }
+      },
+      "produces": [
+        "a",
+        "b",
+        "c"
+      ]
+    },
+    {
       "name": "long-product",
       "version": 1,
       "relation": "long-product",

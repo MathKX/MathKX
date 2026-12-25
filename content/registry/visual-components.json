@@ -1284,6 +1284,31 @@
       "form": "circle-circumference"
     },
     {
+      "type": "expected-count",
+      "attributes": {
+        "a": {
+          "type": "integer",
+          "min": 2,
+          "max": 18,
+          "required": true
+        },
+        "b": {
+          "type": "integer",
+          "min": 2,
+          "max": 18,
+          "required": true
+        },
+        "c": {
+          "type": "integer",
+          "min": 20,
+          "max": 300,
+          "required": true
+        }
+      },
+      "representation": "draws-bar",
+      "form": "expected-count"
+    },
+    {
       "type": "long-product",
       "attributes": {
         "a": {

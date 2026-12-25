@@ -175,6 +175,9 @@ public static class QuestionForms
     /// <summary>The circumference of a circle with a diameter, <c>b</c> = 1, or a radius, <c>b</c> = 2, of <c>a</c> cm (specs/076): the answer is 3.14 times the diameter, in cm.</summary>
     public const string CircleCircumference = "circle-circumference";
 
+    /// <summary>How many of <c>c</c> draws can be expected to give red from a bag with <c>a</c> red and <c>b</c> blue balls (specs/101).</summary>
+    public const string ExpectedCount = "expected-count";
+
     /// <summary><c>a · b</c> where both have two digits and are not whole tens (specs/100).</summary>
     public const string LongProduct = "long-product";
 
@@ -373,7 +376,7 @@ public static class QuestionForms
     /// review).
     /// </summary>
     public static int? ThirdNumber(string form, IReadOnlyDictionary<string, int> prompt) =>
-        form is TwoStep or SignedEquation or PlusTimes or MinusTimes or BracketsTimes or BothSides or EqualFraction or FractionSum or FractionDifference or FractionOf or LArea or LPerimeter or UnlikeFractionSum or UnlikeFractionDifference or PlaceValue or LengthUnit or TimeUnit or VolumeUnit or MassUnit or MissingAngle or Mean or CuboidVolume or CuboidSurface or UnitRate or RatioShare or BoxHeight or MeanMissing or TrapezoidArea or Substitution or Slope or Intercept or DataRange or NumberSequence or Median or FractionProduct or FractionQuotient or MixedFraction or FractionTimes or FractionShare or WholeByFraction or CylinderVolume or MapScale or SimpleInterest or RepeatedGrowth or SimilarTriangles or Combinations or PowerRule or StandardForm or LikeTerms or ExpandBrackets or EquationPair && prompt.TryGetValue("c", out var c) ? c : null;
+        form is TwoStep or SignedEquation or PlusTimes or MinusTimes or BracketsTimes or BothSides or EqualFraction or FractionSum or FractionDifference or FractionOf or LArea or LPerimeter or UnlikeFractionSum or UnlikeFractionDifference or PlaceValue or LengthUnit or TimeUnit or VolumeUnit or MassUnit or MissingAngle or Mean or CuboidVolume or CuboidSurface or UnitRate or RatioShare or BoxHeight or MeanMissing or TrapezoidArea or Substitution or Slope or Intercept or DataRange or NumberSequence or Median or FractionProduct or FractionQuotient or MixedFraction or FractionTimes or FractionShare or WholeByFraction or CylinderVolume or MapScale or SimpleInterest or RepeatedGrowth or ExpectedCount or SimilarTriangles or Combinations or PowerRule or StandardForm or LikeTerms or ExpandBrackets or EquationPair && prompt.TryGetValue("c", out var c) ? c : null;
 
     /// <summary>The fourth number of a fixed prompt: <c>d</c> for a both-sides equation (specs/012 FR-001), an L-shape (specs/018), fractions with different denominators (specs/022), two fractions to multiply (specs/059) or divide (specs/060), the second point of a line (specs/053, specs/055), and the last two numbers of a range (specs/054), and the third term of a sequence and the number of the term asked for (specs/058), and the last two numbers of a median (specs/056), and what the second of two equations comes to (specs/092) only, as for <see cref="ThirdNumber"/>.</summary>
     public static int? FourthNumber(string form, IReadOnlyDictionary<string, int> prompt) =>
@@ -469,6 +472,7 @@ public sealed class ValidatorRegistry
         registry.Register(SignedAnswerValidator.ParallelogramArea());
         registry.Register(SignedAnswerValidator.TrapezoidArea());
         registry.Register(DecimalAnswerValidator.Circumference());
+        registry.Register(SignedAnswerValidator.ExpectedCount());
         registry.Register(SignedAnswerValidator.LongProduct());
         registry.Register(SignedAnswerValidator.SimilarTriangles());
         registry.Register(SignedAnswerValidator.TwoDigitQuotient());

@@ -270,6 +270,9 @@ public static class FeedbackCodes
     /// <summary>specs/100: multiplying two two-digit numbers.</summary>
     public static readonly IReadOnlyList<string> LongProductMisconceptions = ["longprod.added", "longprod.corners", "longprod.place", "longprod.part", "longprod.zeros", "longprod.sum", "longprod.generic"];
 
+    /// <summary>specs/101: expected numbers.</summary>
+    public static readonly IReadOnlyList<string> ExpectedCountMisconceptions = ["expect.other", "expect.part", "expect.half", "expect.times", "expect.toOther", "expect.balls", "expect.generic"];
+
     /// <summary>specs/076: the circumference of a circle.</summary>
     public static readonly IReadOnlyList<string> CircumferenceMisconceptions = ["circ.radius", "circ.doubled", "circ.area", "circ.three", "circ.added", "circ.point", "circ.near", "circ.generic"];
 
