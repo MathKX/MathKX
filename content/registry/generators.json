@@ -1173,6 +1173,27 @@
       ]
     },
     {
+      "name": "polygon-angles",
+      "version": 1,
+      "relation": "polygon-angles",
+      "parameters": {
+        "sides": {
+          "quantity": "sides",
+          "min": 4,
+          "max": 12
+        },
+        "known": {
+          "quantity": "known",
+          "min": 0,
+          "max": 1040
+        }
+      },
+      "produces": [
+        "a",
+        "b"
+      ]
+    },
+    {
       "name": "expected-count",
       "version": 1,
       "relation": "expected-count",

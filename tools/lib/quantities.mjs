@@ -1151,6 +1151,17 @@ const supportsExpected = (red, blue, draws) =>
 const EXPECTED_COUNT = { red: [2, 18], blue: [2, 18], draws: [20, 300] };
 RELATIONS["expected-count"] = triedRelation({ limits: EXPECTED_COUNT, values: { draws: Array.from({ length: 29 }, (_, i) => (i + 2) * 10) }, asks: "a question on expected numbers", gives: "a bag and a number of draws", rule: "different numbers a of red and b of blue balls, at least 2 of each and at most 20 in all, and a number c of draws, 20 to 300 in tens, that is at least twice the number of balls and can be divided by it", supports: supportsExpected });
 
+/** specs/102: whether a number of sides and what is asked for or known make a question. */
+const polygonFits = (sides, known) => {
+  if (![sides, known].every(isInteger) || sides < 4 || sides > 12) return false;
+  const last = (sides - 2) * 180 - known;
+  return known === 0 || (known === 1 ? sides > 4 && 360 % sides === 0 : sides <= 8 && known % 5 === 0 && last >= 40 && last <= 170 && last * sides !== (sides - 2) * 180);
+};
+
+/** specs/102: the angles of a polygon. */
+const POLYGON_ANGLES = { sides: [4, 12], known: [0, 1040] };
+RELATIONS["polygon-angles"] = triedRelation({ limits: POLYGON_ANGLES, asks: "a question on the angles of a polygon", gives: "a polygon", rule: "4 to 12 sides a, with b 0; 5, 6, 8, 9, 10, or 12 sides with b 1; or 4 to 8 sides and in b what every angle but the last makes together, in fives, that leaves a last angle from 40 to 170 degrees that is not the mean of them all", supports: polygonFits });
+
 /** specs/076: the circumference of a circle; `length` is its diameter when `given` is 1, and its radius when it is 2. */
 const CIRCLE = { length: [3, 30], given: [1, 2] };
 const CIRCLE_RULE = "a diameter a, with b 1, from 3 to 30 cm and not 4 or 8, or a radius a, with b 2, from 3 to 15 cm";
@@ -2679,6 +2690,7 @@ export const FORM_LIMITS = {
   "similar-triangles": SIMILAR_TRIANGLES,
   "long-product": LONG_PRODUCT,
   "expected-count": EXPECTED_COUNT,
+  "polygon-angles": POLYGON_ANGLES,
   "circle-circumference": CIRCLE,
   "mixed-fraction": MIXED,
   "fraction-mixed": MIXED,
@@ -2804,6 +2816,7 @@ export const FORM_RELATIONS = {
   "similar-triangles": "similar-triangles",
   "long-product": "long-product",
   "expected-count": "expected-count",
+  "polygon-angles": "polygon-angles",
   "circle-circumference": "circle-circumference",
   "mixed-fraction": "mixed-fraction",
   "fraction-mixed": "fraction-mixed",

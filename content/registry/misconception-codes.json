@@ -1032,6 +1032,42 @@
       "validator": "circle-circumference-answer"
     },
     {
+      "code": "polygon.triangles",
+      "validator": "polygon-angles-answer"
+    },
+    {
+      "code": "polygon.sum",
+      "validator": "polygon-angles-answer"
+    },
+    {
+      "code": "polygon.known",
+      "validator": "polygon-angles-answer"
+    },
+    {
+      "code": "polygon.outside",
+      "validator": "polygon-angles-answer"
+    },
+    {
+      "code": "polygon.turn",
+      "validator": "polygon-angles-answer"
+    },
+    {
+      "code": "polygon.all",
+      "validator": "polygon-angles-answer"
+    },
+    {
+      "code": "polygon.count",
+      "validator": "polygon-angles-answer"
+    },
+    {
+      "code": "polygon.even",
+      "validator": "polygon-angles-answer"
+    },
+    {
+      "code": "polygon.generic",
+      "validator": "polygon-angles-answer"
+    },
+    {
       "code": "expect.other",
       "validator": "expected-count-answer"
     },

@@ -3508,6 +3508,20 @@ test("accepts each family of expected numbers, and only draws that the balls can
     ["expected-count-large", onlyParameters({ red: { min: 3, max: 3 }, blue: { min: 4, max: 4 }, draws: { min: 20, max: 60 } }), /give a bag and a number of draws/],
   ]));
 
+test("accepts each family of angles in polygons, and only polygons that make a question", (t) =>
+  checkTopic(t, "geometry.polygon-angles", [
+    ["polygon-sum", (d) => d],
+    ["polygon-each", (d) => d],
+    ["polygon-last", (d) => d],
+    ["polygon-sum", fixedAs({ a: 5, b: 0 }, 540)],
+    ["polygon-each", fixedAs({ a: 6, b: 1 }, 120)],
+    ["polygon-last", fixedAs({ a: 4, b: 290 }, 70)],
+    ["polygon-each", fixedAs({ a: 7, b: 1 }, 128), /a question on the angles of a polygon needs .*; here a is 7 and b is 1/],
+    ["polygon-last", fixedAs({ a: 4, b: 270 }, 90), /here a is 4 and b is 270/],
+    ["polygon-sum", fixedAs({ a: 5 }, 540), /the angles of a polygon needs b/],
+    ["polygon-each", onlyParameters({ sides: { min: 7, max: 7 }, known: { min: 1, max: 1 } }), /give a polygon/],
+  ]));
+
 async function addCircle(f, file, mutate = (d) => d) {
   const skill = "geometry.circle-circumference";
   await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Omkrets.", en: "Circumference." } }] });

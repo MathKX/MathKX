@@ -1284,6 +1284,25 @@
       "form": "circle-circumference"
     },
     {
+      "type": "polygon-angles",
+      "attributes": {
+        "a": {
+          "type": "integer",
+          "min": 4,
+          "max": 12,
+          "required": true
+        },
+        "b": {
+          "type": "integer",
+          "min": 0,
+          "max": 1040,
+          "required": true
+        }
+      },
+      "representation": "polygon-fan",
+      "form": "polygon-angles"
+    },
+    {
       "type": "expected-count",
       "attributes": {
         "a": {

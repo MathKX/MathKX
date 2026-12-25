@@ -175,6 +175,9 @@ public static class QuestionForms
     /// <summary>The circumference of a circle with a diameter, <c>b</c> = 1, or a radius, <c>b</c> = 2, of <c>a</c> cm (specs/076): the answer is 3.14 times the diameter, in cm.</summary>
     public const string CircleCircumference = "circle-circumference";
 
+    /// <summary>The angles of a polygon with <c>a</c> sides: all together when <c>b</c> is 0, each of them when it is 1 and they are equal, or else the last, when the others make <c>b</c> degrees (specs/102).</summary>
+    public const string PolygonAngles = "polygon-angles";
+
     /// <summary>How many of <c>c</c> draws can be expected to give red from a bag with <c>a</c> red and <c>b</c> blue balls (specs/101).</summary>
     public const string ExpectedCount = "expected-count";
 
@@ -472,6 +475,7 @@ public sealed class ValidatorRegistry
         registry.Register(SignedAnswerValidator.ParallelogramArea());
         registry.Register(SignedAnswerValidator.TrapezoidArea());
         registry.Register(DecimalAnswerValidator.Circumference());
+        registry.Register(SignedAnswerValidator.PolygonAngles());
         registry.Register(SignedAnswerValidator.ExpectedCount());
         registry.Register(SignedAnswerValidator.LongProduct());
         registry.Register(SignedAnswerValidator.SimilarTriangles());

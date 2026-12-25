@@ -1,0 +1,43 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "geometry.polygon-angles.polygon-last",
+  "version": 1,
+  "skill": "geometry.polygon-angles",
+  "source": "generated",
+  "validator": {
+    "name": "polygon-angles-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "polygon-angles",
+    "version": 1,
+    "parameters": {
+      "sides": {
+        "min": 4,
+        "max": 8
+      },
+      "known": {
+        "min": 190,
+        "max": 1040
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "polygon-fan"
+    ],
+    "explanation": [
+      "polygon-fan"
+    ]
+  },
+  "misconceptionCodes": [
+    "polygon.triangles",
+    "polygon.sum",
+    "polygon.known",
+    "polygon.all",
+    "polygon.count",
+    "polygon.even",
+    "polygon.generic"
+  ]
+}

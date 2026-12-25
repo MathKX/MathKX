@@ -438,6 +438,9 @@
   .mkx-cuboid__side { fill: var(--ds-color-accent-surface-hover, #d6e4f7); }
   .mkx-cuboid__layer { fill: var(--ds-color-ochre-surface-tinted, #fbefd5); }
   .mkx-cuboid__grid { stroke: var(--ds-color-neutral-border-default, #8a96a3); stroke-width: 1; }
+  /* specs/102: a polygon, and the lines from one of its corners. */
+  .mkx-polygon { max-width: 13rem; }
+  .mkx-polygon__line { stroke: var(--ds-color-neutral-text-default, #222); stroke-width: 2; stroke-dasharray: 6 4; }
   .mkx-cuboid__working { font-size: 1.25rem; font-weight: 600; margin: 0.5rem 0; }
   /* specs/035: the surface area's working, a line for each pair of faces. */
   .mkx-cuboid__lines { list-style: none; padding: 0; margin: 0; }

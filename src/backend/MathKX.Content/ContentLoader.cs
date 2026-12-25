@@ -464,6 +464,8 @@ public static class ContentLoader
                 "a fixed question on multiplying two two-digit numbers needs two numbers a and b from 11 to 99 that are not whole tens",
             QuestionForms.ExpectedCount when !(a is int red && b is int blue && c is int draws && ExpectedCount.Supports(red, blue, draws)) =>
                 "a fixed question on expected numbers needs different numbers a of red and b of blue balls, at least 2 of each and at most 20 in all, and a number c of draws, 20 to 300 in tens, that is at least twice the number of balls and can be divided by it",
+            QuestionForms.PolygonAngles when !(a is int sides && b is int known && PolygonAngles.Supports(sides, known)) =>
+                "a fixed question on the angles of a polygon needs 4 to 12 sides a, with b 0; 5, 6, 8, 9, 10, or 12 sides with b 1; or 4 to 8 sides and in b what every angle but the last makes together, in fives, that leaves a last angle from 40 to 170 degrees that is not the mean of them all",
             QuestionForms.CircleCircumference when !(a is int length && b is int given && CircleCircumference.Supports(length, given)) =>
                 "a fixed question on the circumference of a circle needs a diameter a, with b 1, from 3 to 30 cm and not 4 or 8, or a radius a, with b 2, from 3 to 15 cm",
             QuestionForms.TrapezoidArea when !(a is int bottom && b is int top && c is int high && TrapezoidArea.Supports(bottom, top, high)) =>

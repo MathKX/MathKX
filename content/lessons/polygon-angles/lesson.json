@@ -1,0 +1,40 @@
+{
+  "$schema": "../../../schemas/lesson.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "polygon-angles",
+  "version": 1,
+  "status": "draft",
+  "skills": [
+    "geometry.polygon-angles"
+  ],
+  "prerequisites": [
+    "geometry.angles",
+    "numbers.multiplying-two-digit-numbers",
+    "numbers.dividing-larger-numbers"
+  ],
+  "relatedLessons": [
+    "angles",
+    "dividing-larger-numbers"
+  ],
+  "practice": [
+    {
+      "definition": "geometry.polygon-angles.polygon-sum",
+      "version": 1
+    },
+    {
+      "definition": "geometry.polygon-angles.polygon-each",
+      "version": 1
+    },
+    {
+      "definition": "geometry.polygon-angles.polygon-last",
+      "version": 1
+    }
+  ],
+  "visuals": [
+    "polygon-angles"
+  ],
+  "translations": {
+    "nb": "nb.md",
+    "en": "en.md"
+  }
+}

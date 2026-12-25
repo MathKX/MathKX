@@ -526,6 +526,13 @@ public sealed class CheckQuestionsTests
     }
 
     [Fact]
+    public void The_polygon_angles_check_resolves_to_the_reviewed_questions()
+    {
+        // specs/102: nothing its lesson works through or leaves to try.
+        Assert.Equal(["polygon(9 sides, sum)", "polygon(12 equal sides, each)", "polygon(7 sides, last after 805)", "polygon(8 sides, last after 995)"], Instances(Catalog, Catalog.Checks["geometry.polygon-angles.check@1"]).Select(i => i.Prompt));
+    }
+
+    [Fact]
     public void The_circle_circumference_check_resolves_to_the_reviewed_questions()
     {
         // specs/076: no circle its lesson works through or leaves to try.

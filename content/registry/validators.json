@@ -907,6 +907,27 @@
       ]
     },
     {
+      "name": "polygon-angles-answer",
+      "version": 1,
+      "form": "polygon-angles",
+      "artifact": {
+        "type": "integer",
+        "min": -1000000,
+        "max": 1000000
+      },
+      "emits": [
+        "polygon.triangles",
+        "polygon.sum",
+        "polygon.known",
+        "polygon.outside",
+        "polygon.turn",
+        "polygon.all",
+        "polygon.count",
+        "polygon.even",
+        "polygon.generic"
+      ]
+    },
+    {
       "name": "expected-count-answer",
       "version": 1,
       "form": "expected-count",
