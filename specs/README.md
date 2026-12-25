@@ -111,6 +111,7 @@ Specifications follow the backlog order recorded in the decision log (feature ve
 | [101-expected-number](101-expected-number/spec.md) | Owner, 2026-12-24 | How many times something can be expected to happen in many tries. Draft before the educator review (DL-044). |
 | [102-polygon-angles](102-polygon-angles/spec.md) | Owner, 2026-12-24 | The angles of a polygon, found by splitting it into triangles. Draft before the educator review (DL-044). |
 | [103-speed-units](103-speed-units/spec.md) | Owner, 2026-12-24 | A speed changed between metres per second and kilometres per hour. Draft before the educator review (DL-044). |
+| [104-line-zero](104-line-zero/spec.md) | Owner, 2026-12-24 | Where a line crosses the x-axis, from its equation. Draft before the educator review (DL-044). |
 
 ## Working on a checked-in specification
 

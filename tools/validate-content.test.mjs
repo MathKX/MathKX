@@ -3533,6 +3533,18 @@ test("accepts each family of speeds, and only speeds with a short answer", (t) =
     ["speed-unit-large", onlyParameters({ speed: { min: 10, max: 17 }, direction: { min: 2, max: 2 } }), /give a speed/],
   ]));
 
+test("accepts each family of lines, and only lines with a whole zero", (t) =>
+  checkTopic(t, "functions.line-zero", [
+    ["line-zero-small", (d) => d],
+    ["line-zero-medium", (d) => d],
+    ["line-zero-large", (d) => d],
+    ["line-zero-small", fixedAs({ a: 2, b: -6 }, 3)],
+    ["line-zero-large", fixedAs({ a: -2, b: 10 }, 5)],
+    ["line-zero-medium", fixedAs({ a: 2, b: 7 }, -3), /a question on where a line crosses the x-axis needs .*; here a is 2 and b is 7/],
+    ["line-zero-small", fixedAs({ a: 3, b: -9 }, 3), /here a is 3 and b is -9/],
+    ["line-zero-large", onlyParameters({ slope: { min: -1, max: 1 }, constant: { min: -40, max: 40 } }), /give a line/],
+  ]));
+
 async function addCircle(f, file, mutate = (d) => d) {
   const skill = "geometry.circle-circumference";
   await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Omkrets.", en: "Circumference." } }] });

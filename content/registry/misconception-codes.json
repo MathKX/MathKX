@@ -1032,6 +1032,30 @@
       "validator": "circle-circumference-answer"
     },
     {
+      "code": "zero.sign",
+      "validator": "line-zero-answer"
+    },
+    {
+      "code": "zero.intercept",
+      "validator": "line-zero-answer"
+    },
+    {
+      "code": "zero.undivided",
+      "validator": "line-zero-answer"
+    },
+    {
+      "code": "zero.slope",
+      "validator": "line-zero-answer"
+    },
+    {
+      "code": "zero.minus",
+      "validator": "line-zero-answer"
+    },
+    {
+      "code": "zero.generic",
+      "validator": "line-zero-answer"
+    },
+    {
       "code": "speedunit.way",
       "validator": "speed-unit-answer"
     },

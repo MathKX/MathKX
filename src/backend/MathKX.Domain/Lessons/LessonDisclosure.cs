@@ -908,6 +908,12 @@ public static partial class LessonDisclosure
             return ForSimplifyFraction(facts, instance.A, instance.B);
         }
 
+        if (instance.Form == QuestionForms.LineZero && LineZero.Supports(instance.A, instance.B))
+        {
+            // The equation ax + b = 0 solved, in writing or by a visual (specs/104).
+            return ForSignedEquation(facts, instance.A, instance.B, 0);
+        }
+
         if (instance.Form == QuestionForms.SpeedUnit && SpeedUnit.Supports(instance.A, instance.B))
         {
             // The two speeds with 3.6; the last line of the working, 18 000 : 1000 or 90 000 : 3600; the whole way on one line, from
@@ -1098,7 +1104,10 @@ public static partial class LessonDisclosure
 
         if (instance.Form == QuestionForms.SignedQuotient && SignedArithmetic.QuotientSupports(instance.A, instance.B))
         {
-            return ForSignedQuotient(facts, instance.A, instance.B);
+            // Or a line whose zero is that quotient: -12 : 3 for y = 3x + 12 (specs/104).
+            return facts.Visuals.Any(v => v.Type == QuestionForms.LineZero && LineZero.Supports(Attribute(v, "a"), Attribute(v, "b")) && (-Attribute(v, "b"), Attribute(v, "a")) == (instance.A, instance.B))
+                ? new DisclosureDecision(true, DisclosureSource.Visual)
+                : ForSignedQuotient(facts, instance.A, instance.B);
         }
 
         return ForSum(facts, instance.A, instance.B);
@@ -1190,7 +1199,7 @@ public static partial class LessonDisclosure
         {
             "groups-of" or "times" => Same(v),
             QuestionForms.ExpandBrackets or QuestionForms.FactorOut => BracketProduct(v) is var (one, other) && ((one, other) == (a, b) || (one, other) == (b, a)),
-            QuestionForms.SpeedUnit or QuestionForms.PolygonAngles or QuestionForms.ExpectedCount or QuestionForms.LongProduct or QuestionForms.DecimalProduct or QuestionForms.GridArea or QuestionForms.SideArea or QuestionForms.Hypotenuse or QuestionForms.Leg or QuestionForms.TimeUnit or QuestionForms.TriangleArea or QuestionForms.ParallelogramArea or QuestionForms.LArea or QuestionForms.SquareNumber or QuestionForms.FractionOf or QuestionForms.PercentOf or QuestionForms.SimilarTriangles or QuestionForms.Mean or QuestionForms.MeanMissing or QuestionForms.UnitRate or QuestionForms.RatioShare or QuestionForms.TravelSpeed or QuestionForms.TwoDigitQuotient or QuestionForms.MixedFraction or QuestionForms.Substitution or QuestionForms.Distance or QuestionForms.DivisionRemainder or QuestionForms.FractionMixed or QuestionForms.TwoDigitProduct or QuestionForms.PlusTimes or QuestionForms.MinusTimes or QuestionForms.BracketsTimes => ProductFacts(v).Any(f => f == (a, b) || f == (b, a)), // specs/096
+            QuestionForms.LineZero or QuestionForms.SpeedUnit or QuestionForms.PolygonAngles or QuestionForms.ExpectedCount or QuestionForms.LongProduct or QuestionForms.DecimalProduct or QuestionForms.GridArea or QuestionForms.SideArea or QuestionForms.Hypotenuse or QuestionForms.Leg or QuestionForms.TimeUnit or QuestionForms.TriangleArea or QuestionForms.ParallelogramArea or QuestionForms.LArea or QuestionForms.SquareNumber or QuestionForms.FractionOf or QuestionForms.PercentOf or QuestionForms.SimilarTriangles or QuestionForms.Mean or QuestionForms.MeanMissing or QuestionForms.UnitRate or QuestionForms.RatioShare or QuestionForms.TravelSpeed or QuestionForms.TwoDigitQuotient or QuestionForms.MixedFraction or QuestionForms.Substitution or QuestionForms.Distance or QuestionForms.DivisionRemainder or QuestionForms.FractionMixed or QuestionForms.TwoDigitProduct or QuestionForms.PlusTimes or QuestionForms.MinusTimes or QuestionForms.BracketsTimes => ProductFacts(v).Any(f => f == (a, b) || f == (b, a)), // specs/096
             QuestionForms.FractionTimes => CountsParts(v) && Same(v),
             QuestionForms.CircleCircumference or QuestionForms.CircleArea or QuestionForms.CircleDiameter or QuestionForms.CylinderVolume => CircleFacts(v).Any(f => f.Product == x && ((f.One, f.Other) == (a, b) || (f.One, f.Other) == (b, a))),
             QuestionForms.WholeByFraction => FitFacts(v).Any(f => f.Product == x && ((f.One, f.Other) == (a, b) || (f.One, f.Other) == (b, a))),
@@ -1228,7 +1237,7 @@ public static partial class LessonDisclosure
         {
             "quotient" => Attribute(v, "a") == a && Attribute(v, "b") == b,
             QuestionForms.ExpandBrackets or QuestionForms.FactorOut => BracketProduct(v) is var (one, other) && ((one, other) == (x, b) || (one, other) == (b, x)), // PR 171 review
-            QuestionForms.SpeedUnit or QuestionForms.PolygonAngles or QuestionForms.ExpectedCount or QuestionForms.LongProduct or QuestionForms.DecimalProduct or QuestionForms.GridArea or QuestionForms.SideArea or QuestionForms.Hypotenuse or QuestionForms.Leg or QuestionForms.TimeUnit or QuestionForms.TriangleArea or QuestionForms.ParallelogramArea or QuestionForms.LArea or QuestionForms.SquareNumber or QuestionForms.FractionOf or QuestionForms.PercentOf or QuestionForms.SimilarTriangles or QuestionForms.Mean or QuestionForms.MeanMissing or QuestionForms.UnitRate or QuestionForms.RatioShare or QuestionForms.TravelSpeed or QuestionForms.TwoDigitQuotient or QuestionForms.MixedFraction or QuestionForms.Substitution or QuestionForms.Distance or QuestionForms.DivisionRemainder or QuestionForms.FractionMixed or QuestionForms.TwoDigitProduct or QuestionForms.PlusTimes or QuestionForms.MinusTimes or QuestionForms.BracketsTimes => ProductFacts(v).Any(f => f == (x, b) || f == (b, x)), // specs/096
+            QuestionForms.LineZero or QuestionForms.SpeedUnit or QuestionForms.PolygonAngles or QuestionForms.ExpectedCount or QuestionForms.LongProduct or QuestionForms.DecimalProduct or QuestionForms.GridArea or QuestionForms.SideArea or QuestionForms.Hypotenuse or QuestionForms.Leg or QuestionForms.TimeUnit or QuestionForms.TriangleArea or QuestionForms.ParallelogramArea or QuestionForms.LArea or QuestionForms.SquareNumber or QuestionForms.FractionOf or QuestionForms.PercentOf or QuestionForms.SimilarTriangles or QuestionForms.Mean or QuestionForms.MeanMissing or QuestionForms.UnitRate or QuestionForms.RatioShare or QuestionForms.TravelSpeed or QuestionForms.TwoDigitQuotient or QuestionForms.MixedFraction or QuestionForms.Substitution or QuestionForms.Distance or QuestionForms.DivisionRemainder or QuestionForms.FractionMixed or QuestionForms.TwoDigitProduct or QuestionForms.PlusTimes or QuestionForms.MinusTimes or QuestionForms.BracketsTimes => ProductFacts(v).Any(f => f == (x, b) || f == (b, x)), // specs/096
             "groups-of" or "times" => (Attribute(v, "a"), Attribute(v, "b")) is var (va, vb) && ((va, vb) == (x, b) || (va, vb) == (b, x)),
             QuestionForms.CircleCircumference or QuestionForms.CircleArea or QuestionForms.CircleDiameter or QuestionForms.CylinderVolume => CircleFacts(v).Any(f => f.Product == a && (f.One == b || f.Other == b)),
             QuestionForms.WholeByFraction => FitFacts(v).Any(f => f.Product == a && (f.One == b || f.Other == b)),
@@ -2128,7 +2137,7 @@ public static partial class LessonDisclosure
 
     /// <summary>
     /// The products a visual writes: those of the tens, of the ones, and of the whole number when a two-digit number is multiplied
-    /// (specs/096); that of the whole groups when a number is divided (specs/097), when a mixed number is made a fraction, or when a value is put in for a letter; how far something goes; the same three, as divisions, when a larger number is divided (specs/098); two sides and how many times as long they are in a similar triangle (specs/099); the whole and the four parts of two two-digit numbers (specs/100); the draws for each ball, times all the balls and times the red ones (specs/101); the triangles of a polygon, and its equal angles (specs/102); the seconds of an hour, and the metres in one (specs/103); the sum of three numbers from their mean, a price for several from the price of one, the shares of a ratio, and a distance from whole hours; or the one in the order of operations.
+    /// (specs/096); that of the whole groups when a number is divided (specs/097), when a mixed number is made a fraction, or when a value is put in for a letter; how far something goes; the same three, as divisions, when a larger number is divided (specs/098); two sides and how many times as long they are in a similar triangle (specs/099); the whole and the four parts of two two-digit numbers (specs/100); the draws for each ball, times all the balls and times the red ones (specs/101); the triangles of a polygon, and its equal angles (specs/102); the seconds of an hour, and the metres in one (specs/103); the slope of a line and where it crosses the x-axis (specs/104); the sum of three numbers from their mean, a price for several from the price of one, the shares of a ratio, and a distance from whole hours; or the one in the order of operations.
     /// </summary>
     private static (int One, int Other)[] ProductFacts(LessonVisual visual)
     {
@@ -2170,6 +2179,12 @@ public static partial class LessonDisclosure
                 QuestionForms.PercentOf => a > 0 && PercentParts.Of(a) is var (taken, all) && b % all == 0 ? [(all, b / all), (taken, b / all)] : [],
                 _ => [(a, b)],
             };
+        }
+
+        if (visual.Type == QuestionForms.LineZero)
+        {
+            var (a, b) = (Attribute(visual, "a"), Attribute(visual, "b"));
+            return LineZero.Supports(a, b) && a > 0 && b < 0 ? [(a, LineZero.Answer(a, b))] : []; // the others divide by or into a negative number
         }
 
         if (visual.Type == QuestionForms.SpeedUnit)
@@ -3281,7 +3296,8 @@ public static partial class LessonDisclosure
             }
 
             if ((BothSidesVisual(visual) is var (ba, bc, bd, bb) && (long)ba - bd == a && (long)bb - bc == b)
-                || (PairSolved(visual) is var (count, total, _) && (count, total) == (a, b))) // two equations without y (specs/092)
+                || (PairSolved(visual) is var (count, total, _) && (count, total) == (a, b)) // two equations without y (specs/092)
+                || (visual.Type == QuestionForms.LineZero && LineZero.Supports(Attribute(visual, "a"), Attribute(visual, "b")) && (Attribute(visual, "a"), -Attribute(visual, "b")) == (a, b))) // 4x = 12 for y = 4x - 12 (specs/104)
             {
                 return new DisclosureDecision(true, DisclosureSource.Visual);
             }
@@ -3367,6 +3383,13 @@ public static partial class LessonDisclosure
             var normalized = expression.Normalized;
             var members = normalized.Split('=');
 
+            // The same equation the other way round: 0 = 2x - 6 (specs/104).
+            if (members is [var number, var side] && side.Contains('x', StringComparison.Ordinal) && SignedNumberPattern().IsMatch(number))
+            {
+                members = [side, number];
+                normalized = $"{side}={number}";
+            }
+
             // x and its value, perhaps worked out on the way: x = 3 − 7 = −4.
             if (members.Length >= 2 && members[0] == "x" && SignedNumberPattern().Match(members[^1]) is { Success: true } solution)
             {
@@ -3409,7 +3432,10 @@ public static partial class LessonDisclosure
         var shown = facts.Visuals.Any(v => v.Type == "signed-equation"
             && v.Attributes.TryGetValue("a", out var va) && va == a
             && v.Attributes.TryGetValue("c", out var vc) && v.Attributes.TryGetValue("b", out var vb)
-            && ((vc == c && vb == b) || (c == 0 && va != 1 && vc != 0 && vb - vc == b)));
+            && ((vc == c && vb == b) || (c == 0 && va != 1 && vc != 0 && vb - vc == b)))
+            // A line with 0 put in for y: ax + b = 0, and then ax = -b (specs/104).
+            || facts.Visuals.Any(v => v.Type == QuestionForms.LineZero && LineZero.Supports(Attribute(v, "a"), Attribute(v, "b")) && Attribute(v, "a") == a
+                && ((c, b) == (Attribute(v, "b"), 0) || (c, b) == (0, -Attribute(v, "b"))));
         return shown ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No;
     }
 

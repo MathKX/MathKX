@@ -1211,6 +1211,30 @@
       }
     },
     {
+      "name": "line-axes",
+      "role": [
+        "help",
+        "explanation"
+      ],
+      "forms": [
+        "line-zero"
+      ],
+      "reads": [
+        "a",
+        "b"
+      ],
+      "supports": {
+        "slope": {
+          "min": -6,
+          "max": 6
+        },
+        "constant": {
+          "min": -40,
+          "max": 40
+        }
+      }
+    },
+    {
       "name": "speed-table",
       "role": [
         "help",

@@ -1173,6 +1173,27 @@
       ]
     },
     {
+      "name": "line-zero",
+      "version": 1,
+      "relation": "line-zero",
+      "parameters": {
+        "slope": {
+          "quantity": "slope",
+          "min": -6,
+          "max": 6
+        },
+        "constant": {
+          "quantity": "constant",
+          "min": -40,
+          "max": 40
+        }
+      },
+      "produces": [
+        "a",
+        "b"
+      ]
+    },
+    {
       "name": "speed-unit",
       "version": 1,
       "relation": "speed-unit",

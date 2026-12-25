@@ -238,6 +238,10 @@ public static class StepModels
         "explain.circumference.diameter",
         "explain.circumference.unroll",
         "explain.circumference.solved",
+        "explain.lineZero.start",
+        "explain.lineZero.add",
+        "explain.lineZero.take",
+        "explain.lineZero.solved",
         "explain.speedUnit.hour",
         "explain.speedUnit.far",
         "explain.speedUnit.solvedKilometres",
@@ -708,6 +712,7 @@ public static class StepModels
             ("draws-bar", _) when form == QuestionForms.ExpectedCount && c is int draws && ExpectedCount.Supports(a, b, draws) => DrawsBar(a, b, draws),
             ("polygon-fan", _) when form == QuestionForms.PolygonAngles && PolygonAngles.Supports(a, b) => PolygonFan(a, b),
             ("speed-table", _) when form == QuestionForms.SpeedUnit && SpeedUnit.Supports(a, b) => SpeedTable(a, b),
+            ("line-axes", _) when form == QuestionForms.LineZero && LineZero.Supports(a, b) => LineAxes(a, b),
             ("circle-unroll", _) when form == QuestionForms.CircleCircumference && CircleCircumference.Supports(a, b) => CircleUnroll(a, b),
             ("trapezoid-double", _) when form == QuestionForms.TrapezoidArea && c is int high && TrapezoidArea.Supports(a, b, high) => TrapezoidDouble(a, b, high),
             ("substitute-steps", _) when form == QuestionForms.Substitution && c is int high && Substitution.Supports(a, b, high) => SubstituteSteps(a, b, high),
@@ -1881,6 +1886,22 @@ public static class StepModels
                 new(false, V(seconds, metres), new StepText("explain.speedUnit.far", V(("a", a), ("s", Seconds), ("m", m)))),
                 new(true, V(seconds, metres, ("x", x)), new StepText("explain.speedUnit.solvedKilometres", V(("m", m), ("x", x)))),
             ];
+    }
+
+    /// <summary>
+    /// Where a line crosses the x-axis (specs/104 FR-003): the line's slope <c>a</c> and constant <c>b</c>, with 0 put in for y; then what
+    /// the term with x is, <c>right</c>; and on the last step only, <c>x</c>. The app draws the line and computes no answer.
+    /// </summary>
+    private static List<Raw> LineAxes(int a, int b)
+    {
+        var (right, x) = (-b, LineZero.Answer(a, b));
+        (string, object)[] line = [("a", a), ("b", b)];
+        return
+        [
+            new(false, V(line), new StepText("explain.lineZero.start", V(("e", LineZero.Written(a, b))))),
+            new(false, V([.. line, ("right", right)]), new StepText(b < 0 ? "explain.lineZero.add" : "explain.lineZero.take", V(("n", Math.Abs(b)), ("t", LineZero.Term(a)), ("r", right)))),
+            new(true, V([.. line, ("right", right), ("x", x)]), new StepText("explain.lineZero.solved", V(("a", a), ("x", x)))),
+        ];
     }
 
     /// <summary>
