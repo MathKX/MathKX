@@ -910,13 +910,14 @@ public static partial class LessonDisclosure
 
         if (instance.Form == QuestionForms.SpeedUnit && SpeedUnit.Supports(instance.A, instance.B))
         {
-            // The two speeds with 3.6 or, for metres per second, with 3600; the whole way on one line; or a visual that works out either
-            // of them (specs/103).
+            // The two speeds with 3.6; the last line of the working, 18 000 : 1000 or 90 000 : 3600; the whole way on one line, from
+            // either speed to the other; or a visual that works out either of them (specs/103).
             var (perSecond, perHour) = SpeedUnit.Both(instance.A, instance.B);
-            var x = instance.B == SpeedUnit.ToMetres ? perSecond : perHour;
             if (WritesProduct(facts, perSecond, SpeedUnit.Factor)
                 || (instance.B == SpeedUnit.ToMetres && WritesProduct(facts, perSecond, SpeedUnit.Seconds))
-                || WritesCalculation(facts, x, numbers => numbers.Contains(instance.A) && numbers.Contains(1000)))
+                || (instance.B == SpeedUnit.ToKilometres && WritesCalculation(facts, perHour, numbers => numbers.Contains(SpeedUnit.Metres(instance.A, instance.B)) && numbers.Contains(1000)))
+                || WritesCalculation(facts, perHour, numbers => numbers.Contains(perSecond) && numbers.Contains(1000))
+                || WritesCalculation(facts, perSecond, numbers => numbers.Contains(perHour) && numbers.Contains(1000)))
             {
                 return new DisclosureDecision(true, DisclosureSource.Expression);
             }
@@ -4255,7 +4256,8 @@ public static partial class LessonDisclosure
 
     /// <summary>
     /// Every mixed number as one fraction, <c>2\frac{1}{4}</c> as <c>9/4</c>, before normalizing takes away the space or the
-    /// command that parts the whole number from the fraction (PR 145 review).
+    /// command that parts the whole number from the fraction (PR 145 review). Three digits after a space are thousands: 90 000/3600 is one
+    /// fraction, not 90 and 000/3600 (specs/103).
     /// </summary>
     private static string Improper(string source) => MixedNumber().Replace(source, match =>
     {
@@ -4263,7 +4265,7 @@ public static partial class LessonDisclosure
         return string.Create(CultureInfo.InvariantCulture, $"{(Part("whole") * Part("bottom")) + Part("top")}/{Part("bottom")}");
     });
 
-    [GeneratedRegex(@"(?<![0-9.,}])(?<whole>[0-9]{1,4})(?:\s*\\frac\s*\{\s*(?<top>[0-9]{1,4})\s*\}\s*\{\s*(?<bottom>[0-9]{1,4})\s*\}|\s+(?<top>[0-9]{1,4})\s*/\s*(?<bottom>[0-9]{1,4}))", RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"(?<![0-9.,}])(?<whole>[0-9]{1,4})(?:\s*\\frac\s*\{\s*(?<top>[0-9]{1,4})\s*\}\s*\{\s*(?<bottom>[0-9]{1,4})\s*\}|\s+(?!\s|[0-9]{3}\s*/)(?<top>[0-9]{1,4})\s*/\s*(?<bottom>[0-9]{1,4}))", RegexOptions.CultureInvariant)]
     private static partial Regex MixedNumber();
 
     /// <summary>With one sign for each operation, and no brackets round a fraction: (2/3) · (4/5) is 2/3 · 4/5 (PR 142 review).</summary>

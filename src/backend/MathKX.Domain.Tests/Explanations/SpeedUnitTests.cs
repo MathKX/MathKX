@@ -151,6 +151,16 @@ public sealed class SpeedUnitTests
     [InlineData(5, 1, "6 \\cdot 3,6 = 21,6", false)]
     [InlineData(90, 2, "90 : 3,6 = 25", true)]
     [InlineData(90, 2, "\\frac{90}{3,6} = 25", true)]
+    [InlineData(5, 1, "18 000 : 1000 = 18", true)]
+    [InlineData(5, 1, "\\frac{18 000}{1000} = 18", true)]
+    [InlineData(7, 1, "25 200 : 1000 = 25,2", true)]
+    [InlineData(25, 1, "90 \\cdot 1000 = 90 000", false)] // no metres per second
+    [InlineData(25, 1, "90 \\cdot 1000 : 3600 = 25", true)]
+    [InlineData(18, 2, "\\frac{5 \\cdot 3600}{1000} = 18", true)]
+    [InlineData(18, 2, "5 \\cdot 60 \\cdot 60 : 1000 = 18", true)]
+    [InlineData(18, 2, "18 000 : 1000 = 18", false)] // no metres per second
+    [InlineData(90, 2, "90 000/3600 = 25", true)]
+    [InlineData(90, 2, "90 000 / 3600 = 25", true)]
     [InlineData(90, 2, "90000 : 3600 = 25", true)]
     [InlineData(90, 2, "90 \\cdot 1000 : 3600 = 25", true)]
     [InlineData(90, 2, "25 \\cdot 3,6 = 90", true)]
