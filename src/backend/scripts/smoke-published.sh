@@ -463,3 +463,8 @@ curl -fsS "http://127.0.0.1:$port/api/visuals/two-digit-difference?a=52&b=28" | 
 curl -fsS "http://127.0.0.1:$port/api/lessons/multiplying-two-digit-numbers" | grep -q '"id":"multiplying-two-digit-numbers"' || { echo "the multiplying-two-digit-numbers lesson did not resolve"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/instances/numbers.multiplying-two-digit-numbers.two-digit-product-small/1/1/answer" | grep -q '"kind":"integer"' || { echo "the multiplying-two-digit-numbers practice did not answer"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/visuals/two-digit-product?a=23&b=4" | grep -q '"x":92' || { echo "the multiplying-two-digit-numbers working did not resolve"; exit 1; }
+
+# specs/097: and the lesson on division with a remainder.
+curl -fsS "http://127.0.0.1:$port/api/lessons/division-with-remainder" | grep -q '"id":"division-with-remainder"' || { echo "the division-with-remainder lesson did not resolve"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/instances/numbers.division-with-remainder.division-remainder-small/1/1/answer" | grep -q '"kind":"integer"' || { echo "the division-with-remainder practice did not answer"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/visuals/division-remainder?a=17&b=5" | grep -q '"x":2' || { echo "the division-with-remainder working did not resolve"; exit 1; }

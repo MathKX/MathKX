@@ -1284,6 +1284,25 @@
       "form": "circle-circumference"
     },
     {
+      "type": "division-remainder",
+      "attributes": {
+        "a": {
+          "type": "integer",
+          "min": 5,
+          "max": 99,
+          "required": true
+        },
+        "b": {
+          "type": "integer",
+          "min": 2,
+          "max": 9,
+          "required": true
+        }
+      },
+      "representation": "remainder-bar",
+      "form": "division-remainder"
+    },
+    {
       "type": "two-digit-product",
       "attributes": {
         "a": {

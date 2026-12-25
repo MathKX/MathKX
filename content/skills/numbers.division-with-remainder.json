@@ -1,0 +1,39 @@
+{
+  "$schema": "../../schemas/skill.schema.json",
+  "schemaVersion": "0.1",
+  "id": "numbers.division-with-remainder",
+  "name": {
+    "nb": "Deling med rest",
+    "en": "Division with a remainder"
+  },
+  "prerequisites": [
+    "numbers.division",
+    "numbers.subtracting-two-digit-numbers"
+  ],
+  "ladder": [
+    {
+      "definition": "numbers.division-with-remainder.division-remainder-small",
+      "version": 1,
+      "description": {
+        "nb": "Finn resten når du deler på 2, 3, 4 eller 5.",
+        "en": "Find the remainder when you divide by 2, 3, 4, or 5."
+      }
+    },
+    {
+      "definition": "numbers.division-with-remainder.division-remainder-medium",
+      "version": 1,
+      "description": {
+        "nb": "Finn resten når du deler på 6, 7, 8 eller 9.",
+        "en": "Find the remainder when you divide by 6, 7, 8, or 9."
+      }
+    },
+    {
+      "definition": "numbers.division-with-remainder.division-remainder-large",
+      "version": 1,
+      "description": {
+        "nb": "Finn resten når det blir 10 grupper eller flere.",
+        "en": "Find the remainder when there are 10 groups or more."
+      }
+    }
+  ]
+}

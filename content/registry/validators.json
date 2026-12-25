@@ -907,6 +907,24 @@
       ]
     },
     {
+      "name": "division-remainder-answer",
+      "version": 1,
+      "form": "division-remainder",
+      "artifact": {
+        "type": "integer",
+        "min": -1000000,
+        "max": 1000000
+      },
+      "emits": [
+        "rem.count",
+        "rem.used",
+        "rem.large",
+        "rem.none",
+        "rem.missing",
+        "rem.generic"
+      ]
+    },
+    {
       "name": "two-digit-product-answer",
       "version": 1,
       "form": "two-digit-product",

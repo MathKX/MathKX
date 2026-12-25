@@ -1173,6 +1173,32 @@
       ]
     },
     {
+      "name": "division-remainder",
+      "version": 1,
+      "relation": "division-remainder",
+      "parameters": {
+        "by": {
+          "quantity": "by",
+          "min": 2,
+          "max": 9
+        },
+        "times": {
+          "quantity": "times",
+          "min": 2,
+          "max": 49
+        },
+        "rest": {
+          "quantity": "rest",
+          "min": 1,
+          "max": 8
+        }
+      },
+      "produces": [
+        "a",
+        "b"
+      ]
+    },
+    {
       "name": "two-digit-product",
       "version": 1,
       "relation": "two-digit-product",

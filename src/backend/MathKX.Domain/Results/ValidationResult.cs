@@ -258,6 +258,9 @@ public static class FeedbackCodes
     /// <summary>specs/096: multiplying two-digit numbers.</summary>
     public static readonly IReadOnlyList<string> TwoDigitProductMisconceptions = ["twoprod.added", "twoprod.carry", "twoprod.joined", "twoprod.part", "twoprod.once", "twoprod.generic"];
 
+    /// <summary>specs/097: division with a remainder.</summary>
+    public static readonly IReadOnlyList<string> DivisionRemainderMisconceptions = ["rem.count", "rem.used", "rem.large", "rem.none", "rem.missing", "rem.generic"];
+
     /// <summary>specs/076: the circumference of a circle.</summary>
     public static readonly IReadOnlyList<string> CircumferenceMisconceptions = ["circ.radius", "circ.doubled", "circ.area", "circ.three", "circ.added", "circ.point", "circ.near", "circ.generic"];
 

@@ -1,0 +1,46 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.division-with-remainder.division-remainder-medium",
+  "version": 1,
+  "skill": "numbers.division-with-remainder",
+  "source": "generated",
+  "validator": {
+    "name": "division-remainder-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "division-remainder",
+    "version": 1,
+    "parameters": {
+      "by": {
+        "min": 6,
+        "max": 9
+      },
+      "times": {
+        "min": 2,
+        "max": 9
+      },
+      "rest": {
+        "min": 1,
+        "max": 8
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "remainder-bar"
+    ],
+    "explanation": [
+      "remainder-bar"
+    ]
+  },
+  "misconceptionCodes": [
+    "rem.count",
+    "rem.used",
+    "rem.large",
+    "rem.none",
+    "rem.missing",
+    "rem.generic"
+  ]
+}
