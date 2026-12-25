@@ -1122,6 +1122,10 @@ RELATIONS["two-digit-product"] = triedRelation({ limits: TWO_DIGIT_PRODUCT, oper
 const DIVISION_REMAINDER = { by: [2, 9], times: [2, 49], rest: [1, 8] };
 RELATIONS["division-remainder"] = triedRelation({ limits: DIVISION_REMAINDER, operands: 2, parameters: ({ a, b }) => [b, Math.floor(a / b), a % b], asks: "a question on division with a remainder", gives: "a division with a remainder", rule: "a number a up to 99 and a number b from 2 to 9 that goes into a at least twice, with a remainder that is not also the number of times", supports: (by, times, rest) => [by, times, rest].every(isInteger) && by >= 2 && by <= 9 && times >= 2 && rest >= 1 && rest < by && rest !== times && times * by + rest <= 99 });
 
+/** specs/098: dividing larger numbers. */
+const TWO_DIGIT_QUOTIENT = { whole: [22, 999], by: [2, 9], over: [0, 8] };
+RELATIONS["two-digit-quotient"] = triedRelation({ limits: TWO_DIGIT_QUOTIENT, operands: 2, parameters: ({ a, b }) => [a, b, Math.floor(a / 10) % b], asks: "a question on dividing larger numbers", gives: "a larger number to divide", rule: "a number a up to 999 and a number b from 2 to 9 that goes into it from 11 to 99 times, and not a whole number of tens", supports: (whole, by, over) => [whole, by].every(isInteger) && by >= 2 && by <= 9 && whole % by === 0 && whole / by >= 11 && whole / by <= 99 && (whole / by) % 10 !== 0 && Math.floor(whole / 10) % by === over });
+
 /** specs/076: the circumference of a circle; `length` is its diameter when `given` is 1, and its radius when it is 2. */
 const CIRCLE = { length: [3, 30], given: [1, 2] };
 const CIRCLE_RULE = "a diameter a, with b 1, from 3 to 30 cm and not 4 or 8, or a radius a, with b 2, from 3 to 15 cm";
@@ -2646,6 +2650,7 @@ export const FORM_LIMITS = {
   "two-digit-difference": TWO_DIGIT_DIFFERENCE,
   "two-digit-product": TWO_DIGIT_PRODUCT,
   "division-remainder": DIVISION_REMAINDER,
+  "two-digit-quotient": TWO_DIGIT_QUOTIENT,
   "circle-circumference": CIRCLE,
   "mixed-fraction": MIXED,
   "fraction-mixed": MIXED,
@@ -2767,6 +2772,7 @@ export const FORM_RELATIONS = {
   "two-digit-difference": "two-digit-difference",
   "two-digit-product": "two-digit-product",
   "division-remainder": "division-remainder",
+  "two-digit-quotient": "two-digit-quotient",
   "circle-circumference": "circle-circumference",
   "mixed-fraction": "mixed-fraction",
   "fraction-mixed": "fraction-mixed",

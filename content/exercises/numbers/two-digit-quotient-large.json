@@ -1,0 +1,47 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "numbers.dividing-larger-numbers.two-digit-quotient-large",
+  "version": 1,
+  "skill": "numbers.dividing-larger-numbers",
+  "source": "generated",
+  "validator": {
+    "name": "two-digit-quotient-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "two-digit-quotient",
+    "version": 1,
+    "parameters": {
+      "whole": {
+        "min": 100,
+        "max": 999
+      },
+      "by": {
+        "min": 2,
+        "max": 9
+      },
+      "over": {
+        "min": 0,
+        "max": 8
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "split-quotient"
+    ],
+    "explanation": [
+      "split-quotient"
+    ]
+  },
+  "misconceptionCodes": [
+    "twoquot.times",
+    "twoquot.part",
+    "twoquot.regroup",
+    "twoquot.joined",
+    "twoquot.ten",
+    "twoquot.near",
+    "twoquot.generic"
+  ]
+}

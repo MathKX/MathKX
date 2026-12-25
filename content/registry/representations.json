@@ -1211,6 +1211,34 @@
       }
     },
     {
+      "name": "split-quotient",
+      "role": [
+        "help",
+        "explanation"
+      ],
+      "forms": [
+        "two-digit-quotient"
+      ],
+      "reads": [
+        "a",
+        "b"
+      ],
+      "supports": {
+        "whole": {
+          "min": 22,
+          "max": 999
+        },
+        "by": {
+          "min": 2,
+          "max": 9
+        },
+        "over": {
+          "min": 0,
+          "max": 8
+        }
+      }
+    },
+    {
       "name": "remainder-bar",
       "role": [
         "help",

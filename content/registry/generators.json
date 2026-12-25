@@ -1173,6 +1173,32 @@
       ]
     },
     {
+      "name": "two-digit-quotient",
+      "version": 1,
+      "relation": "two-digit-quotient",
+      "parameters": {
+        "whole": {
+          "quantity": "whole",
+          "min": 22,
+          "max": 999
+        },
+        "by": {
+          "quantity": "by",
+          "min": 2,
+          "max": 9
+        },
+        "over": {
+          "quantity": "over",
+          "min": 0,
+          "max": 8
+        }
+      },
+      "produces": [
+        "a",
+        "b"
+      ]
+    },
+    {
       "name": "division-remainder",
       "version": 1,
       "relation": "division-remainder",

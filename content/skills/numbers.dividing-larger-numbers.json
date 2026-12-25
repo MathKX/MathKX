@@ -1,0 +1,39 @@
+{
+  "$schema": "../../schemas/skill.schema.json",
+  "schemaVersion": "0.1",
+  "id": "numbers.dividing-larger-numbers",
+  "name": {
+    "nb": "Dele større tall",
+    "en": "Dividing larger numbers"
+  },
+  "prerequisites": [
+    "numbers.division",
+    "numbers.multiplying-two-digit-numbers"
+  ],
+  "ladder": [
+    {
+      "definition": "numbers.dividing-larger-numbers.two-digit-quotient-small",
+      "version": 1,
+      "description": {
+        "nb": "Del når tierne og enerne kan deles hver for seg.",
+        "en": "Divide when the tens and the ones can be divided separately."
+      }
+    },
+    {
+      "definition": "numbers.dividing-larger-numbers.two-digit-quotient-medium",
+      "version": 1,
+      "description": {
+        "nb": "Del når tierne ikke går opp.",
+        "en": "Divide when the tens do not come out exactly."
+      }
+    },
+    {
+      "definition": "numbers.dividing-larger-numbers.two-digit-quotient-large",
+      "version": 1,
+      "description": {
+        "nb": "Del et tresifret tall.",
+        "en": "Divide a three-digit number."
+      }
+    }
+  ]
+}

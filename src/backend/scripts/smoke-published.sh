@@ -468,3 +468,8 @@ curl -fsS "http://127.0.0.1:$port/api/visuals/two-digit-product?a=23&b=4" | grep
 curl -fsS "http://127.0.0.1:$port/api/lessons/division-with-remainder" | grep -q '"id":"division-with-remainder"' || { echo "the division-with-remainder lesson did not resolve"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/instances/numbers.division-with-remainder.division-remainder-small/1/1/answer" | grep -q '"kind":"integer"' || { echo "the division-with-remainder practice did not answer"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/visuals/division-remainder?a=17&b=5" | grep -q '"x":2' || { echo "the division-with-remainder working did not resolve"; exit 1; }
+
+# specs/098: and the lesson on dividing larger numbers.
+curl -fsS "http://127.0.0.1:$port/api/lessons/dividing-larger-numbers" | grep -q '"id":"dividing-larger-numbers"' || { echo "the dividing-larger-numbers lesson did not resolve"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/instances/numbers.dividing-larger-numbers.two-digit-quotient-small/1/1/answer" | grep -q '"kind":"integer"' || { echo "the dividing-larger-numbers practice did not answer"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/visuals/two-digit-quotient?a=84&b=6" | grep -q '"x":14' || { echo "the dividing-larger-numbers working did not resolve"; exit 1; }

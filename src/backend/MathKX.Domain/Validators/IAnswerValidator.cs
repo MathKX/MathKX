@@ -175,6 +175,9 @@ public static class QuestionForms
     /// <summary>The circumference of a circle with a diameter, <c>b</c> = 1, or a radius, <c>b</c> = 2, of <c>a</c> cm (specs/076): the answer is 3.14 times the diameter, in cm.</summary>
     public const string CircleCircumference = "circle-circumference";
 
+    /// <summary><c>a : b</c> where <c>b</c> has one digit and the answer has two (specs/098).</summary>
+    public const string TwoDigitQuotient = "two-digit-quotient";
+
     /// <summary>What is left over when <c>a</c> is divided by <c>b</c> (specs/097).</summary>
     public const string DivisionRemainder = "division-remainder";
 
@@ -460,6 +463,7 @@ public sealed class ValidatorRegistry
         registry.Register(SignedAnswerValidator.ParallelogramArea());
         registry.Register(SignedAnswerValidator.TrapezoidArea());
         registry.Register(DecimalAnswerValidator.Circumference());
+        registry.Register(SignedAnswerValidator.TwoDigitQuotient());
         registry.Register(SignedAnswerValidator.DivisionRemainder());
         registry.Register(SignedAnswerValidator.TwoDigitProduct());
         registry.Register(SignedAnswerValidator.TwoDigitDifference());

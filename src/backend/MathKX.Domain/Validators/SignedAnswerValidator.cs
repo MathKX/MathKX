@@ -169,6 +169,9 @@ public sealed class SignedAnswerValidator : IAnswerValidator
     /// <summary>Division with a remainder (specs/097): <c>division-remainder-answer@1</c>, with the codes <c>rem.count</c>, <c>rem.used</c>, <c>rem.large</c>, <c>rem.none</c>, <c>rem.missing</c>, and <c>rem.generic</c>.</summary>
     public static SignedAnswerValidator DivisionRemainder() => new(QuestionForms.DivisionRemainder, "rem", q => Explanations.DivisionRemainder.Supports(q.A, q.B) ? Explanations.DivisionRemainder.Answer(q.A, q.B) : null, (q, v, _) => Explanations.DivisionRemainder.Slip(q.A, q.B, v));
 
+    /// <summary>Dividing larger numbers (specs/098): <c>two-digit-quotient-answer@1</c>, with the codes <c>twoquot.times</c>, <c>twoquot.part</c>, <c>twoquot.regroup</c>, <c>twoquot.joined</c>, <c>twoquot.ten</c>, <c>twoquot.near</c>, and <c>twoquot.generic</c>.</summary>
+    public static SignedAnswerValidator TwoDigitQuotient() => new(QuestionForms.TwoDigitQuotient, "twoquot", q => Explanations.TwoDigitQuotient.Supports(q.A, q.B) ? Explanations.TwoDigitQuotient.Answer(q.A, q.B) : null, (q, v, _) => Explanations.TwoDigitQuotient.Slip(q.A, q.B, v));
+
     /// <summary>The area of a trapezoid (specs/050): <c>trapezoid-area-answer@1</c>, with the codes <c>trap.whole</c>, <c>trap.side</c>, <c>trap.height</c>, and <c>trap.generic</c>.</summary>
     public static SignedAnswerValidator TrapezoidArea() => new(QuestionForms.TrapezoidArea, "trap", q => q.C is int c && Explanations.TrapezoidArea.Supports(q.A, q.B, c) ? Explanations.TrapezoidArea.Answer(q.A, q.B, c) : null, (q, v, _) =>
         Explanations.TrapezoidArea.Slip(q.A, q.B, q.C ?? 0, v), ShapeAnswerValidator.SquareCentimetres);

@@ -1284,6 +1284,25 @@
       "form": "circle-circumference"
     },
     {
+      "type": "two-digit-quotient",
+      "attributes": {
+        "a": {
+          "type": "integer",
+          "min": 22,
+          "max": 999,
+          "required": true
+        },
+        "b": {
+          "type": "integer",
+          "min": 2,
+          "max": 9,
+          "required": true
+        }
+      },
+      "representation": "split-quotient",
+      "form": "two-digit-quotient"
+    },
+    {
       "type": "division-remainder",
       "attributes": {
         "a": {

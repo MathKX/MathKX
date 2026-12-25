@@ -261,6 +261,9 @@ public static class FeedbackCodes
     /// <summary>specs/097: division with a remainder.</summary>
     public static readonly IReadOnlyList<string> DivisionRemainderMisconceptions = ["rem.count", "rem.used", "rem.large", "rem.none", "rem.missing", "rem.generic"];
 
+    /// <summary>specs/098: dividing larger numbers.</summary>
+    public static readonly IReadOnlyList<string> TwoDigitQuotientMisconceptions = ["twoquot.times", "twoquot.part", "twoquot.regroup", "twoquot.joined", "twoquot.ten", "twoquot.near", "twoquot.generic"];
+
     /// <summary>specs/076: the circumference of a circle.</summary>
     public static readonly IReadOnlyList<string> CircumferenceMisconceptions = ["circ.radius", "circ.doubled", "circ.area", "circ.three", "circ.added", "circ.point", "circ.near", "circ.generic"];
 
