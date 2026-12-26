@@ -1,0 +1,49 @@
+{
+  "$schema": "../../../schemas/exercise-definition.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "geometry.pyramid-volume.pyramid-square",
+  "version": 1,
+  "skill": "geometry.pyramid-volume",
+  "source": "generated",
+  "validator": {
+    "name": "pyramid-volume-answer",
+    "version": 1
+  },
+  "generator": {
+    "name": "pyramid-volume",
+    "version": 1,
+    "parameters": {
+      "kind": {
+        "min": 0,
+        "max": 0
+      },
+      "length": {
+        "min": 2,
+        "max": 10
+      },
+      "width": {
+        "min": 2,
+        "max": 10
+      },
+      "height": {
+        "min": 4,
+        "max": 12
+      }
+    }
+  },
+  "representations": {
+    "help": [
+      "pyramid-box"
+    ],
+    "explanation": [
+      "pyramid-box"
+    ]
+  },
+  "misconceptionCodes": [
+    "pyramid.box",
+    "pyramid.half",
+    "pyramid.base",
+    "pyramid.added",
+    "pyramid.generic"
+  ]
+}

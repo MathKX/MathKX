@@ -1,0 +1,39 @@
+{
+  "$schema": "../../schemas/skill.schema.json",
+  "schemaVersion": "0.1",
+  "id": "geometry.pyramid-volume",
+  "name": {
+    "nb": "Volum av en pyramide",
+    "en": "The volume of a pyramid"
+  },
+  "prerequisites": [
+    "geometry.cuboid-volume",
+    "numbers.division"
+  ],
+  "ladder": [
+    {
+      "definition": "geometry.pyramid-volume.pyramid-square",
+      "version": 1,
+      "description": {
+        "nb": "Pyramider med kvadratisk grunnflate. Høyden kan deles på 3.",
+        "en": "Pyramids on a square. The height can be divided by 3."
+      }
+    },
+    {
+      "definition": "geometry.pyramid-volume.pyramid-rectangle",
+      "version": 1,
+      "description": {
+        "nb": "Pyramider med rektangulær grunnflate. Høyden kan deles på 3.",
+        "en": "Pyramids on a rectangle. The height can be divided by 3."
+      }
+    },
+    {
+      "definition": "geometry.pyramid-volume.pyramid-any-height",
+      "version": 1,
+      "description": {
+        "nb": "Pyramider der høyden ikke kan deles på 3.",
+        "en": "Pyramids where the height cannot be divided by 3."
+      }
+    }
+  ]
+}

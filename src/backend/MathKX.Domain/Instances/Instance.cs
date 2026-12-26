@@ -168,6 +168,8 @@ public sealed record Instance(
         QuestionForms.LineZero => string.Create(CultureInfo.InvariantCulture, $"zero(y = {A}x {(B < 0 ? '-' : '+')} {Math.Abs(B)})"),
         // specs/106: an area in another unit.
         QuestionForms.AreaUnit => string.Create(CultureInfo.InvariantCulture, $"areaunit({A}, {B}, {C})"),
+        // specs/107: the volume of a pyramid.
+        QuestionForms.PyramidVolume => string.Create(CultureInfo.InvariantCulture, $"pyramid({A}, {B}, {C})"),
         // specs/076: the circumference of a circle with a diameter or a radius of A cm.
         QuestionForms.CircleCircumference => string.Create(CultureInfo.InvariantCulture, $"circumference({(B == Explanations.CircleCircumference.Radius ? "radius" : "diameter")} {A})"),
         // specs/050: the area of a trapezoid with parallel sides A and B and height C.

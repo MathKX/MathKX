@@ -1,0 +1,39 @@
+{
+  "$schema": "../../../schemas/lesson.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "pyramid-volume",
+  "version": 1,
+  "status": "draft",
+  "skills": [
+    "geometry.pyramid-volume"
+  ],
+  "prerequisites": [
+    "geometry.cuboid-volume",
+    "numbers.division"
+  ],
+  "relatedLessons": [
+    "cuboid-volume",
+    "cylinder-volume"
+  ],
+  "practice": [
+    {
+      "definition": "geometry.pyramid-volume.pyramid-square",
+      "version": 1
+    },
+    {
+      "definition": "geometry.pyramid-volume.pyramid-rectangle",
+      "version": 1
+    },
+    {
+      "definition": "geometry.pyramid-volume.pyramid-any-height",
+      "version": 1
+    }
+  ],
+  "visuals": [
+    "pyramid-volume"
+  ],
+  "translations": {
+    "nb": "nb.md",
+    "en": "en.md"
+  }
+}

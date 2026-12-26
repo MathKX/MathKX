@@ -327,6 +327,8 @@ export function LessonPage({ id, api = practiceApi }: { id: string; api?: Practi
           // specs/101: a red and b blue balls, and c draws.
         case "area-unit":
           // specs/106: an area a in the unit b, written in the unit c.
+        case "pyramid-volume":
+          // specs/107: a pyramid c high on a rectangle a long and b wide.
         case "simple-interest":
           // specs/083: an amount a at b percent a year for c months.
         case "map-scale":

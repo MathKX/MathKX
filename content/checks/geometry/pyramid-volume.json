@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../schemas/self-check.pilot.schema.json",
+  "schemaVersion": "0.1-pilot",
+  "id": "geometry.pyramid-volume.check",
+  "version": 1,
+  "skill": "geometry.pyramid-volume",
+  "title": {
+    "nb": "Volum av en pyramide",
+    "en": "The volume of a pyramid"
+  },
+  "scope": {
+    "nb": "Finn volumet av en pyramide med kvadratisk eller rektangulær grunnflate. Svaret er i cm³.",
+    "en": "Find the volume of a pyramid on a square or a rectangle. The answer is in cm³."
+  },
+  "questions": [
+    {
+      "definition": "geometry.pyramid-volume.pyramid-square",
+      "version": 1,
+      "seed": "20"
+    },
+    {
+      "definition": "geometry.pyramid-volume.pyramid-rectangle",
+      "version": 1,
+      "seed": "2"
+    },
+    {
+      "definition": "geometry.pyramid-volume.pyramid-any-height",
+      "version": 1,
+      "seed": "1"
+    },
+    {
+      "definition": "geometry.pyramid-volume.pyramid-any-height",
+      "version": 1,
+      "seed": "14"
+    }
+  ]
+}

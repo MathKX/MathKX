@@ -52,6 +52,7 @@ import { PolygonStep, type PolygonState } from "./math/PolygonFan";
 import { SpeedStep, type SpeedState } from "./math/SpeedTable";
 import { LineZeroStep, type LineZeroState } from "./math/LineZero";
 import { AreaUnitStep, type AreaUnitState } from "./math/AreaUnitGrid";
+import { PyramidStep, type PyramidState } from "./math/PyramidFigure";
 import { CircleStep, type CircleState } from "./math/CircleFigure";
 import { TrapezoidAreaStep, type TrapezoidAreaState } from "./math/TrapezoidAreaFigure";
 import { SubstitutionStep, type SubstitutionState } from "./math/SubstitutionFigure";
@@ -226,6 +227,8 @@ export function StepPanel({ kind, instance, steps, currentIndex, lang, onNext }:
         <LineZeroStep a={instance.a} b={instance.b} state={visual as LineZeroState} lang={lang} />
       ) : representation === "area-grid" ? (
         <AreaUnitStep a={instance.a} b={instance.b} c={instance.c ?? 0} state={visual as AreaUnitState} lang={lang} />
+      ) : representation === "pyramid-box" ? (
+        <PyramidStep a={instance.a} b={instance.b} c={instance.c ?? 0} state={visual as PyramidState} lang={lang} />
       ) : representation === "circle-unroll" ? (
         <CircleStep a={instance.a} b={instance.b} state={visual as CircleState} lang={lang} />
       ) : representation === "trapezoid-double" ? (

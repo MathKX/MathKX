@@ -554,6 +554,13 @@ public sealed class CheckQuestionsTests
     }
 
     [Fact]
+    public void The_pyramid_volume_check_resolves_to_the_reviewed_questions()
+    {
+        // specs/107: nothing its lesson works through or leaves to try.
+        Assert.Equal(["pyramid(6, 6, 9)", "pyramid(8, 6, 9)", "pyramid(9, 5, 7)", "pyramid(8, 3, 8)"], Instances(Catalog, Catalog.Checks["geometry.pyramid-volume.check@1"]).Select(i => i.Prompt));
+    }
+
+    [Fact]
     public void The_circle_circumference_check_resolves_to_the_reviewed_questions()
     {
         // specs/076: no circle its lesson works through or leaves to try.

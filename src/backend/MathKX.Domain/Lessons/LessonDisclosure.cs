@@ -81,6 +81,7 @@ public static partial class LessonDisclosure
             var boxed = facts.Visuals.Any(v =>
                 v.Attributes.TryGetValue("a", out var va) && v.Attributes.TryGetValue("b", out var vb) && v.Attributes.TryGetValue("c", out var vc)
                 && (v.Type == QuestionForms.CuboidVolume ? Cuboid.Supports(va, vb, vc) && Same(va, vb, vc)
+                    : v.Type == QuestionForms.PyramidVolume ? Pyramid.Supports(va, vb, vc) && Same(va, vb, vc) // the box around it (specs/107)
                     : v.Type == QuestionForms.BoxHeight && BoxHeight.Supports(va, vb, vc) && Same(vb, vc, BoxHeight.Answer(va, vb, vc))));
             if (boxed)
             {
@@ -928,6 +929,26 @@ public static partial class LessonDisclosure
             return facts.Visuals.Any(v => AreaUnitOf(v) is var (from, to, one, other) && (Math.Max(from, to), Math.Min(from, to)) == units && (one, other) == (large, small))
                 ? new DisclosureDecision(true, DisclosureSource.Visual)
                 : DisclosureDecision.No;
+        }
+
+        if (instance.Form == QuestionForms.PyramidVolume && instance.C is int apexHeight && Pyramid.Supports(instance.A, instance.B, apexHeight))
+        {
+            // 6 · 4 · 9 : 3 = 72 in any order, with any of it worked out before; or a visual that writes the last calculation, as that of a
+            // pyramid whose box is as large does (specs/107).
+            var (floor, boxed, volume) = (Pyramid.Base(instance.A, instance.B), Pyramid.Box(instance.A, instance.B, apexHeight), Pyramid.Answer(instance.A, instance.B, apexHeight));
+            var volumes = facts with { Expressions = [.. facts.Expressions.Select(e => new LessonExpression(SquaredOut(Thousands().Replace(e.Source, string.Empty))))] };
+            if (WritesCalculation(volumes, volume, numbers => Pyramid.Worked(instance.A, instance.B, apexHeight, numbers)))
+            {
+                return new DisclosureDecision(true, DisclosureSource.Expression);
+            }
+
+            DisclosureDecision[] ways =
+            [
+                ForQuotient(facts, boxed, 3),
+                floor % 3 == 0 ? ForTimes(facts, floor / 3, apexHeight) : DisclosureDecision.No,
+                apexHeight % 3 == 0 ? ForTimes(facts, floor, apexHeight / 3) : DisclosureDecision.No,
+            ];
+            return ways.FirstOrDefault(way => way.Discloses) ?? DisclosureDecision.No;
         }
 
         if (instance.Form == QuestionForms.LineZero && LineZero.Supports(instance.A, instance.B))
@@ -2237,6 +2258,7 @@ public static partial class LessonDisclosure
         return visual.Type switch
         {
             QuestionForms.LineZero when LineZero.Supports(a, b) && a > 0 && b < 0 => [(-b, a)], // the others divide by or into a negative number
+            QuestionForms.PyramidVolume when Pyramid.Supports(a, b, Attribute(visual, "c")) => [(Pyramid.Box(a, b, Attribute(visual, "c")), 3)], // specs/107
             QuestionForms.TriangleArea when TriangleArea.Supports(a, b) => [(TriangleArea.Rectangle(a, b), 2)],
             QuestionForms.PerimeterSide when PerimeterSide.Supports(a, b) => [(a, 2)],
             QuestionForms.PercentWhole when PercentWhole.Supports(a, b) && PercentWhole.Top(b) > 1 => [(a, PercentWhole.Top(b))], // one part of those known
@@ -2312,6 +2334,12 @@ public static partial class LessonDisclosure
                 : b == SpeedUnit.ToKilometres ? [(60, 60), (a, SpeedUnit.Seconds)]
                 : SpeedUnit.Answer(a, b) % DecimalSum.One == 0 ? [(60, 60), (a, 1000), (SpeedUnit.Answer(a, b) / DecimalSum.One, SpeedUnit.Seconds)]
                 : [(60, 60), (a, 1000)];
+        }
+
+        if (visual.Type == QuestionForms.PyramidVolume)
+        {
+            var (a, b, c) = (Attribute(visual, "a"), Attribute(visual, "b"), Attribute(visual, "c"));
+            return Pyramid.Supports(a, b, c) ? [(a, b), (Pyramid.Base(a, b), c)] : []; // the base, and the box around it (specs/107)
         }
 
         if (AreaUnitOf(visual) is var (from, to, large, _))
@@ -2684,6 +2712,12 @@ public static partial class LessonDisclosure
     [GeneratedRegex(@"(?<![0-9.,])10\s*\^\s*(?:\{\s*(?<n>-?[0-9]{1,3})\s*\}|(?<n>[0-9]{1,3}))", RegexOptions.CultureInvariant)]
     private static partial Regex PowerOfTen();
 
+    /// <summary>A square as a product, so 6² · 9 has the numbers 6, 6, and 9 (specs/107).</summary>
+    private static string SquaredOut(string source) => Square().Replace(Raised(source), "($1 \\cdot $1)");
+
+    [GeneratedRegex(@"(?<![0-9.,])([0-9]+)\s*\^\s*(?:2(?![0-9])|\{\s*2\s*\})", RegexOptions.CultureInvariant)]
+    private static partial Regex Square();
+
     /// <summary>Raised digits, and a raised minus sign, as an exponent in braces: 10⁻³ is 10^{-3}.</summary>
     private static string Raised(string source) => RaisedDigits().Replace(source, match =>
         "^{" + string.Concat(match.Value.Select(digit => digit == '⁻' ? "-" : "⁰¹²³⁴⁵⁶⁷⁸⁹".IndexOf(digit, StringComparison.Ordinal).ToString(CultureInfo.InvariantCulture))) + "}");
@@ -2778,10 +2812,10 @@ public static partial class LessonDisclosure
             : asked.Select(third => ForTimes(facts, x / third, third)).FirstOrDefault(d => d.Discloses) ?? DisclosureDecision.No;
     }
 
-    /// <summary>The three numbers a visual multiplies, the smallest first: the sides of a box, or three kinds of things (specs/084); or null.</summary>
+    /// <summary>The three numbers a visual multiplies, the smallest first: the sides of a box, also of the one around a pyramid (specs/107), or three kinds of things (specs/084); or null.</summary>
     private static int[]? ThreeMultiplied(LessonVisual v) =>
         Attribute(v, "a") is int a && Attribute(v, "b") is int b && Attribute(v, "c") is int c
-        && (v.Type == QuestionForms.CuboidVolume ? Cuboid.Supports(a, b, c) : v.Type == QuestionForms.Combinations && c != Combinations.NoThird && Combinations.Supports(a, b, c))
+        && (v.Type == QuestionForms.CuboidVolume ? Cuboid.Supports(a, b, c) : v.Type == QuestionForms.PyramidVolume ? Pyramid.Supports(a, b, c) : v.Type == QuestionForms.Combinations && c != Combinations.NoThird && Combinations.Supports(a, b, c))
             ? [.. new[] { a, b, c }.Order()]
             : null;
 

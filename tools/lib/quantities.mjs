@@ -1195,6 +1195,16 @@ const areaUnitParameters = ({ a, b, c }) => {
 const AREA_UNIT = { direction: [0, 1], large: [1, 3], steps: [1, 2], amount: [2, 20] };
 RELATIONS["area-unit"] = triedRelation({ limits: AREA_UNIT, operands: 3, parameters: areaUnitParameters, asks: "a question on an area in another unit", gives: "an area to change", rule: "an area a in the unit b, written in the unit c, each unit given by its side in millimetres, 1, 10, 100, or 1000, one or two steps apart, and from 2 to 20 of the larger unit, not 10", supports: (direction, large, steps, amount) => [direction, large, steps, amount].every(isInteger) && (direction === 0 || direction === 1) && large <= 3 && (steps === 1 || steps === 2) && large - steps >= 0 && amount >= 2 && amount <= 20 && amount !== 10 });
 
+/** specs/107: whether a base and a height, and which kind of pyramid they are said to give, make a question. */
+const supportsPyramid = (kind, length, width, height) =>
+  [kind, length, width, height].every(isInteger) && width >= 2 && width <= length && length <= 10 && height >= 4 && height <= 12
+  && (length * width * height) % 3 === 0 && (length * width * height) / 3 !== length + width + height
+  && kind === (height % 3 !== 0 ? 2 : length === width ? 0 : 1);
+
+/** specs/107: the volume of a pyramid. */
+const PYRAMID_VOLUME = { kind: [0, 2], length: [2, 10], width: [2, 10], height: [4, 12] };
+RELATIONS["pyramid-volume"] = triedRelation({ limits: PYRAMID_VOLUME, operands: 3, parameters: ({ a, b, c }) => [c % 3 !== 0 ? 2 : a === b ? 0 : 1, a, b, c], asks: "a question on the volume of a pyramid", gives: "a pyramid", rule: "a pyramid on a rectangle a long and b wide, from 2 to 10 cm with b no longer than a, and c high, from 4 to 12 cm, where 3 divides a · b · c and the volume is not the sum of the three lengths", supports: supportsPyramid });
+
 /** specs/076: the circumference of a circle; `length` is its diameter when `given` is 1, and its radius when it is 2. */
 const CIRCLE = { length: [3, 30], given: [1, 2] };
 const CIRCLE_RULE = "a diameter a, with b 1, from 3 to 30 cm and not 4 or 8, or a radius a, with b 2, from 3 to 15 cm";
@@ -2727,6 +2737,7 @@ export const FORM_LIMITS = {
   "speed-unit": SPEED_UNIT,
   "line-zero": LINE_ZERO,
   "area-unit": AREA_UNIT,
+  "pyramid-volume": PYRAMID_VOLUME,
   "circle-circumference": CIRCLE,
   "mixed-fraction": MIXED,
   "fraction-mixed": MIXED,
@@ -2856,6 +2867,7 @@ export const FORM_RELATIONS = {
   "speed-unit": "speed-unit",
   "line-zero": "line-zero",
   "area-unit": "area-unit",
+  "pyramid-volume": "pyramid-volume",
   "circle-circumference": "circle-circumference",
   "mixed-fraction": "mixed-fraction",
   "fraction-mixed": "fraction-mixed",

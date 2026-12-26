@@ -3574,6 +3574,18 @@ test("accepts each family of area units, and only whole areas in units near each
     ["area-to-smaller", onlyParameters({ direction: { min: 0, max: 0 }, large: { min: 1, max: 1 }, steps: { min: 2, max: 2 }, amount: { min: 2, max: 20 } }), /give an area to change/],
   ]));
 
+test("accepts each family of pyramids, and only whole volumes that are not the sum of the lengths", (t) =>
+  checkTopic(t, "geometry.pyramid-volume", [
+    ["pyramid-square", (d) => d],
+    ["pyramid-rectangle", (d) => d],
+    ["pyramid-any-height", (d) => d],
+    ["pyramid-square", fixedAs({ a: 6, b: 4, c: 9 }, 72)],
+    ["pyramid-square", fixedAs({ a: 5, b: 4, c: 7 }, 46), /a question on the volume of a pyramid needs .*; here a is 5 and b is 4 and c is 7/],
+    ["pyramid-square", fixedAs({ a: 4, b: 6, c: 9 }, 72), /here a is 4 and b is 6 and c is 9/],
+    ["pyramid-square", fixedAs({ a: 2, b: 2, c: 12 }, 16), /here a is 2 and b is 2 and c is 12/],
+    ["pyramid-square", onlyParameters({ kind: { min: 0, max: 0 }, length: { min: 2, max: 10 }, width: { min: 2, max: 10 }, height: { min: 4, max: 5 } }), /give a pyramid/],
+  ]));
+
 async function addCircle(f, file, mutate = (d) => d) {
   const skill = "geometry.circle-circumference";
   await f.skill(skill, [], `${skill}.json`, { ladder: [{ definition: `${skill}.${file}`, version: 1, description: { nb: "Omkrets.", en: "Circumference." } }] });
