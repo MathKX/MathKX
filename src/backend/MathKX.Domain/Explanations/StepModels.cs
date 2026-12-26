@@ -238,6 +238,9 @@ public static class StepModels
         "explain.circumference.diameter",
         "explain.circumference.unroll",
         "explain.circumference.solved",
+        "explain.pyramid.base",
+        "explain.pyramid.box",
+        "explain.pyramid.solved",
         "explain.areaUnit.start",
         "explain.areaUnit.fill",
         "explain.areaUnit.times",
@@ -556,7 +559,7 @@ public static class StepModels
     ];
 
     /// <summary>The representations that read a third number without a fourth: one of them alone would explain another question.</summary>
-    private static readonly HashSet<string> ReadThird = new(StringComparer.Ordinal) { "balance-two-step", "fraction-cut", "fraction-parts", "part-bar", "inverse-steps", "order-steps", "place-table", "unit-ladder", "time-ladder", "volume-ladder", "mass-ladder", "angle-figure", "mean-bars", "cuboid-layers", "cuboid-faces", "rate-table", "ratio-bar", "box-height-layers", "mean-missing-bars", "trapezoid-double", "substitute-steps", "mixed-bars", "repeated-bars", "shared-grid", "fit-bar", "cylinder-base", "scale-ruler", "interest-bar", "growth-years", "area-grid", "draws-bar", "similar-pair", "choice-grid", "factor-rows", "tens-ladder", "x-tiles", "bracket-box" };
+    private static readonly HashSet<string> ReadThird = new(StringComparer.Ordinal) { "balance-two-step", "fraction-cut", "fraction-parts", "part-bar", "inverse-steps", "order-steps", "place-table", "unit-ladder", "time-ladder", "volume-ladder", "mass-ladder", "angle-figure", "mean-bars", "cuboid-layers", "cuboid-faces", "rate-table", "ratio-bar", "box-height-layers", "mean-missing-bars", "trapezoid-double", "substitute-steps", "mixed-bars", "repeated-bars", "shared-grid", "fit-bar", "cylinder-base", "scale-ruler", "interest-bar", "growth-years", "area-grid", "pyramid-box", "draws-bar", "similar-pair", "choice-grid", "factor-rows", "tens-ladder", "x-tiles", "bracket-box" };
 
     public static bool TryParseKind(string? text, out StepKind kind)
     {
@@ -718,6 +721,7 @@ public static class StepModels
             ("speed-table", _) when form == QuestionForms.SpeedUnit && SpeedUnit.Supports(a, b) => SpeedTable(a, b),
             ("line-axes", _) when form == QuestionForms.LineZero && LineZero.Supports(a, b) => LineAxes(a, b),
             ("area-grid", _) when form == QuestionForms.AreaUnit && c is int areaUnit && AreaUnits.Supports(a, b, areaUnit) => AreaGrid(a, b, areaUnit),
+            ("pyramid-box", _) when form == QuestionForms.PyramidVolume && c is int apex && Pyramid.Supports(a, b, apex) => PyramidBox(a, b, apex),
             ("circle-unroll", _) when form == QuestionForms.CircleCircumference && CircleCircumference.Supports(a, b) => CircleUnroll(a, b),
             ("trapezoid-double", _) when form == QuestionForms.TrapezoidArea && c is int high && TrapezoidArea.Supports(a, b, high) => TrapezoidDouble(a, b, high),
             ("substitute-steps", _) when form == QuestionForms.Substitution && c is int high && Substitution.Supports(a, b, high) => SubstituteSteps(a, b, high),
@@ -1926,6 +1930,21 @@ public static class StepModels
             new(false, V(("side", side), ("squares", squares)), new StepText("explain.areaUnit.fill", V(("big", big), ("small", small), ("f", side), ("n", n)))),
             new(true, V(("side", side), ("squares", squares), ("x", x)), new StepText(down ? "explain.areaUnit.times" : "explain.areaUnit.divided",
                 V(("big", big), ("small", small), ("n", n), ("a", AreaUnits.Written(a)), ("x", AreaUnits.Written(x))))),
+        ];
+    }
+
+    /// <summary>
+    /// The volume of a pyramid (specs/107 FR-003): the area it stands on, <c>base</c>; the volume of the box around it, <c>box</c>; and on
+    /// the last step only, a third of that, <c>x</c>. The app computes nothing.
+    /// </summary>
+    private static List<Raw> PyramidBox(int a, int b, int c)
+    {
+        var (floor, box, x) = (Pyramid.Base(a, b), Pyramid.Box(a, b, c), Pyramid.Answer(a, b, c));
+        return
+        [
+            new(false, V(("base", floor)), new StepText("explain.pyramid.base", V(("a", a), ("b", b), ("g", floor)))),
+            new(false, V(("base", floor), ("box", box)), new StepText("explain.pyramid.box", V(("g", floor), ("c", c), ("p", box)))),
+            new(true, V(("base", floor), ("box", box), ("x", x)), new StepText("explain.pyramid.solved", V(("p", box), ("x", x)))),
         ];
     }
 

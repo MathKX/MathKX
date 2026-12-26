@@ -1173,6 +1173,38 @@
       ]
     },
     {
+      "name": "pyramid-volume",
+      "version": 1,
+      "relation": "pyramid-volume",
+      "parameters": {
+        "kind": {
+          "quantity": "kind",
+          "min": 0,
+          "max": 2
+        },
+        "length": {
+          "quantity": "length",
+          "min": 2,
+          "max": 10
+        },
+        "width": {
+          "quantity": "width",
+          "min": 2,
+          "max": 10
+        },
+        "height": {
+          "quantity": "height",
+          "min": 4,
+          "max": 12
+        }
+      },
+      "produces": [
+        "a",
+        "b",
+        "c"
+      ]
+    },
+    {
       "name": "area-unit",
       "version": 1,
       "relation": "area-unit",

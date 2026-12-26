@@ -508,3 +508,8 @@ curl -fsS "http://127.0.0.1:$port/api/visuals/line-zero?a=2&b=-6" | grep -q '"x"
 curl -fsS "http://127.0.0.1:$port/api/lessons/area-units" | grep -q '"id":"area-units"' || { echo "the area-units lesson did not resolve"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/instances/geometry.area-units.area-to-smaller/1/1/answer" | grep -q '"kind":"integer"' || { echo "the area-units practice did not answer"; exit 1; }
 curl -fsS "http://127.0.0.1:$port/api/visuals/area-unit?a=3&b=1000&c=10" | grep -q '"x":30000' || { echo "the area-units working did not resolve"; exit 1; }
+
+# specs/107: and the lesson on the volume of a pyramid.
+curl -fsS "http://127.0.0.1:$port/api/lessons/pyramid-volume" | grep -q '"id":"pyramid-volume"' || { echo "the pyramid-volume lesson did not resolve"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/instances/geometry.pyramid-volume.pyramid-square/1/1/answer" | grep -q '"kind":"integer"' || { echo "the pyramid-volume practice did not answer"; exit 1; }
+curl -fsS "http://127.0.0.1:$port/api/visuals/pyramid-volume?a=6&b=4&c=9" | grep -q '"x":72' || { echo "the pyramid-volume working did not resolve"; exit 1; }

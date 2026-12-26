@@ -1028,6 +1028,19 @@ public sealed class SignedGenerator : IGenerator
         select q);
 
     /// <summary>
+    /// The volume of a pyramid (specs/107): <c>pyramid-volume@1</c>, with the parameters <c>kind</c>, 0 for a square base and 1 for a longer
+    /// one, both with a height that 3 divides, and 2 for any other height; then <c>length</c>, <c>width</c>, and <c>height</c>, enumerated in
+    /// that order.
+    /// </summary>
+    public static SignedGenerator PyramidVolume() => new(QuestionForms.PyramidVolume, [("kind", 2), ("length", Pyramid.MaxSide), ("width", Pyramid.MaxSide), ("height", Pyramid.MaxHeight)], given =>
+        from kind in Range(given.Parameters["kind"])
+        from length in Range(given.Parameters["length"])
+        from width in Range(given.Parameters["width"])
+        from height in Range(given.Parameters["height"])
+        where Pyramid.Supports(length, width, height) && Pyramid.Kind(length, width, height) == kind
+        select new Operands(length, width, height));
+
+    /// <summary>
     /// The circumference of a circle (specs/076): <c>circle-circumference@1</c>, with the parameters <c>length</c> (<c>a</c>) and
     /// <c>given</c> (<c>b</c>), 1 for the diameter and 2 for the radius, enumerated by <c>given</c> and then <c>length</c>.
     /// </summary>

@@ -1284,6 +1284,31 @@
       "form": "circle-circumference"
     },
     {
+      "type": "pyramid-volume",
+      "attributes": {
+        "a": {
+          "type": "integer",
+          "min": 2,
+          "max": 10,
+          "required": true
+        },
+        "b": {
+          "type": "integer",
+          "min": 2,
+          "max": 10,
+          "required": true
+        },
+        "c": {
+          "type": "integer",
+          "min": 4,
+          "max": 12,
+          "required": true
+        }
+      },
+      "representation": "pyramid-box",
+      "form": "pyramid-volume"
+    },
+    {
       "type": "area-unit",
       "attributes": {
         "a": {

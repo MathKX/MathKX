@@ -190,6 +190,9 @@ public sealed class SignedAnswerValidator : IAnswerValidator
     /// <summary>An area in another unit (specs/106): <c>area-unit-answer@1</c>, with the codes <c>areaunit.length</c>, <c>areaunit.way</c>, <c>areaunit.same</c>, <c>areaunit.factor</c>, and <c>areaunit.generic</c>.</summary>
     public static SignedAnswerValidator AreaUnit() => new(QuestionForms.AreaUnit, "areaunit", q => AreaUnits.Supports(q.A, q.B, q.C ?? 0) ? AreaUnits.Answer(q.A, q.B, q.C ?? 0) : null, (q, v, _) => AreaUnits.Slip(q.A, q.B, q.C ?? 0, v));
 
+    /// <summary>The volume of a pyramid (specs/107): <c>pyramid-volume-answer@1</c>, with the codes <c>pyramid.box</c>, <c>pyramid.half</c>, <c>pyramid.base</c>, <c>pyramid.added</c>, and <c>pyramid.generic</c>.</summary>
+    public static SignedAnswerValidator PyramidVolume() => new(QuestionForms.PyramidVolume, "pyramid", q => Pyramid.Supports(q.A, q.B, q.C ?? 0) ? Pyramid.Answer(q.A, q.B, q.C ?? 0) : null, (q, v, _) => Pyramid.Slip(q.A, q.B, q.C ?? 0, v), ShapeAnswerValidator.CubicCentimetres);
+
     /// <summary>The area of a trapezoid (specs/050): <c>trapezoid-area-answer@1</c>, with the codes <c>trap.whole</c>, <c>trap.side</c>, <c>trap.height</c>, and <c>trap.generic</c>.</summary>
     public static SignedAnswerValidator TrapezoidArea() => new(QuestionForms.TrapezoidArea, "trap", q => q.C is int c && Explanations.TrapezoidArea.Supports(q.A, q.B, c) ? Explanations.TrapezoidArea.Answer(q.A, q.B, c) : null, (q, v, _) =>
         Explanations.TrapezoidArea.Slip(q.A, q.B, q.C ?? 0, v), ShapeAnswerValidator.SquareCentimetres);

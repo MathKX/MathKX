@@ -114,6 +114,7 @@ Specifications follow the backlog order recorded in the decision log (feature ve
 | [104-line-zero](104-line-zero/spec.md) | Owner, 2026-12-24 | Where a line crosses the x-axis, from its equation. Draft before the educator review (DL-044). |
 | [105-front-page](105-front-page/spec.md) | Owner, 2026-12-25 | The front page by area, with a search and the way back. |
 | [106-area-units](106-area-units/spec.md) | Owner, 2026-12-25 | An area changed between m², dm², cm², and mm². Draft before the educator review (DL-044). |
+| [107-pyramid-volume](107-pyramid-volume/spec.md) | Owner, 2026-12-26 | The volume of a pyramid on a square or a rectangle. Draft before the educator review (DL-044). |
 
 ## Working on a checked-in specification
 

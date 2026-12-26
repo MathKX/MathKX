@@ -1032,6 +1032,26 @@
       "validator": "circle-circumference-answer"
     },
     {
+      "code": "pyramid.box",
+      "validator": "pyramid-volume-answer"
+    },
+    {
+      "code": "pyramid.half",
+      "validator": "pyramid-volume-answer"
+    },
+    {
+      "code": "pyramid.base",
+      "validator": "pyramid-volume-answer"
+    },
+    {
+      "code": "pyramid.added",
+      "validator": "pyramid-volume-answer"
+    },
+    {
+      "code": "pyramid.generic",
+      "validator": "pyramid-volume-answer"
+    },
+    {
       "code": "areaunit.length",
       "validator": "area-unit-answer"
     },

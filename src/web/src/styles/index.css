@@ -454,6 +454,9 @@
   .mkx-cuboid__side { fill: var(--ds-color-accent-surface-hover, #d6e4f7); }
   .mkx-cuboid__layer { fill: var(--ds-color-ochre-surface-tinted, #fbefd5); }
   .mkx-cuboid__grid { stroke: var(--ds-color-neutral-border-default, #8a96a3); stroke-width: 1; }
+  /* specs/107: a pyramid: the edges behind it and its height, and the box around it. */
+  .mkx-pyramid__hidden { fill: none; stroke: var(--ds-color-neutral-text-default, #222); stroke-width: 1.5; stroke-dasharray: 5 4; }
+  .mkx-pyramid__box { fill: none; stroke: var(--ds-color-neutral-border-strong, #666); stroke-width: 1.5; }
   /* specs/106: a square of one unit of area, split into those of a smaller one. */
   .mkx-area-unit { max-width: 18rem; }
   .mkx-area-unit__grid { fill: none; stroke: var(--ds-color-neutral-border-default, #8a96a3); stroke-width: 1; }
@@ -709,6 +712,7 @@
     .mkx-mean__bar { fill: Canvas; stroke: CanvasText; }
     .mkx-mean__level { stroke: CanvasText; }
     .mkx-cuboid__front, .mkx-cuboid__top, .mkx-cuboid__side { fill: Canvas; }
+    .mkx-pyramid__hidden, .mkx-pyramid__box { stroke: CanvasText; }
     .mkx-cuboid__layer { fill: Highlight; }
     .mkx-cuboid__grid { stroke: CanvasText; }
     .mkx-triangle-area__grid line { stroke: CanvasText; }

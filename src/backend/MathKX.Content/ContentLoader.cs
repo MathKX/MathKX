@@ -525,6 +525,8 @@ public static class ContentLoader
                 "a fixed question on where a line crosses the x-axis needs a slope a from 2 to 6 or from -6 to -2, and a constant b from -40 to 40 that is a times a whole number from 2 to 9 or from -9 to -2, not as large as a itself",
             QuestionForms.AreaUnit when !(a is int area && b is int areaFrom && c is int areaTo && AreaUnits.Supports(area, areaFrom, areaTo)) =>
                 "a fixed question on an area in another unit needs an area a in the unit b, written in the unit c, each unit given by its side in millimetres, 1, 10, 100, or 1000, one or two steps apart, and from 2 to 20 of the larger unit, not 10",
+            QuestionForms.PyramidVolume when !(a is int baseLong && b is int baseWide && c is int apexHigh && Pyramid.Supports(baseLong, baseWide, apexHigh)) =>
+                "a fixed question on the volume of a pyramid needs a pyramid on a rectangle a long and b wide, from 2 to 10 cm with b no longer than a, and c high, from 4 to 12 cm, where 3 divides a · b · c and the volume is not the sum of the three lengths",
             QuestionForms.CircleCircumference when !(a is int length && b is int given && CircleCircumference.Supports(length, given)) =>
                 "a fixed question on the circumference of a circle needs a diameter a, with b 1, from 3 to 30 cm and not 4 or 8, or a radius a, with b 2, from 3 to 15 cm",
             QuestionForms.TrapezoidArea when !(a is int bottom && b is int top && c is int high && TrapezoidArea.Supports(bottom, top, high)) =>

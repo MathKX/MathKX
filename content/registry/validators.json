@@ -907,6 +907,23 @@
       ]
     },
     {
+      "name": "pyramid-volume-answer",
+      "version": 1,
+      "form": "pyramid-volume",
+      "artifact": {
+        "type": "integer",
+        "min": -1000000,
+        "max": 1000000
+      },
+      "emits": [
+        "pyramid.box",
+        "pyramid.half",
+        "pyramid.base",
+        "pyramid.added",
+        "pyramid.generic"
+      ]
+    },
+    {
       "name": "area-unit-answer",
       "version": 1,
       "form": "area-unit",

@@ -157,6 +157,7 @@
         "box-height",
         "cuboid-surface-area",
         "cylinder-volume",
+        "pyramid-volume",
         "similar-triangles",
         "pythagoras"
       ]
