@@ -146,6 +146,13 @@ public sealed class PyramidTests
     [InlineData("6^{2} \\cdot 5 : 3 = 60")]
     public void The_square_of_a_side_is_read(string expression) => Assert.True(TopicHarness.Written(Question(6, 6, 5), expression));
 
+    [Theory]
+    [InlineData("6³ : 3 = 72", true)]
+    [InlineData("\\frac{6^3}{3} = 72", true)]
+    [InlineData("6^{3} : 3 = 72", true)]
+    [InlineData("6^{4} : 18 = 72", false)]
+    public void The_cube_of_a_side_is_read(string expression, bool shown) => Assert.Equal(shown, TopicHarness.Written(Question(6, 6, 6), expression));
+
     [Fact]
     public void Visuals_show_a_volume_of_the_same_size_and_the_calculations_of_other_topics()
     {
@@ -159,6 +166,16 @@ public sealed class PyramidTests
         Assert.True(TopicHarness.Shown(Topic.Asked(QuestionForms.Times, 6, 4), QuestionForms.PyramidVolume, 6, 4, 9));
         Assert.True(TopicHarness.Shown(Topic.Asked(QuestionForms.Times, 24, 9), QuestionForms.PyramidVolume, 6, 4, 9));
         Assert.True(TopicHarness.Shown(Topic.Asked(QuestionForms.Quotient, 216, 3), QuestionForms.PyramidVolume, 6, 4, 9));
+        // PR 191 review: a product with 3 divided out first, the base as a rectangle, and a third of the box.
+        Assert.True(TopicHarness.Shown(Question(9, 2, 6), QuestionForms.PyramidVolume, 9, 4, 7)); // 9 · 4 = 36, as 9 · (2 · 6 : 3)
+        Assert.True(TopicHarness.Shown(Question(9, 2, 6), QuestionForms.Times, 9, 4));
+        Assert.False(TopicHarness.Shown(Question(9, 2, 6), QuestionForms.Times, 9, 5));
+        Assert.True(TopicHarness.Shown(Topic.Asked(QuestionForms.GridArea, 4, 6), QuestionForms.PyramidVolume, 6, 4, 9));
+        Assert.True(TopicHarness.Shown(Topic.Asked(QuestionForms.SideArea, 6, 4), QuestionForms.PyramidVolume, 6, 4, 9));
+        Assert.False(TopicHarness.Shown(Topic.Asked(QuestionForms.GridArea, 24, 9), QuestionForms.PyramidVolume, 6, 4, 9));
+        Assert.True(TopicHarness.Shown(Topic.Asked(QuestionForms.FractionOf, 1, 3, 24), QuestionForms.PyramidVolume, 2, 2, 6));
+        Assert.False(TopicHarness.Shown(Topic.Asked(QuestionForms.FractionOf, 2, 3, 24), QuestionForms.PyramidVolume, 2, 2, 6));
+        Assert.True(TopicHarness.Shown(Question(2, 2, 6), QuestionForms.FractionOf, 1, 3, 24));
         Assert.False(TopicHarness.Shown(Topic.Asked(QuestionForms.Times, 6, 9), QuestionForms.PyramidVolume, 6, 4, 9));
         Assert.False(TopicHarness.Shown(Topic.Asked(QuestionForms.Times, 5, 4), QuestionForms.PyramidVolume, 5, 4, 7)); // not a question
     }

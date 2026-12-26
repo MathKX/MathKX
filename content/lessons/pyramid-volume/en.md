@@ -22,7 +22,7 @@ $$6 \cdot 4 = 24$$
 
 $$24 \cdot 9 = 216$$
 
-$$216 : 3 = 72$$
+$$216 ÷ 3 = 72$$
 
 The volume is 72 cm³.
 
@@ -40,7 +40,7 @@ You can divide by 3 first if that gives easier numbers. Here the base is 9 cm l
 :::visual{type="pyramid-volume" a="9" b="4" c="7"}
 :::
 
-The height cannot be divided by 3 without a remainder, but the area of the base can: $36 : 3 = 12$. Then you get $12 \cdot 7 = 84$, which is the same answer.
+The height cannot be divided by 3 without a remainder, but the area of the base can: $36 ÷ 3 = 12$. Then you get $12 \cdot 7 = 84$, which is the same answer.
 
 ## Slips to look out for {#slip}
 

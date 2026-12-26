@@ -935,8 +935,8 @@ public static partial class LessonDisclosure
         {
             // 6 · 4 · 9 : 3 = 72 in any order, with any of it worked out before; or a visual that writes the last calculation, as that of a
             // pyramid whose box is as large does (specs/107).
-            var (floor, boxed, volume) = (Pyramid.Base(instance.A, instance.B), Pyramid.Box(instance.A, instance.B, apexHeight), Pyramid.Answer(instance.A, instance.B, apexHeight));
-            var volumes = facts with { Expressions = [.. facts.Expressions.Select(e => new LessonExpression(SquaredOut(Thousands().Replace(e.Source, string.Empty))))] };
+            var (boxed, volume) = (Pyramid.Box(instance.A, instance.B, apexHeight), Pyramid.Answer(instance.A, instance.B, apexHeight));
+            var volumes = facts with { Expressions = [.. facts.Expressions.Select(e => new LessonExpression(PowersOut(Thousands().Replace(e.Source, string.Empty))))] };
             if (WritesCalculation(volumes, volume, numbers => Pyramid.Worked(instance.A, instance.B, apexHeight, numbers)))
             {
                 return new DisclosureDecision(true, DisclosureSource.Expression);
@@ -945,8 +945,8 @@ public static partial class LessonDisclosure
             DisclosureDecision[] ways =
             [
                 ForQuotient(facts, boxed, 3),
-                floor % 3 == 0 ? ForTimes(facts, floor / 3, apexHeight) : DisclosureDecision.No,
-                apexHeight % 3 == 0 ? ForTimes(facts, floor, apexHeight / 3) : DisclosureDecision.No,
+                ForShare(facts, 1, 3, boxed),
+                .. Pyramid.LastProducts(instance.A, instance.B, apexHeight).Select(p => ForTimes(facts, p.One, p.Other)),
             ];
             return ways.FirstOrDefault(way => way.Discloses) ?? DisclosureDecision.No;
         }
@@ -1360,6 +1360,9 @@ public static partial class LessonDisclosure
                     yield return new Share(Value("a"), Value("a") + Value("b"), Value("c")); // specs/101
                     yield return new Share(1, Value("a") + Value("b"), Value("c"));
                     break;
+                case QuestionForms.PyramidVolume when Pyramid.Supports(Value("a"), Value("b"), Value("c")):
+                    yield return new Share(1, 3, Pyramid.Box(Value("a"), Value("b"), Value("c"))); // a third of the box (specs/107)
+                    break;
                 case QuestionForms.RatioShare when RatioShare.Supports(Value("a"), Value("b"), Value("c")):
                     yield return new Share(Value("a"), Value("a") + Value("b"), Value("c")); // specs/038, counted from specs/101
                     yield return new Share(1, Value("a") + Value("b"), Value("c"));
@@ -1479,6 +1482,7 @@ public static partial class LessonDisclosure
                 && new[] { bottom, top }.Any(r => (r.Width, r.Height) == (a, b) || (r.Width, r.Height) == (b, a)),
             "area-explorer" => RectangleExplorer.Supports(a, b),
             QuestionForms.AreaUnit => a == b && SquaresAcross(v, a),
+            QuestionForms.PyramidVolume => Pyramid.Supports(Attribute(v, "a"), Attribute(v, "b"), Attribute(v, "c")) && Sized(v, a, b), // the base (specs/107)
             _ => false,
         });
         return shown ? new DisclosureDecision(true, DisclosureSource.Visual) : DisclosureDecision.No;
@@ -2712,11 +2716,12 @@ public static partial class LessonDisclosure
     [GeneratedRegex(@"(?<![0-9.,])10\s*\^\s*(?:\{\s*(?<n>-?[0-9]{1,3})\s*\}|(?<n>[0-9]{1,3}))", RegexOptions.CultureInvariant)]
     private static partial Regex PowerOfTen();
 
-    /// <summary>A square as a product, so 6² · 9 has the numbers 6, 6, and 9 (specs/107).</summary>
-    private static string SquaredOut(string source) => Square().Replace(Raised(source), "($1 \\cdot $1)");
+    /// <summary>A square or a cube as a product, so 6² · 9 has the numbers 6, 6, and 9 (specs/107).</summary>
+    private static string PowersOut(string source) => SquareOrCube().Replace(Raised(source), match =>
+        "(" + string.Join(" \\cdot ", Enumerable.Repeat(match.Groups[1].Value, match.Groups["n"].Value == "3" ? 3 : 2)) + ")");
 
-    [GeneratedRegex(@"(?<![0-9.,])([0-9]+)\s*\^\s*(?:2(?![0-9])|\{\s*2\s*\})", RegexOptions.CultureInvariant)]
-    private static partial Regex Square();
+    [GeneratedRegex(@"(?<![0-9.,])([0-9]+)\s*\^\s*(?:(?<n>[23])(?![0-9])|\{\s*(?<n>[23])\s*\})", RegexOptions.CultureInvariant)]
+    private static partial Regex SquareOrCube();
 
     /// <summary>Raised digits, and a raised minus sign, as an exponent in braces: 10⁻³ is 10^{-3}.</summary>
     private static string Raised(string source) => RaisedDigits().Replace(source, match =>

@@ -37,6 +37,13 @@ public static class Pyramid
         : value == a + b + c ? "added"
         : "generic";
 
+    /// <summary>The products of two numbers that give the volume when one of the numbers has been divided by 3 first: 24 · 3, 8 · 9, 18 · 4.</summary>
+    public static IEnumerable<(int One, int Other)> LastProducts(int a, int b, int c) =>
+        from pair in new[] { (One: a * b, Other: c), (One: a * c, Other: b), (One: b * c, Other: a) }
+        from product in new[] { (pair.One, By: pair.Other), (pair.Other, By: pair.One) }
+        where product.Item1 % 3 == 0
+        select (product.Item1 / 3, product.By);
+
     /// <summary>
     /// Whether the numbers of a calculation are those of this volume (specs/107 FR-004): the three lengths, some of them perhaps already
     /// multiplied, and a 3; or the same with one of them already divided by 3. A 1, as in one third, changes nothing.
